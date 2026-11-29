@@ -1,0 +1,1594 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b0a536fe196b549ae8853ec",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b0a536fe196b549ae8853ec",
+  "version": 5,
+  "cachedAt": "2026-11-29T09:07:24.910Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b0a536fe196b549ae8853ec",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "slack"
+    ],
+    "createdTime": 1795838831016,
+    "deleted": false,
+    "deployedVersion": 4,
+    "deploymentState": {
+      "deployedAt": 1795873051233,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b0ad91b89298a61b6008c48",
+      "deploymentNotes": "Clavia Slack Connection picks the connection by the Slack app; switches on unless set false",
+      "status": "DEPLOYED",
+      "version": 4,
+      "workflowVersion": 4
+    },
+    "description": "Sends one person a Slack direct message from Clavia: finds them in Slack by their email, or takes a Slack user id the caller already has, and posts the given blocks to them. With lookupOnly it only says who they are in Slack and their time zone; with identify, only which Slack app the connection is. The caller passes the Slack connection as a runtime connection.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_idIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_me",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bot",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bot",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_idR",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_idR",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopI",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pre",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_who",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_whoR",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_whoR",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_post",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_res",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_res",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopY",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_idIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_me",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_idIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pre",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_who",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_lIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_whoR",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_oIf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_fIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopN",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_oIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopL",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_oIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_post",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b0a536fe196b549ae8853ec",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1795849691652,
+    "lcName": "legal intake | slack direct message",
+    "modifiedTime": 1795873055085,
+    "name": "Legal Intake | Slack Direct Message",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "appId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "notFound": {
+                "type": "boolean"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "tz": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "blocks": {
+                "description": "The Slack blocks as a JSON array, as text",
+                "title": "Blocks",
+                "type": "string"
+              },
+              "email": {
+                "description": "The person's login email: they are found in Slack by it",
+                "title": "Email",
+                "type": "string"
+              },
+              "identify": {
+                "description": "true to say which Slack app the connection is (appId) and send nothing",
+                "title": "Which app this is",
+                "type": "boolean"
+              },
+              "lookupOnly": {
+                "description": "true to find the person and their time zone and send nothing",
+                "title": "Only look them up",
+                "type": "boolean"
+              },
+              "slackUserId": {
+                "description": "Who they are in Slack, when the caller already knows: the lookup by email is skipped",
+                "title": "Slack user id",
+                "type": "string"
+              },
+              "text": {
+                "description": "The message as plain text, shown where blocks cannot be",
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_idIf",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_start.outputs.identify }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Only which app this is?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceName": "slack_get_user_info",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_idIf@_rr-1@y",
+        "id": "n_me",
+        "index": 3,
+        "inputs": {
+          "token_type": "bot_token"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Who this connection is in Slack",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceName": "slack_get_user_info_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_idIf@_rr-1@y",
+        "id": "n_bot",
+        "index": 4,
+        "inputs": {
+          "token_type": "bot_token",
+          "user": "{{ n_me.outputs.user_id }}"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Its bot user's record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_idIf@_rr-1@y",
+        "id": "n_idR",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "appId": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "bot": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "me": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\n// auth.test names the connection's bot user; that user's own record names its Slack app (api_app_id)\nMap me = asMap(g('me')), bot = asMap(g('bot'))\nMap u = asMap(bot.user)\nString app = str(asMap(u.profile).api_app_id)\nif ((me.ok == true || str(me.ok) == 'true') && app) return [ok: true, appId: app, userId: str(me.user_id), error: '']\ndef first = { Object v -> v instanceof List ? (v ? v[0] : null) : v }\nreturn [ok: false, appId: '', userId: str(me.user_id), error: str(first(me.error)) ?: (str(first(bot.error)) ?: 'Slack did not say which app this is')]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "bot": "{{ n_bot.outputs }}",
+            "me": "{{ n_me.outputs }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Which app it is",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_idIf@_rr-1@y",
+        "id": "n_stopI",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "appId": "{{ n_idR.outputs.result.appId }}",
+            "error": "{{ n_idR.outputs.result.error }}",
+            "firstName": "",
+            "id": "",
+            "notFound": false,
+            "ok": "{{ n_idR.outputs.result.ok }}",
+            "tz": "",
+            "userId": "{{ n_idR.outputs.result.userId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pre",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "lookup": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "slackUserId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\n// a caller that already knows who the person is in Slack skips the lookup\nreturn [lookup: !str(g('slackUserId'))]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "slackUserId": "{{ n_start.outputs.slackUserId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Do they need looking up?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_lIf",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_pre.outputs.result.lookup }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Look them up?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 0,
+          "resourceName": "slack_get_user_info_by_email",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lIf@_rr-1@y",
+        "id": "n_who",
+        "index": 9,
+        "inputs": {
+          "token_type": "bot_token",
+          "email": "{{ n_start.outputs.email }}"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Find them in Slack by their email",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_whoR",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "found": {
+                "type": "boolean"
+              },
+              "notFound": {
+                "type": "boolean"
+              },
+              "tz": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "found": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "slackUserId": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nString given = str(g('slackUserId'))\nif (given) return [found: true, notFound: false, userId: given, tz: '', firstName: '', error: '']\n// users.lookupByEmail: users_not_found means the person is not in this workspace; any other failure may pass\nMap out = asMap(g('found'))\nMap u = asMap(out.user)\nString id = str(u.id)\nMap prof = asMap(u.profile)\nString firstName = str(prof.first_name) ?: (str(prof.real_name) ?: str(u.real_name)).tokenize(' ').with { it ? it[0] : '' }\nif ((out.ok == true || str(out.ok) == 'true') && id && u.deleted != true) return [found: true, notFound: false, userId: id, tz: str(u.tz), firstName: firstName, error: '']\ndef first = { Object v -> v instanceof List ? (v ? v[0] : null) : v }\nString why = str(first(out.error))\nreturn [found: false, notFound: why in ['users_not_found', 'user_not_found'] || (u && u.deleted == true), userId: '', tz: '', firstName: '', error: why ?: 'Slack did not answer the lookup']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "found": "{{ n_who.outputs }}",
+            "slackUserId": "{{ n_start.outputs.slackUserId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Who they are in Slack",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_fIf",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_whoR.outputs.result.found }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Found in Slack?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fIf@_rr-1@y",
+        "id": "n_oIf",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_start.outputs.lookupOnly }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Only looking them up?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_oIf@n_fIf@_rr-1@y@y",
+        "id": "n_stopL",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "appId": "",
+            "error": "",
+            "firstName": "{{ n_whoR.outputs.result.firstName }}",
+            "id": "",
+            "notFound": false,
+            "ok": true,
+            "tz": "{{ n_whoR.outputs.result.tz }}",
+            "userId": "{{ n_whoR.outputs.result.userId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3060,
+          "resourceName": "slack_post_message_custom_block_kit",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_oIf@n_fIf@_rr-1@y@n",
+        "id": "n_post",
+        "index": 14,
+        "inputs": {
+          "channel": "{{ n_whoR.outputs.result.userId }}",
+          "blocksJson": "{{ n_start.outputs.blocks }}",
+          "text": "{{ n_start.outputs.text }}",
+          "token_type": "bot_token",
+          "blockInputType": "blockJson"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Send it to them as a direct message",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_oIf@n_fIf@_rr-1@y@n",
+        "id": "n_res",
+        "index": 15,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "posted": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap out = asMap(g('posted'))\nString ts = str(out.ts) ?: str(asMap(out.message).ts)\nif ((out.ok == true || str(out.ok) == 'true') && ts) return [ok: true, id: ts, error: '']\ndef first = { Object v -> v instanceof List ? (v ? v[0] : null) : v }\nString why = str(first(out.error)) ?: str(first(asMap(out.headers).get('x-slack-failure')))\nreturn [ok: false, id: '', error: why ? ('Slack refused it (' + why + ')') : 'Slack did not take the message']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "posted": "{{ n_post.outputs }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "title": "Did Slack take it?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_oIf@n_fIf@_rr-1@y@n",
+        "id": "n_stopY",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "appId": "",
+            "error": "{{ n_res.outputs.result.error }}",
+            "firstName": "{{ n_whoR.outputs.result.firstName }}",
+            "id": "{{ n_res.outputs.result.id }}",
+            "notFound": false,
+            "ok": "{{ n_res.outputs.result.ok }}",
+            "tz": "{{ n_whoR.outputs.result.tz }}",
+            "userId": "{{ n_whoR.outputs.result.userId }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_fIf@_rr-1@n",
+        "id": "n_stopN",
+        "index": 17,
+        "inputs": {
+          "result": {
+            "appId": "",
+            "error": "{{ n_whoR.outputs.result.error }}",
+            "firstName": "",
+            "id": "",
+            "notFound": "{{ n_whoR.outputs.result.notFound }}",
+            "ok": false,
+            "tz": "",
+            "userId": ""
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195542,
+    "runtimeConnectionAppNames": [
+      "slack"
+    ],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 5,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

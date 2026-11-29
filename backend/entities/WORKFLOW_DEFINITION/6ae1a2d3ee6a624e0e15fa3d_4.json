@@ -1,0 +1,1027 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae1a2d3ee6a624e0e15fa3d",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae1a2d3ee6a624e0e15fa3d",
+  "version": 4,
+  "cachedAt": "2026-11-29T09:07:24.923Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae1a2d3ee6a624e0e15fa3d",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794348764416,
+    "deleted": false,
+    "deployedVersion": 3,
+    "deploymentState": {
+      "deployedAt": 1794348879968,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6af3974fffc4996771ee5383",
+      "deploymentNotes": "LB-50: the activity author is now the member intake.resolve_actor resolves from the signed-in user, not the caller's input, and the run refuses without writing when that person may not act on the request. who_member_key is now an admin-only override. Removes the is_current_user fallback that attributed every unmatched caller to roger-bennett. Adds actor_member_key to the output. [nebula task t_47b281b23c00]",
+      "status": "DEPLOYED",
+      "version": 3,
+      "workflowVersion": 3
+    },
+    "description": "Writes one composer activity on a request: a reply (portal true, the requester sees it), or a comment or note (portal false, internal to Clavia). Refuses every other kind. The author is the member resolved from the signed-in user by intake.resolve_actor, which also decides whether that person may act on the request; who_member_key is an admin-only override. Numbers seq per request and stamps the request's updated_at. Sends nothing outward.",
+    "edges": [
+      {
+        "fromNodeId": "n_zhipx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ql5ty",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ql5ty",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_a9c9b",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_a9c9b",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qoc4b",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_a9c9b",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6779w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qoc4b",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6779w",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6779w",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_0je08",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_0je08",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_k8wjn",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_0je08",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_a6glu",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k8wjn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_a6glu",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_a6glu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bftmo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bftmo",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pb8ew",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pb8ew",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tqcfm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tqcfm",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fy8t2",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_tqcfm",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zmlqo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fy8t2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zmlqo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zmlqo",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1t45o",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1t45o",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_j19w9",
+        "type": "next"
+      }
+    ],
+    "id": "6ae1a2d3ee6a624e0e15fa3d",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795005557018,
+    "lcName": "lb | intake.post_activity",
+    "modifiedTime": 1795005557018,
+    "name": "LB | intake.post_activity",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_zhipx",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "title": "Success"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              },
+              "activity_key": {
+                "type": "string",
+                "title": "Activity key"
+              },
+              "seq": {
+                "type": "number",
+                "title": "Seq"
+              },
+              "kind": {
+                "type": "string",
+                "title": "Kind"
+              },
+              "portal": {
+                "type": "boolean",
+                "title": "Portal"
+              },
+              "actor_member_key": {
+                "type": "string",
+                "title": "Recorded as (member key)"
+              }
+            },
+            "required": [
+              "success",
+              "message"
+            ]
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "kind": {
+                "type": "string",
+                "title": "Kind (reply, comment or note)"
+              },
+              "body": {
+                "type": "string",
+                "title": "Body"
+              },
+              "who_member_key": {
+                "type": "string",
+                "title": "Record as this member instead (admin only)"
+              },
+              "message_subject": {
+                "type": "string",
+                "title": "Message subject"
+              },
+              "via": {
+                "type": "string",
+                "title": "Via"
+              },
+              "to_name": {
+                "type": "string",
+                "title": "To"
+              },
+              "links": {
+                "type": "array",
+                "title": "Links",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "request_key",
+              "kind",
+              "body"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_ql5ty",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "string",
+                "title": "Ok"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              },
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "kind": {
+                "type": "string",
+                "title": "Kind"
+              },
+              "body": {
+                "type": "string",
+                "title": "Body"
+              },
+              "who_member_key": {
+                "type": "string",
+                "title": "Who member key"
+              },
+              "message_subject": {
+                "type": "string",
+                "title": "Message subject"
+              },
+              "via": {
+                "type": "string",
+                "title": "Via"
+              },
+              "to_name": {
+                "type": "string",
+                "title": "To name"
+              },
+              "links": {
+                "type": "array",
+                "title": "Links",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "request_key",
+              "kind",
+              "body",
+              "who_member_key",
+              "message_subject",
+              "via",
+              "to_name",
+              "links"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "kind": {
+                "type": "string",
+                "title": "Kind"
+              },
+              "body": {
+                "type": "string",
+                "title": "Body"
+              },
+              "who_member_key": {
+                "type": "string",
+                "title": "Who member key"
+              },
+              "message_subject": {
+                "type": "string",
+                "title": "Message subject"
+              },
+              "via": {
+                "type": "string",
+                "title": "Via"
+              },
+              "to_name": {
+                "type": "string",
+                "title": "To name"
+              },
+              "links": {
+                "type": "array",
+                "title": "Links",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef ALLOWED_KIND = ['reply', 'comment', 'note']\ndef ALLOWED_VIA = ['teams', 'slack', 'outlook', 'gmail', 'jira', 'servicenow', 'salesforce']\n\ndef key = txt(val('request_key'))\ndef kind = txt(val('kind')).toLowerCase()\ndef body = val('body') == null ? '' : val('body').toString()\ndef via = txt(val('via')).toLowerCase()\ndef rawLinks = (val('links') ?: []) as List\ndef links = []\nrawLinks.each { l ->\n  def s = txt(l)\n  if (!s.isEmpty()) links << s.toString()\n}\n\ndef ok = 'yes'\ndef message = 'Inputs accepted.'\nif (key.isEmpty()) {\n  ok = 'no'\n  message = 'request_key is required.'\n} else if (kind.isEmpty()) {\n  ok = 'no'\n  message = 'kind is required. The composer may post reply, comment or note.'\n} else if (!ALLOWED_KIND.contains(kind)) {\n  ok = 'no'\n  message = 'kind ' + kind + ' cannot be posted from the composer. Only reply, comment or note are allowed; event, assign, status and clavia activities are written by the automations that cause them.'\n} else if (body.trim().isEmpty()) {\n  ok = 'no'\n  message = 'body is required.'\n} else if (!via.isEmpty() && !ALLOWED_VIA.contains(via)) {\n  ok = 'no'\n  message = 'via ' + via + ' is not allowed. Use one of ' + ALLOWED_VIA.join(', ') + '.'\n}\n\nresult = [ok: ok.toString(), message: message.toString(), request_key: key.toString(),\n  kind: kind.toString(), body: body.toString(),\n  who_member_key: txt(val('who_member_key')).toString(),\n  message_subject: txt(val('message_subject')).toString(),\n  via: via.toString(), to_name: txt(val('to_name')).toString(), links: links]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "request_key": "{{ n_zhipx.outputs.request_key }}",
+            "kind": "{{ n_zhipx.outputs.kind }}",
+            "body": "{{ n_zhipx.outputs.body }}",
+            "who_member_key": "{{ n_zhipx.outputs.who_member_key }}",
+            "message_subject": "{{ n_zhipx.outputs.message_subject }}",
+            "via": "{{ n_zhipx.outputs.via }}",
+            "to_name": "{{ n_zhipx.outputs.to_name }}",
+            "links": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_zhipx.outputs.links }}",
+              "items": "{{ n_zhipx.outputs.links[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Check the inputs",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_a9c9b",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ql5ty.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Inputs refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_a9c9b@v7zzf-1@y",
+        "id": "n_qoc4b",
+        "index": 4,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_ql5ty.outputs.result.message }}",
+            "activity_key": "=\"\"",
+            "seq": 0,
+            "kind": "{{ n_ql5ty.outputs.result.kind }}",
+            "portal": false,
+            "actor_member_key": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the bad input",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_6779w",
+        "index": 5,
+        "inputs": {
+          "automationId": "6ae1ad46c683b83e43c3378f",
+          "synchronous": true,
+          "version": "-1",
+          "parameters": {
+            "request_key": "{{ n_ql5ty.outputs.result.request_key }}",
+            "as_member_key": "{{ n_ql5ty.outputs.result.who_member_key }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Resolve who is acting, and whether they may act on this request",
+        "title": "Call {{moduleDefs.WORKFLOW_DEFINITION.name.toLowerCase()}}",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_0je08",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_6779w.outputs.success }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              }
+            },
+            {
+              "property": "{{ n_6779w.outputs.may_act }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not allowed to act?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_0je08@v7zzf-1@y",
+        "id": "n_k8wjn",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_6779w.outputs.message }}",
+            "activity_key": "=\"\"",
+            "seq": 0,
+            "kind": "{{ n_ql5ty.outputs.result.kind }}",
+            "portal": false,
+            "actor_member_key": "{{ n_6779w.outputs.member_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse without writing anything",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_a6glu",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_request_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_ql5ty.outputs.result.request_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_bftmo",
+        "index": 9,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_request",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_ql5ty.outputs.result.request_key }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "OBJ_lb_request_activity",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "properties_seq",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read the highest activity seq on this request",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_pb8ew",
+        "index": 10,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "string",
+                "title": "Ok"
+              },
+              "message": {
+                "type": "string",
+                "title": "Message"
+              },
+              "activity_key": {
+                "type": "string",
+                "title": "Activity key"
+              },
+              "seq": {
+                "type": "integer",
+                "title": "Seq"
+              },
+              "what": {
+                "type": "string",
+                "title": "What"
+              },
+              "portal": {
+                "type": "boolean",
+                "title": "Portal"
+              },
+              "who": {
+                "type": "string",
+                "title": "Who"
+              },
+              "who_label": {
+                "type": "string",
+                "title": "Who label"
+              },
+              "at": {
+                "type": "integer",
+                "title": "At"
+              }
+            },
+            "required": [
+              "ok",
+              "message",
+              "activity_key",
+              "seq",
+              "what",
+              "portal",
+              "who",
+              "who_label",
+              "at"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "request_key": {
+                "type": "string",
+                "title": "Request key"
+              },
+              "kind": {
+                "type": "string",
+                "title": "Kind"
+              },
+              "actor_member_key": {
+                "type": "string",
+                "title": "Actor member key"
+              },
+              "actor_full_name": {
+                "type": "string",
+                "title": "Actor full name"
+              },
+              "requests": {
+                "type": "array",
+                "title": "Requests",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "activities": {
+                "type": "array",
+                "title": "Activities",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef isTrue = { v -> v == true || txt(v).equalsIgnoreCase('true') }\n\ndef now = System.currentTimeMillis()\ndef key = txt(val('request_key'))\ndef kind = txt(val('kind')).toLowerCase()\ndef actorKey = txt(val('actor_member_key'))\ndef actorName = txt(val('actor_full_name'))\ndef reqs = (val('requests') ?: []) as List\ndef acts = (val('activities') ?: []) as List\n\ndef ok = 'yes'\ndef message = ''\ndef activityKey = ''\ndef seq = 0L\ndef what = ''\ndef portal = false\ndef whoKey = ''\ndef whoLabel = 'Assistant'\n\nif (reqs.isEmpty()) {\n  ok = 'no'\n  message = 'No request found with request_key ' + key + '. Nothing was written.'\n} else {\n  def maxSeq = 0L\n  acts.each { a ->\n    def n = num(props(a)['seq'])\n    if (n != null && n > maxSeq) maxSeq = n\n  }\n  seq = maxSeq + 1L\n  activityKey = key + '-a' + seq + '-' + now\n  portal = (kind == 'reply')\n  if (kind == 'reply') {\n    what = 'replied to the requester'\n  } else if (kind == 'note') {\n    what = 'added an internal note'\n  } else {\n    what = 'commented'\n  }\n  whoKey = actorKey\n  if (!actorName.isEmpty()) whoLabel = actorName\n  message = portal ? ('Replied on ' + key + '. The requester can see it.')\n    : ((kind == 'note' ? 'Added an internal note on ' : 'Commented on ') + key + '. It stays inside Clavia.')\n}\n\nresult = [ok: ok.toString(), message: message.toString(), activity_key: activityKey.toString(),\n  seq: seq, what: what.toString(), portal: portal, who: whoKey.toString(),\n  who_label: whoLabel.toString(), at: now]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "request_key": "{{ n_ql5ty.outputs.result.request_key }}",
+            "kind": "{{ n_ql5ty.outputs.result.kind }}",
+            "actor_member_key": "{{ n_6779w.outputs.member_key }}",
+            "actor_full_name": "{{ n_6779w.outputs.full_name }}",
+            "requests": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_a6glu.outputs.objects }}",
+              "items": "{{ n_a6glu.outputs.objects[0] }}"
+            },
+            "activities": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_bftmo.outputs.objects }}",
+              "items": "{{ n_bftmo.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Build the activity row",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_tqcfm",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_pb8ew.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Request or author missing?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_tqcfm@v7zzf-1@y",
+        "id": "n_fy8t2",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_pb8ew.outputs.result.message }}",
+            "activity_key": "=\"\"",
+            "seq": 0,
+            "kind": "{{ n_ql5ty.outputs.result.kind }}",
+            "portal": false,
+            "actor_member_key": "{{ n_6779w.outputs.member_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report it without writing",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_zmlqo",
+        "index": 13,
+        "inputs": {
+          "useRawPayload": false,
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request_activity",
+          "skipIfBlank": true,
+          "inlineRefresh": false,
+          "record": {
+            "activity_key": "{{ n_pb8ew.outputs.result.activity_key }}",
+            "request": "{{ n_ql5ty.outputs.result.request_key }}",
+            "seq": "{{ n_pb8ew.outputs.result.seq }}",
+            "kind": "{{ n_ql5ty.outputs.result.kind }}",
+            "what": "{{ n_pb8ew.outputs.result.what }}",
+            "message_body": "{{ n_ql5ty.outputs.result.body }}",
+            "message_subject": "{{ n_ql5ty.outputs.result.message_subject }}",
+            "who": "{{ n_pb8ew.outputs.result.who }}",
+            "who_label": "{{ n_pb8ew.outputs.result.who_label }}",
+            "via": "{{ n_ql5ty.outputs.result.via }}",
+            "to_name": "{{ n_ql5ty.outputs.result.to_name }}",
+            "links": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_ql5ty.outputs.result.links }}",
+              "items": "{{ n_ql5ty.outputs.result.links[0] }}"
+            },
+            "at": "{{ n_pb8ew.outputs.result.at }}",
+            "portal": "{{ n_pb8ew.outputs.result.portal }}"
+          },
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Write the activity",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_1t45o",
+        "index": 14,
+        "inputs": {
+          "recordId": "{{ n_ql5ty.outputs.result.request_key }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "OBJ_lb_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.updated_at",
+              "actionType": "SET",
+              "setValue": "{{ n_pb8ew.outputs.result.at }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Stamp the request as updated",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "v7zzf-1",
+        "id": "n_j19w9",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "{{ n_pb8ew.outputs.result.message }}",
+            "activity_key": "{{ n_pb8ew.outputs.result.activity_key }}",
+            "seq": "{{ n_pb8ew.outputs.result.seq }}",
+            "kind": "{{ n_ql5ty.outputs.result.kind }}",
+            "portal": "{{ n_pb8ew.outputs.result.portal }}",
+            "actor_member_key": "{{ n_6779w.outputs.member_key }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Report the activity",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 19752,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "Nebula",
+      "Clavia-legal"
+    ],
+    "version": 4,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

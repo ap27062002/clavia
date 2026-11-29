@@ -27,7 +27,7 @@ the Intake agent sending on the draft it has been building in a chat. Whichever 
 and which ladder it walks, routes it with the first routing rule that fits, **claims its number from
 the stored counter on the settings row**, writes the request, writes the first two lines of its
 activity thread, and asks a second automation to make a document for each template picked and each
-file sent (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "claims its number by compare-and-set"`).
+file sent (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "claims its number by compare-and-set"`).
 
 **This page sits in the settings folder because the number allocator is the settings row's.** The
 request is the record this run writes most of, and its page is
@@ -38,7 +38,7 @@ it. An action lives on the thing whose record it writes, and the counter is what
 settings row's.
 
 Saved version 0 is what the platform runs, which the file says of itself
-(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "workflowVersion"`); so every
+(`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "workflowVersion"`); so every
 quote below comes from the definition in use. It replaced `LB | intake.create_request`, whose page is
 [obj-lb-request/lb-intake-create-request.md](../part-4-requests/obj-lb-request/lb-intake-create-request.md)
 and is kept as the historical record under chg.2026-10-29.intake-moves-to-legal-objects.

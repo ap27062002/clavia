@@ -1,0 +1,879 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:67f3c63b2342a84cf40b8437",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "67f3c63b2342a84cf40b8437",
+  "version": 373,
+  "cachedAt": "2026-11-29T09:07:24.921Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "67f3c63b2342a84cf40b8437",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "microsoft_outlook"
+    ],
+    "createdTime": 1744029243957,
+    "deleted": false,
+    "deployedVersion": 196,
+    "deploymentState": {
+      "deployedAt": 1795799928216,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b09bb784e13116f28e4902c",
+      "deploymentNotes": "An Outlook reply whose subject changed (a request number added) stays in its thread: the first mail named in References decides it",
+      "status": "DEPLOYED",
+      "version": 196,
+      "workflowVersion": 372
+    },
+    "edges": [
+      {
+        "fromNodeId": "aMyxT",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "v18rN",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "v18rN",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "tBNIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "tBNIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_me",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_me",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sent",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sent",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_door",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_door",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_goIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_goIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_attIf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_attIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_att",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_att",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_files",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_attIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_files",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_goIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "asuZG",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_files",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_root",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_root",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_key",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_key",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "asuZG",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "67f3c63b2342a84cf40b8437",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795781632428,
+    "lcName": "[outlook] trigger data processing",
+    "modifiedTime": 1795799932515,
+    "name": "[Outlook] Trigger Data processing",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 463,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "vv4DM-1",
+        "id": "aMyxT",
+        "index": 0,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "emailObject": {
+                "additionalProperties": false,
+                "properties": {
+                  "emailAddresses": {
+                    "title": "Email Addresses",
+                    "type": "string"
+                  },
+                  "emailAttachments": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "title": "Email Attachments",
+                    "type": "array"
+                  },
+                  "emailContent": {
+                    "title": "Email Content",
+                    "type": "string"
+                  },
+                  "messageObject": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "title": "Message Object",
+                    "type": "object"
+                  }
+                },
+                "required": [],
+                "title": "Email Object",
+                "type": "object"
+              },
+              "go": {
+                "title": "Go",
+                "type": "boolean"
+              },
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              },
+              "messageKey": {
+                "title": "Message Key",
+                "type": "string"
+              },
+              "threadKey": {
+                "title": "Thread Key",
+                "type": "string"
+              },
+              "text": {
+                "title": "Text",
+                "type": "string"
+              },
+              "userName": {
+                "title": "User Name",
+                "type": "string"
+              },
+              "userEmail": {
+                "title": "User Email",
+                "type": "string"
+              },
+              "attachments": {
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "title": "Attachments",
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "emailData": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {},
+                  "type": "object"
+                },
+                "title": "Email Data",
+                "type": "array"
+              },
+              "notification": {
+                "additionalProperties": true,
+                "properties": {},
+                "title": "Notification",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "additional": {
+          "visibleOptionalFields": [
+            "root.parameters.emailData.items"
+          ]
+        },
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 477,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "vv4DM-1",
+        "id": "v18rN",
+        "index": 0,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "emailId": {
+                "title": "Email ID",
+                "type": "string"
+              },
+              "legacy": {
+                "title": "Legacy",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "emailData": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {},
+                  "type": "object"
+                },
+                "title": "Email Data",
+                "type": "array"
+              },
+              "notification": {
+                "additionalProperties": true,
+                "properties": {},
+                "title": "Notification",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\n// an older deployment passes the whole notification list as emailData and cannot skip a mail\nboolean legacy = !(binding.hasVariable('notification') && binding.getVariable('notification') instanceof Map)\nList list = binding.hasVariable('emailData') && binding.getVariable('emailData') instanceof List ? (List) binding.getVariable('emailData') : []\nMap n = legacy ? asMap(list ? list[0] : null) : asMap(binding.getVariable('notification'))\nString id = str(asMap(n.resourceData).id)\nString res = str(n.resource)\nint at = res.toLowerCase().lastIndexOf('/messages/')\nif (!id && at >= 0) id = res.substring(at + 10)\nif (!id) throw new IllegalArgumentException('This Outlook notification names no message')\nreturn [emailId: id, legacy: legacy]\n",
+          "compile_static": false,
+          "parameters": {
+            "emailData": {
+              "items": "{{ aMyxT.outputs.emailData[0] }}",
+              "source": "{{ aMyxT.outputs.emailData }}",
+              "ua:type": "mappedArray"
+            },
+            "notification": "{{ aMyxT.outputs.notification }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Code by UnifyApps",
+        "title": "Which message the notification names",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "microsoft_outlook",
+          "resourceVersion": 1158,
+          "resourceName": "microsoft_outlook_fetch_message_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "vv4DM-1",
+        "id": "tBNIf",
+        "index": 0,
+        "inputs": {
+          "select": "id,conversationId,conversationIndex,internetMessageId,subject,from,sender,replyTo,toRecipients,ccRecipients,receivedDateTime,sentDateTime,hasAttachments,isDraft,parentFolderId,uniqueBody,body,internetMessageHeaders",
+          "messageId": "{{ v18rN.outputs.result.emailId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Microsoft Outlook",
+        "title": "The mail",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "microsoft_outlook",
+          "resourceVersion": 0,
+          "resourceName": "microsoft_outlook_fetch_user_details",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "vv4DM-1",
+        "id": "n_me",
+        "index": 0,
+        "inputs": {},
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Microsoft Outlook",
+        "title": "Whose mailbox this is",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "microsoft_outlook",
+          "resourceVersion": 0,
+          "resourceName": "microsoft_outlook_get_folder",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "vv4DM-1",
+        "id": "n_sent",
+        "index": 0,
+        "inputs": {
+          "folderId": "sentitems"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Microsoft Outlook",
+        "title": "The mailbox's Sent Items folder",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 477,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "vv4DM-1",
+        "id": "n_door",
+        "index": 0,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "go": {
+                "title": "Go",
+                "type": "boolean"
+              },
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              },
+              "messageKey": {
+                "title": "Message Key",
+                "type": "string"
+              },
+              "threadKey": {
+                "title": "Thread Key",
+                "type": "string"
+              },
+              "text": {
+                "title": "Text",
+                "type": "string"
+              },
+              "userName": {
+                "title": "User Name",
+                "type": "string"
+              },
+              "userEmail": {
+                "title": "User Email",
+                "type": "string"
+              },
+              "triggerInput": {
+                "additionalProperties": true,
+                "properties": {},
+                "title": "Trigger Input",
+                "type": "object"
+              },
+              "rootFilter": {
+                "title": "Root Filter",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "message": {
+                "additionalProperties": true,
+                "properties": {},
+                "title": "Message",
+                "type": "object"
+              },
+              "me": {
+                "additionalProperties": true,
+                "properties": {},
+                "title": "Mailbox",
+                "type": "object"
+              },
+              "legacy": {
+                "title": "Legacy",
+                "type": "boolean"
+              },
+              "sentFolder": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ndef addr = { Object o -> str(asMap(asMap(o).emailAddress).address).toLowerCase() }\nMap m = asMap(g('message'))\nMap me = asMap(g('me'))\nboolean legacy = str(g('legacy')) == 'true'\nlong now = g('now') instanceof Number ? ((Number) g('now')).longValue() : System.currentTimeMillis()\nSet mine = [str(me.mail), str(me.userPrincipalName)].collect { it.toLowerCase() }.findAll { it } as Set\nMap sentFolder = asMap(g('sentFolder'))\nString sentId = str(sentFolder.id) ?: str(asMap(sentFolder.folder).id)\nMap hdr = [:]\nasList(m.internetMessageHeaders).each { Object o -> Map h = asMap(o); String k = str(h.name).toLowerCase(); if (k) hdr[k] = hdr.containsKey(k) ? hdr[k] + ', ' + str(h.value) : str(h.value) }\nString from = addr(m.from), sender = addr(m.sender)\nString local = from.contains('@') ? from.substring(0, from.indexOf('@')) : from\nString auto = str(hdr['auto-submitted']).toLowerCase(), prec = str(hdr['precedence']).toLowerCase()\nInteger scl = null\ntry { scl = Integer.parseInt(str(hdr['x-ms-exchange-organization-scl'])) } catch (Exception e) {}\nLong received = null\ntry { received = java.time.Instant.parse(str(m.receivedDateTime)).toEpochMilli() } catch (Exception e) {}\nString reason = ''\nif (!str(m.id)) reason = 'gone'\nelse if (str(m.isDraft) == 'true') reason = 'own'\n// our own and send-as copies live in Sent Items; mail from inside the organisation may carry no headers, so headers do not decide it\nelse if (sentId && str(m.parentFolderId) == sentId) reason = 'own'\nelse if (!hdr && !mine) reason = 'own'\n// Sent Items, Drafts and Outbox carry no transport headers: only delivered mail has them\nelse if (from in mine || sender in mine) reason = 'own'\nelse if (!from) reason = 'no-sender'\nelse if ((auto && auto != 'no') || hdr.containsKey('x-autoreply') || hdr.containsKey('x-autorespond') || prec ==~ /.*auto[_-]reply.*/) reason = 'auto-reply'\n// a calendar notice is no ask; system mail from inside the organisation carries no headers, so its Exchange subject says it\nelse if (str(m['@odata.type']) =~ /(?i)eventMessage/) reason = 'calendar'\nelse if (!hdr && str(m.subject) ==~ /(?i)\\s*(automatic reply|auto[- ]?reply|out of (the )?office|automatische antwort|r\\u00e9ponse automatique|undeliverable|delivery has failed|not read|read|recall)\\s*:.*/) reason = 'auto-reply'\nelse if (local ==~ /mailer-daemon|postmaster/ || str(hdr['content-type']).toLowerCase().startsWith('multipart/report')) reason = 'bounce'\nelse if (local ==~ /(no[-_.]?reply|do[-_.]?not[-_.]?reply)([+._-].*)?/) reason = 'no-reply'\nelse if (prec ==~ /.*\\b(bulk|junk|list)\\b.*/ || hdr.containsKey('list-id') || hdr.containsKey('list-unsubscribe')) reason = 'bulk'\nelse if (scl != null && scl >= 5) reason = 'junk'\n// the subscription covers every folder, so an old mail moved or archived arrives as new\nelse if (received != null && now - received > 86400000L) reason = 'old'\nif (reason && legacy) throw new IllegalStateException('Outlook mail not for the agent (' + reason + '); redeploy the agent to Outlook to skip such mail quietly')\nif (reason) return [go: false, reason: reason]\ndef html2text = { String h ->\n    String t = h.replaceAll(/(?is)<(head|style|script|title)\\b.*?<\\/\\1\\s*>/, ' ').replaceAll(/(?s)<!--.*?-->/, ' ')\n        .replaceAll(/(?i)<br\\s*\\/?>/, '\\n').replaceAll(/(?i)<\\/(p|div|li|tr|h[1-6]|blockquote|table|ul|ol)\\s*>/, '\\n')\n        .replaceAll(/(?i)<li\\b[^>]*>/, '- ').replaceAll(/<[^>]+>/, '')\n        .replace('&nbsp;', ' ').replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '\"').replace('&#39;', \"'\").replace('&apos;', \"'\")\n    t = t.replaceAll(/&#([xX][0-9a-fA-F]+|\\d+);/) { String all, String c ->\n        try { new String(Character.toChars(c[0] in ['x', 'X'] ? Integer.parseInt(c.substring(1), 16) : Integer.parseInt(c))) } catch (Exception e) { ' ' } }\n    t.replace('&amp;', '&')\n}\ndef tidy = { String t -> t.replace('\\r\\n', '\\n').replace('\\r', '\\n').split('\\n', -1).collect { it.replace(' ', ' ').replaceAll(/[ \\t]+/, ' ').trim() }.join('\\n').replaceAll(/\\n{3,}/, '\\n\\n').trim() }\n// the quoted part of an Outlook, Gmail or Apple Mail reply starts at these elements\ndef cut = { String h -> h.replaceAll(/(?is)<div[^>]*\\bid=[\"']?(divRplyFwdMsg|appendonsend)\\b.*$/, '').replaceAll(/(?is)<div[^>]*\\bclass=[\"']?[^\"'>]*\\bgmail_quote\\b.*$/, '').replaceAll(/(?is)<blockquote[^>]*\\btype=[\"']?cite\\b.*$/, '') }\ndef text = { Map b, boolean fresh -> String c = str(b.content); !c ? '' : tidy(str(b.contentType).toLowerCase() == 'html' ? html2text(fresh ? cut(c) : c) : c) }\ndef unquote = { String t ->\n    List lines = t.split('\\n', -1) as List, keep = []\n    for (int i = 0; i < lines.size(); i++) {\n        String l = lines[i].trim(), next = i + 1 < lines.size() ? lines[i + 1].trim() : ''\n        if (l ==~ /(?i)-{2,}\\s*original message\\s*-{2,}/ || l ==~ /_{10,}/) break\n        if (l ==~ /(?i)\\*?from:\\*?\\s+.+/ && lines.subList(i + 1, Math.min(i + 4, lines.size())).any { String x -> x.trim() ==~ /(?i)\\*?(sent|date):\\*?\\s+.+/ }) break\n        if ((l ==~ /(?i)on\\s.+\\swrote:/ || (l ==~ /(?i)on\\s.+/ && (l + ' ' + next) ==~ /(?i)on\\s.+\\swrote:/)) && (l + ' ' + next).contains('@')) break\n        if (!l.startsWith('>')) keep << lines[i]\n    }\n    tidy(keep.join('\\n'))\n}\nMap ub = asMap(m.uniqueBody), b = asMap(m.body)\nboolean reply = str(m.subject) ==~ /(?i)\\s*(re|aw|sv|antw)\\s*(\\[\\d+\\])?\\s*:.*/\n// a reply's body quotes the history, so only a mail that is not a reply is a forward by its body's marker\nboolean forward = (str(m.subject) =~ /(?i)^\\s*(fwd?|wg)\\s*:/).find() || (!reply && (str(b.content) =~ /(?i)(-{3,}\\s*forwarded message\\s*-{3,}|begin forwarded message:)/).find())\nString body = forward ? (text(b, false) ?: text(ub, false)) : (unquote(text(ub, true) ?: text(b, true)) ?: (text(ub, false) ?: text(b, false)))\nString subject = str(m.subject)\nString said = subject && !(subject ==~ /(?i)(re|aw|sv|antw)\\s*(\\[\\d+\\])?\\s*:.*/) ? 'Subject: ' + subject + (body ? '\\n\\n' + body : '') : body\nString key = str(m.internetMessageId) ?: str(m.id)\nString name = str(asMap(asMap(m.from).emailAddress).name)\nMap trigger = m.findAll { k, v -> !(k in ['body', 'uniqueBody', 'internetMessageHeaders']) && !k.toString().startsWith('@odata') }\n// the receiving mailbox and the sender checks travel with the chat (Channel Sender reads them; the headers stay behind)\ntrigger.mailbox = str(me.mail) ?: str(me.userPrincipalName)\ntrigger.authenticationResults = hdr['authentication-results'] ?: ''\n// a reply whose subject was changed (a request number added) starts a new Outlook conversation; its References still\n// name the first mail, whose conversation is the thread (n_root reads it, n_key keeps it)\ndef rootM = (hdr['references'] ?: hdr['in-reply-to'] ?: '') =~ /<[^<>\\s]+>/\nString rootRef = rootM.find() ? rootM.group(0) : key\nreturn [go: true, reason: 'mail', messageKey: key, threadKey: str(m.conversationId) ?: key, text: said, userName: name ?: from,\n        userEmail: from, triggerInput: trigger, rootFilter: \"internetMessageId eq '\" + rootRef.replace(\"'\", \"''\") + \"'\"]\n",
+          "compile_static": false,
+          "parameters": {
+            "message": "{{ tBNIf.outputs }}",
+            "me": "{{ n_me.outputs }}",
+            "legacy": "{{ v18rN.outputs.result.legacy }}",
+            "sentFolder": "{{ n_sent.outputs }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Code by UnifyApps",
+        "title": "Should the agent answer this mail?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "vv4DM-1",
+        "id": "n_goIf",
+        "index": 0,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_door.outputs.result.go }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "For the agent?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@vv4DM-1@y",
+        "id": "n_attIf",
+        "index": 0,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ tBNIf.outputs.hasAttachments }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Any files?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "microsoft_outlook",
+          "resourceVersion": 0,
+          "resourceName": "microsoft_outlook_get_message_attachments_in_file",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_attIf@n_goIf@vv4DM-1@y@y",
+        "id": "n_att",
+        "index": 0,
+        "inputs": {
+          "messageId": "{{ v18rN.outputs.result.emailId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Microsoft Outlook",
+        "title": "The mail's files",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 477,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@vv4DM-1@y",
+        "id": "n_files",
+        "index": 0,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "attachments": {
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "fileType": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "title": "Attachments",
+                "type": "array"
+              },
+              "emailAttachments": {
+                "items": {
+                  "additionalProperties": true,
+                  "properties": {},
+                  "type": "object"
+                },
+                "title": "Email Attachments",
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "got": {
+                "additionalProperties": true,
+                "properties": {},
+                "title": "Got",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); s.startsWith('{{') ? '' : s }\nList all = asList(asMap(binding.hasVariable('got') ? binding.getVariable('got') : null).attachments)\nList files = []\nall.each { Object o ->\n    Map a = asMap(o), f = asMap(a.file)\n    String src = str(f.source)\n    // inline images (signatures, logos) and attached mails or links carry no file of their own\n    if (str(a.isInline) == 'true' || !src) return\n    long size = 0L\n    try { size = Long.parseLong(str(a.size ?: f.size ?: '0').replaceAll(/\\..*$/, '')) } catch (Exception e) {}\n    files << [name: str(a.name) ?: str(f.name), mimeType: str(a.contentType) ?: str(f.mimeType), fileType: str(f.fileType) ?: str(a.contentType),\n              url: src, source: src, sourceType: str(f.sourceType) ?: 'CLOUD_STORAGE', size: size]\n}\nreturn [attachments: files, emailAttachments: all]\n",
+          "compile_static": false,
+          "parameters": {
+            "got": "{{ n_att.outputs }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Code by UnifyApps",
+        "title": "Files for the case",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 468,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "vv4DM-1",
+        "id": "asuZG",
+        "index": 0,
+        "inputs": {
+          "result": {
+            "emailObject": {
+              "emailAddresses": "{{ tBNIf.outputs.from.emailAddress.address }}",
+              "emailAttachments": {
+                "items": "{{ n_files.outputs.result.emailAttachments[0] }}",
+                "source": "{{ n_files.outputs.result.emailAttachments }}",
+                "ua:type": "mappedArray"
+              },
+              "emailContent": "{{ tBNIf.outputs.body.content }}",
+              "messageObject": "{{ n_key.outputs.result.triggerInput }}"
+            },
+            "go": "{{ n_door.outputs.result.go }}",
+            "reason": "{{ n_door.outputs.result.reason }}",
+            "messageKey": "{{ n_door.outputs.result.messageKey }}",
+            "threadKey": "{{ n_key.outputs.result.threadKey }}",
+            "text": "{{ n_door.outputs.result.text }}",
+            "userName": "{{ n_door.outputs.result.userName }}",
+            "userEmail": "{{ n_door.outputs.result.userEmail }}",
+            "attachments": "{{ n_files.outputs.result.attachments }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "microsoft_outlook",
+          "resourceVersion": 1158,
+          "resourceName": "microsoft_outlook_fetch_messages",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_goIf@vv4DM-1@y",
+        "id": "n_root",
+        "index": 0,
+        "inputs": {
+          "filter": "{{ n_door.outputs.result.rootFilter }}",
+          "count": 1
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Microsoft Outlook",
+        "title": "The thread's first mail",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 477,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_goIf@vv4DM-1@y",
+        "id": "n_key",
+        "index": 0,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "threadKey": {
+                "title": "Thread Key",
+                "type": "string"
+              },
+              "triggerInput": {
+                "additionalProperties": true,
+                "properties": {},
+                "title": "Trigger Input",
+                "type": "object"
+              }
+            }
+          },
+          "input": {
+            "additionalProperties": false,
+            "required": [],
+            "type": "object",
+            "properties": {
+              "found": {
+                "items": {
+                  "additionalProperties": true,
+                  "properties": {},
+                  "type": "object"
+                },
+                "title": "Found",
+                "type": "array"
+              },
+              "threadKey": {
+                "title": "Thread Key",
+                "type": "string"
+              },
+              "triggerInput": {
+                "additionalProperties": true,
+                "properties": {},
+                "title": "Trigger Input",
+                "type": "object"
+              }
+            }
+          },
+          "code": "def str = { Object v -> String s = v == null ? '' : v.toString().trim(); s ==~ /\\{\\{[^{}]*\\}\\}/ ? '' : s }  // only a whole unresolved pill is empty\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nList found = g('found') instanceof List ? (List) g('found') : []\nMap t = g('triggerInput') instanceof Map ? new LinkedHashMap((Map) g('triggerInput')) : [:]\nString own = str(g('threadKey'))\nString root = found && found[0] instanceof Map ? str(((Map) found[0]).conversationId) : ''\n// the first mail's conversation is the thread; a mail whose first mail is not in this mailbox keeps its own\nString key = root ?: own\nif (t && key && str(t.conversationId) != key) { t.ownConversationId = t.conversationId; t.conversationId = key }\nreturn [threadKey: key, triggerInput: t]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "found": "{{ n_root.outputs.value }}",
+            "threadKey": "{{ n_door.outputs.result.threadKey }}",
+            "triggerInput": "{{ n_door.outputs.result.triggerInput }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Which thread the mail is in",
+        "type": "ACTION"
+      }
+    ],
+    "ownerUserId": 39717,
+    "runtimeConnectionAppNames": [
+      "microsoft_outlook"
+    ],
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "headerValueTierMap": {},
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [],
+    "version": 373,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

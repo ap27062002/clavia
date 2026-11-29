@@ -1,0 +1,824 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b06c2c8aac52f126b22f736",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b06c2c8aac52f126b22f736",
+  "version": 8,
+  "cachedAt": "2026-11-29T09:07:24.917Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b06c2c8aac52f126b22f736",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "slack"
+    ],
+    "createdTime": 1795605192553,
+    "deleted": false,
+    "deployedVersion": 5,
+    "deploymentState": {
+      "deployedAt": 1795689208042,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b080af790290b08078613c5",
+      "deploymentNotes": "Tagged people fetched once; the loop walks their emails",
+      "status": "DEPLOYED",
+      "version": 5,
+      "workflowVersion": 7
+    },
+    "description": "send-reply-to-channel.r.a-tagged-person-is-matched-by-login-email: each tagged person's Slack user, found by the email they log in with. Callers pass the request's Slack connection as a runtime connection.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_u",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_u",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_u",
+        "id": "next@n_u@n_em",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_em",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_em",
+        "id": "next@n_em@n_list",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_list",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_list",
+        "id": "next@n_list@n_loop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_loop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_loop",
+        "id": "loop@n_loop@n_look",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_look",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_look",
+        "id": "next@n_look@n_add",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_add",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_add",
+        "id": "next@n_add@n_loop",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_loop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_loop",
+        "id": "next@n_loop@n_out",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_out",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_out",
+        "id": "next@n_out@n_stop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b06c2c8aac52f126b22f736",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795619778460,
+    "lcName": "legal intake | slack tags",
+    "modifiedTime": 1795689210291,
+    "name": "Legal Intake | Slack Tags",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "tags": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "userIds": {
+                "description": "The platform user ids tagged in the message",
+                "items": {
+                  "type": "string"
+                },
+                "title": "People",
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 2,
+          "resourceName": "standard_entities_fetch_users_by_criteria",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_u",
+        "index": 2,
+        "inputs": {
+          "projections": [
+            "id",
+            "username",
+            "contactDetails",
+            "state"
+          ],
+          "criteria": {
+            "field": "id",
+            "op": "IN",
+            "values": "{{ n_start.outputs.userIds }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Standard Entities",
+        "title": "Their login emails (username)",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_em",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "people": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "users": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{' + '{') || s == 'null') ? '' : s }\n// Fetch Users By Criteria hands over User beans on a live run, maps only in a test: read fields, never as a map\ndef field = { Object o, String f -> try { o instanceof Map ? o.get(f) : o?.\"$f\" } catch (ignored) { null } }\n// send-reply-to-channel.r.a-tagged-person-is-matched-by-login-email: each tagged person and the email Slack is asked about\nList asked = (binding.hasVariable('ids') && ids instanceof Collection) ? (ids as List).collect { str(it) } : []\nList rows = (binding.hasVariable('users') && users instanceof Collection) ? (users as List) : []\nList people = rows.findAll { Object p -> field(p, 'deleted') != true && str(field(p, 'id')) in asked }.collect { Object p ->\n    String login = str(field(p, 'username'))\n    [userId: str(field(p, 'id')), email: login.contains('@') ? login : str(field(field(p, 'contactDetails'), 'email'))] }.findAll { it.email }.unique { it.userId }\nreturn [people: people]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "ids": "{{ n_start.outputs.userIds }}",
+            "users": "{{ n_u.outputs.users }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Who Slack is asked about",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_list",
+        "index": 4,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "items": {
+                "ui:description": "Set the initial values of the list (defaults to empty)",
+                "ui:title": "Initial list items"
+              },
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ],
+              "ui:title": ""
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "properties": {},
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of String",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "integer"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Integers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Numbers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Booleans",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "type": "object",
+            "properties": {
+              "createList": {
+                "properties": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {},
+                    "required": [],
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "source": {
+                    "format": "ua:source",
+                    "title": "List Item Source",
+                    "type": "string"
+                  },
+                  "ua:type": {
+                    "default": "mappedArray",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "ua:list_type": {
+                "default": "OBJECT",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "title": "List Type",
+                "type": "string"
+              },
+              "ua:title": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "inputs": {
+          "createList": {
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "found",
+          "ua:list_type": "OBJECT"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "disableActions": true,
+                "items": {
+                  "properties": {},
+                  "required": [],
+                  "type": "object"
+                },
+                "title": "wordRemovals",
+                "type": "array"
+              }
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "What each removal answered",
+        "title": "Create list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_loop",
+        "index": 5,
+        "inputs": {
+          "listSource": "{{ n_em.outputs.result.people }}",
+          "captureIterations": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Each such document",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_get_user_info_by_email",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_loop@_rr-1@l",
+        "id": "n_look",
+        "index": 6,
+        "inputs": {
+          "token_type": "bot_token",
+          "email": "{{ n_loop.outputs.item.email }}"
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "retryRetryableWorkConfig": {
+            "captureRetries": false,
+            "count": 2147483647,
+            "enabled": false,
+            "initialDelay": 5000
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Their Slack user",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceName": "variable_by_unifyapps_add_item_to_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_loop@_rr-1@l",
+        "id": "n_add",
+        "index": 7,
+        "inputs": {
+          "itemToAdd": {
+            "slackId": "{{ n_look.outputs.user.id }}",
+            "userId": "{{ n_loop.outputs.item.userId }}"
+          },
+          "insertLocation": "END",
+          "captureAddedItem": false,
+          "listName": "{{ n_list.outputs.items[0] }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Note it",
+        "title": "Add item to list",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_out",
+        "index": 8,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "tags": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "found": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{' + '{') || s == 'null') ? '' : s }\n// send-reply-to-channel.r.a-tagged-person-is-matched-by-login-email: the Slack user each person's login email is; a person\n// Slack has no user for is left out, and the caller writes their name as plain text\nList rows = (binding.hasVariable('found') && found instanceof Collection) ? (found as List) : []\nList tags = rows.collect { asMap(it) }.findAll { str(it.userId) && str(it.slackId) }.collect { [userId: str(it.userId), slackId: str(it.slackId)] }.unique { it.userId }\nreturn [ok: true, tags: tags]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "found": {
+              "items": "{{ n_list.outputs.items[0] }}",
+              "source": "{{ n_list.outputs.items }}",
+              "ua:type": "mappedArray"
+            }
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The tags Slack knows",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "ok": "{{ n_out.outputs.result.ok }}",
+            "tags": "{{ n_out.outputs.result.tags }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 8,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

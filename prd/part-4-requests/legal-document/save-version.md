@@ -56,8 +56,8 @@ proofs: []
 sources:
   - pm:answers.md "why is there a save as a version when it is autosaving"
   - pm:answers.md "Save as Version in the version menu freezes it as the next version"
-  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json "/api/doc/{{ n_chk.outputs.result.artifactId }}/versions"
-  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json "(agent ? 'Clavia’s edit' : 'Our revision')"
+  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json "/api/doc/{{ n_chk.outputs.result.artifactId }}/versions"
+  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json "(agent ? 'Clavia’s edit' : 'Our revision')"
 ```
 
 #### legal-document.save-version.r.refuses-what-cannot-take-a-version · A document that cannot take a version is refused and nothing is written
@@ -76,8 +76,8 @@ examples: [legal-document.save-version.x.a-signed-document-is-not-offered]
 proofs: []
 sources:
   - pm:answers.md "why is there a save as a version when it is autosaving"
-  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json "that document was deleted"
-  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json "is locked while it is out for signature"
+  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json "that document was deleted"
+  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json "is locked while it is out for signature"
 ```
 
 #### legal-document.save-version.r.a-failed-freeze-writes-nothing · When the freeze fails, nothing is written
@@ -96,7 +96,7 @@ examples: [legal-document.save-version.x.the-freeze-fails]
 proofs: []
 sources:
   - pm:answers.md "why is there a save as a version when it is autosaving"
-  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json "Named?"
+  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json "Named?"
 ```
 
 #### legal-document.save-version.r.who-may · Only the legal side saves a version
@@ -134,7 +134,7 @@ examples: [legal-document.save-version.x.ana-saves-v3]
 proofs: []
 sources:
   - pm:answers.md "why is there a save as a version when it is autosaving"
-  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_22.json "version.docVersion = num(named.entityVersion) as long"
+  - be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json "version.docVersion = num(named.entityVersion) as long"
 ```
 
 #### legal-document.save-version.r.skips-when-nothing-changed · A save with nothing new is skipped

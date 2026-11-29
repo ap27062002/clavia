@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:legal_notification_state",
+  "entityType": "ENTITY_TYPE",
+  "id": "legal_notification_state",
+  "version": 2,
+  "cachedAt": "2026-11-29T09:07:24.936Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "legal_notification_state",
+    "type": "ENTITY_TYPE",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "columnCounts": 20,
+    "createdTime": 1795838755936,
+    "deleted": false,
+    "description": "What Clavia's notifications timer remembers: who was last told about each request, each person's Slack id, time zone and next digest time, and how far it has read. Only the timer reads and writes it.",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "legal_notification_state",
+    "input": {
+      "dynamic": false,
+      "layout": {
+        "ui:order": [
+          "kind",
+          "requestId",
+          "assignee",
+          "at",
+          "why",
+          "userId",
+          "email",
+          "name",
+          "slackId",
+          "tz",
+          "inSlack",
+          "checkedAt",
+          "digestTime",
+          "digestOff",
+          "nextDigestAt",
+          "lastDigestOn",
+          "requestsAt",
+          "linesAt",
+          "settingsAt",
+          "rosterAt"
+        ]
+      },
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee": {
+            "description": "told: the user id the request was assigned to when the timer last looked; empty for nobody",
+            "filterable": false,
+            "sortable": false,
+            "title": "Assignee last seen",
+            "type": "string"
+          },
+          "at": {
+            "dateFormat": "epoch",
+            "description": "told: when the timer last acted on this request",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "At",
+            "type": "integer"
+          },
+          "checkedAt": {
+            "dateFormat": "epoch",
+            "description": "person: when Slack was last asked about them",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "Slack checked at",
+            "type": "integer"
+          },
+          "digestOff": {
+            "description": "person: copied from their settings",
+            "filterable": false,
+            "sortable": false,
+            "title": "Digest off",
+            "type": "boolean"
+          },
+          "digestTime": {
+            "description": "person: HH:mm copied from their settings, to work out the next digest",
+            "filterable": false,
+            "sortable": false,
+            "title": "Digest time",
+            "type": "string"
+          },
+          "email": {
+            "description": "person: the address they are found in Slack by",
+            "filterable": false,
+            "sortable": false,
+            "title": "Login email",
+            "type": "string"
+          },
+          "inSlack": {
+            "description": "person: false when the last lookup by email found nobody",
+            "filterable": false,
+            "sortable": false,
+            "title": "Found in Slack",
+            "type": "boolean"
+          },
+          "kind": {
+            "description": "told: who was last told about a request; person: one person's Slack id, time zone and next digest; cursor: how far the timer has read",
+            "filterable": true,
+            "sortable": false,
+            "title": "Kind",
+            "type": "string"
+          },
+          "lastDigestOn": {
+            "description": "person: YYYY-MM-DD, their own date of the last digest sent",
+            "filterable": false,
+            "sortable": false,
+            "title": "Last digest day",
+            "type": "string"
+          },
+          "linesAt": {
+            "dateFormat": "epoch",
+            "description": "cursor: created time of the newest assign line read",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "Activity read to",
+            "type": "integer"
+          },
+          "name": {
+            "description": "person: their name, for the greeting",
+            "filterable": false,
+            "sortable": false,
+            "title": "Name",
+            "type": "string"
+          },
+          "nextDigestAt": {
+            "dateFormat": "epoch",
+            "description": "person: the moment their next digest is due; 0 for none",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Next digest at",
+            "type": "integer"
+          },
+          "requestId": {
+            "description": "told: the legal_request record id",
+            "filterable": true,
+            "sortable": false,
+            "title": "Request",
+            "type": "string"
+          },
+          "requestsAt": {
+            "dateFormat": "epoch",
+            "description": "cursor: created time of the newest request read",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "Requests read to",
+            "type": "integer"
+          },
+          "rosterAt": {
+            "dateFormat": "epoch",
+            "description": "cursor: when the list of people was last rebuilt",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "People listed at",
+            "type": "integer"
+          },
+          "settingsAt": {
+            "dateFormat": "epoch",
+            "description": "cursor: when people's changed settings were last read",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "Settings read to",
+            "type": "integer"
+          },
+          "slackId": {
+            "description": "person: who they are in the connected Slack workspace",
+            "filterable": false,
+            "sortable": false,
+            "title": "Slack user id",
+            "type": "string"
+          },
+          "tz": {
+            "description": "person: the IANA zone from their Slack profile, kept so the timer knows when to look; read again when a digest is sent",
+            "filterable": false,
+            "sortable": false,
+            "title": "Time zone",
+            "type": "string"
+          },
+          "userId": {
+            "description": "person: the platform user id",
+            "filterable": true,
+            "sortable": false,
+            "title": "User",
+            "type": "string"
+          },
+          "why": {
+            "description": "told or person: what the timer last did and why, in a few words",
+            "filterable": false,
+            "sortable": false,
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "SCHEMA_AND_LAYOUT"
+    },
+    "lastModifiedBy": -1,
+    "lcName": "legal | notification state",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "customIndexDefinitions": [
+        {
+          "indexFieldMetadataList": [
+            {
+              "field": "properties.kind",
+              "type": 1
+            },
+            {
+              "field": "properties.nextDigestAt",
+              "type": 1
+            }
+          ],
+          "name": "kind_next_digest",
+          "status": "SUCCESS"
+        }
+      ],
+      "dateFields": [
+        "requestsAt",
+        "settingsAt",
+        "at",
+        "checkedAt",
+        "rosterAt",
+        "linesAt",
+        "nextDigestAt"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "kind",
+        "requestId",
+        "userId",
+        "nextDigestAt"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": false,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1795873054808,
+    "name": "Legal | Notification state",
+    "ownerUserId": 195542,
+    "packaged": true,
+    "pluralName": "Legal | Notification state",
+    "schema": {
+      "dynamic": false,
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee": {
+            "description": "told: the user id the request was assigned to when the timer last looked; empty for nobody",
+            "filterable": false,
+            "sortable": false,
+            "title": "Assignee last seen",
+            "type": "string"
+          },
+          "at": {
+            "dateFormat": "epoch",
+            "description": "told: when the timer last acted on this request",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "At",
+            "type": "integer"
+          },
+          "checkedAt": {
+            "dateFormat": "epoch",
+            "description": "person: when Slack was last asked about them",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "Slack checked at",
+            "type": "integer"
+          },
+          "digestOff": {
+            "description": "person: copied from their settings",
+            "filterable": false,
+            "sortable": false,
+            "title": "Digest off",
+            "type": "boolean"
+          },
+          "digestTime": {
+            "description": "person: HH:mm copied from their settings, to work out the next digest",
+            "filterable": false,
+            "sortable": false,
+            "title": "Digest time",
+            "type": "string"
+          },
+          "email": {
+            "description": "person: the address they are found in Slack by",
+            "filterable": false,
+            "sortable": false,
+            "title": "Login email",
+            "type": "string"
+          },
+          "inSlack": {
+            "description": "person: false when the last lookup by email found nobody",
+            "filterable": false,
+            "sortable": false,
+            "title": "Found in Slack",
+            "type": "boolean"
+          },
+          "kind": {
+            "description": "told: who was last told about a request; person: one person's Slack id, time zone and next digest; cursor: how far the timer has read",
+            "filterable": true,
+            "sortable": false,
+            "title": "Kind",
+            "type": "string"
+          },
+          "lastDigestOn": {
+            "description": "person: YYYY-MM-DD, their own date of the last digest sent",
+            "filterable": false,
+            "sortable": false,
+            "title": "Last digest day",
+            "type": "string"
+          },
+          "linesAt": {
+            "dateFormat": "epoch",
+            "description": "cursor: created time of the newest assign line read",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "Activity read to",
+            "type": "integer"
+          },
+          "name": {
+            "description": "person: their name, for the greeting",
+            "filterable": false,
+            "sortable": false,
+            "title": "Name",
+            "type": "string"
+          },
+          "nextDigestAt": {
+            "dateFormat": "epoch",
+            "description": "person: the moment their next digest is due; 0 for none",
+            "filterable": true,
+            "format": "date-time",
+            "sortable": true,
+            "title": "Next digest at",
+            "type": "integer"
+          },
+          "requestId": {
+            "description": "told: the legal_request record id",
+            "filterable": true,
+            "sortable": false,
+            "title": "Request",
+            "type": "string"
+          },
+          "requestsAt": {
+            "dateFormat": "epoch",
+            "description": "cursor: created time of the newest request read",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "Requests read to",
+            "type": "integer"
+          },
+          "rosterAt": {
+            "dateFormat": "epoch",
+            "description": "cursor: when the list of people was last rebuilt",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "People listed at",
+            "type": "integer"
+          },
+          "settingsAt": {
+            "dateFormat": "epoch",
+            "description": "cursor: when people's changed settings were last read",
+            "filterable": false,
+            "format": "date-time",
+            "sortable": false,
+            "title": "Settings read to",
+            "type": "integer"
+          },
+          "slackId": {
+            "description": "person: who they are in the connected Slack workspace",
+            "filterable": false,
+            "sortable": false,
+            "title": "Slack user id",
+            "type": "string"
+          },
+          "tz": {
+            "description": "person: the IANA zone from their Slack profile, kept so the timer knows when to look; read again when a digest is sent",
+            "filterable": false,
+            "sortable": false,
+            "title": "Time zone",
+            "type": "string"
+          },
+          "userId": {
+            "description": "person: the platform user id",
+            "filterable": true,
+            "sortable": false,
+            "title": "User",
+            "type": "string"
+          },
+          "why": {
+            "description": "told or person: what the timer last did and why, in a few words",
+            "filterable": false,
+            "sortable": false,
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "intake"
+    ],
+    "version": 2,
+    "entityType": "ENTITY_TYPE"
+  }
+}

@@ -46,4 +46,4 @@ Harshal Kotti asked on 2026-11-16 whether Clavia's skills should live in the sam
 enterprise chat's (prd-work/pm/request-2026-11-16-settings-skills.md). On UAT a row of
 `e_skill_ai_agent` with `accessibleTo` `ai_agent/clavia_agent`, written with no deploy, was offered
 by Clavia's `loadSkill` and followed. He chose the same object. The save is
-`Legal Intake | Skills` (be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Create the skill, scoped to Clavia").
+`Legal Intake | Skills` (be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Create the skill, scoped to Clavia").

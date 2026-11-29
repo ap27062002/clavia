@@ -1,0 +1,620 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b05641b3765934f18495f5c",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b05641b3765934f18495f5c",
+  "version": 23,
+  "cachedAt": "2026-11-29T09:07:24.913Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b05641b3765934f18495f5c",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795515419794,
+    "deleted": false,
+    "deployedVersion": 20,
+    "deploymentState": {
+      "deployedAt": 1795689202806,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b080af290290b080786136f",
+      "deploymentNotes": "A form opened from a button under a reply carries that reply's thread to the submit",
+      "status": "DEPLOYED",
+      "version": 20,
+      "workflowVersion": 22
+    },
+    "description": "Clavia's Slack request form as Block Kit views (open, the in-place step, Edit details); the form automation of Clavia's Slack forms deployment. It calls no Slack method.",
+    "edges": [
+      {
+        "fromNodeId": "n_vStart",
+        "id": "next@n_vStart@n_vSet",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vSet",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vSet",
+        "id": "next@n_vSet@n_vTIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vTIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vTIf",
+        "id": "if@n_vTIf@n_vTpl",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vTpl",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_vTpl",
+        "id": "next@n_vTpl@n_vRIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vRIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vTIf",
+        "id": "next@n_vTIf@n_vRIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vRIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vRIf",
+        "id": "if@n_vRIf@n_vReq",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vReq",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_vReq",
+        "id": "next@n_vReq@n_vForm",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vForm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vRIf",
+        "id": "next@n_vRIf@n_vForm",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vForm",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vForm",
+        "id": "next@n_vForm@n_vPIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vPIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vPIf",
+        "id": "if@n_vPIf@n_vPress",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vPress",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_vPress",
+        "id": "next@n_vPress@n_vStop",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vStop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vPIf",
+        "id": "next@n_vPIf@n_vStop",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vStop",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b05641b3765934f18495f5c",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795635368203,
+    "lcName": "legal intake | slack form views",
+    "modifiedTime": 1795689210316,
+    "name": "Legal Intake | Slack Form Views",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sv-1",
+        "id": "n_vStart",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "ctx": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "errors": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "final": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "view": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": true,
+            "properties": {
+              "ctx": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "deployment": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "op": {
+                "title": "open, step or action",
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": true,
+                "title": "Slack payload",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sv-1",
+        "id": "n_vSet",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Read Legal Intake settings",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 869,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sv-1",
+        "id": "n_vTIf",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "step"
+              },
+              "property": "{{ n_vStart.outputs.op }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A form step (it lists templates)?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_vTIf@_sv-1@y",
+        "id": "n_vTpl",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": true
+                },
+                "property": "properties_live"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_template",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 100,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Read legal templates",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 869,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sv-1",
+        "id": "n_vRIf",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "action"
+              },
+              "property": "{{ n_vStart.outputs.op }}"
+            },
+            {
+              "filter": {
+                "operator": "MIN_LENGTH",
+                "value": "20"
+              },
+              "property": "{{ n_vStart.outputs.payload.actions[0].value }}"
+            },
+            {
+              "filter": {
+                "operator": "CONTAINS",
+                "value": "_2"
+              },
+              "property": "{{ n_vStart.outputs.payload.actions[0].action_id }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A press on a request (Edit details)?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1381,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_vRIf@_sv-1@y",
+        "id": "n_vReq",
+        "index": 6,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_vStart.outputs.payload.actions[0].value }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Read the request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sv-1",
+        "id": "n_vForm",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "errors": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "final": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "view": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "press": {
+                "type": "string"
+              },
+              "ctx": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "templates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "ctx": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// Legal Intake | Slack Form Views: Clavia's Slack request form, as Block Kit views. The agent's Slack forms deployment\n// opens what this returns, answers a form step with it in place, and sends the last step to Legal Intake | Slack Form\n// Submit; nothing here calls Slack. Block ids stay <mode>~<field>_v (action_id v), the ids the submit automation reads back.\ndef m = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef l = { Object v -> (v instanceof List) ? (List) v : [] }\ndef s = { Object v -> String t = v == null ? '' : v.toString().trim(); t.startsWith('{{') ? '' : t }\nMap p = m(binding.hasVariable('payload') ? payload : null)\nString what = s(binding.hasVariable('op') ? op : null)\nList tpls = l(binding.hasVariable('templates') ? templates : null)\nMap set = m(binding.hasVariable('settings') ? settings : null)\nMap req = m(binding.hasVariable('request') ? request : null)\nMap rp = m(req.properties)\nMap ctx = m(binding.hasVariable('ctx') ? ctx : null)\n// open-slack-form: a form opened from a button under one of Clavia's replies files its request in that reply's thread\nMap box = m(p.container), msg = m(p.message)\nString oCh = s(box.channel_id) ?: s(m(p.channel).id), oTs = s(msg.thread_ts) ?: s(box.thread_ts) ?: s(msg.ts) ?: s(box.message_ts)\nString oName = s(m(p.channel).name)\n// a private channel comes as \"privategroup\" and a DM as \"directmessage\": no name then\nif (oName in ['privategroup', 'directmessage'] || oName.startsWith('mpdm-')) oName = ''\nMap origin = (oCh ==~ /[CDG][A-Z0-9]+/ && oTs ==~ /\\d+\\.\\d+/) ? [channel: oCh, ts: oTs, name: oName] : [:]\nString teamWanted = s(m(m(set.channels).slack).teamId)\nString appWanted = s(m(m(set.channels).slack).appId)\n// a shortcut's payload names no app (no api_app_id); the webhook's signature check has already proved which app sent it\nboolean trusted = (!teamWanted || s(m(p.team).id) == teamWanted) && (!appWanted || !s(p.api_app_id) || s(p.api_app_id) == appWanted)\n\n// Slack writes links, mentions and channels as <url|text>, <@U1|name>, <#C1|name> and escapes & < >; Details shows them as a\n// person reads them\ndef plain = { String t -> t.replaceAll(/<(https?:[^|>]+)\\|([^>]+)>/, '$2 ($1)').replaceAll(/<(https?:[^>]+)>/, '$1')\n        .replaceAll(/<mailto:([^|>]+)(\\|[^>]*)?>/, '$1').replaceAll(/<#[A-Z0-9]+\\|([^>]*)>/, '#$1')\n        .replaceAll(/<@[A-Z0-9]+\\|([^>]+)>/, '@$1').replaceAll(/<@([A-Z0-9]+)>/, '@$1')\n        .replaceAll(/<!subteam\\^[A-Z0-9]+\\|@?([^>]+)>/, '@$1').replaceAll(/<!(here|channel|everyone)(\\|[^>]*)?>/, '@$1')\n        .replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&').trim() }\ndef pt = { String t -> [type: 'plain_text', text: t] }\ndef opt = { String t, String v -> [text: pt(t), value: v] }\ndef input = { String bid, String label, Map el, boolean optional ->\n    [type: 'input', block_id: bid + '_v', optional: optional, label: pt(label), element: el + [action_id: 'v']] }\ndef text = { String ph, boolean multi, String init ->\n    Map e = [type: 'plain_text_input', multiline: multi]; if (ph) e.placeholder = pt(ph); if (init) e.initial_value = init.take(3000); e }\ndef date = { String init -> Map e = [type: 'datepicker', placeholder: pt('Select a date')]; if (init) e.initial_date = init; e }\ndef files = { boolean docs -> Map e = [type: 'file_input', max_files: 5]; if (docs) e.filetypes = ['docx', 'pdf']; e }\ndef modal = { String title, String submit, List blocks -> [type: 'modal', title: pt(title), submit: pt(submit), close: pt('Cancel'), blocks: blocks] }\ndef tplOptions = { -> tpls.collect { Object o -> Map tp = m(m(o).properties); String k = s(tp.key); String n = s(tp.name) ?: s(tp.title) ?: k; k ? opt(n.take(75), k) : null }.findAll { it }.take(100) }\n// open-slack-form.r.it-first-asks-what-the-person-needs: two choices; a contract then asks whether it starts from our\n// template or their paper, so each of those steps can require its own field\ndef pick = { -> modal('Create request', 'Next', [input('pick~kind', 'What do you need?', [type: 'radio_buttons', options: [\n        opt('Ask legal a question', 'ask'), opt('Get a contract drafted or reviewed', 'contract')]], false)]) }\ndef startPick = { -> modal('Create request', 'Next', [input('pick~start', 'Start from', [type: 'radio_buttons', options: [\n        opt('Our template', 'ours'), opt('Their paper (upload it)', 'theirs')]], false)]) }\n// one kind's fields; a new request also asks for its template or files, an edit only for what can change\ndef kindBlocks = { String mode, String kind, Map v, boolean create ->\n    List b = []\n    if (kind == 'ask') {\n        b << input(mode + '~description', 'Details', text('What do you need from legal? Add whatever context helps.', true, s(v.detail)), false)\n        b << input(mode + '~needed_by', 'Due date', date(s(v.neededDay)), true)\n        if (create) b << input(mode + '~files', 'Attachment', files(false), true)\n    } else {\n        b << input(mode + '~title', 'Request title', text('e.g. Fleetwise Mobility — Enterprise MNDA', false, s(v.title)), false)\n        if (create && kind == 'ours') b << input('ours~template', 'Template', [type: 'static_select', placeholder: pt('Choose a template'), options: tplOptions()], false)\n        if (create && kind == 'theirs') b << input('theirs~files', 'Their document', files(true), false)\n        b << input(mode + '~counterparty', 'Counterparty name', text('e.g. Northwind EV Infrastructure', false, s(v.counterparty)), false)\n        b << input(mode + '~needed_by', 'Due date', date(s(v.neededDay)), true)\n        b << input(mode + '~address', 'Counterparty address', text('e.g. 14 Calder Street, Leeds LS1 4AB', false, s(v.address)), true)\n        b << input(mode + '~description', 'Details', text('Anything legal should know: the deal, the timing, what matters', true, s(v.detail)), true)\n    }\n    b\n}\n\nMap view = null\nboolean last = false\nString press = ''\nMap ctxOut = ctx\nString message = ''\nMap errors = null\nif (!trusted) {\n    // another workspace or app: show nothing\n} else if (what == 'open') {\n    if (s(p.type) == 'message_action') {\n        // Send to legal: the message becomes the question's details; its files cannot come with it (a form holds no files)\n        view = modal('Send to legal', 'Send', kindBlocks('ask', 'ask', [detail: plain(s(m(p.message).text))], true))\n        last = true\n    } else {\n        view = pick()\n    }\n} else if (what == 'step') {\n    Map vals = m(m(m(p.view).state).values)\n    String chosen = s(m(m(m(vals['pick~kind_v']).v).selected_option).value)\n    String start = s(m(m(m(vals['pick~start_v']).v).selected_option).value)\n    // ours / theirs as a first choice: a form opened before the two choices\n    if (start in ['ours', 'theirs'] || chosen in ['ask', 'ours', 'theirs']) {\n        String kind = start ?: chosen\n        // a contract opened from Fill in the form instead keeps what Clavia read through the start step\n        Map pre = m(ctx.pre)\n        view = modal('Create request', 'Submit', kindBlocks(kind, kind, kind == 'ask' ? [:] : [title: s(pre.title), detail: s(pre.details)], true))\n        last = true\n    } else if (chosen == 'contract') {\n        view = startPick()\n    } else if (vals.containsKey('pick~start_v')) {\n        errors = ['pick~start_v': 'Choose our template or their paper.']\n    } else {\n        errors = ['pick~kind_v': 'Choose what you need from legal.']\n    }\n} else if (what == 'action') {\n    Map act = m(l(p.actions) ? l(p.actions)[0] : null)\n    // the button's action_id suffix is the verb (_1 open, _2 edit, _3 view in Clavia); its value is the request id\n    String verb = ['1': 'open', '2': 'edit', '3': 'view', '4': 'raise', '5': 'notnow', '6': 'nohelp', '7': 'filled'][s(act.action_id).replaceAll(/^.*_(\\d+)$/, '$1')] ?: ''\n    String who = s(m(p.user).id)\n    if (verb == 'open') {\n        view = pick()\n        if (origin) ctxOut = ctx + [origin: origin]\n    } else if (verb in ['raise', 'notnow', 'nohelp']) {\n        // raise-from-channel: a press is the person's reply in the button's words; Legal Intake | Slack Press brings it to Clavia\n        press = [raise: 'Raise request', notnow: 'Not now', nohelp: \"This didn't help\"][verb]\n        last = true\n    } else if (verb == 'filled') {\n        // raise-from-channel: Fill in the form instead opens the form with the title, type and details Clavia read\n        Map read = [:]\n        try { read = m(new groovy.json.JsonSlurper().parseText(s(act.value) ?: '{}')) } catch (Exception ignored) { }\n        boolean question = s(read.type).toLowerCase() in ['advice', 'question', 'general question', 'legal question']\n        if (question) {\n            view = modal('Create request', 'Submit', kindBlocks('ask', 'ask', [detail: s(read.details) ?: s(read.title)], true))\n            last = true\n            if (origin) ctxOut = ctx + [origin: origin]\n        } else {\n            view = startPick()\n            ctxOut = ctx + [pre: [title: s(read.title).take(150), details: s(read.details).take(2900)]] + (origin ? [origin: origin] : [:])\n        }\n    } else if (verb == 'edit') {\n        Map th = m(rp.thread)\n        String number = s(rp.number) ?: 'this request'\n        if (!rp) {\n            message = 'That request could not be found.'\n        } else if (s(th.slackUserId) && s(th.slackUserId) != who) {\n            message = 'Only the person who raised ' + number + ' can edit its details.'\n        } else if (!s(th.slackUserId)) {\n            message = number + ' was not raised with the Slack form, so its details are edited in Clavia.'\n        } else if (s(rp.status) && s(rp.status) != 'new') {\n            message = 'Legal is already working on ' + number + '. Reply in its thread to add anything.'\n        } else {\n            String kind = s(rp.type) == 'Advice' ? 'ask' : (s(rp.paper) == 'theirs' ? 'theirs' : 'ours')\n            long nb = (rp.neededBy instanceof Number) ? (rp.neededBy as long) : 0L\n            // Create Request keeps the requester's date as the due date (dueSource requester) and may leave neededBy empty\n            if (nb == 0L && s(rp.dueSource) == 'requester' && rp.due instanceof Number) nb = rp.due as long\n            String tz = s(set.timezone) ?: 'Asia/Kolkata'\n            String day = nb > 0 ? java.time.Instant.ofEpochMilli(nb).atZone(java.time.ZoneId.of(tz)).toLocalDate().toString() : ''\n            Map v = [title: s(rp.title), detail: s(rp.detail), counterparty: s(rp.counterpartyName) ?: s(m(rp.counterparty).name),\n                     address: s(m(rp.counterparty).address), neededDay: day]\n            // no dots in a block id: the stored payload reads a dotted key as a path\n            view = modal('Edit details', 'Save', kindBlocks('edit:' + s(req.id) + ':' + kind, kind, v, false))\n            last = true\n        }\n    }\n}\nreturn [view: view, final: last, message: message, errors: errors, press: press, ctx: ctxOut]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "op": "{{ n_vStart.outputs.op }}",
+            "payload": "{{ n_vStart.outputs.payload }}",
+            "request": "{{ n_vReq.outputs }}",
+            "settings": "{{ n_vSet.outputs.objects[0].properties }}",
+            "templates": "{{ n_vTpl.outputs.objects }}",
+            "ctx": "{{ n_vStart.outputs.ctx }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The view, what to fix, or why not",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 869,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sv-1",
+        "id": "n_vPIf",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "MIN_LENGTH",
+                "value": "1"
+              },
+              "property": "{{ n_vForm.outputs.result.press }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A press that is a reply?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_vPIf@_sv-1@y",
+        "id": "n_vPress",
+        "index": 10,
+        "inputs": {
+          "automationId": "6b0700f057a853453f4fa700",
+          "runtimeConnections": {},
+          "synchronous": false,
+          "version": "-1",
+          "parameters": {
+            "payload": "{{ n_vStart.outputs.payload }}",
+            "words": "{{ n_vForm.outputs.result.press }}",
+            "deployment": "{{ n_vStart.outputs.deployment }}"
+          },
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Bring the press to Clavia (Legal Intake | Slack Press)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sv-1",
+        "id": "n_vStop",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "ctx": "{{ n_vForm.outputs.result.ctx }}",
+            "errors": "{{ n_vForm.outputs.result.errors }}",
+            "final": "{{ n_vForm.outputs.result.final }}",
+            "message": "{{ n_vForm.outputs.result.message }}",
+            "view": "{{ n_vForm.outputs.result.view }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 23,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

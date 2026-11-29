@@ -136,7 +136,7 @@ examples: [legal-request.delete.x.the-number-stays-used]
 proofs: []
 sources:
   - pm:answers.md "keep the number reserved so it is never handed out again"
-  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json "INCREMENT"
+  - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "INCREMENT"
 ```
 
 #### legal-request.delete.r.also-deletes-the-repository-copy · Deleting a request also deletes its signed copy in the Repository
@@ -177,7 +177,7 @@ examples: [legal-request.delete.x.a-lawyer-sees-no-delete, legal-request.delete.
 proofs: []
 sources:
   - pm:answers.md "a legal admin may delete any request, and the person a request is assigned to may delete that one whatever their level; this withdraws the legal-admin-only answer of 2026-10-29"
-  - be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json "Only a legal admin can delete a request, so nothing was deleted."
+  - be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_32.json "Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted."
   - fe:clavia/intake/RequestPage.tsx "const mayDelete = isLegalAdmin(signedIn) || (!!r?.assignee_user_id && r.assignee_user_id === followerId(people.me))"
   - fe:clavia/intake/IntakeListScreen.tsx "const mayDelete = (row: RequestRow) => isLegalAdmin(signedIn) || (!!meId && row.assignee_user_id === meId)"
 ```

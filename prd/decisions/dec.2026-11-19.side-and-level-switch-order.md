@@ -62,7 +62,7 @@ On QA (read 2026-11-19, today.md o.01) the old Legal team has 15 people and the 
 silent. The PM team is the reference; pm:request-2026-11-19-side-and-level-access.md asks for the model everywhere but says nothing about the order. The two rules the order must meet are Harshal Kotti's, in dec.2026-11-19.side-and-level-roles-given-by-six-teams.
 
 ### 4. What our code does today
-Gates read the old Legal team id and ids kept in code, and fall back to them when legalAccess is empty: legal-intake-settings.f.legal-access, be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_24.json "Read who counts as legal on this tenant" (today.md t.53, t.98).
+Gates read the old Legal team id and ids kept in code, and fall back to them when legalAccess is empty: legal-intake-settings.f.legal-access, be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_40.json "Read who counts as legal on this tenant" (today.md t.53, t.98).
 
 ### 5. Options
 1. Keys first, gates read only the new keys, everyone placed before the first such gate ships on the tenant, the old ones retired after nothing reads them.

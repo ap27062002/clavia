@@ -355,7 +355,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-tag-prompt-is-legals-only]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_22.json "w.remove('mentionsOutside')"
+  - be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_32.json "w.remove('mentionsOutside')"
   - be:docs/automations/exports/6adca357a9322f77ca4a339d_9.UAT.json "k != 'mentionsOutside'"
   - pm:answers.md "Lawyer admin and assignee"
   - fe:data/members.ts "export function asksAboutWordTags("

@@ -51,7 +51,7 @@ proofs: []
 sources:
   - pm:answers.md "the enterprise chat app's own record ai_agent_user_setting, one row per person"
   - fe:clavia/settings/SettingsTabs.tsx "if (draft === null || draft === stored) return setDraft(null)"
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "properties.{{ n_6ft0x.outputs.field }}"
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "properties.{{ n_6ft0x.outputs.field }}"
 ```
 
 The rail's name reads the saved full name first
@@ -74,8 +74,8 @@ examples: [ai-agent-user-setting.save-profile-field.x.a-guest-is-refused, ai-age
 proofs: []
 sources:
   - pm:answers.md "each person changes only their own profile"
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Not signed in. Nothing was saved."
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Refuse a guest or a run with no real signed-in user"
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Not signed in. Nothing was saved."
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Refuse a guest or a run with no real signed-in user"
 ```
 
 #### ai-agent-user-setting.save-profile-field.r.names-trimmed-instructions-as-typed · Names are trimmed and capped at 120 characters; instructions are kept as typed, up to 8000
@@ -93,8 +93,8 @@ questions: [q.settings-app-length-limits]
 examples: [ai-agent-user-setting.save-profile-field.x.a-name-too-long, ai-agent-user-setting.save-profile-field.x.ana-sets-her-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "int limit = field == 'instructions' ? 8000 : 120"
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "That is too long: a name can be at most 120 characters, the instructions at most 8000. Nothing was saved."
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "int limit = field == 'instructions' ? 8000 : 120"
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "That is too long: a name can be at most 120 characters, the instructions at most 8000. Nothing was saved."
 ```
 
 The trim matches the enterprise chat app's reading of a name. The two limits were set by the
@@ -116,8 +116,8 @@ questions: []
 examples: [ai-agent-user-setting.save-profile-field.x.an-email-field, ai-agent-user-setting.save-profile-field.x.ana-sets-her-name]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "That setting cannot be saved here. Nothing was saved."
-  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Refuse a field this automation does not save"
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "That setting cannot be saved here. Nothing was saved."
+  - be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Refuse a field this automation does not save"
 ```
 
 #### ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so · A save that fails keeps what was typed and says why under the box

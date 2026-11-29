@@ -45,4 +45,4 @@ may_change_if: the platform starts loading skills by id, or scopes names to thei
 
 ## 3. Why
 The check is in `Legal Intake | Skills`
-(be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "already exists. Pick another name.").
+(be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "already exists. Pick another name.").

@@ -507,7 +507,7 @@ sources:
   - pm:answers.md "Recommended: this plus names on paragraphs."
   - fe:data/liveSync.ts "export function namesByBlock(others: Presence[], me: string | undefined, nameOf: (userId: string) => string | null): Map<string, string[]> {"
   - fe:clavia/intake/LiveDocEditor.tsx "op: 'leave'"
-  - be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_16.json "15 s per session"
+  - be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_21.json "15 s per session"
 ```
 
 Who is where comes from `Legal Document | Presence` (`backend/docs/automations/legal-document-presence.md`),

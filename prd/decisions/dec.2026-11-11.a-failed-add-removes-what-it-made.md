@@ -54,7 +54,7 @@ The person whose contract words are in F5 and A5, and the client whose deal it i
 The PM team is the reference. His answer to this question is pm:answers.md "2A, but give user the message that it failed". It matches, for another case, his rule for a half-done create (q.obj-lb-request-create-half-done): pm:answers.md "undo everything and tell the person the submission failed", and his delete rule, pm:answers.md "deleting a document erases every version's copy".
 
 ### 4. What our code does today
-A failed doc call keeps no new handle: be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "a refused or failed doc call keeps no new artifact id". The platform door takes no erase: be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_23.json "method must be GET, POST or PUT". Book rule: legal-document.add.r.a-versions-editable-doc-cannot-be-made.
+A failed doc call keeps no new handle: be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json "a refused or failed doc call keeps no new artifact id". The platform door takes no erase: be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_23.json "method must be GET, POST or PUT". Book rule: legal-document.add.r.a-versions-editable-doc-cannot-be-made.
 
 ### 5. Options
 1. The same run removes the stored file at once and the editable doc once the erase call is proven (o.06), and the person is told the add failed (the PM's pick).

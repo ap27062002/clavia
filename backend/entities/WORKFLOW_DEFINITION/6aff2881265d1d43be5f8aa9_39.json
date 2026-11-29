@@ -1,0 +1,1034 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6aff2881265d1d43be5f8aa9",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6aff2881265d1d43be5f8aa9",
+  "version": 39,
+  "cachedAt": "2026-11-29T09:07:24.810Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6aff2881265d1d43be5f8aa9",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795197348294,
+    "deleted": false,
+    "deployedVersion": 26,
+    "deploymentState": {
+      "deployedAt": 1795856733798,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b0a995d188f367f771c0187",
+      "deploymentNotes": "An Outlook thread carries its deployment's email look",
+      "status": "DEPLOYED",
+      "version": 26,
+      "workflowVersion": 38
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_case",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_case",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_conv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_set",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_who",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_emIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_user",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_user",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pick",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_emIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pick",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_conv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dep",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dep",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_set",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pick",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_swIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_swIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_swho",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_swho",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nmIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_swIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_nmIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nmIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_name",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_name",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_where",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_nmIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_where",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_where",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_who",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_emIf",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6aff2881265d1d43be5f8aa9",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795782745884,
+    "lcName": "legal intake | channel sender",
+    "modifiedTime": 1795856737225,
+    "name": "Legal Intake | Channel Sender",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "isChannel": {
+                "type": "boolean"
+              },
+              "source": {
+                "type": "string"
+              },
+              "where": {
+                "type": "string"
+              },
+              "thread": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "submitter": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "matched": {
+                "type": "boolean"
+              },
+              "doorway": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "forwardedBy": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "guestUserId": {
+                "type": "string"
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "caseId": {
+                "type": "string",
+                "title": "Chat"
+              }
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_case",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.caseId }}"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "service_hub_case",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The chat",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1381,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_conv",
+        "index": 3,
+        "inputs": {
+          "object_type": "e_ai_agent_conversation_state",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.caseId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "e_ai_agent_conversation_state",
+        "title": "The chat's conversation state",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_set",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Intake settings",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_emIf",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_who.outputs.result.email }}",
+              "filter": {
+                "operator": "MIN_LENGTH",
+                "value": "1"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Did the channel give an email?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceVersion": 2,
+          "resourceName": "standard_entities_fetch_users_by_criteria",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_emIf@_rr-1@y",
+        "id": "n_user",
+        "index": 6,
+        "inputs": {
+          "projections": [
+            "id",
+            "name",
+            "contactDetails",
+            "applicationId"
+          ],
+          "criteria": {
+            "field": "contactDetails.email",
+            "op": "EQUAL",
+            "values": [
+              "{{ n_who.outputs.result.email }}"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Standard entities",
+        "title": "The platform user with that email",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_pick",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "isChannel": {
+                "type": "boolean"
+              },
+              "source": {
+                "type": "string"
+              },
+              "where": {
+                "type": "string"
+              },
+              "thread": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "submitter": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "matched": {
+                "type": "boolean"
+              },
+              "doorway": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "needName": {
+                "type": "boolean"
+              },
+              "lookup": {
+                "type": "string"
+              },
+              "overrides": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "forwardedBy": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "guestUserId": {
+                "type": "string"
+              },
+              "needWho": {
+                "type": "boolean"
+              },
+              "slackUser": {
+                "type": "string"
+              },
+              "whoOverrides": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "channelName": {
+                "type": "string"
+              },
+              "conv": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "channels": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "dep": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "appId": {
+                "type": "string"
+              },
+              "mailReply": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{' + '{') || s == 'error') ? '' : s }\ndef g = { String k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\nMap td = asMap(asMap(g('conv')).triggerDetails)\nMap ti = asMap(td.triggerInput)\nString source = [slack: 'slack', azure_bot: 'teams', microsoft_outlook: 'outlook', gmail: 'gmail'][str(g('channelName')).toLowerCase()] ?: ''\nif (!source || str(td.triggerDeploymentId) == '') return [isChannel: false, source: '', where: '', thread: [:], submitter: [:], matched: false, doorway: '', email: '', needName: false, lookup: '', overrides: [:]]\nMap cfg = asMap(asMap(g('channels'))[source])\nString email = str(td.triggeredByUserEmail)\nString name = str(td.triggeredByUserName)\nString where = '', doorway = '', lookup = ''\nMap thread = [:]\nMap fwdBy = [:]\nboolean trusted = true\nif (source == 'slack') {\n    Map ev = asMap(ti.event)\n    String ch = str(ev.channel)\n    // LB-1040: where is the words legal reads on the request: a direct message says so, and a channel's name is read\n    // after this step (n_name); the doorway and the thread keep the channel id\n    where = ch.startsWith('D') ? 'Direct message' : ''\n    lookup = ch.startsWith('D') ? '' : ch\n    String legal = str(cfg.legalChannelId)\n    // a thread opened by tagging Clavia is a mention, in legal's own channel too\n    doorway = ch.startsWith('D') ? 'dm' : (legal && ch == legal && str(ev.type) != 'app_mention' ? 'own-channel' : 'mention')\n    thread = [app: 'slack', channel: ch, ts: str(ev.thread_ts) ?: str(ev.ts)]\n} else if (source == 'teams') {\n    Map conv = asMap(ti.conversation), chan = asMap(asMap(ti.channelData).channel), team = asMap(asMap(ti.channelData).team)\n    String convId = str(conv.id), type = str(conv.conversationType) ?: (str(conv.isGroup) == 'true' ? 'groupChat' : ''), legal = str(cfg.legalChannelId)\n    String base = convId.tokenize(';') ? convId.tokenize(';')[0] : ''\n    def root = convId =~ /;messageid=([^;]+)/\n    doorway = type == 'personal' ? 'dm' : (legal && str(chan.id) == legal ? 'own-channel' : 'mention')\n    where = type == 'personal' ? 'Direct message' : (str(chan.name) ?: str(conv.name) ?: (type == 'groupChat' ? 'Group chat' : (str(chan.id) ?: base)))\n    thread = [app: 'teams', team: str(team.id), channel: str(chan.id) ?: base, ts: root.find() ? root.group(1) : str(ti.id)]\n    name = name ?: str(asMap(ti.from).name)\n} else {\n    boolean outlook = source == 'outlook'\n    def address = { Object r -> str(asMap(asMap(r).emailAddress).address) }\n    List to = (outlook ? asList(ti.toRecipients).collect(address) : asList(asMap(ti.to).toEmails).collect { str(it) }).findAll { it }\n    List cc = (outlook ? asList(ti.ccRecipients).collect(address) : asList(asMap(ti.cc).ccEmails).collect { str(it) }).findAll { it }\n    List headers = outlook ? asList(ti.internetMessageHeaders) : asList(asMap(asMap(ti.raw).payload).headers)\n    def header = { String h -> str(asMap(headers.find { str(asMap(it).name).equalsIgnoreCase(h) }).value) }\n    String box = str(cfg.mailbox) ?: str(ti.mailbox) ?: header('Delivered-To')\n    where = box ?: (to ? to[0] : (cc ? cc[0] : ''))\n    doorway = box && !to.any { it.equalsIgnoreCase(box) } && cc.any { it.equalsIgnoreCase(box) } ? 'cc' : 'mailbox'\n    Map from = outlook ? asMap(asMap(ti.from).emailAddress) : [address: asMap(ti.from).fromEmail, name: asMap(ti.from).fromName]\n    email = email ?: str(from.address)\n    Map orig = asMap(asMap(g('mailReply')).originalSender)\n    if (str(orig.email)) { fwdBy = asMap(asMap(g('mailReply')).forwardedBy); email = str(orig.email); name = str(orig.name) ?: email }\n    name = (name ?: str(from.name)).replaceAll(/^[\"']+|[\"']+$/, '')\n    thread = outlook ? [app: 'outlook', mailbox: where, conversationId: str(ti.conversationId), ts: str(ti.internetMessageId) ?: str(ti.id)]\n                     : [app: 'gmail', mailbox: where, threadId: str(ti.threadId) ?: str(asMap(ti.raw).threadId), ts: str(ti.id)]\n    // a From the receiving server could not verify is kept as an address only (PRD legal-request.match-channel-sender)\n    String auth = (str(ti.authenticationResults) + ' ' + headers.findAll { str(asMap(it).name).equalsIgnoreCase('Authentication-Results') }.collect { str(asMap(it).value) }.join(' ')).toLowerCase()\n    trusted = !(auth =~ /dmarc=fail/) && !((auth =~ /spf=(soft)?fail/) && (auth =~ /dkim=fail/))\n}\nList users = g('users') instanceof Collection ? (g('users') as List) : []\n// Fetch Users By Criteria hands over User beans on a live run, maps only in a test\ndef field = { Object o, String f -> try { o instanceof Map ? o.get(f) : o?.\"$f\" } catch (ignored) { null } }\nList same = trusted && email ? users.findAll { Object o -> (str(field(o, 'email')) ?: str(field(field(o, 'contactDetails'), 'email'))).equalsIgnoreCase(email) } : []\n// LB-1028: one email can have a user in each app and one on the platform. Take this app's user, else the platform user (no app); never another app's\nString appId = str(g('appId'))\nObject u = same.find { Object o -> appId && str(field(o, 'applicationId')) == appId } ?: same.find { Object o -> !str(field(o, 'applicationId')) }\nString uName = u ? str(field(u, 'name')) : ''\nMap submitter = u ? [userId: str(field(u, 'id')), name: uName && !uName.equalsIgnoreCase(email) ? uName : (name ?: uName), email: email] : [name: name ?: email, email: email]\n// LB-953: the deployment the ask came through and its connection, read now as the system, so whoever answers can send\nMap depCtx = asMap(asMap(asMap(asMap(g('dep')).properties).trigger).context)\n// a deployment that runs each message as its sender runs an unmatched sender as its guest user\nMap depIn = asMap(asMap(asMap(asMap(g('dep')).properties).trigger).inputs)\nString guestUserId = str(depIn.runAsSender) == 'true' && str(depIn.runAsGuestUserId) ==~ /[1-9][0-9]*/ ? str(depIn.runAsGuestUserId) : ''\nthread = thread + [deploymentId: str(td.triggerDeploymentId), connectionId: str(depCtx.connectionId)].findAll { k, v -> v }\n// the deployment's email look travels with the thread: a later post (Post To Outlook) may run as a user who cannot read the deployment\nMap emailIn = depIn.findAll { k, v -> k.toString().startsWith('email') && str(v) }\nif (source == 'outlook' && emailIn) thread.email = emailIn\nif (source == 'slack' && !thread.team) { String tm = str(asMap(ti.event).team) ?: str(ti.team_id); if (tm) thread.team = tm }\n// the name is read through the deployment's own Slack connection; with none, nothing is read and the source shows alone\nString conn = str(thread.connectionId)\nboolean needName = lookup != '' && conn != ''\n// dec.2026-11-27.a-slack-person-reads-as-slack-shows-them: a Slack sender is named on the request as Slack shows them, read the same way\nString slackUser = source == 'slack' ? str(asMap(ti.event).user) : ''\nboolean needWho = slackUser ==~ /[UW][A-Z0-9]+/ && conn != ''\nreturn [isChannel: true, source: source, where: where, thread: thread, submitter: submitter, matched: u != null, doorway: doorway, email: email,\n        needName: needName, lookup: needName ? lookup : '', overrides: needName ? [slack: conn] : [:], forwardedBy: fwdBy, guestUserId: guestUserId,\n        needWho: needWho, slackUser: needWho ? slackUser : '', whoOverrides: needWho ? [slack: conn] : [:]]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "channelName": "{{ n_case.outputs.objects[0].properties.channelName }}",
+            "conv": "{{ n_conv.outputs.properties }}",
+            "users": "{{ n_user.outputs.users }}",
+            "channels": "{{ n_set.outputs.objects[0].properties.channels }}",
+            "dep": "{{ n_dep.outputs }}",
+            "appId": "=IF(ISBLANK({{ n_set.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_set.outputs.objects[0].properties.legalAccess.applicationId }})",
+            "mailReply": "{{ n_case.outputs.objects[0].properties.customProperties.mailReply }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Who sent it, and where",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_swIf",
+        "index": 15,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_pick.outputs.result.needWho }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Is it a Slack sender to look up?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_swIf@_rr-1@y",
+        "id": "n_swho",
+        "index": 16,
+        "inputs": {
+          "automationId": "66acfe1b663a6211bbc40233",
+          "runtimeConnections": "{{ n_pick.outputs.result.whoOverrides }}",
+          "synchronous": true,
+          "parameters": {
+            "userId": "{{ n_pick.outputs.result.slackUser }}",
+            "token_type": "bot_token"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Who sent it, as Slack shows them",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_nmIf",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_pick.outputs.result.needName }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Does the channel need its name read?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_nmIf@_rr-1@y",
+        "id": "n_name",
+        "index": 11,
+        "inputs": {
+          "automationId": "6b05da4ae470c31b901aaef0",
+          "runtimeConnections": "{{ n_pick.outputs.result.overrides }}",
+          "synchronous": true,
+          "parameters": {
+            "channel": "{{ n_pick.outputs.result.lookup }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "The channel's name, from Slack",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_where",
+        "index": 12,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "where": {
+                "type": "string"
+              },
+              "submitter": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "pick": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "named": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "person": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{' + '{') || s == 'null') ? '' : s }\nMap p = asMap(binding.hasVariable('pick') ? pick : null)\nString where = str(p.where)\n// LB-1040: a Slack channel reads as #<its name>; when Slack gave no name, where stays '' and the request shows its source alone\nif (!where && (p.needName == true || str(p.needName) == 'true')) {\n    Map r = asMap(binding.hasVariable('named') ? named : null)\n    Map res = r.containsKey('result') ? asMap(r.result) : r\n    String name = str(res.name).replaceAll(/^#+/, '')\n    if (name) where = '#' + name\n}\n// a Slack sender is named as Slack shows them: the display name, else the full name; a failed lookup keeps the name picked\nMap pr = asMap(binding.hasVariable('person') ? person : null)\nMap who = pr.containsKey('result') ? asMap(pr.result) : pr\nString shown = [who.displayName, who.realName].collect { str(it) }.find { it && it != 'error' } ?: ''\nMap submitter = asMap(p.submitter)\nif (shown && submitter) submitter = submitter + [name: shown]\nreturn [where: where, submitter: submitter]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "pick": "{{ n_pick.outputs.result }}",
+            "named": "{{ n_name.outputs }}",
+            "person": "{{ n_swho.outputs }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Where, as legal reads it",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_stop",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "isChannel": "{{ n_pick.outputs.result.isChannel }}",
+            "source": "{{ n_pick.outputs.result.source }}",
+            "where": "{{ n_where.outputs.result.where }}",
+            "thread": "{{ n_pick.outputs.result.thread }}",
+            "submitter": "{{ n_where.outputs.result.submitter }}",
+            "matched": "{{ n_pick.outputs.result.matched }}",
+            "doorway": "{{ n_pick.outputs.result.doorway }}",
+            "email": "{{ n_pick.outputs.result.email }}",
+            "forwardedBy": "{{ n_pick.outputs.result.forwardedBy }}",
+            "guestUserId": "{{ n_pick.outputs.result.guestUserId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1381,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_dep",
+        "index": 9,
+        "inputs": {
+          "object_type": "ai_agent_deployment",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_conv.outputs.properties.triggerDetails.triggerDeploymentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "e_ai_agent_conversation_state",
+        "title": "The deployment it came through",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_who",
+        "index": 14,
+        "inputs": {
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "conv": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "mailReply": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "compile_static": false,
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> String s = v == null ? '' : v.toString().trim(); (s.startsWith('{{') || s == 'null') ? '' : s }\n\nMap conv = asMap(binding.hasVariable('conv') ? binding.getVariable('conv') : null)\nString orig = str(asMap(asMap(binding.hasVariable('mailReply') ? binding.getVariable('mailReply') : null).originalSender).email)\nreturn [email: orig ?: str(asMap(conv.triggerDetails).triggeredByUserEmail)]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "conv": "{{ n_conv.outputs.properties }}",
+            "mailReply": "{{ n_case.outputs.objects[0].properties.customProperties.mailReply }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "cacheConfig": {
+            "enabled": false,
+            "usagePolicy": "ALWAYS",
+            "useInMemoryCache": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Whose address to match (a forward: its original sender)",
+        "type": "ACTION"
+      }
+    ],
+    "ownerUserId": -1,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 39,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

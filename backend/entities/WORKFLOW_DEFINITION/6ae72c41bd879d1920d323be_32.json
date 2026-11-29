@@ -1,0 +1,842 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ae72c41bd879d1920d323be",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ae72c41bd879d1920d323be",
+  "version": 32,
+  "cachedAt": "2026-11-29T09:07:24.827Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ae72c41bd879d1920d323be",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794322907291,
+    "deleted": false,
+    "deployedVersion": 18,
+    "deploymentState": {
+      "deployedAt": 1795634195830,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b07341394d94803aac98772",
+      "deploymentNotes": "LB-620 fix: Groovy steps read the roles list as any collection (fetch_users_roles returns a Set), so legal users see every request again",
+      "status": "DEPLOYED",
+      "version": 18,
+      "workflowVersion": 31
+    },
+    "description": "Reads one legal_request by request number, row id or draft chat id for the signed-in caller. Legal or Admin role holders may read any row that is not removed; anyone else only rows they submitted or sit on the deal team of, and drafts only when they submitted them. Not found and not yours give the same answer. portalToken is never returned.",
+    "edges": [
+      {
+        "fromNodeId": "n_lgAcc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lti0z",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lti0z",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_b6ix4",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_lti0z",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dp3sz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_b6ix4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_dp3sz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dp3sz",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_qdr3e",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qdr3e",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pv4tj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_qdr3e",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ke6xi",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_pv4tj",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bbd35",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pv4tj",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cvufl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bbd35",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cvufl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cvufl",
+        "name": "success",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_td4ce",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cvufl",
+        "name": "error",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sft3l",
+        "type": "error"
+      },
+      {
+        "fromNodeId": "n_td4ce",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_5car4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_5car4",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7ukj7",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_5car4",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9llmx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7ukj7",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_9llmx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_dmd4v",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ae72c41bd879d1920d323be",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795522431287,
+    "lcName": "legal intake | get request (gated)",
+    "modifiedTime": 1795634203743,
+    "name": "Legal Intake | Get Request (gated)",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "l9x0b-1",
+        "id": "n_dmd4v",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "row": {
+                "type": "object"
+              },
+              "success": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "success",
+              "message"
+            ],
+            "type": "object"
+          },
+          "setup": {
+            "properties": {
+              "draft_case_id": {
+                "title": "Draft chat id",
+                "type": "string"
+              },
+              "id": {
+                "title": "Row id",
+                "type": "string"
+              },
+              "request_key": {
+                "title": "Request number (RQ-…)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "l9x0b-1",
+        "id": "n_lti0z",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              },
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}"
+            },
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
+            },
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": -1
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Gate: refuse anonymous callers and missing, 0 or -1 user ids (the code step re-checks the string form)",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lti0z@l9x0b-1@y",
+        "id": "n_b6ix4",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "message": "Not signed in",
+            "row": {},
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse: not signed in",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "l9x0b-1",
+        "id": "n_dp3sz",
+        "index": 4,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles (a failed read counts as not legal: the Default role cannot read users)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "l9x0b-1",
+        "id": "n_qdr3e",
+        "index": 5,
+        "inputs": {
+          "output": {
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "filter": {
+                "type": "object"
+              },
+              "isLegal": {
+                "type": "boolean"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "seesAll": {
+                "type": "boolean"
+              },
+              "uid": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "anon": {
+                "type": "boolean"
+              },
+              "draft_case_id": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "legalAccess": {
+                "type": "object"
+              },
+              "request_key": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "// who is on which side and at which level: the role ids in legal_intake_settings.legalAccess, with no id in code and no fallback (legal-request.r.a-person-is-one-team-and-one-role, dec.2026-11-19.side-and-level-roles-given-by-six-teams)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nROLE_IDS_T = { Object o -> (o instanceof Collection || o instanceof Object[]) ? o.collect { it == null ? '' : it.toString().trim() }.findAll { it } : [] }\nLEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.legalSideRoleIds); NON_LEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.nonLegalSideRoleIds)\nADMIN_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.adminRoleIds); SENIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.seniorRoleIds); JUNIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.juniorRoleIds)\n// an empty or unreadable setting refuses: nobody gets in by default\nACCESS_SET_T = !LEGAL_SIDE_T.isEmpty() && !NON_LEGAL_SIDE_T.isEmpty() && !ADMIN_LEVEL_T.isEmpty() && !SENIOR_LEVEL_T.isEmpty() && !JUNIOR_LEVEL_T.isEmpty()\nACCESS_UNSET_T = 'Who counts as Legal is not set up on this tenant (Settings, legalAccess), so nothing was done.'\n// the caller's app roles (standard_entities_fetch_users_roles) as text: userRoles may not arrive as a Groovy List, so ids are matched against its text; a failed read holds no role\nROLE_TEXT_T = { Object r -> try { if (r == null) return ''; if (r instanceof Collection || r instanceof Object[]) return String.valueOf(r as List); Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r.userRoles; return ur == null ? '' : String.valueOf(ur) } catch (Exception e) { return '' } }\nHOLDS_T = { String t, List ids -> t != '' && ids.any { t.contains(it) } }\ndef arg = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? new ArrayList((Collection) v) : [] }\n// an id can arrive as a number: 520396.0 is the same person as \"520396\"\ndef str = { Object v ->\n    if (v == null) return ''\n    if (v instanceof Number && ((Number) v).doubleValue() == Math.rint(((Number) v).doubleValue())) return String.valueOf(((Number) v).longValue())\n    return v.toString().trim()\n}\nMap legalAccessIn = asMap(arg('legalAccess'))\nMap res = [ok: false, error: '', isLegal: false, seesAll: false, uid: '', filter: [:]]\nString uid = str(arg('userId'))\nObject anon = arg('anon')\nif (anon == true || str(anon) == 'true' || uid in ['', '0', '-1', 'undefined', 'null']) {\n    res.error = 'Not signed in'\n    return res\n}\nres.uid = uid\nif (!ACCESS_SET_T) {\n    res.error = ACCESS_UNSET_T\n    return res\n}\nList mine = asList(asMap(arg('roles')).userRoles).collect { str(it) }\n// a person reads the requests they are on: raised, assigned or on the deal team; an Admin of either side reads every request\n// (legal-request.r.who-may-read-a-request, legal-request.r.roles-widen-who-may-read, dec.2026-11-23.a-level-narrows-which-requests-a-person-reads, LB-1023).\n// A Senior's reportees are not stored yet (f.2026-11-23-no-reporting-line-for-a-seniors-reportees). isLegal still decides the view\nString roleText = ROLE_TEXT_T(arg('roles'))\nres.isLegal = HOLDS_T(roleText, LEGAL_SIDE_T)\nres.seesAll = HOLDS_T(roleText, ADMIN_LEVEL_T)\nList keys = []\nif (str(arg('request_key'))) keys << [op: 'EQUAL', field: 'properties_number', values: [str(arg('request_key'))]]\nif (str(arg('id'))) keys << [op: 'EQUAL', field: 'id', values: [str(arg('id'))]]\nif (str(arg('draft_case_id'))) keys << [op: 'EQUAL', field: 'properties_draftCaseId', values: [str(arg('draft_case_id'))]]\nif (keys.size() != 1) {\n    res.error = 'Give exactly one of request_key, id or draft_case_id'\n    return res\n}\nres.filter = [op: 'AND', values: [keys[0], [op: 'NOT_EQUAL', field: 'properties_removed', values: [true]]]]\nres.ok = true\nreturn res\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "anon": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "draft_case_id": "{{ n_dmd4v.outputs.draft_case_id }}",
+            "id": "{{ n_dmd4v.outputs.id }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
+            "request_key": "{{ n_dmd4v.outputs.request_key }}",
+            "roles": "{{ n_dp3sz.outputs }}",
+            "userId": "{{ __RUN__.outputs.userId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Check the key and build the lookup filter",
+        "title": "Execute Groovy",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_qdr3e@l9x0b-1@success",
+        "id": "n_pv4tj",
+        "index": 6,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              },
+              "property": "{{ n_qdr3e.outputs.result.ok }}"
+            },
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ n_qdr3e.outputs.result.ok }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse bad input",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pv4tj@n_qdr3e@l9x0b-1@success@y",
+        "id": "n_bbd35",
+        "index": 7,
+        "inputs": {
+          "result": {
+            "message": "{{ n_qdr3e.outputs.result.error }}",
+            "row": {},
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the input error",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "MANUAL",
+        "groupId": "n_qdr3e@l9x0b-1@success",
+        "id": "n_cvufl",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "resolvedFilter": {
+              "filter": "{{ n_qdr3e.outputs.result.filter }}"
+            }
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 5,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "MANUAL"
+        },
+        "skip": false,
+        "subTitle": "Fetch the matching request (after the gate)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cvufl@n_qdr3e@l9x0b-1@success@success",
+        "id": "n_td4ce",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "properties": {
+              "found": {
+                "type": "boolean"
+              },
+              "row": {
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "properties": {
+              "isLegal": {
+                "type": "boolean"
+              },
+              "objects": {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "seesAll": {
+                "type": "boolean"
+              },
+              "uid": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "code": "// the submitter and an Admin see a request; its assignee and deal team too once it is submitted (a draft has no number yet).\n// Being on the legal side no longer reads a request one is not on (LB-1023)\ndef arg = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? new ArrayList((Collection) v) : [] }\ndef str = { Object v ->\n    if (v == null) return ''\n    if (v instanceof Number && ((Number) v).doubleValue() == Math.rint(((Number) v).doubleValue())) return String.valueOf(((Number) v).longValue())\n    return v.toString().trim()\n}\nString me = str(arg('uid'))\nObject legalIn = arg('isLegal')\nboolean legal = legalIn == true || str(legalIn) == 'true'\nObject allIn = arg('seesAll')\nboolean all = allIn == true || str(allIn) == 'true'\nMap row = null\nfor (Object x : asList(arg('objects'))) {\n    Map o = asMap(x)\n    Map p = [:] + asMap(o.properties)\n    boolean mine = me && str(asMap(p.submitter).userId) == me\n    boolean team = me && asList(p.dealTeam).any { str(asMap(it).userId) == me }\n    boolean asg = me && str(p.assignee) == me\n    boolean draft = p.status == 'draft' || !str(p.number)\n    if (draft ? (all || mine) : (all || mine || asg || team)) {\n        p.remove('portalToken')\n        p.id = o.id\n        row = p\n        break\n    }\n}\nreturn row == null ? [found: false, row: [:]] : [found: true, row: row]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "isLegal": "{{ n_qdr3e.outputs.result.isLegal }}",
+            "objects": {
+              "items": "{{ n_cvufl.outputs.objects[0] }}",
+              "source": "{{ n_cvufl.outputs.objects }}",
+              "ua:type": "mappedArray"
+            },
+            "seesAll": "{{ n_qdr3e.outputs.result.seesAll }}",
+            "uid": "{{ n_qdr3e.outputs.result.uid }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Keep the row only if the caller may read it, and strip portalToken",
+        "title": "Execute Groovy",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cvufl@n_qdr3e@l9x0b-1@success@success",
+        "id": "n_5car4",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": false
+              },
+              "property": "{{ n_td4ce.outputs.result.found }}"
+            },
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ n_td4ce.outputs.result.found }}"
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not found or not yours?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_5car4@n_cvufl@n_qdr3e@l9x0b-1@success@success@y",
+        "id": "n_7ukj7",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "message": "Request not found",
+            "row": {},
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the same answer for both",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cvufl@n_qdr3e@l9x0b-1@success@success",
+        "id": "n_9llmx",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "message": "=\"\"",
+            "row": "{{ n_td4ce.outputs.result.row }}",
+            "success": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the row",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_cvufl@n_qdr3e@l9x0b-1@success@error",
+        "id": "n_sft3l",
+        "index": 13,
+        "inputs": {
+          "result": {
+            "message": "Could not read the request",
+            "row": {},
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the read failure",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_qdr3e@l9x0b-1@error",
+        "id": "n_ke6xi",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "message": "Could not check access",
+            "row": {},
+            "success": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Return the access-check failure",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "l9x0b-1",
+        "id": "n_lgAcc",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      }
+    ],
+    "ownerUserId": -1,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [
+      "AI Generated",
+      "Nebula"
+    ],
+    "version": 32,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

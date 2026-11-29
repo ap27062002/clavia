@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b049207f745a73a0ca60522",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b049207f745a73a0ca60522",
+  "version": 0,
+  "cachedAt": "2026-11-29T09:07:24.916Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b049207f745a73a0ca60522",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [
+      "slack"
+    ],
+    "createdTime": 1795461639751,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1795461640068,
+      "deployedBy": 197426,
+      "deployedDefinitionId": "6b0492079dfe5303184b8e81",
+      "deploymentNotes": "Slack message shortcut Send to legal",
+      "status": "PAUSED",
+      "version": 1,
+      "workflowVersion": 0
+    },
+    "description": "Slack message shortcut \"Send to legal\": a one-step Ask legal form with the message as its Details; Legal Intake | Slack Form Submit files it",
+    "edges": [
+      {
+        "fromNodeId": "n_iyRlp",
+        "id": "next@n_iyRlp@n_zrhra",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zrhra",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zrhra",
+        "id": "next@n_zrhra@n_wb1YD",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wb1YD",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wb1YD",
+        "id": "if@n_wb1YD@n_C5RgE",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_C5RgE",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_C5RgE",
+        "id": "next@n_C5RgE@n_XQBME",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_XQBME",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_wb1YD",
+        "id": "next@n_wb1YD@n_fMYa3",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fMYa3",
+        "type": "next"
+      }
+    ],
+    "id": "6b049207f745a73a0ca60522",
+    "lastModifiedBy": 197426,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795516920266,
+    "lcName": "legal intake | slack send to legal",
+    "modifiedTime": 1795516920266,
+    "name": "Legal Intake | Slack Send To Legal",
+    "nodes": [
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3019,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_on_button_click"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y1v9R-1",
+        "id": "n_iyRlp",
+        "index": 1,
+        "inputs": {},
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "On button click or form submit",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3060,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_open_view",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_Y1v9R-1",
+        "id": "n_zrhra",
+        "index": 2,
+        "inputs": {
+          "submitText": "Send",
+          "Blocks": [
+            {
+              "blockType": "plainTextInput",
+              "plainTextInputBlock": {
+                "type": "input",
+                "block_id": "ask~description",
+                "optional": false,
+                "label": {
+                  "type": "plain_text",
+                  "text": "Details"
+                },
+                "element": {
+                  "type": "plain_text_input",
+                  "multiline": true,
+                  "action_id": "v",
+                  "initial_value": "{{ n_iyRlp.outputs.message.text }}"
+                }
+              }
+            },
+            {
+              "blockType": "plainTextInput",
+              "plainTextInputBlock": {
+                "type": "input",
+                "block_id": "ask~needed_by",
+                "optional": true,
+                "label": {
+                  "type": "plain_text",
+                  "text": "Needed by"
+                },
+                "element": {
+                  "type": "datepicker",
+                  "action_id": "v",
+                  "placeholder": {
+                    "type": "plain_text",
+                    "text": "Select a date"
+                  }
+                }
+              }
+            },
+            {
+              "blockType": "plainTextInput",
+              "plainTextInputBlock": {
+                "type": "input",
+                "block_id": "ask~files",
+                "optional": true,
+                "label": {
+                  "type": "plain_text",
+                  "text": "Attachment"
+                },
+                "element": {
+                  "type": "file_input",
+                  "action_id": "v",
+                  "max_files": 5
+                }
+              }
+            }
+          ],
+          "trigger_id": "{{ n_iyRlp.outputs.trigger_id }}",
+          "closeText": "Cancel",
+          "private_metadata": "6b041a7c9d836a3dd1c9253e",
+          "type": "modal",
+          "title": "Send to legal",
+          "clear_on_close": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Open Send to legal",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 869,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y1v9R-1",
+        "id": "n_wb1YD",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_zrhra.outputs.ok }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Did Slack refuse to open it?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "slack",
+          "resourceVersion": 3060,
+          "connectionId": "6afec1237758030c417ef761",
+          "resourceName": "slack_respond_to_button_click",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_wb1YD@_Y1v9R-1@y",
+        "id": "n_C5RgE",
+        "index": 4,
+        "inputs": {
+          "payload": {
+            "response_type": "ephemeral",
+            "replace_original": false,
+            "text": "The form did not open in time. Use Send to legal on the message again."
+          },
+          "buttonURL": "{{ n_iyRlp.outputs.response_url }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Slack",
+        "title": "Tell the presser to press again",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wb1YD@_Y1v9R-1@y",
+        "id": "n_XQBME",
+        "index": 5,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y1v9R-1",
+        "id": "n_fMYa3",
+        "index": 6,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "version": 0,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

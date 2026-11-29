@@ -1,0 +1,688 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6add009bf14ba609d4f885d9",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6add009bf14ba609d4f885d9",
+  "version": 43,
+  "cachedAt": "2026-11-29T09:07:24.808Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6add009bf14ba609d4f885d9",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1792868507279,
+    "deleted": false,
+    "deployedVersion": 28,
+    "deploymentState": {
+      "deployedAt": 1795634201961,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b07341994d94803aac987fd",
+      "deploymentNotes": "LB-321: an added person's deal-team side comes from their side role (Legal access: legal, otherwise business); the caller's side is ignored.",
+      "status": "DEPLOYED",
+      "version": 28,
+      "workflowVersion": 42
+    },
+    "description": "Adds a UnifyApps user to a request's deal team or removes one.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_req",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_req",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_user",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_user",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iq7ur",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iq7ur",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iadyb",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iadyb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_aRole",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_plan",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uffcz",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uffcz",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_save",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_uffcz",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_save",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_act",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_act",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stop",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_aRole",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_plan",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6add009bf14ba609d4f885d9",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795611050113,
+    "lcName": "legal intake | change deal team",
+    "modifiedTime": 1795634203673,
+    "name": "Legal Intake | Change Deal Team",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "title": "Request",
+                "type": "string"
+              },
+              "op": {
+                "description": "add | remove",
+                "title": "Op",
+                "type": "string"
+              },
+              "side": {
+                "description": "ignored: the side comes from the person's side role (Legal access: legal, otherwise business)",
+                "title": "Side",
+                "type": "string"
+              },
+              "title": {
+                "description": "add: their title on this deal, e.g. Account Executive",
+                "title": "Title",
+                "type": "string"
+              },
+              "userId": {
+                "description": "The UnifyApps user to add or remove",
+                "title": "User",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "userId"
+            ],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3072,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_req",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.id }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_lookup_entities",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_user",
+        "index": 3,
+        "inputs": {
+          "filter": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.userId }}"
+                }
+              }
+            ]
+          },
+          "lookupType": "USER",
+          "page": {
+            "limit": 1,
+            "offset": 0
+          },
+          "fields": [
+            "id",
+            "name",
+            "username",
+            "deleted"
+          ],
+          "type": "ByQuery"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Lookup Request",
+        "title": "The user",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_iq7ur",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who is on which side and at which level (Settings legalAccess; a failed read counts nobody in)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_iadyb",
+        "index": 5,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_iq7ur.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_iq7ur.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles in the app (a failed read holds no role)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_aRole",
+        "index": 6,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_iq7ur.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_iq7ur.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ n_start.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the added person's roles in the app (a failed read holds no role)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_plan",
+        "index": 7,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "activity": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "user": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userEmail": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "userName": {
+                "type": "string"
+              },
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "addedRoles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// who is on which side and at which level: the role ids in legal_intake_settings.legalAccess, with no id in code and no fallback (dec.2026-11-19.side-and-level-roles-given-by-six-teams)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nROLE_IDS_T = { Object o -> (o instanceof Collection || o instanceof Object[]) ? o.collect { it == null ? '' : it.toString().trim() }.findAll { it } : [] }\nLEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.legalSideRoleIds); NON_LEGAL_SIDE_T = ROLE_IDS_T(LEGAL_ACCESS_T.nonLegalSideRoleIds)\nADMIN_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.adminRoleIds); SENIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.seniorRoleIds); JUNIOR_LEVEL_T = ROLE_IDS_T(LEGAL_ACCESS_T.juniorRoleIds)\n// an empty or unreadable setting refuses: nobody counts as on a side or at a level by default\nACCESS_SET_T = !LEGAL_SIDE_T.isEmpty() && !NON_LEGAL_SIDE_T.isEmpty() && !ADMIN_LEVEL_T.isEmpty() && !SENIOR_LEVEL_T.isEmpty() && !JUNIOR_LEVEL_T.isEmpty()\n// the caller's app roles (standard_entities_fetch_users_roles) as text: userRoles may not arrive as a Groovy List, so ids are matched against its text; a failed read holds no role\nROLE_TEXT_T = { Object rolesIn_T -> try { if (rolesIn_T == null) return ''; if (rolesIn_T instanceof Collection || rolesIn_T instanceof Object[]) return String.valueOf(rolesIn_T as List); Object ur = (rolesIn_T instanceof Map) ? ((Map) rolesIn_T).get('userRoles') : rolesIn_T.userRoles; return ur == null ? '' : String.valueOf(ur) } catch (Exception e) { return '' } }\nHOLDS_T = { String t, List ids -> t != '' && ids.any { t.contains(it) } }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nString meEmail = str(binding.hasVariable('userEmail') ? userEmail : null)\nMap me = [userId: meId, name: meName, email: meEmail]\n\n// the deal team is our side's people working on it (the prototype's Deal Team), each a platform user; the other side's\n// people are the request's contact and its signers, not the deal team\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap r = row(binding.hasVariable('request') ? request : null)\nString op = str(p.op)\nString uid = str(p.userId)\n// the USER lookup by query, as the app's people picker reads users: a by-key read, like Fetch User, answers only for\n// the caller when they lack VIEW on users. It answers {response: {objects: [{id, name, username}]}}, no row for no such user\n// in a real run the lookup's `response` is a Hits bean, not a map, so asMap saw no rows and every add was refused\n// (LB-479); a pill into it (response.objects) is null too. `plain` turns a bean, array or JSON node into maps and lists.\ndef plain\nplain = { Object v ->\n    if (v == null || v instanceof CharSequence || v instanceof Number || v instanceof Boolean) return v\n    if (v instanceof Map) return ((Map) v).collectEntries { k, x -> [(str(k)): plain(x)] }\n    if (v instanceof Collection) return ((Collection) v).collect { plain(it) }\n    if (v.getClass().isArray()) return (v as List).collect { plain(it) }\n    String t = v.toString().trim()\n    if (t.startsWith('{') || t.startsWith('[')) { try { return plain(new groovy.json.JsonSlurper().parseText(t)) } catch (Exception e) {} }\n    try { return plain(new groovy.json.JsonSlurper().parseText(groovy.json.JsonOutput.toJson(v))) } catch (Exception e) { return null }\n}\ndef rowsOf = { Object o -> def p2 = plain(o); (p2 instanceof Map) ? ((Map) p2).values().toList() : asList(p2) }\ndef rawUser = binding.hasVariable('user') ? user : null\nList found = rowsOf(asMap(asMap(plain(rawUser)).response).objects)\nMap u = asMap(found.find { str(asMap(it).id) == uid })\nif (u.deleted == true) u = [:]\nlong now = nowMs()\nif (!r.id) return [ok: false, error: 'no such request']\n// only legal changes who is on the deal team (legal-activity.legal-intake-change-deal-team who_may: lawyer, legal admin): the Legal side role\nif (!(ACCESS_SET_T && HOLDS_T(ROLE_TEXT_T(binding.hasVariable('roles') ? roles : null), LEGAL_SIDE_T)))\n    return [ok: false, error: 'Only legal can change the deal team, so nothing was changed.']\nif (!uid) return [ok: false, error: 'userId: the deal team is made of UnifyApps users']\nList team = asList(r.dealTeam).collect { asMap(it) }\nMap was = team.find { str(it.userId) == uid }\nif (op == 'add') {\n    if (!str(u.name) && !str(u.username)) return [ok: false, error: 'no UnifyApps user ' + uid]\n    if (was) return [ok: false, error: str(was.name) + ' is already on the deal team']\n    // the side is the person's own, from their side role (LB-321, dec.2026-11-19.side-and-level-roles-given-by-six-teams):\n    // a Legal access role makes them legal, anything else business; what the caller sends as `side` does not decide it\n    String side = HOLDS_T(ROLE_TEXT_T(binding.hasVariable('addedRoles') ? addedRoles : null), LEGAL_SIDE_T) ? 'legal' : 'business'\n    String name = str(u.name) ?: str(u.username)\n    Map person = [userId: uid, name: name, title: str(p.title), side: side, by: str(me.name), at: now]\n    return [ok: true, error: '', updates: [[actionType: 'SET', fieldName: 'properties.dealTeam', setValue: team + [person]]],\n            activity: [requestId: r.id, who: me, ev: 'team', what: 'added ' + name + ' to the deal team', at: now]]\n}\nif (op == 'remove') {\n    if (!was) return [ok: false, error: 'that person is not on the deal team']\n    List ups = [[actionType: 'SET', fieldName: 'properties.dealTeam', setValue: team.findAll { str(it.userId) != uid }]]\n    // removing the assignee also unassigns the request (the prototype's rule)\n    if (uid == str(r.assignee)) ups << [actionType: 'UNSET', fieldName: 'properties.assignee']\n    return [ok: true, error: '', updates: ups,\n            activity: [requestId: r.id, who: me, ev: 'team', what: 'removed ' + str(was.name) + ' from the deal team', at: now]]\n}\nreturn [ok: false, error: 'op must be add or remove']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "params": "{{ n_start.outputs }}",
+            "request": "{{ n_req.outputs }}",
+            "user": "{{ n_user.outputs }}",
+            "userEmail": "{{ __USER__.outputs.contactDetails.email }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "userName": "{{ __USER__.outputs.name }}",
+            "roles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_iadyb.outputs.userRoles }}",
+              "items": "{{ n_iadyb.outputs.userRoles[0] }}"
+            },
+            "legalAccess": "{{ n_iq7ur.outputs.objects[0].properties.legalAccess }}",
+            "addedRoles": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_aRole.outputs.userRoles }}",
+              "items": "{{ n_aRole.outputs.userRoles[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "Add or remove",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_uffcz",
+        "index": 8,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_plan.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 3079,
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uffcz@_rr-1@y",
+        "id": "n_save",
+        "index": 9,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_plan.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_plan.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_plan.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_plan.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Keep the deal team",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 2959,
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uffcz@_rr-1@y",
+        "id": "n_act",
+        "index": 10,
+        "inputs": {
+          "useRawPayload": true,
+          "writeThroughSessionVariables": false,
+          "rawPayload": "{{ n_plan.outputs.result.activity }}",
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "inlineRefresh": false,
+          "skipSchemaValidation": false,
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Activity",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uffcz@_rr-1@y",
+        "id": "n_stop",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "error": "=\"\"",
+            "ok": true
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uffcz@_rr-1@n",
+        "id": "n_stopE",
+        "index": 12,
+        "inputs": {
+          "result": {
+            "error": "{{ n_plan.outputs.result.error }}",
+            "ok": false
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 195542,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "tags": [
+      "AI Generated"
+    ],
+    "version": 43,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

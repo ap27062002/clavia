@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6ab30df1cb580b45d17b3a54",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6ab30df1cb580b45d17b3a54",
+  "version": 28,
+  "cachedAt": "2026-11-29T09:07:24.873Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6ab30df1cb580b45d17b3a54",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1790119409621,
+    "deleted": false,
+    "deployedVersion": 15,
+    "deploymentState": {
+      "deployedAt": 1795905007554,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b0b55efa6c07448b4e1d7e8",
+      "status": "DEPLOYED",
+      "version": 15,
+      "workflowVersion": 27
+    },
+    "edges": [
+      {
+        "fromNodeId": "n_TE44n",
+        "id": "next@n_TE44n@n_2pe1x",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_2pe1x",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_2pe1x",
+        "id": "next@n_2pe1x@n_1Z5Qn",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1Z5Qn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1Z5Qn",
+        "id": "loop@n_1Z5Qn@n_SlOhd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_SlOhd",
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_SlOhd",
+        "id": "next@n_SlOhd@n_bGcyE",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_bGcyE",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_bGcyE",
+        "id": "next@n_bGcyE@n_1Z5Qn",
+        "name": "loopback",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_1Z5Qn",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_1Z5Qn",
+        "id": "next@n_1Z5Qn@n_3vk61",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3vk61",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6ab30df1cb580b45d17b3a54",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 200160,
+    "lastPlatformUpdateOn": 1795679731520,
+    "lcName": "legal playbook | knowledge base",
+    "modifiedTime": 1795905012806,
+    "name": "Legal Playbook | Knowledge Base",
+    "nodes": [
+      {
+        "context": {
+          "appName": "schedule",
+          "resourceVersion": 984,
+          "resourceName": "schedule_default"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y8u07-1",
+        "id": "n_TE44n",
+        "index": 1,
+        "inputs": {
+          "cron": "INTERVAL",
+          "sequential": false,
+          "timezone": "Asia/Calcutta",
+          "interval": 5,
+          "frequency": "HOURS"
+        },
+        "skip": false,
+        "subTitle": "Schedule",
+        "title": "New recurring event",
+        "trigger": {
+          "type": "SCHEDULED"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 14798,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y8u07-1",
+        "id": "n_2pe1x",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "PLAYBOOK"
+                },
+                "property": "properties_artifactType"
+              },
+              {
+                "filters": [
+                  {
+                    "filter": {
+                      "operator": "EXISTS"
+                    },
+                    "property": "properties_uniqueName"
+                  },
+                  {
+                    "filter": {
+                      "operator": "IN",
+                      "value": [
+                        "g/V"
+                      ]
+                    },
+                    "property": "fg"
+                  }
+                ],
+                "operator": "OR"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "e_artifact_detail",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 100000000,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.pageInputs"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceVersion": 1030,
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y8u07-1",
+        "id": "n_1Z5Qn",
+        "index": 3,
+        "inputs": {
+          "repeatMode": "SINGLE",
+          "listSource": "{{ n_2pe1x.outputs.objects }}",
+          "captureIterations": true
+        },
+        "skip": false,
+        "subTitle": "Loop",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 14798,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1Z5Qn@_Y8u07-1@l",
+        "id": "n_SlOhd",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_1Z5Qn.outputs.item.properties.pageInputs.artifactId }}"
+                },
+                "property": "properties_artifactId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "e_playbook",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 20,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "SINGLE",
+          "readThroughSessionVariables": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 12346,
+          "resourceName": "storage_by_unifyapps_upsert_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_1Z5Qn@_Y8u07-1@l",
+        "id": "n_bGcyE",
+        "index": 5,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "chargepoint_legal_playbook_final",
+          "skipIfBlank": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.playbookName",
+              "setValue": "{{ n_SlOhd.outputs.properties.name }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.playbookDescription",
+              "setValue": "{{ n_SlOhd.outputs.properties.description }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.rules",
+              "setValue": "{{ n_SlOhd.outputs.properties.rules }}"
+            },
+            {
+              "actionType": "SET",
+              "fieldName": "properties.sections",
+              "setValue": "{{ n_SlOhd.outputs.properties.sections }}"
+            }
+          ],
+          "id": "{{ n_1Z5Qn.outputs.item.properties.pageInputs.artifactId }}",
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Upsert Record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_Y8u07-1",
+        "id": "n_3vk61",
+        "index": 6,
+        "skip": false,
+        "subTitle": "Stop",
+        "title": "Stop",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 177737,
+    "schemaReferences": [],
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 28,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

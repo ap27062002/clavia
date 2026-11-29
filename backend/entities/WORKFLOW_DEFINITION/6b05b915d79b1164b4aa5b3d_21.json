@@ -1,0 +1,605 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b05b915d79b1164b4aa5b3d",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b05b915d79b1164b4aa5b3d",
+  "version": 21,
+  "cachedAt": "2026-11-29T09:07:24.905Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b05b915d79b1164b4aa5b3d",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795537173843,
+    "deleted": false,
+    "deployedVersion": 19,
+    "deploymentState": {
+      "deployedAt": 1795905007926,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b0b55efa6c07448b4e1d7ee",
+      "deploymentNotes": "LB-1096: Answered, Sent and Notice Sent are finished too; Intake is back in the queue",
+      "status": "DEPLOYED",
+      "version": 19,
+      "workflowVersion": 20
+    },
+    "description": "Every line the requester view shows (internal false, or no flag on a status, assign, team or field line) is posted in the request's joined Slack thread, as one bold line and at most one plain sentence. A submit, a shared document and a reply line post nothing: the request-created message, dec.2026-11-23 and Send Reply To Channel cover them. One retry after 15 s.",
+    "edges": [
+      {
+        "fromNodeId": "n_start",
+        "id": "next@n_start@n_eqUiG",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_eqUiG",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_eqUiG",
+        "id": "next@n_eqUiG@n_mWJIs",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mWJIs",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mWJIs",
+        "id": "next@n_mWJIs@n_Al2YO",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_Al2YO",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_Al2YO",
+        "id": "if@n_Al2YO@n_NE3Q3",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_NE3Q3",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_Al2YO",
+        "id": "next@n_Al2YO@n_kdjMK",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_kdjMK",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_kdjMK",
+        "id": "next@n_kdjMK@n_lhKdO",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lhKdO",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_lhKdO",
+        "id": "if@n_lhKdO@n_4mzy5",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4mzy5",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_lhKdO",
+        "id": "next@n_lhKdO@n_YVNQ5",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_YVNQ5",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_YVNQ5",
+        "id": "next@n_YVNQ5@n_GYJTw",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_GYJTw",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b05b915d79b1164b4aa5b3d",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1795878985779,
+    "lcName": "legal intake | post update to channel",
+    "modifiedTime": 1795905012887,
+    "name": "Legal Intake | Post Update To Channel",
+    "nodes": [
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 471,
+          "resourceName": "storage_by_unifyapps_on_create_record"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_mfmfE-1",
+        "id": "n_start",
+        "index": 1,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "false"
+                },
+                "property": "{{ n_start.outputs.properties.internal }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "status"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "assign"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "team"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "field"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "version"
+                },
+                "property": "{{ n_start.outputs.properties.ev }}"
+              }
+            ],
+            "operator": "OR"
+          },
+          "object_type": "legal_activity"
+        },
+        "skip": false,
+        "subTitle": "A change the \"Where it stands\" line follows: submit, status, assign, version, note or reply",
+        "title": "New activity line",
+        "trigger": {
+          "type": "EVENT"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1381,
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_mfmfE-1",
+        "id": "n_eqUiG",
+        "index": 2,
+        "inputs": {
+          "object_type": "legal_request",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.properties.requestId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "e_ai_agent_conversation_state",
+        "title": "The request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_mfmfE-1",
+        "id": "n_mWJIs",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "post": {
+                "title": "post",
+                "type": "boolean"
+              },
+              "text": {
+                "title": "text",
+                "type": "string"
+              },
+              "mail": {
+                "title": "mail",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "line": {
+                "title": "line",
+                "type": "object"
+              },
+              "request": {
+                "title": "request",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// Legal Intake | Post Update To Channel: a line the requester view shows goes, as one plain line, into the request's\n// joined Slack thread (legal-activity.post-update-to-channel, LB-1096).\ndef m = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef s = { Object v -> String t = v == null ? '' : v.toString().trim(); t.startsWith('{{') ? '' : t }\ndef esc = { String t -> t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('*', '') }\nMap ln = m(binding.hasVariable('line') ? line : null)\nMap rq = m(m(binding.hasVariable('request') ? request : null).properties)\nMap th = m(rq.thread)\nString ev = s(ln.ev)\nString internal = s(ln.internal)\n// the requester view's own test (List Activity, gated): internal false, or no flag on one of its safe kinds\nboolean shown = internal == 'false' || (internal == '' && ev in ['submit', 'status', 'team', 'version', 'field', 'assign'])\n// a submit is the request-created message, and a reply line is the asker's own words or legal's message, which Send\n// Reply To Channel sends once\nboolean posts = !(ev in ['submit', 'reply']) && !m(ln.msg)\n// Slack posts the line; an Outlook thread gets it as a mail (legal-activity.post-update-to-channel, mail rows)\nboolean slackOk = s(th.app) == 'slack' && s(th.channel) && s(th.ts)\nboolean mailOk = s(th.app) == 'outlook' && s(th.ts)\nif (!shown || !posts || !(slackOk || mailOk)) return [post: false, text: '', mail: '']\n\nMap who = m(ln.who)\nString name = s(who.name)\nboolean person = name && !who.agent && !(name in ['Clavia', 'DocuSign'])\nString first = person ? name.split(/\\s+/)[0] : ''\n// a document legal shares (only legal may add one) posts one line with its name, never the file (dec.2026-11-28, LB-1090);\n// a thread file (written as -1), the asker's papers added with the submit, Clavia's own draft, a delete or a failed Word\n// step posts nothing\nif (ev == 'version') {\n    def sh = s(ln.what) =~ /^(?:added|published) v(\\d+) of (.+?)(?:: .*)?$/\n    def ms = { Object v -> try { Long.parseLong(s(v).replaceAll(/\\..*$/, '')) } catch (Exception e) { 0L } }\n    boolean byPerson = person && s(who.userId) && s(who.userId) != '-1'\n    boolean withSubmit = s(who.userId) == s(m(rq.submitter).userId) && ms(ln.at) > 0 && ms(rq.submittedAt) > 0 && ms(ln.at) <= ms(rq.submittedAt) + 120000\n    if (!slackOk || !byPerson || withSubmit || !sh.find()) return [post: false, text: '', mail: '']\n    String title = s(sh.group(2))\n    if (!title) return [post: false, text: '', mail: '']\n    return [post: true, text: esc('Legal shared ' + (sh.group(1) == '1' ? title : 'v' + sh.group(1) + ' of ' + title) + '.'), mail: '']\n}\n// Update Field names a finished request in its path's word: Signed, Answered, Sent or Notice Sent\nList FINISHED = ['completed', 'done', 'closed', 'signed', 'answered', 'sent', 'notice sent']\nString what = s(ln.what)\nString head\nString more = ''\ndef moved = what =~ /^moved this to ([^:]+?)(?::\\s*(.+))?$/\nif (moved.find()) {\n    head = moved.group(1).trim()\n    String low = head.toLowerCase()\n    String why = s(moved.group(2))\n    if (low.contains('cancel')) more = 'This request was cancelled in Clavia.'\n    else if (low in FINISHED) more = person ? first + ' has closed this in Clavia.' : 'This request was closed in Clavia.'\n    else if (why) more = why.endsWith('.') ? why : why + '.'\n    else if (person) more = first + ' is working on it.'\n} else if (what == 'took this on') {\n    head = (person ? name : 'Legal') + ' has picked this up'\n} else {\n    head = person ? name + ' ' + what : (what ? what.substring(0, 1).toUpperCase() + what.substring(1) : '')\n}\nif (!head) return [post: false, text: '', mail: '']\nString num = s(rq.number) ?: 'This request'\nString hl = head.toLowerCase()\ndef mv = what =~ /^moved this to ([^:]+?)(?::\\s*(.+))?$/\nString why = mv.find() ? s(mv.group(2)) : ''\ndef dot = { String t -> t.endsWith('.') ? t : t + '.' }\n// a status line names the stage and who moved it: Drafting, Negotiation, Waiting and Out for signature all read\n// \"in progress\" before, so each move posted the same line\nString by = person ? ' by ' + first : ''\n// Signing writes a signer change as an assign line too: only these three are about who handles the request\nboolean assignLine = what == 'took this on' || what == 'unassigned this' || what.startsWith('assigned this to ')\nString plain\nif (what ==~ /^moved this to .+$/) {\n    plain = hl.contains('cancel') ? num + ' was cancelled' + by + '.' : num + ' moved to ' + head + by + '.'\n    if (why && !hl.contains('cancel') && !(hl in FINISHED)) plain += ' ' + why.substring(0, 1).toUpperCase() + why.substring(1) + (why.endsWith('.') ? '' : '.')\n} else if (assignLine) {\n    // the person who unassigns is not who it is with: only someone taking it on names themselves\n    String to = s(rq.assigneeName) ?: (what == 'took this on' && person ? name : '')\n    String toFirst = to ? to.split(/\\s+/)[0] : ''\n    boolean self = what == 'took this on' || (s(rq.assignee) ? s(rq.assignee) == s(who.userId) : toFirst == first)\n    if (what == 'unassigned this' && !to) plain = person ? num + ' was unassigned by ' + first + '.' : num + ' is no longer assigned to anyone.'\n    else if (to) plain = num + ' is now with ' + toFirst + (person && !self ? ', assigned by ' + first : '') + '.'\n    else plain = num + ' is with legal.'\n} else {\n    // any other change reads like the status lines: the request number first, then what is now true\n    def lowFirst = { String t -> t ==~ /^[A-Z][a-z].*/ ? t.substring(0, 1).toLowerCase() + t.substring(1) : t }\n    def onDay = { String iso -> try { def d = java.time.LocalDate.parse(iso); d.format(java.time.format.DateTimeFormatter.ofPattern(d.year == java.time.LocalDate.now(java.time.ZoneId.of('Asia/Kolkata')).year ? 'd MMMM' : 'd MMMM yyyy')) } catch (Exception e) { iso } }\n    String bare = what.replaceAll(/: [^:]* (?:named|gave) it in \\S+$/, '')\n    def g\n    if ((g = bare =~ /^changed Due to (\\d{4}-\\d{2}-\\d{2})$/).matches()) plain = num + ' is now due on ' + onDay(g.group(1)) + '.'\n    else if (bare == 'marked this urgent') plain = num + ' is marked urgent.'\n    else if (bare == 'cleared the urgent flag') plain = num + ' is no longer marked urgent.'\n    else if ((g = bare =~ /^is (now|no longer) waiting on (.+)$/).matches()) plain = dot(num + ' is ' + g.group(1) + ' waiting on ' + g.group(2))\n    else if ((g = bare =~ /^renamed this to (.+)$/).matches()) plain = dot(num + ' is now called ' + g.group(1))\n    else if ((g = bare =~ /^changed a signer from (.+?) to (.+?)(?: in DocuSign, which sent it to them)?$/).matches()) plain = dot(num + ' will be signed by ' + g.group(2) + ' instead of ' + g.group(1))\n    else if ((g = bare =~ /^was joined to (.+)$/).matches()) plain = dot(num + ' was joined to ' + g.group(1))\n    else if ((g = bare =~ /^set who signs for them to (.+)$/).matches()) plain = dot(num + ' will be signed for the other side by ' + g.group(1))\n    else if ((g = bare =~ /^set Starts from to (.+)$/).matches()) plain = dot(num + ' now starts from ' + g.group(1))\n    else if ((g = bare =~ /^updated the (counterparty|deal) details$/).matches()) plain = num + \"'s \" + g.group(1) + ' details were updated.'\n    else if ((g = bare =~ /^added (.+) to the deal team$/).matches()) plain = dot(num + \"'s deal team now includes \" + g.group(1))\n    else if ((g = bare =~ /^removed (.+) from the deal team$/).matches()) plain = dot(num + \"'s deal team no longer includes \" + g.group(1))\n    else if ((g = bare =~ /^(?:set|changed) (?:the )?(.+?) to (.+)$/).matches()) plain = dot(num + \"'s \" + lowFirst(g.group(1)) + ' is now ' + g.group(2))\n    else if ((g = bare =~ /^cleared (.+)$/).matches()) plain = num + \"'s \" + lowFirst(g.group(1)) + ' was cleared.'\n    else plain = dot(num + ': ' + (person ? first + ' ' + what : what.substring(0, 1).toUpperCase() + what.substring(1)))\n}\nString text = esc(plain)\n// the requester's own change is not mailed back to them: their reply already got Clavia's answer\nMap sub = m(rq.submitter)\nboolean ownChange = (s(who.userId) && s(who.userId) == s(sub.userId)) || (s(who.email) && s(who.email).equalsIgnoreCase(s(sub.email))) || (name && name == s(sub.name))\nif (!mailOk || ownChange) return [post: slackOk, text: slackOk ? text : '', mail: '']\n// the mail: the prototype's update email, one title and one sentence, then where it stands\nString st = s(rq.status)\nMap LABEL = [new: 'New', drafting: 'Drafting', negotiation: 'Negotiation', waiting: 'Waiting', signature: 'Out for signature', done: 'Signed', cancelled: 'Cancelled']\nString lawyer = s(rq.assigneeName)\nString lf = lawyer ? lawyer.split(/\\s+/)[0] : ''\nString low = head.toLowerCase()\nString title, sentence, next\nif (st == 'cancelled' || low.contains('cancel')) { title = 'Request cancelled'; sentence = more ?: 'This request was cancelled.'; next = 'If this changes, reply to this email and we will reopen the request.' }\nelse if (st == 'done' || low in FINISHED) { title = 'Request completed'; sentence = more ?: 'Your request is complete.'; next = 'There is nothing more you need to do. If you need anything else on this, reply to this email.' }\nelse if (what == 'unassigned this' && !lawyer) { title = 'Request no longer assigned'; sentence = 'Your request is waiting for a lawyer to pick it up.'; next = 'There is nothing you need to do now. We will email you when a lawyer picks it up.' }\nelse if (assignLine) { title = 'Request assigned to ' + (lawyer ?: (person ? name : 'a lawyer')); sentence = (lawyer ?: (person ? name : 'A lawyer')) + ' is now handling your request.'; next = 'There is nothing you need to do now. ' + (lf ?: 'Legal') + ' will contact you if they need anything. To reach them, reply to this email.' }\nelse if (st == 'drafting') { title = 'Work has started on your request'; sentence = more ?: (lawyer ? lawyer + ' has started work on it.' : 'Work has started on it.'); next = 'There is nothing you need to do now. We will email you when there is news.' }\nelse { title = head; sentence = more; next = 'There is nothing you need to do now. We will email you when there is news.' }\nint step = st in ['done', 'cancelled'] ? 4 : st in ['drafting', 'negotiation', 'waiting', 'signature'] ? 3 : lawyer ? 2 : 1\ndef day = { Object v -> try { long t = v instanceof Number ? ((Number) v).longValue() : Long.parseLong(s(v)); java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.of('Asia/Kolkata')).format(java.time.format.DateTimeFormatter.ofPattern('EEEE d MMMM')) } catch (Exception e) { '' } }\nString due = day(rq.due ?: rq.neededBy)\nList md = ['# ' + title, sentence ?: '']\nif (st != 'cancelled') md << '[[steps:Received|With a lawyer|In progress|Done@' + step + ']]'\nmd << ''\nif (s(rq.number)) md << '**Request number:** ' + s(rq.number)\nif (s(rq.title)) md << '**Request:** ' + s(rq.title)\nif (s(rq.counterpartyName)) md << '**Other company:** ' + s(rq.counterpartyName)\nmd << '**Lawyer:** ' + (lawyer ?: 'Not assigned yet')\nif (LABEL[st]) md << '**Status:** ' + LABEL[st]\nif (due && !(st in ['done', 'cancelled'])) md << '**Needed by:** ' + due\nmd += ['', '> **What happens next** ' + next]\nreturn [post: true, text: text, mail: md.join('\\n')]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "line": "{{ n_start.outputs.properties }}",
+            "request": "{{ n_eqUiG.outputs }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "STOP",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Does it go out, and in what words",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_mfmfE-1",
+        "id": "n_Al2YO",
+        "index": 4,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "false"
+              },
+              "property": "{{ n_mWJIs.outputs.result.post }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not asking now?",
+        "title": "Nothing to post?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_Al2YO@_mfmfE-1@y",
+        "id": "n_NE3Q3",
+        "index": 5,
+        "skip": false,
+        "subTitle": "Nothing the requester view shows, or no Slack thread",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_mfmfE-1",
+        "id": "n_kdjMK",
+        "index": 6,
+        "inputs": {
+          "automationId": "6b016d7a4116f0432c093cc5",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "caseId": "{{ n_eqUiG.outputs.properties.draftCaseId }}",
+            "text": "{{ n_mWJIs.outputs.result.text }}",
+            "thread": "{{ n_eqUiG.outputs.properties.thread }}",
+            "mail": "{{ n_mWJIs.outputs.result.mail }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Post it in the thread",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_mfmfE-1",
+        "id": "n_lhKdO",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_kdjMK.outputs.ok }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not asking now?",
+        "title": "Posted?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "stop"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_lhKdO@_mfmfE-1@y",
+        "id": "n_4mzy5",
+        "index": 8,
+        "skip": false,
+        "subTitle": "Posted",
+        "title": "Stop",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "delay",
+          "resourceVersion": 349,
+          "resourceName": "delay_for",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_mfmfE-1",
+        "id": "n_YVNQ5",
+        "index": 9,
+        "inputs": {
+          "duration": 15,
+          "unit": "SECONDS"
+        },
+        "skip": false,
+        "subTitle": "Another rewrite was running",
+        "title": "Wait 15 s",
+        "type": "DELAY"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_mfmfE-1",
+        "id": "n_GYJTw",
+        "index": 10,
+        "inputs": {
+          "automationId": "6b016d7a4116f0432c093cc5",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "caseId": "{{ n_eqUiG.outputs.properties.draftCaseId }}",
+            "text": "{{ n_mWJIs.outputs.result.text }}",
+            "thread": "{{ n_eqUiG.outputs.properties.thread }}",
+            "mail": "{{ n_mWJIs.outputs.result.mail }}"
+          }
+        },
+        "options": {
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
+          },
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
+          "stepError": "CONTINUE",
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
+          },
+          "timeoutConfig": {
+            "enabled": false
+          }
+        },
+        "skip": false,
+        "subTitle": "Case management",
+        "title": "Post it again",
+        "type": "CALL_WORKFLOW"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 21,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

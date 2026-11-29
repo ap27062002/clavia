@@ -51,7 +51,7 @@ Each document where two whole-list writers run within the same moment: 9 automat
 The PM team is the reference. For two runs on one request at once: pm:answers.md "the second run reads the request again just before it writes" (q.obj-lb-request-change-status-same-time); that answer goes on to refuse when the status moved, because two status changes clash. Two version writes do not clash: each changes its own entry. For the rename race the PM left it to the developers (pm:answers.md "the developers' own judgement, once there is a real multi-user test to run against"). Page opened: pm:request-2026-11-03-edit-in-place.md, silent on two writers. The read-again answer states the rule; its refuse half does not apply to entries that do not clash.
 
 ### 4. What our code does today
-Each writer sets the whole list it read: be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_22.json "fieldName: 'properties.versions', setValue: vs]" and be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json "setValue: vs + [version]". The book row is legal-document.add.k.same-time, which waits on this question.
+Each writer sets the whole list it read: be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_22.json "fieldName: 'properties.versions', setValue: vs]" and be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json "setValue: vs + [version]". The book row is legal-document.add.k.same-time, which waits on this question.
 
 ### 5. Options
 1. The second run reads the list again just before it writes and changes only its own entry (chosen, the PM's read-again way).

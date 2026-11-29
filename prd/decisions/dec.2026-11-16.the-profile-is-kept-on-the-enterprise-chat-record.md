@@ -50,6 +50,6 @@ the profile into its settings record, so the agent can read it from there (the r
 prd-work/pm/request-2026-11-16-settings-general.md). The saved row is pm:answers.md "the enterprise
 chat app's own record ai_agent_user_setting, one row per person whose id is their user id, made on the
 first save". The save is built by `Legal Intake | Save Settings`
-(be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json "Make or update the person's own profile row").
+(be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json "Make or update the person's own profile row").
 Whether Clavia's chat reads the alias and the instructions is a separate open question,
 q.ai-agent-user-setting-the-chat-reads-the-profile.

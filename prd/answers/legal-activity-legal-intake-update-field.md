@@ -23,13 +23,13 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 One automation, `Legal Intake | Update Field`, changes any one named field of a request and writes
 the activity line that says what changed
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "Legal Intake | Update Field"`).
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json "Legal Intake | Update Field"`).
 Given a request's id, a field name and a value, it fetches the request, reads the team, works out who
 is calling and whether they may act on that request, refuses them if not, decides what to set and
 what to say about it, reads the request again just before it writes and refuses a change the request
 has moved out from under, writes the one, writes the other, fetches the request once more and hands
 it back. The file's own deployment state puts it at version 4
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "workflowVersion"`), so that is
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json "workflowVersion"`), so that is
 the definition quoted throughout. Three things in it arrived after this page was first written and
 are marked at each rule they touch: the authority gate, the stale-write refusal of LB-88 and LB-127
 (chg.2026-10-29.update-field-guards), and the status and stage guards that make Done an end and a
@@ -45,11 +45,11 @@ request's own columns is on
 
 **It narrowed five actions into one, and the doors it left shut have since been opened.** The
 automation declares nineteen field names in its own input description
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "removed (true deletes the request, false undoes it)"`),
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json "removed (true deletes the request, false undoes it)"`),
 and the wrapper the screens call now declares all nineteen
 (`fe:data/intakeActions.ts "export type LegalField ="`). The run itself takes a twentieth name that the
 description does not list, `contact`, who signs for the other side
-(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json "case 'contact':"`), so it knows twenty names in all. When this page was first written the
+(`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json "case 'contact':"`), so it knows twenty names in all. When this page was first written the
 wrapper declared eleven of the twenty the run then took and an Intake control reached exactly two, the status and the
 owner. LB-125 changed that: the Details fields were made editable, and a control now reaches seven —
 the status, the owner, the kind of work, whose paper it starts from, the due date, whether it is

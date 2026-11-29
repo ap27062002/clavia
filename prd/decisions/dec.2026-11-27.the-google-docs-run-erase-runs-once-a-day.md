@@ -70,7 +70,7 @@ rate. pm:request-2026-11-26-google-docs-add-in.md names no erase. Neither page c
 ### 4. What our code does today
 google-docs-add-on.erase-a-run is `ours: no-code-yet`: no timer exists. The review automation finds or
 creates the reader's OBJ_lb_contract and replaces its review clause rows on each run
-(be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json "storage_by_unifyapps_delete_records"), so
+(be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_52.json "storage_by_unifyapps_delete_records"), so
 the run row's last write is the reader's last run.
 
 ### 5. Options

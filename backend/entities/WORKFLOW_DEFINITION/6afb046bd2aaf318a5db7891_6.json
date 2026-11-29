@@ -1,0 +1,959 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afb046bd2aaf318a5db7891",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afb046bd2aaf318a5db7891",
+  "version": 6,
+  "cachedAt": "2026-11-29T09:07:24.853Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6afb046bd2aaf318a5db7891",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794845276386,
+    "deleted": false,
+    "deployedVersion": 2,
+    "deploymentState": {
+      "deployedAt": 1795693912918,
+      "deployedBy": 502367,
+      "deployedDefinitionId": "6b081d571f45750fe444ab37",
+      "deploymentNotes": "AF-1684 #66023 platformUsers line from main 31aba31",
+      "status": "DEPLOYED",
+      "version": 2,
+      "workflowVersion": 6
+    },
+    "description": "Creates, saves or deletes one of Clavia's skills from Settings › Skills. A skill is a row of the platform's shared e_skill_ai_agent object (the enterprise chat keeps its skills there too), scoped to Clavia with accessibleTo [ai_agent/clavia_agent]. Anyone signed in may add a skill; only its author (ownerUserId) may change or delete it. Clavia's five built-in skills and hidden rows are never changed. A name already used by another Clavia skill is refused, since the agent would load only one of the two.",
+    "edges": [
+      {
+        "fromNodeId": "n_uq7mg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6e6ja",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6e6ja",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_6fil3",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_6e6ja",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4qo66",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_6fil3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_4qo66",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_4qo66",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n5d52",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n5d52",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uqgi4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uqgi4",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ek5yk",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ek5yk",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mluj3",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ek5yk",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_r73fc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mluj3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_r73fc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_r73fc",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_in66h",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_r73fc",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g8wzo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_in66h",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_gs1ii",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_gs1ii",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g8wzo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_g8wzo",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_7zwfd",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_g8wzo",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ao2kv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_7zwfd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cgjxc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cgjxc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_x745q",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_x745q",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ao2kv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ao2kv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_mxsti",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_mxsti",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rezb0",
+        "type": "next"
+      }
+    ],
+    "id": "6afb046bd2aaf318a5db7891",
+    "lastModifiedBy": 502367,
+    "lastPlatformUpdateBy": 502367,
+    "lastPlatformUpdateOn": 1795693912921,
+    "lcName": "legal intake | skills",
+    "modifiedTime": 1795693912921,
+    "name": "Legal Intake | Skills",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_uq7mg",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "skillId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "success",
+              "message",
+              "skillId",
+              "name"
+            ]
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "update",
+                  "delete"
+                ]
+              },
+              "skillId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_6e6ja",
+        "index": 2,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "MISSING"
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": 0
+              }
+            },
+            {
+              "property": "{{ __RUN__.outputs.userId }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": -1
+              }
+            }
+          ],
+          "operator": "OR"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refuse a guest or a run with no real signed-in user",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_6e6ja@aocyi-1@y",
+        "id": "n_6fil3",
+        "index": 3,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "Not signed in. Nothing was saved.",
+            "skillId": "=\"\"",
+            "name": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "aocyi-1",
+        "id": "n_4qo66",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "=IF(ISBLANK({{ n_uq7mg.outputs.skillId }}), \"none\", {{ n_uq7mg.outputs.skillId }})"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "e_skill_ai_agent",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the skill being changed, when one is named",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_n5d52",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_accessibleTo",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "ai_agent/clavia_agent"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "e_skill_ai_agent",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "paginateBy": "OFFSET",
+            "limit": 1000,
+            "offset": 0
+          },
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Read Clavia's skills, for the name check",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_uqgi4",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "skill": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object v -> v == null ? '' : v.toString() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection || v instanceof Object[]) ? v.collect { it } : [] }\nString op = str(value('op')).trim()\nString id = str(value('skillId')).trim()\nString me = str(value('userId')).trim()\nString name = str(value('name')).trim()\nString desc = str(value('description')).trim()\nString body = str(value('body'))\nSet BUILT_IN = ['clavia_intake_drafting_skill', 'clavia_request_assistant_skill', 'clavia_word_addin_skill', 'clavia_document_review_skill', 'clavia_clause_guidance_skill'] as Set\nString CLAVIA = 'ai_agent/clavia_agent'\nString nothing = op == 'delete' ? 'Nothing was deleted.' : 'Nothing was saved.'\ndef no = { String m -> [ok: 'no', message: m + ' ' + nothing, name: '', description: '', skill: ''] }\nif (!(op in ['create', 'update', 'delete'])) return no('That action is not known.')\nList clavia = asList(value('clavia')).collect { asMap(it) }.findAll { it.deleted != true && asList(asMap(it.properties).accessibleTo).collect { str(it) }.contains(CLAVIA) }\nif (op != 'create') {\n  if (!id) return no('That skill is gone. It may have been deleted.')\n  Map row = asList(value('row')).collect { asMap(it) }.find { str(it.id) == id && it.deleted != true }\n  if (row == null) return no('That skill is gone. It may have been deleted.')\n  Map p = asMap(row.properties)\n  if (BUILT_IN.contains(id) || p.isHidden == true || !asList(p.accessibleTo).collect { str(it) }.contains(CLAVIA)) return no('That skill cannot be changed here.')\n  if (str(row.ownerUserId) != me) return no('Only the person who added a skill can change or delete it.')\n  if (op == 'delete') return [ok: 'yes', message: 'Skill deleted.', name: str(p.name), description: '', skill: '']\n}\nif (!name) return no('A skill needs a name.')\nif (name.contains('\\n') || name.contains('\\r')) return no('A skill name cannot hold a line break.')\nif (name.length() > 100) return no('A skill name can be at most 100 characters.')\nif (!desc) return no('A skill needs a description.')\nif (desc.length() > 1024) return no('A skill description can be at most 1024 characters.')\nif (body.length() > 100000) return no('A skill can be at most 100,000 characters.')\nMap clash = clavia.find { str(it.id) != id && str(asMap(it.properties).name).trim().equalsIgnoreCase(name) }\nif (clash != null) return no('A skill named \"' + name + '\" already exists. Pick another name.')\nString oneLine = desc.replaceAll(/\\s*[\\r\\n]+\\s*/, ' ')\nString text = body.trim() ? body : ('# ' + name + '\\n\\n' + desc)\ndef q = { String v -> StringBuilder b = new StringBuilder('\"'); v.each { String c -> int k = (int) c.charAt(0); if (c == '\\\\') b.append('\\\\\\\\'); else if (c == '\"') b.append('\\\\\"'); else if (k < 32) b.append(String.format('\\\\u%04x', k)); else b.append(c) }; b.append('\"').toString() }\nString md = '---\\nname: ' + q(name) + '\\ndescription: ' + q(oneLine) + '\\n---\\n\\n' + text\nreturn [ok: 'yes', message: op == 'create' ? 'Skill created.' : 'Skill saved.', name: name, description: desc, skill: md]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "op": "{{ n_uq7mg.outputs.op }}",
+            "skillId": "{{ n_uq7mg.outputs.skillId }}",
+            "name": "{{ n_uq7mg.outputs.name }}",
+            "description": "{{ n_uq7mg.outputs.description }}",
+            "body": "{{ n_uq7mg.outputs.body }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
+            "row": "{{ n_4qo66.outputs.objects }}",
+            "clavia": "{{ n_n5d52.outputs.objects }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Decide: who may, the name rules, and the skill markdown",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_ek5yk",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_uqgi4.outputs.result.ok }}",
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "yes"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Refused?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ek5yk@aocyi-1@y",
+        "id": "n_mluj3",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_uqgi4.outputs.result.message }}",
+            "skillId": "=IF(ISBLANK({{ n_uq7mg.outputs.skillId }}), \"\", {{ n_uq7mg.outputs.skillId }})",
+            "name": "=\"\""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_r73fc",
+        "index": 9,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_uq7mg.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "delete"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Delete the skill",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_delete_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_r73fc@aocyi-1@y",
+        "id": "n_in66h",
+        "index": 10,
+        "inputs": {
+          "writeThroughSessionVariables": false,
+          "object_type": "e_skill_ai_agent",
+          "entityId": "{{ n_uq7mg.outputs.skillId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Delete record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_r73fc@aocyi-1@y",
+        "id": "n_gs1ii",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "{{ n_uqgi4.outputs.result.message }}",
+            "skillId": "{{ n_uq7mg.outputs.skillId }}",
+            "name": "{{ n_uqgi4.outputs.result.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_g8wzo",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_uq7mg.outputs.op }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "update"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Save the skill's name, description and text",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_g8wzo@aocyi-1@y",
+        "id": "n_7zwfd",
+        "index": 13,
+        "inputs": {
+          "recordId": "{{ n_uq7mg.outputs.skillId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "e_skill_ai_agent",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "fieldName": "properties.name",
+              "actionType": "SET",
+              "setValue": "{{ n_uqgi4.outputs.result.name }}"
+            },
+            {
+              "fieldName": "properties.description",
+              "actionType": "SET",
+              "setValue": "{{ n_uqgi4.outputs.result.description }}"
+            },
+            {
+              "fieldName": "properties.skill",
+              "actionType": "SET",
+              "setValue": "{{ n_uqgi4.outputs.result.skill }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Storage by UnifyApps",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_deploy_entity",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_g8wzo@aocyi-1@y",
+        "id": "n_cgjxc",
+        "index": 14,
+        "inputs": {
+          "deployChildEntities": true,
+          "entityType": "e_skill_ai_agent",
+          "id": "{{ n_uq7mg.outputs.skillId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Deploy it as the caller, as the enterprise chat's save does: the agent offers a person's deployed skill in that person's chats only",
+        "title": "Deploy entity",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_g8wzo@aocyi-1@y",
+        "id": "n_x745q",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "{{ n_uqgi4.outputs.result.message }}",
+            "skillId": "{{ n_uq7mg.outputs.skillId }}",
+            "name": "{{ n_uqgi4.outputs.result.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_create_record",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_ao2kv",
+        "index": 16,
+        "inputs": {
+          "useRawPayload": true,
+          "rawPayload": {
+            "accessibleTo": [
+              "ai_agent/clavia_agent"
+            ],
+            "description": "{{ n_uqgi4.outputs.result.description }}",
+            "enabled": true,
+            "files": [],
+            "isHidden": false,
+            "name": "{{ n_uqgi4.outputs.result.name }}",
+            "skill": "{{ n_uqgi4.outputs.result.skill }}"
+          },
+          "writeThroughSessionVariables": false,
+          "inlineRefresh": false,
+          "object_type": "e_skill_ai_agent",
+          "skipIfBlank": false,
+          "record": {
+            "additional": {
+              "disableCodeExecution": false,
+              "isImageGenerationSkill": false,
+              "isPPTxGenerationSkill": false,
+              "isText2SqlSkill": false
+            },
+            "defaultTools": {
+              "analyseFile": false,
+              "companyKnowledge": false,
+              "completeDocumentContext": false,
+              "createDocxOrPdf": false,
+              "createExcel": false,
+              "createFile": false,
+              "createPPTX": false,
+              "deepResearch": false,
+              "documentVision": false,
+              "executeCodeInSandbox": false,
+              "executeCodeTool": false,
+              "generateChartTool": false,
+              "generateImageTool": false,
+              "generatePublicFileUrl": false,
+              "informationNotFoundTool": false,
+              "ingestKnowledge": false,
+              "platformUsers": false,
+              "requestClarification": false,
+              "startLoop": false,
+              "summaryTool": false,
+              "todo_tool": false,
+              "webSearch": false
+            },
+            "enabled": true,
+            "isHidden": false
+          },
+          "useUuid": false,
+          "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Create the skill, scoped to Clavia",
+        "title": "Create record",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_deploy_entity",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_mxsti",
+        "index": 17,
+        "inputs": {
+          "deployChildEntities": true,
+          "entityType": "e_skill_ai_agent",
+          "id": "{{ n_ao2kv.outputs.id }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Deploy it as the caller, as the enterprise chat's save does: the agent offers a person's deployed skill in that person's chats only",
+        "title": "Deploy entity",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "aocyi-1",
+        "id": "n_rezb0",
+        "index": 18,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "{{ n_uqgi4.outputs.result.message }}",
+            "skillId": "{{ n_ao2kv.outputs.id }}",
+            "name": "{{ n_uqgi4.outputs.result.name }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 19752,
+    "settings": {
+      "enableNodeLevelLogging": false,
+      "enableRunLogging": true,
+      "enableVariableLogging": false,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless",
+      "Clavia-legal"
+    ],
+    "version": 6,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

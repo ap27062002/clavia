@@ -29,9 +29,9 @@ One line is added to the request's story and the request's own last-active momen
 same instant. Nothing goes anywhere outside the app.
 
 The automation is `Legal Intake | Add Note`
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Legal Intake | Add Note"`), at
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Legal Intake | Add Note"`), at
 saved version 1, which is the version the platform is running
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "workflowVersion"`). Its graph:
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "workflowVersion"`). Its graph:
 read the request being acted on, read the team, work out who is calling and whether they may act on
 that request, refuse them without writing if not, build the line in code, ask whether anything came
 in to post, create the line, write the one field on the request, answer the caller. A single run
@@ -52,10 +52,10 @@ repeated here.
 where the old one knew three, and that is still true. The gate went the other way twice: the re-point
 shipped without one, LB-84 built a member-and-role gate in version 4, and version 5 took it out again
 under dec.2026-10-31.intake-people-are-platform-users, as its own comment says
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "no role is checked; roles come later"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "no role is checked; roles come later"`).
 The run reads no member row and checks no role: it refuses, before it writes anything, only a caller
 who is not signed in or a request it could not read
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Refuse without writing anything"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Refuse without writing anything"`).
 What the run tests and what the PM asked for are far apart again, and the two rules that say so are
 legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
 legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
@@ -84,9 +84,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Map a = [requestId: str(p.id)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "legal_activity"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Map a = [requestId: str(p.id)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "properties.lastActivityAt"
 ```
 
 The moment is read once, at the top of the run (`:243 "def nowMs = { System.currentTimeMillis() }"`),
@@ -109,8 +109,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.the-kind-and-who-may-read-it-come-from-one-test]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "ev: open ? 'reply' : 'note'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "internal: !open"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "ev: open ? 'reply' : 'note'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "internal: !open"
   - fe:data/intakeActions.ts "kind?: 'reply' | 'note'"
 ```
 
@@ -135,8 +135,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.anything-that-is-not-a-reply-lands-as-a-note]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "boolean reply = str(p.kind) == 'reply'"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "ev: open ? 'reply' : 'note'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "boolean reply = str(p.kind) == 'reply'"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "ev: open ? 'reply' : 'note'"
   - fe:data/automationTypes.ts "no error is"
 ```
 
@@ -161,9 +161,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.refuses-a-post-with-no-words-and-no-file]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "an empty note"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "{{ n_plan.outputs.result.ok }}"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "n_plan.outputs.result.error"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "an empty note"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "{{ n_plan.outputs.result.ok }}"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "n_plan.outputs.result.error"
 ```
 
 This is the whole of what the run asks before it writes. A post carrying a named file and no words
@@ -186,15 +186,15 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "The caller is the signed-in platform user (dec.2026-10-31): no member record is read and no role is checked; roles come later."
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "You are not signed in, so nothing was recorded."
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "That request could not be read, so nothing was done."
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Refuse without writing anything"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "The caller is the signed-in platform user (dec.2026-10-31): no member record is read."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "You are not signed in, so nothing was recorded."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "That request could not be read, so nothing was done."
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Refuse without writing anything"
 ```
 
 **Who the caller is, and what happens when nobody is signed in.** The run takes the signed-in
 platform user's id, name and email from the session and reads no member row
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "resolved_by: (signedIn ? 'session' : '').toString()"`). A caller with neither an id nor an
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "resolved_by: (signedIn ? 'session' : '').toString()"`). A caller with neither an id nor an
 email is refused with words meant for a person to read, and so is a call whose request could not be
 read. The refusal happens before the line is built, so nothing is written and the request's
 last-active moment does not move.
@@ -263,8 +263,8 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.the-author-is-the-signed-in-person-or-clavia-on-their-behalf]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Map me = [userId: meId, name: meName, email: meEmail]"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "[name: 'Clavia', agent: true, onBehalfOf: me]"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Map me = [userId: meId, name: meName, email: meEmail]"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "[name: 'Clavia', agent: true, onBehalfOf: me]"
   - fe:data/intakeActions.ts "WHO ACTS is the signed-in user"
 ```
 
@@ -289,9 +289,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.a-channel-and-a-named-recipient-are-kept-on-a-reply-alone]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "if (!replyTo && reply && str(p.to)) a.to = str(p.to)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "if (!replyTo && reply && str(p.via)) a.via = str(p.via)"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "reply: the channel it goes out on (outlook, teams, slack, ...)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "if (!replyTo && reply && str(p.to) && legalT) a.to = str(p.to)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "if (!replyTo && reply && str(p.via)) a.via = str(p.via)"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "reply: the channel it goes out on (outlook, teams, slack, ...)"
 ```
 
 Neither value is checked against anything. The channel the superseded composer held to a list of
@@ -316,7 +316,7 @@ proofs: []
 sources:
   - fe:data/callables.ts "overridable"
   - fe:data/intakeActions.ts "const params: LegalAddNoteInput = {"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "asList(p.mentions).collect { asMap(it) }.findAll { str(it.userId) || str(it.name) }"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "asList(p.mentions).collect { asMap(it) }.findAll { str(it.userId) || str(it.name) }"
 ```
 
 **The mention is no longer one of them.** It was until LB-96, which widened the wrapper and put an at
@@ -349,9 +349,9 @@ questions: []
 examples: [legal-activity.legal-intake-add-note.x.nothing-leaves-the-app]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "posts an internal note with mentions, or a reply to the person who asked"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "legal_activity"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "posts an internal note with mentions, or a reply to the person who asked"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "legal_activity"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "properties.lastActivityAt"
 ```
 
 The run's whole effect is the two writes named in those last two quotes. There is no connector node
@@ -447,10 +447,10 @@ asked would see, the way it does for the doc comments drawn in the same Messages
 
 **Version 6 is deployed** (LB-325, 2026-11-05). For a
 reader outside legal it finds a line that names them by the typed column `properties_mentions_userId`
-(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json "properties_mentions_userId"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_31.json "properties_mentions_userId"`),
 where version 5 looked for their id inside the mention's JSON text. And it finds a Clavia note written
 on their behalf by the real column
-(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json "properties_who_onBehalfOf_userId"`);
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_31.json "properties_who_onBehalfOf_userId"`);
 version 5 named a path that is not a column, so that clause most likely never matched
 (f.2026-11-05-list-activity-on-behalf-names-no-column in `prd-work/findings.md`). Checked on RQ-2007 on
 2026-11-05: the requester's read now carries the note that names them and the Clavia note written for
@@ -489,7 +489,7 @@ examples: [legal-activity.legal-intake-add-note.x.roger-answers-legals-message]
 proofs: []
 sources:
   - pm:request-2026-11-07-lb-523-requester-view.md "when a non legal signed person is tagged / assigned they are not yet able to respond to that message/comment"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "LB-523: legal's message to the person who asked (Message the requester) names nobody; that person may answer it"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "LB-523: legal's message to the person who asked (Message the requester) names nobody; that person may answer it"
   - fe:data/intakeRecords.ts "export function mayAnswerLine("
   - fe:clavia/intake/RequesterPortal.tsx "const mayAnswer = mayAnswerLine(a, meId, r.submitter_user_id)"
 ```
@@ -626,7 +626,7 @@ A successor to obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-
 and the order of the two writes is the same on this layer as on the old one: the line is created
 first (`:307` above) and the request is stamped second (`:339`). No node retries, and every node of
 the run stops on failure
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "fallbackMode"`), so what the
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "fallbackMode"`), so what the
 run leaves behind is the line with a request whose last-active moment is behind it. Keeping the line
 is what runs; trying the stamp again is what the PM asked for and nothing does.
 
@@ -1105,7 +1105,7 @@ answer: the recommended option — pm:answers.md "yes, remove the switch and the
 
 **Two of this action's own are open (asked by slice.legal-activity-messages-column, LB-326).** The first is
 who sees a named person's reply to an internal note. The run keeps the reply as internal as the line it
-answers (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "boolean open = replyTo ? toLine.internal == false : reply"`)
+answers (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "boolean open = replyTo ? toLine.internal == false : reply"`)
 and stores whatever tags the caller sends; the requester view's Reply sends none, so outside legal only its
 writer is shown it (`fe:data/intakeRecords.ts "return wrote && !!a.reply_to"`). The PM's words cover the people a
 reply tags (`pm:answers.md "during their replies they can mention anyone from the deal team"`), not the

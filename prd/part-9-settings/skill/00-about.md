@@ -36,13 +36,13 @@ list and cannot be changed from it (skill.r.built-in-skills-are-never-listed).
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| skill.f.id | row id | `id` | text | yes | no | n/a: the row's own id | the row's own id, set by the server on create, like `e_6afb…` | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Create the skill, scoped to Clavia" |
-| skill.f.name | name | `name` | text | yes | no | n/a: words, not an id | the name Clavia loads the skill by, as typed, spaces at the ends taken off, at most 100 characters, on one line; no two Clavia skills share it, whatever the case | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "A skill name can be at most 100 characters." · fe:data/skills.ts "name: text(row.name).trim()" |
-| skill.f.description | description | `description` | text | yes | no | n/a: words, not an id | what the skill does and when to use it, at most 1024 characters; Clavia reads it to decide when to load the skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "A skill description can be at most 1024 characters." |
-| skill.f.skill | SKILL.md | `skill` | text | yes | yes | n/a: words, not an id | the whole skill as Clavia reads it: front matter with the name and the description on one line, then the body. Marked personal on the cautious side: a person may write anything in it | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "String md = '---\\nname: ' + q(name)" |
-| skill.f.files | files | `files` | list | no | no | n/a: no files are added from Legal Brain | the skill's extra files; Legal Brain writes an empty list and adds none (feat.settings-app.scope.skill-files) | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Create the skill, scoped to Clavia" |
-| skill.f.enabled | enabled | `enabled` | bool | yes | no | n/a: a flag | whether the agent may load it; Legal Brain always writes yes | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Create the skill, scoped to Clavia" |
-| skill.f.accessible-to | which agents may load it | `accessibleTo` | list | yes | no | n/a: agent ids of the platform, not a thing of this book | the agents that may load the skill; Legal Brain writes exactly `ai_agent/clavia_agent`, and reads only rows that hold it | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "scoped to Clavia with accessibleTo [ai_agent/clavia_agent]" · fe:data/skills.ts "const CLAVIA_ONLY" |
+| skill.f.id | row id | `id` | text | yes | no | n/a: the row's own id | the row's own id, set by the server on create, like `e_6afb…` | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Create the skill, scoped to Clavia" |
+| skill.f.name | name | `name` | text | yes | no | n/a: words, not an id | the name Clavia loads the skill by, as typed, spaces at the ends taken off, at most 100 characters, on one line; no two Clavia skills share it, whatever the case | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "A skill name can be at most 100 characters." · fe:data/skills.ts "name: text(row.name).trim()" |
+| skill.f.description | description | `description` | text | yes | no | n/a: words, not an id | what the skill does and when to use it, at most 1024 characters; Clavia reads it to decide when to load the skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "A skill description can be at most 1024 characters." |
+| skill.f.skill | SKILL.md | `skill` | text | yes | yes | n/a: words, not an id | the whole skill as Clavia reads it: front matter with the name and the description on one line, then the body. Marked personal on the cautious side: a person may write anything in it | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "String md = '---\\nname: ' + q(name)" |
+| skill.f.files | files | `files` | list | no | no | n/a: no files are added from Legal Brain | the skill's extra files; Legal Brain writes an empty list and adds none (feat.settings-app.scope.skill-files) | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Create the skill, scoped to Clavia" |
+| skill.f.enabled | enabled | `enabled` | bool | yes | no | n/a: a flag | whether the agent may load it; Legal Brain always writes yes | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Create the skill, scoped to Clavia" |
+| skill.f.accessible-to | which agents may load it | `accessibleTo` | list | yes | no | n/a: agent ids of the platform, not a thing of this book | the agents that may load the skill; Legal Brain writes exactly `ai_agent/clavia_agent`, and reads only rows that hold it | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "scoped to Clavia with accessibleTo [ai_agent/clavia_agent]" · fe:data/skills.ts "const CLAVIA_ONLY" |
 | skill.f.is-hidden | hidden | `isHidden` | bool | no | no | n/a: a flag | a row the platform hides; Legal Brain writes no, and never lists or changes a hidden row | fe:data/skills.ts "row.isHidden !== true" |
 | skill.f.owner | author | `ownerUserId` | text | yes | no | n/a: the person's platform user id, and people are platform users, not a thing of this book (dec.2026-10-31.intake-people-are-platform-users) | who added the skill, stamped by the platform from the signed-in person who created it; the Author column says You for the signed-in person's own | fe:data/skills.ts "mine: !!myId && row.ownerUserId === String(myId)," |
 | skill.f.modified-time | last updated | `modifiedTime` | date | yes | no | n/a: a time | when the row last changed, stamped by the platform; the list shows it as "3h ago" and sorts by it, newest first | fe:data/skills.ts "updatedAt: Number(row.modifiedTime" |
@@ -97,9 +97,9 @@ examples: [skill.x.ana-adds-a-skill-clavia-loads-it]
 proofs: []
 sources:
   - pm:answers.md "the enterprise chat's own object e_skill_ai_agent, one row per skill, with accessibleTo ai_agent/clavia_agent"
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "scoped to Clavia with accessibleTo [ai_agent/clavia_agent]"
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "scoped to Clavia with accessibleTo [ai_agent/clavia_agent]"
   - fe:data/skills.ts "const CLAVIA_ONLY"
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "standard_entities_deploy_entity"
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "standard_entities_deploy_entity"
 ```
 
 ```example
@@ -133,7 +133,7 @@ examples: [skill.x.the-built-ins-stay-out]
 proofs: []
 sources:
   - fe:data/skills.ts "Clavia's own skills: never listed, never changed here (their record ids)."
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "That skill cannot be changed here."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "That skill cannot be changed here."
 ```
 
 Clavia's instructions keep its skills confidential, so showing their text on a Settings page would
@@ -170,7 +170,7 @@ questions: []
 examples: [skill.x.a-name-already-taken]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "already exists. Pick another name."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "already exists. Pick another name."
 ```
 
 The agent loads a skill by its name, and with two of the same name it silently uses one. Decided by
@@ -270,9 +270,9 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | skill.create-skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Create the skill, scoped to Clavia" |
-| update | skill.edit-skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Save the skill's name, description and text" |
-| delete | skill.delete-skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Delete the skill" |
+| create | skill.create-skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Create the skill, scoped to Clavia" |
+| update | skill.edit-skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Save the skill's name, description and text" |
+| delete | skill.delete-skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Delete the skill" |
 | archive | n/a: a skill has no archived state; switching one off is not offered | fe:clavia/settings/SkillsTab.tsx "Delete" |
 | restore | n/a: a deleted skill is not brought back from Settings | fe:clavia/settings/SkillsTab.tsx "Are you sure you want to delete this skill?" |
 | move | n/a: a skill belongs to Clavia and its author and does not move | fe:data/skills.ts "const CLAVIA_ONLY" |
@@ -282,12 +282,12 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| skill.history.none | skill.create-skill; skill.edit-skill; skill.delete-skill | none: the automation writes the skill row and nothing beside it, no activity, audit or log row of Legal Brain's own; the platform's run log keeps each run | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Create the skill, scoped to Clavia" |
+| skill.history.none | skill.create-skill; skill.edit-skill; skill.delete-skill | none: the automation writes the skill row and nothing beside it, no activity, audit or log row of Legal Brain's own; the platform's run log keeps each run | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Create the skill, scoped to Clavia" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| skill.keep.until-deleted | A skill is kept until its author deletes it on Settings › Skills; the delete removes the row. What happens to a person's skills when they leave the company is not decided: q.skill-keep-and-erase, for the PM. | n/a: no duty in goals-duties-cost.md names a skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json "Delete the skill" |
+| skill.keep.until-deleted | A skill is kept until its author deletes it on Settings › Skills; the delete removes the row. What happens to a person's skills when they leave the company is not decided: q.skill-keep-and-erase, for the PM. | n/a: no duty in goals-duties-cost.md names a skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Delete the skill" |
 
 ## 13. Conflicts
 None: the code and Harshal Kotti's words agree on where skills are kept, who changes them, whose

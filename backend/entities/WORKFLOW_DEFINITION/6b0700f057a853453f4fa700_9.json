@@ -1,0 +1,1498 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6b0700f057a853453f4fa700",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6b0700f057a853453f4fa700",
+  "version": 9,
+  "cachedAt": "2026-11-29T09:07:24.915Z",
+  "source": "solution-refresh",
+  "ref": {
+    "id": "6b0700f057a853453f4fa700",
+    "type": "WORKFLOW_DEFINITION",
+    "state": "COMPLETED"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1795621103991,
+    "deleted": false,
+    "deployedVersion": 7,
+    "deploymentState": {
+      "deployedAt": 1795905007220,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6b0b55efa6c07448b4e1d7e3",
+      "deploymentNotes": "The asker's Raise request / Not now updates the confirm card in place; Not now posts nothing more",
+      "status": "DEPLOYED",
+      "version": 7,
+      "workflowVersion": 8
+    },
+    "description": "raise-from-channel: a press of Raise request, Not now or This didn't help on one of Clavia's Slack replies is the person's reply in those words, in the thread's chat, and runs Clavia's turn. Called by Legal Intake | Slack Form Views. The asker's Raise request is answered at once: before the name lookup, the filing and Clavia's turn, the card's buttons come off and it says \"Raising with legal…\" (raise-from-channel.r.the-card-shows-what-was-done); a press already filed is not answered again, and a filing that files nothing puts the card back with its buttons and says it was not raised (raise-from-channel.r.a-failed-raise-says-so).",
+    "edges": [
+      {
+        "fromNodeId": "n_pStart",
+        "id": "next@n_pStart@n_pKeys",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pKeys",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pKeys",
+        "id": "next@n_pKeys@n_pGo",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pGo",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pGo",
+        "id": "if@n_pGo@n_pRoot",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pRoot",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pRoot",
+        "id": "next@n_pRoot@n_pRep",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pRep",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pRep",
+        "id": "next@n_pRep@n_pCase",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pCase",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pCase",
+        "id": "next@n_pCase@n_pHas",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pHas",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pHas",
+        "id": "if@n_pHas@n_pSeen",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pSeen",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pNow",
+        "id": "next@n_pNow@n_pNIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pNIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pNIf",
+        "id": "if@n_pNIf@n_pNPost",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pNPost",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pNIf",
+        "id": "next@n_pNIf@n_pWho",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pWho",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pNPost",
+        "id": "next@n_pNPost@n_pWho",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pWho",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pWho",
+        "id": "next@n_pWho@n_pMsg",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pMsg",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pMsg",
+        "id": "next@n_pMsg@n_pDup",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pDup",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pDup",
+        "id": "if@n_pDup@n_pFIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pFIf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pSes",
+        "id": "next@n_pSes@n_pRun",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pRun",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pRun",
+        "id": "next@n_pRun@n_pEnd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pEnd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pHas",
+        "id": "next@n_pHas@n_pEndC",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pEndC",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pGo",
+        "id": "next@n_pGo@n_pEndN",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pEndN",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pDup",
+        "id": "next@n_pDup@n_pRpl",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pRpl",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pRpl",
+        "id": "next@n_pRpl@n_pRIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pRIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pRIf",
+        "id": "if@n_pRIf@n_pPost",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pPost",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pRIf",
+        "id": "next@n_pRIf@n_pTIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pTIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pPost",
+        "id": "next@n_pPost@n_pTIf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pTIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pTIf",
+        "id": "if@n_pTIf@n_pEndT",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pEndT",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pTIf",
+        "id": "next@n_pTIf@n_pSes",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pSes",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pSeen",
+        "id": "next@n_pSeen@n_pNow",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pNow",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pFIf",
+        "id": "if@n_pFIf@n_pFPost",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pFPost",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_pFIf",
+        "id": "next@n_pFIf@n_pEndD",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pEndD",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pFPost",
+        "id": "next@n_pFPost@n_pEndD",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_pEndD",
+        "type": "next"
+      }
+    ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
+    "id": "6b0700f057a853453f4fa700",
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1795800298610,
+    "lcName": "legal intake | slack press",
+    "modifiedTime": 1795905012798,
+    "name": "Legal Intake | Slack Press",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1394,
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sp-1",
+        "id": "n_pStart",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "properties": {
+              "deployment": {
+                "additionalProperties": true,
+                "description": "The agent's Slack forms deployment: agentId, connectionId",
+                "title": "Deployment",
+                "type": "object"
+              },
+              "payload": {
+                "additionalProperties": true,
+                "description": "The Slack block_actions payload of the press",
+                "title": "Press",
+                "type": "object"
+              },
+              "words": {
+                "description": "What the press says: Raise request, Not now or This didn't help",
+                "title": "Words",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger via automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sp-1",
+        "id": "n_pKeys",
+        "index": 2,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "agent": {
+                "type": "string"
+              },
+              "card": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string"
+              },
+              "go": {
+                "type": "boolean"
+              },
+              "msgKey": {
+                "type": "string"
+              },
+              "rootKey": {
+                "type": "string"
+              },
+              "thread": {
+                "type": "string"
+              },
+              "trigger": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "user": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "deployment": {},
+              "payload": {},
+              "words": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def m = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef s = { Object v -> String t = v == null ? '' : v.toString().trim(); (t.startsWith('{' + '{') || t == 'null') ? '' : t }\nMap p = m(binding.hasVariable('payload') ? payload : null), dep = m(binding.hasVariable('deployment') ? deployment : null)\nString words = s(binding.hasVariable('words') ? words : null)\nMap box = m(p.container), msg = m(p.message), act = m(p.actions instanceof List && p.actions ? p.actions[0] : null)\nString agent = s(dep.agentId), channel = s(box.channel_id) ?: s(m(p.channel).id), user = s(m(p.user).id)\nString card = s(box.message_ts) ?: s(msg.ts), thread = s(msg.thread_ts) ?: s(box.thread_ts) ?: card, at = s(act.action_ts)\n// only the three answers a button gives; anything else is no press\nif (!(words in ['Raise request', 'Not now', \"This didn't help\"]) || !agent || !channel || !user || !card || !at) return [go: false]\n// Clavia's keys, as the message flow makes them: the thread's first message is the chat's root; each press is its own\n// message, so Slack sending the same press twice lands once\ndef key = { String ts -> 'slack:' + agent + ':' + channel + ':' + ts }\nString type = channel.startsWith('D') ? 'im' : (channel.startsWith('G') ? 'group' : 'channel')\nMap event = [type: 'message', user: user, text: words, channel: channel, channel_type: type, ts: card, event_ts: card, thread_ts: thread]\nreturn [go: true, agent: agent, channel: channel, user: user, card: card, thread: thread, rootKey: key(thread), msgKey: key('press-' + at),\n        trigger: [event: event, team_id: s(m(p.team).id), api_app_id: s(p.api_app_id)]]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "deployment": "{{ n_pStart.outputs.deployment }}",
+            "payload": "{{ n_pStart.outputs.payload }}",
+            "words": "{{ n_pStart.outputs.words }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The press, as the person's reply",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sp-1",
+        "id": "n_pGo",
+        "index": 3,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_pKeys.outputs.result.go }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "A press it can answer?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_pGo@_sp-1@y",
+        "id": "n_pRoot",
+        "index": 4,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pKeys.outputs.result.rootKey }}"
+                },
+                "property": "properties_messageId"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "slack"
+                },
+                "property": "properties_channelName"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "fan"
+                },
+                "property": "properties_type"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pKeys.outputs.result.agent }}"
+                },
+                "property": "properties_toCustomerUserId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "service_hub_message",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "SINGLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "The thread's first message",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_pGo@_sp-1@y",
+        "id": "n_pRep",
+        "index": 5,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pKeys.outputs.result.rootKey }}"
+                },
+                "property": "properties_additional_inReplyToMessageId"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "slack"
+                },
+                "property": "properties_channelName"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "fan"
+                },
+                "property": "properties_type"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pKeys.outputs.result.agent }}"
+                },
+                "property": "properties_toCustomerUserId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "service_hub_message",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [
+            {
+              "field": "cTm",
+              "order": "DESC"
+            }
+          ],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "SINGLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "An earlier reply in the thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pGo@_sp-1@y",
+        "id": "n_pCase",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "caseId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "reply": {},
+              "root": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "String r = binding.hasVariable('root') ? root?.toString()?.trim() : null\nString q = binding.hasVariable('reply') ? reply?.toString()?.trim() : null\nString c = [r, q].find { it && !it.startsWith('{' + '{') && it != 'null' }\nreturn [caseId: c ?: '']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "reply": "{{ n_pRep.outputs.properties.caseId }}",
+            "root": "{{ n_pRoot.outputs.properties.caseId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "The thread's chat",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pGo@_sp-1@y",
+        "id": "n_pHas",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "MIN_LENGTH",
+                "value": "1"
+              },
+              "property": "{{ n_pCase.outputs.result.caseId }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Does the thread have a chat?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 0,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pSeen",
+        "index": 25,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pKeys.outputs.result.msgKey }}"
+                },
+                "property": "properties_messageId"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "slack"
+                },
+                "property": "properties_channelName"
+              },
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_pKeys.outputs.result.agent }}"
+                },
+                "property": "properties_toCustomerUserId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "service_hub_message",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "sortBy": [],
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "SINGLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Storage",
+        "title": "Was this press already filed?",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pNow",
+        "index": 22,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "replace": {
+                "type": "boolean"
+              },
+              "url": {
+                "type": "string"
+              },
+              "body": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "restore": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "words": {},
+              "url": {},
+              "asker": {},
+              "presser": {},
+              "card": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Card",
+                "description": "The Slack message the button is on, as the press payload carries it"
+              },
+              "seen": {
+                "type": "string",
+                "title": "Seen",
+                "description": "The press's message id when this press was already filed (Slack sending it again), else empty"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// raise-from-channel.r.the-card-shows-what-was-done (LB-1089): the asker's Raise request answers at once. Before the\n// name lookup, the filing and Clavia's turn, the confirm card loses every button and says \"Raising with legal…\" under the\n// same title, type and details, so it cannot be pressed twice; it becomes \"Raised with legal by <name>.\" once the press is\n// filed. Slack user ids are compared, not names, so nothing here waits. A press by anybody else, a press already filed\n// (Slack sending it again) and anything but Raise request change no card here.\n// raise-from-channel.r.a-failed-raise-says-so: `restore` is the card as it was, buttons included, with a line saying it\n// was not raised, for the filing to post back when it files nothing\ndef s = { Object v -> String t = v == null ? '' : v.toString().trim(); (t.startsWith('{' + '{') || t == 'null') ? '' : t }\ndef m = { Object v -> (v instanceof Map) ? (Map) v : [:] }\nString words = s(binding.hasVariable('words') ? words : null), url = s(binding.hasVariable('url') ? url : null)\nString asker = s(binding.hasVariable('asker') ? asker : null), presser = s(binding.hasVariable('presser') ? presser : null)\nString seen = s(binding.hasVariable('seen') ? seen : null)\nMap card = m(binding.hasVariable('card') ? card : null)\nString line = 'Raising with legal…', failed = \"I couldn't raise it yet. Press Raise request again.\"\nboolean ok = words == 'Raise request' && asker && presser && asker == presser && !seen &&\n        url ==~ /https:\\/\\/hooks\\.slack\\.com\\/actions\\/[A-Za-z0-9\\/_-]+/\nif (!ok) return [replace: false, url: '', body: [:], restore: [:]]\n// Slack Publisher wraps the card in a container (child_blocks), so buttons are taken off at every level: an actions\n// block goes, and so does a button or other interactive element a section carries as its accessory\ndef strip\nstrip = { List bs ->\n    bs.findAll { it instanceof Map && ((Map) it).type != 'actions' }.collect { Object o ->\n        Map b = new LinkedHashMap((Map) o)\n        if (b.accessory instanceof Map && ((Map) b.accessory).type in ['button', 'overflow', 'static_select', 'datepicker', 'checkboxes', 'radio_buttons']) b.remove('accessory')\n        if (b.child_blocks instanceof List) b.child_blocks = strip((List) b.child_blocks)\n        b\n    }\n}\nList blocks = card.blocks instanceof List ? (List) card.blocks : []\nList kept = strip(blocks)\ndef withLine = { List bs, String t -> bs ? bs + [[type: 'context', elements: [[type: 'mrkdwn', text: t]]]] : [] }\nMap body = [replace_original: true, text: line]\nif (kept) body.blocks = withLine(kept, line)\nMap restore = [replace_original: true, text: failed]\nif (blocks) restore.blocks = withLine(blocks, failed)\nreturn [replace: true, url: url, body: body, restore: restore]",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "words": "{{ n_pStart.outputs.words }}",
+            "url": "{{ n_pStart.outputs.payload.response_url }}",
+            "asker": "{{ n_pRoot.outputs.properties.fromCustomerUserId }}",
+            "presser": "{{ n_pKeys.outputs.result.user }}",
+            "card": "{{ n_pStart.outputs.payload.message }}",
+            "seen": "{{ n_pSeen.outputs.properties.messageId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "Answer the press at once",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pNIf",
+        "index": 23,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_pNow.outputs.result.replace }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Answer the press now?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceVersion": 56,
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pNIf@n_pHas@n_pGo@_sp-1@y@y@y",
+        "id": "n_pNPost",
+        "index": 24,
+        "inputs": {
+          "path": "",
+          "baseUrl": "{{ n_pNow.outputs.result.url }}",
+          "responseContentType": "application/json",
+          "requestTimeoutInSecs": 10,
+          "httpMethod": "POST",
+          "authType": "CUSTOM",
+          "body": "{{ n_pNow.outputs.result.body }}",
+          "connectionType": "DIRECT",
+          "requestContentType": "application/json",
+          "sslVerify": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Execute REST request",
+        "title": "Take the buttons off the card",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pWho",
+        "index": 8,
+        "inputs": {
+          "automationId": "66acfe1b663a6211bbc40233",
+          "runtimeConnections": {
+            "slack": "{{ n_pStart.outputs.deployment.connectionId }}"
+          },
+          "synchronous": true,
+          "parameters": {
+            "userId": "{{ n_pKeys.outputs.result.user }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Who pressed it",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pMsg",
+        "index": 9,
+        "inputs": {
+          "automationId": "674afe5adefb851816d61959",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "caseAssociationType": "PREVIOUS_FAN_MESSAGE",
+            "caseId": "{{ n_pCase.outputs.result.caseId }}",
+            "channelName": "slack",
+            "channelSpecificMessageId": "{{ n_pKeys.outputs.result.msgKey }}",
+            "channelSpecificUserId": "{{ n_pKeys.outputs.result.user }}",
+            "fromCustomerUserId": "{{ n_pKeys.outputs.result.user }}",
+            "inReplyToMessageId": "{{ n_pKeys.outputs.result.rootKey }}",
+            "messageType": "FAN",
+            "text": "{{ n_pStart.outputs.words }}",
+            "toCustomerUserId": "{{ n_pKeys.outputs.result.agent }}",
+            "triggerInput": "{{ n_pKeys.outputs.result.trigger }}",
+            "triggeredFromAutomationId": "{{ __RUN__.outputs.workflowId }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Their reply, in the thread's chat",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pDup",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "MISSING"
+              },
+              "property": "{{ n_pMsg.outputs.caseId }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Was this press already taken?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pDup@n_pHas@n_pGo@_sp-1@y@y@y",
+        "id": "n_pFIf",
+        "index": 26,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_pNow.outputs.result.replace }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Was the card answered early?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceVersion": 56,
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pFIf@n_pDup@n_pHas@n_pGo@_sp-1@y@y@y@y",
+        "id": "n_pFPost",
+        "index": 27,
+        "inputs": {
+          "path": "",
+          "baseUrl": "{{ n_pNow.outputs.result.url }}",
+          "responseContentType": "application/json",
+          "requestTimeoutInSecs": 10,
+          "httpMethod": "POST",
+          "authType": "CUSTOM",
+          "body": "{{ n_pNow.outputs.result.restore }}",
+          "connectionType": "DIRECT",
+          "requestContentType": "application/json",
+          "sslVerify": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Execute REST request",
+        "title": "Put the card back",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pDup@n_pHas@n_pGo@_sp-1@y@y@y",
+        "id": "n_pEndD",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "why": "That press was already taken."
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 56,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pRpl",
+        "index": 17,
+        "inputs": {
+          "output": {
+            "additionalProperties": true,
+            "properties": {
+              "replace": {
+                "type": "boolean"
+              },
+              "url": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "done": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "words": {},
+              "url": {},
+              "asker": {},
+              "presser": {},
+              "name": {},
+              "handle": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// Clavia in Slack, cards update in place: the asker's Raise request turns the confirm card into \"Raised with legal by\n// <name>.\", their Not now into \"Okay, I haven't raised it. Ask again here any time.\" and nothing more is posted. A press by\n// anybody else changes no card (only the asker may raise or drop it)\ndef s = { Object v -> String t = v == null ? '' : v.toString().trim(); (t.startsWith('{' + '{') || t == 'null') ? '' : t }\nString words = s(binding.hasVariable('words') ? words : null), url = s(binding.hasVariable('url') ? url : null)\nString asker = s(binding.hasVariable('asker') ? asker : null), presser = s(binding.hasVariable('presser') ? presser : null)\ndef named = { String k -> String v = s(binding.hasVariable(k) ? binding.getVariable(k) : null); v == 'error' ? '' : v }\n// the person's name as Slack shows it, else their handle\nString name = (named('name') ?: named('handle')).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')\nboolean mine = asker && presser && asker == presser\nString text = !mine ? '' : (words == 'Raise request' ? 'Raised with legal by ' + (name ?: 'you') + '.'\n        : (words == 'Not now' ? \"Okay, I haven't raised it. Ask again here any time.\" : ''))\n// only Slack's own response URL for this press\nboolean ok = text && url ==~ /https:\\/\\/hooks\\.slack\\.com\\/actions\\/[A-Za-z0-9\\/_-]+/\nreturn [replace: ok, url: ok ? url : '', text: ok ? text : '', done: ok && words == 'Not now']\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "words": "{{ n_pStart.outputs.words }}",
+            "url": "{{ n_pStart.outputs.payload.response_url }}",
+            "asker": "{{ n_pRoot.outputs.properties.fromCustomerUserId }}",
+            "presser": "{{ n_pKeys.outputs.result.user }}",
+            "name": "{{ n_pWho.outputs.realName }}",
+            "handle": "{{ n_pWho.outputs.userName }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Execute Groovy code",
+        "title": "What the card becomes",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pRIf",
+        "index": 18,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_pRpl.outputs.result.replace }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Does the card change?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceVersion": 56,
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pRIf@n_pHas@n_pGo@_sp-1@y@y@y",
+        "id": "n_pPost",
+        "index": 19,
+        "inputs": {
+          "path": "",
+          "baseUrl": "{{ n_pRpl.outputs.result.url }}",
+          "responseContentType": "application/json",
+          "requestTimeoutInSecs": 10,
+          "httpMethod": "POST",
+          "authType": "CUSTOM",
+          "body": {
+            "replace_original": true,
+            "text": "{{ n_pRpl.outputs.result.text }}"
+          },
+          "connectionType": "DIRECT",
+          "requestContentType": "application/json",
+          "sslVerify": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Execute REST request",
+        "title": "Change the card in place",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceVersion": 9,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pTIf",
+        "index": 20,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_pRpl.outputs.result.done }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Already answered by the card (Not now)?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pTIf@n_pHas@n_pGo@_sp-1@y@y@y",
+        "id": "n_pEndT",
+        "index": 21,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "why": "declined on the card"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 1452,
+          "resourceName": "variable_by_unifyapps_set_session_variable",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pSes",
+        "index": 12,
+        "inputs": {
+          "replyWithEmoji": true,
+          "deleteCOT": true,
+          "threadTimestamp": "{{ n_pKeys.outputs.result.thread }}",
+          "citation": true,
+          "eventTimestamp": "{{ n_pKeys.outputs.result.card }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Reply in the card's thread",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 89,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pRun",
+        "index": 13,
+        "inputs": {
+          "automationId": "6732f70850384a29acf312fd",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "triggerWorkflowWithRuntimeType": "IN_MEMORY",
+          "parameters": {
+            "aiAgentId": "{{ n_pKeys.outputs.result.agent }}",
+            "caseId": "{{ n_pMsg.outputs.caseId }}",
+            "messageId": "{{ n_pMsg.outputs.messageId }}",
+            "promptResolvableVariables": "{}",
+            "userEmailAddress": "{{ n_pWho.outputs.emailAddress }}",
+            "userName": "{{ n_pWho.outputs.userName }}",
+            "userQuery": "{{ n_pStart.outputs.words }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Clavia's turn",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pHas@n_pGo@_sp-1@y@y",
+        "id": "n_pEnd",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "ok": true,
+            "why": ""
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_pGo@_sp-1@y",
+        "id": "n_pEndC",
+        "index": 15,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "why": "The thread has no chat."
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_sp-1",
+        "id": "n_pEndN",
+        "index": 16,
+        "inputs": {
+          "result": {
+            "ok": false,
+            "why": "Not a press this answers."
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 197426,
+    "settings": {
+      "enableNodeLevelLogging": true,
+      "enableRunLogging": true,
+      "enableVariableLogging": true,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": true,
+    "version": 9,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

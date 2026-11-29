@@ -27,9 +27,9 @@ One line is added to the request's story and the request's own last-active momen
 same instant. Nothing goes anywhere outside the app.
 
 The automation is `Legal Intake | Add Note`
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Legal Intake | Add Note"`), at
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Legal Intake | Add Note"`), at
 saved version 1, which is the version the platform is running
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "workflowVersion"`). Its graph:
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "workflowVersion"`). Its graph:
 read the request being acted on, read the team, work out who is calling and whether they may act on
 that request, refuse them without writing if not, build the line in code, ask whether anything came
 in to post, create the line, write the one field on the request, answer the caller. A single run
@@ -50,10 +50,10 @@ repeated here.
 where the old one knew three, and that is still true. The gate went the other way twice: the re-point
 shipped without one, LB-84 built a member-and-role gate in version 4, and version 5 took it out again
 under dec.2026-10-31.intake-people-are-platform-users, as its own comment says
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "no role is checked; roles come later"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "no role is checked; roles come later"`).
 The run reads no member row and checks no role: it refuses, before it writes anything, only a caller
 who is not signed in or a request it could not read
-(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json "Refuse without writing anything"`).
+(`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Refuse without writing anything"`).
 What the run tests and what the PM asked for are far apart again, and the two rules that say so are
 legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked and
 legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post below.
