@@ -86,6 +86,20 @@ const RD_FLOWS = [
     doc: 'Alpen Bank Master Services Agreement', from: 'repository',
     pbs: ['saas', 'services'],
     note: 'One redline per playbook, and where they collide' },
+  { n: '11 · Their draft against the one we signed',
+    /* no playbook at all: two agreements, and the older one is the
+       position. One rung per clause, and no posture to choose */
+    docs: ['Acme Corporation Master Services Agreement',
+           'Acme Corporation MSA (signed 2024).pdf'],
+    say: 'Mark this up against the one we signed',
+    note: 'A document as the ladder — one rung per clause' },
+  { n: '11b · Three drafts against the one we signed',
+    docs: ['Acme Corporation Master Services Agreement',
+           'Northwind Master Services Agreement.docx',
+           'Orion Logistics Master Services Agreement'],
+    yard: 'Acme Corporation MSA (signed 2024).pdf',
+    say: 'Mark these up against the Acme agreement we signed',
+    note: 'The same yardstick over a batch' },
   { n: '10 · A document out of an email',
     doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
     todo: 'Email as the eighth source' },
@@ -148,7 +162,7 @@ function flowRedline(f) {
      becomes a pill with a name nobody recognises, which is then read
      as a document and quietly counted as one */
   const pbOf = (id) => all.find(b => b.id === id) || null;
-  const docs = f.docs || [f.doc];
+  const docs = [...(f.docs || [f.doc]), ...(f.yard ? [f.yard] : [])];
   const pbs = (f.pbs || [f.pb]).map(pbOf).filter(Boolean);
 
   if (typeof PK_SRC_ON !== 'undefined') PK_SRC_ON = [];

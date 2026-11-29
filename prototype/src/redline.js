@@ -245,6 +245,189 @@ function rdInferColumns(name) {
   });
 }
 
+/* ── a document as the yardstick ─────────────────────────────────
+   "Mark their draft up against the one we signed last year" is the
+   same job with a different kind of ladder, and the difference is
+   worth naming because it changes what the agent may say.
+
+   A playbook has three rungs. A signed agreement has **one**: what
+   we actually agreed. There is no fallback in it, because nobody
+   wrote down what else we would have taken, and there is no red
+   line, because the thing in front of you is the line. So:
+
+     · every rung is a starting position and nothing else
+     · a departure from it is a departure — the agent cannot grade
+       it as acceptable, because nothing in the yardstick says so
+     · the posture question has no meaning and is not asked
+
+   Reading it wrong in the other direction is the real risk: treating
+   last year's agreement as a red line would mark up every sensible
+   change the other side has made. It is a comparison, and what it
+   produces is "here is where this differs from what you signed",
+   with our wording offered.
+------------------------------------------------------------------ */
+function rdLadderFromDoc(name) {
+  const r = (typeof RD_REVIEWS !== 'undefined')
+    ? (RD_REVIEWS.find(x => x.who.test(String(name)) && x.what.test(String(name)))
+       || RD_REVIEWS.find(x => x.who.test(String(name)))) : null;
+  const A = r && typeof JV_REVIEWS !== 'undefined' ? JV_REVIEWS[r.id] : null;
+  const src = (A?.clauses || []).filter(c => c.heading && c.status !== 'none');
+  if (!src.length) return null;
+  const pb = {
+    id: 'doc:' + name,
+    name: String(name).replace(/\.\w+$/, ''),
+    description: 'An agreement we have already signed, used as the position to measure '
+      + 'another draft against. One rung per clause: what we agreed.',
+    adhoc: true, file: name, kind: 'doc', builtFrom: 'doc', oneRung: true,
+    standInFor: (typeof rdPlaybooks === 'function'
+      ? rdPlaybooks().find(b => b.id === (A?.playbook?.id)) : null) || null,
+    clauses: src.map(c => ({
+      topic: c.topic || c.heading,
+      preferred: c.text || '',
+      fallback: '', walkaway: '',
+      fromFile: true, on: true,
+    })),
+  };
+  return rdKeepAdhoc(pb);
+}
+
+/* ── what of it counts as a position ─────────────────────────────
+   Not every clause in a signed agreement is a position worth
+   holding. The notices clause and the counterparts clause are
+   furniture; the liability cap is the deal. Carrying all of them in
+   means marking up a draft for changing an address.
+
+   So the reading is shown and agreed, like every other reading, and
+   the question it asks is the only one that matters here: which of
+   these do you actually want held.
+------------------------------------------------------------------ */
+const RD_FURNITURE = /notice|counterpart|severab|entire agreement|headings|further assurance|waiver/i;
+
+function renderYard(a) {
+  const el = h('div', { class: 'mp' });
+  const paint = () => {
+    el.replaceChildren();
+    const on = a.clauses.filter(c => c.on).length;
+    el.append(h('div', { class: 'mp-head' },
+      h('h2', { class: 'mp-t' }, 'What I am measuring against'),
+      h('p', { class: 'mp-s' }, `${a.file} is an agreement, not a playbook, so it has `
+        + 'one rung per clause: what we agreed. There is no fallback in it — nobody wrote '
+        + 'down what else we would have taken — so every difference is reported as a '
+        + 'difference rather than graded. Turn off anything you do not want held.')));
+    const off = a.clauses.length - on;
+    el.append(h('p', { class: 'mp-flag' },
+      `${on} of ${a.clauses.length} clauses held as positions. `
+      + (off
+        ? `The ${off} I have turned off ${off === 1 ? 'is' : 'are'} furniture — notices, `
+          + 'counterparts and the like — where a change is housekeeping rather than a '
+          + 'concession.'
+        : 'Nothing in it reads as furniture, so every clause is held — turn off whatever '
+          + 'you would not argue about.')));
+
+    el.append(h('p', { class: 'mp-sec' }, 'In the signed agreement'));
+    el.append(h('div', { class: 'mp-list' }, ...a.clauses.map((c) => {
+      const pick = h('button', {
+        class: 'mp-pick' + (c.on ? '' : ' is-none'), type: 'button',
+        onclick: () => { c.on = !c.on; paint(); },
+      }, h('span', { class: 'mp-con' }, c.on ? 'Held as our position' : 'Not held'),
+        h('span', { class: 'caret', 'aria-hidden': 'true' }));
+      rdHover(pick, () => rdConceptCard(c.on ? 'preferred' : 'skip', null));
+      return h('div', { class: 'rd-map-row mp-wide' + (c.on ? '' : ' is-none') },
+        h('span', { class: 'rd-map-rung mp-sent' }, c.topic,
+          c.preferred ? h('span', { class: 'mp-why mp-why-q' },
+            '“' + String(c.preferred).slice(0, 110)
+            + (String(c.preferred).length > 110 ? '…' : '') + '”') : null),
+        h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '→'),
+        pick);
+    })));
+
+    const foot = h('div', { class: 'mp-foot' });
+    const settle = (ok) => {
+      foot.replaceChildren(h('span', { class: 'mp-done' },
+        h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+              + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+        ok ? 'Agreed' : 'Left for now'));
+      a.settled = ok;
+      a.onSettle?.(ok, a.clauses);
+    };
+    if (a.settled != null) settle(a.settled);
+    else {
+      foot.append(
+        h('span', { class: 'mp-note' }, 'Nothing is compared until this is agreed.'),
+        h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
+        h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That is right'));
+    }
+    el.append(foot);
+  };
+  paint();
+  return el;
+}
+
+function rdYardArtifact(pb, onSettle) {
+  const id = 'rd-yard-' + pb.id;
+  ARTIFACTS[id] = {
+    id, kind: 'yard', ext: '',
+    name: 'What I am measuring against — ' + pb.name,
+    sub: `${pb.clauses.length} clauses`,
+    file: pb.file, clauses: pb.clauses, onSettle,
+  };
+  return id;
+}
+
+/* which of the two is the one to measure against. Never guessed:
+   the two documents are both agreements, and picking the wrong one
+   reverses the whole job — every change the other side made would
+   be reported as ours. */
+function rdWhichYardstick(ask, then) {
+  /* the one that reads as settled goes first, because that is the
+     one it usually is \u2014 but it is offered, never taken */
+  const dated = (n) => /\b(19|20)\d{2}\b|signed|executed|countersigned/i.test(String(n));
+  const order = [...ask.docs].sort((a, b) => (dated(b) ? 1 : 0) - (dated(a) ? 1 : 0));
+  const short = (n) => String(n).replace(/\.\w+$/, '');
+  rdPick({
+    title: ask.docs.length === 2
+      ? 'Which of these two is the one to measure against?'
+      : 'Which of these is the one to measure the others against?',
+    body: 'They are all agreements, so I will not guess. The rest are the drafts I mark up, '
+      + 'and getting this the wrong way round reports every change they made as if it '
+      + 'were ours.',
+    options: order.slice(0, 4).map((n, i) => ({
+      label: short(n),
+      note: i === 0 && dated(n)
+        ? 'It reads as one already settled. Its clauses become the positions.'
+        : 'Its clauses become the positions; the rest are marked up against it.',
+    })),
+    note: (i) => `Measuring against ${short(order[i])}.`,
+    onPick: (i) => {
+      const yard = order[i];
+      const drafts = ask.docs.filter(d => d !== yard);
+      const pb = rdLadderFromDoc(yard);
+      if (!pb) return then(ask);
+      then({ ...ask, doc: drafts[0], docs: drafts, pb, pbs: [pb], needs: false });
+    },
+  });
+}
+
+/* the yardstick's own reading, agreed before anything is compared */
+function rdShowYard(ask, then) {
+  const pb = ask.pb;
+  pb.clauses.forEach(c => { if (RD_FURNITURE.test(c.topic)) c.on = false; });
+  const m = { role: 'bot', steps: [], text: '', thinking: false };
+  thread.messages.push(m);
+  m.text = `“${pb.file}” is an agreement rather than a playbook, so I am reading it `
+    + 'as the position to measure against — one rung per clause, and no fallback, because '
+    + 'nothing in it says what else we would have taken.';
+  m.artifact = rdYardArtifact(pb, (ok, clauses) => {
+    if (!ok) return;
+    pb.clauses = clauses.filter(c => c.on);
+    then();
+  });
+  paintThread();
+  const art = ARTIFACTS[m.artifact];
+  if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+}
+
 /* ── a rulebook written as a document ────────────────────────────
    A spreadsheet hands you the ladder already in columns; all that is
    missing is which column is which rung. A guide written in prose
@@ -530,6 +713,12 @@ function rdIsAsk(prompt, pills) {
 
   /* otherwise the words have to mean it, and mean it about a playbook
      — "redline this" alone could be a hundred things */
+  /* two or more documents and no ladder: "mark this up against the
+     one we signed" names no playbook because there is not one — the
+     other document is the ladder */
+  if (docs.length > 1 && !named && RD_WORDS.test(prompt)) {
+    return { doc: docs[0], docs, pb: null, pbs: [], needs: false };
+  }
   const says = RD_WORDS.test(prompt) && /playbook|position|our paper|our terms/i.test(prompt);
   if (!says) return null;
   return { doc: docs[0] || null, docs, pb: named || null, pbs, maybe, needs: true };
@@ -2364,7 +2553,11 @@ function rdCollisions(items) {
   const by = new Map();
   items.forEach((it) => (it.F?.A?.clauses || []).forEach((c) => {
     if (c.status === 'none') return;
-    const k = rdNorm(c.topic || c.heading || '') || 'c' + c.n;
+    /* keyed by the document as well as the clause: two ladders over
+       one document collide, two documents read against one ladder do
+       not. Without the document in the key, a batch of three NDAs
+       reports every clause they share as a conflict. */
+    const k = it.doc + ' \u00b7 ' + (rdNorm(c.topic || c.heading || '') || 'c' + c.n);
     const changed = (it.F?.must || []).some(x => x.n === c.n);
     if (!by.has(k)) by.set(k, []);
     by.get(k).push({ it, c, changed });
@@ -2476,6 +2669,8 @@ function rdClash(res) {
   /* which clauses each ladder claims, and what it would do to them */
   const seen = new Map();
   for (const r of res) {
+    /* rdClash only runs for a single document, so the clause name is
+       key enough here */
     for (const c of (r.F?.A?.clauses || [])) {
       if (c.status === 'none') continue;
       const changed = (r.F?.must || []).some(x => x.n === c.n);
@@ -2810,6 +3005,11 @@ function rdTurn(prompt, ask) {
      back until both halves exist. The document first: a playbook
      chosen for an unknown document is a guess, and the document is
      what tells it which playbook to suggest. */
+  /* two agreements and no ladder: one of them is the yardstick, and
+     which one is a question rather than a guess */
+  if (!ask.pb && (ask.docs || []).length > 1 && !(ask.pbs || []).length) {
+    return rdWhichYardstick(ask, (next) => rdTurn(prompt, next));
+  }
   if (ask.needs && (!ask.doc || !ask.pb)) return rdGather(prompt, ask);
   /* more than one of either: the pairing comes first, and it is its
      own journey rather than this one run several times */
@@ -2819,7 +3019,8 @@ function rdTurn(prompt, ask) {
   /* however it arrived, a ladder read out of a file is agreed before
      anything is read against it */
   if (ask.pb?.adhoc && !ask.pbSeen) {
-    return rdShowLadder(ask, () => rdTurn(prompt, { ...ask, pbSeen: true }));
+    const show = ask.pb.builtFrom === 'doc' ? rdShowYard : rdShowLadder;
+    return show(ask, () => rdTurn(prompt, { ...ask, pbSeen: true }));
   }
 
   let pb = ask.pb;
@@ -2966,7 +3167,10 @@ function rdTurn(prompt, ask) {
       note: (i) => i === 0 ? `Acting for the ${g.party}.` : `Acting for the ${g.cp || 'other side'}.`,
     });
 
-    qs.push({
+    /* a ladder with one rung has no posture: there is no fallback to
+       settle at and no red line to clear, so asking which to draft to
+       would be offering three answers that mean the same thing */
+    if (!pb.oneRung) qs.push({
       key: 'push',
       title: 'Which position should I draft to?',
       body: 'The playbook holds three for every clause. Same document, same '
@@ -2986,7 +3190,7 @@ function rdTurn(prompt, ask) {
         ask(n + 1);
       } });
     };
-    SET = { paper: g.theirs, side: 0, push: 1, history: 0 };
+    SET = { paper: g.theirs, side: 0, push: pb.oneRung ? 0 : 1, history: 0 };
     ask(0);
   }
 
@@ -3271,6 +3475,16 @@ function rdSay(doc, pb, n, skip) {
      Saying the first about the second overstates the position, which
      is exactly the kind of thing a lawyer catches and stops trusting */
   const hard = n.push !== 'preferred';
+  /* against a signed agreement there is no "below our position":
+     there is what we agreed and what this draft says instead */
+  if (pb.oneRung) {
+    const k = n.must.length;
+    const s0 = k
+      ? `${k} ${k === 1 ? 'clause differs' : 'clauses differ'} from what we signed. `
+        + 'Those are marked up, in their drafting.'
+      : 'Nothing in this draft departs from what we signed.';
+    return s0 + (k ? ` Each one is drafted back to the wording in ${pb.name}.` : '');
+  }
   const s1 = n.must.length
     ? `${n.must.length} ${n.must.length === 1 ? 'clause sits' : 'clauses sit'} ${hard ? 'past what we accept' : 'below our starting position'}`
       + `${n.missing.length ? `, and ${n.missing.length} the playbook expects ${n.missing.length === 1 ? 'is' : 'are'} not there` : ''}`
@@ -3312,7 +3526,11 @@ function rdSay(doc, pb, n, skip) {
     ? ` ${one ? 'One clause I could not place with confidence' : u.length + ' clauses I could not place with confidence'}`
       + ` \u2014 flagged where ${one ? 'it sits' : 'they sit'}, with what would settle ${one ? 'it' : 'them'}.`
     : '';
-  const how = n.push === 'preferred'
+  /* a ladder read out of a signed agreement has one rung, so there
+     was no posture to ask about and there is none to report */
+  const how = pb.oneRung
+    ? ` Each one is drafted back to the wording in ${pb.name}.`
+    : n.push === 'preferred'
     ? ' Drafted to our starting position, as asked.'
     : n.push === 'walkaway' ? ' Drafted only as far as clears our red line, as asked.'
     : ' Drafted to our fallback, as asked.';
