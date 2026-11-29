@@ -75,7 +75,7 @@ verbatim and because the repetitions are themselves a finding:
 |---|---|---|
 | Retry comes with a live model. | screen.bot-turn.retry | fe:clavia/chat/ThreadScreen.tsx "Retry comes with a live model." |
 | Editing a sent message comes with a live model. | screen.user-turn.edit | fe:clavia/chat/ThreadScreen.tsx "Editing a sent message comes with a live model." |
-| File upload comes with the Vault, in a later phase. | screen.composer.upload-file | fe:clavia/chat/Composer.tsx "File upload comes with the Vault, in a later phase." |
+| File upload comes with the Vault, in a later phase. | the + menu's other branch, where no agent answers (the Projects ask box's own first row, `Upload file`; the box where an agent answers draws Upload files instead, screen.composer.upload-file) | fe:clavia/chat/Composer.tsx "toast('File upload comes with the Vault, in a later phase.')" |
 | No files in this conversation yet. | screen.thread-screen.more-view-files, and only while the conversation has carded nothing | fe:clavia/chat/ThreadScreen.tsx "No files in this conversation yet." |
 | Marked unread. | screen.title.mark-unread | fe:clavia/chat/ThreadScreen.tsx "run: () => toast('Marked unread.')" |
 | Moving chats into projects comes with the project page. | screen.thread-screen.more-move-to-project, and again from screen.bot-turn.more-move-to-project | fe:clavia/chat/ThreadScreen.tsx "Moving chats into projects comes with the project page." · fe:clavia/chat/ThreadScreen.tsx "Moving chats into projects comes with the project page." |

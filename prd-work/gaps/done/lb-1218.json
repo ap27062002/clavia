@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.composer.upload-file.lb-1218",
+  "kind": "rule-differs",
+  "book_id": "screen.composer.upload-file",
+  "part": "part-1-chat",
+  "target_says": "control (words shown): Upload file; where: first item of the add menu; action: no action: a stub under conv.not-built-yet.r.a-stub-says-what-it-waits-for. It shows `File upload comes with the Vault, in a later phase.` and takes no file: there is no file chooser behind it; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:clavia/chat/Composer.tsx \"File upload comes with the Vault, in a later phase.\"",
+  "code_does": "The Add menu's first row reads 'Add photos & files' and is drawn as a live file picker; the PM's Add-menu list and this row's action say Upload files through the attach-context action (Atlas LB-1218)",
+  "source": "fe:clavia/chat/Composer.tsx \"row('attach', 'Add photos & files', null\"",
+  "severity": "normal",
+  "slice": "slice.lb-1218-upload-files-add-menu",
+  "feature": "feat.chat-composer.scope.one-chip",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1218: read on origin/main 9f4621e8a; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1218",
+  "hint": "",
+  "keep_near": ""
+ }
+]

@@ -5,7 +5,7 @@
 // box; a thread uses the `mini` box docked under it.
 //
 // Given `copilot` (an agent answers here), the + menu is the enterprise chat's instead
-// (request-2026-10-31-composer-plus-menu): Add photos & files and Upload folder, which go
+// (request-2026-10-31-composer-plus-menu): Upload files and Upload folder, which go
 // up at once and ride on the message; Deep Research, which stays on as a pill beside + until
 // taken off; and Add from SharePoint, on the organization's connection. Each row shows as there: only when the
 // agent offers it, or the tenant has what it needs. Only those four of its rows are wanted here
@@ -513,7 +513,7 @@ export default function Composer({
     m.style.top = `${Math.round(fit - plusWrap.current.getBoundingClientRect().top)}px`
     m.classList.add('opening')
     m.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
-  }, [plusOpen])
+  }, [plusOpen, mini])
   // the arrows walk the + menu's rows, the focused one kept in view; Enter presses it
   const walkMenu = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
@@ -1068,7 +1068,7 @@ export default function Composer({
           <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()} onKeyDown={walkMenu}>
             {cp ? (
               <>
-                {row('attach', 'Add photos & files', null, {
+                {row('attach', 'Upload files', null, {
                   disabled: files.slotsLeft <= 0,
                   onClick: pickFiles,
                 })}

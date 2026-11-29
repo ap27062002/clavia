@@ -1,0 +1,49 @@
+{
+ "slice": "slice.lb-1218-upload-files-add-menu",
+ "book": "prd",
+ "inventory": "prd-work/inventory-2026-11-26/inventory.json",
+ "made_at": "2026-11-29T18:47:35Z",
+ "seeds": [
+  "screen.composer.upload-file",
+  "screen.composer.apps",
+  "screen.composer.create-document",
+  "screen.composer.skills",
+  "screen.composer.upload-file"
+ ],
+ "rows": [
+  {
+   "id": "screen.composer.apps",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.composer.create-document",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.composer.skills",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.composer.upload-file",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
