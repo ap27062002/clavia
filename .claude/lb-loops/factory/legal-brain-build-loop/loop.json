@@ -18,7 +18,7 @@
       }
     ],
     "stopWhen": {
-      "maxWallClockMillis": 10800000,
+      "maxWallClockMillis": 21600000,
       "maxPasses": 2,
       "maxCostUsd": 25,
       "noProgressPasses": 2
