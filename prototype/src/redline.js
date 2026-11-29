@@ -3156,6 +3156,15 @@ function rdHoverShut() {
   RD_HOVER = null;
 }
 
+/* ── a card you can reach ────────────────────────────────────────
+   Most of these cards are read and nothing else, so they ignore
+   the pointer and vanish the moment it leaves the word. A card
+   with something to press cannot do either: it has to stay while
+   you travel to it, and it has to take the click when you arrive.
+   So a card whose build puts a button in it becomes sticky \u2014 and
+   only that one, because a tooltip that waits around is a tooltip
+   in the way.
+------------------------------------------------------------------ */
 function rdHover(el, build) {
   el.addEventListener('mouseenter', () => {
     clearTimeout(RD_HOVER_T);
@@ -3166,6 +3175,12 @@ function rdHover(el, build) {
       const card = build();
       if (!card) return;
       RD_HOVER = h('div', { class: 'rd-hov' }, card);
+      /* it has a control in it, so it waits and it listens */
+      if (card.querySelector && card.querySelector('button')) {
+        RD_HOVER.classList.add('rd-hov--act');
+        RD_HOVER.addEventListener('mouseenter', () => clearTimeout(RD_HOVER_T));
+        RD_HOVER.addEventListener('mouseleave', rdHoverShut);
+      }
       document.body.append(RD_HOVER);
       const r = el.getBoundingClientRect();
       const w = RD_HOVER.offsetWidth, hh = RD_HOVER.offsetHeight;
@@ -3195,7 +3210,13 @@ function rdHover(el, build) {
       RD_HOVER.style.top = Math.round(top) + 'px';
     }, 260);
   });
-  el.addEventListener('mouseleave', rdHoverShut);
+  /* a beat before it goes, so the pointer can cross the gap into
+     a card that has something to press */
+  el.addEventListener('mouseleave', () => {
+    clearTimeout(RD_HOVER_T);
+    if (!RD_HOVER?.classList.contains('rd-hov--act')) return rdHoverShut();
+    RD_HOVER_T = setTimeout(rdHoverShut, 320);
+  });
   return el;
 }
 

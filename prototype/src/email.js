@@ -357,16 +357,28 @@ function emCiteCard(c) {
       h('p', { class: 'rd-hov-c rd-hov-gap' },
         `${(c.tpl.fields || []).length} fields \u00b7 ${c.tpl.status || 'live'}`));
   }
-  /* one line of a request's record: what it was and where it came from */
+  /* one line of a request's record: what it was, where it came
+     from, and \u2014 where it is a message somebody is waiting on \u2014 the
+     reply, offered at the point you are reading the thing that
+     needs replying to rather than three screens away */
   if (c.kind === 'srcrow') {
+    const x = c.x;
+    const mail = x.src === 'outlook';
+    const canReply = ['ask', 'chase'].includes(x.k) || ['slack', 'teams', 'outlook']
+      .includes(x.src);
     return h('div', {},
-      h('p', { class: 'rd-hov-t' }, c.x.who + ' \u00b7 ' + (c.x.ref || '')),
-      h('p', { class: 'rd-hov-x' }, c.x.what),
+      h('p', { class: 'rd-hov-t' }, x.who + ' \u00b7 ' + (x.ref || '')),
+      h('p', { class: 'rd-hov-x' }, x.what),
       h('p', { class: 'rd-hov-c rd-hov-gap' },
         h('span', { class: 'rd-hov-k' }, 'From'),
         { doc: 'a document on the request', mail: 'an email thread', chat: 'a channel',
           dm: 'a direct message', sent: 'something you sent',
-          signed: 'the repository' }[c.x.k] || c.x.src));
+          signed: 'the repository' }[x.k] || x.src),
+      canReply ? h('div', { class: 'hov-act' },
+        h('button', { class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => { e.stopPropagation(); rdHoverShut(); emReplyTo(x); } },
+          mail ? 'Draft a reply to this email' : 'Draft a reply to this message'))
+        : null);
   }
   if (c.kind === 'req') {
     return h('div', {},
@@ -386,6 +398,67 @@ function emCiteCard(c) {
         + 'signed with them, and the correspondence.'));
   }
   return null;
+}
+
+/* ── replying to the thing in front of you ───────────────────────
+   The day's list ends in two kinds of message somebody is waiting
+   on: an ask with no request behind it, and something we sent that
+   went quiet. Both have the same next move and it is the same two
+   sentences every time, which is exactly the kind of work worth
+   taking off a person.
+
+   It drafts and stops. Nothing is sent, nothing is posted, and the
+   draft says which message it answers \u2014 a reply with no quoted
+   context is a reply nobody can place.
+------------------------------------------------------------------ */
+function emReplyTo(x) {
+  const mail = x.src === 'outlook';
+  const chase = x.k === 'chase';
+  const traits = typeof emMemory === 'function' ? emMemory() : [];
+  const on = (k) => traits.find(t => t.k === k)?.on;
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const who = String(x.who || 'them').split(' ')[0];
+  const id = 'em-reply-' + rdNorm(x.who + ' ' + (x.ref || '')).replace(/\s+/g, '-');
+
+  const blocks = chase
+    ? [
+        { t: 'p', v: `${esc(who)},` },
+        { t: 'p', v: 'Following up on the comments I sent' + (x.when ? ` in ${esc(x.when)}` : '')
+          + '. Is there anything outstanding on your side, or shall I assume these are '
+          + 'agreed?' },
+        ...(on('call') ? [{ t: 'p', v: 'Happy to take it on a call if that is quicker.' }] : []),
+        { t: 'p', v: 'Best regards,' },
+      ]
+    : [
+        { t: 'p', v: `${esc(who)},` },
+        { t: 'p', v: 'Thanks \u2014 I have it. I will come back to you with comments; if '
+          + 'there is a date you are working to, tell me and I will work to it.' },
+        { t: 'p', v: 'Best regards,' },
+      ];
+
+  ARTIFACTS[id] = {
+    id, kind: 'mail', ext: '',
+    name: `Reply to ${x.who}`,
+    sub: `Draft \u00b7 ${x.ref || (mail ? 'email' : 'message')} \u00b7 no recipient yet`,
+    to: [], cc: [],
+    subject: chase ? 'Following up' : 'Re: ' + String(x.what).slice(0, 40),
+    blocks,
+  };
+
+  const m = { role: 'bot', steps: [], text: '', thinking: false };
+  thread.messages.push(m);
+  m.text = `A reply to ${x.who}${x.ref ? ' in ' + x.ref : ''}, answering: \u201c`
+    + String(x.what).slice(0, 90) + '\u201d. '
+    + (chase
+      ? 'It asks whether anything is outstanding rather than apologising for the gap \u2014 '
+        + 'the gap is theirs.'
+      : 'It takes the ask and asks for their date, which is the one thing that decides '
+        + 'whether it is today\u2019s problem or next week\u2019s.')
+    + (mail ? ' Nothing is sent.' : ' Nothing is posted.');
+  m.artifact = id;
+  paintThread();
+  setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
 }
 
 /* ── the note ────────────────────────────────────────────────── */
