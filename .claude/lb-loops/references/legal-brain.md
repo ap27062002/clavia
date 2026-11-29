@@ -59,6 +59,8 @@ A rule with `status: today` or `decision: none` describes the code as it was whe
 not a decision. When the code now differs from it, find the change with `git log -S "<code line>"`. If the change
 was on purpose (a review fix, a comment saying why), the book is stale: `needs-pm`, with the code's way recommended.
 Never revert a deliberate change to match a today row.
+A behaviour that `prd-work/findings/` names as a doubt is not a rule either: `needs-pm`. And a build never
+rewrites what an undecided rule says to fit its change; it may only refresh that rule's sources and quotes.
 
 ## Gates before merge (all must hold)
 
