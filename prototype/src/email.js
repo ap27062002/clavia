@@ -92,61 +92,99 @@ function emIsAsk(prompt, pills) {
   return { prompt: n, pills: pills || [], tone: EM_TONE_ASK.test(n) };
 }
 
-/* which request this is about: named in the sentence, or asked for */
-function emRequestOf(prompt) {
-  const rows = (typeof rdIntakeRows === 'function' ? rdIntakeRows() : []);
+/* ── work out what you were already told ─────────────────────────
+   The ask is "draft an email to Alpen Bank in my tone". It names
+   the counterparty. Asking "which request is this about?" after
+   that is the agent making the person say a thing they have just
+   said — and it is the specific failure that makes an assistant
+   feel like a form: every question it asks that the sentence
+   already answered spends the person's patience and buys nothing.
+
+   So the order is: what the sentence gave me, then what the record
+   can settle from it, then — only for what is genuinely open — a
+   question, narrowed to the thing that is actually ambiguous.
+
+     · a request named outright                 → use it
+     · a counterparty with one open request      → use it, say so
+     · a counterparty with several               → ask, among theirs
+     · a counterparty with none                  → write from the
+       file, and say there is no request behind it
+     · neither                                   → ask
+
+   The fourth is the one worth having. "Nothing open with them" is
+   not a reason to stop: we hold their agreements and their
+   correspondence, and that is enough to write a note.
+------------------------------------------------------------------ */
+function emResolve(prompt) {
+  const rows = (typeof rdIntakeRows === 'function' ? rdIntakeRows() : [])
+    .filter(x => x.status !== 'done' && x.status !== 'closed');
   const id = (String(prompt).match(/\b(RQ-\d+)\b/i) || [])[1];
-  if (id) return rows.find(r => r.id.toLowerCase() === id.toLowerCase()) || null;
-  const party = typeof tpWho === 'function' ? tpWho(prompt) : null;
-  if (party) {
-    const hit = rows.find(r => r.counterparty
-      && rdNorm(r.counterparty).split(' ')[0] === rdNorm(party).split(' ')[0]);
-    if (hit) return hit;
+  if (id) {
+    const r = rows.find(x => x.id.toLowerCase() === id.toLowerCase());
+    if (r) return { r, how: `you named ${r.id}` };
   }
-  return null;
+  const party = typeof tpWho === 'function' ? tpWho(prompt) : null;
+  if (!party) return {};
+  const first = rdNorm(party).split(' ')[0];
+  const mine = rows.filter(x => x.counterparty
+    && rdNorm(x.counterparty).split(' ')[0] === first);
+  if (mine.length === 1) {
+    return { r: mine[0], party,
+      how: `you named ${party}, and ${mine[0].id} is the only thing open with them` };
+  }
+  if (mine.length > 1) return { many: mine, party };
+  return { party, none: true };
 }
 
 function emTurn(ask) {
-  const r = emRequestOf(ask.prompt);
-  if (!r) return emWhich(ask);
-  emTone(ask, r);
+  const got = emResolve(ask.prompt);
+  if (got.r) return emTone(ask, got.r, got.how);
+  if (got.many) return emWhich(ask, got.many, got.party);
+  if (got.none) {
+    /* no request, but we know who: the file is enough */
+    const file = typeof rdFile === 'function' ? rdFile(got.party) : null;
+    return emTone(ask, { id: null, counterparty: file?.party || got.party,
+      title: 'a note to ' + (file?.party || got.party), type: 'Correspondence' },
+      `you named ${got.party}, and nothing is open with them \u2014 so this is written from `
+      + 'the file rather than from a request');
+  }
+  return emWhich(ask);
 }
 
-function emWhich(ask) {
-  const rows = (typeof rdIntakeRows === 'function' ? rdIntakeRows() : [])
+function emWhich(ask, rows, party) {
+  const all = rows || (typeof rdIntakeRows === 'function' ? rdIntakeRows() : [])
     .filter(x => x.counterparty).slice(0, 4);
-  if (!rows.length) return;
+  if (!all.length) return;
   rdPick({
-    title: 'Which request is the note about?',
-    body: 'The request tells me who it goes to and what has already been said, and both '
-      + 'of those change the letter more than any instruction about tone.',
-    options: rows.map(x => ({ label: `${x.id} · ${x.title}`,
-      note: `${x.counterparty} · ${x.type}` })),
-    note: (i) => `Writing to ${rows[i].counterparty} on ${rows[i].id}.`,
-    onPick: (i) => emTone(ask, rows[i]),
+    title: party ? `Which of the ${all.length} open with ${party}?`
+      : 'Which request is the note about?',
+    body: party
+      ? 'You named them, so this is the only thing left open \u2014 they have more than one '
+        + 'running and the note reads differently on each.'
+      : 'The request tells me who it goes to and what has already been said, and both of '
+        + 'those change the letter more than any instruction about tone.',
+    options: all.slice(0, 4).map(x => ({ label: `${x.id} \u00b7 ${x.title}`,
+      note: `${x.counterparty} \u00b7 ${x.type}` })),
+    note: (i) => `Writing on ${all[i].id}.`,
+    onPick: (i) => emTone(ask, all[i], `you picked ${all[i].id}`),
   });
 }
 
 /* ── and how the firm on the other side negotiates ───────────────
-   Tone is half of it. The other half is them: a letter written the
-   way you always write it, to a firm that answers point by point
-   and pushes liability in every deal, is a letter that could have
-   done more work.
+   Tone is half of it. A letter written the way you always write
+   it, to a firm that answers point by point and pushes liability
+   in every deal, is a letter that could have done more work.
 
-   This comes out of the correspondence we already hold with that
-   firm \u2014 their notes to us, not ours \u2014 and what is read out of it
-   is behaviour rather than character:
+   This comes out of the correspondence we hold with that firm —
+   their notes to us — and what is read out of it is behaviour
+   rather than character: what they come back on every time, how
+   they answer, whether a call moves them, how long they take.
 
-     · what they come back on every time (so it can be pre-empted)
-     · how they answer (point by point, or in prose)
-     · whether a call moves them
-     · how long they take
-
-   Three rules, and they are the same three that keep our own tone
-   honest. One thread is an anecdote and is named as one. Every
-   trait carries where it was seen. And none of it is ever said to
-   them \u2014 "you always push on liability" is a sentence that costs
-   more than it buys, so it shapes the letter and stays out of it.
+   Three rules, the same ones that keep our own tone honest. One
+   thread is an anecdote and is named as one. Every trait carries
+   where it was seen. And none of it is ever said to them: "you
+   always push on liability" costs more than it buys, so it shapes
+   the letter and stays out of it.
 ------------------------------------------------------------------ */
 const EM_THEM = {
   'Acme Corp': { firm: 'Acme\u2019s in-house team', seen: 4, says: [
@@ -175,15 +213,14 @@ function emThem(party) {
 }
 
 /* ── held in memory, not put up for approval ─────────────────────
-   An earlier version of this published the habits as a surface and
-   asked the lawyer to tick them. Wrong twice over: it makes the
-   person do the agent's remembering, and it turns "write like me"
-   into a form to fill in every time. Nobody wants to approve a
-   description of themselves before every email.
+   An earlier version published the habits as a surface and asked
+   the lawyer to tick them. Wrong twice over: it makes the person
+   do the agent's remembering, and it turns "write like me" into a
+   form to fill in before every email.
 
-   So the habits live in the agent's memory. They are said in one
-   line when they are used \u2014 because a voice copied silently is a
-   voice nobody can correct \u2014 and a correction in the chat is kept
+   So the habits live in memory. They are said in one line when
+   they are used — because a voice copied silently is a voice
+   nobody can correct — and a correction said in passing is kept
    for next time rather than re-asked.
 ------------------------------------------------------------------ */
 function emMemory() {
@@ -204,13 +241,13 @@ function emRemember(k, on) {
   } catch {}
 }
 
-/* a correction said in passing is a correction: "no call this time",
-   "use I rather than we". Taken from the ask, applied, and kept. */
+/* a correction said in passing is a correction: "no call this
+   time", "use I rather than we". Taken from the ask, applied, kept. */
 const EM_FIX = [
   [/\bno call\b|don'?t offer a call|without (offering )?a call/i, 'call', false],
   [/\boffer a call\b|suggest a call/i, 'call', true],
   [/\buse i\b|first person|not we\b/i, 'we', false],
-  [/don'?t (say|name) how many|no count/i, 'count', true],
+  [/don'?t (say|name) how many|no count/i, 'count', false],
   [/apolog/i, 'noapol', false],
 ];
 function emTakeFix(prompt) {
@@ -222,11 +259,12 @@ function emTakeFix(prompt) {
   return out;
 }
 
-/* the habits, used and said rather than approved */
-function emTone(ask, r) {
+function emTone(ask, r, how) {
   rdSteps([
-    { source: 'internal', query: `Read ${r.id} · ${r.counterparty}`,
-      count: r.type },
+    { source: 'internal',
+      query: r.id ? `Read ${r.id} · ${r.counterparty}`
+        : `Looked for anything open with ${r.counterparty}`,
+      count: r.id ? r.type : 'nothing open' },
     { source: 'internal', query: 'Read the last 5 notes you sent on matters like this',
       count: '5 notes',
       rows: EM_SENT.slice(0, 3).map(x => ({ source: 'outlook',
@@ -238,7 +276,8 @@ function emTone(ask, r) {
     const traits = emMemory();
     const them = emThem(r.counterparty);
     const on = traits.filter(t => t.on);
-    m.text = 'From the five notes I have of yours I am carrying: '
+    m.text = (how ? `Going on ${how}. ` : '')
+      + 'From the five notes I have of yours I am carrying: '
       + on.map(t => t.label.toLowerCase()).join('; ')
       + '. '
       /* their side of it, said here and never in the letter */
@@ -324,18 +363,19 @@ function emDraft(ask, r, traits, shape, them) {
   }
   if (step('sign')) blocks.push({ t: 'p', v: 'Best regards,' });
 
-  const id = 'em-draft-' + r.id;
+  const id = 'em-draft-' + (r.id || rdNorm(r.counterparty).replace(/\s+/g, '-'));
   ARTIFACTS[id] = {
     id, kind: 'mail', ext: '',
     name: `${r.counterparty} — ${r.title}`,
-    sub: `Draft · ${r.id} · no recipient yet`,
+    sub: `Draft · ${r.id || r.counterparty} · no recipient yet`,
     to: [], cc: [], subject: `${r.counterparty} — our comments`, blocks,
   };
 
   const m = { role: 'bot', steps: [], text: '', thinking: false };
   thread.messages.push(m);
   const off = traits.filter(t => !t.on).map(t => t.label.toLowerCase());
-  m.text = `Drafted on ${r.id}, in the shape your last five took: thanks, what is attached, `
+  m.text = (r.id ? `Drafted on ${r.id}` : `Drafted for ${r.counterparty}`)
+    + ', in the shape your last five took: thanks, what is attached, '
     + 'the substantive points worst first, then what we can live with, then the call. '
     + (them ? `It is also written for ${them.firm}: `
       + them.says.filter(x => they(x.k)).map(x => x.use).join('; ') + '. ' : '')
