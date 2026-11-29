@@ -65,6 +65,12 @@ const RD_FLOWS = [
     docs: ['Apex Analytics Mutual NDA', 'Birch Labs — NDA.docx',
            'Meridian — NDA.docx'],
     pbs: ['nda'], note: 'No question — one ladder, then worst first' },
+  { n: '6d · One of them is not ours to mark up',
+    /* an invoice, somebody else's agreement, and one already signed:
+       each wrong in its own way, each left out with the reason */
+    docs: ['Orion Logistics Master Services Agreement', 'Invoice 10482 — Northwind.pdf',
+           'Vantage ↔ Lumen Reseller Agreement.docx', 'Northwind MSA (signed 2024).pdf'],
+    pbs: ['saas', 'nda'], note: 'Named, left out, and yours to put back' },
   { n: '7 · A folder, an archive, a locked file',
     docs: ['Q4 counterparty pack.zip', 'Birch Labs — NDA (scan).pdf',
            'Alpen Bank — MSA (locked).pdf'],

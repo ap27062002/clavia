@@ -1881,6 +1881,38 @@ const RD_KINDS = [
   [/\bmsa\b|master service|master subscription|subscription agreement/i, 'saas',
     'it is a master agreement for our hosted software'],
 ];
+/* ── and the one that is not ours to mark up ─────────────────────
+   A folder holds what a folder holds. Three things in it are not
+   documents to redline however well they match a ladder, and each
+   is wrong in its own way:
+
+     \u00b7 not an agreement at all \u2014 an invoice, a deck, board minutes
+     \u00b7 an agreement between two other parties, where we are not a
+       party and have no standing to propose anything
+     \u00b7 one that is already signed, where a change is a variation and
+       a conversation, not a redline
+
+   The expensive failure here is the confident one: a signed MSA
+   marked up as though it were a draft looks exactly like work.
+   Named and left out, with the reason, and the person can put it
+   back in with one tap.
+------------------------------------------------------------------ */
+const RD_NOT_OURS = [
+  [/\b(invoice|purchase order|\bpo\b|receipt|statement of account)\b/i,
+    'an invoice rather than an agreement'],
+  [/\.(pptx?|key)$|\b(deck|presentation|board pack|minutes|agenda)\b/i,
+    'a deck rather than an agreement'],
+  [/\b(signed|executed|countersigned|fully.signed)\b/i,
+    'already signed \u2014 a change to it is a variation, not a redline'],
+  [/\u2194|\bbetween\b.*\band\b.*\bagreement\b/i,
+    'an agreement between two other parties \u2014 we are not on it'],
+];
+function rdNotOurs(doc) {
+  const n = String(doc || '');
+  for (const [re, why] of RD_NOT_OURS) if (re.test(n)) return why;
+  return null;
+}
+
 function rdKindOf(doc) {
   const n = String(doc || '');
   return RD_KINDS.filter(([re]) => re.test(n))
@@ -1917,6 +1949,10 @@ const RD_ZIPS = {
     'Harbor Retail — DPA.docx',
     'Orion Logistics Master Services Agreement.docx',
     'Meridian — NDA (scan).pdf',
+    /* what is in every real folder: things that are not ours to mark up */
+    'Invoice 10482 — Northwind.pdf',
+    'Vantage ↔ Lumen Reseller Agreement.docx',
+    'Northwind MSA (signed 2024).pdf',
   ],
 };
 const rdZipOf = (n) => RD_ZIPS[n] || RD_ZIPS['Q4 counterparty pack.zip'];
@@ -2052,6 +2088,13 @@ function rdPairUp(docs, pbs, dir) {
   return docs.map((doc) => {
     const cands = rdKindOf(doc);
     const told = dir && dir[doc];
+    /* said before anything else, and not overridden by a reading:
+       what a document is beats what it is about */
+    const alien = !told && rdNotOurs(doc);
+    if (alien) {
+      return { doc, pb: null, sure: 1, alien: true, cands,
+        why: `Left out: this is ${alien}. Pair it with a playbook here if I have that wrong.` };
+    }
     if (told) {
       if (told.out) {
         return { doc, pb: null, sure: 1, said: true, cands,
@@ -2115,7 +2158,10 @@ function renderPairs(a) {
   const paint = () => {
     const rows = a.rows;
     const open = rows.filter(r => r.sure < .7).length;
-    const out = rows.filter(r => !r.pb).length;
+    /* a document left out because it is not ours is not also a
+       document we have no playbook for: counting it twice makes the
+       line read as six problems where there are three */
+    const out = rows.filter(r => !r.pb && !r.alien).length;
     el.replaceChildren();
 
     el.append(h('div', { class: 'mp-head' },
@@ -2131,6 +2177,8 @@ function renderPairs(a) {
         [said ? `${said} taken from your message` : null,
          clash ? `${clash} where your pairing and the document disagree` : null,
          open ? `${open} I am not sure about` : null,
+         (() => { const al = rows.filter(r => r.alien).length;
+           return al ? `${al} left out as not ours to mark up` : null; })(),
          out ? `${out} with no playbook attached that fits` : null]
           .filter(Boolean).join(' · ')
         + '. Nothing runs until this is agreed.'));
