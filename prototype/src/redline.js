@@ -614,13 +614,31 @@ function rdDiffArtifact(pair, rows) {
 
 /* the fork: the same agreement twice, or one of them the position */
 function rdWhichPair(ask, pair, then) {
-  const rows = (pair.paper?.rows || []).filter(r => r.known);
+  /* only what differs. Four rows saying "same" is the evidence
+     nobody reads: the interesting line is the one that does not
+     match, and it was sitting fourth in a list of agreements. What
+     agrees is worth one clause at the end of a sentence, not a row
+     each. */
+  const known = (pair.paper?.rows || []).filter(r => r.known);
+  const same = known.filter(r => r.agree);
+  const rows = known.filter(r => !r.agree);
+  /* the label on a row and the same thing inside a sentence are not
+     the same words: "Signed" heads a column and reads as a verb in
+     a list */
+  const WORD = { party: 'the counterparty', address: 'their address',
+    purpose: 'what it is for', effective: 'the effective date',
+    ends: 'the end date', signed: 'the signing state' };
+  const list = (xs) => xs.map(x => WORD[x.k] || x.label.toLowerCase()).join(', ')
+    .replace(/, ([^,]*)$/, ' and $1');
   rdPick({
     title: 'Are these two versions of the same agreement?',
     facts: rows,
-    body: 'I have read this off the documents rather than their names. Comparing versions '
-      + 'and measuring a draft against a settled agreement are different jobs, and they '
-      + 'produce different things.',
+    body: 'Read off the documents rather than their names: '
+      + (same.length ? `${list(same)} ${same.length === 1 ? 'matches' : 'all match'}` : '')
+      + (same.length && rows.length ? ', and ' : '')
+      + (rows.length ? `${list(rows)} ${rows.length === 1 ? 'differs' : 'differ'}` : '')
+      + '. Comparing versions and measuring a draft against a settled agreement are '
+      + 'different jobs, and they produce different things.',
     options: [
       { label: 'Yes, show me what changed',
         note: 'A comparison: what moved between the two, and nothing judged. No playbook '
@@ -1517,8 +1535,8 @@ function rdPick(q) {
     el.append(h('div', { class: 'rd-facts' }, ...q.facts.map(f =>
       h('div', { class: 'rd-fact' + (f.agree ? ' is-same' : '') },
         h('span', { class: 'rd-fact-k' }, f.label),
-        h('span', { class: 'rd-fact-v' }, f.agree ? f.a : `${f.a} / ${f.b}`),
-        h('span', { class: 'rd-fact-m' }, f.agree ? 'same' : 'differs')))));
+        h('span', { class: 'rd-fact-v' }, `${f.a} / ${f.b}`),
+        h('span', { class: 'rd-fact-m' }, 'differs')))));
   }
   el.append(h('div', { class: 'rd-rows' }, ...q.options.map((o, i) => h('button', {
     class: 'rd-row', type: 'button',
