@@ -1,0 +1,1 @@
+{"status":"SUCCESS","counts":{"ok":2,"failed":0},"results":[{"ref":"feature:feat.templates-library:slice.legal-template-restore","id":"e_92715a83a64c4d2ca35c0f22","key":"LB-1456","status":"SUCCESS","version":1},{"ref":"feature:feat.templates-library:slice.legal-template-restore-edge","id":"e_a22ab022be6a4bbdaff9fceb","key":"LB-1457","status":"SUCCESS","version":1}]}

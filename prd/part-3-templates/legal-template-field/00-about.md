@@ -142,6 +142,7 @@ proof: none
 
 ```rule
 id: legal-template-field.r.what-intake-does-with-a-field
+feature: feat.use-template.scope.intake
 ears: event
 uses: [legal-template-field.f.name, legal-template-field.f.from, legal-template-field.r.an-empty-field-stays-as-its-bracketed-name]
 cases: []

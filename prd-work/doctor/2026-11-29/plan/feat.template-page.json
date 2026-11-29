@@ -1,0 +1,581 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template page",
+          "description": "**17 tickets, 36 gaps.** 17 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- A template card opens the template beside the chat, not its own page\n- Typing a name in brackets in the wording makes a field\n- Empty brackets make no field, and Escape keeps the typed words\n- Deleting a field turns its placeholders back into words, with Undo\n- A field cannot be deleted from the page in Word mode or read only\n- A clicked placeholder can be deleted, and its field when it was last\n- A placeholder is not deleted on the page in Word mode or read only\n- A new name for a field shows on every placeholder of it at once\n- A field cannot be renamed to an empty name or another field's name\n- The owner can restore an older version into the draft\n- A version restore lands whole or not at all, never on an archived one\n- A template's type, jurisdiction and language can be changed in Details\n- Details are read only on an archived template or an older version\n- A template's placeholders can be shown in one of five styles\n- In Word mode or read only, placeholder style is not picked on the page\n- People can type in a template's wording and rename it, and it is saved\n- A Published template cannot take another Published template's name\n\n**Targets**\n- `target.template-page-load`: The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 8c91125c849c\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.template-page"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:feat.template-page"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template page | Beside the chat | One reply \u203a the carded thing's name | A template card opens the template beside the chat, not its own page",
+          "description": "**What is wrong today**\n- A template card under a reply never opens the canvas: getArtifactState maps only playbook and request cards to a canvas state, a template card falls to default and returns undefined, so the card handler navigates to the template's own page (/templates/<key>/use) and leaves the conversation. The canvas has no Template kind at all (CanvasType holds Playbook, RequestDraft, ChatRequest, RequestDocument, PlaybookIncoming), and no template flow or Edit with Chat opens one beside the chat.\n\n**What it should do**\n- Open a template beside the conversation. Not built yet (`ours: no-code-yet`). Today the canvas takes a playbook or a request, and a template card navigates to the template's own page, leaving the conversation (canvas.conflict.five-card-kinds-two-canvas-kinds). Started from: screen.bot-turn.artifact-card.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.canvas-open-template` \u00b7 `part-1-chat/canvas/open-template.md`\nRules: `canvas.open-template`\nTargets: `target.template-page-load`\n\nBook text version: 92781d96b200\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.canvas-open-template"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Chat"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.canvas-open-template",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Details | One template's page \u203a a contract type | A template's type, jurisdiction and language can be changed in Details",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The page shows the type as plain text in its bar; there is no Details panel, no Jurisdiction or Language, and no way to change Type, Status or any detail after the create sets kind Agreement.\n\n**What it should do**\n- Change a template's type, jurisdiction or language in Details. The Details tab of the template page lists Type, Jurisdiction, Language, Owner, Status, Version, Created and Last updated. Clavia sets Type, Language and Jurisdiction when it makes a template (conv.template-drafting.r.how-the-type-is-set, conv.template-drafting.r.how-the-language-is-set, conv.template-drafting.r.how-the-jurisdiction-is-set); anyone who can edit changes them later here. The owner, Legal Admins and Editors pick a value from a searchable list and it saves at once, with an Activity line (dec.2026-11-27.editors-edit-the-draft-directly). Owner is read only for everyone (legal-template.r.the-owner-never-changes); Status offers the allowed changes, which are Archive and Restore (legal-template.archive, legal-template.restore); Version, Created and Last updated are worked out (legal-template.r.the-version-detail, legal-template.r.dates-on-the-template-page). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.detail-type-option, screen.template-page.detail-jurisdiction-option, screen.template-page.detail-language-option.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-set-detail` \u00b7 `part-3-templates/legal-template/set-detail.md`\nRules: `legal-template.set-detail`\nTargets: `target.template-page-load`\n\nBook text version: 490d8a056197\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-set-detail"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-set-detail",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Details | One template's page \u203a a contract type | Details are read only on an archived template or an older version",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The page shows the type as plain text in its bar; there is no Details panel, no Jurisdiction or Language, and no way to change Type, Status or any detail after the create sets kind Agreement. There are no Details and no read-only state.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The page shows the type as plain text in its bar; there is no Details panel, no Jurisdiction or Language, and no way to change Type, Status or any detail after the create sets kind Agreement. There are no Details and no Activity lines.\n\n**What it should do**\n- Details take no change while the template is read only: If the template is Archived, or an older version is on show, then the system shall show Details read only, for everyone, and refuse a change that arrives anyway.\n- Two changes at once, and a detail cleared: When two people change the same detail at the same moment, the system shall keep the later one and write both Activity lines; a person may clear Jurisdiction or Language back to blank, which writes \"changed <detail> to\" blank, and Type can never be cleared, only changed.\n\n**How to check it**\n1. Given \"Vendor MSA\" is Published with Jurisdiction England and Wales, last updated 24 Sep; Roger Bennett is a Legal Admin. When on 4 Nov at 14:05 Roger opens Jurisdiction, types \"ger\" and picks Germany, shown with its flag:\n   - it saves at once; Activity's top line reads \"You changed Jurisdiction to Germany\"\n   - nothing else of the template changes, its owner and its status included\n   - read back: Roger reloads the list grouped by Jurisdiction; \"Vendor MSA\" sits under Germany and reads Last updated \"Today, 14:05\"\n2. Given \"Old MSA\" is Archived; Roger is a Legal Admin. When Roger opens Details:\n   - Type, Jurisdiction and Language open no list; Status offers only Restore's choice, Draft\n   - a Type change Roger sends straight to the server is refused\n3. Given Grace owns \"SoW (US)\" with Jurisdiction New York; Roger is a Legal Admin. When in the same second Grace picks California and Roger picks Delaware, which lands second:\n   - Jurisdiction reads Delaware, and Activity has both lines\n   - read back: Grace reloads Details; it reads Delaware\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-set-detail-edge` \u00b7 `part-3-templates/legal-template/set-detail.md`\nRules: `legal-template.set-detail.r.read-only-details-take-no-change`, `legal-template.set-detail.r.two-changes-at-once-and-a-cleared-detail`\nTargets: `target.template-page-load`\n\nBook text version: 6876c9ac7c3a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-set-detail-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-set-detail-edge",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Fields | One template's page \u203a Delete | Deleting a field turns its placeholders back into words, with Undo",
+          "description": "**What is wrong today**\n- The trash button on a field row removes the field and turns its chips back into its name, but there is no \u22ef menu, no Field deleted message with Undo and no deleted a field Activity line. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Delete a field, turning its placeholders back into words. In the Fields tab, \u22ef \u2192 Delete on a field's row removes the field; each of its placeholders turns back into the field's name as plain words. There is no dialog: the message \"Field deleted\" offers Undo for 10 seconds (legal-template.r.undo-messages-stay-ten-seconds, legal-template.r.what-undo-takes-back). The owner, Legal Admins and Editors delete straight in the draft, an Editor as the owner does (dec.2026-11-27.editors-edit-the-draft-directly). Deleting one place only is Delete Placeholder (legal-template-field.delete-placeholder); Clavia's \"remove a field\" in the template's conversation asks first what should stand instead (legal-template.edit-with-chat). A published version keeps its own copy of the field (legal-template-version.f.fields). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.field-menu-delete.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-field-delete` \u00b7 `part-3-templates/legal-template-field/delete.md`\nRules: `legal-template-field.delete`\nTargets: `target.template-page-load`\n\nBook text version: 8f05c2949093\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-field-delete"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-field-delete",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Fields | One template's page \u203a Delete | A field cannot be deleted from the page in Word mode or read only",
+          "description": "**What is wrong today**\n- The trash button shows on every field row whatever the edit mode; nothing reads a Word mode or refuses a delete on a server. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- The trash button shows on every field row of every template, published ones too; there is no Archived state or older version on show to hide it for, and no server refusal. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- In Word mode a field is deleted in Word or by asking Clavia: While the company edits templates in Word (legal-template.c.wording-is-edited-in-word), the system shall offer no \u22ef \u2192 Delete on a field's row, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a field goes when its last placeholder is taken out in Word and the change syncs, or when Clavia removes it on an ask in the chat, which syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).\n- A read-only template's fields stay: If a template is read only, Archived or showing an older version, then the system shall hide \u22ef \u2192 Delete on every field row and refuse a field delete sent anyway.\n\n**How to check it**\n1. Given the company edits templates in Word; Roger Bennett owns \"DPA (EU)\", which has the field Region. When Roger hovers the Region row in Fields, sends a delete for it straight to the server, then asks Clavia in the chat \"remove the Region field\":\n   - no \u22ef shows and the call is refused\n   - Clavia asks what should stand instead, then removes the field in the draft and saves the next version\n   - read back: Roger reloads the page; Fields has no Region\n2. Given \"DPA (EU)\" has the field Region in 2 places. When Roger Bennett picks \u22ef \u2192 Delete on Region and lets \"Field deleted\" go:\n   - no dialog shows; both places read \"Region\" as plain words\n   - Activity's top line reads \"You deleted a field\" Region\n   - read back: Roger reloads the page; Fields has no Region, and clause 4 reads \"Region\" with no placeholder\n3. Given \"Old MSA\" is Archived. When Roger hovers a row in its Fields:\n   - no \u22ef shows, and a delete sent straight to the server is refused\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-field-delete-edge` \u00b7 `part-3-templates/legal-template-field/delete.md`\nRules: `legal-template-field.delete.r.in-word-mode-no-delete-in-clavia`, `legal-template-field.delete.r.read-only-fields-stay`\nTargets: `target.template-page-load`\n\nBook text version: f5366721b928\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-field-delete-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-field-delete-edge",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Fields | One template's page \u203a a pencil | A new name for a field shows on every placeholder of it at once",
+          "description": "**What is wrong today**\n- The field name is an always-open input that changes the label on every keystroke; there is no pencil or \u22ef \u2192 Rename, no Enter keeps or Escape puts back, and no renamed a field Activity line. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Rename a field everywhere it is used. A field is renamed in the Fields tab, from the pencil or \u22ef \u2192 Rename on its row, or from the small box that opens when a placeholder is clicked in the wording. The rename is inline: Enter keeps the new name, Escape puts the old one back. It renames every placeholder of the field at once; the field keeps its key and its example (legal-template-field.f.key). The owner, Legal Admins and Editors rename straight in the draft, an Editor as the owner does (dec.2026-11-27.editors-edit-the-draft-directly). Asked in the template's conversation, Clavia renames one as well (legal-template.edit-with-chat). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.field-rename, screen.template-page.field-menu-rename, screen.template-page.placeholder-rename.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-field-rename` \u00b7 `part-3-templates/legal-template-field/rename.md`\nRules: `legal-template-field.rename`\nTargets: `target.template-page-load`\n\nBook text version: 6e29cbf59048\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-field-rename"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-field-rename",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Fields | One template's page \u203a a pencil | A field cannot be renamed to an empty name or another field's name",
+          "description": "**What is wrong today**\n- The name input saves any text as typed, an empty name or the name of another field included; nothing refuses it or puts the old name back. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- The name input is always editable whatever the edit mode; nothing reads a Word mode or refuses a rename on a server. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- The name input is editable on every template, published ones too; there is no Archived state or older version and no server refusal. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- A name another field has, or no name: If a field is renamed to a name another field of the template already has, compared as legal-template-field.r.how-field-names-are-compared says, or to an empty name, then the system shall refuse the rename and put the old name back, so two fields never share a name.\n- In Word mode a field is renamed in Word or by asking Clavia: While Word is the company's edit mode (legal-template.c.wording-is-edited-in-word), the system shall offer no pencil and no \u22ef \u2192 Rename on a field's row and show the name in a placeholder's box read only, for everyone, the owner and Legal Admins too, and refuse on the server a rename sent from the page; a field is renamed by changing its placeholders in Word, which come into the draft when the change syncs (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), or by asking Clavia in the chat, whose rename syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).\n- A read-only template's field names stay: If the template is Archived, or an older version is on show, then the system shall offer no Rename and refuse one that arrives anyway.\n\n**How to check it**\n1. Given \"Vendor MSA\" has [Customer] in 4 places, its stored example \"Northwind Ltd\" (shown as the hint \"e.g. Northwind Ltd\": the \"e.g.\" is drawn, not stored). When Roger Bennett presses the pencil on Customer, types \"Client\" and presses Enter:\n   - all 4 places read [Client] at once; Activity's top line reads \"You renamed a field\" Customer to Client\n   - read back: Roger reloads the page; Fields lists Client \"Used in 4 places\", and the template's stored field list holds Client with the example \"Northwind Ltd\" it had as Customer\n2. Given \"Vendor MSA\" has the fields Customer and Counterparty. When Roger renames Customer to \"counterparty\", then clears the name of Fee and presses Enter:\n   - both renames are refused, and the rows read Customer and Fee as before\n3. Given the company edits templates in Word; \"Vendor MSA\" has [Customer] in 4 places; Matt Rivera has it open in Word; Roger Bennett is a Legal Admin. When Roger hovers Customer in Fields and clicks [Customer] in clause 2, then asks Clavia in the chat \"rename Customer to Client\":\n   - no pencil or \u22ef shows, the placeholder's box shows Customer with no way to change it, and a rename Roger sends straight to the server is refused\n   - Clavia renames the field in the draft, and Matt's open Word file reads [Client] in all 4 places at once\n   - read back: Roger reloads the page; Fields lists Client, \"Used in 4 places\"\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-field-rename-edge` \u00b7 `part-3-templates/legal-template-field/rename.md`\nRules: `legal-template-field.rename.r.a-taken-or-empty-name`, `legal-template-field.rename.r.in-word-mode-no-rename-in-clavia`, `legal-template-field.rename.r.read-only-names-stay`\nTargets: `target.template-page-load`\n\nBook text version: 5b39bb98ef0d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-field-rename-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-field-rename-edge",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Placeholder style | One template's page \u203a Square brackets | A template's placeholders can be shown in one of five styles",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Every placeholder is drawn as one fixed chip; there is no Placeholder Style control and no stored style.\n\n**What it should do**\n- Choose how a template's placeholders look. Under the Fields list on the template page, **Placeholder Style** offers five styles: Square brackets (the default) [Counterparty], Parentheses (Counterparty), Curly braces {Counterparty}, Double braces {{Counterparty}} and Merge fields \u00abCounterparty\u00bb; the closed list is kinds-legal-template-placeholder-style.md. The owner, a Legal Admin or an Editor picks one (dec.2026-11-27.editors-edit-the-draft-directly), and every placeholder of the template takes that look: in the wording, in its Word file and in documents drafted from it. Clavia picks the style when it makes a template (conv.template-drafting.r.how-the-placeholder-style-is-set). A field is a name in the template, not its brackets, so a style change changes no field (legal-template-field.r.a-field-shows-as-a-placeholder-in-the-style). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.placeholder-style-option.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-set-placeholder-style` \u00b7 `part-3-templates/legal-template/set-placeholder-style.md`\nRules: `legal-template.set-placeholder-style`\nTargets: `target.template-page-load`\n\nBook text version: 0fa132402cbd\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-set-placeholder-style"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-set-placeholder-style",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Placeholder style | One template's page \u203a Square brackets | In Word mode or read only, placeholder style is not picked on the page",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Every placeholder is drawn as one fixed chip; there is no Placeholder Style control and no stored style. There is no style pick to refuse.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Every placeholder is drawn as one fixed chip; there is no Placeholder Style control and no stored style. There are no Editors and no style pick.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Every placeholder is drawn as one fixed chip; there is no Placeholder Style control and no stored style. There is no style pick and no Word sync.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Every placeholder is drawn as one fixed chip; there is no Placeholder Style control and no stored style. There is no Word mode and no style control.\n\n**What it should do**\n- A read-only template keeps its style: If the template is Archived, or an older version is on show, then the system shall show Placeholder Style read only and refuse a pick that arrives anyway.\n- An Editor's style pick goes into the draft: When an Editor picks a style, the system shall restyle every placeholder at once, as legal-template.set-placeholder-style.r.the-style-restyles-every-placeholder says, and make no suggestion of it.\n- An open Word file, and two picks at once: When the style changes while someone has the template open in Word, which in Word mode is only when Clavia sets it on an ask and, just after a switch to Clavia mode, may be a person's pick, the system shall sync the new style into the open Word file at once (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word); when two people pick a style at once, the system shall keep the later pick.\n- In Word mode the style changes only through the chat: While the company edits templates in Word (legal-template.c.wording-is-edited-in-word), the system shall show Placeholder Style read only in Clavia, for everyone, the owner and Legal Admins too, and refuse on the server a pick sent from the page; the style changes only when someone asks Clavia in the chat, and the new look syncs into an open Word file at once (legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks).\n\n**How to check it**\n1. Given \"Vendor MSA\" uses Square brackets and has [Customer] in 4 places and [Fee] in 2. When Roger Bennett, a Legal Admin, picks Curly braces under the Fields list:\n   - every place reads {Customer} and {Fee}; Activity's top line reads \"You changed placeholders to Curly braces\"\n   - Fields still lists Customer and Fee, used in 4 places and 2\n   - read back: Roger downloads \"Vendor MSA\" as a .docx; its blanks read {Customer} and {Fee}\n2. Given \"Old MSA\" is Archived. When Roger opens Fields:\n   - Placeholder Style opens no choice, and a pick sent straight to the server is refused\n3. Given the company edits templates in Clavia; Matt Rivera is an Editor of \"DPA (EU)\", which uses Square brackets. When Matt picks Merge fields:\n   - every placeholder reads \u00abName\u00bb at once, and no suggestion waits\n   - read back: Roger reopens the page; the wording shows merge fields, and Activity reads \"Matt Rivera changed placeholders to Merge fields\"\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-set-placeholder-style-edge` \u00b7 `part-3-templates/legal-template/set-placeholder-style.md`\nRules: `legal-template.set-placeholder-style.r.a-read-only-template-keeps-its-style`, `legal-template.set-placeholder-style.r.an-editors-pick-goes-into-the-draft`, `legal-template.set-placeholder-style.r.an-open-word-file-and-two-picks`, `legal-template.set-placeholder-style.r.in-word-mode-only-through-the-chat`\nTargets: `target.template-page-load`\n\nBook text version: 205718b8d603\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-set-placeholder-style-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-set-placeholder-style-edge",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Placeholders | One template's page \u203a Create \u201c<words>\u201d | Typing a name in brackets in the wording makes a field",
+          "description": "**What is wrong today**\n- Add Field puts a chip named New field at the caret and pushes a field into the in-memory template; no field is made by typing a name in brackets, no field list opens, no Activity line is written. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Add a field by typing a placeholder. A field is added where it is used: by typing its name in brackets in the wording ([Notice address]), or by picking \"Create \u201c<words>\u201d\" in the field list that opens when `[`, `{`, `{{` or `\u00ab` is typed. As the closing bracket is typed the name becomes a placeholder, shown in the template's style, and the field is made if it does not exist and appears in the Fields list; a name a field already has places that field again (legal-template-field.r.one-field-per-name). Every bracket style of the design works, square brackets, parentheses, curly braces, double braces and merge-field marks, whatever the template's own style (legal-template-field.r.every-bracket-style-makes-a-field). Clavia and the blanks card add fields too. A field made by typing has a name and no example (legal-template-field.r.a-field-is-a-name-and-an-example-only). The owner, Legal Admins and Editors add fields straight into the draft, an Editor as the owner does (dec.2026-11-27.editors-edit-the-draft-directly). In Word mode the wording in Clavia is read only, so nobody types a field there: a name typed in brackets in Word makes the field when it syncs, or Clavia adds one on an ask in the chat (legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.field-list-create.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-field-add` \u00b7 `part-3-templates/legal-template-field/add.md`\nRules: `legal-template-field.add`\nTargets: `target.template-page-load`\n\nBook text version: 35f3d08fd2d2\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-field-add"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-field-add",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template page | Placeholders | One template's page \u203a Create \u201c<words>\u201d | Empty brackets make no field, and Escape keeps the typed words",
+          "description": "**What is wrong today**\n- The wording is typed as plain words and brackets are never read, so no field comes from brackets at all; there is no server to make one field of a name two people type at once. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- No field list opens on a bracket, so there is no Escape behaviour; only the Add Field button makes a field. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- The wording is always typable and Add Field always shows; nothing reads a Word edit mode, and nothing refuses a field add on a server. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Empty brackets, and one name typed by two people at once: When brackets are closed with nothing or only spaces between them, the system shall leave them as typed and make no field; when two people make a field of the same name at once, the template gets one field of that name.\n- Escape in the field list keeps what was typed: When the person presses Escape while the field list is open, the system shall close the list and leave the bracket and the words typed after it in the wording as plain words, making no field and placing none, until a closing bracket is typed.\n- In Word mode a field is made in Word or by asking Clavia, never from Clavia's wording or field list: While the edit mode is Word (legal-template.c.wording-is-edited-in-word), the system shall take no typing in the wording in Clavia, open no field list and offer no \"Create \u201c<words>\u201d\", for everyone, the owner and Legal Admins too, and refuse on the server a field add sent from the page; in Word itself the owner, a Legal Admin or an Editor adds a field by bracketing its name, which becomes the placeholder, and the field when it is new, once the change reaches the draft (legal-template.reclaim-into-the-draft.r.placeholders-typed-in-word), and a field asked of Clavia in the chat is added to the draft and reaches a file open in Word at once (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).\n\n**How to check it**\n1. Given Roger is typing in \"Vendor MSA\". When he types \"[ ]\":\n   - \"[ ]\" stays as typed and no field is made\n2. Given \"SoW (US)\" has no field Fee; Grace and Roger both have it open. When Grace types \"[Fee]\" in clause 3 and Roger types \"[Fee]\" in clause 5 in the same second:\n   - one field Fee is made, used in 2 places\n   - read back: Grace reloads Fields; Fee reads \"Used in 2 places\", listed once\n3. Given \"Mutual NDA\" has the fields Counterparty and Effective date. When Roger types \"[co\" in clause 2, the field list opens, and he presses Escape:\n   - the list closes, and clause 2 reads \"[co\" as plain words\n   - read back: Roger reloads the page; clause 2 still reads \"[co\", and Fields lists only Counterparty and Effective date\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-field-add-edge` \u00b7 `part-3-templates/legal-template-field/add.md`\nRules: `legal-template-field.add.r.empty-brackets-and-two-at-once`, `legal-template-field.add.r.escape-keeps-what-was-typed`, `legal-template-field.add.r.in-word-mode-a-field-comes-from-word-or-the-chat`\nTargets: `target.template-page-load`\n\nBook text version: a02dc4cd9cca\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-field-add-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-field-add-edge",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Placeholders | One template's page \u203a Delete Placeholder | A clicked placeholder can be deleted, and its field when it was last",
+          "description": "**What is wrong today**\n- Clicking a chip in the wording only puts the cursor in its field's input; no box opens and there is no Delete Placeholder. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- Delete one placeholder, and its field when it was the last. Clicking a placeholder in the wording opens a small box with its name (renaming it renames the field everywhere, legal-template-field.rename) and **Delete Placeholder**. Delete Placeholder removes that one place from the wording; when it was the field's last place, the field goes too. The message says \"Placeholder deleted\", or \"Placeholder and its field deleted\" when the field went, with Undo for 10 seconds (legal-template.r.undo-messages-stay-ten-seconds). An Editor deletes a placeholder as the owner does (dec.2026-11-27.editors-edit-the-draft-directly). To keep a field's words and drop the field everywhere, Delete in the Fields tab turns every placeholder back into words (legal-template-field.delete). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.placeholder-delete.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-field-delete-placeholder` \u00b7 `part-3-templates/legal-template-field/delete-placeholder.md`\nRules: `legal-template-field.delete-placeholder`\nTargets: `target.template-page-load`\n\nBook text version: 8f98c58cb237\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-field-delete-placeholder"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-field-delete-placeholder",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Placeholders | One template's page \u203a Delete Placeholder | A placeholder is not deleted on the page in Word mode or read only",
+          "description": "**What is wrong today**\n- A clicked chip opens no box at all, and nothing reads a Word edit mode or refuses a placeholder delete on a server. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n- A clicked chip opens no box; there is no Archived state or older version, and no server refusal of a placeholder delete. The only code is the hidden template page, which changes a seed list kept in the browser's memory (templateStore, no server call, lost on reload), so nothing is saved for anyone. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.\n\n**What it should do**\n- In Word mode a placeholder is taken out in Word or by asking Clavia: While the company edits templates in Word (legal-template.c.wording-is-edited-in-word), the system shall show a clicked placeholder's name read only with no Delete Placeholder, for everyone, the owner and Legal Admins too, and refuse on the server a delete sent from the page; a place is taken out in Word, coming into the draft when the change syncs, or by asking Clavia in the chat, which syncs into an open Word file live (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word).\n- A read-only template's placeholders stay: If the template is Archived, or an older version is on show, then the system shall show a clicked placeholder's name with no Delete Placeholder and no rename, and refuse a delete that arrives anyway.\n\n**How to check it**\n1. Given the company edits templates in Word; Roger Bennett owns \"Vendor MSA\", which has [Customer] in 3 places. When Roger clicks [Customer] in clause 9 in Clavia, then sends a Delete Placeholder for it straight to the server:\n   - the box shows \"Customer\" read only, with no Delete Placeholder, and the call is refused\n   - read back: Roger reloads the page; Customer still reads \"Used in 3 places\"\n2. Given \"Vendor MSA\" has [Customer] in 3 places. When Roger Bennett clicks [Customer] in clause 9 and presses Delete Placeholder:\n   - that place is gone from clause 9 and the message says \"Placeholder deleted\" with Undo\n   - read back: Roger reloads the page; Fields lists Customer \"Used in 2 places\", and clause 9 has no placeholder\n3. Given \"Old MSA\" is Archived. When Roger clicks a placeholder in it:\n   - its name shows with no Delete Placeholder, and a delete sent straight to the server is refused\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-field-delete-placeholder-edge` \u00b7 `part-3-templates/legal-template-field/delete-placeholder.md`\nRules: `legal-template-field.delete-placeholder.r.in-word-mode-none-in-clavia`, `legal-template-field.delete-placeholder.r.read-only-placeholders-stay`\nTargets: `target.template-page-load`\n\nBook text version: 19bb113b3095\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-field-delete-placeholder-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-field-delete-placeholder-edge",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Versions | One template's page \u203a Restore this version | The owner can restore an older version into the draft",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). A template keeps only a version number; no older version is stored, shown or restored.\n\n**What it should do**\n- Restore an older version into the draft. An older version opened from Versions \u25b8 shows read only, and for the owner and Legal Admins its band offers **Restore this version** (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Restore this version writes that version's wording and fields back into the draft. It publishes nothing: new documents are still drafted from the last published version until the next Publish, and every version, the restored one included, stays as it was (legal-template-version.r.a-version-never-changes). The message says \"v3 is restored into the draft.\" A version Clavia saved, in use or not, is restored the same way, and a restore is a person's change, so it saves no version of its own (legal-template-version.r.each-clavia-change-saves-a-version). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.version-band-restore.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-restore-a-version` \u00b7 `part-3-templates/legal-template/restore-a-version.md`\nRules: `legal-template.restore-a-version`\nTargets: `target.template-page-load`\n\nBook text version: 0e1dd33261c1\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-restore-a-version"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-restore-a-version",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Versions | One template's page \u203a Restore this version | A version restore lands whole or not at all, never on an archived one",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). A template keeps only a version number; no older version is stored, shown or restored. There is no restore to land.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). A template keeps only a version number; no older version is stored, shown or restored. There are no older versions and no Archived status.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). A template keeps only a version number; no older version is stored, shown or restored. There is no restore and no Word sync.\n\n**What it should do**\n- A restore lands whole, or not at all: If any write of a restore fails (the draft, the \"The text changed since this was suggested\" mark on a waiting suggestion, or the Activity line), then the system shall leave the draft, the suggestions and Activity as they were before and say the version was not restored.\n- No version is restored into an Archived template: If the template is Archived, then the system shall show its older versions with Back to latest only, and refuse a Restore this version that arrives anyway, since its draft is read only.\n- A restore while someone has the template open in Word syncs into their file live: While someone has the template open in Word, when the owner or a Legal Admin presses Restore this version, the system shall write the version over the draft as it stands, the Word edits already synced into it included, and sync the restored wording into the open Word file at once, as a change Clavia makes is synced (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia); an edit still being made in Word lands on the restored draft after it. A restore while someone types in the draft in Clavia writes the version over the draft and shows the restored draft to everyone at once. Unlike Publish (legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft), a restore is not stopped.\n\n**How to check it**\n1. Given \"Mutual NDA (UK)\" is Published at v4; Roger Bennett, a Legal Admin, is viewing v3; the server will fail the write of the Activity line. When Roger presses Restore this version:\n   - the draft is as it was before, Activity has no new line, and Roger is told the version was not restored\n   - read back: Roger presses Back to latest and the draft is unchanged\n2. Given \"Mutual NDA (UK)\" is Published at v4; v3, published on 5 Sep 2026 by Roger Bennett, had no non-solicitation clause and no field Notice address, which v4 and the draft have. When Roger opens v3 from Versions \u25b8 and presses Restore this version:\n   - the message says \"v3 is restored into the draft.\"; the page shows the draft, without the non-solicitation clause and without Notice address\n   - Activity's top line reads \"You restored v3 into the draft\"; Details reads \"v5 \u00b7 v4 published\"\n   - read back: Priya makes a draft with Use Template; it still has v4's non-solicitation clause; Versions \u25b8 lists v1 to v4 and the draft, and v3 and v4 read as before\n3. Given \"Old MSA\" is Archived with v1 to v3; Roger is a Legal Admin. When Roger opens v2 from Versions \u25b8:\n   - the band offers Back to latest only, and a restore Roger sends straight to the server is refused\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-restore-a-version-edge` \u00b7 `part-3-templates/legal-template/restore-a-version.md`\nRules: `legal-template.restore-a-version.r.a-restore-lands-whole-or-not-at-all`, `legal-template.restore-a-version.r.not-on-an-archived-template`, `legal-template.restore-a-version.r.others-at-work-on-the-draft`\nTargets: `target.template-page-load`\n\nBook text version: 472645ebe275\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-restore-a-version-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-restore-a-version-edge",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Wording | One template's page \u203a the wording | People can type in a template's wording and rename it, and it is saved",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Typing in the title and the wording changes the browser list only, on every keystroke; nothing is saved to the stored template.\n\n**What it should do**\n- Type into a template's wording, or rename it. On the template page the wording sits in the middle, laid out as its Word file (legal-template.r.the-wording-is-laid-out-as-its-word-file). Whether anyone types in it at all is the company's edit mode: in Clavia mode it is typed here, in a .docx editor of Clavia's own that has Word's main features, and everything can also be asked of Clavia in the chat (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features), as Hitansh Chandra put it: pm:request-2026-11-26-templates.md \"If Clavia - then there would be native docx editor which would have all major functionalities from word, and everything can be don through the artefact or the chat via agent.\" In Word mode the content is read only here and changed in Word or by asking Clavia in the chat (legal-template.update.r.the-wording-follows-the-edit-mode). In Clavia mode the owner, Legal Admins and Editors type straight into it (dec.2026-11-27.editors-edit-the-draft-directly); there is no Save button, and each change saves a moment after typing stops, into the draft (legal-template.r.every-change-goes-into-the-draft). Typing in the title renames the template, as Name \u25be \u2192 Rename does. A Commenter and everyone else read only. Typing a name in brackets makes a placeholder (legal-template-field.add). The editor has Word's Track changes: a change typed here while it is on waits as a suggestion for the owner or a Legal Admin to settle in Clavia (legal-template.update.r.tracked-changes-in-the-clavia-editor). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-page.wording, screen.template-page.title, screen.template-page.rename.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-update` \u00b7 `part-3-templates/legal-template/update.md`\nRules: `legal-template.update`\nTargets: `target.template-page-load`\n\nBook text version: db788be61cba\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-update"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-update",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template page | Wording | One template's page \u203a Rename | A Published template cannot take another Published template's name",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Typing in the title and the wording changes the browser list only, on every keystroke; nothing is saved to the stored template. An emptied title is kept empty in the list (shown as Untitled template); the old name is not put back.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Typing in the title and the wording changes the browser list only, on every keystroke; nothing is saved to the stored template. There are no suggestions and no save that can fail.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). Typing in the title and the wording changes the browser list only, on every keystroke; nothing is saved to the stored template. The wording and title are always editable; there is no read-only state.\n- There is no edit mode and no Name \u25be \u2192 Rename menu: the only rename is the title box, always editable, and Open in Word only downloads a file in the browser. The page never reads the company's template edit mode, so neither the Word-mode rename nor the read-only title in Word mode exists.\n- The wording is plain-text contentEditable paragraphs with no Track changes switch: every keystroke is written straight into the paragraph, and no waiting suggestion is ever made (no legal-template-suggestion.create exists).\n- Each browser holds its own copy of the templates, seeded at load and changed only in memory; no save reaches a store, so one person's typing is never shown to another and two people in one paragraph never meet.\n- A draft's rename is kept only in the browser's memory and is gone on reload, so the new name is not kept; and Publish only sets the browser status to live, with no check of the name against other published templates.\n- The template page's title box renames any template, Published (live) ones too, straight into the browser's own list: no check against other published names, no old name put back, no 'A template with that name already exists.', and the new name shows in the list at once instead of the published version's name until the next Publish. Nothing is saved to the stored template.\n\n**What it should do**\n- A name left empty puts the old one back: If the name is emptied in the title or in Rename and the person presses Enter or leaves it, then the system shall put the old name back and save nothing.\n- A save and the marks it puts on waiting suggestions land together: If a save of typing fails, or would write the draft but not the \"The text changed since this was suggested\" mark on a waiting suggestion it changes the text of, then the system shall leave the draft and every suggestion as they were before that save and say the change was not saved.\n- A read-only template takes no typing: If the template is Archived, or an older version is on show, then the system shall take no typing, rename or paste in the wording or the title, for anyone, and a call that arrives anyway is refused and changes nothing.\n- The name is changed in Clavia in Word mode too: While the company edits templates in Word, the system shall keep Name \u25be \u2192 Rename working in Clavia for the owner, Legal Admins and Editors, the name not being the template's content, while the title in the wording stays read only like the rest of it.\n- Tracked changes in Clavia's editor: While the company edits templates in Clavia and a person who may change the draft has turned on Track changes in Clavia's editor, when they change the wording, the system shall keep each change as a waiting suggestion of theirs (legal-template-suggestion.create), shown as Word shows a tracked change, for the owner or a Legal Admin to accept or reject in Clavia.\n- Two people typing in one paragraph: When two people's saves of the same paragraph arrive one after the other, both typing in Clavia in Clavia mode or both in the one Word file in Word mode, or, just after the mode is switched, one typing in Clavia and one in a Word session opened before the switch (legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched), the system shall keep each paragraph's own last save, show it to the other at once, and save the other paragraphs of each person as they are. Outside the moments after a switch, no one types in Clavia while the mode is Word, and no one is in Word while it is Clavia (legal-template.update.r.the-wording-follows-the-edit-mode).\n- A draft's new name is checked at Publish: When a template that is not Published is renamed, on its page (the title or Name \u25be \u2192 Rename) or by asking Clavia in Edit with Chat, the system shall keep the new name, whatever other templates are called, and check it against the other Published templates' names at Publish, which refuses a taken name (legal-template-version.publish.r.a-taken-name-is-refused); a rename of a Published template is checked at once (legal-template.update.r.renaming-a-published-template).\n- A Published template is never renamed to another Published template's name: If the owner, a Legal Admin or an Editor renames a Published template to the name of another Published template, compared ignoring case and spaces at the ends, then the system shall refuse the rename at once, put the old name back and say \"A template with that name already exists.\"; a rename to a free name is kept in the draft, shown on the template page, and the template goes on being listed and offered under its published version's name until the next Publish.\n\n**How to check it**\n1. Given Grace owns the Draft \"Mutual NDA\"; \"Mutual NDA (UK)\" is Published. When Grace picks Name \u25be \u2192 Rename, types \"Mutual NDA (UK)\" and presses Enter:\n   - the message says \"Renamed\"; nothing is refused, since a draft may hold any name\n   - read back: Grace reloads the list; the row reads \"Mutual NDA (UK)\", and only Publish will refuse the name\n2. Given Grace owns \"SoW (US)\". When she clears the title and clicks into clause 1:\n   - the title reads \"SoW (US)\" again and nothing is saved\n3. Given Matt Rivera's suggestion waits on clause 4 of \"Mutual NDA (UK)\"; the server will fail the write of the suggestion's mark. When Roger Bennett types \"thirty\" over \"30\" in clause 4 and stops:\n   - clause 4 still reads \"30\" in the draft, Matt's suggestion waits without the mark, and Roger is told the change was not saved\n   - read back: Roger reloads the page and clause 4 reads \"30\"\n\n**Targets**\nThe feature this ticket touches promises these numbers. Do not make one worse; the proof rows in `prd/proofs.md` that name them measure them.\n- The template page carries its expected use with no open refused or queued for load (feat.template-page, dec.2026-11-29.template-page-load-and-cost): 50 people at once; 2000 opens a day\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-update-edge` \u00b7 `part-3-templates/legal-template/update.md`\nRules: `legal-template.update.r.a-blank-name-puts-the-old-one-back`, `legal-template.update.r.a-save-and-its-suggestion-marks-land-together`, `legal-template.update.r.read-only-takes-no-typing`, `legal-template.update.r.renaming-in-word-mode`, `legal-template.update.r.tracked-changes-in-the-clavia-editor`, `legal-template.update.r.two-people-in-one-paragraph`, `legal-template.update.r.when-a-new-name-is-checked`, `legal-template.update.r.renaming-a-published-template`\nTargets: `target.template-page-load`\n\nBook text version: 6aa31b95bd7b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-update-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Bug"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-page:slice.legal-template-update-edge",
+          "parent": "{{key:feature:feat.template-page:feat.template-page}}"
+        }
+      ]
+    }
+  }
+]

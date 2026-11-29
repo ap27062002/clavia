@@ -1,0 +1,1 @@
+Built in PR https://github.com/unify-apps/legal-brain/pull/965. Templates is out of the hidden list, so it shows in the menu for everyone and its address opens the list. All 4669 unit tests pass. Merge it with, or after, the first ticket that reads real templates, since the screens still show sample data.

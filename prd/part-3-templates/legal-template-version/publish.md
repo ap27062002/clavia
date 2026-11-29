@@ -26,7 +26,8 @@ old_ids: []
 
 ## 1. What it does
 The owner of a template, or a Legal Admin, presses **Publish** above the template; a small box says
-what publishing will do, and **Publish vN** in it puts the template's latest version in use and sets
+what publishing will do (legal-template-version.open-publish-box, the button and its box, split from this
+page by chg.2026-11-29.split-template-publish), and **Publish vN** in it puts the template's latest version in use and sets
 the template Published: from then on Intake and Use Template draft from it
 (legal-template.r.drafts-come-from-the-published-version). The latest version may be one Clavia saved
 when it changed the draft (legal-template-version.r.each-clavia-change-saves-a-version); when the draft
@@ -73,49 +74,6 @@ sources:
 ```
 
 The server refuses a publish from anyone else (legal-template.r.the-server-checks-every-action).
-
-#### legal-template-version.publish.r.the-button-follows-the-state · The Publish button reads the template's state
-**The system shall** show the button above the template as Publish when the template was never published, as Published when it is Published with nothing changed since, and as Publish when it is Published with changes since, a newer version Clavia saved counting as a change (legal-template.c.has-unpublished-changes), each with its own hover words, and a press shall open the Publish box, never publish at once. A Draft brought back from the archive reads Publish too, by legal-template-version.publish.r.a-restored-draft-is-published-with-publish.
-
-```rule
-id: legal-template-version.publish.r.the-button-follows-the-state
-ears: ubiquitous
-uses: [legal-template.c.has-unpublished-changes, legal-template.f.status, legal-template-version.f.number]
-cases: [figures]
-states: [legal-template.s.draft, legal-template.s.published]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-template-version.publish.x.three-buttons]
-sources:
-  - pm:request-2026-11-26-templates.md "10.1 Publish: Never published · Publish · "
-  - pm:request-2026-11-26-templates.md "10.1 Publish: Published, nothing changed since · Published · "
-  - pm:request-2026-11-26-templates.md "10.1 Publish: Published, with changes since · Publish · "
-  - pm:request-2026-11-26-templates.md "Clicking opens a small box:"
-  - pm:request-2026-11-26-templates.md "Intake keeps using the published version until Publish, which puts the latest version in use"
-```
-
-#### legal-template-version.publish.r.the-box-says-what-publishing-does · The Publish box says what the next version does
-**When** the owner or a Legal Admin presses Publish, **the system shall** open a small box under it: for a template never published, "Publish vN" in the first-time words, N the newest version Clavia saved ("Publish v1" for a template Clavia made and nobody has changed, "Publish v3" after two of Clavia's changes: legal-template-version.r.a-new-template-is-v1-and-the-first-change-after-starts-the-next), or the next number when changes by hand follow it, and "Publish v1" for a draft that holds no version (a clone); "Publish vN" naming the version it replaces when one is published, N being the version Publish will put in use (legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use), each with Cancel and a Publish vN button; and, while the template is Published with nothing changed since the last Publish, "vN is published" with no button; Cancel closes the box and changes nothing.
-
-```rule
-id: legal-template-version.publish.r.the-box-says-what-publishing-does
-ears: event
-uses: [legal-template.c.has-unpublished-changes, legal-template-version.f.number]
-cases: [confirm-first]
-states: [legal-template.s.draft, legal-template.s.published]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-template-version.publish.x.roger-cancels-v5, legal-template-version.publish.x.nothing-to-publish]
-sources:
-  - pm:request-2026-11-26-templates.md "First time: **"
-  - pm:request-2026-11-26-templates.md "Replacing: **"
-  - pm:request-2026-11-26-templates.md "Already published, no changes: **"
-  - pm:request-2026-11-26-templates.md "(no button)."
-  - pm:request-2026-11-26-templates.md "Intake keeps using the published version until Publish, which puts the latest version in use"
-  - pm:request-2026-11-26-templates.md "the template Clavia made is v1, each Clavia change saves the next (v2, v3), and the first Publish puts the latest in use"
-```
 
 #### legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use · Publish puts the latest version in use, making the next number only for changes no version has
 **When** the owner or a Legal Admin presses Publish vN in the box, **the system shall** put version N in use: when the draft is exactly as the newest version Clavia saved (no change since it), version N is that version, and Publish writes only who published it and when on it, with no new number; when no version newer than the one in use exists and the draft has changes, Publish writes version N, one more than the template's newest, from the draft's accepted wording and its fields as they stand at the press, made by Publish, naming who published it and when. Either way it sets the template Published, writes the Activity line "published vN", says "vN is published.", and from then on drafts every new document in Intake and Use Template from version N. A draft with changes typed by hand or made in Word after the newest version Clavia saved is legal-template-version.publish.r.changes-by-hand-after-a-clavia-version.
@@ -182,29 +140,6 @@ sources:
   - pm:request-2026-11-26-templates.md "Only accepted text is published."
 ```
 
-#### legal-template-version.publish.r.publish-with-suggestions-waiting-warns · Publishing with suggestions waiting is allowed, with a warning
-**While** two or more suggestions are waiting on the template, **when** the owner or a Legal Admin opens the Publish box, **the system shall** add to the box "N suggested changes are still waiting. They won't be in the published version." and still allow Publish.
-
-```rule
-id: legal-template-version.publish.r.publish-with-suggestions-waiting-warns
-ears: complex
-uses: [legal-template-suggestion.f.state, legal-template-suggestion.create.r.a-suggestion-leaves-the-template-as-it-was]
-cases: [figures]
-states: [legal-template-suggestion.s.waiting]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-template-version.publish.x.roger-publishes-v5]
-sources:
-  - pm:request-2026-11-26-templates.md "With suggestions waiting, added: "
-  - pm:request-2026-11-26-templates.md "3 suggested changes are still waiting. They won't be in the published version."
-  - pm:request-2026-11-26-templates.md "Publish with suggestions waiting: allowed, with a warning (10.1)."
-```
-
-The count is of suggestions in Waiting on this template, every change Word tracked that is still waiting,
-whoever made it in Word, and everyone who can see the draft sees all of them (legal-template-suggestion.r.who-sees-the-marks). For exactly one waiting
-suggestion this line does not show: the singular line of legal-template-version.publish.r.one-suggestion-waiting-words shows instead.
-
 #### legal-template-version.publish.r.a-taken-name-is-refused · A name another published template has is refused
 **If** another Published template has the same name as this one, compared ignoring upper and lower case and spaces at the ends, **then the system shall** refuse the publish, change nothing, and say "Another published template is called <name>. Rename this one before publishing."
 
@@ -248,55 +183,6 @@ sources:
   - pm:request-2026-11-26-templates.md "2.4 Status: Archived → Published · No · "
 ```
 
-#### legal-template-version.publish.r.a-restored-draft-is-published-with-publish · A Draft brought back from the archive is published with Publish
-**While** a template is a Draft brought back from the archive, **when** the owner or a Legal Admin presses the button above it, **the system shall** show the button as Publish and offer Publish vN in the box, even when nothing has changed since its last published version, because a Draft is in use nowhere and becomes Published only through Publish.
-
-```rule
-id: legal-template-version.publish.r.a-restored-draft-is-published-with-publish
-ears: complex
-uses: [legal-template.f.status, legal-template.restore, legal-template.c.has-unpublished-changes, legal-template-version.f.number, legal-template-version.r.version-numbers-are-never-reused]
-cases: []
-states: [legal-template.s.draft]
-level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-template-version.publish.x.old-msa-restored-and-published]
-sources:
-  - pm:request-2026-11-26-templates.md "2.4 Status: **Draft** · Being written; never published, or brought back from the archive · No · Yes"
-  - pm:request-2026-11-26-templates.md "2.4 Status: Draft → Published · No — use Publish, which makes the version · "
-  - pm:request-2026-11-26-templates.md "It always comes back as a **Draft**."
-  - pm:request-2026-11-26-templates.md "Archived templates cannot be published (restore first)."
-```
-
-The request sends an Archived template back to use through "restore first", and a restored template
-is a Draft, which only Publish makes Published. So the "Published, nothing changed since" state,
-whose box has no button, never applies to a Draft: legal-template.c.has-unpublished-changes is false
-for it, but the button still reads Publish. Its number is the next after the newest
-(legal-template-version.r.version-numbers-are-never-reused). The hover and box words for this state
-are legal-template-version.publish.r.the-words-for-a-restored-draft.
-
-#### legal-template-version.publish.r.the-words-for-a-restored-draft · The hover and box words for a Draft brought back from the archive
-**When** the owner or a Legal Admin points at or presses Publish on a Draft that was published before it was archived, **the system shall** show the never-published hover "Publish this template so people can create documents from it" and the first-time box with the next number, "Publish v4" with "Once v4 is published, everyone can use it in Intake and Use Template.".
-
-```rule
-id: legal-template-version.publish.r.the-words-for-a-restored-draft
-ears: event
-uses: [legal-template.f.status, legal-template-version.f.number]
-cases: [figures]
-states: [legal-template.s.draft]
-level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-template-version.publish.x.old-msa-restored-and-published]
-sources:
-  - pm:request-2026-11-26-templates.md "10.1 Publish: Never published · Publish · "
-  - pm:request-2026-11-26-templates.md "Once v1 is published, everyone can use it in Intake and Use Template."
-  - pm:request-2026-11-26-templates.md "New documents are created from v4 today. v5 replaces it; v4 stays in the history."
-  - pm:answers.md "the never-published hover and the first-time box with the next number:"
-```
-
 #### legal-template-version.publish.r.two-same-name-publishes-at-once · Two templates with one name published at once
 **If** two different templates with the same name are published at the same moment, so that neither is Published when the other's name check runs, **then the system shall** let only the first to land become Published and refuse the second with "Another published template is called <name>. Rename this one before publishing.", the name check and the status change landing as one step.
 
@@ -320,25 +206,6 @@ sources:
 The request gives the name check one moment, the press, and says nothing of two presses on two
 templates; without one step for the check and the status, both checks pass and
 legal-template.r.two-published-templates-never-share-a-name breaks.
-
-#### legal-template-version.publish.r.one-suggestion-waiting-words · The warning when one suggestion is waiting
-**While** exactly one suggestion is waiting on the template, **when** the owner or a Legal Admin opens the Publish box, **the system shall** add "1 suggested change is still waiting. It won't be in the published version.".
-
-```rule
-id: legal-template-version.publish.r.one-suggestion-waiting-words
-ears: complex
-uses: [legal-template-suggestion.f.state, legal-template-version.publish.r.publish-with-suggestions-waiting-warns]
-cases: [figures]
-states: [legal-template-suggestion.s.waiting]
-level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-template-version.publish.x.one-suggestion-waiting]
-sources:
-  - pm:request-2026-11-26-templates.md "3 suggested changes are still waiting. They won't be in the published version."
-  - pm:answers.md "1 suggested change is still waiting. It won't be in the published version."
-```
 
 #### legal-template-version.publish.r.two-publishes-at-once-make-one-version · Two publishes pressed at once make one version
 **If** two people press Publish on one template at the same moment, **then the system shall** make one version from the first, and the second shall find nothing changed since and make none.
@@ -427,9 +294,9 @@ uses: [legal-template.f.status, legal-template-version.f.number]
 cases: [part-done, call-fails]
 states: [legal-template.s.draft]
 level: edge
-status: decided
+status: unknown
 decision: dec.2026-11-29.a-half-done-publish-is-undone
-questions: []
+questions: [q.legal-template-version-how-a-half-done-publish-is-forced]
 examples: [legal-template-version.publish.x.the-status-write-fails]
 sources:
   - pm:request-2026-11-26-templates.md "Publishing makes the next version, sets Published, writes Activity, and says"
@@ -453,50 +320,6 @@ proof: none
 ```
 
 ```example
-id: legal-template-version.publish.x.three-buttons
-rules: [legal-template-version.publish.r.the-button-follows-the-state]
-case: figures
-states: [legal-template.s.draft, legal-template.s.published]
-given:
-  - "Mutual NDA" was never published; "Vendor MSA" is Published at v4 with nothing changed since; "SaaS MSA" is Published at v4 with a changed clause in its draft
-when: Roger Bennett, a Legal Admin, points at the button above each
-then:
-  - "Mutual NDA" reads Publish, hover "Publish this template so people can create documents from it"
-  - "Vendor MSA" reads Published, hover "New documents are created from v4"
-  - "SaaS MSA" reads Publish, hover "v5 has changes. New documents are still created from v4"
-  - read back: Roger reloads each template page; the three buttons and hovers read the same
-proof: none
-```
-
-```example
-id: legal-template-version.publish.x.roger-cancels-v5
-rules: [legal-template-version.publish.r.the-box-says-what-publishing-does]
-case: confirm-first
-states: [legal-template.s.published]
-given:
-  - "SaaS MSA" is Published at v4 and its draft has changes
-when: Roger presses Publish, reads the box, and presses Cancel
-then:
-  - the box read "Publish v5", "New documents are created from v4 today. v5 replaces it; v4 stays in the history.", Cancel and Publish v5
-  - it closes and nothing changes
-  - read back: Versions ▸ still lists v1 to v4 and the draft, and Details reads "v5 · v4 published"
-proof: none
-```
-
-```example
-id: legal-template-version.publish.x.nothing-to-publish
-rules: [legal-template-version.publish.r.the-box-says-what-publishing-does]
-case: confirm-first
-states: [legal-template.s.published]
-given:
-  - "Vendor MSA" is Published at v4 with nothing changed since
-when: Roger presses Published
-then:
-  - the box reads "v4 is published" and "New documents are created from this version. Change it here and publish again when it is ready." with no button
-proof: none
-```
-
-```example
 id: legal-template-version.publish.x.grace-publishes-v1
 rules: [legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use, legal-template-version.publish.r.who-may, legal-template-version.publish.r.an-archived-template-is-not-published]
 case: happy path
@@ -514,7 +337,7 @@ proof: none
 
 ```example
 id: legal-template-version.publish.x.roger-publishes-v5
-rules: [legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use, legal-template-version.publish.r.only-accepted-wording-is-published, legal-template-version.publish.r.publish-with-suggestions-waiting-warns]
+rules: [legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use, legal-template-version.publish.r.only-accepted-wording-is-published, legal-template-version.open-publish-box.r.publish-with-suggestions-waiting-warns]
 case: happy path
 states: [legal-template.s.published, legal-template-suggestion.s.waiting]
 given:
@@ -601,22 +424,6 @@ proof: none
 ```
 
 ```example
-id: legal-template-version.publish.x.old-msa-restored-and-published
-rules: [legal-template-version.publish.r.a-restored-draft-is-published-with-publish, legal-template-version.publish.r.the-words-for-a-restored-draft]
-case: happy path
-states: [legal-template.s.draft]
-given:
-  - "Old MSA" had v1 to v3 published, was archived, and Roger restored it; nobody has changed it since
-when: Roger, a Legal Admin, opens it, points at the button above it, presses it and presses Publish v4
-then:
-  - the button reads Publish, not Published, and the box has a Publish v4 button
-  - under the recommended words, the hover reads "Publish this template so people can create documents from it" and the box "Once v4 is published, everyone can use it in Intake and Use Template."
-  - "v4 is published." shows, and "Old MSA" is Published at v4
-  - read back: Roger reloads the list on Published; "Old MSA" is in it, and Versions ▸ lists v1 to v4
-proof: none
-```
-
-```example
 id: legal-template-version.publish.x.two-mutual-ndas-at-once
 rules: [legal-template-version.publish.r.two-same-name-publishes-at-once]
 case: same-time
@@ -628,20 +435,6 @@ then:
   - Grace's "Mutual NDA" is Published at v1
   - Roger sees "Another published template is called Mutual NDA. Rename this one before publishing." and his stays a Draft with no version
   - read back: Roger reloads the list on Published; it holds one "Mutual NDA", Grace's
-proof: none
-```
-
-```example
-id: legal-template-version.publish.x.one-suggestion-waiting
-rules: [legal-template-version.publish.r.one-suggestion-waiting-words]
-case: figures
-states: [legal-template-suggestion.s.waiting]
-given:
-  - "Mutual NDA" is Published at v1, with changes since and one suggestion of Nora's waiting
-when: Ana, its owner, presses Publish
-then:
-  - the box adds "1 suggested change is still waiting. It won't be in the published version."
-  - read back: Ana presses Cancel, reloads the page and presses Publish again; the box reads the same
 proof: none
 ```
 
@@ -748,24 +541,36 @@ proof: none
 | legal-template-version.publish.k.numeric-range | numeric-range | legal-template-version.r.version-numbers-are-never-reused |
 | legal-template-version.publish.k.lands-where | lands-where | n/a: a version is always filed under the one template it was published from (legal-template-version.l.template); there is nothing to pick |
 | legal-template-version.publish.k.lost-answer | lost-answer | legal-template-version.publish.r.a-lost-answer-looks-again |
-| legal-template-version.publish.k.confirm-first | confirm-first | legal-template-version.publish.r.the-box-says-what-publishing-does |
 | legal-template-version.publish.k.archived | archived | legal-template-version.publish.r.an-archived-template-is-not-published |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template-version.publish.t.never-published-hover | screen.template-page.publish | Publish, hover: Publish this template so people can create documents from it | the button opens the box; a template never published is offered nowhere until v1 is published | legal-template-version.publish.r.the-button-follows-the-state | n/a: no code yet |
-| legal-template-version.publish.t.published-hover | screen.template-page.publish | Published, hover: New documents are created from vN | Intake and Use Template draft from vN, the last published version; the button opens the box with no Publish button in it | legal-template-version.publish.r.the-button-follows-the-state | n/a: no code yet |
-| legal-template-version.publish.t.changes-since-hover | screen.template-page.publish | Publish, hover: vN has changes. New documents are still created from vM | the draft holds changes saved since vM was published, or Clavia saved vN since; documents are still drafted from vM until the next Publish | legal-template-version.publish.r.the-button-follows-the-state | n/a: no code yet |
 | legal-template-version.publish.t.publish-v1-box | screen.template-publish-box.publish | Publish v1 · Once v1 is published, everyone can use it in Intake and Use Template. · Cancel · Publish v1 (vN in place of v1 when Clavia saved later versions first, as Publish v3) | the first Publish puts the newest version in use, v1 or the one Clavia saved last, making no new number unless changes by hand follow it, and sets the template Published; everyone signed in may then see and use it | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
 | legal-template-version.publish.t.replace-box | screen.template-publish-box.publish | Publish v5 · New documents are created from v4 today. v5 replaces it; v4 stays in the history. · Cancel · Publish v5 | v5 becomes the version documents are drafted from, made now or saved by Clavia before; v4 is kept and opens read only from Versions ▸ | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
-| legal-template-version.publish.t.suggestions-waiting | screen.template-publish-box.publish | 3 suggested changes are still waiting. They won't be in the published version. | every waiting suggestion is counted, each a change Word tracked, whoever made it; they stay waiting and are left out of the version | legal-template-version.publish.r.publish-with-suggestions-waiting-warns | n/a: no code yet |
-| legal-template-version.publish.t.already-published-box | screen.template-page.publish | v4 is published · New documents are created from this version. Change it here and publish again when it is ready. | nothing has changed since v4, so there is no button; a change to the draft starts v5 (legal-template.update is the way to change it) | legal-template-version.publish.r.the-box-says-what-publishing-does | n/a: no code yet |
 | legal-template-version.publish.t.published | screen.template-publish-box.publish | v5 is published. | version 5 is in use for every new draft, written at this press or saved by Clavia before it; the message shows in the one message area (conv.messages.r.every-message-uses-the-one-message-area) | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
 | legal-template-version.publish.t.name-taken | screen.template-publish-box.publish | Another published template is called <name>. Rename this one before publishing. | nothing is published; the rename the message asks for is Name ▾ → Rename or typing in the title (screen.template-page.rename, legal-template.update) | legal-template-version.publish.r.a-taken-name-is-refused | n/a: no code yet |
 | legal-template-version.publish.t.use-publish | screen.templates-list.status-cell-option | Use Publish to publish this template. | picking Published for a Draft in the Status cell, or in the Status row of Details (screen.template-page.detail-status-option), changes nothing; the Publish button on the template page (screen.template-page.publish) is the way to publish | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
 
 ## 8. Open questions
+
+```question
+id: q.legal-template-version-how-a-half-done-publish-is-forced
+blocks: [legal-template-version.publish.r.the-version-and-the-status-land-together]
+ask: dec.2026-11-29.a-half-done-publish-is-undone says what a publish leaves when its version write lands and its status write fails. A proof row must make that happen on the test tenant, and the book names no way a person or a test can make one of the two writes fail and not the other. How does a test make the status write fail after the version write?
+options: [a switch on the publish automation, read only on the test tenant, that makes its status step fail after the version is written (recommended) | the test cuts the store's answer to the status write in the browser's network layer | no proof row: the rule is checked in code review only, and the build gate takes that review as its proof]
+recommended: a switch on the publish automation, read only on the test tenant, that makes its status step fail after the version is written
+default_if_no_answer: a switch on the publish automation, read only on the test tenant, that makes its status step fail after the version is written
+door: two-way
+level: edge
+who: [engineering]
+status: open
+answer: none
+```
+
+Recommended because the two writes happen in one server call, so nothing the browser does can split them, and a
+switch read only on the test tenant changes nothing for real people. The behaviour stays as the decision says; only
+the way to test it is open (write-proofs could not write a row for it on 29 Nov).
 
 ```question
 id: q.legal-template-version-a-half-done-publish
@@ -818,23 +623,6 @@ answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "o
 ```
 
 ```question
-id: q.legal-template-publish-a-restored-draft-words
-blocks: [legal-template-version.publish.r.the-words-for-a-restored-draft]
-ask: A template published up to v3 is archived and restored, so it is a Draft that is in use nowhere. Its button reads Publish. Which hover and box words does it show?
-options: [the never-published hover and the first-time box with the next number: "Publish v4", "Once v4 is published, everyone can use it in Intake and Use Template." (recommended) | the replacing box: "Publish v4", "v3 was in use before it was archived. v4 replaces it; v3 stays in the history." | new words of the PM's]
-recommended: the never-published hover and the first-time box with the next number: "Publish v4", "Once v4 is published, everyone can use it in Intake and Use Template."
-default_if_no_answer: the never-published hover and the first-time box with the next number: "Publish v4", "Once v4 is published, everyone can use it in Intake and Use Template."
-door: two-way
-level: edge
-who: [product]
-status: answered
-answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "the never-published hover and the first-time box with the next number:"
-```
-
-Recommended because nothing is drafted from a Draft, so the replacing words ("New documents are
-created from v4 today") would say something untrue, and the first-time words are true for it.
-
-```question
 id: q.legal-template-publish-same-name-at-once
 blocks: [legal-template-version.publish.r.two-same-name-publishes-at-once]
 ask: Two different templates with the same name are published at the same moment, so each name check finds no other Published template. What happens?
@@ -850,22 +638,6 @@ answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "t
 
 Recommended because it keeps legal-template.r.two-published-templates-never-share-a-name true, and
 the second person gets the same message and way out as one who publishes a moment later.
-
-```question
-id: q.legal-template-publish-one-suggestion-waiting-words
-blocks: [legal-template-version.publish.r.one-suggestion-waiting-words]
-ask: The Publish box warns "3 suggested changes are still waiting. They won't be in the published version." What does it say when one suggestion is waiting?
-options: [1 suggested change is still waiting. It won't be in the published version. (recommended) | 1 suggested changes are still waiting. They won't be in the published version. (the request's words with N as 1)]
-recommended: 1 suggested change is still waiting. It won't be in the published version.
-default_if_no_answer: 1 suggested change is still waiting. It won't be in the published version.
-door: two-way
-level: edge
-who: [product]
-status: answered
-answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "1 suggested change is still waiting. It won't be in the published version."
-```
-
-Recommended because it is the request's sentence in the singular, and changes nothing else.
 
 ```question
 id: q.legal-template-version-publish-after-changes-by-hand

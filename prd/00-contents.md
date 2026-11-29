@@ -209,7 +209,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Keep a tracked change to a template as a suggested change](part-3-templates/legal-template-suggestion/create.md) | legal-template-suggestion.create | action | draft | 10 | 0 | 2 |
 | [Reject a suggested change](part-3-templates/legal-template-suggestion/reject.md) | legal-template-suggestion.reject | action | draft | 2 | 0 | 0 |
 | [Template version](part-3-templates/legal-template-version/00-about.md) | legal-template-version | thing | draft | 11 | 0 | 7 |
-| [Publish a template, putting its latest version in use](part-3-templates/legal-template-version/publish.md) | legal-template-version.publish | action | draft | 18 | 0 | 7 |
+| [Open the Publish box, which says what publishing will do](part-3-templates/legal-template-version/open-publish-box.md) | legal-template-version.open-publish-box | action | draft | 6 | 0 | 2 |
+| [Publish a template, putting its latest version in use](part-3-templates/legal-template-version/publish.md) | legal-template-version.publish | action | draft | 12 | 1 | 6 |
 
 ## part-4-requests
 

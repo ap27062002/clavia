@@ -149,6 +149,7 @@ Thing page: [part-3-templates/legal-template-suggestion/00-about.md](../part-3-t
 
 Thing page: [part-3-templates/legal-template-version/00-about.md](../part-3-templates/legal-template-version/00-about.md)
 
+- [Open the Publish box, which says what publishing will do](legal-template-version-open-publish-box.md) (`legal-template-version.open-publish-box`)
 - [Publish a template, putting its latest version in use](legal-template-version-publish.md) (`legal-template-version.publish`)
 
 ## legal-template

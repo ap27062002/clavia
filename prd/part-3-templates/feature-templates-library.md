@@ -51,6 +51,7 @@ This page kept its id when Hitansh Chandra's request of 26 Nov 2026 rescoped it 
 ## 3. How a user does it
 | id | step | screen control | action |
 |---|---|---|---|
+| feat.templates-library.step.open-publish-box | open the Publish box above the template and read what publishing will do | screen.template-page.publish | legal-template-version.open-publish-box |
 | feat.templates-library.step.publish | publish the draft from the Publish box | screen.template-publish-box.publish | legal-template-version.publish |
 | feat.templates-library.step.choose-where-templates-are-edited | as a Legal Admin, open Settings › Templates and pick Edit in Word or Edit in Clavia; every template follows it | screen.settings.templates-edit-mode | legal-intake-settings.set-template-edit-mode |
 | feat.templates-library.step.archive | archive a template from Name ▾ | screen.template-page.archive | legal-template.archive |

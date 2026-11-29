@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1723, removed 227, today 217, unknown 175). Ripple rows: 196. Part-way rows: 49. Questions: 1356.
+Things: 31. Actions: 229. Rules: 2348 (conflict 6, decided 1722, removed 227, today 217, unknown 176). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1723, removed 227, to
 | part-0-front | 0 | 0 | 31 |
 | part-1-chat | 278 | 56 | 192 |
 | part-2-playbooks | 195 | 7 | 96 |
-| part-3-templates | 510 | 0 | 134 |
+| part-3-templates | 510 | 1 | 135 |
 | part-4-requests | 825 | 60 | 618 |
 | part-6-vault | 236 | 15 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
@@ -166,7 +166,8 @@ Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1723, removed 227, to
 | part-3-templates/legal-template-suggestion/create.md | 10 | 0 | 2 |
 | part-3-templates/legal-template-suggestion/reject.md | 2 | 0 | 0 |
 | part-3-templates/legal-template-version/00-about.md | 11 | 0 | 7 |
-| part-3-templates/legal-template-version/publish.md | 18 | 0 | 7 |
+| part-3-templates/legal-template-version/open-publish-box.md | 6 | 0 | 2 |
+| part-3-templates/legal-template-version/publish.md | 12 | 1 | 6 |
 | part-4-requests/feature-intake-channels.md | 0 | 0 | 29 |
 | part-4-requests/feature-intake-list.md | 0 | 0 | 3 |
 | part-4-requests/feature-intake-requester-view.md | 0 | 0 | 1 |

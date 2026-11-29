@@ -74,7 +74,7 @@ None: this thing has no part-way state.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Publish a template, putting its latest version in use](../../answers/legal-template-version-publish.md).
+**What happens when someone acts on it:** [Open the Publish box, which says what publishing will do](../../answers/legal-template-version-open-publish-box.md), [Publish a template, putting its latest version in use](../../answers/legal-template-version-publish.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -106,7 +106,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 9. Always-true rules
 
 #### legal-template-version.r.a-new-template-is-v1-and-the-first-change-after-starts-the-next · A new template is v1; the first change after a Publish starts the next
-**The system shall** number a template's first version v1: a template Clavia makes is saved as v1 when it is made, and each change Clavia makes before anyone publishes saves the next (v2, v3) (legal-template-version.r.each-clavia-change-saves-a-version); a draft that holds no version yet (a clone) gets v1 at its first Publish. The first Publish puts the latest version in use, so a template Clavia made and changed twice is published as "Publish v3" (legal-template-version.publish.r.the-box-says-what-publishing-does). Once a version is published, the first change typed by hand or made in Word shows as the next version's unpublished changes (v2 after v1), which the next Publish makes a version.
+**The system shall** number a template's first version v1: a template Clavia makes is saved as v1 when it is made, and each change Clavia makes before anyone publishes saves the next (v2, v3) (legal-template-version.r.each-clavia-change-saves-a-version); a draft that holds no version yet (a clone) gets v1 at its first Publish. The first Publish puts the latest version in use, so a template Clavia made and changed twice is published as "Publish v3" (legal-template-version.open-publish-box.r.the-box-says-what-publishing-does). Once a version is published, the first change typed by hand or made in Word shows as the next version's unpublished changes (v2 after v1), which the next Publish makes a version.
 
 ```rule
 id: legal-template-version.r.a-new-template-is-v1-and-the-first-change-after-starts-the-next
@@ -519,6 +519,7 @@ proof: none
 | verb | action | source |
 |---|---|---|
 | create | legal-template-version.publish | pm:request-2026-11-26-templates.md "Publishing makes the next version, sets Published, writes Activity, and says" |
+| read | legal-template-version.open-publish-box | pm:request-2026-11-26-templates.md "Clicking opens a small box:" |
 | update | n/a: a version is written once and never changed (legal-template-version.r.a-version-never-changes); a version Clavia saves is written by legal-template.edit-with-chat, legal-template.rework-with-chat and legal-template.take-a-new-version-from-a-file, each change Clavia makes saving one (legal-template-version.r.each-clavia-change-saves-a-version) | pm:request-2026-11-26-templates.md "Every published version is kept and can be opened read only (9.10)." |
 | delete | n/a: no one deletes one version; versions go only with their template (legal-template.delete, legal-template.delete.r.what-a-delete-takes) | pm:request-2026-11-26-templates.md "Every published version is kept and can be opened read only (9.10)." |
 | archive | n/a: a version has no archive; archiving its template keeps it | pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity." |

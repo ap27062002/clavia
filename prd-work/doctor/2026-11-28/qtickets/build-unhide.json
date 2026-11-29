@@ -1,0 +1,9 @@
+{"kind":"build","title":"Templates shows in the menu for everyone, between Playbooks and Intake",
+"why":"The book says Templates is a top-level menu item for everyone signed in, since 26 Nov. The menu still hides it, and its address sends people to a new chat, so nobody can reach Templates.",
+"change":["Take Templates out of the list of sections hidden this phase","Show Templates in the menu between Playbooks and Intake, for everyone signed in","Its address opens the Templates list, not a new chat"],
+"done_when":["Templates is in the menu for every signed-in person, between Playbooks and Intake","Opening the Templates address shows the Templates list","The other hidden sections stay hidden"],
+"now":"The menu hides Templates, and its address opens a new chat.",
+"details":["The hidden list is in the menu settings file of the app","The menu tests list the hidden sections and need the same change"],
+"book":["chat-thread.r.a-hidden-section-address-opens-new-chat","feat.templates-list.scope.menu-item"],
+"type":"Bug","dev_category":"UI","severity":"normal","part":"part-3-templates",
+"book_id":"chat-thread.r.a-hidden-section-address-opens-new-chat; feat.templates-list.scope.menu-item","feature":"feat.templates-list","key":"build:templates-in-the-menu","priority":"medium"}

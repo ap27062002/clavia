@@ -1,0 +1,10 @@
+{
+ "date": "2026-11-29",
+ "feature": "feat.templates-library",
+ "counts": {
+  "new_candidates": 27,
+  "confirmed_gaps": 10,
+  "dropped_candidates": 12,
+  "candidates_left": 5
+ }
+}

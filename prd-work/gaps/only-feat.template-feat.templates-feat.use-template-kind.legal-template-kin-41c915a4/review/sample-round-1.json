@@ -242,7 +242,7 @@
  {
   "id": "missing-action:legal-template-version.publish.r.one-suggestion-waiting-words",
   "kind": "missing-action",
-  "book_id": "legal-template-version.publish.r.one-suggestion-waiting-words",
+  "book_id": "legal-template-version.open-publish-box.r.one-suggestion-waiting-words",
   "part": "part-3-templates",
   "target_says": "[decided] The warning when one suggestion is waiting: While exactly one suggestion is waiting on the template, when the owner or a Legal Admin opens the Publish box, the system shall add \"1 suggested change is still waiting. It won't be in the published version.\".",
   "code_does": "There are no suggestions, so the Publish box never says one is waiting. The only code is the hidden template page's Publish button, which sets the in-memory template's status to live and shows a toast; it makes no version, keeps the version number, saves nothing on a server and is lost on reload. The Templates section is also out of this phase: its rail entry and its addresses are hidden (fe:clavia/railNav.ts HIDDEN_THIS_PHASE has '/templates'), so no person reaches the template page.",

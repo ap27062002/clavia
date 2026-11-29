@@ -1,0 +1,19 @@
+[
+ {
+  "id": "missing-action:canvas.open-template",
+  "kind": "missing-action",
+  "book_id": "canvas.open-template",
+  "part": "part-1-chat",
+  "target_says": "Open a template beside the conversation. Not built yet (`ours: no-code-yet`). Today the canvas takes a playbook or a request, and a template card navigates to the template's own page, leaving the conversation (canvas.conflict.five-card-kinds-two-canvas-kinds). Started from: screen.bot-turn.artifact-card.",
+  "code_does": "the inventory has no action canvas.open-template. The book marks it no-code-yet. Also: canvas.lay-out-the-chat-and-the-panel settles no-change on a domain action of canvas; this page never mentions it. Also: canvas.set-expanded settles rollback on a domain action of canvas; this page never mentions it.",
+  "source": "",
+  "severity": "normal",
+  "slice": "slice.canvas-open-template",
+  "feature": "feat.template-page.scope.beside-the-chat",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ }
+]

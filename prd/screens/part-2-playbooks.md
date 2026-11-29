@@ -277,6 +277,7 @@ repeated under each one (LB-291).
 | screen.template-page.placeholder-delete | Delete Placeholder | [answers/legal-template-field-delete-placeholder.md](../answers/legal-template-field-delete-placeholder.md) |
 | screen.template-page.placeholder-rename | the field's name, in a box | [answers/legal-template-field-rename.md](../answers/legal-template-field-rename.md) |
 | screen.template-page.placeholder-style-option | Square brackets (default), Parentheses, Curly braces, Double braces or Merge fields, each with how it looks | [answers/legal-template-set-placeholder-style.md](../answers/legal-template-set-placeholder-style.md) |
+| screen.template-page.publish | Publish, or Published, with its hover line | [answers/legal-template-version-open-publish-box.md](../answers/legal-template-version-open-publish-box.md) |
 | screen.template-page.rename | Rename | [answers/legal-template-update.md](../answers/legal-template-update.md) |
 | screen.template-page.restore | Restore | [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
 | screen.template-page.suggestion-accept | Accept, on a suggestion's mark, or for all of one author's | [answers/legal-template-suggestion-accept.md](../answers/legal-template-suggestion-accept.md) |
