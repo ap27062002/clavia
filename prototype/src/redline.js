@@ -245,6 +245,164 @@ function rdInferColumns(name) {
   });
 }
 
+/* ── the other things the same reading can become ────────────────
+   A redline is one answer to the work, and it is the wrong one for
+   half the people who need it. The deal lead does not open a
+   marked-up contract; they want the five things at issue. The
+   person approving the concession wants one page. The call on
+   Thursday wants six slides.
+
+   All three are the same findings in a different shape, which is
+   exactly why they are offered here rather than asked for again:
+   the reading has been done and agreed, and re-deriving it from
+   the document would risk a second, different answer to a
+   question already settled.
+
+   Two rules keep them honest:
+     · Nothing new is decided. These are views of the findings, not
+       fresh analysis, so a clause that was unsure in the redline is
+       unsure here and says so.
+     · Each one says what it leaves out. A deck is six slides of a
+       forty-page agreement, and the one thing it must not do is
+       read as the whole of it.
+------------------------------------------------------------------ */
+function rdMoreRows(F) {
+  const rows = [];
+  for (const c of (F?.must || [])) {
+    rows.push({ c, state: 'Below our position', act: 'Marked up' });
+  }
+  for (const c of (F?.could || [])) {
+    rows.push({ c, state: 'Within fallback', act: 'Left, noted' });
+  }
+  for (const u of (F?.unsure || [])) {
+    if (!u.c) continue;
+    rows.push({ c: u.c, state: 'Not placed with confidence', act: 'Flagged' });
+  }
+  return rows;
+}
+
+/* an issues list: the table a deal lead reads instead of the
+   contract */
+function rdIssuesSheet(doc, pb, F) {
+  const rows = rdMoreRows(F);
+  const id = 'rd-issues-' + (F?.A?.id || 'x') + '-' + pb.id;
+  ARTIFACTS[id] = {
+    id, kind: 'sheet', ext: 'xlsx',
+    name: String(doc).replace(/\.\w+$/, '') + ' — issues',
+    sub: `${rows.length} issues · ${pb.name}`,
+    sheets: [{
+      name: 'Issues',
+      cols: ['Clause', 'Where it sits', 'What we would ask for', 'Action'],
+      widths: [210, 150, 300, 110],
+      rows: rows.map(r => {
+        const rung = (pb.clauses || []).find(x =>
+          rdNorm(x.topic) === rdNorm(r.c.topic || r.c.heading || ''));
+        return [r.c.heading || 'Clause ' + r.c.n, r.state,
+          (rung?.preferred || '—').slice(0, 160), r.act];
+      }),
+    }],
+  };
+  return id;
+}
+
+/* a memo: one page, for the person who has to approve something */
+function rdIssuesMemo(doc, pb, F, review) {
+  const rows = rdMoreRows(F);
+  const id = 'rd-note-' + (F?.A?.id || 'x') + '-' + pb.id;
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const blocks = [
+    { t: 'meta', v: `On ${esc(doc)} · read against the ${esc(pb.name)} playbook` },
+    { t: 'p', v: `${(F?.must || []).length} ${(F?.must || []).length === 1 ? 'clause sits'
+        : 'clauses sit'} below our position, ${(F?.could || []).length} are within what we `
+        + 'would accept, and the rest are where we would have them. This is the reading '
+        + 'behind the markup, not a second one.' },
+  ];
+  for (const r of rows) {
+    const rung = (pb.clauses || []).find(x =>
+      rdNorm(x.topic) === rdNorm(r.c.topic || r.c.heading || ''));
+    blocks.push({ t: 'h2', v: esc(r.c.heading || 'Clause ' + r.c.n) });
+    blocks.push({ t: 'p', v: `<b>${esc(r.state)}.</b> ` + esc(String(r.c.text || '').slice(0, 220)) });
+    if (rung?.preferred) {
+      blocks.push({ t: 'p', v: 'We would ask for: ' + esc(rung.preferred) });
+    }
+  }
+  blocks.push({ t: 'h2', v: 'What this leaves out' });
+  blocks.push({ t: 'p', v: 'Every clause the playbook has no view on, and everything '
+    + 'commercial. Neither is a judgement that they are fine — only that they are not '
+    + 'mine to make.' });
+  ARTIFACTS[id] = {
+    id, kind: 'doc', ext: 'docx',
+    name: String(doc).replace(/\.\w+$/, '') + ' — issues memo',
+    sub: `${rows.length} issues · ${pb.name}`,
+    versions: [{ name: 'Memo', when: 'Just now', by: 'Clavia', blocks }],
+  };
+  return id;
+}
+
+/* a deck: for the call where nobody will open the contract */
+function rdIssuesDeck(doc, pb, F) {
+  const must = (F?.must || []), could = (F?.could || []);
+  const id = 'rd-deck-' + (F?.A?.id || 'x') + '-' + pb.id;
+  const name = String(doc).replace(/\.\w+$/, '');
+  const top = must.slice(0, 4).map(c => c.heading || 'Clause ' + c.n);
+  ARTIFACTS[id] = {
+    id, kind: 'deck', ext: 'pptx',
+    name: name + ' — where it stands',
+    sub: `${must.length + could.length} issues · ${pb.name}`,
+    slides: [
+      { kicker: 'The paper', title: name,
+        bullets: [`Read against the ${pb.name} playbook`,
+          `${must.length} below our position, ${could.length} within what we accept`,
+          'Nothing here is signed, sent or agreed'],
+        notes: 'Say what was read and against what, before any number. '
+             + 'The room will ask it otherwise.' },
+      { kicker: 'What is at issue', title: top.length ? top[0] : 'Nothing below our position',
+        bullets: top.length ? top : ['Every clause the playbook covers is at or above our position'],
+        notes: 'These are the clauses marked up. Each one has our wording ready.' },
+      { kicker: 'What we would take', title: 'Where we can land',
+        bullets: could.length
+          ? could.slice(0, 4).map(c => (c.heading || 'Clause ' + c.n) + ' — within fallback')
+          : ['Nothing is sitting in the middle: it is our position or it is marked up'],
+        notes: 'The concessions already agreed in the playbook. Nothing new is being given.' },
+      { kicker: 'What this leaves out', title: 'Not in these slides',
+        bullets: ['Commercial terms — not mine to judge',
+          'Clauses the playbook has no view on',
+          (F?.unsure || []).length
+            ? `${(F.unsure || []).length} I could not place with confidence`
+            : 'Nothing I could not place'],
+        notes: 'Six slides of a forty-page agreement. Say so, or the deck reads as '
+             + 'the whole of it.' },
+    ],
+  };
+  return id;
+}
+
+/* the offer, after the work and never before it */
+function rdMoreMenu(anchor, m) {
+  const { doc, pb, F, review } = m.makeMore;
+  menu(anchor, [
+    { label: 'An issues list', run: () => rdMoreOut(m, rdIssuesSheet(doc, pb, F),
+      'the table a deal lead reads instead of the contract') },
+    { label: 'A memo', run: () => rdMoreOut(m, rdIssuesMemo(doc, pb, F, review),
+      'one page, for whoever has to approve something') },
+    { label: 'A deck', run: () => rdMoreOut(m, rdIssuesDeck(doc, pb, F),
+      'for the call where nobody will open the contract') },
+  ]);
+}
+
+function rdMoreOut(src, artId, why) {
+  const m = { role: 'bot', steps: [], text: '', thinking: false };
+  thread.messages.push(m);
+  const a = ARTIFACTS[artId];
+  m.text = `${a.name} — ${why}. It is the same reading you have already agreed, in `
+    + 'another shape: nothing is re-decided, and what it leaves out is written on it.';
+  m.artifact = artId;
+  m.makeMore = src.makeMore;
+  paintThread();
+  if (typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+}
+
 /* ── filing it where the work lives ──────────────────────────────
    A redline in a chat is a redline in a chat. The request is where
    the rest of the organisation looks, and a document that never
@@ -3987,6 +4145,7 @@ function rdBatch(prompt, ask) {
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
           : rdDoc(doc, pb, review, push, it.skipN);
         m.fileTo = { doc, pb };
+        m.makeMore = { doc, pb, F, review };
         RESULTS.push({ doc, pb, F, scan, skipN: it.skipN });
         m.standIn = review.pb !== (pb.standInFor?.id || pb.id);
         renderBot(m); paintThread();
@@ -4403,6 +4562,8 @@ function rdTurn(prompt, ask) {
       /* and the offer to put it where the rest of the work is. An
          offer, in words, after the work \u2014 never a quiet write (D4) */
       m.fileTo = { doc, pb };
+      /* the same findings, in the shape the next person needs */
+      m.makeMore = { doc, pb, F, review };
       m.artifact = rdDoc(doc, pb, review, F?.push, skip);
       m.standIn = review.pb !== pb.id;
       /* what this pass settled, for the next one to read */

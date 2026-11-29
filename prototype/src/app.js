@@ -3852,6 +3852,16 @@ function renderBot(m) {
           onclick: () => go('templates') }, 'Open Templates'));
       el.append(row);
     }
+    /* a redline is one answer, and the wrong one for half the
+       people who need it: the deal lead wants the five things at
+       issue, the approver wants a page, the call wants slides */
+    if (m.makeMore) {
+      el.append(h('div', { class: 'rd-keep' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button', 'aria-haspopup': 'menu',
+          onclick: (e) => { e.stopPropagation(); rdMoreMenu(e.currentTarget, m); },
+        }, 'Make something else from this')));
+    }
     if (m.keepPb) {
       const row = h('div', { class: 'rd-keep' },
         h('button', {

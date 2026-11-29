@@ -202,6 +202,40 @@ function flowSay(f) {
   setTimeout(() => startThread(f.say, { pills }), 60);
 }
 
+/* ── what else the same reading becomes ──────────────────────────
+   Sub-flows rather than journeys: each one runs a redline and then
+   turns its findings into the shape somebody else needs. They are
+   listed because they are the half of the work that usually
+   happens in a different tool, badly. */
+const RD_MORE_FLOWS = [
+  { n: 'An issues list from the analysis', kind: 'sheet',
+    note: 'The table a deal lead reads instead of the contract' },
+  { n: 'A memo from the analysis', kind: 'memo',
+    note: 'One page, for whoever has to approve something' },
+  { n: 'A deck from the analysis', kind: 'deck',
+    note: 'For the call where nobody will open the contract' },
+];
+
+/* run the journey, then make the other thing out of it */
+function flowMore(kind) {
+  flowRedline(RD_FLOWS[1]);
+  /* it waits for the findings rather than for a clock: the journey
+     has questions in it, and the artifact cannot exist until they
+     are answered */
+  const tick = () => {
+    const m = (thread?.messages || []).slice().reverse().find(x => x.makeMore);
+    if (!m) return setTimeout(tick, 700);
+    const { doc, pb, F, review } = m.makeMore;
+    const id = kind === 'sheet' ? rdIssuesSheet(doc, pb, F)
+      : kind === 'deck' ? rdIssuesDeck(doc, pb, F)
+      : rdIssuesMemo(doc, pb, F, review);
+    rdMoreOut(m, id, kind === 'sheet' ? 'the table a deal lead reads instead of the contract'
+      : kind === 'deck' ? 'for the call where nobody will open the contract'
+      : 'one page, for whoever has to approve something');
+  };
+  setTimeout(tick, 2000);
+}
+
 const FLOWS = [
   { group: 'Redline journeys', items: RD_FLOWS.map(f => ({
       n: f.n,
@@ -211,6 +245,10 @@ const FLOWS = [
 
   { group: 'Templates and drafting', items: TP_FLOWS.map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
+    })) },
+
+  { group: 'Out of the same analysis', items: RD_MORE_FLOWS.map(f => ({
+      n: f.n, note: f.note, run: () => flowMore(f.kind),
     })) },
 
 ];
