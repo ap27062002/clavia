@@ -3782,6 +3782,35 @@ function renderBot(m) {
       }
       el.append(box);
     }
+    /* where this belongs in the work, offered once the work is done.
+       A redline in a chat is a redline in a chat; the request is
+       where the rest of the organisation looks. */
+    if (m.fileTo || m.openReq || m.newReq) {
+      const row = h('div', { class: 'rd-keep' });
+      if (m.fileTo) {
+        row.append(h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: () => {
+            const f = m.fileTo; m.fileTo = null;
+            row.replaceChildren();
+            rdFileTo(f.doc, f.pb);
+          },
+        }, 'Add this to a request'));
+      }
+      if (m.openReq) {
+        row.append(h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: () => mxOpen('intake', m.openReq),
+        }, `Open ${m.openReq}`));
+      }
+      if (m.newReq) {
+        row.append(h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: () => go('intake'),
+        }, 'Open Requests'));
+      }
+      el.append(row);
+    }
     if (m.keepPb) {
       const row = h('div', { class: 'rd-keep' },
         h('button', {

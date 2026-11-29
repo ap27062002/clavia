@@ -245,6 +245,151 @@ function rdInferColumns(name) {
   });
 }
 
+/* ── filing it where the work lives ──────────────────────────────
+   A redline in a chat is a redline in a chat. The request is where
+   the rest of the organisation looks, and a document that never
+   reaches it is a document the next person re-reviews.
+
+   So it is offered, once, after the work is done \u2014 never before,
+   because an offer to file something you have not read is noise, and
+   never automatically, because D4 says nothing is written anywhere
+   without a person doing it.
+
+   Two questions, in this order, and the second one is the one that
+   matters: which request, and then is this a new version of
+   something already on it or a document that has not been seen
+   before. Filing a second turn of the same agreement as a new
+   document is how a request ends up with four things on it and no
+   history, and nobody notices until they need the history.
+------------------------------------------------------------------ */
+function rdIntakeRows() {
+  try { return (typeof mxIntake === 'function' ? mxIntake() : mxData().intake) || []; }
+  catch { return []; }
+}
+
+/* the requests this document could belong to, and why */
+function rdReqMatches(doc) {
+  const f = rdFacts(doc);
+  const rows = rdIntakeRows();
+  const out = [];
+  for (const r of rows) {
+    if (r.status === 'done' || r.status === 'closed') continue;
+    const party = r.counterparty && f.party
+      && rdNorm(r.counterparty).split(' ')[0] === rdNorm(f.party).split(' ')[0];
+    const kind = f.purpose && new RegExp(f.purpose === 'saas' ? 'contract|msa|review|subscription'
+      : f.purpose, 'i').test(`${r.type} ${r.title}`);
+    /* the counterparty is required, not scored. "Also an MSA" is not
+       a reason to put this document on somebody else's request, and
+       three suggestions that share nothing but a word in the title
+       teach the person to stop reading the suggestions. */
+    if (!party) continue;
+    out.push({ r, score: 2 + (kind ? 1 : 0),
+      why: kind ? `${r.counterparty}, and it is about this kind of agreement`
+        : `${r.counterparty}` });
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 3);
+}
+
+/* what that request already holds, so a second turn is filed as a
+   second turn */
+function rdReqDocs(r) {
+  const rows = (typeof RP_ROWS !== 'undefined' ? RP_ROWS : []);
+  const mine = rows.filter(x => r.counterparty
+    && rdNorm(x[3]).split(' ')[0] === rdNorm(r.counterparty).split(' ')[0]);
+  const out = mine.map(x => ({ name: x[1], v: 1 }));
+  try {
+    const held = (typeof state !== 'undefined' && state.rdFiled && state.rdFiled[r.id]) || [];
+    for (const d of held) {
+      const at = out.find(x => x.name === d.name);
+      if (at) at.v = Math.max(at.v, d.v); else out.push({ ...d });
+    }
+  } catch {}
+  return out.slice(0, 3);
+}
+
+function rdFileRecord(reqId, name, v) {
+  try {
+    if (typeof state === 'undefined' || !state) return;
+    state.rdFiled = state.rdFiled || {};
+    const list = state.rdFiled[reqId] = state.rdFiled[reqId] || [];
+    const at = list.find(x => x.name === name);
+    if (at) at.v = v; else list.push({ name, v });
+    if (typeof save === 'function') save();
+  } catch {}
+}
+
+/* the offer, and the two questions behind it */
+function rdFileTo(doc, pb) {
+  const matches = rdReqMatches(doc);
+  const short = String(doc).replace(/\.\w+$/, '');
+  rdPick({
+    title: 'Which request should this go on?',
+    body: matches.length
+      ? 'I have read the open requests. These are the ones for this counterparty \u2014 '
+        + 'nothing is written until you pick one.'
+      : `Nothing open is about ${rdFacts(doc).party || 'this counterparty'}. I could put it `
+        + 'on a request that is merely about the same kind of agreement, but that is a '
+        + 'guess wearing a suggestion, so the honest option is a new one.',
+    options: [
+      ...matches.map(m => ({ label: `${m.r.id} \u00b7 ${m.r.title}`,
+        note: `Matched on ${m.why}.` })),
+      { label: 'A new request', note: 'Opened with this document on it and nothing else '
+        + 'assumed \u2014 you fill in the rest.' },
+    ],
+    note: (i) => i < matches.length
+      ? `Filing on ${matches[i].r.id}.` : 'Opening a new request.',
+    onPick: (i) => {
+      if (i >= matches.length) return rdFileNew(short);
+      const r = matches[i].r;
+      const held = rdReqDocs(r);
+      if (!held.length) return rdFileDone(r, short, 1, true);
+      rdPick({
+        title: `Is this a new version of something on ${r.id}, or a document it has not seen?`,
+        body: 'A second turn of the same agreement filed as a new document is how a request '
+          + 'ends up with four things on it and no history \u2014 and nobody notices until they '
+          + 'need the history.',
+        options: [
+          ...held.map(d => ({ label: `A new version of ${d.name}`,
+            note: `It becomes version ${d.v + 1}, and the turn before it stays where it is.` })),
+          { label: 'A document it has not seen', note: 'Filed on its own, as the first turn '
+            + 'of something new.' },
+        ],
+        note: (j) => j < held.length
+          ? `Filed as version ${held[j].v + 1} of ${held[j].name}.`
+          : `Filed on ${r.id} as a new document.`,
+        onPick: (j) => j < held.length
+          ? rdFileDone(r, held[j].name, held[j].v + 1, false)
+          : rdFileDone(r, short, 1, true),
+      });
+    },
+  });
+}
+
+function rdFileDone(r, name, v, isNew) {
+  rdFileRecord(r.id, name, v);
+  const m = { role: 'bot', steps: [], text: '', thinking: false };
+  thread.messages.push(m);
+  m.text = isNew
+    ? `Filed on ${r.id} \u2014 \u201c${r.title}\u201d \u2014 as a new document. `
+      + 'The redline and what it is based on go with it; nothing else on the request has '
+      + 'changed, and nobody has been told.'
+    : `Filed on ${r.id} as version ${v} of \u201c${name}\u201d, with the turn before it left `
+      + 'where it is. Nothing else on the request has changed, and nobody has been told.';
+  m.openReq = r.id;
+  paintThread();
+  if (typeof toast === 'function') toast(`Added to ${r.id}.`);
+}
+
+function rdFileNew(name) {
+  const m = { role: 'bot', steps: [], text: '', thinking: false };
+  thread.messages.push(m);
+  m.text = `I have not opened it yet \u2014 a request carries a team, an owner and a due date, `
+    + `and I would be guessing at all three. Open one with \u201c${name}\u201d on it and I will `
+    + 'put the redline and its reading on it.';
+  m.newReq = name;
+  paintThread();
+}
+
 /* ── a document that is only a link ──────────────────────────────
    "Redline this" with a SharePoint URL in it is not the same ask as
    one with a file attached. Nothing has arrived: there is an address
@@ -3586,6 +3731,7 @@ function rdBatch(prompt, ask) {
               + 'where another ladder has it, as you asked.' : '');
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
           : rdDoc(doc, pb, review, push, it.skipN);
+        m.fileTo = { doc, pb };
         RESULTS.push({ doc, pb, F, scan, skipN: it.skipN });
         m.standIn = review.pb !== (pb.standInFor?.id || pb.id);
         renderBot(m); paintThread();
@@ -3985,6 +4131,9 @@ function rdTurn(prompt, ask) {
         + (pb.adhoc ? ` This ladder came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
             + 'playbooks yet.' : '');
       if (pb.adhoc) m.keepPb = pb;
+      /* and the offer to put it where the rest of the work is. An
+         offer, in words, after the work \u2014 never a quiet write (D4) */
+      m.fileTo = { doc, pb };
       m.artifact = rdDoc(doc, pb, review, F?.push, skip);
       m.standIn = review.pb !== pb.id;
       /* what this pass settled, for the next one to read */
