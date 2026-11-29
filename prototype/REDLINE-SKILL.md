@@ -509,6 +509,32 @@ put it back in.
 
 ---
 
+## The note that remembers the last three rounds
+
+A covering note written from the document alone is one anybody
+could write. The one a senior lawyer writes leans on what happened
+last time with these people — and everything it leans on is in the
+record already. Three rules keep that from becoming a horoscope.
+
+**One agreement is an anecdote; two is a precedent.** With one, the
+note cites it by name — *"most of what we have asked for matches
+the 2022 agreement, so it should be familiar rather than new"* —
+and never claims a habit. Habits need more than one observation.
+
+**The pattern is named in the thread, never in the email.** The
+other side does not need to read our working, and a note that
+recites their own history back at them reads as a tactic rather
+than a courtesy. So the email is written *with* the history and
+says none of it; the thread says what it leaned on and why.
+
+**Where we walked away, that is not a precedent to be consistent
+with.** It is the most important fact about this counterparty, and
+it changes the tone rather than being smoothed over: the note
+claims no goodwill, drops the reassurances, and the thread says
+that is why.
+
+---
+
 ## Where it goes afterwards
 
 A redline that stays in the chat is a redline in a chat. The request
@@ -746,6 +772,7 @@ the gap between the two columns is the real backlog.
 | **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
 | **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
 | **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
+| **A covering note written from the record** | **Built.** One prior agreement is cited by name, two are a precedent, a non-renewal removes the warmth, and what it leaned on is said in the thread rather than in the email |
 | **Filing it on a request** | **Built.** Offered after the work, matched on the counterparty, with new-version-or-new-document asked before anything is written |
 | **Versions of one agreement** | **Built.** Decided on the counterparty, their address, the purpose, the dates and whether either is signed — never on the file name — with the evidence on the card. Asked before the yardstick fork; no mapping, no whose-paper, no posture; reworded / added / deleted / gone listed, and the ladder offered as a second pass |
 | **The repository lookup** | **Built.** Always run, in the batch too, with *nothing on file* and *nothing to match on* each said out loud; an empty result never stops the work and never becomes a question |

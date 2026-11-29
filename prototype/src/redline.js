@@ -575,6 +575,119 @@ function rdNmapMail(doc, pb, F) {
   return id;
 }
 
+/* ── the note that remembers the last three rounds ───────────────
+   A covering note written from the document alone is a covering
+   note anybody could write. The one a senior lawyer writes leans
+   on what happened last time with these people: that they signed
+   our paper in 2022, that they always come back on liability,
+   that the thing they would not move on is the thing we did not
+   need.
+
+   Everything here comes out of the record, and three rules keep
+   it from becoming a horoscope:
+
+     · One agreement is an anecdote. Two is a precedent. The note
+       says which it is leaning on, and where there is only one it
+       says "in our 2022 agreement" rather than "you usually".
+     · A pattern is named with its evidence in the thread, never
+       in the email. The other side does not need to read our
+       working, and a note that recites their own history back at
+       them reads as a negotiation tactic rather than a courtesy.
+     · Where the record says we walked away, that is not a pattern
+       to be consistent with. It is the most important fact about
+       this counterparty and it changes the tone of the whole
+       note, so it is surfaced rather than smoothed over.
+------------------------------------------------------------------ */
+function rdPatterns(doc) {
+  const file = typeof rdFile === 'function' ? rdFile(doc) : null;
+  if (!file || !file.prior.length) return null;
+  const out = { party: file.party, n: file.prior.length, live: file.live, says: [] };
+  const walked = file.prior.find(x => /non-?renewal|terminat/i.test(x.kind + ' ' + x.name));
+  if (walked) {
+    out.walked = walked;
+    out.says.push({ what: `we served notice of non-renewal in ${rdYear(walked.signed)}`,
+      from: walked.name,
+      use: 'nothing in the note assumes goodwill, and it does not refer to the history' });
+  }
+  const signed = file.prior.filter(x => x !== walked);
+  if (signed.length > 1) {
+    out.says.push({ what: `they have signed our paper ${signed.length} times`,
+      from: signed.map(x => x.name).join(', '),
+      use: 'the note can say our usual form and mean something by it' });
+  } else if (signed.length === 1) {
+    out.says.push({ what: `they signed ${signed[0].name} in ${rdYear(signed[0].signed)}`,
+      from: signed[0].name,
+      use: 'the note cites that agreement by name rather than claiming a habit' });
+  }
+  if (file.live) {
+    out.says.push({ what: `${file.live} of them ${file.live === 1 ? 'is' : 'are'} still live`,
+      from: 'the repository',
+      use: 'consistency with what is already running is worth more than the extra inch' });
+  }
+  return out.says.length ? out : null;
+}
+
+function rdPatternMail(doc, pb, F) {
+  const pat = rdPatterns(doc);
+  const must = (F?.must || []);
+  const name = String(doc).replace(/\.\w+$/, '');
+  const id = 'rd-mail-pat-' + (F?.A?.id || 'x') + '-' + pb.id;
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const themes = must.slice(0, 2).map(c =>
+    String(c.topic || c.heading || '').replace(/^\d+\.\s*/, '').toLowerCase());
+  const signed = pat && !pat.walked
+    ? (pat.n > 1 ? null : null) : null;
+  const prior = pat?.says.find(x => /signed/.test(x.what));
+  const blocks = [
+    { t: 'p', v: 'Hello,' },
+    /* where we walked away, no warmth is claimed: the record does
+       not support it and the other side knows the history */
+    pat?.walked
+      ? { t: 'p', v: `Thank you for sending ${esc(name)}. Our comments are attached as a `
+          + 'marked-up version.' }
+      : { t: 'p', v: `Thank you for sending ${esc(name)}. Our comments are attached as a `
+          + 'marked-up version — our changes are tracked alongside yours, so nothing of '
+          + 'yours has been accepted or removed.' },
+    prior && !pat.walked
+      /* the one line the history buys: it is cheaper to agree to
+         something you have already signed */
+      ? { t: 'p', v: 'Most of what we have asked for matches '
+          + esc(prior.from.split(',')[0])
+          + ', so it should be familiar rather than new.' }
+      : null,
+    must.length
+      ? { t: 'p', v: 'The substantive points are '
+          + esc(themes.join(' and ') || 'set out in the document') + '.' }
+      : { t: 'p', v: 'We have no substantive comments; the marks are drafting only.' },
+    { t: 'p', v: 'Happy to talk any of it through if that is quicker than another pass.' },
+    { t: 'p', v: 'Best regards,' },
+  ].filter(Boolean);
+  ARTIFACTS[id] = {
+    id, kind: 'mail', ext: '',
+    name: `${name} — covering note, with the history`,
+    sub: pat ? `Draft · ${pat.party} · ${pat.n} on file` : 'Draft · nothing on file',
+    to: [], cc: [], subject: `${name} — our comments`, blocks,
+    pat,
+  };
+  return id;
+}
+
+/* what it leaned on, said in the thread and not in the email */
+function rdPatternSay(doc) {
+  const pat = rdPatterns(doc);
+  if (!pat) {
+    return 'Nothing on file for this counterparty, so the note is written from the document '
+      + 'alone — which is the honest version of it rather than a worse one.';
+  }
+  const bits = pat.says.map(x => `${x.what} (${x.from}) — so ${x.use}`);
+  return `Written with ${pat.party} in mind: ` + bits.join('; ') + '. '
+    + 'None of that is in the email itself: reciting their own history back at them reads '
+    + 'as a tactic, not a courtesy.'
+    + (pat.walked ? ' And the non-renewal is not a precedent to be consistent with — it '
+      + 'is why the note claims no goodwill.' : '');
+}
+
 /* the same memo, as a file somebody else's tooling can take. Not a
    different reading \u2014 the same blocks, written out differently \u2014
    which is why these sit under their own heading rather than
@@ -608,6 +721,9 @@ function rdMoreMenu(anchor, m) {
       rdIssuesMail(doc, pb, F, review), 'the covering note, with the redline attached') },
     { label: 'An email to the deal team', run: () => rdMoreOut(m, rdNmapMail(doc, pb, F),
       'the map in words, internal') },
+    { label: 'An email that uses the history', run: () => rdMoreOut(m,
+      rdPatternMail(doc, pb, F), 'the covering note, written from what happened last time',
+      rdPatternSay(doc)) },
     { rule: true },
     /* same reading, same words, another file. Separated from the
        views above because choosing a format is not choosing an
@@ -620,7 +736,7 @@ function rdMoreMenu(anchor, m) {
   ]);
 }
 
-function rdMoreOut(src, artId, why) {
+function rdMoreOut(src, artId, why, extra) {
   const m = { role: 'bot', steps: [], text: '', thinking: false };
   thread.messages.push(m);
   const a = ARTIFACTS[artId];
@@ -631,7 +747,8 @@ function rdMoreOut(src, artId, why) {
       ? ' It is a draft with nobody on it, and it says nothing about where our fallback '
         + 'sits or what we will not sign — that is in the memo, which is ours. Nothing '
         + 'is sent.'
-      : '');
+      : '')
+    + (extra ? ' ' + extra : '');
   m.artifact = artId;
   m.makeMore = src.makeMore;
   paintThread();

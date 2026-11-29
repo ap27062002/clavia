@@ -221,6 +221,8 @@ const RD_MORE_FLOWS = [
     note: 'A draft, with none of our ladder in it' },
   { n: 'A negotiation map from the analysis', kind: 'nmap',
     note: 'What to hold, what to trade, what moves with what' },
+  { n: 'An email written from the last three rounds', kind: 'pmail',
+    note: 'What they signed before, used without reciting it' },
   { n: 'The map as an email to the deal team', kind: 'nmail',
     note: 'Internal, so this one may say our positions' },
 ];
@@ -240,13 +242,16 @@ function flowMore(kind) {
       : kind === 'mail' ? rdIssuesMail(doc, pb, F, review)
       : kind === 'nmap' ? rdNmapArtifact(doc, pb, F)
       : kind === 'nmail' ? rdNmapMail(doc, pb, F)
+      : kind === 'pmail' ? rdPatternMail(doc, pb, F)
       : rdIssuesMemo(doc, pb, F, review);
     rdMoreOut(m, id, kind === 'sheet' ? 'the table a deal lead reads instead of the contract'
       : kind === 'deck' ? 'for the call where nobody will open the contract'
       : kind === 'mail' ? 'the covering note, with the redline attached'
       : kind === 'nmap' ? 'what to hold, what to trade, and what moves with what'
       : kind === 'nmail' ? 'the map in words, internal'
-      : 'one page, for whoever has to approve something');
+      : kind === 'pmail' ? 'the covering note, written from what happened last time'
+      : 'one page, for whoever has to approve something',
+      kind === 'pmail' ? rdPatternSay(doc) : null);
   };
   setTimeout(tick, 2000);
 }
