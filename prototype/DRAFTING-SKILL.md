@@ -152,6 +152,44 @@ Three things it has to say, and only the first is obvious:
   goes on to be asked one card at a time, as it would have been
   anyway
 
+### Values that arrive in a sentence
+
+More often than a spreadsheet: sales writes the details in the body
+of an email. Same job, one difference that matters — **a cell is a
+value; a sentence is a value somebody wrote in passing.**
+
+> *"Term should be about 24 months I think."*
+
+That is not 24 months. So every value read out of prose carries the
+sentence it came from, shown beside it, and a hedge in that sentence
+marks it as a proposal rather than a number. The lawyer is not
+checking the reading; they are checking whether the sales person
+meant it.
+
+### Read the draft against our own ladder before handing it over
+
+The last thing a junior does. It costs nothing: the ladder already
+holds, for every clause, where we open and what we will not sign.
+
+It matters most for **the values that came from outside**. A number
+from a deal sheet or an email is not a position we took — nobody
+checked it against the playbook when they typed it, and by the time
+it is in the draft it looks exactly like one we chose. So:
+
+> *Read against the Mutual NDA playbook: term of confidentiality is
+> two years and our position is obligations last three years, which
+> came from the sales email rather than from us. The draft is left
+> as it is — moving it is your call.*
+
+Two rules on the check:
+
+- **It changes nothing.** It is a reading of our own draft, not a
+  second draft. Silently moving a value to our position would hide
+  the one fact worth knowing: that somebody outside legal chose it.
+- **It reads numbers written as words.** A check that only reads
+  digits passes "two years" against a three-year position without a
+  murmur, and reports that nothing is below our position.
+
 ### What the document says about itself
 
 Every draft says what is still open, in words, before anyone opens
@@ -232,4 +270,5 @@ document somebody signs.
 | Field cards that carry where the recommendation came from | **Built** |
 | The hand-over note: what I would put in front of you | **Built** |
 | Reading the real fields out of a real Word file | **Not built.** The prototype stands in with the nearest template on the shelf, and says which |
-| Checking a finished draft against the playbook before it goes out | **Not built.** It is the obvious next thing: the ladder already knows what each clause should say |
+| Checking a finished draft against the playbook before it goes out | **Built.** Runs before the hand-over, names where each departure came from, and changes nothing |
+| Values out of the body of an email, with the sentence as evidence | **Built**, and a hedge in the sentence is marked rather than taken as a number |
