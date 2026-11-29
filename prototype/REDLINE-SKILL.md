@@ -242,6 +242,79 @@ silent downgrades of terms that were already good.
 
 ---
 
+## When there is more than one of something
+
+Everything above is written for one document and one ladder. The
+moment there are several of either, three failures appear that have
+no equivalent in the single case, and all three are failures of
+**silence** — the work is right and nobody is told the thing they
+needed.
+
+### One clause, two ladders
+
+Two playbooks read the same sentences. Where both would rewrite a
+clause, there is still only one clause: two redlines of it cannot
+both be sent. Where one would rewrite what the other is content
+with, the two documents disagree about the same paragraph.
+
+Reporting this afterwards is not enough. A line under the last
+document saying four clauses collide is a report on a problem the
+person now has to go and solve, by which point there are two
+redlines and no rule for choosing. **It is a question, asked once
+per collision, before anything is drafted** — and the answer is
+applied: the ladder that loses leaves that clause alone and says so
+in its own account.
+
+> A document can hold two clauses on one topic — fees in §3 and a
+> most-favoured-customer clause that also prices. One ladder wanting
+> both changed is ordinary work, not a conflict. A collision is
+> between ladders, never within one.
+
+### A pass over a document already marked up
+
+A ladder run later builds on what is there (D3), and the easy half
+is carrying the earlier marks forward. The half that matters is the
+clause the new ladder wants and the last pass already rewrote.
+
+Left alone, the second pass overwrites the first, and the person who
+approved that change never learns it is gone. **The change they
+agreed to is the one thing in the document that was decided by a
+person, and it is the one thing that cannot be undone without
+asking.** So: what the last pass did, what this one would do
+instead, and three ways out — keep what we have, take the new
+wording, or leave the clause as the counterparty drafted it.
+
+### A batch is not the single journey run several times
+
+Three documents would mean three sets of clarifying questions and
+nobody answers fifteen to get four redlines. Split them by what they
+are about:
+
+| The question is about | Asked |
+|---|---|
+| The negotiation — whose paper, which position to draft to | **Once**, for the whole batch |
+| The pairing — which ladder reads which document | Once, as a surface, and only when something is left to settle |
+| The reading — which clause answers which rung | **Per document**, and never skipped |
+| A collision between two ladders | Per collision |
+
+The reading is the one that must not be dropped for a batch. Skipping
+it means the only approval the person never gives is the one
+everything else is built on. Whether they check all of the documents
+in one pass or one at a time is theirs to choose, and both are
+reasonable for different reasons: documents you recognise go faster
+in one pass, and documents you do not are better read one at a time,
+because the second reading is better for having seen the first.
+
+### And one that is not ours at all
+
+A folder holds what a folder holds. Something in it may not be an
+agreement, or may be an agreement between two other parties. Neither
+is a document to redline, and guessing produces the most expensive
+kind of confident nonsense. Name it, leave it out, and let the person
+put it back in.
+
+---
+
 ## The three failures that matter most
 
 Ranked by how much damage they do before anybody notices.
@@ -412,6 +485,9 @@ the gap between the two columns is the real backlog.
 | **One rung, many clauses** | **Asked.** Shown in the mapping, and a question naming the clauses: which governs. Within one document only — it does not reach into an annex |
 | **Many rungs, one clause** | **Not built.** A "Miscellaneous" clause holding assignment, notices and governing law is still one clause with one topic |
 | **Headings lie** | **Part built.** A ladder read out of a file is paired on meaning as well as on the name, and a pairing that was not an exact hit is shown as a reading, not as a match. For the seeded playbooks it is still topic-to-topic, and `covers` is in the data and unused |
+| **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
+| **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
+| **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
 | **Nothing is matched, everything is read** | **Not built, and it cannot be built here.** The prototype decides with word lists; what it does honestly is show every reading before it is used and let the person change it. The rule above is what the real skill must do instead |
 | **Defined terms move the meaning** | **Flagged, not read.** It raises the doubt once, at the definitions clause, naming what leans on it. It does not read the definition |
 | **Order of precedence** | **Flagged, not read.** It spots a clause deferring to an Order Form and says so. It does not fetch it |
