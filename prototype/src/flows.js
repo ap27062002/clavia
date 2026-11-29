@@ -108,6 +108,12 @@ const RD_FLOWS = [
     doc: '#contracts (Slack)', pb: 'saas',
     say: 'Redline the one in #contracts against our playbook',
     note: 'Two confirmations before anything is read' },
+  { n: '13b · A draft another attorney sent you directly',
+    /* a DM is a private conversation, so it says what it will and
+       will not read */
+    doc: 'Dana Whitfield (Slack DM)', pb: 'saas',
+    say: 'Redline the one Dana sent me against our playbook',
+    note: 'Only the document you point at, nothing else in the chat' },
   { n: '10 · A document out of an email',
     doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
     note: 'Outlook is not connected, so that comes first' },

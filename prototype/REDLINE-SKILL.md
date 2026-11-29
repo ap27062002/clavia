@@ -476,6 +476,29 @@ clause that is in the old version and gone from the new one.** A
 comparison that misses a deletion is worse than no comparison,
 because an absence is invisible unless something names it.
 
+### A document posted in a channel, or sent in a DM
+
+The most casual way a contract arrives, and the one most worth
+being careful about. The ask that brings us here is the vaguest
+anybody types — *"redline the one in #contracts"* — and **a channel
+is not a folder.** It holds the draft, the markup, and the one
+somebody was asking a question about, and in a file list they look
+alike. The cost of picking wrong is a redline of a draft that was
+superseded a week ago, which looks exactly like a right answer.
+
+So this is the one place to confirm **twice**: the channel, then the
+document in it. And each card carries what a person would actually
+check — who posted it, when, and what they said beside it:
+
+> *Alpen Bank — MSA (their markup).docx*
+> Priya Raman, yesterday 16:41: "Alpen came back on the MSA — can
+> legal look?"
+
+A **direct message** between two lawyers is the same journey with
+one more thing to say out loud: it is a private conversation. The
+agent reads the one document it is pointed at and nothing else in
+it, and says so before it is allowed in.
+
 ### And one that is not ours at all
 
 A folder holds what a folder holds. Something in it may not be an
@@ -728,7 +751,8 @@ the gap between the two columns is the real backlog.
 | **The repository lookup** | **Built.** Always run, in the batch too, with *nothing on file* and *nothing to match on* each said out loud; an empty result never stops the work and never becomes a question |
 | **A document that is only a link** | **Built.** The connector is checked before the read-back, missing ones are named together, connecting is a control in the thread, the work resumes itself, and the document stops being called by its URL |
 | **Whose paper, per document** | **Built.** On the row, with its reason, one tap to flip, and it changes how an absent clause is reported |
-| **Redlining over their redline** | **Part built.** Their marks stay, ours go in beside them attributed, the clause is replaced rather than patched, and the document says which hand is which. What is not built: reading their deletions as findings in their own right |
+| **A document in a channel or a DM** | **Built.** Slack and Teams as connectors, then two confirmations — the place, then the document — each with who posted it and what they said; a DM says it reads only what it is pointed at |
+| **Redlining over their redline** | **Built.** Their marks stay and are never accepted, ours go in beside them attributed, the clause is replaced rather than patched, a clause we replace says underneath what they had put there, and a sentence struck out of a clause we are otherwise leaving alone is reported and proposed back where the ladder has a view |
 | **A document as the yardstick** | **Built.** One rung per clause, the yardstick asked for rather than guessed, furniture turned off before anything is compared, no posture question, and every account phrased as a difference from what we signed |
 | **Nothing is matched, everything is read** | **Not built, and it cannot be built here.** The prototype decides with word lists; what it does honestly is show every reading before it is used and let the person change it. The rule above is what the real skill must do instead |
 | **Defined terms move the meaning** | **Flagged, not read.** It raises the doubt once, at the definitions clause, naming what leans on it. It does not read the definition |

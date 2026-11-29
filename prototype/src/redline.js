@@ -481,6 +481,22 @@ const RD_CHANNELS = {
     { name: 'Alpen Bank — MSA (our draft).docx', who: 'Roger Bennett',
       when: 'last Tuesday', text: 'Sent this over to Alpen this morning.' },
   ] },
+  /* a direct message is the other common way: one attorney sends
+     another the draft. Same two confirmations, and one more thing
+     to say \u2014 a DM is a private conversation, so only the document
+     that is pointed at is read, never the rest of it */
+  'Dana Whitfield (Slack DM)': { app: 'slack', dm: true, channel: 'your chat with Dana Whitfield',
+    files: [
+      { name: 'Alpen Bank — MSA (their markup).docx', who: 'Dana Whitfield',
+        when: 'this morning', text: 'Here is what came back from Alpen \u2014 have a look before I reply?' },
+      { name: 'Alpen Bank — issues list.docx', who: 'Dana Whitfield',
+        when: 'this morning', text: 'And my notes on it, if useful.' },
+    ] },
+  'Meera Nair (Teams chat)': { app: 'teams', dm: true, channel: 'your chat with Meera Nair',
+    files: [
+      { name: 'Harbor Retail — DPA.docx', who: 'Meera Nair', when: 'yesterday',
+        text: 'Harbor sent this version. Can you run it against the DPA playbook?' },
+    ] },
   '#deal-desk (Teams)': { app: 'teams', channel: '#deal-desk', files: [
     { name: 'Mutual NDA — firm precedent.docx', who: 'Dana Whitfield',
       when: '2 days ago', text: 'Outside counsel\u2019s NDA form, for the Birch pilot.' },
@@ -493,8 +509,8 @@ const RD_HOSTS = [
   [/1drv\.ms|onedrive\.live\.com|onedrive\./i, 'onedrive'],
   [/dropbox\.com/i, 'dropbox'],
   [/outlook\.(office|live)\.com|mail\.google\.com|^re:|^fwd:/i, 'outlook'],
-  [/slack\.com\/archives|\(slack\)/i, 'slack'],
-  [/teams\.microsoft\.com|\(teams\)/i, 'teams'],
+  [/slack\.com\/archives|\(slack(\s+dm)?\)/i, 'slack'],
+  [/teams\.microsoft\.com|\(teams(\s+chat)?\)/i, 'teams'],
 ];
 
 /* what is connected today. Seeded so the prototype shows both
@@ -1158,7 +1174,8 @@ function rdConfirmChannel(ask, label, then) {
       });
     }
     rdPick({
-      title: `Which document in ${ch.channel}?`,
+      title: ch.dm ? `Which one of Dana\u2019s?`.replace('Dana\u2019s',
+        ch.files[0].who.split(' ')[0] + '\u2019s') : `Which document in ${ch.channel}?`,
       body: 'More than one, and their names do not tell them apart. Who posted each and '
         + 'what they said does.',
       options: ch.files.map(f => ({ label: f.name,
@@ -1169,13 +1186,20 @@ function rdConfirmChannel(ask, label, then) {
   };
 
   rdPick({
-    title: `Is ${ch.channel} the right place to look?`,
+    title: ch.dm ? `Look in ${ch.channel}?` : `Is ${ch.channel} the right place to look?`,
     body: `${ch.app === 'slack' ? 'Slack' : 'Teams'} \u00b7 ${ch.files.length} `
-      + `document${ch.files.length === 1 ? '' : 's'} I can see there. A channel is not a `
-      + 'folder: it holds the draft, the markup and the one somebody was asking a question '
-      + 'about, and they look alike in a list.',
+      + `document${ch.files.length === 1 ? '' : 's'} I can see there. `
+      + (ch.dm
+        /* a private conversation between two lawyers is not a shared
+           folder, and reading one is not the same kind of act */
+        ? 'That is a private conversation, so I will read the one document you point at '
+          + 'and nothing else in it.'
+        : 'A channel is not a folder: it holds the draft, the markup and the one somebody '
+          + 'was asking a question about, and they look alike in a list.'),
     options: [
-      { label: `Yes, ${ch.channel}`, note: 'Then I will ask which document in it.' },
+      { label: ch.dm ? 'Yes, that chat' : `Yes, ${ch.channel}`,
+        note: ch.dm ? 'Then I will ask which document in it, and read only that.'
+          : 'Then I will ask which document in it.' },
       { label: 'No, somewhere else', note: 'Attach it or name the channel, and I will start there.' },
     ],
     note: (i) => i === 0 ? `Looking in ${ch.channel}.` : 'Waiting for where to look.',
