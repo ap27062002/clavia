@@ -128,11 +128,52 @@ const RD_FLOWS = [
     note: 'The same yardstick over a batch' },
 ];
 
+/* ── our own paper ───────────────────────────────────────────────
+   The other half of the day: drafting from a template, and making
+   the template in the first place. Same shape as the redline
+   journeys — a sentence and whatever it is about, attached. */
+const TP_FLOWS = [
+  { n: 'Draft from one of our templates',
+    say: 'Draft a mutual NDA for Northwind Ltd',
+    note: 'The record fills what it can; the rest is asked' },
+  { n: 'Draft when the template is not named',
+    say: 'Draft an agreement for Birch Labs Inc.',
+    note: 'It asks which template to start from' },
+  { n: 'Make a template from our signed agreements',
+    say: 'Make a template for subscription agreements',
+    docs: ['Acme Corporation Master Services Agreement',
+           'Northwind Master Services Agreement.docx',
+           'Orion Logistics Master Services Agreement'],
+    note: 'What they all say is the template; what differs is a field' },
+  { n: 'Make a template from a playbook',
+    say: 'Make a template for NDAs from our playbook',
+    pbs: ['nda'], note: 'Every clause at our starting position' },
+  { n: 'Make a template from a description',
+    say: 'Make a template for short pilot agreements under 50k',
+    note: 'The weakest of the four ways, and it says so' },
+];
+
+/* a plain ask, with whatever it is about attached */
+function flowSay(f) {
+  const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+  const pills = [
+    ...(f.docs || []).map(n => ({ kind: 'file', icon: 'doc', label: n })),
+    ...(f.pbs || []).map(id => all.find(b => b.id === id)).filter(Boolean)
+      .map(b => ({ kind: 'source', icon: 'playbooks', label: b.name })),
+  ];
+  go('home');
+  setTimeout(() => startThread(f.say, { pills }), 60);
+}
+
 const FLOWS = [
   { group: 'Redline journeys', items: RD_FLOWS.map(f => ({
       n: f.n,
       note: f.todo ? 'Not built yet · ' + f.todo : f.note,
       run: () => flowRedline(f),
+    })) },
+
+  { group: 'Templates and drafting', items: TP_FLOWS.map(f => ({
+      n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 
   { group: 'The chat', items: [

@@ -2183,12 +2183,22 @@ function rdHover(el, build) {
          what that bought in coverage it lost in sense: a card eight
          inches from the pointer reads as a different card. A tooltip
          belongs to its word. */
-      let left = r.left;
+      /* inside a menu it goes beside the menu, not under the item.
+         Under the item means on top of the next three items, which
+         reads as a second popup nobody opened — and the thing you
+         are choosing between is the list, so the list has to stay
+         visible while you read about one of them. */
+      const box = el.closest('.menu, .menu-sub');
+      const br = box ? box.getBoundingClientRect() : null;
+      let left = br ? br.right + 10 : r.left;
+      if (br && left + w > innerWidth - 12) left = br.left - w - 10;
       if (left + w > innerWidth - 12) left = innerWidth - w - 12;
       if (left < 12) left = 12;
       /* below, unless there is no room below and there is above */
-      let top = r.bottom + 8;
-      if (top + hh > innerHeight - 12 && r.top - 8 - hh > 12) top = r.top - 8 - hh;
+      /* beside a menu it lines up with the item; under anything else
+         it sits below the word */
+      let top = br ? r.top - 6 : r.bottom + 8;
+      if (!br && top + hh > innerHeight - 12 && r.top - 8 - hh > 12) top = r.top - 8 - hh;
       if (top + hh > innerHeight - 12) top = Math.max(12, innerHeight - hh - 12);
       RD_HOVER.style.left = Math.round(left) + 'px';
       RD_HOVER.style.top = Math.round(top) + 'px';

@@ -1686,7 +1686,9 @@
    Above the menu it may be shown beside, and narrow enough to read
    in one go. */
 .rd-hov {
-  position: fixed; z-index: 220; width: 330px; max-height: 70vh; overflow-y: auto;
+  /* above the menu it is explaining: a card that explains a choice
+     cannot sit behind the list of choices */
+  position: fixed; z-index: 440; width: 330px; max-height: 70vh; overflow-y: auto;
   padding: 12px 14px; border-radius: 12px;
   background: var(--surface); border: 1px solid var(--line);
   box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 24px 48px -22px rgba(70,66,58,.42);
