@@ -50,7 +50,26 @@ signed agreements, holds none of our positions, and the next person
 to draft from it cannot tell which they have. The honest answer is
 to ask what to build it from.
 
-### The one decision in it
+### The one decision in it, and the words for it
+
+**Fixed text** and **a field** are our words, not a lawyer's. They
+look self-evident and they are not, because the question is not
+whether the words change but whether they change **per deal** — so
+each one says what it means and what it costs to get wrong, where
+the word is:
+
+| Our word | What happens to it | What it costs to get wrong |
+|---|---|---|
+| **Fixed text** | Carried into every document word for word, never asked about | If it should have been a field, the first draft carries the last deal's counterparty, their term and their numbers — and it looks finished |
+| **A field** | Left blank and asked for each time, or filled from the record where the record holds it | If it should have been fixed, every drafter is asked a question with one right answer, and sooner or later one of them gets it wrong |
+| **An alternative** | Kept beside the clause, swapped in for the deals that need it, never drafted by default | Where a playbook's fallback wording lives, so a concession we have already agreed to is one click away |
+| **Left out** | Not carried at all | For the parts of somebody else's document that were about their deal |
+
+And the row has to show **the passage being judged**, not just the
+heading above it. A line that says "Purpose → Fixed text" asks for
+agreement to something nobody has read.
+
+
 
 Every passage is **fixed text**, **a field**, or **an alternative**
 held beside the clause for the deals that need it. That split is
@@ -126,6 +145,28 @@ see that — but what it would want a senior to look at: what is still
 open, the agreement worth being consistent with, and where the
 numbers came from. Three lines at most. A junior who flags
 everything has flagged nothing.
+
+### Where a document or a set of values arrives from
+
+A channel, a direct message and an email thread are all the same
+shape of risk, and all three get **two confirmations** before
+anything in them is read: the place, then the document in it.
+
+- **A channel is not a folder.** It holds the draft, the markup and
+  the one somebody was asking a question about, and in a file list
+  they look alike.
+- **A thread is long, and the right version is rarely the newest
+  one in it.** It is usually the one somebody described in a
+  sentence.
+- **A DM is a private conversation.** Only the document that is
+  pointed at is read, and that is said before it is allowed in.
+
+Each card carries what a person would actually check: who sent it,
+when, and the sentence they wrote beside it. And for a thread, one
+thing more — whether we are using **an attachment or something
+written in the body**, because they are read differently and
+mistaking one for the other is how an agent drafts from a signature
+block.
 
 ### A file full of values
 
@@ -267,6 +308,8 @@ document somebody signs.
 | Template saved as a draft; live only when a person publishes | **Built** |
 | Offer to file the draft on a request | **Built** — the same offer the redline journey makes |
 | Draft from a file of values, paired and agreed first | **Built**, including from an email attachment |
+| A template or values from a channel, a DM or a thread | **Built**, with two confirmations and the sender's own words as the evidence |
+| Our words explaining themselves on the template surface | **Built** — what each means and what it costs to get wrong |
 | Field cards that carry where the recommendation came from | **Built** |
 | The hand-over note: what I would put in front of you | **Built** |
 | Reading the real fields out of a real Word file | **Not built.** The prototype stands in with the nearest template on the shelf, and says which |
