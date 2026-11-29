@@ -1795,14 +1795,78 @@ function rdKindOf(doc) {
     .map(([, id, why]) => ({ id, why }));
 }
 
+/* ── when the person says which goes with which ──────────────────
+   "Use the NDA playbook for Apex, the DPA for Harbor, and leave
+   Orion for now" is not a vaguer version of attaching three files.
+   It is the pairing, already decided, by the only party entitled to
+   decide it — and an agent that reads it, proposes its own pairing
+   anyway and asks for approval has not listened.
+
+   So a direction is taken as given. Two things still happen, because
+   neither of them second-guesses the instruction:
+
+     · A document the direction never mentions is read as before
+       and shown, since silence is not an instruction.
+     · Where what you asked for is not what the document reads as,
+       it is said once, in the row, and then done as you asked. A
+       lawyer who meant it loses nothing; one who misread a filename
+       catches it here.
+
+   And the surface only opens when there is something to settle. If
+   every document was named and nothing disagrees, approving your own
+   sentence back to you is a click that buys nothing.
+------------------------------------------------------------------ */
+const rdEsc = (w) => String(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const rdNoWords = /\b(leave|skip|ignore|exclude|not|without|drop)\b/i;
+
+function rdDirection(prompt, docs, pbs) {
+  const txt = String(prompt || '');
+  const out = {};
+  if (!txt.trim()) return out;
+  /* one clause of the sentence at a time: a direction is a list, and
+     the thing that keeps "the DPA for Harbor" from claiming Apex is
+     that they are in different clauses of it */
+  const frags = txt.split(/[;,.]|\band\b|\bthen\b|\bwhile\b/i).filter(f => f.trim());
+  const docWords = (d) => String(d).replace(/\.\w+$/, '')
+    .split(/[\s—\-–/]+/).filter(w => w.length > 3);
+  const pbWords = (b) => [b.id, ...String(b.name).split(/\s+/)].filter(w => w.length > 2);
+  const has = (frag, words) => words.some(w => new RegExp('\\b' + rdEsc(w) + '\\b', 'i').test(frag));
+
+  for (const frag of frags) {
+    const doc = docs.find(d => has(frag, docWords(d)));
+    if (!doc) continue;
+    if (rdNoWords.test(frag)) { out[doc] = { pb: null, said: true, out: true }; continue; }
+    const pb = pbs.find(b => has(frag, pbWords(b)));
+    if (pb) out[doc] = { pb, said: true };
+  }
+  return out;
+}
+
 /* The proposal: one row per document, the playbook it reads as, and
    why — in the document's terms and the playbook's own description,
    never in the terms of how the guess was made. */
-function rdPairUp(docs, pbs) {
+function rdPairUp(docs, pbs, dir) {
   const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
   const idOf = (b) => b.standInFor?.id || b.id;
   return docs.map((doc) => {
     const cands = rdKindOf(doc);
+    const told = dir && dir[doc];
+    if (told) {
+      if (told.out) {
+        return { doc, pb: null, sure: 1, said: true, cands,
+          why: 'You asked me to leave this one out.' };
+      }
+      /* what it reads as, said only where it differs \u2014 and then done
+         as asked. The direction is not a suggestion to weigh against
+         the reading; the reading is a remark. */
+      const reads = cands[0] && !cands.some(c => c.id === idOf(told.pb))
+        ? all.find(b => b.id === cands[0].id) : null;
+      return { doc, pb: told.pb, sure: 1, said: true, clash: !!reads, cands,
+        why: reads
+          ? `You paired it with ${told.pb.name}. It reads as ${reads.name.toLowerCase()}, `
+            + 'so the two disagree \u2014 running it the way you asked.'
+          : 'You said so in your message.' };
+    }
     const mine = cands.map(c => ({ ...c, pb: pbs.find(b => idOf(b) === c.id) }))
       .filter(c => c.pb);
     if (!mine.length) {
@@ -1852,10 +1916,15 @@ function renderPairs(a) {
         + 'One redline per document, against the playbook on its row. Hover a playbook to '
         + 'see what it is written for; change any of them before this runs.')));
 
-    if (open || out) {
+    const said = rows.filter(r => r.said).length;
+    const clash = rows.filter(r => r.clash).length;
+    if (open || out || clash) {
       el.append(h('p', { class: 'mp-flag' },
-        [open ? `${open} I am not sure about` : null,
-         out ? `${out} with no playbook attached that fits` : null].filter(Boolean).join(' · ')
+        [said ? `${said} taken from your message` : null,
+         clash ? `${clash} where your pairing and the document disagree` : null,
+         open ? `${open} I am not sure about` : null,
+         out ? `${out} with no playbook attached that fits` : null]
+          .filter(Boolean).join(' · ')
         + '. Nothing runs until this is agreed.'));
     }
 
@@ -1881,9 +1950,9 @@ function renderPairs(a) {
         h('span', { class: 'caret', 'aria-hidden': 'true' }));
       if (r.pb) rdHover(pick, () => rdPbCard(r.pb));
       return h('div', { class: 'rd-map-row mp-wide' + (r.pb ? '' : ' is-none')
-          + (r.fixed ? ' is-fixed' : '') },
+          + (r.fixed || r.said ? ' is-fixed' : '') },
         h('span', { class: 'rd-map-rung mp-sent' }, r.doc,
-          h('span', { class: 'mp-why' }, r.why)),
+          h('span', { class: 'mp-why' + (r.clash ? '' : ' mp-why-q') }, r.why)),
         h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '→'),
         pick);
     })));
@@ -1978,9 +2047,28 @@ function rdBatch(prompt, ask) {
         return gather(pbs.map(b => ({ doc: docs[0], pb: b })));
       }
 
-      const rows = rdPairUp(docs, pbs);
-      m.text = 'Here is how I have paired them. Everything after this runs once per row, '
-        + 'so a wrong pairing here is a confident redline about the wrong thing.';
+      const dir = rdDirection(prompt, docs, pbs);
+      const rows = rdPairUp(docs, pbs, dir);
+      /* the surface is for settling things. Where the person named
+         every document and nothing disagrees, there is nothing to
+         settle: it is read back in a line and the work begins. */
+      const told = rows.filter(r => r.said).length;
+      if (told === rows.length && !rows.some(r => r.clash)) {
+        const on = rows.filter(r => r.pb);
+        const off = rows.filter(r => !r.pb);
+        m.text = 'Taking the pairing from your message: '
+          + on.map(r => `${r.doc.replace(/\.\w+$/, '')} against ${r.pb.name}`).join(', ')
+          + (off.length ? `. ${off.map(r => r.doc.replace(/\.\w+$/, '')).join(' and ')} left out, as you asked` : '')
+          + '.';
+        renderBot(m); paintThread();
+        return gather(on.map(r => ({ doc: r.doc, pb: r.pb })));
+      }
+      m.text = told
+        ? 'I have taken what you named from your message and read the rest. Where your '
+          + 'pairing and the document disagree it is marked \u2014 it will run the way you '
+          + 'asked, but it is worth a glance first.'
+        : 'Here is how I have paired them. Everything after this runs once per row, '
+          + 'so a wrong pairing here is a confident redline about the wrong thing.';
       m.artifact = rdPairsArtifact(rows, pbs, (ok, out) => {
         if (!ok) return;
         gather(out.filter(r => r.pb));

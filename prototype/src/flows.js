@@ -49,6 +49,16 @@ const RD_FLOWS = [
            'Harbor Retail — DPA.docx'],
     pbs: ['saas', 'nda', 'dpa'],
     note: 'Paired, then one redline per row' },
+  { n: '6b · You say which goes with which',
+    /* the same three files, paired in the sentence instead of by the
+       agent \u2014 and one of them paired against what it looks like, so
+       the disagreement is visible */
+    docs: ['Orion Logistics Master Services Agreement', 'Apex Analytics Mutual NDA',
+           'Harbor Retail — DPA.docx'],
+    pbs: ['saas', 'nda', 'dpa'],
+    say: 'Run Apex against the NDA playbook, Harbor Retail against the DPA one, '
+       + 'and leave Orion for now',
+    note: 'The direction in the message wins' },
   { n: '7 · A folder, an archive, a locked file',
     docs: ['Q4 counterparty pack.zip', 'Birch Labs — NDA (scan).pdf',
            'Alpen Bank — MSA (locked).pdf'],
@@ -132,7 +142,7 @@ function flowRedline(f) {
 
   go('home');
   setTimeout(() => {
-    startThread('Redline this against our playbook', { pills });
+    startThread(f.say || 'Redline this against our playbook', { pills });
     /* case 8 is the same document again, later, against the next one —
        the second ask is a follow-up, not a new conversation */
     (f.then || []).forEach((id, i) => setTimeout(() => {

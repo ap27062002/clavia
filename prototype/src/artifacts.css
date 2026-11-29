@@ -1757,6 +1757,9 @@
   display: block; margin-top: 3px;
   font-size: 11.6px; line-height: 1.45; color: var(--gold-tint);
 }
+/* a reason that is not a doubt — a reading that held, or an
+   instruction being repeated back — carries no warning colour */
+.mp-why-q { color: var(--text-faint); }
 /* An absence is a finding. It is quieter than a row, because it is
    not a thing the guide said \u2014 but it is here, at the section it is
    missing from, rather than in a list nobody reaches. */
