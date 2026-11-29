@@ -15,4 +15,4 @@ DO:
 7. otherScreens true when any area is a screen the ticket does not name.
 ANSWER (this shape, your values):
 {"areas":[{"screen":"/requests (Requests list)","steps":"Open the list, set Status = Open, press Reset, check every filter clears","why":"RequestFilters.tsx changed and the list renders it","expected":"Reset clears every filter","source":"request.filter.r.reset-clears-all","mainShows":"Reset clears status only"}],"otherScreens":true,"bookGaps":[{"screen":"/login","case":"500 with empty body","shows":"nothing","siblingsShow":"Forgot password and Update password show their own fallback words","why":"screen.login.error gives no words for no reason","question":"What does sign-in say when the platform gives no reason?","options":["Couldn’t sign in","Show nothing"],"recommended":"Couldn’t sign in"}]}
-STOP: nothing outside the ticket uses the changed files: answer {"areas":[]}.
+STOP: nothing outside the ticket uses the changed files: answer {"areas":[]}. A changed file under app/src/data, app/src/clavia/shared or any helper that another screen imports is never "nothing outside": list at least one screen that calls it.

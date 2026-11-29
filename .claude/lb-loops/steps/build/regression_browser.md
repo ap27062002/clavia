@@ -13,4 +13,5 @@ DO:
 5. Sandbox rule 15: delete what you made on QA.
 ANSWER (this shape, your values):
 {"pass":true,"user":"lb-qa-legal-admin","areas":[{"screen":"/requests","pass":true,"screenshot":".loop/proof/regression/area-1.png"}],"broken":[],"notRun":[],"deleted":[],"bookGaps":[]}
-STOP: any area broken: pass false, and put in broken the screen, the step and what showed.
+STOP: Areas from FACTS is empty ([]): sign in to nothing, answer {"pass":true,"user":"","areas":[],"broken":[],"notRun":["no areas outside the ticket"],"deleted":[],"bookGaps":[]}.
+Any area broken: pass false, and put in broken the screen, the step and what showed.

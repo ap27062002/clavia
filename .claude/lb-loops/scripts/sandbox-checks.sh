@@ -23,7 +23,8 @@ cmd_for() {
     types) echo "cd app && tsc -b" ;;
     # only the app files this run changed: main carries lint errors of its own, and a run must not
     # go red on them or "fix" files it never touched
-    lint)  echo 'git fetch -q origin main 2>/dev/null; f=$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- "app/src/*.ts" "app/src/*.tsx" | sed "s#^app/##"); if [ -z "$f" ]; then echo "no changed app files to lint"; else cd app && oxlint $f; fi' ;;
+    # and only the errors this run added: a changed file can carry an error main already has (#878, 2026-11-29)
+    lint)  echo 'bash .claude/lb-loops/scripts/lint-new.sh' ;;
     tests) echo "cd app && vitest run" ;;
     build) echo "cd app && vite build" ;;
     *) return 1 ;;
