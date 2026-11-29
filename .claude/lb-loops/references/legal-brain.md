@@ -30,7 +30,8 @@
   "slice path"). Use dev-loop's scripts: `size_slice.py` decides short or full; short = S1 check-today
   (`today.md`, `chg.md`, `size.json`) + `write_short_slice.py`; full = S1 to S5. Never add a gap row by hand.
 - Tickets and comments go through `python3 .claude/skills/dev-loop/scripts/sync_atlas.py ticket|comment`,
-  then exactly the call it prints. Status moves and fields use `update_issue`.
+  then exactly the call it prints. Status moves and fields use `update_issue`. Tag the PM as
+  `@[apoorva_ankit](user:511370)`; a plain @Name tags nobody.
 - Every backend entity made or changed on QA is linked to the solution, exported to `backend/entities/`,
   and listed in the PR with its id and why.
 - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. PR bodies end with
@@ -46,6 +47,8 @@ pages it touches, the PM answers, and the prototype screen. Then give exactly on
 | verdict | when | what happens |
 |---|---|---|
 | `already-fixed` | a merged PR covers it, or it duplicates a fixed ticket | comment with the PR, move to In QA |
+| `against-prd` | a decided book row or a PM answer says something else than the ticket asks | comment the book's words, rule id and file, and ask whether the book should change (book's way recommended), tag Apoorva, move to Dev Blocked. Never build against the book |
+| `missing-from-prd` | no book row or PM answer says anything about what the ticket asks | when it fits the book: add it as an open PM question (status unknown, ticket's way recommended) in a book-only PR. Comment that it was missing, link the PR, ask "Do we want this?", tag Apoorva, move to Dev Blocked |
 | `solvable` | the book or a PM answer covers the behaviour, and every change is one we can make (app/, book, an orbit automation/object we own) | build it |
 | `needs-pm` | behaviour, law, privacy or a permission is open, or the description is empty or unclear | comment the exact question with options and the recommended one, tag Apoorva, move to Dev Blocked |
 | `needs-backend` | it needs another team's change (platform, SDK publish, a tenant setting we cannot make) | comment the exact change and who owns it (Naman for Legal Brain backend), move to Dev Blocked |
@@ -61,6 +64,26 @@ was on purpose (a review fix, a comment saying why), the book is stale: `needs-p
 Never revert a deliberate change to match a today row.
 A behaviour that `prd-work/findings/` names as a doubt is not a rule either: `needs-pm`. And a build never
 rewrites what an undecided rule says to fit its change; it may only refresh that rule's sources and quotes.
+
+## What counts as expected (every step that judges a result)
+
+A check passes only against an expected result someone decided. The loop never decides one itself.
+
+1. **Quote the source.** Every expected result names a book row (`prd/` or `prd/proofs.md`) or a PM answer, with
+   its id and its words. Write it as `expected` and `source` on the check before running it.
+2. **No source means a gap, not a check.** When no row or answer says what a case should show, do not write
+   your own expected result, and never write "nothing may appear". Put it in `bookGaps`.
+3. **Siblings must agree.** Screens that share a helper, a component or a kind of state (the sign-in pages,
+   every refusal, every empty list) should do the same thing in the same case. When one differs (two show
+   fallback words, one shows nothing), that is a gap, even if each looks fine alone, unless a row says why.
+4. **Never a pass unless a row says so:** a failure, refusal or error that shows nothing; a spinner that never
+   ends; raw error words, error names, addresses or ids; a button that does nothing.
+5. **Changed from main is a regression.** On a screen the ticket does not name, record what main shows and what
+   the branch shows. A difference is a gap unless a row states the new way.
+6. **A gap is the PM's.** The loop does not pick an answer for it. The PR still opens, as a draft that names the
+   gap; the ticket gets one comment tagging Apoorva with the gap and the question, and goes to Dev Blocked.
+
+A `bookGaps` item: `{"screen","case","shows","siblingsShow","why","question","options","recommended"}`.
 
 ## Gates before merge (all must hold)
 
@@ -88,7 +111,8 @@ Browser verification (address, steps, what was seen), Tests run.
 
 ## Close-out (the one way a loop finishes a ticket on Atlas)
 
-lb-ticket-loop, lb-sweep-loop and lb-triage-loop all finish a ticket this way; lb-build-loop never writes to Atlas.
+lb-ticket-loop, lb-sweep-loop and lb-triage-loop all finish a ticket this way. lb-build-loop writes to Atlas only
+for `needs-pm`, `against-prd` and `missing-from-prd`: one comment tagging Apoorva, then Dev Blocked.
 Every comment goes through `sync_atlas.py comment`; every move and field through `update_issue`.
 
 | outcome | comment | move to |
@@ -96,7 +120,7 @@ Every comment goes through `sync_atlas.py comment`; every move and field through
 | merged (lb-build-loop `merged`) | the "after merge" format below | In QA, with empty fields set |
 | verified PR left open (`ready`: sign-in down, `--no-merge`) | PR link, what was checked, test steps, what is left | Dev Review |
 | `already-fixed` | the PR that fixed it, and how it was checked | In QA |
-| `needs-pm` / `needs-backend` / `not-reproducible` / lb-build-loop `failed` | who it waits on by name, the exact question or change, the evidence | Dev Blocked |
+| `needs-pm` / `against-prd` / `missing-from-prd` / `needs-backend` / `not-reproducible` / lb-build-loop `failed` | who it waits on by name, the exact question or change, the evidence | Dev Blocked |
 | `env-drift` (lb-triage-loop) | each orbit/QA difference with ids, what must move or be republished | stays with the runner |
 
 ### Atlas comment after merge (plain words, short sentences)

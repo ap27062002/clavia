@@ -148,10 +148,58 @@
               "evidence"
             ]
           },
-          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Decide what the loop does with ONE Legal Brain ticket. Read-only: change no file.\nTicket: key {{input.key}}, kind {{input.kind}}, change {{input.change}}. Task: {{task}}\nREAD: .claude/lb-loops/references/legal-brain.md part \"Verdict\"; the prd/ pages it touches; prd-work/pm/answers.md; the app/ code; .loop/context/ files.\nDO:\n1. Task says \"Root cause confirmed by legal-brain-triage-loop\": trust it. Only check its file and book row still exist. Go to 3.\n2. Find the book rows it touches. Only prd/ and PM answers decide behaviour, never the prototype.\n3. Pick ONE verdict:\n- already-fixed: a merged PR or main commit covers it.\n- duplicate: another ticket or open PR covers it.\n- needs-pm: behaviour not in the book, text unclear, or a one-way door (law, privacy, permissions, stored data shape, deletes, money). Also needs-pm when no prd/ row or PM answer states the expected result: the title starts \"Ask PM\", the oracle is judgement, or the only Book id is a QA case id (qa.*). The build step stops on these, so stop here.\n- needs-backend: needs a change we cannot make (platform, SDK, tenant setting).\n- solvable: a decided book row (decision names a person or a pm: answer) or a PM answer covers it, and the change is in app/, prd/ or our own automation. A row with status today or decision none only describes old code, it is not a rule: when today's code differs from it, `git log -S` the code line; if the change was on purpose (a review fix, a comment saying why), answer needs-pm with both ways as options, today's code recommended. A behaviour that prd-work/findings/ names as a doubt (grep the rule id there) is not a rule either: needs-pm.\n4. solvable only, pick path: short = 1 to 3 gaps, severity normal, no open PM question, no stored data change. Anything else: full.\n5. Pick browser: true only when the fix changes what a screen shows or does and a unit test cannot prove it. false when a vitest test in app/ proves it (a helper, parser, mapping, message choice).\n6. bookIds: the slice id first (slice.<name>, from the ticket's Book id or prd-work/gaps/gaps.json), then the rule ids.\nANSWER (this shape, your values):\n{\"verdict\":\"solvable\",\"path\":\"short\",\"browser\":true,\"bookIds\":[\"slice.request-filter-reset\",\"request.filter.r.reset-clears-all\"],\"plan\":\"Reset in RequestFilters.tsx clears every filter, as the rule says.\",\"question\":\"\",\"evidence\":[\"RequestFilters.tsx:88 resets only status\"],\"notChecked\":[]}\nSTOP: needs-pm or needs-backend: put the one exact question and who answers it (PM: Apoorva, backend: Naman) in question. Never decide a one-way door yourself.",
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Decide what the loop does with ONE Legal Brain ticket. Read-only: change no file.\nTicket: key {{input.key}}, kind {{input.kind}}, change {{input.change}}. Task: {{task}}\nREAD: .claude/lb-loops/references/legal-brain.md part \"Verdict\"; the prd/ pages it touches; prd-work/pm/answers.md; the app/ code; .loop/context/ files.\nDO:\n1. Task says \"Root cause confirmed by legal-brain-triage-loop\": trust it. Only check its file and book row still exist. Go to 3.\n2. Find the book rows it touches. Only prd/ and PM answers decide behaviour, never the prototype.\n3. Pick ONE verdict:\n- already-fixed: a merged PR or main commit covers it.\n- duplicate: another ticket or open PR covers it.\n- against-prd: a decided book row (decision names a person or a pm: answer) or a PM answer says something else than the ticket asks. Put the rule id, its file and its exact words in prdRef. Never build against the book.\n- missing-from-prd: no prd/ row or PM answer says anything about what the ticket asks (search prd/ and answers.md for its screen, control and words first). Put the rule the ticket asks for, in plain words, in proposal, and the prd/ page it belongs on in bookIds. valid true when it fits the book around it (no clash with another rule, not a one-way door); else valid false and why in question.\n- needs-pm: text unclear, or a one-way door (law, privacy, permissions, stored data shape, deletes, money). Also needs-pm when no prd/ row or PM answer states the expected result: the title starts \"Ask PM\", the oracle is judgement, or the only Book id is a QA case id (qa.*). The build step stops on these, so stop here.\n- needs-backend: needs a change we cannot make (platform, SDK, tenant setting).\n- solvable: a decided book row (decision names a person or a pm: answer) or a PM answer covers it, and the change is in app/, prd/ or our own automation. A row with status today or decision none only describes old code, it is not a rule: when today's code differs from it, `git log -S` the code line; if the change was on purpose (a review fix, a comment saying why), answer needs-pm with both ways as options, today's code recommended. A behaviour that prd-work/findings/ names as a doubt (grep the rule id there) is not a rule either: needs-pm.\n4. solvable only, pick path: short = 1 to 3 gaps, severity normal, no open PM question, no stored data change. Anything else: full.\n5. Pick browser: true only when the fix changes what a screen shows or does and a unit test cannot prove it. false when a vitest test in app/ proves it (a helper, parser, mapping, message choice).\n6. bookIds: the slice id first (slice.<name>, from the ticket's Book id or prd-work/gaps/gaps.json), then the rule ids.\nANSWER (this shape, your values):\n{\"verdict\":\"solvable\",\"path\":\"short\",\"browser\":true,\"bookIds\":[\"slice.request-filter-reset\",\"request.filter.r.reset-clears-all\"],\"plan\":\"Reset in RequestFilters.tsx clears every filter, as the rule says.\",\"question\":\"\",\"prdRef\":\"\",\"proposal\":\"\",\"valid\":false,\"evidence\":[\"RequestFilters.tsx:88 resets only status\"],\"notChecked\":[]}\nSTOP: against-prd: question asks whether the book should change, with the book's way recommended. missing-from-prd: question asks whether we want it, with the ticket's way recommended when valid. needs-pm or needs-backend: put the one exact question and who answers it (PM: Apoorva, backend: Naman) in question. Never decide a one-way door yourself.",
           "tools": {
             "mode": "read-only"
           }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "book_add",
+          "run": "writer",
+          "retries": 1,
+          "when": "decide.verdict == 'missing-from-prd' && decide.valid == true",
+          "outputSchema": {
+            "required": [
+              "summary",
+              "stop"
+            ]
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Add the rule the ticket asks for to the book as an open PM question. Book only: change nothing in app/ or backend/.\nTask: {{task}}\nDecision: {{steps.decide.output}}\nREAD: .claude/skills/write-prd/SKILL.md; the prd/ page in the decision's bookIds; prd-work/pm/answers.md.\nDO:\n1. Through .claude/skills/write-prd, add ONE rule on that page with the decision's proposal. It is not decided: status unknown, and one question for the PM with options, the ticket's way recommended. Source: the ticket key.\n2. Run `python3 .claude/skills/write-prd/book/scripts/build.py prd` and `python3 .claude/skills/write-prd/book/scripts/check.py prd --changed-since origin/main`: 0 blocking.\n3. `git add prd prd-work`, then `git commit -m \"LB-<n>: ask PM about <what> (<rule id>)\"`.\nANSWER (this shape, your values):\n{\"summary\":\"Added request.filter.r.keep-on-reload as an open PM question.\",\"files\":[\"prd/part-4-requests/feature-request-list.md\"],\"ruleIds\":[\"request.filter.r.keep-on-reload\"],\"stop\":false}\nSTOP: stop true, summary = the reason, when the rule clashes with another rule or check.py stays blocking."
+        },
+        {
+          "type": "STAGE",
+          "name": "book_checks",
+          "when": "book_add.summary != null && book_add.stop != true",
+          "retries": 1,
+          "parse": ".loop/book-checks.json",
+          "limits": {
+            "timeoutMillis": 900000
+          },
+          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh book-checks book"
         },
         {
           "type": "AGENT_TURN",
@@ -206,7 +254,7 @@
           "name": "verify",
           "run": "coder",
           "retries": 1,
-          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Prove the change works. Do not change app code.\nTask: {{task}}\nBook ids: {{steps.build.output.bookIds}}\nBrowser needed: {{steps.decide.output.browser}}\nREAD: the prd/ pages of the book ids and their rows in prd/proofs.md (the expected results); .claude/lb-loops/qa-users.json.\nDO:\n1. Sandbox rules 7 and 8.\n2. List the checks: one per expected result, then each case the ticket names (empty, not allowed, error). Happy path first.\n3. Browser needed false: start no browser. Prove each check with a vitest test in app/ (add or extend only *.test.ts files). Run `( cd app && vitest run <test file>; echo \"exit=$?\" ) > .loop/verify-unit.log 2>&1 &` and poll. Commit the test files. Screenshot = \"n/a (unit test)\". Then go to 6.\n4. Browser needed true: pick the user by the qa-users.json \"pick\" rule (who_may of the action; none: {{input.qaUser}}). Sign in FIRST, before any other command (sandbox rule 12a: pw-login starts the dev server and gets Chromium itself). Then one pw-check per check named verify-1, verify-2, ..., clicks in .loop/steps/verify-<n>.mjs.\n5. A check passes only when the page shows the expected result and pw-check lists no related console error or failed request.\n6. Sandbox rule 15: delete what you made on QA.\nANSWER (this shape, your values):\n{\"pass\":true,\"user\":\"lb-qa-legal-admin: who_may is actor.legal-admin\",\"checks\":[{\"what\":\"Reset clears status and owner filters\",\"pass\":true,\"screenshot\":\".loop/proof/verify-1.png\"}],\"failures\":[],\"notRun\":[\"needs QA publish: new data source\"],\"deleted\":[\"QA test only - LB-123 request\"]}\nSTOP: pass is true only when every check that ran passed. Any check fails: pass false, and put each in failures with what was expected and what showed.",
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Prove the change works. Do not change app code.\nTask: {{task}}\nBook ids: {{steps.build.output.bookIds}}\nBrowser needed: {{steps.decide.output.browser}}\nREAD: .claude/lb-loops/references/legal-brain.md part \"What counts as expected\"; the prd/ pages of the book ids and their rows in prd/proofs.md (the expected results); .claude/lb-loops/qa-users.json.\nDO:\n1. Sandbox rules 7 and 8.\n2. List the checks: one per expected result, then each case the ticket names (empty, not allowed, error). Happy path first. Each check gets expected and source (the row id and its words). A case with no source is not a check: put it in bookGaps.\n3. Browser needed false: start no browser. Prove each check with a vitest test in app/ (add or extend only *.test.ts files). Run `( cd app && vitest run <test file>; echo \"exit=$?\" ) > .loop/verify-unit.log 2>&1 &` and poll. Commit the test files. Screenshot = \"n/a (unit test)\". Then go to 6.\n4. Browser needed true: pick the user by the qa-users.json \"pick\" rule (who_may of the action; none: {{input.qaUser}}). Sign in FIRST, before any other command (sandbox rule 12a: pw-login starts the dev server and gets Chromium itself). Then one pw-check per check named verify-1, verify-2, ..., clicks in .loop/steps/verify-<n>.mjs.\n5. Rule 4 of What counts as expected: a failure that shows nothing never passes. A check passes only when the page shows the expected result and pw-check lists no related console error or failed request.\n6. Sandbox rule 15: delete what you made on QA.\nANSWER (this shape, your values):\n{\"pass\":true,\"user\":\"lb-qa-legal-admin: who_may is actor.legal-admin\",\"checks\":[{\"what\":\"Reset clears status and owner filters\",\"pass\":true,\"expected\":\"Reset clears every filter\",\"source\":\"request.filter.r.reset-clears-all\",\"screenshot\":\".loop/proof/verify-1.png\"}],\"failures\":[],\"notRun\":[\"needs QA publish: new data source\"],\"deleted\":[\"QA test only - LB-123 request\"],\"bookGaps\":[]}\nSTOP: pass is true only when every check that ran passed. Any check fails: pass false, and put each in failures with what was expected and what showed.",
           "outputSchema": {
             "required": [
               "pass",
@@ -326,7 +374,7 @@
           "name": "regression_plan",
           "run": "reviewer",
           "retries": 1,
-          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: List at most 6 places outside the ticket that the diff could break. Read-only.\nTask: {{task}}\nChanged files (from build): {{steps.build.output.files}}\nREAD: each changed file (the diff is git diff origin/main...HEAD); the files that import them; the prd/ actions they serve.\nDO:\n1. For each changed file in app/, search app/src for files that import it or use its exports.\n2. For each importer, find the screen (route) that renders it and the book action it serves.\n3. Keep at most 6, riskiest first: shared components and helpers, then screens that save data.\n4. For each: the screen to open, the steps to do, why it is at risk.\nANSWER (this shape, your values):\n{\"areas\":[{\"screen\":\"/requests (Requests list)\",\"steps\":\"Open the list, set Status = Open, press Reset, check every filter clears\",\"why\":\"RequestFilters.tsx changed and the list renders it\"}]}\nSTOP: nothing outside the ticket uses the changed files: answer {\"areas\":[]}.",
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: List at most 6 places outside the ticket that the diff could break. Read-only.\nTask: {{task}}\nChanged files (from build): {{steps.build.output.files}}\nREAD: .claude/lb-loops/references/legal-brain.md part \"What counts as expected\"; each changed file (the diff is git diff origin/main...HEAD); the files that import them; the prd/ actions they serve.\nDO:\n1. For each changed file in app/, search app/src for files that import it or use its exports.\n2. For each importer, find the screen (route) that renders it and the book action it serves.\n3. Keep at most 6, riskiest first: shared components and helpers, then screens that save data.\n4. For each: the screen to open, the steps to do, why it is at risk. Cover its error, empty and no-answer cases too.\n5. For each area and case: expected and source (the row id and its words), and mainShows (what main does, from main's code). No source: bookGaps, never your own expected.\n6. Siblings: list every screen that calls the same changed helper or component. Compare what each shows in the same case on this branch. Any that differs from the others: bookGaps, with siblingsShow.\n7. otherScreens true when any area is a screen the ticket does not name.\nANSWER (this shape, your values):\n{\"areas\":[{\"screen\":\"/requests (Requests list)\",\"steps\":\"Open the list, set Status = Open, press Reset, check every filter clears\",\"why\":\"RequestFilters.tsx changed and the list renders it\",\"expected\":\"Reset clears every filter\",\"source\":\"request.filter.r.reset-clears-all\",\"mainShows\":\"Reset clears status only\"}],\"otherScreens\":true,\"bookGaps\":[{\"screen\":\"/login\",\"case\":\"500 with empty body\",\"shows\":\"nothing\",\"siblingsShow\":\"Forgot password and Update password show their own fallback words\",\"why\":\"screen.login.error gives no words for no reason\",\"question\":\"What does sign-in say when the platform gives no reason?\",\"options\":[\"Couldn’t sign in\",\"Show nothing\"],\"recommended\":\"Couldn’t sign in\"}]}\nSTOP: nothing outside the ticket uses the changed files: answer {\"areas\":[]}.",
           "outputSchema": {
             "required": [
               "areas"
@@ -353,13 +401,13 @@
           "name": "regression_browser",
           "run": "coder",
           "retries": 1,
-          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Check that each regression area still works as before. Do not change app code.\nTask: {{task}}\nAreas: {{steps.regression_plan.output.areas}}\nREAD: the areas above; for each, the prd/ page of the action it serves; .claude/lb-loops/qa-users.json.\nDO:\n1. Sandbox rules 7 and 8. Any check needs the browser: sign in NOW, before any other command (sandbox rule 12a; pw-login starts the dev server and gets Chromium itself).\n2. Pick the user by the qa-users.json \"pick\" rule; none fits: {{input.qaUser}}.\n3. For each area: pw-check (sandbox rule 12b) name regression/area-<n>, steps in .loop/steps/area-<n>.mjs.\n4. Same as what the book says the screen does = pass.\n5. Sandbox rule 15: delete what you made on QA.\nANSWER (this shape, your values):\n{\"pass\":true,\"user\":\"lb-qa-legal-admin\",\"areas\":[{\"screen\":\"/requests\",\"pass\":true,\"screenshot\":\".loop/proof/regression/area-1.png\"}],\"broken\":[],\"notRun\":[],\"deleted\":[]}\nSTOP: any area broken: pass false, and put in broken the screen, the step and what showed.",
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Check that each regression area still works as before. Do not change app code.\nTask: {{task}}\nAreas: {{steps.regression_plan.output.areas}}\nREAD: .claude/lb-loops/references/legal-brain.md part \"What counts as expected\"; the areas above; for each, the prd/ page of the action it serves; .claude/lb-loops/qa-users.json.\nDO:\n1. Sandbox rules 7 and 8. Any check needs the browser: sign in NOW, before any other command (sandbox rule 12a; pw-login starts the dev server and gets Chromium itself).\n2. Pick the user by the qa-users.json \"pick\" rule; none fits: {{input.qaUser}}.\n3. For each area: pw-check (sandbox rule 12b) name regression/area-<n>, steps in .loop/steps/area-<n>.mjs.\n4. Shows the area's expected (its source's words) = pass. Shows nothing on a failure, raw error words, or differs from mainShows with no row for the new way: broken, and add it to bookGaps.\n5. Sandbox rule 15: delete what you made on QA.\nANSWER (this shape, your values):\n{\"pass\":true,\"user\":\"lb-qa-legal-admin\",\"areas\":[{\"screen\":\"/requests\",\"pass\":true,\"screenshot\":\".loop/proof/regression/area-1.png\"}],\"broken\":[],\"notRun\":[],\"deleted\":[],\"bookGaps\":[]}\nSTOP: any area broken: pass false, and put in broken the screen, the step and what showed.",
           "outputSchema": {
             "required": [
               "pass"
             ]
           },
-          "when": "(regression_plan.areas != null) && decide.browser != false",
+          "when": "(regression_plan.areas != null) && (decide.browser != false || regression_plan.otherScreens == true)",
           "tools": {
             "ownTargets": [
               "agent/loop-{{loopRunId}}",
@@ -435,7 +483,7 @@
               "ok"
             ]
           },
-          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Review the committed diff as a senior reviewer who did not build it. Read-only.\nTask: {{task}}\nBuild: {{steps.build.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}\nREAD: each file in Build's files (the diff is git diff origin/main...HEAD); the prd/ pages of its bookIds.\nDO: check each point. Each miss is one finding with file and line.\n1. Does what the ticket and the book ask, and nothing more.\n2. Right on edge cases: empty, error, not allowed, two people at once.\n3. No regression in other callers of changed code.\n4. Types and names match the code around it.\n5. No dead code, no console logs, no secrets.\n6. Tests cover the change.\n7. Book ids named.\n8. No edits in .claude/skills, .claude/scripts or a lockfile.\n9. The slice folder prd-work/slices/<slice-id>/ has its path's files.\nSeverity: blocker = wrong behaviour, lost data, a secret, a rule above broken; major = a missed edge case or test; minor = style or naming.\nANSWER (this shape, your values):\n{\"ok\":false,\"findings\":[{\"severity\":\"major\",\"file\":\"app/src/clavia/intake/RequestFilters.tsx\",\"line\":88,\"what\":\"Owner filter is not reset\",\"fix\":\"Reset owner with the others\"}]}\nSTOP: ok is true only when there is no blocker and no major. No findings: {\"ok\":true,\"findings\":[]}.",
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Review the committed diff as a senior reviewer who did not build it. Read-only.\nTask: {{task}}\nBuild: {{steps.build.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}\nREAD: .claude/lb-loops/references/legal-brain.md part \"What counts as expected\"; each file in Build's files (the diff is git diff origin/main...HEAD); the prd/ pages of its bookIds.\nDO: check each point. Each miss is one finding with file and line.\n1. Does what the ticket and the book ask, and nothing more.\n2. Right on edge cases: empty, error, not allowed, two people at once.\n3. No regression in other callers of changed code.\n4. Types and names match the code around it.\n5. No dead code, no console logs, no secrets.\n6. Tests cover the change.\n7. Book ids named.\n8. No edits in .claude/skills, .claude/scripts or a lockfile.\n9. The slice folder prd-work/slices/<slice-id>/ has its path's files.\n10. Every expected result in Verify and Regression names a source. One that does not, one that says nothing shows, or sibling screens that now differ in the same case: put it in bookGaps, not in findings. Never approve a guessed expected result.\nSeverity: blocker = wrong behaviour, lost data, a secret, a rule above broken; major = a missed edge case or test; minor = style or naming.\nANSWER (this shape, your values):\n{\"ok\":false,\"findings\":[{\"severity\":\"major\",\"file\":\"app/src/clavia/intake/RequestFilters.tsx\",\"line\":88,\"what\":\"Owner filter is not reset\",\"fix\":\"Reset owner with the others\"}],\"bookGaps\":[]}\nSTOP: ok is true only when there is no blocker and no major. No findings: {\"ok\":true,\"findings\":[]}.",
           "tools": {
             "mode": "read-only"
           },
@@ -494,7 +542,7 @@
           "name": "final_verify",
           "run": "coder",
           "retries": 1,
-          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Last check after the fixes: the ticket checks and the regression areas. Do not change app code.\nTask: {{task}}\nFixes: {{steps.regression_fix.output.summary}} {{steps.review_fix.output.summary}}\nTicket checks: {{steps.verify.output.checks}}\nAreas: {{steps.regression_plan.output.areas}}\nBrowser needed: {{steps.decide.output.browser}}\nREAD: the checks and areas above; .claude/lb-loops/qa-users.json.\nDO:\n1. Sandbox rules 7 and 8. Any check needs the browser: sign in NOW, before any other command (sandbox rule 12a; pw-login starts the dev server and gets Chromium itself).\n2. Use the same user as verify (none named: {{input.qaUser}}).\n3. Each ticket check with screenshot \"n/a (unit test)\", or Browser needed false: re-run its vitest test with `( cd app && vitest run <test file>; echo \"exit=$?\" ) > .loop/final-unit.log 2>&1 &` and poll.\n4. Other ticket checks: pw-check (sandbox rule 12b) name final/check-<n>.\n5. Each area: pw-check name final/area-<n>, its steps in .loop/steps/final-area-<n>.mjs.\n6. Sandbox rule 15: delete what you made on QA.\nANSWER (this shape, your values):\n{\"pass\":true,\"user\":\"lb-qa-legal-admin\",\"checks\":[{\"what\":\"Reset clears status and owner filters\",\"pass\":true,\"screenshot\":\".loop/proof/final/check-1.png\"},{\"what\":\"area /requests list\",\"pass\":true,\"screenshot\":\".loop/proof/final/area-1.png\"}],\"failures\":[],\"notRun\":[],\"deleted\":[]}\nSTOP: pass is true only when every check and area that ran passed. Any fails: pass false, each in failures.",
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Last check after the fixes: the ticket checks and the regression areas. Do not change app code.\nTask: {{task}}\nFixes: {{steps.regression_fix.output.summary}} {{steps.review_fix.output.summary}}\nTicket checks: {{steps.verify.output.checks}}\nAreas: {{steps.regression_plan.output.areas}}\nBrowser needed: {{steps.decide.output.browser}}\nREAD: .claude/lb-loops/references/legal-brain.md part \"What counts as expected\"; the checks and areas above; .claude/lb-loops/qa-users.json.\nDO:\n1. Sandbox rules 7 and 8. Any check needs the browser: sign in NOW, before any other command (sandbox rule 12a; pw-login starts the dev server and gets Chromium itself).\n2. Use the same user as verify (none named: {{input.qaUser}}).\n3. Each ticket check with screenshot \"n/a (unit test)\", or Browser needed false: re-run its vitest test with `( cd app && vitest run <test file>; echo \"exit=$?\" ) > .loop/final-unit.log 2>&1 &` and poll.\n4. Other ticket checks: pw-check (sandbox rule 12b) name final/check-<n>.\n5. Each area: pw-check name final/area-<n>, its steps in .loop/steps/final-area-<n>.mjs.\n6. Each check and area passes only on its expected (its source's words). A failure that shows nothing, or a sibling that differs: fail it and add it to bookGaps.\n7. Sandbox rule 15: delete what you made on QA.\nANSWER (this shape, your values):\n{\"pass\":true,\"user\":\"lb-qa-legal-admin\",\"checks\":[{\"what\":\"Reset clears status and owner filters\",\"pass\":true,\"screenshot\":\".loop/proof/final/check-1.png\"},{\"what\":\"area /requests list\",\"pass\":true,\"screenshot\":\".loop/proof/final/area-1.png\"}],\"failures\":[],\"notRun\":[],\"deleted\":[],\"bookGaps\":[]}\nSTOP: pass is true only when every check and area that ran passed. Any fails: pass false, each in failures.",
           "outputSchema": {
             "required": [
               "pass"
@@ -531,9 +579,26 @@
           }
         },
         {
+          "type": "AGENT_TURN",
+          "name": "gaps",
+          "run": "writer",
+          "retries": 1,
+          "when": "(verify.pass == true || verify_again.pass == true)",
+          "outputSchema": {
+            "required": [
+              "hasGap",
+              "gaps"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nGOAL: Gather every book gap this run found into one list. Read-only.\nFound: verify {{steps.verify.output.bookGaps}} {{steps.verify_again.output.bookGaps}}; plan {{steps.regression_plan.output.bookGaps}}; browser {{steps.regression_browser.output.bookGaps}}; review {{steps.review.output.bookGaps}}; final {{steps.final_verify.output.bookGaps}}\nREAD: .claude/lb-loops/references/legal-brain.md part \"What counts as expected\".\nDO:\n1. Join them. Same screen and case once.\n2. Drop one only when a prd/ row or PM answer does state that case: name it in dropped with the row id.\n3. hasGap true when any is left.\nANSWER (this shape, your values):\n{\"hasGap\":true,\"gaps\":[{\"screen\":\"/login\",\"case\":\"500 with empty body\",\"shows\":\"nothing\",\"siblingsShow\":\"Forgot password and Update password show their own fallback words\",\"why\":\"screen.login.error gives no words for no reason\",\"question\":\"What does sign-in say when the platform gives no reason?\",\"options\":[\"Couldn’t sign in\",\"Show nothing\"],\"recommended\":\"Couldn’t sign in\"}],\"dropped\":[]}\nSTOP: none found: {\"hasGap\":false,\"gaps\":[],\"dropped\":[]}."
+        },
+        {
           "type": "STAGE",
           "name": "pr_candidate",
-          "when": "final_checks.green == true && (verify.pass == true || verify_again.pass == true) && (final_verify.pass == true || (final_verify.pass == null && regression.green == true && regression_browser.pass != false && review.ok == true)) && (review.ok == true || review_fix.summary != null) && review_fix.stop != true && input.dryRun != 'true'",
+          "when": "(final_checks.green == true && (verify.pass == true || verify_again.pass == true) && (final_verify.pass == true || (final_verify.pass == null && regression.green == true && regression_browser.pass != false && review.ok == true)) && (review.ok == true || review_fix.summary != null) && review_fix.stop != true && input.dryRun != 'true') || (book_checks.green == true && book_add.stop != true && input.dryRun != 'true')",
           "retries": 1,
           "parse": ".loop/pr-candidate.json",
           "limits": {
@@ -565,7 +630,7 @@
               "body"
             ]
           },
-          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Write the pull request title and body. Read-only.\nTask: {{task}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}} {{steps.final_verify.output}}\nRegression: {{steps.regression.output}} and {{steps.regression_browser.output}}\nReview: {{steps.review.output.findings}}; fixed: {{steps.review_fix.output.fixed}}; not fixed with why: {{steps.review_fix.output.notFixed}}\nChecks: {{steps.final_checks.output}}\nREAD: .github/pull_request_template.md; prd-work/slices/<slice-id>/size.json (short or full).\nDO:\n1. Title: \"<LB-n>: <what changed>\", plain words, under 70 characters.\n2. Body, in this order: What changed; Book ids; Found by the book or missed (a miss names the step that should have caught it); Slice path (the template's two boxes, tick only the one size.json says); Cause; Fix; Verified on the dev server (each check: pass or fail and its screenshot); Regression; Review (findings, fixed, not fixed with why); Checks; Not run.\n3. Use only the facts above. An empty fact: write \"not run\".\n4. Last line, exactly: 🤖 Generated with AI Factory legal-brain-build-loop\nANSWER (this shape, your values):\n{\"title\":\"LB-123: Reset clears every request filter\",\"body\":\"## What changed\\nReset now clears every filter.\\n\\n## Book ids\\nslice.request-filter-reset\\n...\\n\\n🤖 Generated with AI Factory legal-brain-build-loop\"}\nSTOP: none. Always answer.",
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Write the pull request title and body. Read-only.\nTask: {{task}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}} {{steps.final_verify.output}}\nRegression: {{steps.regression.output}} and {{steps.regression_browser.output}}\nReview: {{steps.review.output.findings}}; fixed: {{steps.review_fix.output.fixed}}; not fixed with why: {{steps.review_fix.output.notFixed}}\nChecks: {{steps.final_checks.output}}\nBook gaps: {{steps.gaps.output.gaps}}\nBook only: {{steps.book_add.output}} {{steps.book_checks.output}}\nREAD: .github/pull_request_template.md; prd-work/slices/<slice-id>/size.json (short or full).\nDO:\n1. Title: \"<LB-n>: <what changed>\", plain words, under 70 characters.\n2. Body, in this order: What changed; Book ids; Found by the book or missed (a miss names the step that should have caught it); Slice path (the template's two boxes, tick only the one size.json says); Cause; Fix; Verified on the dev server (each check: pass or fail and its screenshot); Regression; Review (findings, fixed, not fixed with why); Checks; Not run.\n3. Book only is not empty: the PR adds a rule the book lacked, as an open PM question, and no code. Title \"<LB-n>: ask PM about <what>\". Body: What changed, Book ids, the question and its options, \"No code: the build waits for the PM's answer.\"\n4. Book gaps not empty: a \"## Book gaps: waits for PM\" part right after What changed, one line per gap with its question. Do not merge until answered.\n5. Use only the facts above. An empty fact: write \"not run\".\n6. Last line, exactly: 🤖 Generated with AI Factory legal-brain-build-loop\nANSWER (this shape, your values):\n{\"title\":\"LB-123: Reset clears every request filter\",\"body\":\"## What changed\\nReset now clears every filter.\\n\\n## Book ids\\nslice.request-filter-reset\\n...\\n\\n🤖 Generated with AI Factory legal-brain-build-loop\"}\nSTOP: none. Always answer.",
           "tools": {
             "mode": "read-only"
           },
@@ -667,6 +732,66 @@
         },
         {
           "type": "AGENT_TURN",
+          "name": "pm_note",
+          "run": "writer",
+          "retries": 1,
+          "when": "((decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd') || gaps.hasGap == true) && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "outputSchema": {
+            "required": [
+              "body"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nGOAL: Write ONE Atlas comment that tells the PM why this ticket is not built. Read-only.\nTicket: {{input.key}}\nDecision: {{steps.decide.output}}\nBook gaps: {{steps.gaps.output.gaps}}\nPR: {{steps.create_pr.output}}\nDO:\n1. Start with \"🤖 legal-brain-build-loop: @[apoorva_ankit](user:511370)\" and then one line by verdict:\n- against-prd: \"this ticket asks for something the book says otherwise.\" Then the book's words, the rule id and its file (prdRef), and what the ticket asks.\n- missing-from-prd: \"the book says nothing about this.\" With a book PR: \"I added it as an open question in <PR link>.\" Then: \"Do we want this?\"\n- needs-pm: \"this needs your answer before it can be built.\"\n- solvable with Book gaps: \"the fix is built in <PR link>, but the book does not say what this case should show.\" Then per gap: the screen, the case, what it shows, what its sibling screens show.\n2. Then each question (one per gap), numbered options, the recommended one marked (recommended).\n3. Last line: \"Moved to Dev Blocked until you answer. (AI Factory run {{runId}})\"\n4. Plain words, short sentences. Only facts from the decision.\nANSWER (this shape, your values):\n{\"body\":\"🤖 legal-brain-build-loop: @[apoorva_ankit](user:511370) this ticket asks for something the book says otherwise.\\nBook: request.filter.r.reset-clears-all (prd/part-4-requests/feature-request-list.md) says \\\"Reset clears every filter\\\".\\nTicket asks: Reset keeps the owner filter.\\nShould the book change?\\n1. Keep the book: Reset clears every filter (recommended)\\n2. Change the book: Reset keeps the owner filter\\nMoved to Dev Blocked until you answer. (AI Factory run e_6b0d)\"}\nSTOP: none. Always answer."
+        },
+        {
+          "type": "ACTION",
+          "name": "pm_comment",
+          "when": "pm_note.body != null",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "create_comments",
+              "record": {
+                "comments": [
+                  {
+                    "issue": "{{input.key}}",
+                    "body": "{{steps.pm_note.output.body}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "pm_block",
+          "when": "pm_note.body != null",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "status": "Dev Blocked"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
           "name": "report",
           "run": "writer",
           "retries": 1,
@@ -675,7 +800,7 @@
               "report"
             ]
           },
-          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Write ONE plain-words report of this run. Read-only.\nTask: {{task}}\nDecision: {{steps.decide.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}} {{steps.final_verify.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}\nReview: {{steps.review.output}} {{steps.review_fix.output}}\nChecks: {{steps.final_checks.output}}\nPR: {{steps.create_pr.output}}\nCI: {{steps.ci_wait.output}}; fix: {{steps.ci_fix.output.summary}}; after the fix: {{steps.ci_wait_again.output}}\ndryRun: {{input.dryRun}}\nREAD: only the facts above.\nDO:\n1. First line: the verdict and its one-line reason.\n2. needs-pm or needs-backend: the one question and who answers it. Then end.\n3. Built: what changed, the dev-server verification, regression, review and what was fixed, checks, the PR link, CI. Say plainly when CI is red, pending or not checked.\n4. No PR opened: name the gate that stopped it (verify still failing, regression, review not fixed, checks, or dryRun) and what a person does next.\n5. dryRun true: say no PR was opened.\n6. Never claim a merge, a ticket move, a deploy or a message. This loop does none of them.\nANSWER (this shape, your values):\n{\"report\":\"solvable: Reset skipped the owner filter. Fixed in RequestFilters.tsx; 3 checks passed on the dev server; CI green.\",\"verdict\":\"{{steps.decide.output.verdict}}\",\"pr\":\"https://github.com/unify-apps/legal-brain/pull/950\"}\nSTOP: none. Always answer; pr is \"none\" when no PR was opened.",
+          "with": "First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.\nGOAL: Write ONE plain-words report of this run. Read-only.\nTask: {{task}}\nDecision: {{steps.decide.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}} {{steps.final_verify.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}\nReview: {{steps.review.output}} {{steps.review_fix.output}}\nChecks: {{steps.final_checks.output}}\nPR: {{steps.create_pr.output}}\nCI: {{steps.ci_wait.output}}; fix: {{steps.ci_fix.output.summary}}; after the fix: {{steps.ci_wait_again.output}}\nBook only: {{steps.book_add.output}}\nBook gaps: {{steps.gaps.output}}\nPM comment: {{steps.pm_comment.output}}; status move: {{steps.pm_block.output}}\ndryRun: {{input.dryRun}}\nREAD: only the facts above.\nDO:\n1. First line: the verdict and its one-line reason.\n2. needs-pm, against-prd, missing-from-prd or needs-backend: the one question and who answers it, the book PR if one was opened, and whether the PM comment and the move to Dev Blocked went through (say plainly when they did not run or failed). Then end.\n3. Built: each book gap and its question first, then what changed, the dev-server verification, regression, review and what was fixed, checks, the PR link, CI. Say plainly when CI is red, pending or not checked.\n4. No PR opened: name the gate that stopped it (verify still failing, regression, review not fixed, checks, or dryRun) and what a person does next.\n5. dryRun true: say no PR was opened.\n6. Never claim a merge or a deploy. Claim the PM comment or the Dev Blocked move only when their output above shows it worked.\nANSWER (this shape, your values):\n{\"report\":\"solvable: Reset skipped the owner filter. Fixed in RequestFilters.tsx; 3 checks passed on the dev server; CI green.\",\"verdict\":\"{{steps.decide.output.verdict}}\",\"pr\":\"https://github.com/unify-apps/legal-brain/pull/950\"}\nSTOP: none. Always answer; pr is \"none\" when no PR was opened.",
           "tools": {
             "mode": "read-only"
           }

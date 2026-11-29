@@ -53,11 +53,15 @@ Self-review `git diff origin/main...HEAD`. Commit, push, open the PR as a **draf
 `sign_in_browser.py --to http://localhost:<PORT><page>`, then open `http://localhost:8765/` once. Landing on `/login`
 means the cookie expired (ask once, or return `ready` when unattended). Check every point of gate 4 at 1440x900
 first; measure, do not eyeball; screenshot the fixed state; compare with the prototype screen when looks matter.
+Judge every result by legal-brain.md "What counts as expected": each check quotes its book row; no row, a
+failure that shows nothing, or sibling screens that now differ in the same case is a book gap. A gap is never merged:
+open the PR as a draft naming it, and return `needs-pm` with the gap's question.
 A failure goes back to stage 3 (in `--finish`, back to the worker with `SendMessage`); after 2 failed rounds return
 `failed` with the evidence. Stop the dev server when done unless the runner is using it.
 
 **6. Review.** The `code-review` skill at high effort on the PR (a fresh `Agent`, `model: "opus"`, in `--finish`).
-Fix every real finding, re-run tsc/vitest, re-check in the browser what the fixes touched, push.
+Fix every real finding, re-run tsc/vitest, re-check in the browser what the fixes touched, push. A review finding
+that is a book gap (no source, or siblings differ) is not fixed by guessing: return `needs-pm`.
 
 **7. Merge.** `bash .claude/lb-loops/scripts/sync_main.sh <WT>` (exit 3: resolve the real conflict by reading
 both sides, run again). Push. `gh pr checks <n> --watch` in the background. When all 7 gates hold and `--no-merge`
