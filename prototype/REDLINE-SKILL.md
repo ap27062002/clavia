@@ -384,6 +384,35 @@ plus a cloud file, two cloud documents compared against each other,
 and email — where the mailbox is the connector and the attachment is
 the document.
 
+### Two documents are not always a draft and a yardstick
+
+The other common pair is the same agreement twice: the version we
+sent and the version that came back. It looks identical at the point
+of attaching and it is a different job, so the fork is asked **before**
+the yardstick question — asking which of them is the position has
+already assumed the wrong one.
+
+Most of the apparatus built for the ladder is wrong for a version
+comparison, and saying which parts and why is the whole of getting
+it right:
+
+| Falls away | Because |
+|---|---|
+| The clause mapping | Both documents are the same agreement. An artifact asking you to approve that §9 is §9 is a form |
+| Whose paper | It is one agreement. The question has no answer and no consequence |
+| The posture | There is no ladder. Nothing is being pushed — the job is to see what moved |
+
+What stays is everything on either side of it: the links and the
+connectors, the archive, the scan and the locked file, the
+repository lookup, and then the ladder afterwards as a second pass
+over the result, if you want one.
+
+And the output is not a redline. It is the answer to *what did they
+change* — reworded, added, deleted, and the one people miss: **a
+clause that is in the old version and gone from the new one.** A
+comparison that misses a deletion is worse than no comparison,
+because an absence is invisible unless something names it.
+
 ### And one that is not ours at all
 
 A folder holds what a folder holds. Something in it may not be an
@@ -597,6 +626,7 @@ the gap between the two columns is the real backlog.
 | **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
 | **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
 | **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
+| **Versions of one agreement** | **Built.** Asked before the yardstick fork; no mapping, no whose-paper, no posture; reworded / added / deleted / gone listed, and the ladder offered as a second pass |
 | **The repository lookup** | **Built.** Always run, in the batch too, with *nothing on file* and *nothing to match on* each said out loud; an empty result never stops the work and never becomes a question |
 | **A document that is only a link** | **Built.** The connector is checked before the read-back, missing ones are named together, connecting is a control in the thread, the work resumes itself, and the document stops being called by its URL |
 | **Whose paper, per document** | **Built.** On the row, with its reason, one tap to flip, and it changes how an absent clause is reported |

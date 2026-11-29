@@ -243,6 +243,7 @@ piece of work with progress and a notification. Question 9.
 | 8 | One document, then another playbook, then another | — | `rerun()` reached from the chat |
 | 9 | One document × several playbooks at once | C | **Built.** One redline per playbook, then where the two ladders collide: the clauses both claim, the ones both would change to different wording, and the rule that accepting one is what decides what the other reads |
 | 10 | A document out of an email | — | **Part built.** The mailbox is a connector and is asked for before anything is read; picking the attachment out of a thread is not built |
+| 12 | **Two versions of the same agreement** — the version we sent and the one that came back. Not a redline: no ladder, no mapping, no whose-paper. What moved, including what is gone from the newer one | A | **Built** |
 | 11 | **One agreement against another** — not in the original ten, and the same journey. The older document is the ladder: one rung per clause, no posture to choose, and every finding phrased as a difference from what we signed. The batch runs over it unchanged | A | **Built** |
 
 Six of the ten need no new flow at all. The work is in the forks.
@@ -257,6 +258,13 @@ than an eleventh case — which is the clearest evidence the four-fork
 shape is right. Fork A already asks *is this a document or a
 playbook?*; this adds a third answer: *a document being used as a
 playbook*.
+
+It also splits in two, which was not obvious until it was built:
+one of the pair can be a **settled agreement used as the position**,
+or the two can be **versions of the same agreement**. Same two files
+on the screen, two different jobs, and the second one throws away
+the mapping, the paper question and the posture. Asking which it is
+has to come before asking which document is the yardstick.
 
 It brings one new decision, and it is a real one: **a signed agreement
 has one rung, not three.** Everything about how the result is phrased
