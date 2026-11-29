@@ -148,6 +148,18 @@
           }
         },
         {
+          "type": "STAGE",
+          "name": "pr_search",
+          "when": "input.key != null && input.key != ''",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/pr-search.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop\nK=\"{{input.key}}\"\nif [ -z \"$K\" ]; then echo '{\"searched\": false, \"prs\": []}' > .loop/pr-search.json; cat .loop/pr-search.json; exit 0; fi\nJ=$(gh pr list --repo unify-apps/legal-brain --search \"$K in:title,body\" --state all --limit 20 --json number,title,state,url,headRefName,body 2>/dev/null) || J='[]'\nprintf '%s' \"$J\" | K=\"$K\" node -e '\nlet d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>{let a=[];try{a=JSON.parse(d||\"[]\")}catch(e){}\nconst k=process.env.K;const re=new RegExp(\"(^|[^0-9A-Za-z-])\"+k.replace(\"-\",\"\\\\-\")+\"(?![0-9])\");\nconst prs=a.filter(p=>re.test(p.title||\"\")||re.test(p.body||\"\")).map(p=>({number:p.number,title:p.title,state:p.state,url:p.url,head:p.headRefName,inTitle:re.test(p.title||\"\")}));\nconsole.log(JSON.stringify({searched:true,key:k,prs}))})' > .loop/pr-search.json\ncat .loop/pr-search.json"
+        },
+        {
           "type": "AGENT_TURN",
           "name": "pr_find",
           "run": "analyst",
@@ -162,7 +174,7 @@
           "tools": {
             "mode": "read-only"
           },
-          "with": "Loop legal-brain-pr-verify-loop, step \"pr_find\". Open .claude/lb-loops/steps/pr-verify/pr_find.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nPR: {{input.pr}}\nTicket now: {{steps.ticket_read.output}}"
+          "with": "Loop legal-brain-pr-verify-loop, step \"pr_find\". Open .claude/lb-loops/steps/pr-verify/pr_find.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nPR: {{input.pr}}\nTicket now: {{steps.ticket_read.output}}\nGitHub search: {{steps.pr_search.output}}"
         },
         {
           "type": "STAGE",

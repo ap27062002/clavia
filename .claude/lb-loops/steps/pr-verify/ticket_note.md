@@ -7,6 +7,16 @@ GOAL: Write what goes on the Atlas ticket. Read-only. Run no commands.
 READ: FACTS (this run's values).
 
 DO:
+0. The Ticket's pr from FACTS is "" (no PR was found): case NOPR.
+   - status "". updateDescription true. description = the ticket's description from FACTS, EXACTLY as given, with one block added at the very end:
+     ---
+     **🤖 legal-brain-pr-verify-loop, <today's date>: PR couldn't be found**
+     - the Ticket's why from FACTS, as given
+     - Add the PR link to this ticket, then run the loop again.
+     (AI Factory run <runId from FACTS>)
+     Keep every word that was there before. Never remove an older 🤖 block.
+   - comment: "🤖 legal-brain-pr-verify-loop: PR couldn't be found. Details are at the end of the description." (one line)
+   NOPR wins over DRY: it writes even when dryRun is "true", because nothing is merged.
 1. Merged from FACTS shows merged true: case MERGED.
    - status "In QA". updateDescription false.
    - comment: "🤖 legal-brain-pr-verify-loop: merged <PR url> (<merge sha>)." Then lines: Checked on the dev server before the PR (the repro), and after (each verify check: what was done and seen). Regression: green, which areas. Review: no blocker or major. How to test on QA: numbered steps.

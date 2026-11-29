@@ -9,7 +9,7 @@ The local twin of the AI Factory `legal-brain-pr-verify-loop`. Its steps are the
 `.claude/lb-loops/steps/pr-verify/` (verify, regression and review reuse `.claude/lb-loops/steps/build/`); follow them in
 this order, in a worktree, never in the main checkout.
 
-1. **Read.** The ticket (`get_issues` with description, links, custom fields). Find its PR (`pr_find.md`). `gh pr view`
+1. **Read.** The ticket (`get_issues` with description, links, custom fields). Find its PR (`pr_find.md`): input `pr`, else a PR link on the ticket, else an open legal-brain PR whose title or body names the key (`gh pr list --search`). None: write "PR couldn't be found" at the end of the description and stop. `gh pr view`
    for state, head branch, files and checks. No PR, or the PR is closed or merged: stop and say so.
 2. **Before.** `bash .claude/lb-loops/scripts/wt.sh LB-<n>` (fresh `origin/main`). Reproduce the problem on main as
    `repro.md` says, with screenshots.

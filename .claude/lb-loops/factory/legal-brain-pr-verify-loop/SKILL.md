@@ -11,7 +11,7 @@ file; its own step words are in `.claude/lb-loops/steps/pr-verify/`; verify, reg
 
 | stage | steps |
 |---|---|
-| read | `checkout` → `ticket_read` (Atlas) → `pr_find` (the PR on the ticket, or input `pr`) → `pr_info` (`gh pr view`: state, head, files, checks) |
+| read | `checkout` → `ticket_read` (Atlas) → `pr_search` (`gh pr list` for PRs naming the key) → `pr_find` (input `pr`, else the PR on the ticket, else an open PR from the search; none: "PR couldn't be found" goes at the end of the description) → `pr_info` (`gh pr view`: state, head, files, checks) |
 | before | `setup` (main) → `repro` (show the problem on main, or say why no repro is needed) |
 | after | `pr_checkout` (the PR branch, setup again) → `verify` (each repro step now right, plus the ticket's checks) |
 | safety | `regression_plan` → `regression` (book, types, lint, tests, build) → `regression_browser` → `review` |
