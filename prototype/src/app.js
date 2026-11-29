@@ -3813,6 +3813,28 @@ function renderBot(m) {
     }
     /* a template made in a chat is a draft until a person publishes
        it: the press is the whole point (D4) */
+    /* a template read out of somebody's file is used for this draft
+       and kept only if asked */
+    if (m.keepTpl) {
+      const row = h('div', { class: 'rd-keep' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const t = m.keepTpl; m.keepTpl = null;
+            try {
+              mxData().templates.unshift({ ...t, id: 'tpl-' + Date.now().toString(36),
+                status: 'draft', owner: typeof USER !== 'undefined' ? USER.name : 'You',
+                updated: new Date().toISOString(), used: 0 });
+              save();
+            } catch {}
+            e.currentTarget.closest('.rd-keep').replaceChildren(
+              h('span', { class: 'rd-keep-done' },
+                `Kept as a draft template: “${t.name}”. Nobody else sees it yet.`));
+            toast(`“${t.name}” is on your Templates shelf, as a draft.`);
+          },
+        }, 'Keep this as a template'));
+      el.append(row);
+    }
     if (m.publishTpl) {
       const row = h('div', { class: 'rd-keep' },
         h('button', {

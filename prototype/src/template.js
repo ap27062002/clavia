@@ -39,14 +39,58 @@ function tpNamed(prompt, pills) {
     || null;
 }
 
+/* ── a template that arrives rather than one we hold ─────────────
+   The shelf is not the only place a template comes from. Somebody
+   has one in Word, or a link to the team site where the firm keeps
+   them, or it is the attachment on an email from outside counsel.
+   All three are the same job with a door in front of it: open the
+   door, read the file, agree what it is, and only then draft.
+
+   What must not happen is drafting straight from it. A document in
+   a folder called Templates is not a template until somebody has
+   said which parts of it change per deal \u2014 otherwise the first
+   draft carries the last deal's counterparty, their term and their
+   numbers, and it looks finished.
+------------------------------------------------------------------ */
+const TP_FILE = /\.(docx?|dotx?|pdf|rtf)$/i;
+
+function tpAttached(pills) {
+  for (const p of (pills || [])) {
+    if (p.kind !== 'file') continue;
+    const n = String(p.label || '');
+    if (typeof rdLinkOf === 'function' && rdLinkOf(n)) return n;
+    if (TP_FILE.test(n)) return n;
+  }
+  return null;
+}
+
 /* is this a drafting ask, or a template-making one? */
 function tpIsAsk(prompt, pills) {
   const n = String(prompt || '');
+  const file = tpAttached(pills);
   if (TP_MAKE_ASK.test(n)) return { make: true, prompt: n, pills: pills || [] };
   if (!TP_DRAFT.test(n)) return null;
   const t = tpNamed(n, pills);
+  /* a file or a link beside a drafting ask is the template to use */
+  if (!t && file) return { draft: true, tplFile: file, prompt: n, pills: pills || [] };
   if (!t && !TP_MAKE.test(n) && !/\bnda|msa|dpa|order form|agreement\b/i.test(n)) return null;
   return { draft: true, tpl: t, prompt: n, pills: pills || [] };
+}
+
+/* read a template out of a file. A prototype, so the body comes
+   from the nearest thing on the shelf and it says so \u2014 what this
+   is for is the shape of the journey, not a Word parser. */
+function tpReadFile(name) {
+  const tp = tpTemplates();
+  const n = String(name).toLowerCase();
+  const near = tp.find(t => n.includes(t.id.replace(/-/g, ' ')))
+    || tp.find(t => t.name.toLowerCase().split(/\s+/)
+      .some(w => w.length > 2 && n.includes(w)))
+    || tp.find(t => t.status === 'live') || tp[0];
+  if (!near) return null;
+  return { ...near, id: 'file:' + name, name: String(name).replace(/\.\w+$/, ''),
+    status: 'draft', fromFile: name, standInFor: near,
+    description: 'Read out of ' + name };
 }
 
 /* ── what the record can answer ──────────────────────────────────
@@ -86,10 +130,60 @@ const tpToday = () => new Date().toLocaleDateString('en-GB',
 
 /* ── the draft ───────────────────────────────────────────────── */
 function tpTurn(ask) {
+  /* a link or a mailbox is a door before it is a document */
+  if (!ask.connSeen && typeof rdNeedConn === 'function') {
+    const need = rdNeedConn([ask.tplFile, ...(ask.pills || []).map(p => p.label)]
+      .filter(Boolean));
+    if (need.length) {
+      return rdAskConnect(need, [ask.tplFile].filter(Boolean), () => {
+        const open = ask.tplFile && rdLinkOf(ask.tplFile)
+          ? rdLinkName(ask.tplFile) : ask.tplFile;
+        tpTurn({ ...ask, connSeen: true, tplFile: open });
+      });
+    }
+  }
   if (ask.make) return tpMake(ask);
+  if (ask.tplFile && !ask.tpl) return tpFromFile(ask);
   const tpl = ask.tpl || null;
   if (!tpl) return tpWhich(ask);
   tpDraft(ask, tpl);
+}
+
+/* read it, show what it reads as, and draft only once that is
+   agreed \u2014 a document in a folder called Templates is not a
+   template until somebody says which parts change per deal */
+function tpFromFile(ask) {
+  const tpl = tpReadFile(ask.tplFile);
+  if (!tpl) return tpWhich(ask);
+  rdSteps([
+    { source: 'internal', query: `Read ${ask.tplFile}`,
+      count: `${(tpl.fields || []).length} fields found` },
+    { source: 'think', query: 'Worked out what changes per deal',
+      count: 'read' },
+  ], (m) => {
+    m.text = `\u201c${ask.tplFile}\u201d is not one of ours yet, so nothing is drafted from `
+      + 'it until you have seen what I have read it as. What changes per deal becomes a '
+      + 'field; everything else is carried word for word.';
+    const id = 'tp-file-' + tpl.id;
+    ARTIFACTS[id] = {
+      id, kind: 'fields', ext: '',
+      name: 'What becomes a field \u2014 ' + tpl.name,
+      sub: `${(tpl.fields || []).length} fields`,
+      from: 'one', ask, tpl,
+      rows: [
+        ...(tpl.body || []).filter(b => b.h).slice(0, 6).map(b => ({
+          name: b.h, text: '', role: 'fixed', why: 'carried word for word' })),
+        ...(tpl.fields || []).map(f => ({
+          name: f.label, text: f.hint || '', role: 'field',
+          why: 'different in every one of these' })),
+      ],
+      onAgreed: () => tpDraft(ask, tpl),
+    };
+    m.artifact = id;
+    renderBot(m); paintThread();
+    const a = ARTIFACTS[id];
+    if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+  });
 }
 
 /* which template, when the ask did not name one. Ours, by what they
@@ -213,6 +307,9 @@ function tpMakeDoc(ask, tpl, vals) {
     m.artifact = id;
     /* the same offer the redline journey makes, for the same reason */
     if (who) m.fileTo = { doc: `${who} — ${tpl.name}`, pb: null };
+    /* and, where the template came out of a file, the offer to keep
+       it \u2014 pressed, never assumed (D4) */
+    if (tpl.fromFile) m.keepTpl = tpl;
     renderBot(m); paintThread();
   });
 }
@@ -333,7 +430,12 @@ function renderFields(a) {
               + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
         ok ? 'Agreed' : 'Left for now'));
       a.settled = ok;
-      if (ok) tpSave(a);
+      if (!ok) return;
+      /* read out of a file for a draft: the reading was the gate, so
+         it goes on to the draft and offers to keep the template at
+         the end rather than saving one nobody asked for */
+      if (a.onAgreed) return a.onAgreed();
+      tpSave(a);
     };
     if (a.settled != null) settle(a.settled);
     else {
