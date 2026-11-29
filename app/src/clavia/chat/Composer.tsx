@@ -1,8 +1,8 @@
-// The composer, ported from the reference's composer.js: the ask box with its
-// + menu (sources that stay ticked, apps, Skills / Agents / Projects that
-// cascade into a searchable panel, and things it can make), pills that ride in
-// the box, @ for an agent and / for a skill, and the model picker. Home uses
-// the full box; a thread uses the one-line `mini` box docked under it.
+// The composer, ported from the reference's composer.js: the ask box with its bar — Add, Tag,
+// Improve Prompt, a gap, Dictate and Send, in that order (feat.chat-composer) — the + menu (sources
+// that stay ticked, Skills / Projects that cascade into a searchable panel, and things it can make),
+// pills that ride in the box, @ to tag a person or a resource and / for a skill. Home uses the full
+// box; a thread uses the `mini` box docked under it.
 //
 // Given `copilot` (an agent answers here), the + menu is the enterprise chat's instead
 // (request-2026-10-31-composer-plus-menu): Add photos & files and Upload folder, which go
@@ -10,7 +10,7 @@
 // taken off; and Add from SharePoint, on the organization's connection. Each row shows as there: only when the
 // agent offers it, or the tenant has what it needs. Only those four of its rows are wanted here
 // (Harshal Kotti, 2026-10-31).
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { SendArrow } from '@/clavia/icons'
 import { SEED_PROJECTS } from '@/clavia/data/projects'
@@ -31,7 +31,6 @@ import {
 import { SharePointPicker } from '@/clavia/chat/SharePointPicker'
 import { SHAREPOINT_ROW_TEXT } from '@/data/sharePoint'
 import {
-  ACCEPT,
   ATTACHMENT_WARNING,
   TOOL_LABEL,
   defaultToolsOf,
@@ -46,6 +45,12 @@ import {
 import { useAgentSkills, useAgentStandardTools } from '@/data/composerPlatform'
 import '@/clavia/chat/composer-plus.css'
 import Ring, { RingNote } from '@/clavia/shared/Ring'
+import { IMPROVE_ALREADY, IMPROVE_EMPTY, improveOutcome } from '@/clavia/chat/improvePrompt'
+import RepositoryPicker from '@/clavia/chat/RepositoryPicker'
+import SourcePicker, { TagKindIcon } from '@/clavia/chat/SourcePicker'
+import { tagMenu, useTagSources, type TagItem } from '@/clavia/chat/tagSources'
+import { todayIso, useRepositoryDownload, type RepositoryRow } from '@/data/repository'
+import { safeFileName, withExtension } from '@/lib/saveFile'
 
 /* icons in the house style — 24 grid, 1.7 stroke, round caps */
 const PI = {
@@ -65,13 +70,17 @@ const PI = {
   attach: '<path d="M17.5 11.5l-6.4 6.4a4.3 4.3 0 0 1-6.1-6.1l7.1-7.1a2.9 2.9 0 0 1 4.1 4.1l-7.1 7.1a1.4 1.4 0 0 1-2-2l6.4-6.4"/>',
   folderup: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.4a2 2 0 0 1 1.6.8l1 1.35a2 2 0 0 0 1.6.8H18a2.5 2.5 0 0 1 2.5 2.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18z"/><path d="M12 17.5v-6M9.5 14l2.5-2.5 2.5 2.5"/>',
   telescope: '<path d="M4.5 13.5l12-6.5 1.8 3.4-12 6.5z"/><path d="M16.5 7l2.2-1.2 1.8 3.4-2.2 1.2"/><path d="M10.5 13.8L8 20.5M11.5 13.3l2.5 7.2"/>',
+  repo: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 9.5h16M9 13.5h6"/>',
+  person: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.9-5 7-5s5.8 1.7 7 5"/>',
+  at: '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',
+  pencil: '<path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5z"/><path d="M13.8 7l3.2 3.2"/>',
 } as const
 const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope' }
 
 /**
- * Dictation in the chat boxes. Off: QA asked for the mic to go from every chat box (LB-316),
- * after LB-229 / LB-274 had put it in. The recording code stays, so turning this back on
- * brings the mic back as it was.
+ * Dictation in the chat boxes. Off: QA asked for the mic to go from every chat box (LB-316). The
+ * composer's bar has a place for Dictate, but it sends audio to the browser's speech service, which
+ * is a privacy call still open for the PM (feat.chat-composer.scope.dictation), so it stays off.
  */
 const DICTATION = false
 
@@ -141,22 +150,7 @@ const PROJECTS = SEED_PROJECTS.map((p) => p.name)
 // Adding an agent in the chat is not in the first version (LB-361): no @ list of agents and
 // no Agents row in the + menu. Flip to bring both back.
 const AGENTS_IN_CHAT = false
-const APPS = [
-  { id: 'imanage', name: 'iManage', on: true },
-  { id: 'sharepoint', name: 'SharePoint', on: true },
-  { id: 'box', name: 'Box', on: true },
-  { id: 'drive', name: 'Google Drive', on: false },
-  { id: 'outlook', name: 'Outlook', on: true },
-]
-
-const MODELS = [
-  { id: 'auto', n: 'Auto', d: 'Picks the right one for each request' },
-  { id: 'fable', n: 'Claude Fable 5', d: 'For your hardest thinking' },
-  { id: 'sonnet', n: 'Claude Sonnet 5', d: 'Best balance for everyday work' },
-  { id: 'gpt', n: 'GPT-5', d: 'Strong all-rounder, widely trusted' },
-  { id: 'qwen', n: 'Qwen 3', d: 'Stays inside your own network' },
-  { id: 'luna', n: 'Luna', d: 'Fastest and cheapest at high volume' },
-]
+// The model picker and the Apps menu came out with the new bar (dec.2026-11-28.the-new-composer-replaces-the-old-one).
 
 const CREATE: { c: string; i: IconKey; hint: string }[] = [
   { c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },
@@ -166,7 +160,7 @@ const CREATE: { c: string; i: IconKey; hint: string }[] = [
   { c: 'Routine', i: 'routine', hint: 'What should it watch or write, and when should it run?' },
 ]
 
-type PillKind = 'what' | 'who' | 'skill' | 'where' | 'src'
+type PillKind = 'what' | 'who' | 'skill' | 'where' | 'tag' | 'src'
 interface Pill {
   kind: PillKind
   label: string
@@ -178,18 +172,42 @@ interface Pill {
   skillId?: string
   /** a skill's description, shown on its chip's hover */
   description?: string
+  /** a tag's own id, so two things of one name stay two chips */
+  tagId?: string
+  /** when it was added, so Backspace takes off the newest chip of any kind */
+  seq?: number
 }
 /* a fixed reading order, so the row does not reshuffle as you pick things */
-const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }
+const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, tag: 4, src: 5 }
 const HINTS = { skill: 'On what? Attach the document, or describe it.', where: 'What about it?', who: 'What do you need from them?' }
 const SRC_LABEL = { web: 'Web search', deep: 'Deep research' } as const
 
-type Cascade = 'apps' | 'skills' | 'agents' | 'projects'
+type Cascade = 'skills' | 'agents' | 'projects'
+
+/** A rewrite shows its working state this long, then cross-fades in (r.improve-prompt-is-never-dead-and-says-why). */
+const IMPROVE_WORK_MS = 350
+const IMPROVE_LAND_MS = 600
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** The caret's place inside a textarea, read off a copy of it (the @ menu opens there). */
+function caretPoint(el: HTMLTextAreaElement, at: number): { top: number; left: number; line: number } {
+  const cs = getComputedStyle(el)
+  const copy = document.createElement('div')
+  for (const k of ['font', 'letterSpacing', 'lineHeight', 'padding', 'borderWidth', 'borderStyle', 'boxSizing', 'textTransform', 'wordSpacing', 'tabSize', 'textIndent'] as const)
+    (copy.style as unknown as Record<string, string>)[k] = cs[k] as string
+  Object.assign(copy.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', width: `${el.clientWidth}px`, top: '0', left: '-9999px' })
+  copy.textContent = el.value.slice(0, at)
+  const mark = document.createElement('span')
+  mark.textContent = '\u200B'
+  copy.appendChild(mark)
+  document.body.appendChild(copy)
+  const p = { top: mark.offsetTop - el.scrollTop, left: mark.offsetLeft, line: parseFloat(cs.lineHeight) || 20 }
+  copy.remove()
+  return p
+}
 
 export default function Composer({
   mini = false,
-  noModel = false,
-  keepSend = false,
   className = '',
   rows,
   placeholder,
@@ -198,14 +216,12 @@ export default function Composer({
   generating = false,
   onStop,
   copilot,
+  caseId,
 }: {
   mini?: boolean
-  /** One thing is answering here (a project's ask box), so there is no model to pick. */
+  /** No longer read: the bar has no model picker (dec.2026-11-28.the-new-composer-replaces-the-old-one). */
   noModel?: boolean
-  /**
-   * The send arrow stays in the box, greyed while there is nothing to send, as the reference's
-   * Home box has it (LB-495). Off, a copilot box shows it only once there is something to send.
-   */
+  /** No longer read: Send always stands, greyed while there is nothing to send. */
   keepSend?: boolean
   className?: string
   /** The box's starting height; defaults to one line in a thread, two on Home. */
@@ -219,29 +235,45 @@ export default function Composer({
   onStop?: () => void
   /** the agent that answers here: the + menu becomes the enterprise chat's */
   copilot?: { agentId: string }
+  /** the chat this box writes in, once it is saved: its people head the @ menu */
+  caseId?: string
 }) {
   const [text, setText] = useState('')
   const [pills, setPills] = useState<Pill[]>([])
   const [srcs, setSrcs] = useState({ web: false, deep: false })
-  const [apps, setApps] = useState(APPS)
+  // the order chips arrived in, pills, sources and files alike: Backspace at the start takes off the
+  // one added last (dec.2026-11-29.backspace-takes-off-the-chip-added-last)
+  const seq = useRef(0)
+  const srcAt = useRef<Partial<Record<'web' | 'deep', number>>>({})
+  const fileAt = useRef(new Map<string, number>())
   const [plusOpen, setPlusOpen] = useState(false)
   const [casc, setCasc] = useState<Cascade | null>(null)
   const [cascQuery, setCascQuery] = useState('')
-  const [model, setModel] = useState('auto')
-  const [mdlOpen, setMdlOpen] = useState(false)
-  const [tok, setTok] = useState<{ kind: 'who' | 'skill'; from: number; q: string; act: number } | null>(null)
+  const [tok, setTok] = useState<{ kind: 'tag' | 'skill'; from: number; q: string; act: number } | null>(null)
+  const [tokAt, setTokAt] = useState<{ top: number; left: number; maxHeight?: number } | null>(null)
+  const [repoOpen, setRepoOpen] = useState(false)
+  const [sourcesOpen, setSourcesOpen] = useState(false)
+  // Improve Prompt (chat-thread.improve-an-ask): working, then landed; what the person wrote, for Cmd+Z
+  const [improving, setImproving] = useState(false)
+  const [landed, setLanded] = useState(false)
+  const [shake, setShake] = useState(0)
+  const [landings, setLandings] = useState(0)
+  const improvedText = useRef<string | null>(null)
+  const beforeImprove = useRef<string | null>(null)
 
   const box = useRef<HTMLTextAreaElement>(null)
   const plusWrap = useRef<HTMLSpanElement>(null)
   const plusBtn = useRef<HTMLButtonElement>(null)
   const menuEl = useRef<HTMLDivElement>(null)
-  const mdlBtn = useRef<HTMLButtonElement>(null)
-  const mdlMenu = useRef<HTMLDivElement>(null)
+  const tokEl = useRef<HTMLDivElement>(null)
   const cascTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   // the enterprise chat's + menu, when an agent answers here
   const cp = !!copilot
   const files = useComposerAttachments()
+  useEffect(() => {
+    for (const f of files.files) if (!fileAt.current.has(f.id)) fileAt.current.set(f.id, ++seq.current)
+  }, [files.files])
   const offered = toolsOffered(useAgentStandardTools(copilot?.agentId))
   // where an agent answers, "/" lists the agent's own skills (LB-870,
   // chat-thread.ask.r.slash-opens-the-skill-library); elsewhere (the Projects ask box) the written list stays
@@ -250,6 +282,49 @@ export default function Composer({
   const [warned, setWarned] = useState(false)
   const sp = useSharePoint(cp && plusOpen)
   const [spOpen, setSpOpen] = useState(false)
+  // every origin lands as the same chip, and several at once say how many
+  // (chat-thread.attach-context.r.every-attachment-is-the-same-chip)
+  const addMany = (list: FileList | File[]) => {
+    // the count is what was taken, not what was handed in: a refused file has its own toast
+    const n = files.addFiles(list)
+    if (n > 1) toast(`${n} files added`)
+  }
+  const download = useRepositoryDownload()
+  const [fetchingRepo, setFetchingRepo] = useState(0)
+  // a Repository add still being fetched when its box goes away stops and uploads nothing
+  // (chat-thread.attach-context.k.fetch-after-box-gone)
+  const repoFetch = useRef<AbortController | null>(null)
+  useEffect(() => () => repoFetch.current?.abort(), [])
+  const addFromRepository = async (rows: RepositoryRow[]) => {
+    setRepoOpen(false)
+    const stop = new AbortController()
+    repoFetch.current = stop
+    setFetchingRepo(rows.length)
+    // all at once, with the session cookie as the Repository's own Download sends it (lib/saveFile.ts),
+    // and a name that keeps its extension, which is what the upload check reads
+    const tries = await Promise.allSettled(
+      rows.map(async (r) => {
+        const answer = await download.run({ op: 'one', documentId: r.id, today: todayIso() })
+        if (!answer.ok) throw new Error(answer.error)
+        if (stop.signal.aborted) throw new Error('gone')
+        const res = await fetch(answer.url, { credentials: 'include', signal: stop.signal })
+        if (!res.ok) throw new Error(String(res.status))
+        const blob = await res.blob()
+        const type = blob.type || res.headers.get('content-type') || ''
+        return new File([blob], withExtension(safeFileName(answer.fileName || r.name, 'document'), type), { type })
+      }),
+    )
+    const got = tries.flatMap((t) => (t.status === 'fulfilled' ? [t.value] : []))
+    const failed = rows.filter((_, i) => tries[i]!.status === 'rejected').map((r) => r.name)
+    if (stop.signal.aborted) return
+    if (repoFetch.current === stop) repoFetch.current = null
+    setFetchingRepo(0)
+    if (got.length) addMany(got)
+    if (failed.length) toast.error(failed.length === 1 ? `${failed[0]} could not be added.` : `${failed.length} documents could not be added.`)
+    box.current?.focus()
+  }
+  // the @ menu's people and resources, read only once it opens (chat-thread.tag-in-an-ask)
+  const tagReads = useTagSources(caseId, tok?.kind === 'tag' || sourcesOpen)
   // dictation, as the enterprise chat's: what is heard lands at the caret as a grey, italic
   // draft until the recording ends; typing keeps it recording; ✕ or Esc drops the words since
   // the last keystroke, ✓ or Enter keeps them and sends nothing (data/dictationTake.ts)
@@ -375,15 +450,29 @@ export default function Composer({
     return () => ro.disconnect()
   }, [text, sorted.length])
 
-  // outside clicks and Escape close whatever is open
+  // an outside click closes whatever is open; Escape steps back one level at a time
+  // (chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard)
+  const cascNow = useRef(casc)
+  cascNow.current = casc
   useEffect(() => {
     const close = () => {
       setPlusOpen(false)
-      setMdlOpen(false)
       setCasc(null)
       dictation.dismissProblem()
     }
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (cascNow.current) {
+        setCasc(null)
+        return
+      }
+      if (menuEl.current && !menuEl.current.hidden) {
+        setPlusOpen(false)
+        plusBtn.current?.focus()
+        return
+      }
+      dictation.dismissProblem()
+    }
     document.addEventListener('click', close)
     document.addEventListener('keydown', esc)
     return () => {
@@ -393,32 +482,51 @@ export default function Composer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // the + menu hangs below, and flips up (pinned to fit) when the window runs out
+  // a menu opens downward; where the window is too short it is pinned to a place that fits and
+  // scrolls inside itself, never flipping up (r.every-menu-opens-downward-and-every-list-takes-the-keyboard)
+  const placeDown = (m: HTMLElement, anchorTop: number) => {
+    m.style.maxHeight = ''
+    const h = m.offsetHeight
+    const room = innerHeight - 24
+    if (h > room) m.style.maxHeight = `${room}px`
+    return Math.max(12, Math.min(anchorTop, innerHeight - 12 - Math.min(h, room)))
+  }
+  // from the docked line at a conversation's foot there is no room below, so the menu sits with its
+  // foot just above that line, over the box, and scrolls inside itself when taller than the room
+  // (dec.2026-11-29.a-docked-menu-sits-just-above-its-line)
+  const placeAbove = (m: HTMLElement, lineTop: number) => {
+    m.style.maxHeight = ''
+    const h = m.offsetHeight
+    const room = lineTop - 12
+    if (h > room) m.style.maxHeight = `${room}px`
+    return lineTop - Math.min(h, room)
+  }
   useLayoutEffect(() => {
     const m = menuEl.current
     if (!plusOpen || !m || !plusBtn.current || !plusWrap.current) return
-    m.classList.remove('opening', 'up')
+    m.classList.remove('opening')
     m.style.top = m.style.bottom = ''
     void m.offsetWidth
-    const r = plusBtn.current.getBoundingClientRect()
-    const h = m.offsetHeight
-    // the enterprise chat's menu always opens above +; ours below unless the window runs out
-    if (cp || innerHeight - r.bottom < h + 20) m.classList.add('up')
-    const want = m.classList.contains('up') ? r.top - 8 - h : r.bottom + 8
-    const fit = Math.max(12, Math.min(want, innerHeight - 12 - h))
+    const at = plusBtn.current.getBoundingClientRect()
+    const fit = mini ? placeAbove(m, at.top - 6) : placeDown(m, at.bottom + 8)
     m.style.bottom = 'auto'
     m.style.top = `${Math.round(fit - plusWrap.current.getBoundingClientRect().top)}px`
     m.classList.add('opening')
-  }, [plusOpen, cp])
-
-  useLayoutEffect(() => {
-    const m = mdlMenu.current
-    if (!mdlOpen || !m || !mdlBtn.current) return
-    m.classList.remove('opening', 'up')
-    void m.offsetWidth
-    if (innerHeight - mdlBtn.current.getBoundingClientRect().bottom < m.offsetHeight + 20) m.classList.add('up')
-    m.classList.add('opening')
-  }, [mdlOpen])
+    m.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
+  }, [plusOpen])
+  // the arrows walk the + menu's rows, the focused one kept in view; Enter presses it
+  const walkMenu = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const rows = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].filter((b) => b.offsetParent !== null)
+    if (!rows.length) return
+    const n = rows.length
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement)
+    const down = e.key === 'ArrowDown'
+    const next = rows[at < 0 ? (down ? 0 : n - 1) : (at + (down ? 1 : n - 1)) % n]!
+    next.focus()
+    next.scrollIntoView?.({ block: 'nearest' })
+  }
 
   const focusEnd = () =>
     requestAnimationFrame(() => {
@@ -429,8 +537,9 @@ export default function Composer({
     })
 
   /* several colleagues or skills stack; only one thing can be under construction */
-  const addPill = (p: Pill) => {
-    setPills((ps) => ps.filter((x) => !(x.kind === p.kind && (p.kind === 'what' || x.label === p.label))).concat(p))
+  const addPill = (p0: Pill) => {
+    const p = { ...p0, seq: ++seq.current }
+    setPills((ps) => ps.filter((x) => !(x.kind === p.kind && (p.kind === 'what' || (p.kind === 'tag' ? x.tagId === p.tagId : x.label === p.label)))).concat(p))
     focusEnd()
   }
   const removePill = (p: Pill) => {
@@ -457,6 +566,10 @@ export default function Composer({
   const submit = () => {
     const t = text.trim()
     if (!t && !sorted.length && !(cp && files.files.length)) return
+    if (fetchingRepo > 0) {
+      toast('Wait for the Repository documents to finish adding.')
+      return
+    }
     if (cp && files.held) {
       toast(files.held === 'uploading' ? 'Wait for the files to finish uploading.' : 'Remove or retry the files that failed to upload.')
       return
@@ -489,36 +602,131 @@ export default function Composer({
     setPills([])
     setSrcs({ web: false, deep: false })
     setTok(null)
+    improvedText.current = beforeImprove.current = null
   }
 
-  /* @ for an agent (when AGENTS_IN_CHAT), / for a skill: the trigger only counts at the start of a word */
-  type TokItem = { n: string; bot?: boolean; tint?: string; id?: string; d?: string }
-  const tokItems = (kind: 'who' | 'skill', q: string): TokItem[] => {
-    const all: TokItem[] =
-      kind === 'who'
-        ? [{ n: 'Assistant', bot: true }, ...AGENTS.map((a) => ({ n: a.label, tint: a.tint }))]
-        : cp
-          ? (agentSkills.data ?? []).map((s) => ({ n: s.name, id: s.id, d: s.description }))
-          : SKILLS.map((n) => ({ n }))
+  /* Improve Prompt is never greyed: with nothing it can do it shakes and says why, or shakes and
+     says nothing when a rewrite would change nothing (r.improve-prompt-is-never-dead-and-says-why) */
+  const nudge = () => setShake((n) => n + 1)
+  const improve = () => {
+    // a rewrite under live dictation would leave the heard words pointing into the old text
+    if (improving || dictation.listening) return
+    const outcome = improveOutcome(text, improvedText.current)
+    if (outcome.kind !== 'rewrite') {
+      nudge()
+      box.current?.focus()
+      if (outcome.kind === 'empty') toast(IMPROVE_EMPTY)
+      else if (outcome.kind === 'already') toast(IMPROVE_ALREADY)
+      return
+    }
+    const before = text
+    const calm = reducedMotion()
+    setTok(null)
+    setImproving(true)
+    box.current?.focus({ preventScroll: true })
+    setTimeout(
+      () => {
+        beforeImprove.current = before
+        improvedText.current = outcome.text
+        setText(outcome.text)
+        setImproving(false)
+        // the result lands with the cursor back at the start; with reduced motion it simply lands
+        if (!calm) {
+          setLanded(true)
+          setTimeout(() => setLanded(false), IMPROVE_LAND_MS)
+        }
+        setLandings((n) => n + 1)
+      },
+      calm ? 0 : IMPROVE_WORK_MS,
+    )
+  }
+  // the rewrite has landed: the reading starts at its first word, once React has put it in the box
+  useLayoutEffect(() => {
+    const b = box.current
+    if (!landings || !b) return
+    b.focus()
+    b.setSelectionRange(0, 0)
+    b.scrollTop = 0
+  }, [landings])
+  // Cmd+Z straight after a rewrite puts back what the person wrote: setting the text from script
+  // empties the browser's own undo, so the one key everyone presses would otherwise do nothing
+  const undoImprove = () => {
+    if (improving || beforeImprove.current === null || text.trim() !== improvedText.current?.trim()) return false
+    const was = beforeImprove.current
+    setText(was)
+    improvedText.current = beforeImprove.current = null
+    putCaret(was.length)
+    return true
+  }
+  // Tag puts an @ at the cursor and opens the @ menu there
+  const startTag = () => {
+    const b = box.current
+    if (!b) return
+    const [from, to] = [b.selectionStart, b.selectionEnd]
+    const lead = from > 0 && !/\s/.test(text[from - 1]!) ? ' @' : '@'
+    const next = text.slice(0, from) + lead + text.slice(to)
+    setText(next)
+    const at = from + lead.length
+    requestAnimationFrame(() => {
+      b.focus()
+      b.setSelectionRange(at, at)
+      scan(next, at)
+    })
+  }
+
+  /* @ to tag a person or a resource, / for a skill: the trigger only counts at the start of a word.
+     The @ menu lists the thread's people first, then two of each resource kind, and never Agents,
+     Skills or Projects (chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out) */
+  type TokItem = { n: string; id?: string; d?: string; tag?: TagItem; head?: string; viewAll?: boolean }
+  const tokItems = (kind: 'tag' | 'skill', q: string): TokItem[] => {
+    if (kind === 'tag') {
+      return [
+        ...tagMenu(tagReads.people, tagReads.kinds, q).flatMap((k) => k.items.map((t, i) => ({ n: t.label, tag: t, head: i === 0 ? k.label : undefined }))),
+        { n: 'View all', viewAll: true },
+      ]
+    }
+    const all: TokItem[] = cp ? (agentSkills.data ?? []).map((s) => ({ n: s.name, id: s.id, d: s.description })) : SKILLS.map((n) => ({ n }))
     const s = q.trim().toLowerCase()
     return all.filter((x) => !s || x.n.toLowerCase().includes(s))
   }
   const scan = (value: string, caret: number) => {
-    const m = (AGENTS_IN_CHAT ? /(^|\s)([@/])([^@/\s]{0,24})$/ : /(^|\s)(\/)([^@/\s]{0,24})$/).exec(value.slice(0, caret))
+    const m = /(^|\s)([@/])([^@/\s]{0,24})$/.exec(value.slice(0, caret))
     if (!m) return setTok(null)
-    setTok({ kind: m[2] === '@' ? 'who' : 'skill', from: caret - m[2]!.length - m[3]!.length, q: m[3]!, act: 0 })
+    setTok({ kind: m[2] === '@' ? 'tag' : 'skill', from: caret - m[2]!.length - m[3]!.length, q: m[3]!, act: 0 })
   }
+  const addTag = (t: TagItem) => addPill({ kind: 'tag', icon: t.kind === 'person' ? 'person' : 'at', label: t.label, description: t.sub, tagId: `${t.kind}:${t.id}` })
   const tokChoose = (item: TokItem) => {
     if (!tok || !box.current) return
-    setText(text.slice(0, tok.from) + text.slice(box.current.selectionStart))
-    const name = item.n
-    // the agent's skill: one "/name" chip that carries its id (LB-870)
-    if (item.id) addPill({ kind: 'skill', icon: 'skills', label: `/${name}`, skillId: item.id, description: item.d })
-    else if (name !== 'Assistant') pick(tok.kind === 'who' ? 'agents' : 'skills', name)
+    const rest = text.slice(0, tok.from) + text.slice(box.current.selectionStart)
     setTok(null)
+    if (item.viewAll) {
+      setText(rest)
+      setSourcesOpen(true)
+      return
+    }
+    // choosing replaces what was typed after the @ with the tag, and leaves the rest of the line alone
+    setText(rest)
+    const name = item.n
+    if (item.tag) addTag(item.tag)
+    // the agent's skill: one "/name" chip that carries its id (LB-870)
+    else if (item.id) addPill({ kind: 'skill', icon: 'skills', label: `/${name}`, skillId: item.id, description: item.d })
+    else pick('skills', name)
     focusEnd()
   }
   const tokList = tok ? tokItems(tok.kind, tok.q) : []
+  // the menu opens at the caret, downward, kept on screen (r.a-tag-is-made-at-the-cursor-and-leaves-agents-out)
+  useLayoutEffect(() => {
+    const b = box.current
+    const m = tokEl.current
+    if (!tok || !b || !m) return setTokAt(null)
+    const p = caretPoint(b, tok.from)
+    const root = b.offsetParent?.getBoundingClientRect() ?? { top: 0, left: 0, width: innerWidth }
+    const want = b.getBoundingClientRect().top + p.top + p.line + 4
+    const top = placeDown(m, want)
+    const left = Math.max(8, Math.min(b.offsetLeft + p.left - 8, root.width - m.offsetWidth - 8))
+    setTokAt({ top: Math.round(top - root.top), left: Math.round(left), maxHeight: m.style.maxHeight ? parseFloat(m.style.maxHeight) : undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tok?.from, tok?.kind, tokList.length])
   // the agent's skill list said plainly when it is empty or could not be read, and a ring while
   // it loads (LB-870); the box still sends either way
   const agentSkillLine =
@@ -595,26 +803,7 @@ export default function Composer({
             setCascQuery('')
           },
         })}
-        {kind === 'apps' ? (
-          <div className="pmc pmc-apps opening" hidden={!open} onClick={(e) => e.stopPropagation()}>
-            <div className="pmc-list">
-              {apps.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className={`approw${a.on ? ' on' : ''}`}
-                  title={`${a.on ? 'Disconnect' : 'Connect'} ${a.name}`}
-                  onClick={() => setApps((xs) => xs.map((x) => (x.id === a.id ? { ...x, on: !x.on } : x)))}
-                >
-                  <span className="lbl">
-                    <span className="nmm">{a.name}</span>
-                  </span>
-                  {a.on ? <Tick /> : <span className="appstate">Connect</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
+        {
           <div className="pmc opening" hidden={!open} onClick={(e) => e.stopPropagation()}>
             <div className="pmc-find">
               <Find />
@@ -646,12 +835,10 @@ export default function Composer({
               {!shown.length && <div className="none">Nothing matches.</div>}
             </div>
           </div>
-        )}
+        }
       </span>
     )
   }
-
-  const appCount = apps.filter((a) => a.on).length
 
   return (
     <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
@@ -731,9 +918,11 @@ export default function Composer({
         ref={box}
         rows={rows ?? (mini ? 1 : 2)}
         aria-label={ariaLabel}
-        className={drafted ? 'dict-drafting' : undefined}
+        className={[drafted ? 'dict-drafting' : '', landed ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
         placeholder={dictation.listening ? 'Listening...' : (hinted?.hint ?? placeholder)}
         value={text}
+        readOnly={improving}
+        aria-busy={improving || undefined}
         onScroll={(e) => {
           if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop
         }}
@@ -756,6 +945,16 @@ export default function Composer({
             else acceptDictation()
             return
           }
+          if ((e.metaKey || e.ctrlKey) && (e.key === 'j' || e.key === 'J')) {
+            e.preventDefault()
+            improve()
+            return
+          }
+          if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && undoImprove()) {
+            e.preventDefault()
+            return
+          }
+          if (improving) return
           if (tok && tokList.length) {
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault()
@@ -763,9 +962,12 @@ export default function Composer({
               setTok({ ...tok, act: (tok.act + (e.key === 'ArrowDown' ? 1 : n - 1)) % n })
               return
             }
-            if (e.key === 'Enter' || e.key === 'Tab') {
+            const act = tokList[tok.act]!
+            // an @ word with no match, or a list still loading, leaves Enter to send
+            const live = !(tok.kind === 'tag' && (tagReads.loading || (act.viewAll && tokList.length === 1)))
+            if ((e.key === 'Enter' || e.key === 'Tab') && live) {
               e.preventDefault()
-              tokChoose(tokList[tok.act]!)
+              tokChoose(act)
               return
             }
           }
@@ -774,10 +976,21 @@ export default function Composer({
             setTok(null)
             return
           }
-          /* backspace at the very start eats the last pill */
-          if (e.key === 'Backspace' && sorted.length && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0) {
+          /* backspace at the very start takes off the chip added last, a pill or a file */
+          if (e.key === 'Backspace' && (sorted.length || (cp && files.files.length)) && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0) {
             e.preventDefault()
-            removePill(sorted[sorted.length - 1]!)
+            const at = (p: Pill) => (p.kind === 'src' && p.key ? (srcAt.current[p.key] ?? 0) : (p.seq ?? 0))
+            const pill = sorted.reduce<Pill | null>((a, p) => (!a || at(p) >= at(a) ? p : a), null)
+            const file = cp
+              ? files.files.reduce<{ id: string; n: number } | null>((a, f) => {
+                  const n = fileAt.current.get(f.id) ?? 0
+                  return !a || n >= a.n ? { id: f.id, n } : a
+                }, null)
+              : null
+            if (file && (!pill || file.n > at(pill))) {
+              files.remove(file.id)
+              box.current?.focus()
+            } else if (pill) removePill(pill)
             return
           }
           if (e.key === 'Enter' && !e.shiftKey) {
@@ -801,11 +1014,10 @@ export default function Composer({
             className={`iconbtn${plusOpen ? ' on' : ''}`}
             type="button"
             aria-label={cp ? 'Add attachments' : 'Add'}
-            title={cp ? (offered.length ? 'Add files and tools' : 'Add files') : undefined}
-            disabled={cp && files.isUploading}
+            title="Add"
+            disabled={cp && (files.isUploading || fetchingRepo > 0)}
             onClick={(e) => {
               e.stopPropagation()
-              setMdlOpen(false)
               setCasc(null)
               setPlusOpen((o) => !o)
             }}
@@ -820,10 +1032,9 @@ export default function Composer({
                 ref={fileIn}
                 type="file"
                 multiple
-                accept={ACCEPT}
                 hidden
                 onChange={(e) => {
-                  if (e.target.files?.length) files.addFiles(e.target.files)
+                  if (e.target.files?.length) addMany(e.target.files)
                   e.target.value = ''
                 }}
               />
@@ -849,11 +1060,12 @@ export default function Composer({
               maximumCount={files.slotsLeft}
               attachedCount={files.files.length}
               getAccessToken={sp.refetchToken}
-              onFiles={files.addFiles}
+              onFiles={addMany}
               onClose={() => setSpOpen(false)}
             />
           )}
-          <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()}>
+          {cp && repoOpen && <RepositoryPicker maximumCount={files.slotsLeft} onConfirm={(rows) => void addFromRepository(rows)} onClose={() => setRepoOpen(false)} />}
+          <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()} onKeyDown={walkMenu}>
             {cp ? (
               <>
                 {row('attach', 'Add photos & files', null, {
@@ -863,6 +1075,13 @@ export default function Composer({
                 {row('folderup', 'Upload folder', null, {
                   disabled: files.slotsLeft <= 0,
                   onClick: pickFolder,
+                })}
+                {row('repo', 'Add from Repository', null, {
+                  disabled: files.slotsLeft <= 0,
+                  onClick: () => {
+                    setPlusOpen(false)
+                    setRepoOpen(true)
+                  },
                 })}
                 {/* the organization's SharePoint (dec.2026-11-16.connector-levels): Connect SharePoint opens Settings › Connectors */}
                 <button
@@ -910,15 +1129,12 @@ export default function Composer({
               row(k, SRC_LABEL[k], <Tick />, {
                 key: k,
                 className: srcs[k] ? 'on' : '',
-                onClick: () => setSrcs((s) => ({ ...s, [k]: !s[k] })),
+                onClick: () => {
+                  if (!srcs[k]) srcAt.current[k] = ++seq.current
+                  setSrcs((s) => ({ ...s, [k]: !s[k] }))
+                },
               }),
             )}
-            {cascadeWrap('apps', 'artifact', 'Apps', (
-              <>
-                <span className="cnt">{appCount ? `${appCount} connected` : ''}</span>
-                <Arw />
-              </>
-            ))}
             <div className="sec">Use</div>
             {cascadeWrap('skills', 'skills', 'Skills', <Arw />)}
             {AGENTS_IN_CHAT && cascadeWrap('agents', 'agents', 'Agents', <Arw />)}
@@ -937,6 +1153,37 @@ export default function Composer({
             )}
           </div>
         </span>
+        <button
+          className="iconbtn ask-tag"
+          type="button"
+          aria-label="Tag"
+          title="Tag"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.stopPropagation()
+            setPlusOpen(false)
+            startTag()
+          }}
+        >
+          <Ic k="at" />
+        </button>
+        <button
+          key={`improve-${shake}`}
+          className={`iconbtn ask-improve${improving ? ' is-working' : ''}${shake ? ' is-nudged' : ''}`}
+          type="button"
+          aria-label="Improve prompt"
+          title="Improve prompt"
+          aria-busy={improving || undefined}
+          disabled={dictation.listening}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.stopPropagation()
+            setPlusOpen(false)
+            improve()
+          }}
+        >
+          <Ic k="pencil" />
+        </button>
         <span className="srcchips">
           {cp &&
             [...tools].filter((k) => offered.includes(k)).map((k) => (
@@ -964,46 +1211,6 @@ export default function Composer({
               </button>
             ))}
         </span>
-        {!noModel && <div className="mdl">
-          <button
-            ref={mdlBtn}
-            className={`mdlbtn${mdlOpen ? ' on' : ''}`}
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={mdlOpen}
-            onClick={(e) => {
-              e.stopPropagation()
-              setPlusOpen(false)
-              setMdlOpen((o) => !o)
-            }}
-          >
-            <span className="mdlname">{MODELS.find((m) => m.id === model)!.n}</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </button>
-          <div className="mdlmenu" role="menu" ref={mdlMenu} hidden={!mdlOpen} onClick={(e) => e.stopPropagation()}>
-            {MODELS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="menuitemradio"
-                aria-checked={model === m.id}
-                className={model === m.id ? 'on' : ''}
-                onClick={() => {
-                  setModel(m.id)
-                  setMdlOpen(false)
-                }}
-              >
-                <span>
-                  <span className="nmm">{m.n}</span>
-                  <span className="dsc">{m.d}</span>
-                </span>
-                <Tick size={19} w={2.6} />
-              </button>
-            ))}
-          </div>
-        </div>}
         {generating && onStop ? (
           <button className="send send-stop" type="button" aria-label="Stop" title="Stop" onClick={onStop}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -1035,19 +1242,31 @@ export default function Composer({
             </button>
             </span>
           )}
-          {/* the enterprise chat shows send only once there is something to send, and never
-              while recording; elsewhere it always stands */}
-          {(!cp || ((keepSend || canSend) && !dictation.listening)) && (
-            <button className="send" type="button" aria-label="Send message" title={cp ? 'Send message' : undefined} disabled={!canSend || (cp && !!files.held)} onClick={submit}>
-              <SendArrow />
-            </button>
-          )}
+          {/* Send always stands at the far right, greyed while there is nothing to send, so nothing
+              moves as the person types (r.the-bar-keeps-its-order-and-send-never-moves) */}
+          <button className="send" type="button" aria-label="Send message" title="Send message" disabled={!canSend || dictation.listening || improving || fetchingRepo > 0 || (cp && !!files.held)} onClick={submit}>
+            <SendArrow />
+          </button>
           </>
         )}
       </div>
-      <div className="tokmenu opening" hidden={!tok}>
+      <div
+        ref={tokEl}
+        className={`tokmenu opening${tok?.kind === 'tag' ? ' tagmenu' : ''}`}
+        hidden={!tok}
+        style={tokAt ? { top: tokAt.top, left: tokAt.left, bottom: 'auto', maxHeight: tokAt.maxHeight } : undefined}
+      >
         {tok?.kind === 'skill' && <div className="hd">Skills</div>}
-        {agentSkillLine === AGENT_SKILLS_LOADING ? (
+        {/* what is typed after the @ is mirrored as the menu's search line */}
+        {tok?.kind === 'tag' && (
+          <div className="tagq" aria-hidden="true">
+            <Find />
+            <span>{tok.q || 'Search people and sources'}</span>
+          </div>
+        )}
+        {tok?.kind === 'tag' && tagReads.loading && !tokList.some((x) => x.tag) ? (
+          <RingNote label="Loading…" />
+        ) : agentSkillLine === AGENT_SKILLS_LOADING ? (
           <RingNote label={agentSkillLine} />
         ) : agentSkillLine ? (
           <div className="none" role="status">
@@ -1055,11 +1274,13 @@ export default function Composer({
           </div>
         ) : tokList.length ? (
           <div className="toklist" ref={tokScroll} onScroll={placeTokCard}>
+          {tok?.kind === 'tag' && !tokList.some((x) => x.tag) && <div className="none">Nothing matches.</div>}
           {tokList.map((x, i) => (
+            <Fragment key={x.tag ? `${x.tag.kind}:${x.tag.id}` : (x.id ?? x.n)}>
+            {x.head && <div className="hd">{x.head}</div>}
             <button
-              key={x.id ?? x.n}
               type="button"
-              className={i === tok!.act ? 'act' : ''}
+              className={`${i === tok!.act ? 'act' : ''}${x.viewAll ? ' tagall' : ''}`}
               // the mouse over a row makes it the one: one highlight, as the arrow keys move it (LB-870)
               onMouseMove={() => tok && tok.act !== i && setTok({ ...tok, act: i })}
               onMouseDown={(e) => {
@@ -1067,19 +1288,13 @@ export default function Composer({
                 tokChoose(x)
               }}
             >
-              {x.bot ? (
-                <span className="tokface tokbot">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 4.5c.57 4.2 3.28 6.93 7.5 7.5-4.22.57-6.93 3.28-7.5 7.5-.57-4.2-3.28-6.93-7.5-7.5 4.22-.57 6.93-3.28 7.5-7.5z" />
-                  </svg>
-                </span>
-              ) : x.tint ? (
-                <AgentMark tint={x.tint} />
-              ) : null}
+              {x.tag && <TagKindIcon kind={x.tag.kind} className="ic" />}
               <span className="lbl">
                 <span className="nmm">{x.n}</span>
               </span>
+              {x.tag?.sub && <span className="cnt">{x.tag.sub}</span>}
             </button>
+            </Fragment>
           ))}
           </div>
         ) : (
@@ -1091,6 +1306,21 @@ export default function Composer({
           </div>
         )}
       </div>
+      {improving && <div className="ask-progress" role="progressbar" aria-label="Improving the prompt" />}
+      {fetchingRepo > 0 && <div className="ask-progress" role="progressbar" aria-label={`Adding ${fetchingRepo} from the Repository`} />}
+      {sourcesOpen && (
+        <SourcePicker
+          caseId={caseId}
+          onClose={() => {
+            setSourcesOpen(false)
+            box.current?.focus()
+          }}
+          onConfirm={(items) => {
+            setSourcesOpen(false)
+            items.forEach(addTag)
+          }}
+        />
+      )}
     </div>
   )
 }

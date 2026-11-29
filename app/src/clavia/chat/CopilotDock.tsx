@@ -146,7 +146,7 @@ export default function CopilotDock({
   fresh?: boolean
 }) {
   const { sendMessage, stopResponse } = useCopilotActions()
-  const { isGenerating } = useCopilotStatus()
+  const { isGenerating, chatId } = useCopilotStatus()
   const dock = useRef<HTMLDivElement>(null)
   // the copilot's clarification card takes the composer's place
   const [asked, setAsked] = useState(false)
@@ -185,6 +185,8 @@ export default function CopilotDock({
         ariaLabel="Write a message"
         placeholder={dockPlaceholder({ home, opening, placeholder })}
         copilot={{ agentId: CLAVIA_AGENT_ID }}
+        // the saved chat's people head the @ menu (chat-thread.tag-in-an-ask)
+        caseId={chatId && chatId !== 'new' ? chatId : undefined}
         generating={isGenerating}
         onStop={stopResponse}
         onSend={(text, extra) => {

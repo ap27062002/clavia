@@ -356,7 +356,7 @@ sources:
   - fe:clavia/chat/Composer.tsx "const m = line.length ? line.map((p) => p.label).join"
   - fe:clavia/chat/Composer.tsx "const sent = onSend(m ? `${m} — ${words}` : words"
   - fe:clavia/chat/Composer.tsx "setPills([])"
-  - fe:clavia/chat/Composer.tsx "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }"
+  - fe:clavia/chat/Composer.tsx "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, tag: 4, src: 5 }"
   - pm:request-2026-11-15-new-chat-skill-library.md "the same as Word"
   - pm:answers.md "clavia loads and answers: a picked skill is loaded and Clavia follows it for that answer (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)"
 ```
@@ -464,12 +464,10 @@ sources:
   - fe:clavia/chat/Composer.tsx "const submit = () => {"
 ```
 
-Some boxes offer no model at all. The menu is drawn only when the box was not asked to leave it
-out, and a project's own ask box is asked to leave it out, on the grounds that one thing is
-answering there (`fe:clavia/chat/Composer.tsx "{!noModel && <div"`,
-`fe:clavia/chat/Composer.tsx "/** One thing is answering here (a project's ask box), so there is no model to pick. */"`).
-What answers a project's conversation is the written planner either way, so the box that hides the
-picker is the honest one.
+Some boxes offered no model at all: a project's own ask box was asked to leave the menu out, on
+the grounds that one thing is answering there. Since 2026-11-28 no box draws the menu
+(pm:answers.md "the model picker and the Apps menu both come out with it"), and the box still takes the old switch but reads it no more
+(`fe:clavia/chat/Composer.tsx "No longer read: the bar has no model picker"`).
 
 The choice dies with the box, which is thrown away and built again whenever a different conversation
 is opened (`fe:clavia/chat/ThreadScreen.tsx "key={thread.id}"`), so it does not even last

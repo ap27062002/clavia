@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 import { useUppy } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { importWithReload } from '@/lib/lazyWithReload'
 import {
-  ACCEPTED_FILE_TYPES,
   ATTACHMENT_SCOPE,
   MAX_FILES,
   MAX_FILE_MB,
@@ -25,7 +24,6 @@ const renamed = (f: File) => (uploadName(f.name) === f.name ? f : new File([f], 
 export function useComposerAttachments() {
   const uppy = useUppy({
     accessScope: ATTACHMENT_SCOPE,
-    allowedFileTypes: [...ACCEPTED_FILE_TYPES],
     maxFileSize: MAX_FILE_MB * 1024 * 1024,
     maxNumberOfFiles: MAX_FILES,
   })
@@ -37,10 +35,11 @@ export function useComposerAttachments() {
   }
 
   const addFiles = useCallback(
-    (list: FileList | File[]) => {
+    (list: FileList | File[]): number => {
       const { take, refused } = checkFiles([...list], uppy.files.length)
       refuse(refused)
       if (take.length) void uppy.addFiles(take.map(renamed)).catch(() => toast.error('Upload failed, please try again'))
+      return take.length
     },
     [uppy],
   )

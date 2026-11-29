@@ -2,29 +2,18 @@
 // (request-2026-10-31-composer-plus-menu; www carbon MessageInput AddAttachmentAndTools, and
 // the Homepage composer's addAttachments action in ua-enterprise-chat.json):
 //
-// - FILES: the 34 types its Homepage accepts, many at once, at most 30 to a message, 50 MB a
-//   file and 7 MB an image, readable by every user of the app (fileVisibility ALL_USERS).
+// - FILES: any type, many at once (dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling),
+//   at most 30 to a message, 50 MB a file and 7 MB an image until engineering names the ceiling, readable by every user of the app (fileVisibility ALL_USERS).
 //   Each goes up the moment it is picked; the message cannot be sent while one is still going
 //   up or one failed.
 // - A FOLDER: every top-level folder picked becomes one `<folder>.zip` of the files in it that
-//   are of an accepted type; the system files are dropped without a word, the others are
-//   named as skipped; a folder left empty or over 50 MB is dropped.
+//   are not system files, which are dropped without a word; a folder left empty or over 50 MB is dropped.
 // - TOOLS: Deep Research stays on until taken off, and travels with the message as
 //   `defaultTools`, the enterprise chat's create-case parameter.
 //
 // Pure, so every rule is asserted in ./composerAttachments.test.ts.
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { saveFromUrl } from '@/lib/saveFile'
-
-/** The Homepage composer's `supportedFileTypes`, in its order. */
-export const ACCEPTED_FILE_TYPES = [
-  '.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xlsx', '.xls', '.csv', '.odt', '.txt', '.md', '.html', '.htm',
-  '.json', '.xml', '.rtf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.heic', '.heif', '.tif', '.tiff', '.svg',
-  '.mp3', '.wav', '.mp4', '.mov', '.zip', '.py', '.java', '.c', '.js',
-] as const
-
-/** What the file picker is told to accept, as the composer joins it. */
-export const ACCEPT = ACCEPTED_FILE_TYPES.join(', ')
 
 /** At most this many files on one message, those already attached included. */
 export const MAX_FILES = 30
@@ -42,8 +31,6 @@ const extOf = (name: string) => {
   const i = name.lastIndexOf('.')
   return i < 0 ? '' : name.slice(i).toLowerCase()
 }
-
-export const isAccepted = (name: string) => (ACCEPTED_FILE_TYPES as readonly string[]).includes(extOf(name))
 
 /** A file's own limit, in MB: images have the smaller one. */
 export const limitMbOf = (file: { type: string }) => (file.type.startsWith('image/') ? MAX_IMAGE_MB : MAX_FILE_MB)
@@ -63,14 +50,12 @@ export interface Refusal {
 export function checkFiles<F extends { name: string; size: number; type: string }>(
   picked: readonly F[],
   alreadyAttached: number,
-  opts: { skipTypeCheck?: boolean } = {},
 ): { take: F[]; refused: Refusal[] } {
   const take: F[] = []
   const refused: Refusal[] = []
+  // any type is taken; only the size and the count turn a file away
   for (const f of picked) {
-    if (!opts.skipTypeCheck && !isAccepted(f.name)) {
-      refused.push({ name: f.name, reason: `Selected file type not allowed, allowed file types are ${ACCEPT}` })
-    } else if (f.size > limitMbOf(f) * MB) {
+    if (f.size > limitMbOf(f) * MB) {
       refused.push({ name: f.name, reason: `File size exceeds the maximum allowed size i.e ${limitMbOf(f)} MB` })
     } else if (alreadyAttached + take.length >= MAX_FILES) {
       refused.push({ name: f.name, reason: `Maximum number of files exceeded, allowed only ${MAX_FILES} files` })
@@ -129,8 +114,8 @@ export interface FolderPlan<F> {
 }
 
 /**
- * The picked files of a folder upload, one plan per top-level folder (zipFolders.ts): the
- * files of an accepted type are kept, system files dropped, the rest named as skipped. A
+ * The picked files of a folder upload, one plan per top-level folder (zipFolders.ts): every
+ * file is kept but the system files, which are dropped. A
  * folder with nothing kept, or over the file limit in total, is left out.
  */
 export function planFolders<F extends { name: string; size: number; webkitRelativePath: string }>(picked: readonly F[]): FolderPlan<F>[] {
@@ -142,8 +127,7 @@ export function planFolders<F extends { name: string; size: number; webkitRelati
     const plan = by.get(folder) ?? { folder, files: [], skipped: [] }
     by.set(folder, plan)
     if (isSystemFile(f.name)) continue
-    if (!isAccepted(f.name)) plan.skipped.push(f.name)
-    else plan.files.push({ path: rest.length ? rest.join('/') : f.name, file: f })
+    plan.files.push({ path: rest.length ? rest.join('/') : f.name, file: f })
   }
   return [...by.values()].filter(
     (p) => p.folder && p.files.length && p.files.reduce((n, x) => n + x.file.size, 0) <= MAX_FILE_MB * MB,

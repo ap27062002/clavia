@@ -140,8 +140,8 @@ rule stays `status: today` because it describes what the product does now, not w
 The two tiers the arithmetic prices against are named `opus` and `sonnet`
 (fe:clavia/chat/cost.ts "opus: { in: 15, out: 75 }", fe:clavia/chat/cost.ts "sonnet: { in: 3, out: 15 }").
 **One of those two names is a model the composer offers and the other is offered nowhere**:
-screen.composer.model-pick lists Claude Sonnet 5 (fe:clavia/chat/Composer.tsx "sonnet', n: 'Claude Sonnet 5'")
-and offers nothing called Opus. Which tier a turn is priced at is decided by whether the reply
+screen.composer.model-pick listed Claude Sonnet 5 and offered nothing called Opus, until the picker
+came out on 2026-11-28 under dec.2026-11-28.the-new-composer-replaces-the-old-one. Which tier a turn is priced at is decided by whether the reply
 produced a card or claimed more than four result rows, never by what anybody picked — the pick does
 not reach the turn at all (chat-thread.ask.r.the-model-choice-never-reaches-the-turn). So the cheaper
 tier is named after a model a person can choose and still has nothing to do with their choice, which

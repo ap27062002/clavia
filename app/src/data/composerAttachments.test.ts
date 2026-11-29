@@ -27,10 +27,10 @@ const MB = 1024 * 1024
 const f = (name: string, size = 10, type = 'application/pdf') => ({ name, size, type })
 
 describe('which picked files may go up', () => {
-  it('takes the accepted types and refuses the rest in the enterprise chat words', () => {
-    const { take, refused } = checkFiles([f('a.pdf'), f('b.exe')], 0)
-    expect(take.map((x) => x.name)).toEqual(['a.pdf'])
-    expect(refused[0]!.reason).toMatch(/^Selected file type not allowed/)
+  it('takes a file of any type (dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling)', () => {
+    const { take, refused } = checkFiles([f('a.pdf'), f('b.exe', 10, 'application/octet-stream'), f('c')], 0)
+    expect(take.map((x) => x.name)).toEqual(['a.pdf', 'b.exe', 'c'])
+    expect(refused).toEqual([])
   })
   it('holds a file to 50 MB and an image to 7 MB', () => {
     const { take, refused } = checkFiles([f('big.pdf', 51 * MB), f('ok.pdf', 49 * MB), f('p.png', 8 * MB, 'image/png')], 0)
@@ -52,14 +52,14 @@ describe('which picked files may go up', () => {
 
 describe('a folder', () => {
   const file = (rel: string, size = 10) => ({ name: rel.split('/').pop()!, size, webkitRelativePath: rel })
-  it('becomes one plan per top-level folder, system files dropped and other types skipped', () => {
+  it('becomes one plan per top-level folder, system files dropped and every other type kept', () => {
     const [p] = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), file('deals/.DS_Store'), file('deals/run.exe')])
     expect(p!.folder).toBe('deals')
-    expect(p!.files.map((x) => x.path)).toEqual(['a.pdf', 'sub/b.docx'])
-    expect(p!.skipped).toEqual(['run.exe'])
+    expect(p!.files.map((x) => x.path)).toEqual(['a.pdf', 'sub/b.docx', 'run.exe'])
+    expect(p!.skipped).toEqual([])
   })
   it('is left out when nothing in it is kept, or it is over 50 MB together', () => {
-    expect(planFolders([file('x/run.exe')])).toEqual([])
+    expect(planFolders([file('x/.DS_Store')])).toEqual([])
     expect(planFolders([file('y/a.pdf', 30 * MB), file('y/b.pdf', 30 * MB)])).toEqual([])
   })
   it('notes what it holds and names what it left out', () => {

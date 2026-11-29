@@ -85,3 +85,63 @@
 .sp-modal { position: relative; width: min(1080px, calc(100vw - 48px)); height: min(680px, calc(100vh - 48px)); border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 60px -20px rgba(20,20,19,.35); }
 .sp-frame { width: 100%; height: 100%; border: 0; display: block; }
 .sp-loader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--surface); }
+
+/* The bar (feat.chat-composer): Add, Tag and Improve Prompt on the left, Dictate and Send on the
+   right, no labels, a tooltip each; hover tints, and the tint stays while a control's menu is open
+   (chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves). */
+.askbar .ask-tag, .askbar .ask-improve { width: 32px; height: 32px; }
+.askbar .iconbtn.on { background: var(--cv-hover); color: var(--text); }
+.plusmenu.cpa-menu { overflow-y: auto; scrollbar-width: none; }
+.plusmenu button:focus-visible { outline: none; background: var(--cv-hover); }
+
+/* Improve Prompt: never greyed; it shakes when it can do nothing, shows a working state and a line
+   under the box while it runs, and its result cross-fades in with a soft gold highlight
+   (chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why). */
+.ask-improve.is-nudged { animation: askNudge .36s var(--ease) 1; }
+.ask-improve.is-working { color: var(--text); background: var(--cv-hover); }
+.ask-improve.is-working .ic { animation: askWork .7s ease-in-out infinite alternate; }
+.ask textarea[readonly] { cursor: progress; }
+.ask textarea.is-landed { animation: askLand .6s var(--ease) 1; }
+.ask { position: relative; }
+.ask-progress { position: absolute; left: 16px; right: 16px; bottom: 0; height: 2px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.ask-progress::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: var(--gold); animation: askRun 1s linear infinite; }
+@keyframes askNudge { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+@keyframes askWork { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes askLand { from { opacity: .15; background-color: var(--gold-tint); } 60% { opacity: 1; } to { background-color: transparent; } }
+@keyframes askRun { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* The @ menu opens at the cursor, downward, kept on screen; the words after the @ are its search
+   line, and View all sticks to its foot (chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out). */
+.tokmenu.tagmenu { width: 280px; display: flex; flex-direction: column; overflow: hidden; }
+.tokmenu.tagmenu .toklist { flex: 1 1 auto; min-height: 0; }
+.tokmenu .tagq { display: flex; align-items: center; gap: 8px; padding: 6px 9px 7px; margin-bottom: 3px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--text-faint); }
+.tokmenu .tagq svg { flex: none; }
+.tokmenu .tagq span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tokmenu button .ic { flex: none; width: 16px; height: 16px; color: var(--text-faint); }
+.tokmenu button .cnt { flex: none; margin-left: auto; font-size: 11.5px; color: var(--text-faint); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tokmenu .nmm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tokmenu button.tagall { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; margin-top: 3px; color: var(--text-soft, var(--text)); }
+.tokmenu button.tagall.act { background: var(--tint); }
+
+/* The flexible gap: Add, Tag and Improve Prompt on the left, Dictate and Send at the far right
+   (r.the-bar-keeps-its-order-and-send-never-moves). The model picker used to push them over. */
+.askbar .srcchips { margin-right: auto; }
+
+/* Once a conversation has started the bar docks: the box keeps the words, the mic and Send on its
+   first line, and Add, Tag and Improve Prompt move to the line under them
+   (r.the-bar-keeps-its-order-and-send-never-moves, dec.2026-11-29.tag-moves-to-the-docked-line-with-add). `.ask.ask-mini` outranks clavia.css's own. */
+.ask.ask-mini { align-items: flex-end; }
+.ask.ask-mini textarea { order: -3; flex: 1 1 0; min-width: 0; margin-right: 0; }
+.ask.ask-mini .dict-anchor, .ask.ask-mini .dict-row { order: -2; }
+.ask.ask-mini .send { order: -1; }
+.ask.ask-mini::after { content: ''; order: 0; flex: 0 0 100%; height: 0; }
+.ask.ask-mini .plus, .ask.ask-mini .ask-tag, .ask.ask-mini .ask-improve { order: 1; }
+.ask.ask-mini .modebar { order: -6; flex: 0 0 100%; padding: 0 0 4px; }
+.ask.ask-mini .srcchips { order: 3; margin-right: 0; }
+.ask.ask-mini .cpa-warn { order: -5; }
+.ask.ask-mini .cpa-list { order: -4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-improve.is-nudged, .ask-improve.is-working .ic, .ask textarea.is-landed, .ask-progress::after,
+  .plusmenu.opening, .tokmenu.opening { animation: none; }
+}

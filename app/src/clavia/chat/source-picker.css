@@ -1,0 +1,82 @@
+/* The Source picker (SourcePicker.tsx): a search line, tabs with plain counts on the right, a
+   list of ticks, and the confirm button. The dim and the card are ClaviaDialog's pb-dim/pb-dlg;
+   the tick box is the pick dialogs' pb-src-box. No coloured badges, no key hints. */
+.pb-dlg.srcp {
+  width: min(640px, calc(100vw - 32px));
+  height: min(74vh, 560px);
+  padding: 0;
+  border: 1px solid var(--cv-line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.srcp-in { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+.srcp-find {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 14px 12px 12px 18px; color: var(--cv-text-faint);
+  border-bottom: 1px solid var(--cv-line-soft);
+}
+.srcp-find > svg { width: 16px; height: 16px; flex: none; }
+.srcp-q {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none;
+  font: inherit; font-size: var(--cv-font-size-xl); color: var(--cv-text);
+}
+.srcp-q::placeholder { color: var(--cv-text-faint); }
+.srcp-q::-webkit-search-cancel-button { display: none; }
+
+.srcp-tabs {
+  flex: none; display: flex; gap: 2px; padding: 8px 12px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.srcp-tab {
+  appearance: none; border: 0; background: none; cursor: pointer; flex: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 30px; padding: 0 10px; border-radius: var(--cv-radius);
+  font: inherit; font-size: var(--cv-font-size-md); color: var(--cv-text-soft);
+  transition: background var(--cv-fast) var(--cv-ease), color var(--cv-fast) var(--cv-ease);
+}
+.srcp-tab:hover { background: var(--cv-hover); color: var(--cv-text); }
+.srcp-tab.on { background: var(--cv-bg-sunk); color: var(--cv-text); font-weight: 500; }
+.srcp-tab:focus-visible { outline: var(--cv-focus-ring-width) solid var(--cv-focus-ring); outline-offset: -2px; }
+/* a count is plain grey figures, on the right of what it counts */
+.srcp-n { margin-left: auto; font-size: var(--cv-font-size-sm); font-weight: 400; color: var(--cv-text-faint); font-variant-numeric: tabular-nums; }
+
+.srcp-list { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 10px 10px; scrollbar-width: thin; }
+.srcp-group { display: flex; flex-direction: column; }
+.srcp-sec {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 10px 0 4px; padding: 0 10px;
+  font-size: var(--cv-font-size-sm); color: var(--cv-text-faint);
+}
+.srcp-row {
+  appearance: none; border: 0; background: none; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 8px 10px; border-radius: 10px; outline: 0;
+  font: inherit; color: var(--cv-text);
+  transition: background var(--cv-fast) var(--cv-ease);
+}
+.srcp-row.at { background: var(--cv-hover); }
+.srcp-row.on { background: var(--cv-tint); }
+.srcp-row[aria-selected="true"] .srcp-box { background: var(--cv-primary); box-shadow: none; color: var(--cv-on-primary); }
+.srcp-ic { width: 18px; height: 18px; flex: none; color: var(--cv-text-soft); }
+.srcp-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.srcp-name { font-size: var(--cv-font-size-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srcp-sub { font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srcp-kind { flex: none; font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); }
+.srcp-empty { margin: 24px 12px; font-size: var(--cv-font-size-lg); color: var(--cv-text-faint); }
+
+.srcp-foot {
+  flex: none; display: flex; justify-content: flex-end; gap: 8px;
+  padding: 11px 14px; border-top: 1px solid var(--cv-line-soft);
+}
+
+@media (max-width: 520px) {
+  .pb-dim.srcp-dim { padding-top: 16px; }
+  .pb-dlg.srcp { height: calc(100vh - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-dim.srcp-dim, .pb-dlg.srcp { animation: none; }
+  .pb-dim.srcp-dim.is-closing { transition: none; }
+  .srcp-tab, .srcp-row, .srcp-box { transition: none; }
+}

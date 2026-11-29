@@ -1,0 +1,81 @@
+/* The composer's "Add from Repository" picker (RepositoryPicker.tsx), in the pick dialogs' dress
+   (pb-dim, pb-dlg): search where the hand lands, the tabs under it with their counts, the list
+   scrolling inside a card that never grows past the window
+   (chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard). */
+.pb-dlg.rpk {
+  width: min(640px, calc(100vw - 32px));
+  height: min(560px, calc(86vh - 16px));
+  padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--cv-surface); border: 1px solid var(--cv-line);
+}
+.rpk-inner { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.rpk-find { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 16px; color: var(--cv-text-faint); }
+.rpk-find-ic { width: 16px; height: 16px; flex: none; }
+.rpk-q {
+  flex: 1; min-width: 0; height: 32px; border: 0; outline: 0; background: none;
+  font: inherit; font-size: var(--cv-font-size-xl); color: var(--cv-text);
+}
+.rpk-q::placeholder { color: var(--cv-text-faint); }
+.rpk-q::-webkit-search-cancel-button { display: none; }
+
+/* tabs, not filters: All first, each count right beside its name in plain grey */
+.rpk-tabs { flex: none; display: flex; gap: 2px; padding: 0 10px 8px; border-bottom: 1px solid var(--cv-line-soft); }
+.rpk-tab {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 10px; border-radius: var(--cv-radius);
+  font: inherit; font-size: var(--cv-font-size-lg); color: var(--cv-text-soft); white-space: nowrap;
+  transition: background var(--cv-fast) var(--cv-ease), color var(--cv-fast) var(--cv-ease);
+}
+.rpk-tab:hover { background: var(--cv-hover); color: var(--cv-text); }
+.rpk-tab.is-on { color: var(--cv-text); font-weight: 500; background: var(--cv-tint); }
+.rpk-tab:focus-visible { outline: var(--cv-focus-ring-width) solid var(--cv-focus-ring); outline-offset: -2px; }
+.rpk-count { margin-left: auto; font-size: var(--cv-font-size-sm); font-weight: 400; color: var(--cv-text-faint); font-variant-numeric: tabular-nums; }
+
+.rpk-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.rpk-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 6px 8px 8px; }
+
+.rpk-head, .rpk-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--cv-radius-md); cursor: pointer; user-select: none;
+}
+.rpk-head { margin-top: 6px; font-size: var(--cv-font-size-md); font-weight: 500; color: var(--cv-text-soft); }
+.rpk-head:first-child { margin-top: 0; }
+.rpk-head-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpk-row.is-under { padding-left: 22px; }
+.rpk-head:hover, .rpk-row:hover, .rpk-head.is-at, .rpk-row.is-at { background: var(--cv-hover); }
+.rpk-head.is-at, .rpk-row.is-at { box-shadow: inset 0 0 0 1px var(--cv-line-strong); }
+.rpk-row.is-on { background: var(--cv-tint); }
+.rpk-n { flex: 1; min-width: 0; font-size: var(--cv-font-size-lg); color: var(--cv-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpk-meta { flex: none; max-width: 34%; font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the file type as plain grey words, never a coloured badge */
+.rpk-ft { flex: none; min-width: 34px; text-align: right; font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); letter-spacing: .01em; }
+
+/* a tick for a whole group or a chosen row, a dash for a group only partly chosen */
+.rpk-box {
+  flex: none; width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center;
+  border: 1.5px solid var(--cv-line-strong); background: var(--cv-surface); color: var(--cv-on-primary);
+}
+.rpk-box svg { width: 12px; height: 12px; }
+.rpk-head:hover .rpk-box.is-none, .rpk-row:hover .rpk-box.is-none { border-color: var(--cv-text-faint); }
+.rpk-box.is-all, .rpk-box.is-some { background: var(--cv-primary); border-color: var(--cv-primary); }
+
+.rpk-note { margin: 0; padding: 28px 20px; text-align: center; font-size: var(--cv-font-size-lg); color: var(--cv-text-faint); }
+.rpk-note--error { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--cv-text-soft); }
+.rpk-note--error p { margin: 0; }
+
+.rpk-more-failed { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 10px 4px; font-size: var(--cv-font-size-md); color: var(--cv-text-soft); }
+
+.rpk-foot { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--cv-line-soft); }
+
+@media (max-width: 560px) {
+  .rpk-meta { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-dim:has(> .rpk), .pb-dlg.rpk { animation: none; }
+  .pb-dim.is-closing:has(> .rpk) { transition: none; }
+  .rpk-tab { transition: none; }
+}
