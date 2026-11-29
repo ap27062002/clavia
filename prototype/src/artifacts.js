@@ -450,6 +450,19 @@ function renderDoc(a) {
   const paint = () => {
     page.replaceChildren(...blocks.map(blockEl));
     page.dataset.readonly = String((a.vi ?? a.versions.length - 1) !== a.versions.length - 1);
+    /* ── where each change came from ──────────────────────────
+       A marked-up clause is an assertion that our ladder says
+       something else, and the one question a reader has is which
+       rung said so. The mark carries it: a chip in the margin of
+       the paragraph, with the rung's three positions on hover.
+       Written into the block as markup and wired here, because
+       the blocks are editable and anything attached before an
+       edit would be lost on the next keystroke. */
+    if (typeof rdHover === 'function') {
+      for (const el of page.querySelectorAll('[data-rung]')) {
+        rdHover(el, () => rdRungCard(el.dataset.pb, el.dataset.rung));
+      }
+    }
   };
 
   paint();

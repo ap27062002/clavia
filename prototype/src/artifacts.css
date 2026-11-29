@@ -1908,3 +1908,22 @@
 .nm-i-n { font-size: 13px; color: var(--text); }
 .nm-i-s { font-size: 11.6px; line-height: 1.45; color: var(--text-soft); }
 .nm-none { margin: 0; font-size: 12.2px; color: var(--text-faint); font-style: italic; }
+
+
+/* ── where a mark came from ──────────────────────────────────────
+   In the margin of the clause it changed, quiet enough to read
+   past and present enough to answer the only question a marked
+   clause raises: which rung says so. */
+.doc-cite {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-left: 7px; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface);
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .02em;
+  color: var(--text-faint); white-space: nowrap; cursor: help;
+  vertical-align: 2px; user-select: none;
+}
+.doc-cite::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent); opacity: .5;
+}
+.doc-cite:hover { border-color: var(--line-strong); color: var(--text-soft); }

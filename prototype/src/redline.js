@@ -5168,8 +5168,15 @@ function rdDoc(doc, pb, review, push, skip) {
        the whole of it struck in our hand, and ours goes in after
        it. That is what a replacement looks like on paper, and it
        keeps both hands legible. */
+    /* and the citation: which rung this change came from, in the
+       margin of the clause it changed. A redline without it asks
+       the reader to take on trust that we have a position here at
+       all \u2014 and the ladder is the only reason any of these marks
+       are defensible. */
+    const tag = rung ? `<span class="doc-cite" data-rung="${esc(rung.topic)}" `
+      + `data-pb="${esc(pb.id)}">${esc(pb.name)} \u00b7 ${esc(rung.topic)}</span>` : '';
     return `<span class="cut-all">${theirs(c)}</span>`
-      + `<ins class="ours">${esc(mine)}</ins>`;
+      + `<ins class="ours">${esc(mine)}</ins>` + tag;
   };
 
   const F = rdFindings(review, push);
@@ -5225,7 +5232,9 @@ function rdDoc(doc, pb, review, push, skip) {
     const at = blocks.findIndex(b => b.t === 'h2' && b.v === esc(x.c.heading));
     if (at < 0 || !blocks[at + 1]) continue;
     blocks[at + 1] = { t: 'p',
-      v: blocks[at + 1].v + ` <ins class="ours">${esc(x.cut)}</ins>` };
+      v: blocks[at + 1].v + ` <ins class="ours">${esc(x.cut)}</ins>`
+        + `<span class="doc-cite" data-rung="${esc(x.rung.topic)}" `
+        + `data-pb="${esc(pb.id)}">${esc(pb.name)} \u00b7 ${esc(x.rung.topic)}</span>` };
   }
   /* a clause they took out whole: the playbook still wants it */
   for (const m of (A?.missing || [])) {
