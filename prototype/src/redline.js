@@ -575,6 +575,22 @@ function rdNmapMail(doc, pb, F) {
   return id;
 }
 
+/* the same memo, as a file somebody else's tooling can take. Not a
+   different reading \u2014 the same blocks, written out differently \u2014
+   which is why these sit under their own heading rather than
+   beside the views: picking a file format is not picking an
+   answer. */
+function rdAsFile(doc, pb, F, review, ext) {
+  const src = ARTIFACTS[rdIssuesMemo(doc, pb, F, review)];
+  const id = src.id + '-' + ext;
+  if (!ARTIFACTS[id]) {
+    ARTIFACTS[id] = { ...src, id, ext,
+      name: src.name + (ext === 'md' ? ' (markdown)' : ' (PDF)'),
+      sub: src.sub + ' \u00b7 ' + (ext === 'md' ? 'Markdown' : 'PDF') };
+  }
+  return id;
+}
+
 /* the offer, after the work and never before it */
 function rdMoreMenu(anchor, m) {
   const { doc, pb, F, review } = m.makeMore;
@@ -592,6 +608,15 @@ function rdMoreMenu(anchor, m) {
       rdIssuesMail(doc, pb, F, review), 'the covering note, with the redline attached') },
     { label: 'An email to the deal team', run: () => rdMoreOut(m, rdNmapMail(doc, pb, F),
       'the map in words, internal') },
+    { rule: true },
+    /* same reading, same words, another file. Separated from the
+       views above because choosing a format is not choosing an
+       answer, and a menu that mixes the two invites reading it as
+       six different analyses. */
+    { label: 'The memo as a PDF', run: () => rdMoreOut(m,
+      rdAsFile(doc, pb, F, review, 'pdf'), 'the same memo, as a file') },
+    { label: 'The memo as Markdown', run: () => rdMoreOut(m,
+      rdAsFile(doc, pb, F, review, 'md'), 'the same memo, as a file') },
   ]);
 }
 
