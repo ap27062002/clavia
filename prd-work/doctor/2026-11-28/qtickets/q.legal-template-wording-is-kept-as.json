@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "Where a template's wording is kept",
+ "why": "Engineering answers this. The wording is shown as its Word file sets it out, but today it is kept as plain paragraphs. Editing, Word mode and versions all depend on this.",
+ "question": "The wording is shown as in its Word file: numbering, titles, strong text, tables. Today a template keeps plain paragraphs. Where is the draft's wording kept?",
+ "options": [
+  "The Word file in the shared library folder is the draft's wording. The paragraph list keeps its text for search, placeholders and Clavia. Both are written together.",
+  "The paragraph list grows to hold numbering, strong text and tables. The Word file is made from it when opened.",
+  "The Word file only."
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: the Word file in the shared library folder is the wording. The paragraph list keeps its text for search, placeholders and Clavia.",
+ "details": [
+  "Book question q.legal-template-wording-is-kept-as, a one-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-wording-is-kept-as"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-wording-is-kept-as",
+ "feature": "feat.template-page",
+ "key": "question:q.legal-template-wording-is-kept-as",
+ "priority": "high"
+}

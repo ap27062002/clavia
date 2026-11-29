@@ -1,0 +1,11 @@
+{
+  "tool": "create_comments",
+  "args": {
+    "comments": [
+      {
+        "issue": "LB-1102",
+        "body": "Answer: A, decided by Vinay Khatri on 29 Nov 2026. The model gets only what the person may open, for this run, and keeps nothing after it. Why: signed contracts hold customer data. To do: confirm the model provider keeps no data, and check every read against the person's own access."
+      }
+    ]
+  }
+}

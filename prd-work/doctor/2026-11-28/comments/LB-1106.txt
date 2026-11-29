@@ -1,0 +1,1 @@
+Follow-up to the answer above, by Vinay Khatri on 29 Nov 2026. Clavia gets its own Word editor, so both modes edit the Word file itself. The Word file is kept in SharePoint when it is connected, and in the app's own file storage when it is not. If SharePoint drops in Word mode, the wording is read only until it is back.

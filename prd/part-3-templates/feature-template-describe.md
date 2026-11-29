@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.clavia, actor.legal-research]
-load: [q.feat-template-describe-load-and-cost]
-cost: [q.feat-template-describe-load-and-cost]
+load: [target.template-describe-load]
+cost: [cost.template-describe-run]
 ---
 
 # Describe a template
@@ -46,7 +46,9 @@ How Clavia thinks in every flow (the six steps, the cases, the sources, the plan
 | feat.template-describe.work.research | Clavia reads the company's published templates, signed contracts, the law and market samples, as the person chose, before it plans | actor.clavia | legal-template.describe |
 
 ## 5. Targets
-None: Describe has no number set for time or cost yet, which is the question below.
+| target | why it matters here |
+|---|---|
+| target.template-describe-load | Describe a template carries its expected use with no run refused or queued for load: 5 runs at once; 30 runs a day; the cost of one is cost.template-describe-run (dec.2026-11-29.template-describe-load-and-cost) |
 
 ## 6. Slices
 None: no slice cuts Describe yet.
@@ -64,6 +66,6 @@ default_if_no_answer: 5 runs at once, 30 a day, a run under 1 dollar
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "5 runs at once, 30 a day, a run under 1 dollar". Carried by dec.2026-11-29.template-describe-load-and-cost
 ```

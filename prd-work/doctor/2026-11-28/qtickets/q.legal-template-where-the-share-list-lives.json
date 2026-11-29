@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "Where a template's share list is kept",
+ "why": "Engineering answers this. A template and its chat share one list of people. Sharing cannot be built until we know which one holds it.",
+ "question": "A template's list Share and its conversation's chat share are one list. Where is that one list kept?",
+ "options": [
+  "The conversation's chat share is the list. A template with no conversation gets one at its first share, and the template row keeps nothing.",
+  "A list on the template row, copied to the chat share on every change.",
+  "Both kept, with the template row as the one that wins."
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: the conversation's chat share is the list. A template with no conversation gets one at its first share. The template row keeps nothing.",
+ "details": [
+  "Book question q.legal-template-where-the-share-list-lives, a one-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-where-the-share-list-lives"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-where-the-share-list-lives",
+ "feature": "feat.template-review",
+ "key": "question:q.legal-template-where-the-share-list-lives",
+ "priority": "high"
+}

@@ -79,7 +79,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.comment-replied](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.comment-replied: who replied and when, and the thread's id; never the reply's words. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.comment-replied](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.comment-replied: who replied and when, and the thread's id; never the reply's words. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type replied to a comment (never the reply's words) (kind.legal-template-activity.comment-replied); see [kind.legal-template-activity.comment-replied](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -113,7 +113,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-comment-pane-shows-others-live](../part-3-templates/legal-template-comment/reply.md) (two-way door, answered): While a person has the Comments pane open, others add threads, reply, resolve or delete. When does the open pane show those changes? If no answer: when the pane is next opened or the page reloaded; a reply being typed is never lost.
 - [q.legal-template-comment-reply-on-a-resolved-thread](../part-3-templates/legal-template-comment/reply.md) (two-way door, answered): May people reply to a Resolved thread? If no answer: no: a resolved thread shows no Reply box until it is reopened.
 - [q.legal-template-comment-two-people-at-once](../part-3-templates/legal-template-comment/reply.md) (two-way door, answered): Two people act on the same thread a moment apart: one resolves as the other reopens, or one deletes as the other replies. What happens? If no answer: each call acts on the thread as it stands when it arrives; a resolve or reopen sets the state it names; a call on a deleted thread changes nothing and the thread leaves that person's pane.

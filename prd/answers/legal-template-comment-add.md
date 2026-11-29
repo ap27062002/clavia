@@ -124,7 +124,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.commented](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.commented: who and when, and the thread's id; never the comment's words. It stays when the thread is deleted, shown with a deleted mark (legal-template-comment.delete.r.the-commented-line-stays). Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.commented](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.commented: who and when, and the thread's id; never the comment's words. It stays when the thread is deleted, shown with a deleted mark (legal-template-comment.delete.r.the-commented-line-stays). Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type commented (never the comment's words) (kind.legal-template-activity.commented); see [kind.legal-template-activity.commented](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -156,7 +156,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-comment-empty-and-long](../part-3-templates/legal-template-comment/add.md) (two-way door, answered): What may a comment or a reply hold? An empty one, one of only spaces, and a very long one. If no answer: send stays off while it is empty or only spaces; spaces at either end are dropped and line breaks kept; no length limit beyond what Intake's comments take.
 - [q.legal-template-comment-lost-answer](../part-3-templates/legal-template-comment/add.md) (two-way door, answered): A comment or a reply is sent, and its answer is lost (a timeout, a 502 or 504), though the save may still land. What does the pane do? If no answer: look again once after a few seconds; show the thread if it was saved, else keep the words in the box and say it was not sent.
 - [q.legal-template-comment-made-in-word](../part-3-templates/legal-template-comment/add.md) (two-way door, answered): The owner, Legal Admins and Editors may open a template in Word. A comment they add in Word: does it come back as a thread in the Comments pane? And does a thread made in Clavia show in Word? If no answer: yes, both ways, as Intake carries comments between Word and the app.

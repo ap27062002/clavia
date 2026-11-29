@@ -1,0 +1,809 @@
+{
+ "fetched_at": "2026-11-28T07:45:07+00:00",
+ "issues": [
+  {
+   "key": "LB-1094",
+   "title": "Slack: file-drop reply says \"Added this to RQ-…\" before asking, and non-Word files get no question",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-27T15:37:40.435Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1089",
+   "title": "Slack: \"Raise request\" takes about a minute with no sign it's working",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-28T07:32:42.271Z",
+   "assignees": [
+    "Laksh Sachdeva",
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1086",
+   "title": "Slack: Clavia raises a contract request without asking for paper or due date",
+   "status": "Dev Blocked",
+   "updatedAt": "2026-11-27T18:58:21.927Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1082",
+   "title": "Enable EB memory features into clavia",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-27T10:09:42.018Z",
+   "assignees": [
+    "Laksh Sachdeva",
+    "Naman Kumar",
+    "Apoorva Ankit"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1075",
+   "title": "Email intake: how does Clavia say who to ask instead?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:13:29.701Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-who-to-ask-instead; legal-request.turn-away-mail.r.who-to-ask-instead"
+   }
+  },
+  {
+   "key": "LB-1074",
+   "title": "Email intake: can someone else on the thread give the details?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:12:30.223Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-who-may-give-the-details; legal-request.ask-for-mail-details.r.who-may-give-the-details"
+   }
+  },
+  {
+   "key": "LB-1073",
+   "title": "Email intake: how long does an ask for details wait?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:11:30.108Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-how-long-the-ask-for-details-waits; legal-request.ask-for-mail-details.r.how-long-it-waits"
+   }
+  },
+  {
+   "key": "LB-1072",
+   "title": "Email intake: when does Clavia ask a sender for details?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:10:42.494Z",
+   "assignees": [
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-what-says-what-they-need; legal-request.ask-for-mail-details.r.what-says-nothing"
+   }
+  },
+  {
+   "key": "LB-1071",
+   "title": "Email intake: which file goes with which request?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:10:16.372Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-which-file-goes-with-which-ask; legal-request.raise-from-mail.r.which-file-goes-with-which-ask"
+   }
+  },
+  {
+   "key": "LB-1070",
+   "title": "Email intake: what due date does a mail with none get?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:09:34.228Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-a-mail-with-no-due-date; legal-request.raise-from-mail.r.a-mail-with-no-due-date"
+   }
+  },
+  {
+   "key": "LB-1069",
+   "title": "Email intake: which request type does a mail ask get?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:07:12.250Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-what-type-each-kind-gets; legal-request.raise-from-mail.r.what-type-each-kind-gets"
+   }
+  },
+  {
+   "key": "LB-1068",
+   "title": "Email intake: what does a paused or failed channel show?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:04:57.567Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-intake-settings-a-paused-or-failed-channel; legal-intake-settings.connect-slack.r.a-paused-or-failed-channel-says-so; legal-intake-settings.connect-gmail-mailbox.r.shows-listening-and-the-mailbox"
+   }
+  },
+  {
+   "key": "LB-1067",
+   "title": "Email intake: where are Slack, Gmail and Outlook connected?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T18:04:16.967Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-intake-settings-where-channels-are-connected; legal-intake-settings.connect-slack.r.where-it-is-connected; legal-intake-settings.connect-slack.r.listens-only-where-connected; legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected; legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace; legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox; legal-intake-settings.disconnect-channel.r.who-may-disconnect"
+   }
+  },
+  {
+   "key": "LB-1066",
+   "title": "Email intake: what if a mailbox is connected twice?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:58:22.359Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-intake-settings-one-deployment-per-channel; legal-intake-settings.connect-slack.r.one-deployment-per-channel; legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox"
+   }
+  },
+  {
+   "key": "LB-1065",
+   "title": "Email intake: should legal's mailbox have an Always CC list?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:55:09.184Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-intake-settings-gmail-always-cc; legal-intake-settings.connect-gmail-mailbox.r.always-cc"
+   }
+  },
+  {
+   "key": "LB-1064",
+   "title": "Email intake: is a document legal shares emailed with its file?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:54:03.418Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-activity-mail-a-shared-document-is-emailed-with-its-file; legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file"
+   }
+  },
+  {
+   "key": "LB-1063",
+   "title": "Email intake: can an admin change Clavia's email templates?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:52:59.801Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-where-templates-live; legal-request.post-request-created-message.r.where-templates-live"
+   }
+  },
+  {
+   "key": "LB-1062",
+   "title": "Email intake: where does a reply go when one mail made two requests?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:49:42.504Z",
+   "assignees": [
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-a-thread-with-two-requests; legal-request.save-channel-thread.r.one-mail-thread-on-several-requests"
+   }
+  },
+  {
+   "key": "LB-1061",
+   "title": "Email intake: is a mail that isn't for legal turned away?",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:52:18.322Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Aashima Chopra"
+   ],
+   "customFields": {
+    "Book id": "q.legal-request-mail-a-mail-that-is-not-for-legal; legal-request.turn-away-mail.r.not-a-legal-matter"
+   }
+  },
+  {
+   "key": "LB-1060",
+   "title": "Email intake: tagging the requester sends to Outlook and Teams too",
+   "status": "Dev Blocked",
+   "updatedAt": "2026-11-26T17:07:56.454Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source"
+   }
+  },
+  {
+   "key": "LB-1059",
+   "title": "Email intake: the requester's updates are emailed to the mail thread",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:29:14.615Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-activity.post-update-to-channel.r.an-update-is-emailed-once"
+   }
+  },
+  {
+   "key": "LB-1058",
+   "title": "Email intake: a forwarded mail's original sender is the requester",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:29:14.427Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-request.match-channel-sender.r.a-forward-of-an-outsiders-mail"
+   }
+  },
+  {
+   "key": "LB-1056",
+   "title": "Email intake: Clavia asks for the details a mail leaves out",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:29:14.055Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-request.ask-for-mail-details"
+   }
+  },
+  {
+   "key": "LB-1055",
+   "title": "Email intake: a confirmed mail ask becomes a request",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-25T17:29:13.849Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "legal-request.raise-from-mail; legal-request.raise-from-mail.r.the-same-ask-twice-joins"
+   }
+  },
+  {
+   "key": "LB-1052",
+   "title": "Intake channels | Deployments › Slack | Connecting Slack also turns on Clavia's request form and its shortcuts",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-24T16:12:42.508Z",
+   "assignees": [],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1051",
+   "title": "Intake channels | Which replies go out | A reply on a mail ask goes to everyone on the mail thread (reply-all)",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-24T16:12:42.297Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1026",
+   "title": "Intake channels | Tagging the requester goes out through the source | A tagged person on Slack or Teams but not in the channel is handled",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-23T18:24:58.949Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-activity-send-tag-of-the-requester-edge"
+   }
+  },
+  {
+   "key": "LB-1024",
+   "title": "Intake channels | Tagging the requester goes out through the source | Request page › @Requester | Every request has one tag that names its requester",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-23T18:24:58.593Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-activity-legal-intake-add-note-requester-tag"
+   }
+  },
+  {
+   "key": "LB-1016",
+   "title": "Slack Connector | New Actions",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-23T12:37:30.206Z",
+   "assignees": [
+    "Lovekesh Garg",
+    "Apoorva Ankit"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-1014",
+   "title": "Intake channels | What goes back | A reply to a deleted request's thread gets no answer",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-24T10:35:35.110Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-activity-take-channel-reply-edge"
+   }
+  },
+  {
+   "key": "LB-1012",
+   "title": "Intake channels | The slack form | Submitting the Slack form never raises a request half missing",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-24T10:35:35.094Z",
+   "assignees": [
+    "Naman Kumar",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-submit-slack-form-edge"
+   }
+  },
+  {
+   "key": "LB-1008",
+   "title": "Intake channels | The same ask twice | A second ask in Slack joins the same request and says so",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-24T10:35:35.067Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-join-channel-ask-edge"
+   }
+  },
+  {
+   "key": "LB-1000",
+   "title": "Intake Part 2 | Gmail | Issues and Enhancements",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-26T17:07:27.131Z",
+   "assignees": [
+    "Laksh Sachdeva",
+    "Apoorva Ankit"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-999",
+   "title": "Intake Part 2 | Slack | Issues and enhancements",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-27T15:31:08.964Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Naman Kumar"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-991",
+   "title": "Chat ask | Reply parts | Every agent reply shows its steps, result, chips, cards and follow-ups",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T17:00:48.551Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-turn-draw-a-reply"
+   }
+  },
+  {
+   "key": "LB-990",
+   "title": "Chat ask | Follow ups | One reply › one follow-up | A follow-up under a reply is sent as your message about its output",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T17:00:48.237Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-turn-press-a-suggestion"
+   }
+  },
+  {
+   "key": "LB-989",
+   "title": "Chat canvas | Show or track changes | The document editor › Show changes | Show changes and Track changes can be turned on and off in the editor",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T17:00:48.034Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.canvas-switch-show-or-track-changes"
+   }
+  },
+  {
+   "key": "LB-987",
+   "title": "Chat canvas | Settle a change | The document editor › Accept | A change card can be accepted, rejected, taken back or set to fallback",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T17:00:47.513Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.canvas-settle-a-change"
+   }
+  },
+  {
+   "key": "LB-986",
+   "title": "Chat canvas | Output card | One reply › the output's icon | Each output card under a reply opens its own output beside the chat",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T17:00:47.324Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.canvas-open-an-output-from-its-card"
+   }
+  },
+  {
+   "key": "LB-985",
+   "title": "Chat canvas | Layout | The panel beside the chat › Expand | The chat keeps about 38% of the screen; the panel can grow or close",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T17:00:47.132Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.canvas-lay-out-the-chat-and-the-panel"
+   }
+  },
+  {
+   "key": "LB-983",
+   "title": "Chat canvas | Copy or show a clean copy | The document editor › Copy clean draft | The editor's More menu copies the clean draft or the issues",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T17:00:46.767Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.canvas-copy-or-show-a-clean-copy"
+   }
+  },
+  {
+   "key": "LB-981",
+   "title": "Chat flows | Output proposals on a document | A lawyer's own document opens as sent, and edits wait until applied",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T16:06:01.585Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-turn-show-proposals-on-a-document"
+   }
+  },
+  {
+   "key": "LB-971",
+   "title": "Chat flows | Job renewal calendar | The ask box › Send | A lawyer can build a renewal calendar from their contracts' dates",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T15:22:28.919Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-build-a-renewal-calendar"
+   }
+  },
+  {
+   "key": "LB-970",
+   "title": "Chat flows | Job playbook redline | The ask box › Send | A lawyer can redline a contract against a playbook in the chat",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T15:22:28.903Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-redline-against-a-playbook"
+   }
+  },
+  {
+   "key": "LB-965",
+   "title": "Chat flows | Job deal review pack | The ask box › Send | A lawyer can turn a redline into a deal review pack in the chat",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T15:22:28.888Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-build-a-deal-review-pack"
+   }
+  },
+  {
+   "key": "LB-964",
+   "title": "Chat flows | Job compare two versions | The ask box › Send | A lawyer can compare two versions and see the edits as tracked changes",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T15:22:28.873Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-thread-compare-two-versions"
+   }
+  },
+  {
+   "key": "LB-963",
+   "title": "Chat flows | Foundation table tool | The agent can build tables, and never makes up a row",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T15:22:28.718Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-turn-switch-on-the-table-tool"
+   }
+  },
+  {
+   "key": "LB-959",
+   "title": "Chat flows | Foundation email tool | The agent can draft emails, and knows what each job's email says",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T15:22:28.702Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-turn-switch-on-the-email-tool"
+   }
+  },
+  {
+   "key": "LB-958",
+   "title": "Chat flows | Foundation document tool | The agent's document tool knows what each job's document holds",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T15:22:28.687Z",
+   "assignees": [
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-turn-instruct-the-document-tool"
+   }
+  },
+  {
+   "key": "LB-957",
+   "title": "Chat flows | Foundation deck tool | The agent can build slides, and knows what each job's slides hold",
+   "status": "Dev Blocked",
+   "updatedAt": "2026-11-26T18:21:24.391Z",
+   "assignees": [
+    "UnifyApps Agent",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.chat-turn-switch-on-the-deck-tool"
+   }
+  },
+  {
+   "key": "LB-955",
+   "title": "Chat flows",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-20T08:01:29.704Z",
+   "assignees": [
+    "Sujal Aggarwal",
+    "Vinay Khatri"
+   ],
+   "customFields": {
+    "Book id": "feat.chat-flows"
+   }
+  },
+  {
+   "key": "LB-942",
+   "title": "Intake channels | Four channels | A legal admin can connect Teams so Clavia hears a mention there",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-20T01:51:45.169Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-intake-settings-connect-teams"
+   }
+  },
+  {
+   "key": "LB-941",
+   "title": "Intake channels | Four channels | A legal admin can connect Slack and name legal's own channel",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-23T12:35:50.676Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-intake-settings-connect-slack"
+   }
+  },
+  {
+   "key": "LB-940",
+   "title": "Intake channels | Four channels | A legal admin can connect legal's own Outlook mailbox to hear asks",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-20T01:51:45.141Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-intake-settings-connect-outlook-mailbox"
+   }
+  },
+  {
+   "key": "LB-939",
+   "title": "Intake channels | Four channels | A legal admin can connect legal's Gmail mailbox so Clavia hears asks",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-20T01:51:45.127Z",
+   "assignees": [
+    "Hitansh Chandra"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-intake-settings-connect-gmail-mailbox"
+   }
+  },
+  {
+   "key": "LB-935",
+   "title": "Intake channels | A general ask is answered first | Clavia answers a general ask in the thread and asks if it helped",
+   "status": "In Dev",
+   "updatedAt": "2026-11-23T12:35:50.635Z",
+   "assignees": [
+    "Naman Kumar",
+    "Pranshu Lakhotia"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-request-answer-channel-ask"
+   }
+  },
+  {
+   "key": "LB-934",
+   "title": "Intake channels",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-23T14:54:34.141Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "feat.intake-channels"
+   }
+  },
+  {
+   "key": "LB-811",
+   "title": "Repository UI still calls the backend the old way after the 14 Nov fixes (saves, uploads, Close, Delete)",
+   "status": "In Dev",
+   "updatedAt": "2026-11-19T08:17:25.979Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {}
+  },
+  {
+   "key": "LB-810",
+   "title": "Check the Legal CLM - AP connection on UAT after the move",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-14T20:59:08.302Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-import.add-signed-in-clavia"
+   }
+  },
+  {
+   "key": "LB-803",
+   "title": "Set up the company SharePoint and Google Drive connections",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-14T20:56:02.249Z",
+   "assignees": [
+    "Apoorva Ankit"
+   ],
+   "customFields": {
+    "Book id": "legal-repository-import.add-from-connection"
+   }
+  },
+  {
+   "key": "LB-770",
+   "title": "Playbooks publish | Versions | Old owner and by name fields are removed from playbooks",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T08:17:25.948Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.obj-lb-playbook-old-member-fields"
+   }
+  },
+  {
+   "key": "LB-762",
+   "title": "Playbooks build | Clauses | Playbook sheet › Playbook sheet | A clause can have any number of fallbacks, not just four",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-19T08:17:25.931Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.obj-lb-playbook-clause-fallbacks"
+   }
+  },
+  {
+   "key": "LB-730",
+   "title": "Repository add | Add from drive | Google's Google Drive picker › the picker's own cancel button | Legal users can add signed files from SharePoint or Google Drive",
+   "status": "Dev Blocked",
+   "updatedAt": "2026-11-19T08:17:25.913Z",
+   "assignees": [
+    "Pranshu Lakhotia",
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "slice.legal-repository-import-add-from-connection"
+   }
+  },
+  {
+   "key": "LB-727",
+   "title": "Repository add",
+   "status": "In Dev",
+   "updatedAt": "2026-11-26T17:05:39.539Z",
+   "assignees": [
+    "Sujal Aggarwal"
+   ],
+   "customFields": {
+    "Book id": "feat.repository-add"
+   }
+  },
+  {
+   "key": "LB-619",
+   "title": "Cority | Identified issues/Enhancements",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-17T14:56:51.819Z",
+   "assignees": [],
+   "customFields": {}
+  },
+  {
+   "key": "LB-339",
+   "title": "The server checks who is reading before it returns any request data",
+   "status": "Dev Todo",
+   "updatedAt": "2026-11-20T09:51:52.739Z",
+   "assignees": [
+    "Naman Kumar"
+   ],
+   "customFields": {
+    "Book id": "legal-request.r.a-read-asks-who-is-reading"
+   }
+  }
+ ]
+}

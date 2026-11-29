@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "What Upload asks after Clavia checks a file",
+ "why": "The PM answers this. After Clavia researches an uploaded file, it asks the person how to go on. Its four choices: keep the file and list the suggestions, apply them, make the changes yourself, or only replace the placeholders.",
+ "question": "When an Upload note needs research, Clavia researches it and then asks how to go on. What does that card say?",
+ "options": [
+  "The card asks \"I checked <what was asked> and found N changes to suggest. How should I go on?\" Apply my suggestions is Recommended.",
+  "The same card and four choices, with Keep the file as it is Recommended.",
+  "The same question with the four choices and no Recommended."
+ ],
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: the card asks \"I checked <what was asked> and found N changes to suggest. How should I go on?\" Apply my suggestions is Recommended.",
+ "details": [
+  "Book question q.legal-template-upload-how-to-go-on-card-words, a two-way door",
+  "Answered by product",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-upload-how-to-go-on-card-words"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-upload-how-to-go-on-card-words",
+ "feature": "feat.template-upload",
+ "key": "question:q.legal-template-upload-how-to-go-on-card-words",
+ "priority": "medium"
+}

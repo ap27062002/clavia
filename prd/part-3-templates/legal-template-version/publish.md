@@ -418,7 +418,7 @@ sources:
 ```
 
 #### legal-template-version.publish.r.the-version-and-the-status-land-together · The version and the status land together
-**If** writing the version or setting the status fails part way, **then the system shall** undo the other, so the template never stands Published with no new version, nor holds a new version while still a Draft, and shall say the publish did not go through (recommended; open).
+**If** writing the version or setting the status fails part way, **then the system shall** undo the other, so the template never stands Published with no new version, nor holds a new version while still a Draft, and shall say the publish did not go through.
 
 ```rule
 id: legal-template-version.publish.r.the-version-and-the-status-land-together
@@ -427,12 +427,13 @@ uses: [legal-template.f.status, legal-template-version.f.number]
 cases: [part-done, call-fails]
 states: [legal-template.s.draft]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-template-version-is-its-own-row]
+status: decided
+decision: dec.2026-11-29.a-half-done-publish-is-undone
+questions: []
 examples: [legal-template-version.publish.x.the-status-write-fails]
 sources:
   - pm:request-2026-11-26-templates.md "Publishing makes the next version, sets Published, writes Activity, and says"
+  - pm:answers.md "the other is undone: no new version is kept, the template stays a Draft, and the person is told the publish did not go through"
 ```
 
 ## 3. Examples
@@ -765,6 +766,24 @@ proof: none
 | legal-template-version.publish.t.use-publish | screen.templates-list.status-cell-option | Use Publish to publish this template. | picking Published for a Draft in the Status cell, or in the Status row of Details (screen.template-page.detail-status-option), changes nothing; the Publish button on the template page (screen.template-page.publish) is the way to publish | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
 
 ## 8. Open questions
+
+```question
+id: q.legal-template-version-a-half-done-publish
+blocks: [legal-template-version.publish.r.the-version-and-the-status-land-together]
+ask: A version is a row of its own (dec.2026-11-29.a-template-version-is-its-own-row), so one Publish makes two writes, the version row and the template's status. If one lands and the other fails, what is left?
+options: [the other is undone: no new version is kept, the template stays a Draft, and the person is told the publish did not go through (recommended) | the version row stays and the template keeps its old status, as a playbook's publish does today (obj-lb-playbook-version.lb-playbook-publish.r.the-playbook-is-set-live-by-its-key); the next Publish puts that version in use | the status is set first, and a failed version write puts the status back]
+recommended: the other is undone: no new version is kept, the template stays a Draft, and the person is told the publish did not go through
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [engineering]
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "the other is undone: no new version is kept, the template stays a Draft, and the person is told the publish did not go through". Carried by dec.2026-11-29.a-half-done-publish-is-undone
+```
+
+Recommended because a template that stands Published with no new version, or holds a new version while
+still a Draft, would let Intake draft from wording nobody published. The answer that made versions rows
+of their own settles where they are kept, not what a half-done publish leaves.
 
 ```question
 id: q.legal-template-publish-while-open-in-word

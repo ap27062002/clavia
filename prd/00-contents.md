@@ -170,7 +170,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The six steps a template flow runs](part-3-templates/kinds-template-step.md) | kind.template-step | kinds | draft | 0 | 0 | 0 |
 | [The eight kinds of suggestion under a template reply](part-3-templates/kinds-template-suggestion.md) | kind.template-suggestion | kinds | draft | 0 | 0 | 0 |
 | [The three groups a value falls in, for what becomes a field](part-3-templates/kinds-template-value-group.md) | kind.template-value-group | kinds | draft | 0 | 0 | 0 |
-| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 73 | 0 | 19 |
+| [Legal template](part-3-templates/legal-template/00-about.md) | legal-template | thing | draft | 73 | 0 | 20 |
 | [Archive a template, with Undo](part-3-templates/legal-template/archive.md) | legal-template.archive | action | draft | 7 | 0 | 1 |
 | [Clone a template into a new draft](part-3-templates/legal-template/clone.md) | legal-template.clone | action | draft | 8 | 0 | 1 |
 | [Add a template to the library](part-3-templates/legal-template/create.md) | legal-template.create | action | removed | 3 | 0 | 1 |
@@ -189,7 +189,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Rework a template in its conversation when the change is one of scope](part-3-templates/legal-template/rework-with-chat.md) | legal-template.rework-with-chat | action | draft | 20 | 0 | 1 |
 | [Change a template's type, jurisdiction or language in Details](part-3-templates/legal-template/set-detail.md) | legal-template.set-detail | action | draft | 9 | 0 | 1 |
 | [Choose how a template's placeholders look](part-3-templates/legal-template/set-placeholder-style.md) | legal-template.set-placeholder-style | action | draft | 6 | 0 | 1 |
-| [Share a template as Editor or Commenter](part-3-templates/legal-template/share.md) | legal-template.share | action | draft | 13 | 1 | 6 |
+| [Share a template as Editor or Commenter](part-3-templates/legal-template/share.md) | legal-template.share | action | draft | 13 | 0 | 6 |
 | [Take a new version of a kept template from an uploaded file or signed contracts](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 10 | 0 | 3 |
 | [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 18 | 0 | 7 |
 | [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | draft | 34 | 0 | 2 |
@@ -209,7 +209,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Keep a tracked change to a template as a suggested change](part-3-templates/legal-template-suggestion/create.md) | legal-template-suggestion.create | action | draft | 10 | 0 | 2 |
 | [Reject a suggested change](part-3-templates/legal-template-suggestion/reject.md) | legal-template-suggestion.reject | action | draft | 2 | 0 | 0 |
 | [Template version](part-3-templates/legal-template-version/00-about.md) | legal-template-version | thing | draft | 11 | 0 | 7 |
-| [Publish a template, putting its latest version in use](part-3-templates/legal-template-version/publish.md) | legal-template-version.publish | action | draft | 18 | 1 | 6 |
+| [Publish a template, putting its latest version in use](part-3-templates/legal-template-version/publish.md) | legal-template-version.publish | action | draft | 18 | 0 | 7 |
 
 ## part-4-requests
 
@@ -879,6 +879,25 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Teams' legal channel gets no pinned Need legal? message](decisions/dec.2026-11-28.teams-keeps-no-pinned-need-legal.md) | dec.2026-11-28.teams-keeps-no-pinned-need-legal | decision | agreed | 0 | 0 | 0 |
 | [The new composer replaces the old ask box, and the model picker and the Apps menu come out with it](decisions/dec.2026-11-28.the-new-composer-replaces-the-old-one.md) | dec.2026-11-28.the-new-composer-replaces-the-old-one | decision | agreed | 0 | 0 | 0 |
 | [In Slack, the person confirms by typing yes or no in the thread, with no Raise request or Not now button](decisions/dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no.md) | dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no | decision | agreed | 0 | 0 | 0 |
+| [A publish whose second write fails is undone](decisions/dec.2026-11-29.a-half-done-publish-is-undone.md) | dec.2026-11-29.a-half-done-publish-is-undone | decision | agreed | 0 | 0 | 0 |
+| [A template version is a row of its own, written once, naming its template](decisions/dec.2026-11-29.a-template-version-is-its-own-row.md) | dec.2026-11-29.a-template-version-is-its-own-row | decision | agreed | 0 | 0 | 0 |
+| [Clavia uses one named service for web and legal search, sent only the allowed search words](decisions/dec.2026-11-29.one-named-research-service.md) | dec.2026-11-29.one-named-research-service | decision | agreed | 0 | 0 | 0 |
+| [A template's Activity lines keep ids and the event, and go with the template](decisions/dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template.md) | dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template | decision | agreed | 0 | 0 | 0 |
+| [Describe a template: 5 runs at once, 30 a day, a run under 1 dollar](decisions/dec.2026-11-29.template-describe-load-and-cost.md) | dec.2026-11-29.template-describe-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [Edit with Chat: 10 turns at once, 300 a day, a one-step turn under 10 cents and a change of scope under 1 dollar](decisions/dec.2026-11-29.template-edit-with-chat-load-and-cost.md) | dec.2026-11-29.template-edit-with-chat-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [Extract from signed contracts: 3 runs at once, 10 contracts a run, 20 runs a day, a run under 2 dollars](decisions/dec.2026-11-29.template-extract-load-and-cost.md) | dec.2026-11-29.template-extract-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [A template's fields stay a list in its row, and each version keeps its own copy](decisions/dec.2026-11-29.template-fields-stay-in-the-row.md) | dec.2026-11-29.template-fields-stay-in-the-row | decision | agreed | 0 | 0 | 0 |
+| [Read and change one template: 50 people at once, 2000 opens a day, an open under 0.1 cent](decisions/dec.2026-11-29.template-page-load-and-cost.md) | dec.2026-11-29.template-page-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [Share, comment and suggest: 20 people at once, 500 calls a day, a plain call under 0.1 cent and one through Clavia under 5 cents](decisions/dec.2026-11-29.template-review-load-and-cost.md) | dec.2026-11-29.template-review-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [A template's comment threads are legal_comment rows with a template id](decisions/dec.2026-11-29.template-threads-are-legal-comment-rows.md) | dec.2026-11-29.template-threads-are-legal-comment-rows | decision | agreed | 0 | 0 | 0 |
+| [Upload templates: 5 uploads at once, 50 files a day, a file under 30 cents](decisions/dec.2026-11-29.template-upload-load-and-cost.md) | dec.2026-11-29.template-upload-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [Open in Word and Download: 10 sessions at once, 100 opens and downloads a day, one under 0.5 cent](decisions/dec.2026-11-29.template-word-and-download-load-and-cost.md) | dec.2026-11-29.template-word-and-download-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [Publish and keep the library: 5 people at once, 50 calls a day, a call under 0.1 cent](decisions/dec.2026-11-29.templates-library-load-and-cost.md) | dec.2026-11-29.templates-library-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [Find a template: 50 people at once, 1000 list loads a day, a load under 0.1 cent](decisions/dec.2026-11-29.templates-list-load-and-cost.md) | dec.2026-11-29.templates-list-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [The model is given only what the person may open, for the run, and keeps nothing after it](decisions/dec.2026-11-29.the-model-sees-only-what-the-person-may-open.md) | dec.2026-11-29.the-model-sees-only-what-the-person-may-open | decision | agreed | 0 | 0 | 0 |
+| [A template's one share list is its conversation's chat share](decisions/dec.2026-11-29.the-template-share-list-is-the-chat-share.md) | dec.2026-11-29.the-template-share-list-is-the-chat-share | decision | agreed | 0 | 0 | 0 |
+| [The Word file is the draft's wording, kept in the app's own file storage](decisions/dec.2026-11-29.the-word-file-is-the-draft-wording.md) | dec.2026-11-29.the-word-file-is-the-draft-wording | decision | agreed | 0 | 0 | 0 |
+| [Templates in Intake: 30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent](decisions/dec.2026-11-29.use-template-load-and-cost.md) | dec.2026-11-29.use-template-load-and-cost | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
@@ -888,7 +907,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a short message after an action appears, and for how long](conventions/messages.md) | conv.messages | conventions | draft | 2 | 0 | 1 |
 | [How a money figure is shown, and what is behind it](conventions/money.md) | conv.money | conventions | draft | 4 | 0 | 0 |
 | [A control that is not built yet, and how to tell the three shapes apart](conventions/not-built-yet.md) | conv.not-built-yet | conventions | draft | 4 | 0 | 2 |
-| [How Clavia drafts and changes a template, in every template flow](conventions/template-drafting.md) | conv.template-drafting | conventions | draft | 124 | 2 | 12 |
+| [How Clavia drafts and changes a template, in every template flow](conventions/template-drafting.md) | conv.template-drafting | conventions | draft | 124 | 0 | 13 |
 
 ## journeys.md
 

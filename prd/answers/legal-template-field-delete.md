@@ -102,7 +102,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.field-deleted](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.field-deleted: who, when, and the field's name. Copies: legal-template-field.f.name. Name readable after the target is deleted: yes: the row keeps the name it copied. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.field-deleted](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.field-deleted: who, when, and the field's name. Copies: legal-template-field.f.name. Name readable after the target is deleted: yes: the row keeps the name it copied. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type deleted a field (also when Delete Placeholder took the last place) (kind.legal-template-activity.field-deleted); see [kind.legal-template-activity.field-deleted](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -134,7 +134,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-update-same-time](../part-3-templates/legal-template/update.md) (two-way door, answered): Two legal admins editing the same template at the same moment can each write a version of the fields that leaves out the other's change — the same shape of race legal-document.update already accepts for a document's rename. Is that acceptable here too, or does a template's own edit need a guard? If no answer: acceptable, for the same reason the document rename race is: a lost edit is a small, visible mistake, and whoever notices redoes it.
 
 See also: [the legal-template-field page](../part-3-templates/legal-template-field/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

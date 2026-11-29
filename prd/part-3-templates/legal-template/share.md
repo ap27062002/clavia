@@ -41,8 +41,8 @@ The list Share writes is one list with the template conversation's chat share
 a Commenter is a Commenter in both, and an Admin or Contributor added in the chat shows here as Editor.
 Who shares from the chat side (the owner, a chat Admin or a Legal Admin) is part-1's chat share
 (dec.2026-10-31.chat-sharing-follows-the-enterprise-chat), for a template's chat as
-dec.2026-11-27.a-chat-admin-shares-a-templates-chat settles. Where the one list is stored is
-q.legal-template-where-the-share-list-lives. Unlike Playbook, there is one list, not two. Clavia never
+dec.2026-11-27.a-chat-admin-shares-a-templates-chat settles. The one list is the conversation's chat share,
+and the template row keeps nothing (dec.2026-11-29.the-template-share-list-is-the-chat-share). Unlike Playbook, there is one list, not two. Clavia never
 shares a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Nothing of it is
 built (`ours: no-code-yet`).
 
@@ -209,7 +209,7 @@ sources:
 ```
 
 #### legal-template.share.r.a-share-changes-only-the-list · A share changes only the list, kept on the template's conversation
-**When** someone who may share adds, changes or removes a person, **the system shall** write that change to the template's one share list, kept as its conversation's chat share, starting a conversation for a template that has none, and leave its owner, its status, its wording and its Last updated as they were (recommended; open).
+**When** someone who may share adds, changes or removes a person, **the system shall** write that change to the template's one share list, kept as its conversation's chat share, starting a conversation for a template that has none, and leave its owner, its status, its wording and its Last updated as they were.
 
 ```rule
 id: legal-template.share.r.a-share-changes-only-the-list
@@ -218,12 +218,13 @@ uses: [legal-template.f.shared-with, legal-template.f.conversation, legal-templa
 cases: [link]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-template-where-the-share-list-lives]
+status: decided
+decision: dec.2026-11-29.the-template-share-list-is-the-chat-share
+questions: []
 examples: [legal-template.share.x.sharing-a-clone-starts-its-conversation]
 sources:
   - pm:request-2026-11-26-templates.md "**List Share and chat share are one list.** Someone added as Admin or Contributor on the template's chat appears in list Share as **Editor**; someone added as Editor in list Share appears in the chat as **Contributor**; **Commenter** is the same in both."
+  - pm:answers.md "the conversation chat share is the one list; a template with no conversation gets one at its first share, and the template row keeps nothing"
 ```
 
 Sharing never moves Last updated (legal-template.r.last-updated-moves-on-every-change-and-never-on-use).

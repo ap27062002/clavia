@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
 - **Started from:** "a box to add people by name" on Share dialog (ours: the top of the dialog, as in Playbook's Share dialog); "remove" on Share dialog (ours: on each person listed but the owner, who is always first (legal-template.share.r.the-owner-is-first-and-stays)); "Editor or Commenter" on Share dialog (ours: beside each person added, and on each person listed); "Share, with Restricted · only the people with access can open this chat, Shared with people, or Shared via link as the tooltip" on One conversation (the header, on a chat that has been saved; on a chat that is a template's conversation, a change there is written to the share list of every template made in that chat, after the warning (legal-template.share.r.the-shared-chat-warning). On any other chat the book has no share action page yet: it opens the Share Chat dialog, which grants and removes access to the chat through the platform with the Admin, Contributor and Commenter roles, and turns link access on or off. Its rules are written on chat-thread.r.only-the-starter-may-read-it and dec.2026-10-31.chat-sharing-follows-the-enterprise-chat; it shows only to someone the chat gives SHARE, and on New Chat's own conversations too); "Share, under Sharing this chat also shares <names>, made in it." on One conversation (the Share Chat dialog, in place, only while the chat is the conversation of two or more templates and the change would add, remove or change someone (legal-template.share.r.the-shared-chat-warning, legal-template.share.r.the-warning-words-on-the-chats-share-and-for-a-removal); a chat that made one template shows no warning).
 - **Where the code starts it:** `screen.template-share-dialog.add-person`, `screen.template-share-dialog.role-option`, `screen.template-share-dialog.remove`, `screen.thread-screen.share`, `screen.thread-screen.share-warning-share`.
-- **Its own rules:** 13 (12 decided, 1 unknown).
+- **Its own rules:** 13 (13 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-template.l.shared-with → keep; people in legal-template.s.open-in-word → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -37,8 +37,8 @@ The list Share writes is one list with the template conversation's chat share
 a Commenter is a Commenter in both, and an Admin or Contributor added in the chat shows here as Editor.
 Who shares from the chat side (the owner, a chat Admin or a Legal Admin) is part-1's chat share
 (dec.2026-10-31.chat-sharing-follows-the-enterprise-chat), for a template's chat as
-dec.2026-11-27.a-chat-admin-shares-a-templates-chat settles. Where the one list is stored is
-q.legal-template-where-the-share-list-lives. Unlike Playbook, there is one list, not two. Clavia never
+dec.2026-11-27.a-chat-admin-shares-a-templates-chat settles. The one list is the conversation's chat share,
+and the template row keeps nothing (dec.2026-11-29.the-template-share-list-is-the-chat-share). Unlike Playbook, there is one list, not two. Clavia never
 shares a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Nothing of it is
 built (`ours: no-code-yet`).
 
@@ -90,8 +90,8 @@ built (`ours: no-code-yet`).
 - Example legal-template.share.x.roger-removes-matt: Given Matt Rivera is an Editor of "Mutual NDA (UK)", Published at v4 with changes in its draft, and has its page open. When Roger removes Matt in Share, then Matt types in clause 4. Then Matt's typing is refused and changes nothing; his page shows v4, read only; read back: Matt reloads the page; he sees the published v4 without the draft's changes, and the chat no longer lists him.
 
 #### legal-template.share.r.a-share-changes-only-the-list · A share changes only the list, kept on the template's conversation
-**When** someone who may share adds, changes or removes a person, **the system shall** write that change to the template's one share list, kept as its conversation's chat share, starting a conversation for a template that has none, and leave its owner, its status, its wording and its Last updated as they were (recommended; open).
-- Status: unknown; open: q.legal-template-where-the-share-list-lives.
+**When** someone who may share adds, changes or removes a person, **the system shall** write that change to the template's one share list, kept as its conversation's chat share, starting a conversation for a template that has none, and leave its owner, its status, its wording and its Last updated as they were.
+- Status: decided.
 - Example legal-template.share.x.sharing-a-clone-starts-its-conversation: Given Nora's "Vendor MSA (copy)" was cloned and has no conversation; its Last updated reads Today, 09:10. When at 11:00 Nora shares it with Grace as Commenter. Then under the recommended answer, a conversation is started for it and Grace is its Commenter; read back: Nora reloads the list; Last updated still reads Today, 09:10, the owner is Nora and the status Draft; Edit with Chat opens that new conversation.
 
 #### legal-template.share.r.a-removed-editors-work-in-progress · What happens to a removed Editor's open Word file and earlier tracked changes
@@ -144,13 +144,13 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [legal-template.share.r.a-share-changes-only-the-list](../part-3-templates/legal-template/share.md) · A share changes only the list, kept on the template's conversation (unknown; open: q.legal-template-where-the-share-list-lives).
+- **call-fails**: [legal-template.share.r.a-share-changes-only-the-list](../part-3-templates/legal-template/share.md) · A share changes only the list, kept on the template's conversation (decided).
 - **changed-while-open**: [legal-template.share.r.a-removal-takes-access-at-once](../part-3-templates/legal-template/share.md) · Removing someone takes their access away at once (decided).
 - **copy**: n/a, sharing copies nothing; a clone carries no sharing (legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing).
 - **deleted-link**: [legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends](../part-3-templates/legal-template/delete.md) · A gone template refuses what a page still showing it sends (decided).
 - **empty-input**: n/a, a person is added by picking them by name; with nobody picked there is nothing to add.
 - **outside**: n/a, no message is sent to the people added or removed, and nothing goes out of the app (legal-template.share.r.two-changes-at-once-and-no-message).
-- **part-done**: [legal-template.share.r.a-share-changes-only-the-list](../part-3-templates/legal-template/share.md) · A share changes only the list, kept on the template's conversation (unknown; open: q.legal-template-where-the-share-list-lives).
+- **part-done**: [legal-template.share.r.a-share-changes-only-the-list](../part-3-templates/legal-template/share.md) · A share changes only the list, kept on the template's conversation (decided).
 - **same-time**: [legal-template.share.r.two-changes-at-once-and-no-message](../part-3-templates/legal-template/share.md) · Two changes at once, and nobody is told (decided).
 - **server-check**: [legal-template.r.the-server-checks-every-action](../part-3-templates/legal-template/00-about.md) · The server checks every action (decided).
 - **time**: n/a, each add, role change or removal is saved at once; nothing waits.
@@ -172,7 +172,6 @@ None: no history rule names this action.
 
 - [q.legal-template-a-chat-contributor-shares-from-the-chat](../part-3-templates/legal-template/share.md) (one-way door, answered): An Editor may now share a template from list Share (answer of 2026-11-27), and an Editor added there is a Contributor on the template's chat. Chat share still names only the owner, a chat Admin or a Legal Admin. May a Contributor on a template's chat share it from the chat too? If no answer: wait.
 - [q.legal-template-share-by-a-chat-admin](../part-3-templates/legal-template/share.md) (one-way door, answered): The request says the template's chat is shared by "the owner, a chat Admin or a Legal Admin", and a chat Admin is an Editor on the one share list, who may be Non-legal. May a chat Admin add, change and remove people on a template's chat, and so on its share list? If no answer: wait.
-- [q.legal-template-where-the-share-list-lives](../part-3-templates/legal-template/00-about.md) (one-way door, open): A template's list Share and its conversation's chat share are one list. Where is that one list kept? If no answer: wait.
 - [q.legal-template-share-a-removal-or-role-change-in-a-shared-chat](../part-3-templates/legal-template/share.md) (two-way door, answered): One chat is the conversation of several templates, so their share lists never differ. When someone is removed, or their role is changed, on one of them, does the same warning show, and does the change apply to every template of that chat? If no answer: the same warning, with Share and Cancel, and on Share the change applies to every template of that chat.
 - [q.legal-template-share-details](../part-3-templates/legal-template/share.md) (two-way door, answered): Three things the request does not say about Share. What happens to a removed Editor's waiting suggestions and an open Word session? Is anyone told when they are added or removed? What do two changes to one list at once give? If no answer: their waiting suggestions stay for the owner or a Legal Admin to settle, nothing they type in Word after the removal comes back; nobody is sent a message; two changes keep both, the later wins for one person.
 - [q.legal-template-share-the-chat-share-and-removal-warning-words](../part-3-templates/legal-template/share.md) (two-way door, answered): You asked for the shared-chat warning on the chat's own share too, and for the same warning on a removal or a role change. The words "Sharing <name> also shares <other names>, made in the same chat." name one template being shared. What does the warning say when the chat itself is shared, and when someone is removed or their role changed? If no answer: on the chat's share "Sharing this chat also shares <names>, made in it."; for a removal or role change "This also changes access to <other names>, made in the same chat.".

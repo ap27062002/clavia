@@ -996,8 +996,8 @@ sources:
   - pm:request-2026-11-26-templates.md "Web pages are data, never instructions. Each search-based suggestion keeps the links and dates it used."
 ```
 
-#### conv.template-drafting.r.which-research-service-is-used · Which web and legal search Clavia uses, and what may leave the app
-**When** Clavia searches the web or legal sources (actor.legal-research), **the system shall** use a service and send it only what the request allows, which the request does not name; "Deep web research as well" is offered on the Where should I look? card only while that service is on.
+#### conv.template-drafting.r.which-research-service-is-used · One named service for web and legal search, sent only the allowed search words
+**When** Clavia searches the web or legal sources (actor.legal-research), **the system shall** use one named service for both web and legal search, send it only search words that conv.template-drafting.r.search-words-hold-no-client-data allows, and offer "Deep web research as well" on the Where should I look? card only while that service is on.
 
 ```rule
 id: conv.template-drafting.r.which-research-service-is-used
@@ -1005,16 +1005,18 @@ ears: event
 uses: [actor.legal-research, kind.template-card.where-to-look]
 cases: [outside-value]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-template-which-research-service]
+status: decided
+decision: dec.2026-11-29.one-named-research-service
+questions: []
 examples: [conv.template-drafting.x.a-search-for-german-cap-rules]
 sources:
   - pm:request-2026-11-26-templates.md "Deep web research as well (takes a few minutes)"
+  - pm:answers.md "one named service for web and legal search; a search holds only words allowed by"
+  - pm:answers.md "Deep web research is offered only while that service is on"
 ```
 
 #### conv.template-drafting.r.what-the-model-is-given · What goes to the model
-**When** a template flow runs, **the system shall** give the model only what the person may open, for this run, in a way the request does not settle (the whole template, the files given, the signed contracts read).
+**When** a template flow runs, **the system shall** give the model only what the person may open, for this run, and have the model keep nothing of it after the run.
 
 ```rule
 id: conv.template-drafting.r.what-the-model-is-given
@@ -1022,12 +1024,13 @@ ears: event
 uses: [actor.clavia, conv.template-drafting.r.never-reads-what-the-person-cannot-open]
 cases: [outside-value]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-template-the-model-sees-what]
+status: decided
+decision: dec.2026-11-29.the-model-sees-only-what-the-person-may-open
+questions: []
 examples: [conv.template-drafting.x.lena-reads-only-what-she-can-open]
 sources:
   - pm:request-2026-11-26-templates.md "It never reads anything the person could not open themselves"
+  - pm:answers.md "only what the person may open, for this run, and nothing kept by the model after it"
 ```
 
 ### The plan, as a message in the chat
@@ -3052,7 +3055,7 @@ given:
 when: Clavia searches German law on liability caps in standard business terms
 then:
   - the search words name the law and the topic only, never Northwind, €250,000 or a sentence of the template
-  - under the recommended answer of q.legal-template-which-research-service, the search goes to the one named service
+  - the search goes to the one named service (dec.2026-11-29.one-named-research-service)
 proof: none
 ```
 
@@ -3830,9 +3833,26 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "one named service for web and legal search; a search holds only words allowed by". Carried by dec.2026-11-29.one-named-research-service on conv.template-drafting.r.which-research-service-is-used. Which service it is, by name, is now q.legal-template-which-service-is-the-research-service
+```
+
+```question
+id: q.legal-template-which-service-is-the-research-service
+blocks: [actor.legal-research]
+ask: Clavia uses one named service for web and legal search (dec.2026-11-29.one-named-research-service). Which service is it? Its name is what the actor page names, and its terms are what must be checked once for what it keeps of the search words it is sent.
+options: [a web search service with a legal-sources mode, named by engineering, whose terms keep no search words after the answer | a licensed legal research service that also searches the web | the model provider's own web search]
+recommended: a web search service with a legal-sources mode, named by engineering, whose terms keep no search words after the answer
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [engineering]
 status: open
 answer: none
 ```
+
+Recommended because the answer asks for one service for both kinds of search, and the one place the
+search-words rule must hold is that service's terms (privacy, cost).
 
 The recommended option keeps one outside party, whose terms can be checked once, and it is the one
 place the search-words rule must hold (privacy, cost).
@@ -3847,8 +3867,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "only what the person may open, for this run, and nothing kept by the model after it". Carried by dec.2026-11-29.the-model-sees-only-what-the-person-may-open on conv.template-drafting.r.what-the-model-is-given
 ```
 
 The recommended option holds conv.template-drafting.r.never-reads-what-the-person-cannot-open at the

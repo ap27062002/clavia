@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "What Clavia's model may read in a template flow",
+ "why": "Engineering answers this. Describe, Upload, Extract and Edit with Chat send templates and signed contracts to the model. Private data must not reach it, or stay with it, beyond what we agree.",
+ "question": "What goes to the model in a template flow: the whole template, the files given, the signed contracts read? Is anything kept by the model after the run?",
+ "options": [
+  "Only what the person may open, for this run, and nothing kept by the model after it.",
+  "Only the parts Clavia needs for the step (the clauses touched, the passages read), and nothing kept.",
+  "Everything the person may open, kept by the model provider for its usual time."
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: only what the person may open, for this run, and nothing kept by the model after it.",
+ "details": [
+  "Book question q.legal-template-the-model-sees-what, a one-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-the-model-sees-what"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-the-model-sees-what",
+ "feature": "feat.template-describe",
+ "key": "question:q.legal-template-the-model-sees-what",
+ "priority": "high"
+}

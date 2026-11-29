@@ -684,7 +684,7 @@ template made from the conversation is made by Describe in a new chat, with this
 |---|---|---|
 | legal-template.rework-with-chat.k.same-time | same-time | conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph |
 | legal-template.rework-with-chat.k.copy | copy | legal-template.rework-with-chat.r.a-new-template-from-the-conversation |
-| legal-template.rework-with-chat.k.outside | outside | q.legal-template-which-research-service |
+| legal-template.rework-with-chat.k.outside | outside | conv.template-drafting.r.which-research-service-is-used |
 | legal-template.rework-with-chat.k.who-may | who-may | legal-template.edit-with-chat.r.who-may-send |
 | legal-template.rework-with-chat.k.server-check | server-check | legal-template.edit-with-chat.r.who-may-send |
 | legal-template.rework-with-chat.k.time | time | legal-template.rework-with-chat.r.case-change-in-the-law |
@@ -693,7 +693,7 @@ template made from the conversation is made by Describe in a new chat, with this
 | legal-template.rework-with-chat.k.empty-input | empty-input | n/a: a rework starts only from an ask that legal-template.edit-with-chat read as a change of scope |
 | legal-template.rework-with-chat.k.deleted-link | deleted-link | legal-template.edit-with-chat.r.a-deleted-templates-chat-takes-no-change |
 | legal-template.rework-with-chat.k.read-cap | read-cap | legal-template.describe.r.case-known-type-we-dont-have |
-| legal-template.rework-with-chat.k.outside-value | outside-value | q.legal-template-which-research-service |
+| legal-template.rework-with-chat.k.outside-value | outside-value | conv.template-drafting.r.which-research-service-is-used |
 | legal-template.rework-with-chat.k.outside-must-not-hold | outside-must-not-hold | conv.template-drafting.r.search-words-hold-no-client-data |
 | legal-template.rework-with-chat.k.numeric-range | numeric-range | legal-template-version.r.version-numbers-are-never-reused |
 

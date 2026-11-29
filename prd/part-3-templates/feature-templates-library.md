@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.requester]
-load: [q.feat-templates-library-load-and-cost]
-cost: [q.feat-templates-library-load-and-cost]
+load: [target.templates-library-load]
+cost: [cost.templates-library-call]
 ---
 
 # Publish and keep the library
@@ -62,7 +62,9 @@ This page kept its id when Hitansh Chandra's request of 26 Nov 2026 rescoped it 
 None: no timer or program changes a template's status or versions; each change on this page starts from a person's control.
 
 ## 5. Targets
-None: publishing, archiving and cloning have no number set yet; see the load question below.
+| target | why it matters here |
+|---|---|
+| target.templates-library-load | Publishing, archiving, restoring, deleting and cloning templates carry their expected use with no call refused or queued for load: 5 people at once; 50 calls a day; the cost of one is cost.templates-library-call (dec.2026-11-29.templates-library-load-and-cost) |
 
 ## 6. Slices
 None: the Templates part has no slices yet.
@@ -80,8 +82,8 @@ default_if_no_answer: 5 people at once, 50 calls a day, a call under 0.1 cent
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "5 people at once, 50 calls a day, a call under 0.1 cent". Carried by dec.2026-11-29.templates-library-load-and-cost
 ```
 
 ```question

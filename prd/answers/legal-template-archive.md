@@ -111,7 +111,7 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
   - Rule [legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere](../part-3-templates/legal-template/archive.md) · An archived template is read only and offered nowhere (its words are above).
 - **legal-template-comment.l.template** (legal-template-comment stores it at planned `templateId`): **keep**. Home: [legal-template-comment.l.template](../part-3-templates/legal-template-comment/00-about.md).
   - Rule [legal-template.archive.r.archive-keeps-versions-comments-and-activity](../part-3-templates/legal-template/archive.md) · Archive keeps versions, comments, activity, fields and waiting suggestions (its words are above).
-- **legal-template-field.l.template** (legal-template-field stores it at the parent row: the item sits in its template's `fieldList` (q.legal-template-field-stays-in-the-row)): **keep**. Home: [legal-template-field.l.template](../part-3-templates/legal-template-field/00-about.md).
+- **legal-template-field.l.template** (legal-template-field stores it at the parent row: the item sits in its template's `fieldList` (dec.2026-11-29.template-fields-stay-in-the-row)): **keep**. Home: [legal-template-field.l.template](../part-3-templates/legal-template-field/00-about.md).
   - Rule [legal-template.archive.r.archive-keeps-versions-comments-and-activity](../part-3-templates/legal-template/archive.md) · Archive keeps versions, comments, activity, fields and waiting suggestions (its words are above).
 - **legal-template-suggestion.l.template** (legal-template-suggestion stores it at planned `templateId`): **keep**. Home: [legal-template-suggestion.l.template](../part-3-templates/legal-template-suggestion/00-about.md).
   - Rule [legal-template.archive.r.archive-keeps-versions-comments-and-activity](../part-3-templates/legal-template/archive.md) · Archive keeps versions, comments, activity, fields and waiting suggestions (its words are above).
@@ -139,7 +139,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 6. History rows it writes
 
-- [legal-template.history.archived](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.archived: who and when. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.archived](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.archived: who and when. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type archived (kind.legal-template-activity.archived); see [kind.legal-template-activity.archived](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -169,7 +169,6 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-archive-while-open-in-word](../part-3-templates/legal-template/archive.md) (two-way door, answered): Someone has the template open in Word when it is archived. What happens to their changes not yet back? If no answer: the session's changes go into the draft first (as suggestions for an Editor), then it is read only.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -99,7 +99,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.version-restored](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.version-restored: who, when, and the version restored into the draft. Copies: legal-template-version.f.number. Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.version-restored](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.version-restored: who, when, and the version restored into the draft. Copies: legal-template-version.f.number. Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type restored vN into the draft (kind.legal-template-activity.version-restored); see [kind.legal-template-activity.version-restored](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -135,7 +135,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-restore-a-version-while-others-work](../part-3-templates/legal-template/restore-a-version.md) (two-way door, answered): A version is restored into the draft while someone else is typing in it or has it open in Word. What happens to their work? If no answer: an open Word session's changes come into the draft first, then the version replaces the draft, and everyone sees the restored draft at once.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

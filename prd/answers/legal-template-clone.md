@@ -141,7 +141,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.cloned](../part-3-templates/legal-template/00-about.md): one row on the copy, of kind kind.legal-template-activity.cloned: who and when, and the original's id. The original's name is read live, so a deleted original shows the deleted state. Copies: n/a: ids only. Name readable after the target is deleted: no: the original's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.cloned](../part-3-templates/legal-template/00-about.md): one row on the copy, of kind kind.legal-template-activity.cloned: who and when, and the original's id. The original's name is read live, so a deleted original shows the deleted state. Copies: n/a: ids only. Name readable after the target is deleted: no: the original's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type cloned this from <name> (on the copy, naming the original) (kind.legal-template-activity.cloned); see [kind.legal-template-activity.cloned](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -171,7 +171,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-clone-with-no-published-version](../part-3-templates/legal-template/clone.md) (two-way door, answered): Someone who is not the owner copies the published version. A template that was never published has none. May they clone it? If no answer: Clone is offered to them only when a published version exists; the owner may always clone.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

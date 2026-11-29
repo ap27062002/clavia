@@ -1,0 +1,11 @@
+{
+  "tool": "create_comments",
+  "args": {
+    "comments": [
+      {
+        "issue": "LB-1100",
+        "body": "Answer: A, decided by Vinay Khatri on 29 Nov 2026. A template's fields stay a list inside the template row: each item a name, an example and a key. Each version keeps its own copy. Why: Intake keeps reading the list as today, and fields are always read with their template."
+      }
+    ]
+  }
+}

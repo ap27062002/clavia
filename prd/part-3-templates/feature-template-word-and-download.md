@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.requester, actor.editor-connector, timer.editor-idle]
-load: [q.feat-template-word-and-download-load-and-cost]
-cost: [q.feat-template-word-and-download-load-and-cost]
+load: [target.template-word-and-download-load]
+cost: [cost.template-word-open-or-download]
 ---
 
 # Open in Word and Download
@@ -37,7 +37,9 @@ When I would rather work on a template in Word, or need it as a file, I want to 
 | feat.template-word-and-download.work.file-changed | the editor connector says the Word file changed | actor.editor-connector | legal-template.reclaim-into-the-draft |
 
 ## 5. Targets
-None: Word sessions and downloads have no numbers set yet; they are asked below.
+| target | why it matters here |
+|---|---|
+| target.template-word-and-download-load | Open in Word and Download carry their expected use with no open or download refused or queued for load: 10 Word sessions at once; 100 opens and downloads a day; the cost of one is cost.template-word-open-or-download (dec.2026-11-29.template-word-and-download-load-and-cost) |
 
 ## 6. Slices
 None: Word and Download have no slice yet.
@@ -55,6 +57,6 @@ default_if_no_answer: 10 sessions at once, 100 opens and downloads a day, one un
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "10 sessions at once, 100 opens and downloads a day, one under 0.5 cent". Carried by dec.2026-11-29.template-word-and-download-load-and-cost
 ```

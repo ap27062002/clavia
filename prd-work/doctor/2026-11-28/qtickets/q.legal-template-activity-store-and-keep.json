@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "Where a template's Activity lines are kept, and for how long",
+ "why": "Engineering answers this. Every template action writes an Activity line, and one names a counterparty who may be a person. Nothing that writes history can be built until we know what each line keeps and how long.",
+ "question": "Where are a template's Activity lines kept, what may each copy, and how long do they stay? One line names a counterparty, who may be a person.",
+ "options": [
+  "Ids and the event only, plus the detail value, field and style names, and the counterparty as typed. Kept as long as the template, and erased with it.",
+  "The same, but the line for a draft made keeps no counterparty and reads \"made a draft\".",
+  "The same as the first, and a counterparty who is a person is hidden after 2 years."
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: ids and the event only, plus the detail value, field and style names, and the counterparty as typed. Kept with the template, and erased with it.",
+ "details": [
+  "Book question q.legal-template-activity-store-and-keep, a one-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-activity-store-and-keep"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-activity-store-and-keep",
+ "feature": "feat.template-page",
+ "key": "question:q.legal-template-activity-store-and-keep",
+ "priority": "high"
+}

@@ -84,7 +84,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.comment-deleted](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.comment-deleted: who deleted it and when, and the thread's id; never the comment's words. The thread's commented line is shown with a deleted mark from then on, since its thread is gone. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.comment-deleted](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.comment-deleted: who deleted it and when, and the thread's id; never the comment's words. The thread's commented line is shown with a deleted mark from then on, since its thread is gone. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type deleted a comment (never the comment's words; the thread's commented line then shows a deleted mark) (kind.legal-template-activity.comment-deleted); see [kind.legal-template-activity.comment-deleted](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -114,7 +114,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-comment-delete-and-its-activity-line](../part-3-templates/legal-template-comment/delete.md) (one-way door, answered): A thread is deleted, and its Undo is gone. The template's Activity has a line saying who commented and when (ids only, never the words). Does that line stay? If no answer: wait.
 - [q.legal-template-comment-delete-asks-first](../part-3-templates/legal-template-comment/delete.md) (two-way door, answered): Does Delete thread ask before it deletes a thread and its replies? If no answer: no: it deletes at once, and Undo shows for 10 seconds.
 

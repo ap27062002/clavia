@@ -1024,7 +1024,7 @@ Field, detail and suggestion changes are their own actions, each with its own ri
 |---|---|---|
 | legal-template.edit-with-chat.k.same-time | same-time | conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph |
 | legal-template.edit-with-chat.k.copy | copy | n/a: an edit changes one template; copying is legal-template.clone, and a new template for another country or language is legal-template.rework-with-chat |
-| legal-template.edit-with-chat.k.outside | outside | q.legal-template-the-model-sees-what |
+| legal-template.edit-with-chat.k.outside | outside | conv.template-drafting.r.what-the-model-is-given |
 | legal-template.edit-with-chat.k.who-may | who-may | legal-template.edit-with-chat.r.who-may-send |
 | legal-template.edit-with-chat.k.server-check | server-check | legal-template.edit-with-chat.r.who-may-send |
 | legal-template.edit-with-chat.k.time | time | n/a: the change is made when Clavia's reply ends; nothing waits on a clock |
@@ -1035,7 +1035,7 @@ Field, detail and suggestion changes are their own actions, each with its own ri
 | legal-template.edit-with-chat.k.empty-input | empty-input | n/a: an empty box cannot be sent (chat-thread.ask), so no edit starts with no words; words Clavia cannot read as a change are legal-template.edit-with-chat.r.ask-not-understood |
 | legal-template.edit-with-chat.k.deleted-link | deleted-link | legal-template.edit-with-chat.r.a-deleted-templates-chat-takes-no-change |
 | legal-template.edit-with-chat.k.read-cap | read-cap | n/a: an edit reads the one template it changes, whole, and the one file attached to the message |
-| legal-template.edit-with-chat.k.outside-value | outside-value | q.legal-template-the-model-sees-what |
+| legal-template.edit-with-chat.k.outside-value | outside-value | conv.template-drafting.r.what-the-model-is-given |
 | legal-template.edit-with-chat.k.outside-must-not-hold | outside-must-not-hold | conv.template-drafting.r.search-words-hold-no-client-data |
 | legal-template.edit-with-chat.k.numeric-range | numeric-range | legal-template-version.r.version-numbers-are-never-reused |
 

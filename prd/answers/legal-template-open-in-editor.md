@@ -154,7 +154,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.opened-in-word](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.opened-in-word: who and when. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.opened-in-word](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.opened-in-word: who and when. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type opened in Word (kind.legal-template-activity.opened-in-word); see [kind.legal-template-activity.opened-in-word](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -189,7 +189,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-open-in-editor-folder-made-then-file-fails](../part-3-templates/legal-template/open-in-editor.md) (one-way door, answered): Opening a template can write two things in one run: the shared library folder, when this is the workspace's first ever template open, and the template's own editor-file. If the folder is made but creating the file inside it then fails, is the half-made folder kept for the next attempt to reuse, or rolled back? legal-document.open-in-editor asked the same question of its own per-request folder and left it to the developers. If no answer: wait.
 - [q.legal-template-open-in-word-fallback-activity](../part-3-templates/legal-template/open-in-editor.md) (two-way door, answered): Open in Word writes "opened in Word" in Activity, and with no editor connected it falls back to a download, which writes no Activity line. What does a fallback write? If no answer: nothing: no Word was opened, and a download writes no line.
 - [q.legal-template-open-in-word-open-points](../part-3-templates/legal-template/open-in-editor.md) (two-way door, answered): Two things the request does not say about Open in Word. Is it offered on an Archived template or an older version on show? And the one Word file is shared, while each Editor sees only their own suggestions: whose marks does the file hold? If no answer: not offered while read only, Download stays; the file holds the draft without anyone's waiting suggestions, each Editor's tracked changes come back as their suggestions, and two Editors in it at once see each other's while both are in.

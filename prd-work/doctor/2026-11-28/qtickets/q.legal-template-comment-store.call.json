@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How a template's comment threads are stored",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. Comments on templates cannot be built until we know where a thread and its replies are saved.\n\n**Question for the PM**\nHow are a template's comment threads stored: as Intake's legal comment rows with a template id, or as a table of their own?\nA. Legal comment rows with a template id, as playbook comments are. One row is one thread, with its replies inside.\nB. A table of their own, one row per thread, with the same shape.\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: legal comment rows with a template id, as playbook comments are. One row is one thread, with its replies inside.\n\n**For the developer**\n- Book question q.legal-template-comment-store, a one-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-comment-store`\n\nBook text version: 682e053a8e8b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-comment-store"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-comment-store"
+      }
+    ]
+  }
+}

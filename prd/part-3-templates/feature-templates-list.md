@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.requester]
-load: [q.feat-templates-list-load-and-cost]
-cost: [q.feat-templates-list-load-and-cost]
+load: [target.templates-list-load]
+cost: [cost.templates-list-load]
 old_ids: [feat.templates-library.scope.clone -> feat.templates-list.scope.clone]
 ---
 
@@ -66,7 +66,9 @@ Nothing of the list is built; today's screens keep a browser list of their own (
 None: the list starts nothing on its own. What it reads, and for whom, is on legal-template/00-about.md.
 
 ## 5. Targets
-None: no target with a number is set for the Templates list yet. How many people use it at once, how often, and what one load may cost is the question below.
+| target | why it matters here |
+|---|---|
+| target.templates-list-load | The Templates list carries its expected use with no load refused or queued for load: 50 people at once; 1000 list loads a day; the cost of one is cost.templates-list-load (dec.2026-11-29.templates-list-load-and-cost) |
 
 ## 6. Slices
 None: no slice is written yet for part-3-templates.
@@ -84,6 +86,6 @@ default_if_no_answer: 50 people at once, 1000 list loads a day, a load under 0.1
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "50 people at once, 1000 list loads a day, a load under 0.1 cent". Carried by dec.2026-11-29.templates-list-load-and-cost
 ```

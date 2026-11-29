@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How busy and how costly may Extract from signed contracts be",
+ "why": "Engineering answers this. The build needs a number for how much Extract from signed contracts is used at once and each day. It also needs what one run may cost, to set limits.",
+ "question": "How many extracts run at once, how many signed contracts go into one, how many a day, and what may one run cost?",
+ "options": [
+  "3 runs at once, 10 contracts a run, 20 runs a day, a run under 2 dollars",
+  "10 runs at once, 50 contracts a run, 100 runs a day, a run under 10 dollars"
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: 3 runs at once, 10 contracts a run, 20 runs a day, a run under 2 dollars.",
+ "details": [
+  "Book question q.feat-template-extract-load-and-cost, a two-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.feat-template-extract-load-and-cost"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.feat-template-extract-load-and-cost",
+ "feature": "feat.template-extract",
+ "key": "question:q.feat-template-extract-load-and-cost",
+ "priority": "medium"
+}

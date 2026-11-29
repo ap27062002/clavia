@@ -641,7 +641,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.templates-list.k.partly-loaded | partly-loaded | legal-template.r.the-list-loads-as-the-intake-list-does |
 | screen.templates-list.k.piece-fails | piece-fails | legal-template.r.the-list-loads-as-the-intake-list-does |
 | screen.templates-list.k.empty-states | empty-states | legal-template.r.empty-no-templates-yet |
-| screen.templates-list.k.speed | speed | q.feat-templates-list-load-and-cost |
+| screen.templates-list.k.speed | speed | target.templates-list-load |
 | screen.templates-list.k.how-records-open | how-records-open | legal-template.r.the-template-page-has-its-own-address |
 | screen.templates-list.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.templates-list.k.where-items-show | where-items-show | legal-template.r.the-list-sorts-newest-updated-first |
@@ -663,7 +663,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-page.k.piece-fails | piece-fails | legal-template.r.the-template-page-loads-in-pieces |
 | screen.template-page.k.deleted-link | deleted-link | legal-template.r.a-deleted-templates-link-says-so |
 | screen.template-page.k.no-access | no-access | legal-template.r.a-draft-you-may-not-see-says-ask-the-owner |
-| screen.template-page.k.speed | speed | q.feat-template-page-load-and-cost |
+| screen.template-page.k.speed | speed | target.template-page-load |
 | screen.template-page.k.how-records-open | how-records-open | legal-template.r.the-chat-a-template-was-made-in-is-its-conversation |
 | screen.template-page.k.keyboard | keyboard | legal-template.r.escape-closes-the-innermost-first |
 | screen.template-page.k.where-items-show | where-items-show | legal-template.r.the-side-panel |
@@ -671,7 +671,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-publish-box.k.figures | figures | legal-template-version.publish.r.the-box-says-what-publishing-does |
 | screen.template-publish-box.k.before-first-answer | before-first-answer | n/a: the box shows what the open page already read: the version numbers and the waiting suggestions |
 | screen.template-publish-box.k.loads-in-pieces | loads-in-pieces | n/a: the box reads nothing of its own |
-| screen.template-publish-box.k.speed | speed | q.feat-templates-library-load-and-cost |
+| screen.template-publish-box.k.speed | speed | target.templates-library-load |
 | screen.template-publish-box.k.how-records-open | how-records-open | n/a: the box names versions by number only, and opens none |
 | screen.template-publish-box.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.template-publish-box.k.where-items-show | where-items-show | legal-template-version.publish.r.the-box-says-what-publishing-does |
@@ -679,7 +679,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-delete-dialog.k.figures | figures | n/a: the dialog shows the template's name and no number |
 | screen.template-delete-dialog.k.before-first-answer | before-first-answer | n/a: the dialog reads nothing; it shows the name the screen behind already holds |
 | screen.template-delete-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads nothing |
-| screen.template-delete-dialog.k.speed | speed | q.feat-templates-library-load-and-cost |
+| screen.template-delete-dialog.k.speed | speed | target.templates-library-load |
 | screen.template-delete-dialog.k.how-records-open | how-records-open | n/a: the dialog names the one template it deletes and opens nothing |
 | screen.template-delete-dialog.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.template-delete-dialog.k.where-items-show | where-items-show | n/a: the dialog holds one sentence and two buttons |
@@ -687,7 +687,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-clone-dialog.k.figures | figures | n/a: the dialog shows a name and no number |
 | screen.template-clone-dialog.k.before-first-answer | before-first-answer | legal-template.clone.r.the-name-starts-as-a-copy |
 | screen.template-clone-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog fills its one box from the names the list already holds |
-| screen.template-clone-dialog.k.speed | speed | q.feat-templates-library-load-and-cost |
+| screen.template-clone-dialog.k.speed | speed | target.templates-library-load |
 | screen.template-clone-dialog.k.how-records-open | how-records-open | legal-template.clone.r.the-copy-sits-under-the-original-highlighted |
 | screen.template-clone-dialog.k.keyboard | keyboard | legal-template.clone.r.the-name-starts-as-a-copy |
 | screen.template-clone-dialog.k.where-items-show | where-items-show | legal-template.clone.r.the-copy-sits-under-the-original-highlighted |
@@ -695,7 +695,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-share-dialog.k.figures | figures | legal-template.share.r.the-dialog-and-copy-link |
 | screen.template-share-dialog.k.before-first-answer | before-first-answer | legal-template.share.r.the-dialog-and-copy-link |
 | screen.template-share-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads the one share list in one read |
-| screen.template-share-dialog.k.speed | speed | q.feat-template-review-load-and-cost |
+| screen.template-share-dialog.k.speed | speed | target.template-review-load |
 | screen.template-share-dialog.k.how-records-open | how-records-open | n/a: the dialog names people only, and people have no screen in this app |
 | screen.template-share-dialog.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.template-share-dialog.k.where-items-show | where-items-show | legal-template.share.r.the-owner-is-first-and-stays |
@@ -705,7 +705,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-comments.k.loads-in-pieces | loads-in-pieces | n/a: the pane draws its threads from one read of the template's threads |
 | screen.template-comments.k.empty-states | empty-states | legal-template-comment.r.the-empty-pane-says-how-to-comment |
 | screen.template-comments.k.changed-while-open | changed-while-open | legal-template-comment.reply.r.what-the-open-pane-shows-of-others |
-| screen.template-comments.k.speed | speed | q.feat-template-review-load-and-cost |
+| screen.template-comments.k.speed | speed | target.template-review-load |
 | screen.template-comments.k.how-records-open | how-records-open | legal-template-comment.r.a-thread-highlights-its-words |
 | screen.template-comments.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.template-comments.k.where-items-show | where-items-show | legal-template-comment.r.threads-open-first-then-in-wording-order |
@@ -713,7 +713,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-thread-delete-dialog.k.figures | figures | n/a: the dialog asks one question and counts nothing |
 | screen.template-thread-delete-dialog.k.before-first-answer | before-first-answer | n/a: the dialog reads nothing; it draws at once |
 | screen.template-thread-delete-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads nothing |
-| screen.template-thread-delete-dialog.k.speed | speed | q.feat-template-review-load-and-cost |
+| screen.template-thread-delete-dialog.k.speed | speed | target.template-review-load |
 | screen.template-thread-delete-dialog.k.how-records-open | how-records-open | n/a: the dialog names the one thread it deletes and opens nothing |
 | screen.template-thread-delete-dialog.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.template-thread-delete-dialog.k.where-items-show | where-items-show | n/a: the dialog holds one question and two buttons |
@@ -738,7 +738,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.create-template-page.k.figures | figures | n/a: the page shows no number |
 | screen.create-template-page.k.before-first-answer | before-first-answer | n/a: the page reads nothing; it draws at once |
 | screen.create-template-page.k.loads-in-pieces | loads-in-pieces | n/a: the page reads nothing |
-| screen.create-template-page.k.speed | speed | q.feat-template-describe-load-and-cost |
+| screen.create-template-page.k.speed | speed | target.template-describe-load |
 | screen.create-template-page.k.how-records-open | how-records-open | legal-template.describe.r.send-opens-a-new-chat |
 | screen.create-template-page.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.create-template-page.k.where-items-show | where-items-show | n/a: the page holds one ask box and its file chips |
@@ -746,7 +746,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.upload-templates-dialog.k.figures | figures | legal-template.upload.r.only-pdf-doc-docx |
 | screen.upload-templates-dialog.k.before-first-answer | before-first-answer | n/a: the dialog reads nothing until files are added |
 | screen.upload-templates-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog lists the files as they are added and reads nothing |
-| screen.upload-templates-dialog.k.speed | speed | q.feat-template-upload-load-and-cost |
+| screen.upload-templates-dialog.k.speed | speed | target.template-upload-load |
 | screen.upload-templates-dialog.k.how-records-open | how-records-open | legal-template.upload.r.upload-opens-a-chat |
 | screen.upload-templates-dialog.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.upload-templates-dialog.k.where-items-show | where-items-show | legal-template.upload.r.a-renamed-file-names-its-template |
@@ -754,7 +754,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.extract-contracts-dialog.k.figures | figures | n/a: the dialog shows the files added and no count of its own |
 | screen.extract-contracts-dialog.k.before-first-answer | before-first-answer | n/a: the dialog reads nothing until files are added |
 | screen.extract-contracts-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog lists the files as they are added and reads nothing |
-| screen.extract-contracts-dialog.k.speed | speed | q.feat-template-extract-load-and-cost |
+| screen.extract-contracts-dialog.k.speed | speed | target.template-extract-load |
 | screen.extract-contracts-dialog.k.how-records-open | how-records-open | legal-template.extract.r.continue-in-chat-opens-a-chat |
 | screen.extract-contracts-dialog.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.extract-contracts-dialog.k.where-items-show | where-items-show | legal-template.extract.r.renaming-a-file-changes-nothing |
@@ -762,7 +762,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-grouping-card.k.figures | figures | conv.template-drafting.r.what-makes-separate-templates |
 | screen.template-grouping-card.k.before-first-answer | before-first-answer | conv.template-drafting.r.upload-and-extract-build-only-after-the-grouping-is-confirmed |
 | screen.template-grouping-card.k.loads-in-pieces | loads-in-pieces | n/a: the card is drawn whole, once Clavia has read every file |
-| screen.template-grouping-card.k.speed | speed | q.feat-template-upload-load-and-cost |
+| screen.template-grouping-card.k.speed | speed | target.template-upload-load |
 | screen.template-grouping-card.k.how-records-open | how-records-open | conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside |
 | screen.template-grouping-card.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.template-grouping-card.k.where-items-show | where-items-show | conv.template-drafting.r.left-out-files-say-why |
@@ -770,7 +770,7 @@ legal-template.r.the-keys-follow-the-intake-list; where it does, the row names t
 | screen.template-blanks-card.k.figures | figures | conv.template-drafting.r.a-blanks-card-row |
 | screen.template-blanks-card.k.before-first-answer | before-first-answer | n/a: the card is drawn whole, under Clavia's message, once the values are read |
 | screen.template-blanks-card.k.loads-in-pieces | loads-in-pieces | n/a: the card is drawn whole; Show N more shows rows it already holds |
-| screen.template-blanks-card.k.speed | speed | q.feat-template-upload-load-and-cost |
+| screen.template-blanks-card.k.speed | speed | target.template-upload-load |
 | screen.template-blanks-card.k.how-records-open | how-records-open | n/a: the card names values and placeholder names, no record |
 | screen.template-blanks-card.k.keyboard | keyboard | legal-template.r.the-keys-follow-the-intake-list |
 | screen.template-blanks-card.k.where-items-show | where-items-show | conv.template-drafting.r.the-blanks-card-groups-by-template |

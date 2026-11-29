@@ -948,7 +948,7 @@ answers for people who have that template open in Word.
 | legal-template.upload.k.empty-input | empty-input | legal-template.upload.r.upload-opens-a-chat |
 | legal-template.upload.k.deleted-link | deleted-link | legal-template.take-a-new-version-from-a-file.r.a-kept-template-gone-before-it-is-saved |
 | legal-template.upload.k.read-cap | read-cap | n/a: Upload reads exactly the files the person added, each in full, and the published versions of the templates of the same type it compares them with; nothing is read in pages |
-| legal-template.upload.k.outside-value | outside-value | q.legal-template-which-research-service |
+| legal-template.upload.k.outside-value | outside-value | conv.template-drafting.r.which-research-service-is-used |
 | legal-template.upload.k.outside-must-not-hold | outside-must-not-hold | conv.template-drafting.r.search-words-hold-no-client-data |
 | legal-template.upload.k.numeric-range | numeric-range | legal-template.upload.r.makes-one-draft-per-template |
 | legal-template.upload.k.lands-where | lands-where | legal-template.upload.r.makes-one-draft-per-template |

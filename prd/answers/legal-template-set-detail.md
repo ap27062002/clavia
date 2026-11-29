@@ -121,7 +121,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.detail-changed](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.detail-changed: who, when, which detail and its new value. Copies: legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction. Name readable after the target is deleted: yes: the row keeps the value it copied. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.detail-changed](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.detail-changed: who, when, which detail and its new value. Copies: legal-template.f.type, legal-template.f.language, legal-template.f.jurisdiction. Name readable after the target is deleted: yes: the row keeps the value it copied. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type changed <detail> to <value> (Type, Jurisdiction or Language) (kind.legal-template-activity.detail-changed); see [kind.legal-template-activity.detail-changed](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -148,7 +148,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-set-detail-open-points](../part-3-templates/legal-template/set-detail.md) (two-way door, answered): Two people change one detail at the same moment; and a person wants to clear Jurisdiction or Language back to blank. What happens? If no answer: the later change is kept and both Activity lines are written; Jurisdiction and Language can be cleared, Type cannot.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

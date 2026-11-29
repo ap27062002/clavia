@@ -858,7 +858,7 @@ Contracts taken as a new version of a kept template are handled on legal-templat
 | legal-template.extract.k.empty-input | empty-input | legal-template.extract.r.continue-in-chat-opens-a-chat |
 | legal-template.extract.k.deleted-link | deleted-link | legal-template.extract.r.a-repository-contract-deleted-after-it-was-picked |
 | legal-template.extract.k.read-cap | read-cap | n/a: Extract reads exactly the contracts the person added, each in full; it reads no list in pages |
-| legal-template.extract.k.outside-value | outside-value | q.legal-template-which-research-service |
+| legal-template.extract.k.outside-value | outside-value | conv.template-drafting.r.which-research-service-is-used |
 | legal-template.extract.k.outside-must-not-hold | outside-must-not-hold | conv.template-drafting.r.search-words-hold-no-client-data |
 | legal-template.extract.k.numeric-range | numeric-range | legal-template.extract.r.makes-one-draft-per-group |
 | legal-template.extract.k.lands-where | lands-where | legal-template.extract.r.makes-one-draft-per-group |

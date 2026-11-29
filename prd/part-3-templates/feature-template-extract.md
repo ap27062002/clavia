@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.clavia, actor.signature-check, actor.ocr]
-load: [q.feat-template-extract-load-and-cost]
-cost: [q.feat-template-extract-load-and-cost]
+load: [target.template-extract-load]
+cost: [cost.template-extract-run]
 ---
 
 # Extract from signed contracts
@@ -45,7 +45,9 @@ When the company has signed the same kind of contract many times but keeps no te
 | feat.template-extract.work.new-version | a template the person makes a new version of goes into that template's draft | actor.clavia | legal-template.take-a-new-version-from-a-file |
 
 ## 5. Targets
-None: how long and how costly an extract may be has no number yet; asked below.
+| target | why it matters here |
+|---|---|
+| target.template-extract-load | Extract from signed contracts carries its expected use with no run refused or queued for load: 3 runs at once, 10 signed contracts a run; 20 runs a day; the cost of one is cost.template-extract-run (dec.2026-11-29.template-extract-load-and-cost) |
 
 ## 6. Slices
 None: Extract has no slice yet.
@@ -63,6 +65,6 @@ default_if_no_answer: 3 runs at once, 10 contracts a run, 20 runs a day, a run u
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "3 runs at once, 10 contracts a run, 20 runs a day, a run under 2 dollars". Carried by dec.2026-11-29.template-extract-load-and-cost
 ```

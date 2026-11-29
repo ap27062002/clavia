@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What Clavia's model may read in a template flow",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. Describe, Upload, Extract and Edit with Chat send templates and signed contracts to the model. Private data must not reach it, or stay with it, beyond what we agree.\n\n**Question for the PM**\nWhat goes to the model in a template flow: the whole template, the files given, the signed contracts read? Is anything kept by the model after the run?\nA. Only what the person may open, for this run, and nothing kept by the model after it.\nB. Only the parts Clavia needs for the step (the clauses touched, the passages read), and nothing kept.\nC. Everything the person may open, kept by the model provider for its usual time.\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: only what the person may open, for this run, and nothing kept by the model after it.\n\n**For the developer**\n- Book question q.legal-template-the-model-sees-what, a one-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-the-model-sees-what`\n\nBook text version: d57513d0d0c3\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-the-model-sees-what"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-the-model-sees-what"
+      }
+    ]
+  }
+}

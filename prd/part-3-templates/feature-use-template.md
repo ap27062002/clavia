@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.requester, actor.clavia]
-load: [q.feat-use-template-load-and-cost]
-cost: [q.feat-use-template-load-and-cost]
+load: [target.use-template-load]
+cost: [cost.use-template-fill, cost.use-template-draft]
 ---
 
 # Templates in Intake
@@ -41,7 +41,9 @@ Since 2026-11-27 the Use Template page itself, which the request's section on Us
 | feat.use-template.work.submit-with-ai | in a Submit with AI chat, Clavia offers the published template that fits the request | actor.clavia | legal-request.legal-intake-update-draft |
 
 ## 5. Targets
-None: no number is set yet for filling or drafting from a template; it is asked below.
+| target | why it matters here |
+|---|---|
+| target.use-template-load | Drafting and filling from a template carry their expected use with no draft or fill refused or queued for load: 30 people at once; 300 drafts and fills a day; the cost of one is cost.use-template-fill and cost.use-template-draft (dec.2026-11-29.use-template-load-and-cost) |
 
 ## 6. Slices
 None: Use Template has no slice written.
@@ -59,6 +61,6 @@ default_if_no_answer: 30 people at once, 300 drafts and fills a day, a fill unde
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent". Carried by dec.2026-11-29.use-template-load-and-cost
 ```

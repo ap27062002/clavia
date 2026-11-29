@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.clavia, actor.ocr]
-load: [q.feat-template-upload-load-and-cost]
-cost: [q.feat-template-upload-load-and-cost]
+load: [target.template-upload-load]
+cost: [cost.template-upload-file]
 ---
 
 # Upload templates
@@ -46,7 +46,9 @@ When legal already has its templates as files, I want to bring them in as they a
 | feat.template-upload.work.scan | a scanned file is read with text recognition, as the Repository does | actor.ocr | legal-template.upload |
 
 ## 5. Targets
-None: an upload's time and cost carry no number yet; see below.
+| target | why it matters here |
+|---|---|
+| target.template-upload-load | Upload templates carries its expected use with no upload refused or queued for load: 5 uploads at once; 50 files a day; the cost of one is cost.template-upload-file (dec.2026-11-29.template-upload-load-and-cost) |
 
 ## 6. Slices
 None: Upload is not sliced yet.
@@ -64,6 +66,6 @@ default_if_no_answer: 5 uploads at once, 50 files a day, a file under 30 cents
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "5 uploads at once, 50 files a day, a file under 30 cents". Carried by dec.2026-11-29.template-upload-load-and-cost
 ```

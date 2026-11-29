@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "What Upload offers when grouped files say different things",
+ "why": "The PM answers this. When several uploaded files differ, Clavia asks which wording to keep. Extract's options talk about signed contracts, which does not fit an upload.",
+ "question": "Upload groups files as Extract does, and asks which wording to keep where grouped files differ. Extract's options name signed contracts. What does Upload's card offer?",
+ "options": [
+  "What most of them say (Recommended), The newest file, or Market standard, each with its wording and basis. Skipped means what most say; a tie means the newest file.",
+  "Extract's own words, as they are.",
+  "One option per file, by file name, with the newest Recommended."
+ ],
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: What most of them say (Recommended), The newest file, or Market standard. Skipped means what most say; a tie means the newest file.",
+ "details": [
+  "Book question q.legal-template-upload-which-wording-options, a two-way door",
+  "Answered by product",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-upload-which-wording-options"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-upload-which-wording-options",
+ "feature": "feat.template-upload",
+ "key": "question:q.legal-template-upload-which-wording-options",
+ "priority": "medium"
+}

@@ -94,7 +94,7 @@ no template, and none of the six drafting steps runs.
 
 #### legal-template.fill-with-clavia.r.what-goes-to-clavia · What goes to the model, and what comes back
 **When** a fill runs, **the system shall** send the model only the sentence, the attached file and the names and examples of the template's fields, keep nothing with the model after the fill, and put back into the boxes only values found in what was sent (recommended; open).
-- Status: removed; open: q.legal-template-the-model-sees-what.
+- Status: removed.
 - Example legal-template.fill-with-clavia.x.priya-fills-the-nda: Given "Mutual NDA (UK)" is Published at v4 with 7 fields; FILL IN reads "0 of 7 filled". When Priya types "NDA with Northwind Ltd from 1 Dec 2026, to discuss a reseller deal, confidential for 3 years, English law" and presses Enter. Then Counterparty reads Northwind Ltd, Effective date 1 Dec 2026, Purpose "to discuss a reseller deal", Confidentiality period 3 years, Governing law English law; Clavia says "Filled 5 of 7: Counterparty, Effective date, Purpose, Confidentiality period, Governing law. Still empty: Counterparty address, Our signatory."; FILL IN reads "5 of 7 filled", and the wording shows the five values in every place of their fields.
 
 ## 3. What happens to linked things
@@ -122,9 +122,9 @@ None: no history rule names this action.
 - **deleted-link**: [q.legal-template-make-a-draft-after-it-is-archived](../part-3-templates/legal-template/make-a-draft.md). Answered question: The template is archived or deleted while its Use Template page is open. What does Create Draft do?
 - **empty-input**: [legal-template.fill-with-clavia.r.the-describe-box](../part-3-templates/legal-template/fill-with-clavia.md) · The box takes a sentence or a document (removed).
 - **input-while-busy**: [legal-template.fill-with-clavia.r.one-fill-at-a-time-and-unreadable-files](../part-3-templates/legal-template/fill-with-clavia.md) · One fill at a time, and a file Clavia cannot read (removed; answered: q.legal-template-fill-with-clavia-open-points).
-- **outside**: [legal-template.fill-with-clavia.r.what-goes-to-clavia](../part-3-templates/legal-template/fill-with-clavia.md) · What goes to the model, and what comes back (removed; open: q.legal-template-the-model-sees-what).
-- **outside-must-not-hold**: [legal-template.fill-with-clavia.r.what-goes-to-clavia](../part-3-templates/legal-template/fill-with-clavia.md) · What goes to the model, and what comes back (removed; open: q.legal-template-the-model-sees-what).
-- **outside-value**: [legal-template.fill-with-clavia.r.what-goes-to-clavia](../part-3-templates/legal-template/fill-with-clavia.md) · What goes to the model, and what comes back (removed; open: q.legal-template-the-model-sees-what).
+- **outside**: [legal-template.fill-with-clavia.r.what-goes-to-clavia](../part-3-templates/legal-template/fill-with-clavia.md) · What goes to the model, and what comes back (removed).
+- **outside-must-not-hold**: [legal-template.fill-with-clavia.r.what-goes-to-clavia](../part-3-templates/legal-template/fill-with-clavia.md) · What goes to the model, and what comes back (removed).
+- **outside-value**: [legal-template.fill-with-clavia.r.what-goes-to-clavia](../part-3-templates/legal-template/fill-with-clavia.md) · What goes to the model, and what comes back (removed).
 - **read-cap**: n/a, a fill reads the one template's last published version and the one file attached; it lists no rows.
 - **same-time**: [legal-template.fill-with-clavia.r.one-fill-at-a-time-and-unreadable-files](../part-3-templates/legal-template/fill-with-clavia.md) · One fill at a time, and a file Clavia cannot read (removed; answered: q.legal-template-fill-with-clavia-open-points).
 - **server-check**: [legal-template.r.the-server-checks-every-action](../part-3-templates/legal-template/00-about.md) · The server checks every action (decided).
@@ -143,7 +143,6 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-template-the-model-sees-what](../conventions/template-drafting.md) (one-way door, open): What goes to the model in a template flow: the whole template, the files given, the signed contracts read? Is anything kept by the model after the run? If no answer: wait.
 - [q.legal-template-fill-with-clavia-open-points](../part-3-templates/legal-template/fill-with-clavia.md) (two-way door, answered): While Clavia fills the boxes, the person types again or presses send; or attaches a file Clavia cannot read. What happens? If no answer: one fill at a time: typing stays in the box with the arrow off until the fill ends, as in every Clavia chat; a file that is not a PDF, DOC or DOCX or cannot be read is said to be unreadable and fills nothing.
 - [q.legal-template-make-a-draft-after-it-is-archived](../part-3-templates/legal-template/make-a-draft.md) (two-way door, answered): The template is archived or deleted while its Use Template page is open. What does Create Draft do? If no answer: Create Draft is refused with This template is no longer available., no document is made, and the values stay on the page.
 - [q.legal-template-use-template-repository-for-non-legal](../part-3-templates/legal-template/fill-with-clavia.md) (two-way door, answered): The paperclip on Use Template takes a file from the computer or the Repository. A Non-legal person may use a template but has no Repository of their own. Is the Repository offered to them? If no answer: the Repository is offered to Legal roles only; a Non-legal person attaches from the computer.

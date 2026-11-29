@@ -1650,7 +1650,7 @@ None: no reach row names a part-way state of a template, and a new template has 
 |---|---|---|
 | legal-template.describe.k.same-time | same-time | legal-template.describe.x.two-people-describe-a-mutual-nda-at-once |
 | legal-template.describe.k.copy | copy | n/a: Describe makes a new template; copying one is legal-template.clone, and basing a new one on a published template copies its wording only (legal-template.describe.r.a-basis-copies-the-published-wording) |
-| legal-template.describe.k.outside | outside | q.legal-template-the-model-sees-what |
+| legal-template.describe.k.outside | outside | conv.template-drafting.r.what-the-model-is-given |
 | legal-template.describe.k.who-may | who-may | legal-template.describe.r.who-may |
 | legal-template.describe.k.server-check | server-check | legal-template.describe.r.who-may |
 | legal-template.describe.k.time | time | n/a: the template is made when the reply ends and nothing waits on a clock; a law read is named with the date it was read (conv.template-drafting.r.every-reason-has-a-source) |
@@ -1660,7 +1660,7 @@ None: no reach row names a part-way state of a template, and a new template has 
 | legal-template.describe.k.empty-input | empty-input | legal-template.describe.r.send-opens-a-new-chat |
 | legal-template.describe.k.deleted-link | deleted-link | legal-template.describe.r.a-basis-gone-before-drafting |
 | legal-template.describe.k.read-cap | read-cap | legal-template.describe.r.case-known-type-we-dont-have |
-| legal-template.describe.k.outside-value | outside-value | q.legal-template-which-research-service |
+| legal-template.describe.k.outside-value | outside-value | conv.template-drafting.r.which-research-service-is-used |
 | legal-template.describe.k.outside-must-not-hold | outside-must-not-hold | conv.template-drafting.r.search-words-hold-no-client-data |
 | legal-template.describe.k.numeric-range | numeric-range | legal-template.describe.r.makes-one-draft-template |
 | legal-template.describe.k.lands-where | lands-where | legal-template.describe.r.makes-one-draft-template |

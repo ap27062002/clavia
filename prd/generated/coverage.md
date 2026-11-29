@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1719, removed 227, today 217, unknown 179). Ripple rows: 196. Part-way rows: 49. Questions: 1353.
+Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1723, removed 227, today 217, unknown 175). Ripple rows: 196. Part-way rows: 49. Questions: 1356.
 
 ## Per part
 
@@ -18,13 +18,13 @@ Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1719, removed 227, to
 | part-0-front | 0 | 0 | 31 |
 | part-1-chat | 278 | 56 | 192 |
 | part-2-playbooks | 195 | 7 | 96 |
-| part-3-templates | 510 | 2 | 132 |
+| part-3-templates | 510 | 0 | 134 |
 | part-4-requests | 825 | 60 | 618 |
 | part-6-vault | 236 | 15 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
 | part-9-settings | 110 | 29 | 70 |
 | screens | 0 | 0 | 9 |
-| conventions | 137 | 2 | 16 |
+| conventions | 137 | 0 | 17 |
 
 ## Per page
 
@@ -127,7 +127,7 @@ Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1719, removed 227, to
 | part-3-templates/feature-templates-list.md | 0 | 0 | 1 |
 | part-3-templates/feature-use-template.md | 0 | 0 | 1 |
 | part-3-templates/kinds-template-card.md | 0 | 0 | 1 |
-| part-3-templates/legal-template/00-about.md | 73 | 0 | 19 |
+| part-3-templates/legal-template/00-about.md | 73 | 0 | 20 |
 | part-3-templates/legal-template/archive.md | 7 | 0 | 1 |
 | part-3-templates/legal-template/clone.md | 8 | 0 | 1 |
 | part-3-templates/legal-template/create.md | 3 | 0 | 1 |
@@ -146,7 +146,7 @@ Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1719, removed 227, to
 | part-3-templates/legal-template/rework-with-chat.md | 20 | 0 | 1 |
 | part-3-templates/legal-template/set-detail.md | 9 | 0 | 1 |
 | part-3-templates/legal-template/set-placeholder-style.md | 6 | 0 | 1 |
-| part-3-templates/legal-template/share.md | 13 | 1 | 6 |
+| part-3-templates/legal-template/share.md | 13 | 0 | 6 |
 | part-3-templates/legal-template/take-a-new-version-from-a-file.md | 10 | 0 | 3 |
 | part-3-templates/legal-template/update.md | 18 | 0 | 7 |
 | part-3-templates/legal-template/upload.md | 34 | 0 | 2 |
@@ -166,7 +166,7 @@ Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1719, removed 227, to
 | part-3-templates/legal-template-suggestion/create.md | 10 | 0 | 2 |
 | part-3-templates/legal-template-suggestion/reject.md | 2 | 0 | 0 |
 | part-3-templates/legal-template-version/00-about.md | 11 | 0 | 7 |
-| part-3-templates/legal-template-version/publish.md | 18 | 1 | 6 |
+| part-3-templates/legal-template-version/publish.md | 18 | 0 | 7 |
 | part-4-requests/feature-intake-channels.md | 0 | 0 | 29 |
 | part-4-requests/feature-intake-list.md | 0 | 0 | 3 |
 | part-4-requests/feature-intake-requester-view.md | 0 | 0 | 1 |
@@ -317,7 +317,7 @@ Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1719, removed 227, to
 | conventions/messages.md | 2 | 0 | 1 |
 | conventions/money.md | 4 | 0 | 0 |
 | conventions/not-built-yet.md | 4 | 0 | 2 |
-| conventions/template-drafting.md | 124 | 2 | 12 |
+| conventions/template-drafting.md | 124 | 0 | 13 |
 
 ## Not written
 

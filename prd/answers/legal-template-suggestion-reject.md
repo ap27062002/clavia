@@ -74,7 +74,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.change-rejected](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.change-rejected: who rejected, when, the author's id and where. Copies: n/a: ids and the clause's heading only. Name readable after the target is deleted: no: both names are read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.change-rejected](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.change-rejected: who rejected, when, the author's id and where. Copies: n/a: ids and the clause's heading only. Name readable after the target is deleted: no: both names are read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type rejected <name>'s change (kind.legal-template-activity.change-rejected); see [kind.legal-template-activity.change-rejected](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -108,6 +108,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
+None.
+
 
 See also: [the legal-template-suggestion page](../part-3-templates/legal-template-suggestion/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

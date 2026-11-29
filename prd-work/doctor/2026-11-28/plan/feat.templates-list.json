@@ -1,0 +1,98 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Templates list",
+          "description": "**2 tickets, 3 gaps.** 2 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- Any Legal role can clone a template into a new draft they own\n- A template never published can be cloned by its owner only\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 9a9920d6aadb\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.templates-list"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-list:feat.templates-list"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Templates list | Clone | Clone dialog \u203a Clone | Any Legal role can clone a template into a new draft they own",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu has Duplicate, which copies the template inside the browser list only (named \"<name> copy\", owner unchanged), offered to everyone for every template; nothing stored is made.\n\n**What it should do**\n- Clone a template into a new draft. Any Legal role picks Clone in a template's row \u22ef. A dialog \"Clone template\" offers a name, \"<name> (copy)\" to start with; Clone makes a new template: a Draft at v1, owned by the person cloning, with the wording, fields, details and placeholder style of the one it came from. The owner copies the draft; anyone else copies the published version. The copy carries no comments, Activity, versions, sharing, conversation or Word file of the original, and its first Activity line says where it came from. It is placed under the original in the list and highlighted, and the page stays on the list. Clavia never clones a template (conv.template-drafting.r.never-publishes-or-manages-a-template). Nothing of it is built (`ours: no-code-yet`). Started from: screen.template-clone-dialog.clone.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-clone` \u00b7 `part-3-templates/legal-template/clone.md`\nRules: `legal-template.clone`\n\nBook text version: 52c7e9ce5280\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-clone"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-list:slice.legal-template-clone",
+          "parent": "{{key:feature:feat.templates-list:feat.templates-list}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Templates list | Clone | Clone dialog \u203a Clone | A template never published can be cloned by its owner only",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu has Duplicate, which copies the template inside the browser list only (named \"<name> copy\", owner unchanged), offered to everyone for every template; nothing stored is made. Duplicate is offered on every row to everyone, published or not.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). The row menu has Duplicate, which copies the template inside the browser list only (named \"<name> copy\", owner unchanged), offered to everyone for every template; nothing stored is made. Each copy lives in one browser only and keeps the source owner, not the cloner.\n\n**What it should do**\n- With no published version, only the owner may clone: If a template has never been published, then the system shall offer Clone in its row \u22ef to its owner only, since there is no published version for anyone else to copy.\n- Two clones at once make two copies: When two Legal roles clone one template at the same moment, the system shall make both copies, each a Draft owned by its own cloner, even when both took the same name, since a draft may hold any name.\n\n**How to check it**\n1. Given Roger owns \"Vendor MSA\", Published at v4, whose draft has a new clause 6. When Roger clones it as \"Vendor MSA (Germany)\":\n   - the copy has the draft's new clause 6, not v4's\n   - read back: Roger opens \"Vendor MSA (Germany)\"; clause 6 reads as in the original's draft\n2. Given Grace owns the Draft \"SoW (US)\", never published; Roger is a Legal Admin. When Roger opens its row \u22ef:\n   - there is no Clone for Roger; Grace's row \u22ef on it has Clone\n3. Given Nora and Grace both open Clone on \"Vendor MSA\", and both dialogs read \"Vendor MSA (copy)\". When both press Clone in the same second:\n   - two Drafts named \"Vendor MSA (copy)\" are made, one owned by Nora, one by Grace\n   - read back: both reload the list and see two rows \"Vendor MSA (copy)\", with different owners\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-clone-edge` \u00b7 `part-3-templates/legal-template/clone.md`\nRules: `legal-template.clone.r.no-published-version-no-clone-for-others`, `legal-template.clone.r.two-clones-at-once-make-two-copies`\n\nBook text version: 0bb6c4fbdfeb\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-clone-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.templates-list:slice.legal-template-clone-edge",
+          "parent": "{{key:feature:feat.templates-list:feat.templates-list}}"
+        }
+      ]
+    }
+  }
+]

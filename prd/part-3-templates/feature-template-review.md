@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.requester, actor.clavia]
-load: [q.feat-template-review-load-and-cost]
-cost: [q.feat-template-review-load-and-cost]
+load: [target.template-review-load]
+cost: [cost.template-review-plain-call, cost.template-review-clavia-call]
 ---
 
 # Share, comment and suggest
@@ -19,7 +19,7 @@ When a template needs other eyes before it is published, I want to share its dra
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
 | feat.template-review.scope.share | in | Share, from the row ⋯ and the page header, for the owner, a Legal Admin or an Editor on the template (legal-template.share.r.who-may), opens the Share dialog, as Playbook's, with Copy link. Anyone in the company, Legal or Non-legal, is added by name as Editor (changes the draft directly, in Word and in Clavia, and comments) or Commenter (reads the draft and comments, in Clavia only, with no Open in Word). The owner is listed first and cannot be removed; a removal takes access away at once | sharing decides who sees and works on a draft; a published template is seen by everyone whatever the sharing | pm:request-2026-11-26-templates.md "Removing someone takes their access away at once." · pm:request-2026-11-26-templates.md "sharing decides who sees and works on the **draft**." · pm:request-2026-11-26-templates.md "Lets change the permissions of Editor, they would be able to edit in word as well as Clavia." · pm:request-2026-11-26-templates.md "The commenter would only be able to see in Clavia, with open in word either not visible or staying disabled." |
-| feat.template-review.scope.one-share-list | in | list Share and the template chat's share are one list: a chat Admin or Contributor shows as Editor, an Editor shows in the chat as Contributor, and Commenter is the same in both. Where the one list is kept is q.legal-template-where-the-share-list-lives | two lists that disagree would let someone in through one and not the other | pm:request-2026-11-26-templates.md "List Share and chat share are one list." |
+| feat.template-review.scope.one-share-list | in | list Share and the template chat's share are one list: a chat Admin or Contributor shows as Editor, an Editor shows in the chat as Contributor, and Commenter is the same in both. The one list is kept as the conversation's chat share (dec.2026-11-29.the-template-share-list-is-the-chat-share) | two lists that disagree would let someone in through one and not the other | pm:request-2026-11-26-templates.md "List Share and chat share are one list." |
 | feat.template-review.scope.comments | in | the Comments pane: + Comment on the whole template, a Comment button on selected words, the All, Open and Resolved tabs with counts, threads with replies, and Resolve, Reopen and Delete thread. Comments are seen by everyone who can see the template; a thread whose words were changed away stays with nothing lit | comments are how a Commenter takes part, and how anyone asks about a clause | pm:request-2026-11-26-templates.md "**Comments are visible to everyone** who can see the template." · pm:request-2026-11-26-templates.md "In Templates (Recommended)" |
 | feat.template-review.scope.suggested-changes | in | a suggested change is a tracked change made in Word while someone has Track changes on, by whoever made it, the owner, a Legal Admin or an Editor; it waits, and is not a change to the draft. No change is a suggestion because of who made it: an Editor's typing, field, detail and name changes, and every change asked of Clavia, go into the draft directly (dec.2026-11-27.editors-edit-the-draft-directly). Only wording is suggested. It shows the way Word shows tracked changes, as in Intake. A suggestion whose text was changed since stays, marked so | Word's own tracked changes are how people propose wording, and the PM trusts Word as it is | pm:request-2026-11-26-templates.md "is a **suggested change**, not a change to the draft." · pm:request-2026-11-26-templates.md "Direct edits, no suggestions" · pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on" · pm:request-2026-11-26-templates.md "Trust Word as it is" |
 | feat.template-review.scope.who-sees-suggestions | in | every suggested change is seen by everyone who can see the draft, in Clavia and in its Word file, the way Word shows tracked changes, whoever made it; this replaces the request's "each Editor sees their own" (Hitansh Chandra, 2026-11-27, dec.2026-11-27.every-suggestion-is-seen-by-who-sees-the-draft) | the PM chose it, and it is a permission | pm:request-2026-11-26-templates.md "every tracked change is seen by everyone who can see the draft, in Word and in Clavia (this replaces" |
@@ -49,7 +49,9 @@ When a template needs other eyes before it is published, I want to share its dra
 | feat.template-review.work.clavia-for-an-editor | a change an Editor asks of Clavia goes into the draft and saves a version, as anyone's ask does, and is never a suggestion | actor.clavia | legal-template.edit-with-chat |
 
 ## 5. Targets
-None: sharing, comments and suggestions carry no numeric target yet, which the load question below asks for.
+| target | why it matters here |
+|---|---|
+| target.template-review-load | Sharing, comments and suggested changes on templates carry their expected use with no call refused or queued for load: 20 people at once; 500 calls a day; the cost of one is cost.template-review-plain-call and cost.template-review-clavia-call (dec.2026-11-29.template-review-load-and-cost) |
 
 ## 6. Slices
 None: no slice exists for review work yet.
@@ -67,6 +69,6 @@ default_if_no_answer: 20 people at once, 500 calls a day, a plain call under 0.1
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "20 people at once, 500 calls a day, a plain call under 0.1 cent and one through Clavia under 5 cents". Carried by dec.2026-11-29.template-review-load-and-cost
 ```

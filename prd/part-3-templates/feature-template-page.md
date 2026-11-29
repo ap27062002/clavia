@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.requester, actor.clavia]
-load: [q.feat-template-page-load-and-cost]
-cost: [q.feat-template-page-load-and-cost]
+load: [target.template-page-load]
+cost: [cost.template-page-open]
 ---
 
 # Read and change one template
@@ -59,7 +59,9 @@ When I open one of the company's templates, I want to read its wording as its Wo
 | feat.template-page.work.opens-beside-the-chat | a template Clavia has just made opens beside the chat it was made in | actor.clavia | canvas.open-template |
 
 ## 5. Targets
-None: the template page has no target with a number yet; the question below asks for one.
+| target | why it matters here |
+|---|---|
+| target.template-page-load | The template page carries its expected use with no open refused or queued for load: 50 people at once; 2000 opens a day; the cost of one is cost.template-page-open (dec.2026-11-29.template-page-load-and-cost) |
 
 ## 6. Slices
 None: part-3-templates has no slices page yet.
@@ -77,6 +79,6 @@ default_if_no_answer: 50 people at once, 2000 opens a day, an open under 0.1 cen
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "50 people at once, 2000 opens a day, an open under 0.1 cent". Carried by dec.2026-11-29.template-page-load-and-cost
 ```

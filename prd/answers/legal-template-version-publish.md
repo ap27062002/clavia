@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-3-temp
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Publish v1, or Publish v5 (the version Publish puts in use: the newest Clavia saved, or the next number)" on Publish box (ours: the box's buttons, second; not shown when the published version has no changes since (legal-template-version.publish.r.the-box-says-what-publishing-does)); the published vN (with the version as a small vN tag) kind on Template activity events.
 - **Where the code starts it:** `screen.template-publish-box.publish`.
-- **Its own rules:** 18 (17 decided, 1 unknown).
+- **Its own rules:** 18 (18 decided).
 - **Linked things it reaches:** 3 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-request.l.templates → old-for-started; legal-template-suggestion.l.template → keep; legal-template-version.l.template → keep; people in legal-template.s.open-in-word → block. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -151,8 +151,8 @@ legal-template-version.publish.t.use-publish below. Publish moves Last updated
 - Example legal-template-version.publish.x.the-answer-is-lost: Given Grace presses Publish v1 on "Mutual NDA", and the answer times out while the write still runs. When the write lands 4 seconds later. Then the screen shows it is still publishing, finds v1 on its next read, and says "v1 is published."; read back: Versions ▸ lists one v1, not two.
 
 #### legal-template-version.publish.r.the-version-and-the-status-land-together · The version and the status land together
-**If** writing the version or setting the status fails part way, **then the system shall** undo the other, so the template never stands Published with no new version, nor holds a new version while still a Draft, and shall say the publish did not go through (recommended; open).
-- Status: unknown; open: q.legal-template-version-is-its-own-row.
+**If** writing the version or setting the status fails part way, **then the system shall** undo the other, so the template never stands Published with no new version, nor holds a new version while still a Draft, and shall say the publish did not go through.
+- Status: decided.
 - Example legal-template-version.publish.x.the-status-write-fails: Given Grace presses Publish v1, the version is written, and setting the status to Published fails. When the publish ends. Then under the recommended answer, no v1 is kept, "Mutual NDA" stays a Draft, and the message says the publish did not go through; read back: Versions ▸ lists only the draft.
 
 ## 3. What happens to linked things
@@ -183,7 +183,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.published](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.published: who, when, and the version number. Copies: legal-template-version.f.number. Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.published](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.published: who, when, and the version number. Copies: legal-template-version.f.number. Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type published vN (with the version as a small vN tag) (kind.legal-template-activity.published); see [kind.legal-template-activity.published](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -199,7 +199,7 @@ History types it writes, and the triggers that listen to them:
 - **lost-answer**: [legal-template-version.publish.r.a-lost-answer-looks-again](../part-3-templates/legal-template-version/publish.md) · A lost answer looks again before it says nothing was made (decided).
 - **numeric-range**: [legal-template-version.r.version-numbers-are-never-reused](../part-3-templates/legal-template-version/00-about.md) · Version numbers are never reused (decided).
 - **outside**: n/a, Publish sends nothing out of the app; Intake and Use Template read the version inside it, and no one is told by email.
-- **part-done**: [legal-template-version.publish.r.the-version-and-the-status-land-together](../part-3-templates/legal-template-version/publish.md) · The version and the status land together (unknown; open: q.legal-template-version-is-its-own-row).
+- **part-done**: [legal-template-version.publish.r.the-version-and-the-status-land-together](../part-3-templates/legal-template-version/publish.md) · The version and the status land together (decided).
 - **read-cap**: n/a, the publish reads the one template's draft and counts its waiting suggestions; it lists no rows to a person.
 - **same-name-at-once**: [legal-template-version.publish.r.two-same-name-publishes-at-once](../part-3-templates/legal-template-version/publish.md) · Two templates with one name published at once (decided).
 - **same-time**: [legal-template-version.publish.r.two-publishes-at-once-make-one-version](../part-3-templates/legal-template-version/publish.md) · Two publishes pressed at once make one version (decided).
@@ -230,8 +230,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
-- [q.legal-template-version-is-its-own-row](../part-3-templates/legal-template-version/00-about.md) (one-way door, open): How are a template's published versions kept: one row per version, or a list inside the template's row? If no answer: wait.
+- [q.legal-template-version-a-half-done-publish](../part-3-templates/legal-template-version/publish.md) (one-way door, answered): A version is a row of its own (dec.2026-11-29.a-template-version-is-its-own-row), so one Publish makes two writes, the version row and the template's status. If one lands and the other fails, what is left? If no answer: wait.
 - [q.legal-template-version-publish-after-changes-by-hand](../part-3-templates/legal-template-version/publish.md) (one-way door, answered): Clavia saved v6 on a change it made, and then someone typed in the draft by hand or edited it in Word. What does Publish do? If no answer: make the next number, v7, from the draft as it stands, and put v7 in use; v6 stays in Versions ▸, never in use.
 - [q.legal-template-publish-a-restored-draft-words](../part-3-templates/legal-template-version/publish.md) (two-way door, answered): A template published up to v3 is archived and restored, so it is a Draft that is in use nowhere. Its button reads Publish. Which hover and box words does it show? If no answer: the never-published hover and the first-time box with the next number: "Publish v4", "Once v4 is published, everyone can use it in Intake and Use Template.".
 - [q.legal-template-publish-one-suggestion-waiting-words](../part-3-templates/legal-template-version/publish.md) (two-way door, answered): The Publish box warns "3 suggested changes are still waiting. They won't be in the published version." What does it say when one suggestion is waiting? If no answer: 1 suggested change is still waiting. It won't be in the published version..

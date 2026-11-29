@@ -4,7 +4,7 @@ kind: thing
 title: Template comment thread
 part: part-3-templates
 features: [feat.template-review]
-stored_as: planned (q.legal-template-comment-store)
+stored_as: planned, a `legal_comment` row with a template id (dec.2026-11-29.template-threads-are-legal-comment-rows)
 parent: none
 held_by: []
 runs: no
@@ -25,20 +25,20 @@ legal-template-comment.reply, legal-template-comment.resolve, legal-template-com
 legal-template-comment.delete).
 
 Its folder is in part-3, as the PM chose at the plan check (dec.2026-11-26.template-comments-live-in-part-3).
-How threads are stored is q.legal-template-comment-store: the recommended answer keeps them as
-part-4's `legal_comment` rows with a template id, as playbook comments are
-(dec.2026-11-02.playbook-comments-are-legal-comments). Nothing of it is built.
+A thread is stored as one of part-4's `legal_comment` rows with a template id, as playbook comments
+are (dec.2026-11-02.playbook-comments-are-legal-comments): one row is one thread, with its replies
+inside (dec.2026-11-29.template-threads-are-legal-comment-rows). Nothing of it is built.
 
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-template-comment.f.template | template | planned `templateId` (q.legal-template-comment-store) | id | yes | no | legal-template-comment.l.template | the template the thread is on. Written once by legal-template-comment.add | pm:request-2026-11-26-templates.md "**Comments are visible to everyone** who can see the template." |
-| legal-template-comment.f.anchor | words it is on | planned `quote` (q.legal-template-comment-store) | text | no | no | n/a: words of the template and their place in it, by paragraph handle; no record's id | the words of the wording the thread is tied to and where they sit, when the comment was made on a selection; empty for a comment made with + Comment on the template as a whole. Written once by legal-template-comment.add, never moved: when the words are changed away the thread stays, with nothing lit (legal-template-comment.r.a-thread-outlives-its-words). It is template wording, not something a person said | pm:request-2026-11-26-templates.md "Selecting words in the wording shows a **Comment** button; the comment is tied to those words." · pm:request-2026-11-26-templates.md "(on the template as a whole)" |
-| legal-template-comment.f.words | comment | planned `text` (q.legal-template-comment-store) | text | yes | yes | n/a: words, not an id | the first comment of the thread, as typed. Written by legal-template-comment.add; what an empty comment does is legal-template-comment.add.r.an-empty-comment-is-not-sent (open). Marked personal: free text a person wrote, which may name people | pm:request-2026-11-26-templates.md "Comments made by anyone are visible to everyone in the comments pane." |
-| legal-template-comment.f.author | author | planned `authorId` (q.legal-template-comment-store) | id | yes | yes | legal-template-comment.l.author | who wrote the first comment. The author may delete the thread, as may the owner and a Legal Admin (legal-template-comment.delete). Written once by legal-template-comment.add. Marked personal: it names a person | pm:request-2026-11-26-templates.md "**Delete thread** (author, owner, Legal Admin)." |
-| legal-template-comment.f.replies | replies | planned `replies` (q.legal-template-comment-store) | json | no | yes | legal-template-comment.l.reply-author | the replies under the first comment, oldest first, each with its author's user id, its words and when it was sent. Written by legal-template-comment.reply. Marked personal: each holds a person's id and free text they wrote | pm:request-2026-11-26-templates.md "A thread shows replies and a Reply box (Enter sends, Shift+Enter new line)." |
-| legal-template-comment.f.made-on | made on | planned `at` (q.legal-template-comment-store) | date | yes | no | n/a: a timestamp, not an id | when the thread was started. Written once | pm:request-2026-11-26-templates.md "Comments made by anyone are visible to everyone in the comments pane." |
-| legal-template-comment.f.state | state | planned `status` (q.legal-template-comment-store) | choice: open, resolved | yes | no | n/a: a choice, not an id | Open or Resolved, the two states in section 3. Open when it is added; set by legal-template-comment.resolve and legal-template-comment.reopen | pm:request-2026-11-26-templates.md "Its ⋯: **Resolve thread** / **Reopen thread**" |
+| legal-template-comment.f.template | template | planned `templateId` on `legal_comment` (dec.2026-11-29.template-threads-are-legal-comment-rows) | id | yes | no | legal-template-comment.l.template | the template the thread is on. Written once by legal-template-comment.add | pm:request-2026-11-26-templates.md "**Comments are visible to everyone** who can see the template." |
+| legal-template-comment.f.anchor | words it is on | planned `quote` on `legal_comment` (dec.2026-11-29.template-threads-are-legal-comment-rows) | text | no | no | n/a: words of the template and their place in it, by paragraph handle; no record's id | the words of the wording the thread is tied to and where they sit, when the comment was made on a selection; empty for a comment made with + Comment on the template as a whole. Written once by legal-template-comment.add, never moved: when the words are changed away the thread stays, with nothing lit (legal-template-comment.r.a-thread-outlives-its-words). It is template wording, not something a person said | pm:request-2026-11-26-templates.md "Selecting words in the wording shows a **Comment** button; the comment is tied to those words." · pm:request-2026-11-26-templates.md "(on the template as a whole)" |
+| legal-template-comment.f.words | comment | planned `text` on `legal_comment` (dec.2026-11-29.template-threads-are-legal-comment-rows) | text | yes | yes | n/a: words, not an id | the first comment of the thread, as typed. Written by legal-template-comment.add; what an empty comment does is legal-template-comment.add.r.an-empty-comment-is-not-sent (open). Marked personal: free text a person wrote, which may name people | pm:request-2026-11-26-templates.md "Comments made by anyone are visible to everyone in the comments pane." |
+| legal-template-comment.f.author | author | planned `authorId` on `legal_comment` (dec.2026-11-29.template-threads-are-legal-comment-rows) | id | yes | yes | legal-template-comment.l.author | who wrote the first comment. The author may delete the thread, as may the owner and a Legal Admin (legal-template-comment.delete). Written once by legal-template-comment.add. Marked personal: it names a person | pm:request-2026-11-26-templates.md "**Delete thread** (author, owner, Legal Admin)." |
+| legal-template-comment.f.replies | replies | planned `replies` on `legal_comment` (dec.2026-11-29.template-threads-are-legal-comment-rows) | json | no | yes | legal-template-comment.l.reply-author | the replies under the first comment, oldest first, each with its author's user id, its words and when it was sent. Written by legal-template-comment.reply. Marked personal: each holds a person's id and free text they wrote | pm:request-2026-11-26-templates.md "A thread shows replies and a Reply box (Enter sends, Shift+Enter new line)." |
+| legal-template-comment.f.made-on | made on | planned `at` on `legal_comment` (dec.2026-11-29.template-threads-are-legal-comment-rows) | date | yes | no | n/a: a timestamp, not an id | when the thread was started. Written once | pm:request-2026-11-26-templates.md "Comments made by anyone are visible to everyone in the comments pane." |
+| legal-template-comment.f.state | state | planned `status` on `legal_comment` (dec.2026-11-29.template-threads-are-legal-comment-rows) | choice: open, resolved | yes | no | n/a: a choice, not an id | Open or Resolved, the two states in section 3. Open when it is added; set by legal-template-comment.resolve and legal-template-comment.reopen | pm:request-2026-11-26-templates.md "Its ⋯: **Resolve thread** / **Reopen thread**" |
 
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
@@ -344,7 +344,7 @@ proof: none
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
 |---|---|---|---|---|
-| legal-template-comment.conflict.two-homes-for-comments | the PM: template comment threads have a part-3 folder of their own, with their own actions (dec.2026-11-26.template-comments-live-in-part-3) | the book's split rule: a thing's id is its table, and playbook comments are part-4's `legal_comment` rows (dec.2026-11-02.playbook-comments-are-legal-comments), so the recommended store would put template threads in part-4's table | q.legal-template-comment-store: the folder stays in part-3 whatever the store; if threads become `legal_comment` rows, this page says so and part-4's legal-comment page names the template link | pm:request-2026-11-26-templates.md "In Templates (Recommended)" |
+| legal-template-comment.conflict.two-homes-for-comments | the PM: template comment threads have a part-3 folder of their own, with their own actions (dec.2026-11-26.template-comments-live-in-part-3) | the book's split rule: a thing's id is its table, and playbook comments are part-4's `legal_comment` rows (dec.2026-11-02.playbook-comments-are-legal-comments), so the recommended store would put template threads in part-4's table | n/a: settled by dec.2026-11-29.template-threads-are-legal-comment-rows: threads are `legal_comment` rows with a template id, and the folder stays in part-3, as playbook comments are `legal_comment` rows with their pages in part-2. part-4's legal-comment page lists neither the playbook nor the template columns yet (finding `f.legal-comment-page-lists-no-playbook-or-template-columns`) | pm:request-2026-11-26-templates.md "In Templates (Recommended)" · pm:answers.md "rows with a template id, as playbook comments are; one row is one thread, with its replies inside" |
 
 ## 14. Open questions
 
@@ -358,8 +358,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "rows with a template id, as playbook comments are; one row is one thread, with its replies inside". Carried by dec.2026-11-29.template-threads-are-legal-comment-rows
 ```
 
 ```question

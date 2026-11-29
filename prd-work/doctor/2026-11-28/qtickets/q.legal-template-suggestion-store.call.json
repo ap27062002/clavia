@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How a suggested change is kept, and for how long",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. Suggested changes and accept or reject cannot be built until we know where they are saved and when they go.\n\n**Question for the PM**\nHow is a suggested change kept, and for how long once it is accepted or rejected?\nA. One row per suggestion (author, via Clavia, kind, change, made on, state), kept with its template. A wording suggestion is also a tracked change in the template's Word file.\nB. Only as tracked changes in the template's Word file. Field and detail suggestions go in a list on the template row.\nC. One row per suggestion, and an accepted or rejected one is erased once Activity has its line.\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: one row per suggestion, kept with its template. A wording suggestion is also a tracked change in the template's Word file.\n\n**For the developer**\n- Book question q.legal-template-suggestion-store, a one-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-suggestion-store`\n\nBook text version: 8ea5563441cb\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-suggestion-store"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-suggestion-store"
+      }
+    ]
+  }
+}

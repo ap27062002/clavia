@@ -1,0 +1,66 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template extract",
+          "description": "**1 tickets, 1 gaps.** 1 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- A contract deleted from the Repository after it is picked is left out\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 79ee59ca4225\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.template-extract"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-extract:feat.template-extract"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template extract | Dialog | Extract from Signed Contracts dialog \u203a Continue in Chat | A contract deleted from the Repository after it is picked is left out",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). From a document only shows a toast that it is not available yet; there is no Extract dialog, no Repository pick and no grouping card. There is no Repository pick to leave out.\n\n**What it should do**\n- A Repository contract deleted after it was picked: If a contract picked from the Repository in the Extract dialog is deleted from the Repository before Clavia reads it, then the system shall leave it out on the grouping card with the reason \"it is no longer in the Repository\" and no button to bring it back, never read, count or quote its words, and go on with the rest; Clavia never reads what the person could not open (conv.template-drafting.r.never-reads-what-the-person-cannot-open), and a deleted document is one nobody can open.\n\n**How to check it**\n1. Given Ben picks three signed reseller agreements from the Repository in the Extract dialog; before he presses Continue in Chat, a Legal Admin deletes the Harbor agreement from the Repository. When Ben presses Continue in Chat and Clavia checks the contracts:\n   - the grouping card lists Harbor under Left out with the reason \"it is no longer in the Repository\" and no button to bring it back, and the working steps read \"Read 2 signed contracts\"\n   - Harbor's wording is never read, counted or quoted, in the plan, the cards or the reply\n   - read back: the template built, opened after a reload, holds no wording taken from Harbor\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-extract-edge` \u00b7 `part-3-templates/legal-template/extract.md`\nRules: `legal-template.extract.r.a-repository-contract-deleted-after-it-was-picked`\n\nBook text version: c60cd57acf0f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-extract-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-extract:slice.legal-template-extract-edge",
+          "parent": "{{key:feature:feat.template-extract:feat.template-extract}}"
+        }
+      ]
+    }
+  }
+]

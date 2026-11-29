@@ -215,7 +215,7 @@ states: []
 level: main
 status: removed
 decision: none
-questions: [q.legal-template-the-model-sees-what]
+questions: []
 examples: [legal-template.fill-with-clavia.x.priya-fills-the-nda]
 sources:
   - pm:request-2026-11-26-templates.md "It never reads anything the person could not open themselves: only the files they give, Repository documents they can see, and published templates."
@@ -405,5 +405,5 @@ status: answered
 answer: closed, not this feature's, Hitansh Chandra on 2026-11-27 - pm:request-2026-11-26-templates.md "Lets ignore section 12 of Part A, because that part specifically belongs to Intake part of the PRD". Use Template is the Intake part's as it stands; this page is removed with its rules
 ```
 
-What goes to the model is the drafting flows' question too, q.legal-template-the-model-sees-what, whose
-home is conv.template-drafting.
+What goes to the model is settled for the drafting flows by conv.template-drafting.r.what-the-model-is-given
+(dec.2026-11-29.the-model-sees-only-what-the-person-may-open); this removed rule waits on nothing.

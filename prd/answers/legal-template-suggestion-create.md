@@ -139,7 +139,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.change-suggested](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.change-suggested: the id of the person Word names as the tracked change's author, when, and the suggestion. Copies: n/a: ids only; the suggestion keeps its own words (legal-template-suggestion.f.change). Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.change-suggested](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.change-suggested: the id of the person Word names as the tracked change's author, when, and the suggestion. Copies: n/a: ids only; the suggestion keeps its own words (legal-template-suggestion.f.change). Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type suggested a change (a tracked change made in Word with Track changes on, by whoever made it) (kind.legal-template-activity.change-suggested); see [kind.legal-template-activity.change-suggested](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -167,7 +167,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-suggestion-how-much-is-one](../part-3-templates/legal-template-suggestion/create.md) (two-way door, answered): How much of an Editor's change is one suggestion, which Accept and Reject then take at a time and Activity counts as one line? If no answer: as Word counts tracked changes: each run of inserted or deleted words is one, a replaced word is one, and each change of a Reviewing session is its own; a typed placeholder with a new field is one wording suggestion that adds the field when accepted.
 - [q.legal-template-suggestion-when-the-editor-loses-access](../part-3-templates/legal-template-suggestion/create.md) (two-way door, answered): An Editor with suggestions still waiting is taken off the template's share list, or moved to Commenter. What becomes of those suggestions? If no answer: they keep waiting for the owner or a Legal Admin, still named as that Editor's.
 

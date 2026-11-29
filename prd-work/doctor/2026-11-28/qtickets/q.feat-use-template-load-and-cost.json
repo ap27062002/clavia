@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How busy and how costly may Templates in Intake be",
+ "why": "Engineering answers this. The build needs a number for how much Templates in Intake is used at once and each day. It also needs what one use may cost, to set limits.",
+ "question": "How many people use a template at once, how many drafts and Clavia fills a day, and what may one cost?",
+ "options": [
+  "30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent",
+  "200 people at once, 3000 a day, a fill under 20 cents and a draft under 2 cents"
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: 30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent.",
+ "details": [
+  "Book question q.feat-use-template-load-and-cost, a two-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.feat-use-template-load-and-cost"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.feat-use-template-load-and-cost",
+ "feature": "feat.use-template",
+ "key": "question:q.feat-use-template-load-and-cost",
+ "priority": "medium"
+}

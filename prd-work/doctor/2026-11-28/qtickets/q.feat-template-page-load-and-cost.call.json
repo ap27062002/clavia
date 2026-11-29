@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How busy and how costly may the template page be",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. The build needs a number for how much the template page is used at once and each day. It also needs what one open may cost, to set limits.\n\n**Question for the PM**\nHow many people have a template page open at once, how many opens a day, and what may one open cost?\nA. 50 people at once, 2000 opens a day, an open under 0.1 cent\nB. 300 people at once, 20000 opens a day, an open under 0.5 cent\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: 50 people at once, 2000 opens a day, an open under 0.1 cent.\n\n**For the developer**\n- Book question q.feat-template-page-load-and-cost, a two-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.feat-template-page-load-and-cost`\n\nBook text version: 2392fc974d48\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.feat-template-page-load-and-cost"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.feat-template-page-load-and-cost"
+      }
+    ]
+  }
+}

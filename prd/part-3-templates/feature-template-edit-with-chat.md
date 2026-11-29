@@ -6,8 +6,8 @@ part: part-3-templates
 depth: full
 status: draft
 actors: [actor.legal-admin, actor.lawyer, actor.requester, actor.clavia, actor.legal-research]
-load: [q.feat-template-edit-with-chat-load-and-cost]
-cost: [q.feat-template-edit-with-chat-load-and-cost]
+load: [target.template-edit-with-chat-load]
+cost: [cost.template-edit-with-chat-one-step-turn, cost.template-edit-with-chat-scope-change]
 ---
 
 # Edit with Chat
@@ -42,7 +42,9 @@ When a template needs changing, I want to tell Clavia in plain words what to cha
 | feat.template-edit-with-chat.work.editor-suggests | an Editor's ask goes into the draft and saves a version, as anyone's does; it is never a suggestion | actor.clavia | legal-template.edit-with-chat |
 
 ## 5. Targets
-None: Edit with Chat has no numeric target for a turn yet; the question below asks.
+| target | why it matters here |
+|---|---|
+| target.template-edit-with-chat-load | Edit with Chat carries its expected use with no turn refused or queued for load: 10 turns at once; 300 turns a day; the cost of one is cost.template-edit-with-chat-one-step-turn and cost.template-edit-with-chat-scope-change (dec.2026-11-29.template-edit-with-chat-load-and-cost) |
 
 ## 6. Slices
 None: Edit with Chat is not cut into slices yet.
@@ -60,6 +62,6 @@ default_if_no_answer: 10 turns at once, 300 a day, a one-step turn under 10 cent
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the recommended option, Vinay Khatri on 2026-11-29 - pm:answers.md "10 turns at once, 300 a day, a one-step turn under 10 cents and a change of scope under 1 dollar". Carried by dec.2026-11-29.template-edit-with-chat-load-and-cost
 ```

@@ -132,3 +132,8 @@ slice: gaps
 | lead-loop | N1/stage 1 code reader | todo.280148 |
 | dev-loop | sync_atlas plan-feature | todo.386768 |
 | dev-loop | sync_atlas plan-feature | todo.647337 |
+| lead-loop | sync | todo.244500 |
+| dev-loop | ticket | todo.687066 |
+| dev-loop | plan-feature | todo.177524 |
+| scan-gaps | find | todo.401829 |
+| next-step | gaps | todo.964765 |

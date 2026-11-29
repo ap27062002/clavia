@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Which web and legal search Clavia uses for templates",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. Describe, Upload and Extract research the law and the market. We need the service named, and what words may leave the app in a search.\n\n**Question for the PM**\nWhich web and legal search does Clavia use, and what may leave the app in a search? The request names no service.\nA. One named service for web and legal search. A search holds only words with no customer data. Deep web research is offered only while that service is on.\nB. Two services, a web search and a licensed legal database, each with the same limit on search words.\nC. No outside search in this version. Clavia reads only the company's templates, its signed contracts and the files given. The web options are not offered.\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: one named service for web and legal search. A search holds no customer data. Deep web research is offered only while that service is on.\n\n**For the developer**\n- Book question q.legal-template-which-research-service, a one-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-which-research-service`\n\nBook text version: fc5d3f5b2c4a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-which-research-service"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-which-research-service"
+      }
+    ]
+  }
+}

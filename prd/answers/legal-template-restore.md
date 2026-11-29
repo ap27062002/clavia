@@ -78,7 +78,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.restored](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.restored: who and when. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.restored](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.restored: who and when. Copies: n/a: ids only. Name readable after the target is deleted: no: the person's name is read live. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type restored (back as a Draft) (kind.legal-template-activity.restored); see [kind.legal-template-activity.restored](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -107,6 +107,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
+None.
+
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

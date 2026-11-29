@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "How Intake fills fields made in Templates",
+ "why": "The PM answers this. It is for the Intake owners. A field made in Templates has a name and an example only. So Intake does not know which request detail fills it, and drafts may come out with empty spots.",
+ "question": "A field made in Templates names no request detail to fill it. When Intake drafts from such a template, how should it fill that field?",
+ "options": [
+  "Intake keeps filling fields from the request detail they name, where they name one. It fills the rest from the values it is given, as today.",
+  "Intake matches a field that names no request detail to a request detail of the same name.",
+  "Templates lets the owner or a Legal Admin set which request detail fills a field."
+ ],
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: Intake keeps filling fields from the request detail they name. It fills the rest from the values it is given, as today.",
+ "details": [
+  "Book question q.legal-template-field-from-for-intake, a two-way door",
+  "Answered by product",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-field-from-for-intake"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-field-from-for-intake",
+ "feature": "feat.use-template",
+ "key": "question:q.legal-template-field-from-for-intake",
+ "priority": "medium"
+}

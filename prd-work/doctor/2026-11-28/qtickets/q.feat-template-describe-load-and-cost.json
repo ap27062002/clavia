@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How busy and how costly may Describe a template be",
+ "why": "Engineering answers this. The build needs a number for how much Describe a template is used at once and each day. It also needs what one run may cost, to set limits.",
+ "question": "How many Describe runs happen at once, how many a day, and what may one run cost? Each run makes several model calls and searches.",
+ "options": [
+  "5 runs at once, 30 a day, a run under 1 dollar",
+  "20 runs at once, 200 a day, a run under 3 dollars"
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: 5 runs at once, 30 a day, a run under 1 dollar.",
+ "details": [
+  "Book question q.feat-template-describe-load-and-cost, a two-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.feat-template-describe-load-and-cost"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.feat-template-describe-load-and-cost",
+ "feature": "feat.template-describe",
+ "key": "question:q.feat-template-describe-load-and-cost",
+ "priority": "medium"
+}

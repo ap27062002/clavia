@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Are a template's fields kept inside it or on their own",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. Fields, placeholders and versions all depend on where a field is saved. It is hard to change once templates exist.\n\n**Question for the PM**\nDo a template's fields stay a list inside the template's row, as today, or become rows of their own?\nA. They stay in the row: each item a name, an example and a key, and each version keeps its own copy.\nB. Rows of their own, each naming its template, and a version names the field rows it used.\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: they stay in the row, each item a name, an example and a key. Each version keeps its own copy.\n\n**For the developer**\n- Book question q.legal-template-field-stays-in-the-row, a one-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.legal-template-field-stays-in-the-row`\n\nBook text version: 576230da1d71\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "high",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-template-field-stays-in-the-row"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.legal-template-field-stays-in-the-row"
+      }
+    ]
+  }
+}

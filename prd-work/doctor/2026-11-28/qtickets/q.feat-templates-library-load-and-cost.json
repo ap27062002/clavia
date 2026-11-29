@@ -1,0 +1,30 @@
+{
+ "kind": "question",
+ "title": "How busy and how costly may Publish and keep the library be",
+ "why": "Engineering answers this. The build needs a number for how much Publish and keep the library is used at once and each day. It also needs what one call may cost, to set limits.",
+ "question": "How many people publish, archive, restore, delete or clone templates at once, how many times a day, and what may one call cost?",
+ "options": [
+  "5 people at once, 50 calls a day, a call under 0.1 cent",
+  "20 people at once, 500 calls a day, a call under 0.5 cent"
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: 5 people at once, 50 calls a day, a call under 0.1 cent.",
+ "details": [
+  "Book question q.feat-templates-library-load-and-cost, a two-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.feat-templates-library-load-and-cost"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-3-templates",
+ "book_id": "q.feat-templates-library-load-and-cost",
+ "feature": "feat.templates-library",
+ "key": "question:q.feat-templates-library-load-and-cost",
+ "priority": "medium"
+}

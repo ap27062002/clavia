@@ -2,7 +2,7 @@
 id: kind.legal-template-activity
 kind: kinds
 title: Template activity events
-of: the kind of a template history row (store open, q.legal-template-activity-store-and-keep)
+of: the kind of a template history row (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template)
 closed: yes
 status: draft
 ---
@@ -13,8 +13,8 @@ status: draft
 The closed list of events a template's Activity tab shows, one line each, newest first
 (legal-template.r.activity-lines-newest-first). Each event is one history row of the template, of one of
 these kinds; what each row holds is its history row on the template's page (legal-template, section 11).
-Where the rows are kept, what they may copy and how long they stay is one open question,
-q.legal-template-activity-store-and-keep. The list is the request's own seventeen events, and four about comment threads that Hitansh Chandra added on 2026-11-27: a deleted comment (dec.2026-11-27.a-deleted-threads-line-stays-marked-and-the-delete-is-logged), and a reply, a resolve and a reopen, each with its own line. Typing, a
+What the rows may copy and how long they stay is settled on the template's page, section 11
+(dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template). The list is the request's own seventeen events, and four about comment threads that Hitansh Chandra added on 2026-11-27: a deleted comment (dec.2026-11-27.a-deleted-threads-line-stays-marked-and-the-delete-is-logged), and a reply, a resolve and a reopen, each with its own line. Typing, a
 rename of the template, a share, a download and a Word session's close write no line: the request names
 no such event. No trigger listens to these rows, and nothing is sent to anyone: the author of a suggestion (a tracked change made in Word) learns that it
 was accepted or rejected from Activity alone. Nothing of it is built (`ours: no-code-yet`).
@@ -46,6 +46,5 @@ was accepted or rejected from Activity alone. Nothing of it is built (`ours: no-
 | kind.legal-template-activity.comment-reopened | `comment-reopened` | reopened a comment | planned | n/a: a history row calls nothing; it is written by legal-template-comment.reopen (legal-template.history.comment-reopened) | n/a: it names its template, the person and, where its history row says, a version or a thread, by id | no | n/a: no trigger listens to a template's Activity | pm:answers.md "each logs its own line (a new thread, a reply, resolve, reopen and delete each write their own Activity line)" |
 
 ## 3. Open questions
-None of its own: the list is the request's. Where its rows are kept, what they copy (the
-draft-made line names a counterparty, which may be a person) and how long they stay is
-q.legal-template-activity-store-and-keep, on legal-template.
+None of its own: the list is the request's. What its rows copy and how long they stay was
+q.legal-template-activity-store-and-keep, answered on 2026-11-29 by Vinay Khatri and carried by dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template.

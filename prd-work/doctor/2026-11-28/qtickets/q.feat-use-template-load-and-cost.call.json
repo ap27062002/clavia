@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How busy and how costly may Templates in Intake be",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. The build needs a number for how much Templates in Intake is used at once and each day. It also needs what one use may cost, to set limits.\n\n**Question for the PM**\nHow many people use a template at once, how many drafts and Clavia fills a day, and what may one cost?\nA. 30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent\nB. 200 people at once, 3000 a day, a fill under 20 cents and a draft under 2 cents\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: 30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent.\n\n**For the developer**\n- Book question q.feat-use-template-load-and-cost, a two-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.feat-use-template-load-and-cost`\n\nBook text version: a6894863d5cf\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.feat-use-template-load-and-cost"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.feat-use-template-load-and-cost"
+      }
+    ]
+  }
+}

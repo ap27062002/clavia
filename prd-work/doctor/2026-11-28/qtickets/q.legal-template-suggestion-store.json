@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "title": "How a suggested change is kept, and for how long",
+ "why": "Engineering answers this. Suggested changes and accept or reject cannot be built until we know where they are saved and when they go.",
+ "question": "How is a suggested change kept, and for how long once it is accepted or rejected?",
+ "options": [
+  "One row per suggestion (author, via Clavia, kind, change, made on, state), kept with its template. A wording suggestion is also a tracked change in the template's Word file.",
+  "Only as tracked changes in the template's Word file. Field and detail suggestions go in a list on the template row.",
+  "One row per suggestion, and an accepted or rejected one is erased once Activity has its line."
+ ],
+ "done_when": [
+  "Engineering picks one option",
+  "The answer is saved in the book"
+ ],
+ "now": "Open in the book. The book recommends option A: one row per suggestion, kept with its template. A wording suggestion is also a tracked change in the template's Word file.",
+ "details": [
+  "Book question q.legal-template-suggestion-store, a one-way door",
+  "Answered by engineering",
+  "The exact words and options are on its book page"
+ ],
+ "book": [
+  "q.legal-template-suggestion-store"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "book_id": "q.legal-template-suggestion-store",
+ "feature": "feat.template-review",
+ "key": "question:q.legal-template-suggestion-store",
+ "priority": "high"
+}

@@ -54,7 +54,7 @@ What each source is used for, and the rules that hold it:
 ## 3. Open questions
 None: the list is closed. The request names six sources in rank, and the PM confirmed the order. The
 open points about them are questions on conv.template-drafting
-(q.legal-template-which-research-service); Clavia reads only published templates
+(one named service, dec.2026-11-29.one-named-research-service); Clavia reads only published templates
 (conv.template-drafting.r.only-published-templates-are-read). When two
 sources disagree, only the person's own words win without a question; anything else is asked
 (conv.template-drafting.r.when-ranked-sources-disagree, dec.2026-11-27.the-persons-words-win-and-other-disagreements-are-asked).

@@ -103,7 +103,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 6. History rows it writes
 
-- [legal-template.history.placeholder-style-changed](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.placeholder-style-changed: who, when, and the new style. Copies: legal-template.f.placeholder-style. Name readable after the target is deleted: yes: the row keeps the style it copied. Kept for: unknown q.legal-template-activity-store-and-keep.
+- [legal-template.history.placeholder-style-changed](../part-3-templates/legal-template/00-about.md): one row of kind kind.legal-template-activity.placeholder-style-changed: who, when, and the new style. Copies: legal-template.f.placeholder-style. Name readable after the target is deleted: yes: the row keeps the style it copied. Kept for: as long as the template, and erased with it (dec.2026-11-29.template-activity-keeps-ids-and-goes-with-the-template).
 - A person's history row of type changed placeholders to <style> (kind.legal-template-activity.placeholder-style-changed); see [kind.legal-template-activity.placeholder-style-changed](../part-3-templates/kinds-legal-template-activity.md).
 
 ## 7. Other cases
@@ -130,7 +130,6 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
-- [q.legal-template-activity-store-and-keep](../part-3-templates/legal-template/00-about.md) (one-way door, open): Where are a template's Activity lines kept, what may each copy, and how long do they stay? If no answer: wait.
 - [q.legal-template-placeholder-style-open-points](../part-3-templates/legal-template/set-placeholder-style.md) (two-way door, answered): The request says who picks a placeholder style and what it restyles. It does not say whether an Editor may pick one, what an open Word file shows, or what two picks at once give. If no answer: an Editor's pick is a suggestion, as every Editor change is; an open Word file keeps the old look until its session closes; the later of two picks is kept.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

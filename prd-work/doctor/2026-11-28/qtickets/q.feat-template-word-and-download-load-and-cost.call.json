@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How busy and how costly may Open in Word and Download be",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEngineering answers this. The build needs a number for how much Open in Word and Download is used at once and each day. It also needs what one use may cost, to set limits.\n\n**Question for the PM**\nHow many template Word sessions are open at once, how many opens and downloads a day, and what may one cost?\nA. 10 sessions at once, 100 opens and downloads a day, one under 0.5 cent\nB. 50 sessions at once, 1000 a day, one under 2 cents\n\n**Done when**\n- Engineering picks one option\n- The answer is saved in the book\n\n**Where it stands**\nOpen in the book. The book recommends option A: 10 sessions at once, 100 opens and downloads a day, one under 0.5 cent.\n\n**For the developer**\n- Book question q.feat-template-word-and-download-load-and-cost, a two-way door\n- Answered by engineering\n- The exact words and options are on its book page\n\n**Book:** `q.feat-template-word-and-download-load-and-cost`\n\nBook text version: bd93487f66fc\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": "medium",
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.feat-template-word-and-download-load-and-cost"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Templates"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:question:q.feat-template-word-and-download-load-and-cost"
+      }
+    ]
+  }
+}

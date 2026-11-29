@@ -1,0 +1,1 @@
+Answer: B, decided by Vinay Khatri on 29 Nov 2026. A wording suggestion lives only as a tracked change in the template's Word file. Field and detail suggestions go in a list on the template row. Each accept or reject writes an Activity line. Why: the Word file is the one true copy (LB-1106). A second record of each change would have to be kept in step with Word.

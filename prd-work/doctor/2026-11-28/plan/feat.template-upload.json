@@ -1,0 +1,98 @@
+[
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template upload",
+          "description": "**2 tickets, 4 gaps.** 2 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- An uploaded file can become a new version of a template already kept\n- A new version from a file asks before it replaces changes not yet live\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: c142eb27caa9\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "feat.template-upload"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            }
+          ],
+          "priority": "low",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-upload:feat.template-upload"
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_issues",
+    "args": {
+      "issues": [
+        {
+          "project": "3549480788",
+          "title": "Template upload | New version | An uploaded file can become a new version of a template already kept",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). No file can be uploaded into a template: From a document is not available, and nothing puts a file into a kept template draft as a new version.\n\n**What it should do**\n- Take a new version of a kept template from an uploaded file or signed contracts. While Upload or Extract runs, a file (or a group of signed contracts) may match a template the company already keeps: the same contract type, and a close name or wording. Clavia then asks whether to make a new template or a new version of the kept one. A new version goes into the kept template's **draft**: its published version stays in use in Intake until the owner or a Legal Admin publishes. Only the template's owner, a Legal Admin or an Editor of it may pick a new version, and Upload and Extract are for Legal roles only, so an Editor who picks it is a Legal person shared on the template as Editor; their new wording goes into the draft and saves a version as anyone's does (dec.2026-11-27.editors-edit-the-draft-directly). Anyone else is told they cannot edit it and offered a new template instead, or to stop. Putting the file's wording into the draft is a change Clavia makes, so it also saves a new numbered version, marked as made by Clavia and not in use, until Publish puts the latest version in use (legal-template-version.r.each-clavia-change-saves-a-version). Nothing of this is built (`ours: no-code-yet`). Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-take-a-new-version-from-a-file` \u00b7 `part-3-templates/legal-template/take-a-new-version-from-a-file.md`\nRules: `legal-template.take-a-new-version-from-a-file`\n\nBook text version: 27dcd478de2d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "high",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-take-a-new-version-from-a-file"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-upload:slice.legal-template-take-a-new-version-from-a-file",
+          "parent": "{{key:feature:feat.template-upload:feat.template-upload}}"
+        },
+        {
+          "project": "3549480788",
+          "title": "Template upload | New version | A new version from a file asks before it replaces changes not yet live",
+          "description": "**What is wrong today**\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). No file can be uploaded into a template: From a document is not available, and nothing puts a file into a kept template draft as a new version. Nothing asks before a file replaces unpublished changes, since no file goes in.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). No file can be uploaded into a template: From a document is not available, and nothing puts a file into a kept template draft as a new version. There is no Existing answer or save to check.\n- No backend automation writes legal_template (the saved automations only search it), and the Templates screens are a browser-only list from a seed, which the address /templates does not even open today (it is in HIDDEN_THIS_PHASE). No file can be uploaded into a template: From a document is not available, and nothing puts a file into a kept template draft as a new version. There is no new version and no Word sync.\n\n**What it should do**\n- The kept template's draft already holds unpublished changes: If the kept template's draft already holds changes not yet published when a new version goes into it, then the system shall ask first, on the card, whether the file's wording replaces the draft's unpublished changes, naming who made them, and on yes replace them with the file's wording; on no, put nothing into the draft, keep the unpublished changes, and ask again with Make a new template \u00b7 Stop here.\n- The kept template is archived or deleted before the new version is saved: If the kept template is archived or deleted between the Existing answer and the save, then the system shall say \"<name> is no longer available\" and ask again with Make a new template \u00b7 Stop here; an archived template is read only (legal-template.c.is-read-only), so nothing may go into its draft.\n- Someone has the kept template open in Word: While someone has the kept template open in Word (legal-template.s.open-in-word), when a new version goes into its draft, the system shall put it into the draft at once and sync it into the open Word file, as Clavia does in Edit with Chat (legal-template.edit-with-chat.r.while-someone-has-it-open-in-word), and keeps the Word user's own words where they are changing the same paragraph, as that rule says.\n\n**How to check it**\n1. Given \"Vendor MSA\" reads \"v4 \u00b7 v3 published\": Roger changed its liability clause yesterday. When Grace picks \"A new version of Vendor MSA\" for an uploaded file:\n   - before anything goes into the draft, the card asks Grace whether the file's wording replaces the draft's unpublished changes, naming Roger as the one who made them\n   - Grace says yes: the file's wording replaces Roger's change in the draft\n   - read back: Vendor MSA's draft after a reload holds the file's wording, and still reads \"v4 \u00b7 v3 published\"\n2. Given Grace picked \"A new version of Vendor MSA\" and is on the blanks card. When Roger archives Vendor MSA before she presses Apply:\n   - nothing goes into the archived template's draft; Clavia says \"Vendor MSA is no longer available\" and asks again with Make a new template \u00b7 Stop here\n   - read back: Vendor MSA after a reload is Archived and its draft unchanged; reopening Grace's chat shows the message and the card\n3. Given Roger has Vendor MSA open in Word. When Grace's upload saves a new version into Vendor MSA's draft:\n   - the new wording goes into the draft at once and shows in Roger's open Word file; a paragraph Roger is changing at that moment keeps his words\n   - read back: Grace reloads Vendor MSA's page; its draft holds the new wording, and Roger's Word file shows it too\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-template-take-a-new-version-from-a-file-edge` \u00b7 `part-3-templates/legal-template/take-a-new-version-from-a-file.md`\nRules: `legal-template.take-a-new-version-from-a-file.r.a-draft-with-unpublished-changes`, `legal-template.take-a-new-version-from-a-file.r.a-kept-template-gone-before-it-is-saved`, `legal-template.take-a-new-version-from-a-file.r.while-the-kept-template-is-open-in-word`\n\nBook text version: 29185435e8df\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+          "priority": "low",
+          "customFields": [
+            {
+              "field": "Book id",
+              "value": "slice.legal-template-take-a-new-version-from-a-file-edge"
+            },
+            {
+              "field": "Severity",
+              "value": "Normal"
+            },
+            {
+              "field": "Area",
+              "value": "Templates"
+            },
+            {
+              "field": "Dev Category",
+              "value": "UI+BE"
+            },
+            {
+              "field": "Type",
+              "value": "Feature"
+            }
+          ],
+          "status": "Dev Todo",
+          "team": "8646676203",
+          "idempotencyKey": "feature:feat.template-upload:slice.legal-template-take-a-new-version-from-a-file-edge",
+          "parent": "{{key:feature:feat.template-upload:feat.template-upload}}"
+        }
+      ]
+    }
+  }
+]
