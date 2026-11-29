@@ -256,6 +256,19 @@ function flowMore(kind) {
   setTimeout(tick, 2000);
 }
 
+/* ── the note as the work ────────────────────────────────────────
+   Not the end of a redline: a lawyer who already knows what they
+   want to say and wants it said the way they say it. */
+const EM_FLOWS = [
+  { n: 'Redraft a note in my tone', note: 'Habits the agent remembers, said not asked',
+    say: 'Help me redraft the email on RQ-1047 in my tone and the way I usually '
+       + 'structure these, to send to the counterparty' },
+  { n: 'A note when the request is not named', note: 'It asks which request first',
+    say: 'Draft an email to the counterparty following my usual structure' },
+  { n: 'Correcting the agent\u2019s memory of you', note: 'Said in passing, kept for next time',
+    say: 'Redraft the email on RQ-1047 in my tone, no call this time' },
+];
+
 const FLOWS = [
   { group: 'Redline journeys', items: RD_FLOWS.map(f => ({
       n: f.n,
@@ -264,6 +277,10 @@ const FLOWS = [
     })) },
 
   { group: 'Templates and drafting', items: TP_FLOWS.map(f => ({
+      n: f.n, note: f.note, run: () => flowSay(f),
+    })) },
+
+  { group: 'Writing the note', items: EM_FLOWS.map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 

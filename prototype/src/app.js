@@ -4040,6 +4040,11 @@ let peerRunning = false;
 function answer(prompt, pills) {
   /* a document and a playbook together is a redline, whatever else the
      sentence says — see redline.js */
+  /* the note itself as the job, rather than as the end of one */
+  if (typeof emIsAsk === 'function') {
+    const e = emIsAsk(prompt, pills || []);
+    if (e) return emTurn(e);
+  }
   /* our own paper: making a template, or drafting from one */
   if (typeof tpIsAsk === 'function') {
     const t = tpIsAsk(prompt, pills || []);

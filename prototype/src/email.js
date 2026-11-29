@@ -1,0 +1,280 @@
+/* ------------------------------------------------------------------
+   email.js — the note itself as the job.
+
+   The redline journey offers a covering note at the end, and that
+   covers the case where the document is the work. This is the other
+   half of a lawyer's correspondence: the reply to the counterparty
+   that is the work, with no new analysis behind it. "Redraft this
+   for Alpen, in my voice, the way I usually run these."
+
+   Two things make it worth building rather than leaving to a blank
+   compose window, and both are about honesty rather than fluency.
+
+   · **Tone is observable or it is flattery.** "In your voice" means
+     nothing unless it can be shown: these are the habits I can see
+     in what you have sent, here is where I saw them, and you can
+     turn any of them off. A model that claims to have captured
+     somebody's voice without being able to name one habit has
+     captured nothing and will produce an average of everyone.
+
+   · **Structure is a negotiating choice, not a format.** Where you
+     put the concession, whether you offer a call, whether you
+     answer their points in their order or yours — each of those is
+     a decision somebody made in the last three rounds, and copying
+     it is copying the decision. So the structure is shown as the
+     sequence it is, before a word is drafted.
+
+   And the rule the whole file obeys: it drafts, it never sends.
+------------------------------------------------------------------ */
+
+const EM_WORDS = /\b(draft|redraft|re-?write|rewrite|write|reply to|respond to)\b[^.]*\b(email|e-mail|note|reply|response|message|letter)\b|\b(email|note|reply)\b[^.]*\b(to|for)\b[^.]*\b(counterparty|them|client|customer)\b/i;
+const EM_TONE_ASK = /\b(my (tone|voice|style)|the way i (write|usually)|past (negotiation|emails)|how i usually|previous (emails|notes))\b/i;
+
+/* ── what the person actually does, from what they have sent ─────
+   Seven notes out of the sent folder, read for habits rather than
+   for content. Each habit carries how often it holds and one place
+   it can be checked, because a trait nobody can verify is a trait
+   nobody should be asked to approve.
+------------------------------------------------------------------ */
+const EM_SENT = [
+  { to: 'Acme', when: 'Oct', line: 'Thanks — comments attached. Two things matter: the cap and the audit right.' },
+  { to: 'Harbor Retail', when: 'Sep', line: 'Attached. The only one I would push on is breach notification.' },
+  { to: 'Kestrel', when: 'Sep', line: 'Comments attached. Happy to take the liability point on a call if easier.' },
+  { to: 'Birch Labs', when: 'Aug', line: 'Thanks for turning this around. One substantive point, the rest drafting.' },
+  { to: 'Orion', when: 'Aug', line: 'Attached, with two points flagged. Call Thursday if that is quicker.' },
+];
+
+const EM_TRAITS = [
+  { k: 'short', label: 'Short paragraphs, no preamble',
+    say: 'You open on the document, not on hoping they are well.',
+    seen: '5 of 5 notes', on: true },
+  { k: 'count', label: 'Name how many points there are',
+    say: '"Two things matter", "one substantive point" — you tell them the size of the '
+      + 'reply before they read it.', seen: '4 of 5 notes', on: true },
+  { k: 'call', label: 'Offer a call when there is more than one point',
+    say: 'Where two or more are open you offer the call in the same note rather than '
+      + 'after another round.', seen: '3 of 5 notes', on: true },
+  { k: 'we', label: 'We, not I',
+    say: 'The position is the firm’s even when the email is yours.', seen: '5 of 5 notes',
+    on: true },
+  { k: 'noapol', label: 'No apology for the turnaround',
+    say: 'You never open with sorry for the delay, even when there was one.',
+    seen: '5 of 5 notes', on: true },
+];
+
+/* ── and how the notes are built ─────────────────────────────────
+   The order is not a format. Putting the concession before the
+   asks reads as goodwill; putting it after reads as a trade. Both
+   are defensible and they are different negotiations, so the
+   sequence is shown rather than assumed.
+------------------------------------------------------------------ */
+const EM_SHAPE = [
+  { k: 'thanks', label: 'One line of thanks', say: 'Never more than a line.' },
+  { k: 'state', label: 'What is attached, and its size',
+    say: 'The marked-up document and how much of it moved.' },
+  { k: 'points', label: 'The substantive points, worst first',
+    say: 'Two or three, in our order rather than theirs — you have never answered a '
+      + 'letter in the order it was written.' },
+  { k: 'give', label: 'What we can live with, after the asks',
+    say: 'Placed last of the substance, so it reads as a trade rather than an opening gift.' },
+  { k: 'call', label: 'The offer of a call' },
+  { k: 'sign', label: 'Best regards' },
+];
+
+function emIsAsk(prompt, pills) {
+  const n = String(prompt || '');
+  if (!EM_WORDS.test(n)) return null;
+  /* a redline ask that happens to mention email is still a redline
+     ask: this one is only for when the note is the work */
+  if (typeof RD_WORDS !== 'undefined' && RD_WORDS.test(n) && !/email|note|reply/i.test(n.split(/\s+/)[0] || '')) {
+    if (/redline|mark ?up/i.test(n)) return null;
+  }
+  return { prompt: n, pills: pills || [], tone: EM_TONE_ASK.test(n) };
+}
+
+/* which request this is about: named in the sentence, or asked for */
+function emRequestOf(prompt) {
+  const rows = (typeof rdIntakeRows === 'function' ? rdIntakeRows() : []);
+  const id = (String(prompt).match(/\b(RQ-\d+)\b/i) || [])[1];
+  if (id) return rows.find(r => r.id.toLowerCase() === id.toLowerCase()) || null;
+  const party = typeof tpWho === 'function' ? tpWho(prompt) : null;
+  if (party) {
+    const hit = rows.find(r => r.counterparty
+      && rdNorm(r.counterparty).split(' ')[0] === rdNorm(party).split(' ')[0]);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function emTurn(ask) {
+  const r = emRequestOf(ask.prompt);
+  if (!r) return emWhich(ask);
+  emTone(ask, r);
+}
+
+function emWhich(ask) {
+  const rows = (typeof rdIntakeRows === 'function' ? rdIntakeRows() : [])
+    .filter(x => x.counterparty).slice(0, 4);
+  if (!rows.length) return;
+  rdPick({
+    title: 'Which request is the note about?',
+    body: 'The request tells me who it goes to and what has already been said, and both '
+      + 'of those change the letter more than any instruction about tone.',
+    options: rows.map(x => ({ label: `${x.id} · ${x.title}`,
+      note: `${x.counterparty} · ${x.type}` })),
+    note: (i) => `Writing to ${rows[i].counterparty} on ${rows[i].id}.`,
+    onPick: (i) => emTone(ask, rows[i]),
+  });
+}
+
+/* ── held in memory, not put up for approval ─────────────────────
+   An earlier version of this published the habits as a surface and
+   asked the lawyer to tick them. Wrong twice over: it makes the
+   person do the agent's remembering, and it turns "write like me"
+   into a form to fill in every time. Nobody wants to approve a
+   description of themselves before every email.
+
+   So the habits live in the agent's memory. They are said in one
+   line when they are used \u2014 because a voice copied silently is a
+   voice nobody can correct \u2014 and a correction in the chat is kept
+   for next time rather than re-asked.
+------------------------------------------------------------------ */
+function emMemory() {
+  try {
+    if (typeof state === 'undefined' || !state) return EM_TRAITS.map(t => ({ ...t }));
+    if (!state.emTone) {
+      state.emTone = Object.fromEntries(EM_TRAITS.map(t => [t.k, true]));
+      if (typeof save === 'function') save();
+    }
+    return EM_TRAITS.map(t => ({ ...t, on: state.emTone[t.k] !== false }));
+  } catch { return EM_TRAITS.map(t => ({ ...t })); }
+}
+function emRemember(k, on) {
+  try {
+    if (typeof state === 'undefined' || !state) return;
+    state.emTone = { ...(state.emTone || {}), [k]: on };
+    if (typeof save === 'function') save();
+  } catch {}
+}
+
+/* a correction said in passing is a correction: "no call this time",
+   "use I rather than we". Taken from the ask, applied, and kept. */
+const EM_FIX = [
+  [/\bno call\b|don'?t offer a call|without (offering )?a call/i, 'call', false],
+  [/\boffer a call\b|suggest a call/i, 'call', true],
+  [/\buse i\b|first person|not we\b/i, 'we', false],
+  [/don'?t (say|name) how many|no count/i, 'count', true],
+  [/apolog/i, 'noapol', false],
+];
+function emTakeFix(prompt) {
+  const out = [];
+  for (const [re, k, on] of EM_FIX) {
+    if (!re.test(String(prompt || ''))) continue;
+    emRemember(k, on); out.push({ k, on });
+  }
+  return out;
+}
+
+/* the habits, used and said rather than approved */
+function emTone(ask, r) {
+  rdSteps([
+    { source: 'internal', query: `Read ${r.id} · ${r.counterparty}`,
+      count: r.type },
+    { source: 'internal', query: 'Read the last 5 notes you sent on matters like this',
+      count: '5 notes',
+      rows: EM_SENT.slice(0, 3).map(x => ({ source: 'outlook',
+        title: `To ${x.to} · ${x.when}`, meta: x.line })) },
+    { source: 'think', query: 'Read them for habits rather than for content',
+      count: `${EM_TRAITS.length} habits` },
+  ], (m) => {
+    const fixed = emTakeFix(ask.prompt);
+    const traits = emMemory();
+    const on = traits.filter(t => t.on);
+    m.text = 'From the five notes I have of yours I am carrying: '
+      + on.map(t => t.label.toLowerCase()).join('; ')
+      + '. ' + (fixed.length
+        ? 'You said otherwise about ' + fixed.map(f =>
+            traits.find(t => t.k === f.k).label.toLowerCase()).join(' and ')
+          + ', so that is changed and remembered. '
+        : '')
+      + 'Say if any of it is not you and I will keep that for next time rather than '
+      + 'asking again.';
+    renderBot(m); paintThread();
+    setTimeout(() => emDraft(ask, r, traits, EM_SHAPE.map(x => ({ ...x, on: true }))), 420);
+  });
+}
+
+/* no artifact here: the tone is remembered, and what the agent
+   remembers is said in the thread where it can be argued with. */
+
+/* ── the note ────────────────────────────────────────────────── */
+function emDraft(ask, r, traits, shape) {
+  const on = (k) => traits.find(t => t.k === k)?.on;
+  const step = (k) => shape.find(x => x.k === k)?.on;
+  const doc = (typeof mxDocuments === 'function' ? (mxDocuments(r) || [])[0] : null);
+  const points = emPoints(r);
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const blocks = [];
+  if (step('thanks')) blocks.push({ t: 'p', v: 'Hello,' });
+  if (step('state')) {
+    blocks.push({ t: 'p', v: 'Thank you for sending this' + (doc ? ` — ${esc(doc.title)}` : '')
+      + '. Our comments are attached, tracked alongside yours.' });
+  }
+  if (step('points') && points.ask.length) {
+    blocks.push({ t: 'p', v: (on('count')
+        ? `${points.ask.length === 1 ? 'One thing matters' : points.ask.length + ' things matter'}: `
+        : 'The substantive points are ')
+      + esc(points.ask.join(', ').replace(/, ([^,]*)$/, ' and $1')) + '.' });
+  }
+  if (step('give') && points.give.length) {
+    blocks.push({ t: 'p', v: 'We can live with '
+      + esc(points.give.join(' and ')) + ' as drafted.' });
+  }
+  /* the habit is "offer a call when there is more than one point".
+     Turned off, there is no call line at all \u2014 reading the switch
+     the other way round was offering one precisely when the person
+     had said not to. */
+  if (step('call') && on('call') && points.ask.length > 1) {
+    blocks.push({ t: 'p', v: 'Happy to take any of it on a call if that is quicker than '
+      + 'another pass.' });
+  }
+  if (step('sign')) blocks.push({ t: 'p', v: 'Best regards,' });
+
+  const id = 'em-draft-' + r.id;
+  ARTIFACTS[id] = {
+    id, kind: 'mail', ext: '',
+    name: `${r.counterparty} — ${r.title}`,
+    sub: `Draft · ${r.id} · no recipient yet`,
+    to: [], cc: [], subject: `${r.counterparty} — our comments`, blocks,
+  };
+
+  const m = { role: 'bot', steps: [], text: '', thinking: false };
+  thread.messages.push(m);
+  const off = traits.filter(t => !t.on).map(t => t.label.toLowerCase());
+  m.text = `Drafted on ${r.id}, in the shape your last five took: thanks, what is attached, `
+    + 'the substantive points worst first, then what we can live with, then the call. '
+    + (off.length ? `I have left out ${off.join(' and ')}, as you said. ` : '')
+    + 'It has no recipient on it and nothing in it says where our fallback sits. Nothing '
+    + 'is sent.';
+  m.artifact = id;
+  paintThread();
+  setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+}
+
+/* what the request already knows is at issue */
+function emPoints(r) {
+  /* an intake row does not carry its review, so it is found the way
+     everything else here finds one: by who the agreement is with */
+  let key = r.review;
+  if (!key && typeof RD_REVIEWS !== 'undefined' && r.counterparty) {
+    key = (RD_REVIEWS.find(x => x.who.test(r.counterparty)) || {}).id;
+  }
+  const rev = key && typeof JV_REVIEWS !== 'undefined' ? JV_REVIEWS[key] : null;
+  const cl = (rev?.clauses || []);
+  const nm = (c) => String(c.topic || c.heading || '').replace(/^\d+\.\s*/, '').toLowerCase();
+  return {
+    ask: cl.filter(c => c.status === 'unacceptable').slice(0, 3).map(nm),
+    give: cl.filter(c => c.status === 'fallback').slice(0, 2).map(nm),
+  };
+}
