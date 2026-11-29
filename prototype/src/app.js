@@ -3868,6 +3868,24 @@ function renderBot(m) {
     /* a template read out of somebody's file is used for this draft
        and kept only if asked */
     /* the note our own draft goes out with */
+    /* the summary of everything, and the note that sends it */
+    if (m.sendPort) {
+      el.append(h('div', { class: 'rd-keep' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const rows = m.sendPort; m.sendPort = null;
+            e.currentTarget.closest('.rd-keep').remove();
+            const id = wkPortMail(rows);
+            const n = { role: 'bot', steps: [], text: `${ARTIFACTS[id].name} \u2014 a draft `
+              + 'with nobody on it. It names the two things worth their attention rather '
+              + 'than repeating the table. Nothing is sent.', thinking: false };
+            n.artifact = id;
+            thread.messages.push(n); paintThread();
+            setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+          },
+        }, 'An email to send it with')));
+    }
     if (m.mailFor) {
       el.append(h('div', { class: 'rd-keep' },
         h('button', {
@@ -4092,6 +4110,16 @@ let peerRunning = false;
 function answer(prompt, pills) {
   /* a document and a playbook together is a redline, whatever else the
      sentence says — see redline.js */
+  /* the oldest ask in the job: what do I say to them */
+  if (typeof ngIsAsk === 'function') {
+    const g = ngIsAsk(prompt, pills || []);
+    if (g) return ngTurn(g);
+  }
+  /* the request as the subject: its state, the day, an update */
+  if (typeof wkIsAsk === 'function') {
+    const w = wkIsAsk(prompt, pills || []);
+    if (w) return wkTurn(w);
+  }
   /* the note itself as the job, rather than as the end of one */
   if (typeof emIsAsk === 'function') {
     const e = emIsAsk(prompt, pills || []);

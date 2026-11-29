@@ -288,6 +288,31 @@ const EM_FLOWS = [
     say: 'Draft an email to Alpen Bank in my tone' },
 ];
 
+/* ── the request as the subject ──────────────────────────────────
+   Not a document journey: these start from a ticket, and what they
+   add is reading everything it touches at once. */
+const WK_FLOWS = [
+  { n: 'Redline the latest document on a ticket',
+    say: 'Fetch the latest document on RQ-1047 and redline it against our playbook',
+    note: 'Newest by its last version, then filed back as the next one' },
+  { n: 'Where a request stands',
+    say: 'What is the latest on RQ-1047?',
+    note: 'Every source it touches, with which said what' },
+  { n: 'Update a request',
+    say: 'Update RQ-1047 — assign to Grace Coleman, due Friday, mark it urgent',
+    note: 'Shown before it is written, because others see it' },
+  { n: 'What I should be doing today',
+    say: 'What should I be doing today?',
+    note: 'Ordered by what goes wrong, not by date' },
+  { n: 'Help me negotiate this',
+    say: 'Help me negotiate with Acme Corp — they are refusing to move on limitation of '
+       + 'liability and want the cap at 12 months. What should I say?',
+    note: 'Points, with what each rests on' },
+  { n: 'A summary of every open request',
+    say: 'Make a summary doc of all my open requests',
+    note: 'Four states, and a note that sends it' },
+];
+
 const FLOWS = [
   { group: 'Redline journeys', items: RD_FLOWS.map(f => ({
       n: f.n,
@@ -296,6 +321,10 @@ const FLOWS = [
     })) },
 
   { group: 'Templates and drafting', items: TP_FLOWS.map(f => ({
+      n: f.n, note: f.note, run: () => flowSay(f),
+    })) },
+
+  { group: 'From a request', items: WK_FLOWS.map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 
