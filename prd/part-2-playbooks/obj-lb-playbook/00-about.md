@@ -721,7 +721,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version · A row's Download gives the owner the current draft and anyone else the published version
-**The system shall** build, for Download on a Playbooks list row, a Word file of the playbook as it reads now when the person is its owner, and of its published version for anyone else; when there is no published version to give, it says "Couldn't download this playbook. Try again." and saves nothing.
+**The system shall** build, for Download on a Playbooks list row, a Word `.docx` file of the playbook as it reads now when the person is its owner, and of its published version for anyone else; when there is no published version to give, it says "Couldn't download this playbook. Try again." and saves nothing.
 
 ```rule
 id: obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version
@@ -730,7 +730,7 @@ uses: [obj-lb-playbook.c.may-see]
 cases: [menu, who-may]
 states: [obj-lb-playbook.s.live, obj-lb-playbook.s.draft, obj-lb-playbook.s.archived]
 status: decided
-decision: dec.2026-11-03.playbooks-list-honest-and-row-menu
+decision: dec.2026-11-29.a-playbook-download-is-a-docx
 questions: []
 examples: [obj-lb-playbook.x.a-reader-downloads-the-published-text]
 proofs: []
@@ -738,6 +738,7 @@ sources:
   - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "Download: a non-owner gets the published version, the owner the current draft"
   - fe:clavia/playbooks/playbookListRules.ts "return isOwner(row, me)"
   - fe:clavia/playbooks/downloadPlaybook.tsx "usePlaybookVersions(mine ? undefined : row.playbook_key)"
+  - fe:clavia/playbooks/downloadPlaybook.tsx "zip.file('word/document.xml', document)"
 ```
 
 ```example

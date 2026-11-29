@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**724 confirmed, 0 still to check, 556 dropped.**
+**726 confirmed, 0 still to check, 556 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 11 |
 | part-way | 2 |
-| normal | 711 |
+| normal | 713 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 353 |
+| rule-differs | 355 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -125,6 +125,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1237-a-carried-clause-lands-before | 1 |
 | slice.lb-1241-skill-call-fails-says-our-words | 2 |
 | slice.lb-1275-row-copy-link-plain | 1 |
+| slice.lb-1276-playbook-download-docx | 2 |
 | slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1279-a-refused-publish-says-why | 3 |
 | slice.lb-1283-playbooks-tabs-fill-and-start-at-top | 3 |
@@ -458,7 +459,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 87 |
-| part-2-playbooks | 89 |
+| part-2-playbooks | 91 |
 | part-3-templates | 154 |
 | part-4-requests | 210 |
 | part-6-vault | 101 |
@@ -489,7 +490,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (711)
+## Confirmed: normal (713)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -596,6 +597,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:obj-lb-playbook.change-owner | missing-action | obj-lb-playbook.change-owner | Hand a playbook to a new owner. The owner, or an Admin on the Legal team, chooses Change owner in the playbook's title menu and picks a person. The playbook's owner becomes that person, and a history row records it. The old owner keeps no special rights. Started from: screen.playbook-artifact.change-owner. | The title menu has no Change owner item, and no code changes ownerUserId after the row is made. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const titleMenu: MenuEntry[] = !mine" | slice.obj-lb-playbook-change-owner |
 | missing-action:obj-lb-playbook.lb-playbook-archive-archive | missing-action | obj-lb-playbook.lb-playbook-archive-archive | Archive a playbook on purpose, so reviews stop using it. The owner chooses Archive in the playbook's title menu. The playbook's status becomes archived, and nothing else on it changes. Reviews stop using it, and it can be restored to a draft (obj-lb-playbook.lb-playbook-archive-unarchive). The book marks it ours: no-code-yet. | The archive automation takes action archive, but no screen sends it: the app sends only delete and unarchive. The title menu has no Archive item. | fe:clavia/playbooks/deleteWithUndo.ts "const result = await archive({ playbookKey: key, action: 'delete' })" | slice.obj-lb-playbook-lb-playbook-archive-archive |
 | rule-differs:feat.playbooks-list.scope.tabs.lb-1283 | rule-differs | feat.playbooks-list.scope.tabs | the book row feat.playbooks-list.scope.tabs | Switching a Playbooks tab sets the tab but never scrolls the list back to its first row, so a new tab shows rows wherever the last one was scrolled to (Atlas LB-1283) | fe:clavia/playbooks/PlaybooksListScreen.tsx "onTabChange={setTab}" | slice.lb-1283-playbooks-tabs-fill-and-start-at-top |
+| rule-differs:feat.playbooks-list.step.download.lb-1276 | rule-differs | feat.playbooks-list.step.download | the book row feat.playbooks-list.step.download | the Playbooks row Download builds an HTML string, names the file .doc and saves it as application/msword, not a Word .docx (Atlas LB-1276) | fe:clavia/playbooks/downloadPlaybook.tsx "'application/msword'" | slice.lb-1276-playbook-download-docx |
 | rule-differs:feat.playbooks-list.step.tab.lb-1283 | rule-differs | feat.playbooks-list.step.tab | the book row feat.playbooks-list.step.tab | Switching a Playbooks tab sets the tab but never scrolls the list back to its first row, so a new tab shows rows wherever the last one was scrolled to (Atlas LB-1283) | fe:clavia/playbooks/PlaybooksListScreen.tsx "onTabChange={setTab}" | slice.lb-1283-playbooks-tabs-fill-and-start-at-top |
 | rule-differs:obj-lb-playbook-clause.r.any-number-of-fallbacks | rule-differs | obj-lb-playbook-clause.r.any-number-of-fallbacks | [decided] A clause carries any number of fallbacks, in order: The system shall let a clause carry any number of fallbacks, ordered Fallback 1, 2, 3 and on, with no product ceiling: the sheet offers Add Fallback however many fallbacks a clause holds, and an import writes every fallback the agent's copy holds as its own fallback, in order, folding nothing. | A clause still stops at four fallbacks. The sheet hides Add Fallback at four, LB \| playbook.edit refuses fallback_5 and up, and the import joins every fallback past the third into fallback_4. | fe:clavia/playbooks/PlaybookView.tsx "{c.fallbacks.length < MAX_FALLBACKS && (" | slice.obj-lb-playbook-clause-fallbacks |
 | rule-differs:obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first | rule-differs | obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first | Deleting a clause asks first, as a section delete does (decided). | The bin on a clause deletes it at once and offers Undo; only a section delete asks first. | fe:clavia/playbooks/PlaybookView.tsx "const deleteClause = (c: Clause) => {" | slice.obj-lb-playbook-clause-remove |
@@ -626,6 +628,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-paused-read-is-not-gone | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | gone is for a key that names no playbook | a read paused offline reads as no row, so the page says gone or broken | fe:lib/data.ts "loading: query.isLoading ?? false" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.gone-waits-for-the-reads | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | This playbook no longer exists. shows when the reads have answered with no row | it also shows for the render between the reads answering and the draft being seeded | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (loading) {" | slice.playbook-details-page-loading |
 | rule-differs:obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published.extra-query | rule-differs | obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published | the playbook's link page (`/playbooks/<link name>/details`) when it is published and has a link name | Copy Link on a live row copies /playbooks/<link name>/details?isArtifactPreview=true, copying the enterprise chat's Playbooks page; the title menu and Share copy the link page with nothing after it (Atlas LB-1275, QA run 2026-11-28) | fe:data/playbookAccess.ts "export const listDetailsUrl = (uniqueName: string) => `${detailsUrl(uniqueName)}?isArtifactPreview=true`" | slice.lb-1275-row-copy-link-plain |
+| rule-differs:obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version.lb-1276 | rule-differs | obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version | A row's Download gives the owner the current draft and anyone else the published version: The system shall build, for Download on a Playbooks list row, a Word file of the playbook as it reads now when the person is its owner, and of its published version for anyone else; when there is no published version to give, it says "Couldn't download this playbook. Try again." and saves nothing. | the Playbooks row Download builds an HTML string, names the file .doc and saves it as application/msword, not a Word .docx (Atlas LB-1276) | fe:clavia/playbooks/downloadPlaybook.tsx "'application/msword'" | slice.lb-1276-playbook-download-docx |
 | rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers.commenter-cannot-comment-on-a-draft | rule-differs | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits | the playbook's Comments panel says "The comments could not be loaded: Workflow execution failed" for a person the playbook's chat is shared with while the playbook is a draft: Legal Playbook \| Comments lets in only the owner or anyone who can see a live playbook (LB-621) | be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_3.json "if (!callerOwns && !visible) throw new IllegalArgumentException(notFound)" | slice.lb-621-commenter-chat |
 | rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers.commenter-gets-a-composer | rule-differs | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits | a Commenter on a shared chat gets the composer and the agent answers their prompts: the chat's controls follow the case record's merged rights, which add the app-wide role every user holds (CREATE and EDIT on chats) (LB-621, Nishtha Sharma on QA, 13 Nov) | fe:data/chatShare.ts "return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }" | slice.lb-621-commenter-chat |
 | rule-differs:obj-lb-playbook.r.live-names-are-unique | rule-differs | obj-lb-playbook.r.live-names-are-unique | [decided] Two published playbooks may not share a name: The system shall refuse to publish or rename a playbook when another published playbook already has the same name, so the agent's lookup by name always finds the right one. | Publish refuses a name another live playbook has, but rename does not: LB \| playbook.edit checks only that the new name is not blank, so a published playbook can be renamed to another published one's name. | be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "if (!name) return 'A playbook needs a name; the old name was kept. Nothing was written.'" | slice.obj-lb-playbook-publish-rules |
