@@ -73,6 +73,22 @@ describe('Settings › Skills: a call that never lands shows the dialog sentence
     expect(document.querySelector<HTMLTextAreaElement>('textarea[aria-label="SKILL.md"]')?.value).toContain('more')
   })
 
+  it('an emptied description line is refused before the call, with the text kept (LB-1315)', async () => {
+    click(document.querySelector('button.sk-name'))
+    click(document.querySelector('button[aria-label="Code"]'))
+    const box = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="SKILL.md"]')!
+    act(() => {
+      const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
+      set.call(box, box.value.replace('description: Checks an NDA', 'description: ""'))
+      box.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    click(button('Save'))
+    await flush()
+    expect(alertText()).toBe('A skill needs a description. Nothing was saved.')
+    expect(action).not.toHaveBeenCalled()
+    expect(document.querySelector<HTMLTextAreaElement>('textarea[aria-label="SKILL.md"]')?.value).toContain('description: ""')
+  })
+
   it('a refusal that landed still shows its own words', async () => {
     action.mockRejectedValue(new Error('That skill is gone. It may have been deleted. Nothing was deleted.'))
     click(document.querySelector('button[aria-label="Actions for NDA review"]'))

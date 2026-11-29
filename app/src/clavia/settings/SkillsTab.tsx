@@ -9,6 +9,7 @@ import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Markdown } from '@/clavia/chat/Markdown'
 import { failureMessage } from '@/data/callable'
 import {
+  hasDescriptionLine,
   matchesSkill,
   parseSkillMarkdown,
   skillFromFile,
@@ -66,10 +67,11 @@ function Menu({ onClose, className, children }: { onClose: () => void; className
   const owner = useContext(DialogEscapeOwner)
   useEffect(() => {
     // the menu takes the focus on its first item, and gives it back to what opened it when it closes
+    const node = ref.current
     const opener = document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    node?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
     return () => {
-      if (opener && document.contains(opener) && ref.current?.contains(document.activeElement)) opener.focus()
+      if (opener && document.contains(opener) && node?.contains(document.activeElement)) opener.focus()
     }
   }, [])
   useEffect(() => {
@@ -205,6 +207,11 @@ function SkillEditor({ skill, onClose }: { skill: Skill; onClose: () => void }) 
   const title = parsed.name || skill.name
 
   const save = async (close: () => void) => {
+    // an emptied description line is a mistake, not "no change" (skill.edit-skill.r.save-rewrites-the-skill)
+    if (hasDescriptionLine(draft) && !parsed.description.trim()) {
+      setFailed('A skill needs a description. Nothing was saved.')
+      return
+    }
     setBusy(true)
     setFailed(null)
     try {

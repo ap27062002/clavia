@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchesSkill, parseSkillMarkdown, skillFromFile, skillRequest, skillsOf, updatedAgo } from './skills'
+import { hasDescriptionLine, matchesSkill, parseSkillMarkdown, skillFromFile, skillRequest, skillsOf, updatedAgo } from './skills'
 
 const row = (over: Record<string, unknown>) => ({
   id: 'e_1',
@@ -88,6 +88,14 @@ describe('the front matter reader', () => {
   })
   it('drops a plain value comment', () => {
     expect(parseSkillMarkdown('---\nname: nda # note\ndescription: d\n---\n').name).toBe('nda')
+  })
+  it('tells a description line left empty from one that is missing (LB-1315)', () => {
+    expect(hasDescriptionLine('---\nname: x\ndescription: when y\n---\nBody')).toBe(true)
+    expect(hasDescriptionLine('---\nname: x\ndescription: ""\n---\nBody')).toBe(true)
+    expect(hasDescriptionLine('---\nname: x\ndescription:\n---\nBody')).toBe(true)
+    expect(hasDescriptionLine('---\nname: x\n---\nBody')).toBe(false)
+    expect(hasDescriptionLine('Body only')).toBe(false)
+    expect(parseSkillMarkdown('---\nname: x\ndescription: ""\n---\nBody').description).toBe('')
   })
   it('an uploaded file with a block description takes it whole', () => {
     expect(skillFromFile('a.md', '---\nname: lease\ndescription: >\n  Review a\n  lease\n---\nText')).toEqual({

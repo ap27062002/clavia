@@ -70,6 +70,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "Save the skill's name, description and text"
   - fe:clavia/settings/SkillsTab.tsx "disabled={!changed || busy}"
+  - fe:clavia/settings/SkillsTab.tsx "if (hasDescriptionLine(draft) && !parsed.description.trim())"
 ```
 
 #### skill.edit-skill.r.a-skill-that-is-gone · A skill deleted while it was open cannot be saved

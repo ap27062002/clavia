@@ -97,9 +97,22 @@ function frontValue(lines: string[], key: string): string {
   return raw.replace(/[ \t]+#.*$/, '').trim()
 }
 
+const FRONT_MATTER = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/
+
+/**
+ * True when the SKILL.md's front matter carries a description line, even one left empty.
+ * A file with no such line keeps the description the skill already has; one with an empty line
+ * emptied it on purpose or by mistake, and a save must not read that as "no change" (LB-1315).
+ */
+export function hasDescriptionLine(md: string): boolean {
+  const m = FRONT_MATTER.exec(md)
+  if (!m) return false
+  return m[1]!.split(/\r?\n/).some((line) => /^description:(?:[ \t]|$)/.test(line))
+}
+
 /** Splits a SKILL.md into its front matter's name and description, and the body under it. */
 export function parseSkillMarkdown(md: string): { name: string; description: string; body: string } {
-  const m = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(md)
+  const m = FRONT_MATTER.exec(md)
   if (!m) return { name: '', description: '', body: md }
   const lines = m[1]!.split(/\r?\n/)
   return {
