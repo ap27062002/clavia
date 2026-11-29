@@ -1,0 +1,182 @@
+{
+ "features": {
+  "feat.chat-ask": {
+   "at": "2026-11-25T23:36:28Z",
+   "cases": 48,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.chat-canvas": {
+   "at": "2026-11-25T23:36:28Z",
+   "cases": 45,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.chat-flows": {
+   "at": "2026-11-25T23:36:28Z",
+   "cases": 65,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.chat-threads": {
+   "at": "2026-11-25T23:36:28Z",
+   "cases": 69,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.every-version-editable": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 79,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.intake-channels": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 75,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.intake-documents": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 71,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.intake-list": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 60,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.intake-requester-view": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 58,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.intake-submit": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 72,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.intake-triage": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 46,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.intake-work": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 118,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.part-1-chat-screens": {
+   "at": "2026-11-25T23:36:28Z",
+   "cases": 47,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.part-2-playbooks-screens": {
+   "at": "2026-11-25T23:36:28Z",
+   "cases": 33,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.part-4-requests-screens": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 11,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.part-6-vault-screens": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 25,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.playbooks-archive-and-delete": {
+   "at": "2026-11-25T23:36:28Z",
+   "cases": 90,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.playbooks-build": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 146,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.playbooks-list": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 80,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.playbooks-publish": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 103,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.repository-add": {
+   "at": "2026-11-25T23:36:30Z",
+   "cases": 82,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.repository-details": {
+   "at": "2026-11-25T23:36:30Z",
+   "cases": 61,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.repository-download-and-delete": {
+   "at": "2026-11-25T23:36:30Z",
+   "cases": 74,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.repository-list": {
+   "at": "2026-11-25T23:36:30Z",
+   "cases": 80,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.request-doc-playbook-ask": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 46,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.settings-app": {
+   "at": "2026-11-25T23:36:30Z",
+   "cases": 87,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.settings-intake": {
+   "at": "2026-11-25T23:36:30Z",
+   "cases": 32,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.templates-library": {
+   "at": "2026-11-25T23:36:29Z",
+   "cases": 50,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.web-review-redline": {
+   "at": "2026-11-25T23:36:30Z",
+   "cases": 50,
+   "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  }
+ },
+ "last_generation": {
+  "at": "2026-11-25T23:36:30Z",
+  "commit": "a960fac12"
+ }
+}

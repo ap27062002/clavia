@@ -1,0 +1,1677 @@
+{
+ "feature": "feat.part-2-playbooks-screens",
+ "part": "part-2-playbooks",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.artifact-blocked",
+   "state": "empty",
+   "reason": "the page shows fixed words and one button and reads no list (screen.artifact-blocked.k.loads-in-pieces)"
+  },
+  {
+   "screen": "screen.artifact-blocked",
+   "state": "error",
+   "reason": "the page is itself the error state of the playbook, chat and link pages it stands in for; it reads nothing of its own that can fail"
+  },
+  {
+   "screen": "screen.artifact-blocked",
+   "state": "deleted-item",
+   "reason": "its broken kind is the deleted-item state of the link page, covered by proof.playbook-link-broken-after-archive-shows-no-clause and qa.flow.playbooks-archive-and-delete.restore-breaks-link-page"
+  },
+  {
+   "screen": "screen.artifact-blocked",
+   "state": "long-content",
+   "reason": "the page names no record and shows only fixed words (screen.artifact-blocked.k.how-records-open)"
+  },
+  {
+   "screen": "screen.playbook-comments-pane",
+   "state": "long-content",
+   "reason": "the book sets no rule for a long thread or a long list of threads; the 10,000-character cap is written only in the code (book hole, see the note)"
+  },
+  {
+   "screen": "screen.playbook-comments-pane",
+   "state": "transition",
+   "reason": "the panel's open and close are the canvas header's Comment button, whose motion no book row or prototype screen describes"
+  },
+  {
+   "screen": "screen.playbook-comments-pane",
+   "state": "keyboard",
+   "reason": "no book row or prototype screen gives the panel a key order or an Escape; the canvas answers no Escape (canvas.r.escape-answers-nothing)"
+  },
+  {
+   "screen": "screen.playbook-comments-pane",
+   "state": "words",
+   "reason": "the Delete Thread question, the empty lines per case and the write toasts are written only in the code; no .t. row holds them, and they are book holes listed in the note rather than cases"
+  },
+  {
+   "screen": "screen.playbook-create-screen",
+   "state": "empty",
+   "reason": "the page reads nothing and draws at once (screen.playbook-create-screen.k.before-first-answer)"
+  },
+  {
+   "screen": "screen.playbook-create-screen",
+   "state": "loading",
+   "reason": "the page reads nothing (screen.playbook-create-screen.k.loads-in-pieces)"
+  },
+  {
+   "screen": "screen.playbook-create-screen",
+   "state": "deleted-item",
+   "reason": "nothing linked is shown on the page"
+  },
+  {
+   "screen": "screen.playbook-create-screen",
+   "state": "long-content",
+   "reason": "the ask box's growth is the shared composer's, part 1; the page has no list or name of its own"
+  },
+  {
+   "screen": "screen.playbook-details-page",
+   "state": "empty",
+   "reason": "per the proofs' Screen states table: a playbook with no clauses is the sheet's own empty state (screen.playbook-view)"
+  },
+  {
+   "screen": "screen.playbook-details-page",
+   "state": "loading",
+   "reason": "covered by proof.playbook-link-page-opens-with-the-same-frame-and-no-fade-in, which holds the read and reads the frame every 100 ms; and by qa.ui.part-2-playbooks-screens.blocked-not-before-read"
+  },
+  {
+   "screen": "screen.playbook-details-page",
+   "state": "error",
+   "reason": "per the proofs' Screen states table: the only decided failed open is the broken link, drawn as deleted-item"
+  },
+  {
+   "screen": "screen.playbook-details-page",
+   "state": "deleted-item",
+   "reason": "covered by proof.playbook-link-broken-after-archive-shows-no-clause and qa.access.playbooks-publish.link-page-deep-link"
+  },
+  {
+   "screen": "screen.playbook-details-page",
+   "state": "long-content",
+   "reason": "per the proofs' Screen states table: the name and clauses are screen.playbook-view's and screen.url-field's"
+  },
+  {
+   "screen": "screen.playbook-details-page",
+   "state": "words",
+   "reason": "the page's own words are Home or Back and Opening the playbook…, read in details-lead-home-or-back and by the loading proof; its blocked words are screen.artifact-blocked's"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "empty",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "loading",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "error",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "deleted-item",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "long-content",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "narrow",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "transition",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "keyboard",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  },
+  {
+   "screen": "screen.playbooks-screen",
+   "state": "words",
+   "reason": "the routes draw nothing of their own; each screen they draw has its own (screen.playbooks-screen.k.figures, screen index 'Playbooks routes')"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.part-2-playbooks-screens.blocked-broken-words",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.artifact-blocked",
+   "state": "words",
+   "title": "A link name nobody holds shows the broken-link title and its one line, letter for letter",
+   "description": "The broken-link page is what anyone with a stale or mistyped link sees. Its words are the book's and must say plainly that the thing may be gone.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "no playbook holds the link name qa-test-pb-screens-nobody"
+   ],
+   "steps": [
+    "open /playbooks/qa-test-pb-screens-nobody/details",
+    "wait for the read to settle"
+   ],
+   "expected": [
+    "screen: the h2 reads exactly 'This artifact link is broken'",
+    "screen: the line under it reads exactly 'The artifact may have been deleted, or the link is invalid.'",
+    "screen: exactly 1 button is drawn on the page",
+    "fail if: the words differ by a letter, a second line or an id is shown, or the page is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked",
+     "quote": "This artifact link is broken"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked",
+     "quote": "The artifact may have been deleted, or the link is invalid."
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/artifacts.js",
+     "quote": "The artifact may have been deleted, or the link is invalid."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.blocked-no-access-normal",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.artifact-blocked",
+   "state": "normal",
+   "title": "The no-access page names no playbook and holds one alert, one title and one button",
+   "description": "Someone who may not see a playbook must learn only that they cannot see it. The page must not leak the playbook's name, clauses or owner. The agreed proof proof.playbook-outsider-is-refused-the-same-link reads the no-access words and no clause; this case adds the page's own shape (one title, one button) and that the playbook's name and its owner's name never show.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester through the driver's login command",
+    "needs a second test user: actor.lawyer owns 'QA test only - part-2-playbooks-screens - 1', published Restricted to one other Legal person (not the requester) at the link name qa-test-pb-screens-1"
+   ],
+   "steps": [
+    "as actor.requester, open /playbooks/qa-test-pb-screens-1/details",
+    "wait for the read to settle"
+   ],
+   "expected": [
+    "screen: one element with role alert holds an h2 reading exactly 'You need access to this artifact'",
+    "screen: the page's text holds neither 'QA test only - part-2-playbooks-screens - 1' nor any of its clause words nor the owner's name",
+    "screen: exactly 1 button, reading 'Back to artifacts'",
+    "fail if: any of the playbook's name, clauses or owner shows, or the broken-link title shows instead"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked",
+     "quote": "You need access to this artifact"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+     "quote": "a person who may not see it gets the no-access page"
+    }
+   ],
+   "covers_proof": [
+    "proof.playbook-outsider-is-refused-the-same-link"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 1 (published Restricted, by actor.lawyer)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.blocked-pm-words",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.artifact-blocked",
+   "state": "words",
+   "title": "The blocked page's button and the no-access line use the PM's words, not the enterprise chat's",
+   "description": "The button says Back to artifacts but goes to the Playbooks list, and the PM asked for Back to playbooks. The no-access line is written only in the code. The PM decides both.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.blocked-no-access-normal"
+   ],
+   "steps": [
+    "as actor.requester, open /playbooks/qa-test-pb-screens-1/details",
+    "read the button's words and the line under the title"
+   ],
+   "expected": [
+    "screen: the button reads exactly 'Back to playbooks'",
+    "screen: the line under 'You need access to this artifact' is read letter for letter and recorded; today the code draws 'Sorry, you can’t access this artifact. You might not have the right permissions, or it hasn’t been shared with you.', which no book row or PM answer holds",
+    "fail if: the button reads 'Back to artifacts', or the line is 'Sorry, you can’t access this artifact. You might not have the right permissions, or it hasn’t been shared with you.' with no book row behind it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked",
+     "quote": "Its words do not"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/playbooks/ArtifactBlocked.tsx",
+     "quote": "Sorry, you can’t access this artifact."
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/artifacts.js",
+     "quote": "Add a note to request access"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 1 (shared with blocked-no-access-normal)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.blocked-not-before-read",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.artifact-blocked",
+   "state": "loading",
+   "title": "While the link page's read is held, the no-access page is not drawn yet and no playbook text shows",
+   "description": "The blocked page must come only after the read that blocks it. Before that the page shows the opening frame, never the playbook and never a flash of the wrong page.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.blocked-no-access-normal",
+    "the driver holds the playbook read behind the link page until released"
+   ],
+   "steps": [
+    "as actor.requester, open /playbooks/qa-test-pb-screens-1/details while the read is held",
+    "read the page's text every 100 ms for 2 s",
+    "release the read and read again every 50 ms for 1 s"
+   ],
+   "expected": [
+    "screen: at every held reading the text holds 'Opening the playbook…' and not 'You need access to this artifact'",
+    "screen: after release the text holds 'You need access to this artifact'",
+    "screen: at no reading, held or after, does any clause word or the name of 'QA test only - part-2-playbooks-screens - 1' appear",
+    "fail if: the no-access words show while the read is held, the broken-link words show at any reading, or any of the playbook's text shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked.k.before-first-answer",
+     "quote": "it is drawn only after the read that blocks it has answered"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+     "quote": "until the page knows which, it shows the playbook's own frame"
+    }
+   ],
+   "covers_proof": [
+    "proof.playbook-link-broken-after-archive-shows-no-clause"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.blocked-keyboard",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.artifact-blocked",
+   "state": "keyboard",
+   "title": "Tab reaches Back to artifacts and Enter on it opens the Playbooks list",
+   "description": "A keyboard user stranded on a blocked page needs one way out.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks/qa-test-pb-screens-nobody/details",
+    "press Tab until the focus is on a button, at most 10 times",
+    "press Enter"
+   ],
+   "expected": [
+    "screen: the focused element is the button reading 'Back to artifacts', with a visible focus ring (computed outline or box-shadow not 'none')",
+    "screen: after Enter the address is /playbooks and the Playbooks list's table or empty line is drawn",
+    "fail if: Tab never reaches the button, or Enter leaves the address on the link page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked.k.keyboard",
+     "quote": "Tab reaches Back to artifacts and Enter presses it"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked.back",
+     "quote": "goes to the Playbooks list"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.blocked-back-transition",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.artifact-blocked",
+   "state": "transition",
+   "title": "Back to artifacts on the chat route's no-access page lands on the Playbooks list with nothing of the blocked page left",
+   "description": "The blocked page also stands in for a playbook's chat. Its button must lead out to the list from there too, in one move.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester through the driver's login command",
+    "needs a second test user: actor.lawyer owns the never-published draft 'QA test only - part-2-playbooks-screens - 2', not shared; the test knows its key K"
+   ],
+   "steps": [
+    "as actor.requester, open /chat/pb-ses-K",
+    "wait for the read to settle",
+    "press Back to artifacts"
+   ],
+   "expected": [
+    "screen: before the press the page reads 'You need access to this artifact' and shows no chat turns and no clause",
+    "screen: after the press the address is /playbooks, the blocked page's role alert element count is 0, and the Playbooks list heading is drawn",
+    "fail if: the chat or the draft shows, the press opens another route, or the blocked card stays drawn over the list"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked",
+     "quote": "in place of a playbook, on its address, its chat or its link page"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.artifact-blocked.back",
+     "quote": "goes to the Playbooks list"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 2 (draft, by actor.lawyer)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.blocked-narrow",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.artifact-blocked",
+   "state": "narrow",
+   "title": "The blocked page fits at 1024 and 768 wide with its button whole",
+   "description": "People open shared links on small laptop windows; the card must not clip.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "set the window to 1024 x 768, open /playbooks/qa-test-pb-screens-nobody/details",
+    "set the window to 768 x 1024 and read again"
+   ],
+   "expected": [
+    "screen: at both widths document.scrollWidth equals the window's innerWidth",
+    "screen: at both widths the button's bounding box lies wholly inside the window and the title wraps without overflow",
+    "fail if: a horizontal scroll bar shows, or the title or the button is cut"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.blocked-deep-link-link-page",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.artifact-blocked",
+   "state": "deep-link",
+   "title": "A requester left out of a Restricted playbook gets the no-access page on its link, and an Admin sees it",
+   "description": "The link page is the one address shared outside the app. It must hold back a Restricted playbook from those it is not shared with, and still open it for a Legal Admin.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "three test users in three sessions: actor.lawyer (owner), actor.requester (not in the audience), actor.legal-admin (not in the audience)",
+    "the setup of qa.ui.part-2-playbooks-screens.blocked-no-access-normal"
+   ],
+   "steps": [
+    "as actor.requester, open /playbooks/qa-test-pb-screens-1/details",
+    "as actor.legal-admin, open the same address"
+   ],
+   "expected": [
+    "screen: the requester's page reads 'You need access to this artifact' and shows no clause",
+    "screen: the Legal Admin's page shows 'QA test only - part-2-playbooks-screens - 1' and its published clauses, read only",
+    "fail if: the requester sees any clause, or the Legal Admin gets the no-access or broken-link page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.who-may-see-a-playbook",
+     "quote": "an Admin sees every one"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+     "quote": "a person who may not see it gets the no-access page"
+    }
+   ],
+   "covers_proof": [
+    "proof.playbook-outsider-is-refused-the-same-link",
+    "proof.playbook-admin-opens-a-restricted-playbooks-link"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 1 (shared)",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs agreed proof rows with nothing added: the requester left out of a Restricted playbook reading You need access on its link page is proof.playbook-outsider-is-refused-the-same-link (Non-Legal actor.requester, same address, same words, no clause), and the Legal Admin reading it read only is proof.playbook-admin-opens-a-restricted-playbooks-link"
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.comments-version-on-view",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-comments-pane",
+   "state": "normal",
+   "title": "On an older version the panel holds only that version's threads and the Comment count counts only them",
+   "description": "A reviewer reading version 1 must not act on threads left on version 2. The PM chose one version's threads at a time.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "actor.lawyer owns 'QA test only - part-2-playbooks-screens - 3', published twice (v1, v2), with 1 open thread on clause Term left on v1 and 2 open threads left on v2"
+   ],
+   "steps": [
+    "open the test playbook from /playbooks",
+    "choose v1 in the version list",
+    "press the Comment button in the header"
+   ],
+   "expected": [
+    "screen: the panel holds exactly 1 thread card, the one left on v1",
+    "screen: the Comment button's badge reads 1",
+    "screen: no heading such as 'On other versions' is drawn",
+    "fail if: a v2 thread shows on v1, or the badge reads 3 or 2"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view",
+     "quote": "show in its comments panel only the threads left on that version"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 3 (2 versions, 3 threads)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.comments-empty",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-comments-pane",
+   "state": "empty",
+   "title": "A playbook with no thread opens the panel on No comments yet and the way to start one",
+   "description": "The first person to comment needs to know how. A blank panel reads as broken.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "actor.lawyer owns the draft 'QA test only - part-2-playbooks-screens - 4' with one clause and no comment"
+   ],
+   "steps": [
+    "open the test playbook from /playbooks",
+    "press the Comment button in the header"
+   ],
+   "expected": [
+    "screen: the panel reads 'No comments yet' and, under it, exactly one of 'Select any words in a clause and choose Comment, or choose Comment above.' or 'Choose Comment above to comment on this playbook.'",
+    "screen: the panel holds 0 thread cards, no Open or Resolved tabs, and a '+ Comment' button at its head",
+    "fail if: the panel is blank, says 'Loading the comments…' after the read settles, or shows an error line"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-comments-pane",
+     "quote": "\"No comments yet\", with the way to start one"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/playbooks/PlaybookComments.tsx",
+     "quote": "Select any words in a clause and choose Comment, or choose Comment above."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 4",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.comments-loading",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-comments-pane",
+   "state": "loading",
+   "title": "While the first comments read is held the panel says Loading the comments…",
+   "description": "On a slow read the panel must say it is reading, not claim there are no comments.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.comments-version-on-view",
+    "the driver holds the Legal Playbook | Comments read until released"
+   ],
+   "steps": [
+    "open the test playbook, press the Comment button while the read is held",
+    "read the panel every 100 ms for 2 s",
+    "release the read"
+   ],
+   "expected": [
+    "screen: while held the panel reads 'Loading the comments…' and holds 0 thread cards and not 'No comments yet'",
+    "screen: after release the panel holds the version's threads",
+    "fail if: 'No comments yet' shows while held, or the panel is blank while held"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-comments-pane.k.before-first-answer",
+     "quote": "it says \"Loading the comments…\" until the first read answers"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 3 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.comments-read-failed",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-comments-pane",
+   "state": "error",
+   "title": "A failed comments read says why and shows no old thread with live buttons",
+   "description": "Acting on a thread that may be stale is worse than seeing none. The PM asked for the error in place of every thread.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.comments-version-on-view, viewing v2 with its 2 threads shown"
+   ],
+   "steps": [
+    "with the panel open, make the driver fail the next Legal Playbook | Comments read (abort the call)",
+    "wait up to 35 s for the panel's next read"
+   ],
+   "expected": [
+    "screen: the panel reads a line starting 'The comments could not be loaded:' followed by a reason",
+    "screen: 0 thread cards, and 0 Reply or Resolve buttons, are drawn in the panel",
+    "fail if: either old thread stays drawn, or the panel shows 'No comments yet'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.the-comments-panel-says-a-read-failed",
+     "quote": "show \"The comments could not be loaded:\" with the reason, and no thread from an earlier read"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 3 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.comments-spot-changed",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-comments-pane",
+   "state": "deleted-item",
+   "title": "A thread whose clause was deleted stays in the panel and says The spot this was left on has changed",
+   "description": "Comments are review history. Deleting the clause must not silently drop what reviewers said.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "actor.lawyer owns the draft 'QA test only - part-2-playbooks-screens - 5' with clauses Term and Fees, and 1 open thread on words in Fees"
+   ],
+   "steps": [
+    "open the test playbook, delete the clause Fees from the sheet and confirm",
+    "press the Comment button"
+   ],
+   "expected": [
+    "screen: the panel still holds 1 thread card, its words unchanged",
+    "screen: that card reads 'The spot this was left on has changed'",
+    "fail if: the thread is gone, the card is blank, or it shows a raw id"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-comments-pane",
+     "quote": "The spot this was left on has changed"
+    },
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-02.playbook-comments-follow-chargepoint",
+     "quote": "the thread stays, pinned where it was"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 5",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.comments-narrow-tips",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-comments-pane",
+   "state": "narrow",
+   "title": "In a narrow panel the Open and Resolved tabs still say what they are on hover",
+   "description": "When the panel is too narrow for the tab words, a mark alone means nothing unless hovering names it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.comments-version-on-view, viewing v2",
+    "the window at 1024 x 768"
+   ],
+   "steps": [
+    "open the panel",
+    "hover the Open tab, then the Resolved tab"
+   ],
+   "expected": [
+    "screen: hovering the Open tab shows a tip reading exactly 'Open threads', the Resolved tab 'Resolved threads'",
+    "screen: the panel's scrollWidth equals its clientWidth and every tab's box lies inside the panel",
+    "fail if: no tip shows, the tip words differ, or a tab is clipped"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-comments-pane",
+     "quote": "\"Open threads\" or \"Resolved threads\" on hover"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 3 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.comments-requester-who-may",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-comments-pane",
+   "state": "who-may",
+   "title": "A requester in the audience may comment, and gets Edit and Delete on her own thread only",
+   "description": "Anyone who can see a playbook may comment, but only the author may change or remove words.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "two test users in two sessions: actor.lawyer (owner) and actor.requester",
+    "actor.lawyer owns 'QA test only - part-2-playbooks-screens - 6', published to Everyone at the workspace, with 1 open thread by actor.lawyer"
+   ],
+   "steps": [
+    "as actor.requester, open the test playbook's link page or its row from /playbooks",
+    "press the Comment button, then '+ Comment', type 'QA test only - requester note', press Comment",
+    "open the ⋯ menu on each of the 2 threads"
+   ],
+   "expected": [
+    "screen: the requester's thread is saved and shows in the panel",
+    "screen: the ⋯ on her own thread offers Edit and Delete; the ⋯ on the lawyer's thread offers neither",
+    "stored: one new legal_comment row with the requester's words exists for the playbook",
+    "fail if: the requester cannot comment, or she is offered Edit or Delete on the lawyer's thread"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-02.playbook-comments-follow-chargepoint",
+     "quote": "only the author edits or deletes"
+    },
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-02.playbook-comments-follow-chargepoint",
+     "quote": "anyone who can see the playbook comments"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 6 and one requester comment",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.comments-offline-write",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-comments-pane",
+   "state": "offline",
+   "title": "A comment sent while offline says it was not saved and the box keeps its words",
+   "description": "Losing a long review note to a dropped connection is a real cost. The box must keep the words.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.comments-empty"
+   ],
+   "steps": [
+    "open the panel, press '+ Comment', type 'QA test only - offline note'",
+    "set the driver offline",
+    "press Comment",
+    "set the driver online"
+   ],
+   "expected": [
+    "screen: exactly 1 new error message is drawn in the app's one message area (the toaster every screen shares), with a close button",
+    "screen: the box still holds 'QA test only - offline note'",
+    "stored: no legal_comment row with those words exists",
+    "fail if: the words are cleared, a thread card shows as saved, or no message shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.the-comments-panel-says-a-read-failed",
+     "quote": "a toast says so, the box keeps its words"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+     "quote": "through the app's one message area"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 4 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.create-words",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-create-screen",
+   "state": "words",
+   "title": "Build with AI opens on the quill, Create a new Playbook, and the ask box's words",
+   "description": "The page is the first thing a lawyer sees when building with Clavia; its words are the book's.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks",
+    "press New Playbook, then Build with AI"
+   ],
+   "expected": [
+    "screen: the address is /playbooks/new",
+    "screen: the h1's text reads exactly 'Create a new Playbook'",
+    "screen: the ask box's placeholder reads exactly 'Upload sample contracts and define what kind of playbook you want'",
+    "screen: a button reading 'Playbooks' with an arrow stands top left",
+    "fail if: the heading reads 'Create New Playbook' or any other words, or the placeholder differs"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-create-screen",
+     "quote": "quill, \"Create a new Playbook\" and an ask box"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.playbook-create-screen.ask",
+     "quote": "Upload sample contracts and define what kind of playbook you want"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.create-send-transition",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-create-screen",
+   "state": "transition",
+   "title": "Sending a brief opens the playbook chat with the brief as its first turn and writes no playbook yet",
+   "description": "The page must hand over to the agent's chat and must not make an empty draft the way the prototype once did.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the test reads the count N0 of OBJ_lb_playbook rows actor.lawyer owns"
+   ],
+   "steps": [
+    "open /playbooks/new",
+    "type 'QA test only - part-2-playbooks-screens - brief 1' into the ask box",
+    "press Enter",
+    "read the stored rows within 2 s, before the agent's first reply ends"
+   ],
+   "expected": [
+    "screen: the address is /chat/pb-ses-new",
+    "screen: the chat's first turn reads 'QA test only - part-2-playbooks-screens - brief 1'",
+    "stored: actor.lawyer still owns exactly N0 OBJ_lb_playbook rows",
+    "fail if: a new playbook row appears before the reply ends, the brief is missing or doubled, or the address stays on /playbooks/new"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-create-screen.ask",
+     "quote": "opens the playbook chat at /chat/pb-ses-new with the brief as its first message, and writes no playbook"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a playbook chat with the brief 'QA test only - part-2-playbooks-screens - brief 1' (and the playbook the agent builds)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.create-keyboard-back",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-create-screen",
+   "state": "keyboard",
+   "title": "Tab reaches the Playbooks button and Enter on it goes back to the list",
+   "description": "A keyboard user who opened Build with AI by mistake needs the way back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks/new",
+    "press Tab until the focus is on the button reading 'Playbooks', at most 10 times",
+    "press Enter"
+   ],
+   "expected": [
+    "screen: the focused element is the 'Playbooks' button with a visible focus ring",
+    "screen: after Enter the address is /playbooks",
+    "fail if: Tab never reaches the button, or Enter leaves the page on /playbooks/new"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-create-screen.back",
+     "quote": "goes back to the Playbooks list"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.create-sharepoint-unavailable",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-create-screen",
+   "state": "error",
+   "title": "With the organization's SharePoint giving no token, the + menu greys its row as SharePoint isn’t available",
+   "description": "When SharePoint cannot be reached the row must say so instead of offering a picker that fails. The words still wait for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "on the test tenant the organization's SharePoint connection gives no token (or the driver fails the token read)"
+   ],
+   "steps": [
+    "open /playbooks/new",
+    "open the ask box's + menu",
+    "read the SharePoint row, then press it"
+   ],
+   "expected": [
+    "screen: the row reads exactly 'SharePoint isn’t available' and carries aria-disabled true or the disabled attribute",
+    "screen: pressing it opens no picker, no popup and no new tab",
+    "fail if: the row offers Add from SharePoint or Connect SharePoint, or pressing it opens anything"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-create-screen.add-from-sharepoint",
+     "quote": "greyed SharePoint isn’t available when the organization's connection gives no token"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/data/sharePoint.ts",
+     "quote": "unavailable: 'SharePoint isn’t available',"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.create-narrow",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-create-screen",
+   "state": "narrow",
+   "title": "The Build with AI page fits at 1024 and 768 wide",
+   "description": "The page centres a heading and a wide box; on a narrow window neither may run off the side.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "set the window to 1024 x 768 and open /playbooks/new",
+    "set the window to 768 x 1024"
+   ],
+   "expected": [
+    "screen: at both widths document.scrollWidth equals innerWidth",
+    "screen: the h1, the line under it and the ask box each lie wholly inside the window",
+    "fail if: a horizontal scroll bar shows, or the heading or the box is cut"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.create-non-legal-who-may",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-create-screen",
+   "state": "who-may",
+   "title": "A Non-Legal person who opens /playbooks/new by its address is not let build a playbook",
+   "description": "Only the Legal side may create a playbook. Today the page is offered to anyone signed in, and nothing in the book says what it shows a Non-Legal person. Re-oracled from review pm to bug: the stored half is decided, since a playbook made through Build with AI is made under obj-lb-playbook.create.r.only-the-legal-team-creates (lb-playbook-import-from-eb: 'Who may make a playbook this way is'), which refuses a Non-Legal person and writes nothing. What the page itself shows her is not decided (screen.playbook-create-screen: 'Today both ways are offered to anyone signed in, a Non-Legal person too.'); that is a book hole, so this case no longer checks the page's words.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester through the driver's login command (Non-Legal side)",
+    "the test reads the count N0 of OBJ_lb_playbook rows actor.requester owns"
+   ],
+   "steps": [
+    "open /playbooks/new by its address",
+    "if an ask box shows, type 'QA test only - part-2-playbooks-screens - non-legal brief' and press Enter, and wait for the agent's reply to end"
+   ],
+   "expected": [
+    "stored: actor.requester owns exactly N0 OBJ_lb_playbook rows after the agent's reply ends",
+    "screen: after the reply ends, /playbooks shows actor.requester no new row whose owner is actor.requester",
+    "fail if: any OBJ_lb_playbook row owned by actor.requester is written, or a new playbook of hers shows in the list"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.create.r.only-the-legal-team-creates",
+     "quote": "refuse and write nothing; a Non-Legal person may only view the playbooks shared with them"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.lb-playbook-import-from-eb",
+     "quote": "Who may make a playbook this way is obj-lb-playbook.create.r.only-the-legal-team-creates"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.c.may-create",
+     "quote": "Nobody on the Non-Legal side may, at any level"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "may make: a chat with the brief 'QA test only - part-2-playbooks-screens - non-legal brief'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.details-lead-home-or-back",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-details-page",
+   "state": "normal",
+   "title": "The link page opened by its address shows Home and no rail; opened from the list it shows Back",
+   "description": "The lead button tells the reader where they will go. A link opened cold has no list to go back to.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "needs a second test user: another Legal person owns 'QA test only - part-2-playbooks-screens - 7', published to Everyone at the workspace at the link name qa-test-pb-screens-7; actor.lawyer may not edit it"
+   ],
+   "steps": [
+    "open /playbooks/qa-test-pb-screens-7/details directly",
+    "read the lead button and the page frame",
+    "open /playbooks, press the row of the test playbook; if the address ends in /details, read the lead button"
+   ],
+   "expected": [
+    "screen: opened directly, the lead button's aria-label reads 'Home' and the app's nav rail is not drawn (0 rail elements)",
+    "screen: opened from the list onto the link page, the lead button's aria-label reads 'Back'",
+    "screen: in both, the published clauses show and 0 elements are editable (no contenteditable, no enabled text field in the sheet)",
+    "fail if: the lead reads Back on a direct open or Home from the list, the rail is drawn, or any clause is editable"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-details-page.home",
+     "quote": "Home, or Back when the list opened it"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.playbook-details-page",
+     "quote": "a page of its own with no rail"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.playbook-details-page",
+     "quote": "the published version, read only for everyone, its owner too"
+    }
+   ],
+   "covers_proof": [
+    "proof.playbook-link-page-opens-with-the-same-frame-and-no-fade-in"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 7 (published, by the second user)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.details-back-to-list",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-details-page",
+   "action": "canvas.close",
+   "state": "transition",
+   "title": "Back on a link page opened from the list closes it and lands on the Playbooks list",
+   "description": "A reader who came from the list expects to return to it in one move, with the playbook gone from the screen.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.details-lead-home-or-back, opened from the list onto the link page"
+   ],
+   "steps": [
+    "press Back in the link page's bar"
+   ],
+   "expected": [
+    "screen: the address is /playbooks and the list's table holds the test playbook's row",
+    "screen: no playbook sheet or link page bar is drawn",
+    "fail if: the address stays on /details, the playbook stays over the list, or the app opens /"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+     "quote": "close the canvas and then navigate to the Playbooks list"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 7 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.details-home-goes-where",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-details-page",
+   "action": "canvas.close",
+   "state": "keyboard",
+   "title": "Home on a link page opened by its address, pressed by keyboard, goes to the Playbooks list as canvas.close says",
+   "description": "The book points Home at canvas.close, whose rule sends a playbook opened from its link back to the Playbooks list; the code sends Home to the start page. One of the two must change. Old code oracle kept for the trail: app/src/clavia/artifact/viewers/PlaybookArtifact.tsx \"the link page's Back returns to the list that opened it; its Home to the start\" says what the code does today, not what is right; the book's canvas.close rule decides it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.details-lead-home-or-back"
+   ],
+   "steps": [
+    "open /playbooks/qa-test-pb-screens-7/details directly",
+    "press Tab until the focus is on the Home button, at most 10 times",
+    "press Enter"
+   ],
+   "expected": [
+    "screen: the focused element is the button whose aria-label is 'Home'",
+    "screen: after Enter the address is /playbooks",
+    "fail if: Tab never reaches Home, or Enter lands anywhere but /playbooks (for example /)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+     "quote": "opened full screen from a list or from its link is closed"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 7 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.details-narrow",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-details-page",
+   "state": "narrow",
+   "title": "The link page fits at 1024 and 768 wide, its bar whole",
+   "description": "Link pages are opened from email on any window size; the bar's Home and name must stay whole.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.details-lead-home-or-back"
+   ],
+   "steps": [
+    "set the window to 1024 x 768 and open /playbooks/qa-test-pb-screens-7/details",
+    "set the window to 768 x 1024"
+   ],
+   "expected": [
+    "screen: at both widths document.scrollWidth equals innerWidth",
+    "screen: the Home button and the name menu each lie wholly inside the window",
+    "fail if: a horizontal scroll bar shows, or Home or the name is cut"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 7 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.details-clone-who-may",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-details-page",
+   "state": "who-may",
+   "title": "On the link page a Legal viewer's name menu holds Clone; a Non-Legal viewer's holds none",
+   "description": "A clone is a kind of create, which only Legal may do. The book says Clone is shown to Non-Legal viewers today, which this case catches.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "two test users in two sessions: actor.lawyer (Legal, not the owner) and actor.requester (Non-Legal)",
+    "the setup of qa.ui.part-2-playbooks-screens.details-lead-home-or-back"
+   ],
+   "steps": [
+    "as actor.lawyer, open /playbooks/qa-test-pb-screens-7/details and open the name menu",
+    "as actor.requester, do the same"
+   ],
+   "expected": [
+    "screen: the lawyer's name menu holds an item reading 'Clone'",
+    "screen: the requester's name menu holds no item reading 'Clone' (or the name is no menu)",
+    "fail if: the requester is offered Clone, or the lawyer is not"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-details-page",
+     "quote": "A Non-Legal viewer sees no Clone on the title menu, the link page or the gate"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.playbook-details-page",
+     "quote": "a name menu that holds Clone"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 7 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.details-reload",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-details-page",
+   "state": "reload",
+   "title": "A reload on the link page opens the same published version again, read only, with no flash of a blocked page",
+   "description": "People reload a link page to check for a new version. It must come back the same and never blink to broken.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.details-lead-home-or-back"
+   ],
+   "steps": [
+    "open /playbooks/qa-test-pb-screens-7/details directly and wait for the clauses",
+    "reload the page",
+    "read the page every 50 ms until the clauses show, at most 5 s"
+   ],
+   "expected": [
+    "screen: after the reload the same published clauses show and the lead reads Home",
+    "screen: at no reading does the text hold 'This artifact link is broken' or 'You need access to this artifact'",
+    "fail if: the reload shows a blocked page even for one reading, or shows other clauses"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+     "quote": "and the published version at"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 7 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.routes-normal",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbooks-screen",
+   "state": "normal",
+   "title": "/playbooks draws the list; /playbooks/<key> draws the playbook full screen over the list",
+   "description": "The part's routes decide what a saved address shows; a key opens the playbook over the list so Close returns there.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "actor.lawyer owns the draft 'QA test only - part-2-playbooks-screens - 8' with key K"
+   ],
+   "steps": [
+    "open /playbooks",
+    "open /playbooks/K"
+   ],
+   "expected": [
+    "screen: /playbooks draws the Playbooks list and no playbook sheet",
+    "screen: /playbooks/K draws 'QA test only - part-2-playbooks-screens - 8' full screen, with a 'Back to Playbooks' lead button",
+    "fail if: /playbooks/K draws the list alone, or the playbook beside a chat"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbooks-screen",
+     "quote": "the routes draw the list, the Build with AI page, or a playbook over the list."
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+     "quote": "open a playbook full screen over the list at"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 8",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.routes-new-deep-link",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbooks-screen",
+   "state": "deep-link",
+   "title": "/playbooks/new opened by its address is the Build with AI page, never read as a playbook key",
+   "description": "new is a word, not a key. Read as a key it would say the playbook no longer exists.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks/new directly"
+   ],
+   "expected": [
+    "screen: the h1 reads 'Create a new Playbook'",
+    "screen: the text holds neither 'This playbook no longer exists.' nor 'This artifact link is broken'",
+    "fail if: a playbook canvas, the gone line or a blocked page shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbooks-screen",
+     "quote": "the routes draw the list, the Build with AI page, or a playbook over the list."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.routes-reload-on-key",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbooks-screen",
+   "state": "reload",
+   "title": "A reload on /playbooks/<key> opens the same playbook again over the list",
+   "description": "A saved or reloaded address must land on the playbook, not drop the person on the list.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the setup of qa.ui.part-2-playbooks-screens.routes-normal"
+   ],
+   "steps": [
+    "open /playbooks/K and wait for the sheet",
+    "reload the page"
+   ],
+   "expected": [
+    "screen: after the reload the address is still /playbooks/K and 'QA test only - part-2-playbooks-screens - 8' is drawn full screen",
+    "fail if: the reload lands on the list alone, or says the playbook no longer exists"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.r.a-link-opens-one-playbook",
+     "quote": "open a playbook full screen over the list at"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 8 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-2-playbooks-screens.routes-gone-back",
+   "category": "access",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbooks-screen",
+   "state": "back",
+   "title": "Browser Back to a playbook just deleted goes to the list and opens nothing",
+   "description": "After a delete the history still holds the playbook's address. Back must not reopen what was just deleted. Re-oracled to judgement: the old oracle screen.playbooks-screen.gone-redirect \"goes back to the list and opens nothing\" holds only 'for a key waiting out its Undo', and a playbook delete has had no Undo since LB-599; for a key no playbook holds, obj-lb-playbook.r.a-link-opens-one-playbook says it 'says the playbook no longer exists'. The book does not say which one a just-deleted key gets.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as actor.legal-admin through the driver's login command",
+    "actor.legal-admin owns the draft 'QA test only - part-2-playbooks-screens - 9' with key K9 (test data, made for this case)"
+   ],
+   "steps": [
+    "open /playbooks, press the row of the test playbook",
+    "open the title menu, press Delete, then Delete in the question",
+    "press the browser's Back button"
+   ],
+   "expected": [
+    "screen: after Back the address is /playbooks and the list is drawn with no row named 'QA test only - part-2-playbooks-screens - 9'",
+    "screen: no playbook canvas and no 'This playbook no longer exists.' line is drawn",
+    "stored: no OBJ_lb_playbook row with key K9 remains",
+    "fail if: Back reopens the playbook, shows its canvas even briefly, or stops on /playbooks/K9"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - part-2-playbooks-screens - 9 (then deletes it)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-2-playbooks-screens.create-normal-r",
+   "category": "ui",
+   "part": "part-2-playbooks",
+   "feature": "feat.part-2-playbooks-screens",
+   "screen": "screen.playbook-create-screen",
+   "state": "normal",
+   "title": "The Build with AI page draws at once with its heading, an empty ask box, and a + menu whose SharePoint row comes after Upload folder",
+   "description": "The page a Legal person lands on to start a playbook with the agent. It reads nothing, so it must draw whole at once, and the ask box's + menu must offer the SharePoint row in one of its four book forms, after Upload folder. Opening the page must write nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the test reads the count N0 of OBJ_lb_playbook rows actor.lawyer owns"
+   ],
+   "steps": [
+    "open /playbooks/new",
+    "read the page within 300 ms of the address changing",
+    "open the ask box's + menu and read its rows in order"
+   ],
+   "expected": [
+    "screen: within 300 ms the h1 reads 'Create a new Playbook' and no spinner or loading line is drawn",
+    "screen: the ask box is empty and shows the placeholder 'Upload sample contracts and define what kind of playbook you want'",
+    "screen: in the + menu a row reading 'Upload folder' is drawn, and the next SharePoint row reads exactly one of 'Add from SharePoint', 'Connect SharePoint', 'SharePoint isn’t available' or 'SharePoint connection is misconfigured'",
+    "stored: actor.lawyer still owns exactly N0 OBJ_lb_playbook rows",
+    "fail if: the page shows a loader first, the SharePoint row is missing or comes before Upload folder, or a playbook row is written by opening the page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.playbook-create-screen.k.before-first-answer",
+     "quote": "the page reads nothing and draws at once"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.playbook-create-screen.add-from-sharepoint",
+     "quote": "the ask box's + menu, after Upload folder"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.playbook-create-screen",
+     "quote": "quill, \"Create a new Playbook\" and an ask box"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

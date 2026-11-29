@@ -1,0 +1,3796 @@
+{
+  "feature": "feat.chat-threads",
+  "part": "part-1-chat",
+  "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [
+    {
+      "screen": "screen.rename-chat",
+      "state": "deleted-item",
+      "reason": "the dialog names only the conversation it was opened on and dims the page behind it (chat-thread.rename.k.changed-while-open); the second-tab version for an agent conversation is the flow case qa.flow.chat-threads.rename-linked-gone-deleted-in-other-tab"
+    },
+    {
+      "screen": "screen.title",
+      "state": "empty",
+      "reason": "the book's Screen states table: a conversation always has a name and a blank one cannot be saved. The code's 'New chat' and 'Untitled' fallbacks have no book row and are listed as a hole in the note; the loading case reads that neither shows first"
+    },
+    {
+      "screen": "screen.title",
+      "state": "error",
+      "reason": "the book's Screen states table: Delete of a chat-store conversation is a write in the page and Rename only opens the dialog, whose errors are screen.rename-chat's (covered by qa.ui.chat-threads.rename-error-from-rail-row)"
+    },
+    {
+      "screen": "screen.rename-chat",
+      "state": "long-content",
+      "reason": "the agreed proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload reads exactly this cell (70 characters on an agent conversation, Update, reload, the field holds all of it); the QA case that re-ran it is retired, and the longer names are the flow case qa.flow.chat-threads.rename-too-many-300-characters and the pm case qa.access.chat-threads.large-input-5000-character-paste"
+    }
+  ],
+  "cases": [
+    {
+      "id": "qa.ui.chat-threads.rail-normal-pinned-above-history",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "normal",
+      "title": "The rail shows Pinned above History, each row only the conversation's name",
+      "description": "The rail is the only way back into a conversation once left. If pinned rows mix into History, or rows carry a stale time, a lawyer cannot find the thread she wants.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)",
+        "a second agent conversation made the same way and named 'QA test only - chat-threads - 2' (K2)"
+      ],
+      "steps": [
+        "open / and wait until the rail's History has rows",
+        "on K2's row press the ⋯, then Pin",
+        "wait for 'Chat pinned.'",
+        "read the rail from top to bottom"
+      ],
+      "expected": [
+        "screen: a section headed exactly 'Pinned' sits above the header 'History' and holds a row reading exactly 'QA test only - chat-threads - 2'",
+        "screen: under History, 'QA test only - chat-threads - 1' is listed and 'QA test only - chat-threads - 2' is not",
+        "screen: no rail row shows a time, a date or the word 'now' beside its name",
+        "fail if: K2 shows in both sections, Pinned sits under History, or any row carries a time"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.history-lists-only-the-agents-conversations",
+          "quote": "with the pinned ones in a Pinned section of their own above it when there are any"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.rail.recent-item",
+          "quote": "the conversation's name, and no time"
+        }
+      ],
+      "covers_proof": [
+        "proof.history-lists-pinned-apart-and-newest-first"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1 and QA test only - chat-threads - 2, two conversations with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-normal-no-chat-store-rows",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "normal",
+      "title": "A conversation of the chat store started this visit is not listed in the rail's History",
+      "description": "The book says History lists only conversations with the agent. The code draws the chat store's conversations under them, so a row that cannot survive a reload is offered as if it were kept.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation of the chat store (C1) reached at /chat/<handle>: today only Create Draft on a template page makes one, and Templates is hidden this phase (chat-thread.r.a-hidden-section-address-opens-new-chat); when no screen reaches one, the case is not-run"
+      ],
+      "steps": [
+        "open C1 by its address and read its header name (N1)",
+        "read every row of the rail's History"
+      ],
+      "expected": [
+        "screen: no row of the rail's History or Pinned reads N1",
+        "fail if: a row reading N1 is drawn anywhere in the rail"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.history-lists-only-the-agents-conversations",
+          "quote": "list none of this store's conversations, neither the five written ones nor any started this visit"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-empty-line",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "empty",
+      "title": "A person with no conversation sees 'Your chats will appear here' and no View all row",
+      "description": "A new lawyer's first visit. A blank rail, or sample chats nobody held, reads as broken or as somebody else's work.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the signed-in lawyer has no conversation with the agent and none shared with them; when the run has no such account the case is not-run"
+      ],
+      "steps": [
+        "open / as an actor who has never held a conversation with the agent",
+        "wait until the rail's reads settle (no request to the case list in flight for 2 seconds)"
+      ],
+      "expected": [
+        "screen: under History exactly one line reads 'Your chats will appear here' and 0 conversation rows are drawn",
+        "screen: no 'View all' row and no 'Pinned' section is drawn",
+        "fail if: the line is missing, a row (sample or otherwise) is drawn, or 'View all' shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.history-lists-only-the-agents-conversations",
+          "quote": "when the list is empty, nothing at all when the read failed"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.history-shows-no-sample-conversations",
+          "quote": "shall not** list any sample or made-up conversation that nobody held"
+        }
+      ],
+      "covers_proof": [
+        "proof.a-new-person-sees-no-sample-chats-and-the-empty-line"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-loading-no-flash",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "loading",
+      "title": "While the conversation lists are read on a slow network the rail draws no row and no empty line",
+      "description": "The empty line flashing before rows land tells a lawyer she has no chats, then changes its mind. The rule is to draw nothing until both lists and their cases have answered.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "turn on 'slow 3g' in the driver",
+        "reload /",
+        "read the History fold every 200 ms until rows appear"
+      ],
+      "expected": [
+        "screen: until the first conversation row appears, the History fold holds 0 rows and the text 'Your chats will appear here' is never present",
+        "screen: once rows appear, 'QA test only - chat-threads - 1' is among them, drawn in one pass (the row count never goes down between two reads)",
+        "fail if: the empty line shows at any read before the rows, or rows appear and then vanish"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.history-lists-only-the-agents-conversations",
+          "quote": "draw no row until both lists and the read of their cases have answered"
+        }
+      ],
+      "covers_proof": [
+        "proof.history-lists-pinned-apart-and-newest-first"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-error-recent-fails-pinned-stays",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "error",
+      "title": "When only the recent list fails, History shows nothing and the Pinned section still shows",
+      "description": "A half-failed read must not tell the lawyer she has no chats. Pinned rows are a separate read and should still be reachable.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)",
+        "a second agent conversation made the same way and named 'QA test only - chat-threads - 2' (K2)"
+      ],
+      "steps": [
+        "pin K2 from its rail row menu",
+        "in the driver, make every request for the recent conversation list fail with HTTP 500, and let the pinned list through",
+        "reload /"
+      ],
+      "expected": [
+        "screen: the Pinned section shows the row 'QA test only - chat-threads - 2'",
+        "screen: the History fold holds 0 rows and no line, not even 'Your chats will appear here'",
+        "fail if: 'Your chats will appear here' shows, a History row shows, or the Pinned section is gone"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.rail.k.piece-fails",
+          "quote": "when the recent list fails, History shows no rows and no empty line"
+        }
+      ],
+      "covers_proof": [
+        "proof.history-and-its-page-when-the-reads-fail"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1 and QA test only - chat-threads - 2, two conversations with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-deleted-item-open-chat-row-goes",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "deleted-item",
+      "title": "Deleting the open conversation from its rail row removes the row and leaves no row marked as open",
+      "description": "After a delete, a row that stays, or a stale highlight, sends the lawyer back into a conversation that no longer exists.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1 from its rail row",
+        "press K1's row ⋯, then Delete, then Delete in the question",
+        "wait for 'Chat deleted.'"
+      ],
+      "expected": [
+        "screen: the address is / and New Chat shows",
+        "screen: no rail row reads 'QA test only - chat-threads - 1', and 0 rail rows have aria-current='true'",
+        "fail if: K1's row is still listed, a row stays marked as open, or the screen stays on K1"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.deleting-a-listed-chat-is-for-ever",
+          "quote": "read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat"
+        }
+      ],
+      "covers_proof": [
+        "proof.delete-chat-asks-erases-it-and-goes-to-new-chat"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-long-content-long-name",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "long-content",
+      "title": "A 120-character name stays on one line in its rail row, ends in an ellipsis and shows whole on hover",
+      "description": "Typed names are kept whole, so the rail must cope with long ones without wrapping or pushing the ⋯ out.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "rename K1 from its rail row menu to 'QA test only - chat-threads - 1 ' followed by letters up to 120 characters",
+        "read K1's rail row box and its children",
+        "point at the row"
+      ],
+      "expected": [
+        "screen: the row's label is one line high (its height equals a one-line row's) and ends in an ellipsis (computed text-overflow is 'ellipsis')",
+        "screen: the row button's title attribute holds all 120 characters",
+        "screen: the ⋯ shown on hover lies fully inside the rail's width",
+        "fail if: the name wraps, spills past its row or the rail, or the ⋯ is cut or pushed out"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "proof.long-chat-names-stay-in-their-rows-at-two-widths",
+          "quote": "a name spills past its row or wraps onto a second line"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.a-typed-name-is-not-cut",
+          "quote": "keep every word of it, however long it is"
+        }
+      ],
+      "covers_proof": [
+        "proof.long-chat-names-stay-in-their-rows-at-two-widths"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-long-content-twenty-and-view-all",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "long-content",
+      "title": "With more than twenty conversations the rail lists exactly twenty and a View all row that opens History",
+      "description": "A lawyer with a long history must still reach older chats; the twenty cap with no way on would hide them.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open / as an actor with more than 20 conversations with the agent (make 21 named 'QA test only - chat-threads - q01' to 'q21' when the account has fewer)",
+        "count the History rows",
+        "press View all"
+      ],
+      "expected": [
+        "screen: the History fold holds exactly 20 conversation rows and one last row reading 'View all'",
+        "screen: View all opens /history with the heading 'History'",
+        "fail if: 19, 21 or any other count of rows shows, View all is missing, or it opens anything but /history"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.history-lists-only-the-agents-conversations",
+          "quote": "row under the twenty when the platform has more, which opens the History page"
+        }
+      ],
+      "covers_proof": [
+        "proof.history-shows-twenty-and-a-view-all-row"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - q01 to q21, when the account holds fewer than 21 conversations",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-narrow-1024-768",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the rail's History header, See All and rows stay whole",
+      "description": "Lawyers work on laptops and split screens; a clipped See All or a sideways scroll hides the way into History.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "set the window to 1024 x 800 and open /",
+        "read the History header and K1's row",
+        "set the window to 768 x 1024 and read them again"
+      ],
+      "expected": [
+        "screen: at both widths 'History' and 'See All' are fully visible inside the rail (their boxes lie inside the rail's box)",
+        "screen: at both widths K1's row stays one line, and document.scrollingElement.scrollWidth equals its clientWidth",
+        "fail if: See All is cut or hidden, a row wraps or spills, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "proof.long-chat-names-stay-in-their-rows-at-two-widths",
+          "quote": "a name spills past its row or wraps onto a second line"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-transition-fold",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "transition",
+      "title": "Folding History by its header changes no address, and a folded list cannot be reached by Tab",
+      "description": "The fold is the PM's ask. A fold that navigates, or hidden rows that still take focus, confuses keyboard users.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /",
+        "click the empty space between the word History and See All",
+        "read aria-expanded on the History button and press Tab through the rail",
+        "click the chevron"
+      ],
+      "expected": [
+        "screen: after the first click the History button's aria-expanded is 'false', the address is still /, and no conversation row takes the focus while tabbing through the rail",
+        "screen: after the chevron click aria-expanded is 'true' and the rows show again",
+        "fail if: a click opens /history, the list does not fold, or a folded row takes the focus"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.the-history-head-folds-the-list",
+          "quote": "fold the list shut, or open it again if it was shut"
+        }
+      ],
+      "covers_proof": [
+        "proof.history-head-folds-and-opens-on-every-load"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-keyboard-history-and-row-menu",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "keyboard",
+      "title": "The keyboard reaches History, See All and each row's ⋯, and never the chevron",
+      "description": "The chevron is a mouse-only target by design; the word History must carry the fold for keyboard and screen-reader users.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /",
+        "press Tab until the History button has the focus, then press Enter",
+        "press Enter again",
+        "press Tab to See All, then onward to K1's row and its ⋯"
+      ],
+      "expected": [
+        "screen: Enter on History flips its aria-expanded from 'true' to 'false' and back",
+        "screen: the chevron never receives the focus (its tabindex is -1)",
+        "screen: when K1's ⋯ has the focus it is visible (computed opacity above 0) and its aria-label reads 'More options for QA test only - chat-threads - 1'",
+        "fail if: the chevron takes the focus, Enter on History does nothing, or the ⋯ stays invisible on focus"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.the-history-head-folds-the-list",
+          "quote": "hidden from the keyboard and from screen readers, which reach"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.rail.row-more",
+          "quote": "a ⋯ that shows on hover or focus"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rail-words",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "words",
+      "title": "The rail's History words match the book letter for letter",
+      "description": "These are the words a lawyer reads to find her chats; a different word breaks the parity the PM asked for.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open / and read the History header",
+        "press K1's row ⋯ and read the menu"
+      ],
+      "expected": [
+        "screen: the header reads exactly 'History' and its link reads exactly 'See All'",
+        "screen: K1's ⋯ has the aria-label 'More options for QA test only - chat-threads - 1'",
+        "screen: the menu reads, in order, 'Pin', 'Rename', a rule, 'Delete'",
+        "fail if: a word differs by a letter, or the menu order differs"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.rail.row-more",
+          "quote": "More options for <the conversation's name> (the aria-label)"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.rail.history-see-all",
+          "quote": "See All"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.a-row-menu-pins-renames-and-deletes",
+          "quote": "offer Pin, or Unpin on a pinned one, on the rail only; then Rename; then, under a rule, Delete"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-normal-from-agent-header",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "action": "chat-thread.rename",
+      "state": "normal",
+      "title": "Rename in an agent conversation's title menu opens the one Rename Chat dialog, filled, focused, caret at the end",
+      "description": "The proofs read this dialog from a chat-store header, which no screen reaches this phase. The agent conversation's header is the one lawyers use.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1 at /chat/c/<case>",
+        "press the title, then Rename",
+        "read the dialog"
+      ],
+      "expected": [
+        "screen: exactly 1 dialog with the heading 'Rename Chat' is open over a dimmed page",
+        "screen: its field (aria-label 'Chat name') holds exactly 'QA test only - chat-threads - 1', has the focus, and selectionStart equals selectionEnd equals the name's length",
+        "api: no request renames K1's case while the dialog is open",
+        "fail if: the field is empty, the whole name is selected, the header turns into a box, or a rename call is sent"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.the-menu-item-only-opens-the-box",
+          "quote": "the field focused and the caret after the name"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.rename-chat.field",
+          "quote": "it opens holding the name, focused, with the caret after it"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-menu-item-opens-the-dialog-and-writes-nothing"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-empty-update-off",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "action": "chat-thread.rename",
+      "state": "empty",
+      "title": "With the field emptied, or only spaces, Update is drawn off and Enter does nothing",
+      "description": "No conversation may be left without a name. Checked here from a rail row, on an agent conversation.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /",
+        "press K1's rail row ⋯, then Rename",
+        "select all in the field and delete it",
+        "press Enter",
+        "type 3 spaces and press Enter"
+      ],
+      "expected": [
+        "screen: with the field empty and again with 3 spaces, the Update button has the disabled attribute and the dialog stays open",
+        "api: 0 requests rename K1's case",
+        "screen: after Cancel, K1's rail row still reads 'QA test only - chat-threads - 1'",
+        "fail if: Enter or Update closes the dialog, a rename call is sent, or the row goes blank"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.a-blank-name-is-not-saved",
+          "quote": "keep Update off and make Enter do nothing"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.rename-chat.update",
+          "quote": "Update, drawn off while the field is empty or a save is running"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-a-blank-name-is-refused"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-loading-history-row-waits",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "action": "chat-thread.rename",
+      "state": "loading",
+      "title": "Renaming from a History page row waits for the save: Update and Cancel off, Escape ignored",
+      "description": "The History page row uses its own write path. While the save runs a second press or an Escape must not lose or double the rename.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /history and point at K1's row",
+        "press its ⋮, then Rename, select all and type 'QA test only - chat-threads - 1 renamed'",
+        "in the driver, hold the next rename request",
+        "press Update, then Escape, then click the dimmed page",
+        "let the request go"
+      ],
+      "expected": [
+        "screen: while the request is held, Update and Cancel have the disabled attribute and the dialog stays open after Escape and the click",
+        "screen: once let go, the dialog closes and 'Chat renamed.' shows once",
+        "screen: K1's History page row reads 'QA test only - chat-threads - 1 renamed'",
+        "api: exactly 1 rename request is sent",
+        "fail if: the dialog closes while held, 'Chat renamed.' shows twice or before the answer, or 2 requests are sent"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.update-waits-for-the-save",
+          "quote": "keep Update and Cancel off and let neither Escape nor a click outside close the dialog"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-on-an-agent-chat-waits-for-the-save"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-error-from-rail-row",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "action": "chat-thread.rename",
+      "state": "error",
+      "title": "A rename from a rail row that fails closes the dialog, says 'This chat could not be renamed.' and keeps the old name",
+      "description": "A failed save must say so; a silent close reads as success and the lawyer loses the name she typed without knowing.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /",
+        "press K1's rail row ⋯, then Rename, select all and type 'QA test only - chat-threads - 1 fails'",
+        "in the driver, make the rename request fail with HTTP 500",
+        "press Update"
+      ],
+      "expected": [
+        "screen: the dialog closes and a message reads exactly 'This chat could not be renamed.'",
+        "screen: K1's rail row still reads 'QA test only - chat-threads - 1', and no text 'Chat renamed.' shows",
+        "fail if: 'Chat renamed.' shows, the row shows the new name, the dialog stays open with Update off, or no message shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.update-waits-for-the-save",
+          "quote": "a failure is said in a message of its own"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-on-an-agent-chat-that-fails"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-long-content-agent-chat",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "action": "chat-thread.rename",
+      "state": "long-content",
+      "title": "A 70-character name saved on an agent conversation comes back whole in the field after a reload",
+      "description": "Typed names are never cut. The proof checks a chat-store conversation; the agent's case may hold a limit of its own.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1",
+        "press the title, then Rename, select all and type 'QA test only - chat-threads - 1 Acme MSA v3 liability and Thursday call' (70 characters)",
+        "press Update and wait for 'Chat renamed.'",
+        "reload, press the title, then Rename"
+      ],
+      "expected": [
+        "screen: the field holds all 70 characters, in order",
+        "screen: the header shows the name on one line (its height equals one line)",
+        "fail if: a character is missing, the name ends in an ellipsis inside the field, or it is cut at 38 characters"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.a-typed-name-is-not-cut",
+          "quote": "keep every word of it, however long it is"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "retired",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "retired_reason": "re-runs the agreed proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload with nothing added: same actor, same agent conversation at /chat/c/<case>, the same 70-character name, Update, reload, and the same read of the field and the one-line header"
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-narrow-1024-768",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the Rename Chat dialog keeps its field, Cancel and Update whole",
+      "description": "A dialog wider than the window hides Update, and the lawyer cannot save.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "set the window to 1024 x 800, open K1, press the title, then Rename",
+        "read the dialog's box and its children",
+        "set the window to 768 x 1024 and read them again"
+      ],
+      "expected": [
+        "screen: at both widths the dialog's box lies inside the viewport, and the field, Cancel and Update boxes lie inside the dialog's box",
+        "fail if: any of the three is cut, overlaps another, or the dialog spills past the window"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload",
+          "quote": "the Rename Chat dialog keeps the field, Cancel and Update whole and inside the dialog"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-transition-one-dialog",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "state": "transition",
+      "title": "Pressing Rename opens exactly one dialog, and every way out removes it",
+      "description": "A double draw or a dialog that lingers after Cancel stacks backdrops and traps the page.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename",
+        "count the dialogs",
+        "press Cancel",
+        "count dialogs and backdrops"
+      ],
+      "expected": [
+        "screen: after Rename, the page holds exactly 1 element with role dialog labelled 'Rename Chat'",
+        "screen: after Cancel, 0 dialogs and 0 dimmed backdrops remain, and the header still reads 'QA test only - chat-threads - 1'",
+        "fail if: 2 dialogs open, a backdrop stays after Cancel, or the name changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.the-menu-item-only-opens-the-box",
+          "quote": "open the one Rename Chat dialog in the middle of the screen"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.escape-leaves-the-name-alone",
+          "quote": "close the dialog and leave the conversation's name exactly as it was, whatever has been typed"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-keyboard-enter-and-escape-agent",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "action": "chat-thread.rename",
+      "state": "keyboard",
+      "title": "On an agent conversation Escape throws the typing away and Enter saves",
+      "description": "The proofs check the four ways out on a chat-store conversation only. The keys must behave the same on the agent's.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /",
+        "press K1's rail row ⋯, then Rename, select all, type 'QA test only - chat-threads - 1 esc' and press Escape",
+        "press Rename again, select all, type '  QA test only - chat-threads - 1 enter  ' and press Enter"
+      ],
+      "expected": [
+        "screen: after Escape the dialog is closed and K1's row reads 'QA test only - chat-threads - 1'",
+        "screen: after Enter, 'Chat renamed.' shows and K1's row reads exactly 'QA test only - chat-threads - 1 enter', with no space at either end",
+        "fail if: Escape saves, Enter does not save, or a space is kept at either end"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.sets-the-name",
+          "quote": "with the blank space at each end dropped, close the dialog"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.escape-leaves-the-name-alone",
+          "quote": "close the dialog and leave the conversation's name exactly as it was, whatever has been typed"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-every-way-out-saves-nothing",
+        "proof.chat-rename-sets-the-name-without-the-spaces"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.rename-words",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rename-chat",
+      "state": "words",
+      "title": "The Rename Chat dialog reads Rename Chat, Chat name, Cancel, Update and Close letter for letter",
+      "description": "The PM asked for complete parity with the enterprise chat's dialog; its words are part of that.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename",
+        "read the dialog's words and labels"
+      ],
+      "expected": [
+        "screen: the heading reads exactly 'Rename Chat', the field's aria-label is exactly 'Chat name'",
+        "screen: the two buttons read exactly 'Cancel' (left) and 'Update' (right), and the × has the aria-label 'Close'",
+        "fail if: any word differs by a letter, or Cancel and Update swap sides"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.t.name-box",
+          "quote": "Rename Chat, over one field labelled Chat name, with Cancel and Update under it"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.rename-chat.close",
+          "quote": "Close (the aria-label and the title), an ×"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.title-normal-agent-menu",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "normal",
+      "title": "An agent conversation's name menu offers Pin (P), Rename (R) and, under a rule, Delete (D) as a danger item",
+      "description": "The reopened conversation's menu must be drawn as the first one is; the PM asked for it to be consistent.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1 at /chat/c/<case>",
+        "press the title"
+      ],
+      "expected": [
+        "screen: the menu holds, in order, 'Pin' with key hint 'P', 'Rename' with 'R', a rule, then 'Delete' with 'D'",
+        "screen: Delete carries the menu's danger style (its colour differs from Rename's)",
+        "fail if: an item is missing, the order differs, a key hint is missing, or Delete is not drawn as the danger item"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.title.pin",
+          "quote": "its Rename and Delete carry R and D with a rule above Delete"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.title.delete",
+          "quote": "Delete, with D as its key hint, drawn as a danger item"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.title-loading-no-flash-of-header",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "loading",
+      "title": "Opening a saved conversation on a slow network draws its header once, with its own name and no placeholder first",
+      "description": "The code hides the header while the chat's access is read, so a stranger never sees a title. The book names no loading state for the header, so what shows meanwhile is a question for the PM.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "turn on 'slow 3g' in the driver",
+        "open K1 by its address /chat/c/<case>",
+        "read the header every 200 ms until the name shows"
+      ],
+      "expected": [
+        "screen: before the name shows, the header area holds no title text (neither 'New chat' nor 'Untitled')",
+        "screen: once shown, the title reads 'QA test only - chat-threads - 1' and does not change again",
+        "fail if: 'New chat', 'Untitled' or another name shows first, or the title flickers"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        },
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/chat/CaseChatHeader.tsx",
+          "quote": "if (!chatCase || hiding) return null"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.title-deleted-item-unknown-handle",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "deleted-item",
+      "title": "A conversation address the store does not hold shows 'No conversation here. It may have been deleted.' and no title menu",
+      "description": "A bookmarked or old address of a deleted conversation must read as gone, not as a blank page or an error.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open /chat/qa-test-only-chat-threads-gone"
+      ],
+      "expected": [
+        "screen: the page shows exactly 'No conversation here. It may have been deleted.'",
+        "screen: no element with the class 'thread-title' and no ask box is drawn",
+        "fail if: a blank page, an error, an endless loader or New Chat shows in place of the line"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.thread-screen.k.before-first-answer",
+          "quote": "No conversation here. It may have been deleted."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.title-long-content-agent",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "long-content",
+      "title": "A 120-character name in an agent conversation's header stays on one line and leaves Share and Comment in place",
+      "description": "A long typed name must not push the header's other controls off screen.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "rename K1 to a 120-character name starting 'QA test only - chat-threads - 1 '",
+        "read the header's box and its children at 1280 wide"
+      ],
+      "expected": [
+        "screen: the title text is one line high and ends in an ellipsis",
+        "screen: the Share and Comment buttons lie fully inside the header's box",
+        "fail if: the name wraps, spills, or pushes Share or Comment out of the header"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.a-typed-name-is-not-cut",
+          "quote": "The header gives the name one line and shows as much of it as fits"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.title-narrow-1024-768",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the header keeps the name, its caret and the header's controls inside it",
+      "description": "On a narrow window a header that overflows hides the title menu, so rename and delete are lost.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "set the window to 1024 x 800 and open K1",
+        "read the header's box and its children",
+        "set it to 768 x 1024 and read again"
+      ],
+      "expected": [
+        "screen: at both widths the title button, its caret and the Share and Comment buttons lie inside the header's box, with no two overlapping",
+        "fail if: any control is cut, overlaps another, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload",
+          "quote": "the name stays inside the header and does not push the title menu or the header's other controls out of their places"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.title-transition-menu-opens-and-closes",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "transition",
+      "title": "The name menu opens under the title, one at a time, and closes on Escape or an outside click",
+      "description": "A menu that stacks or will not close traps the page. The book gives no rule for the menu's motion, so this is judgement. Reviewer: code oracle removed because it decided behaviour; kept for the trail: app/src/clavia/chat/PopMenu.tsx \"closes on an outside click or Escape\".",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1",
+        "press the title",
+        "press the title again",
+        "press the title, then press Escape",
+        "press the title, then click the conversation below"
+      ],
+      "expected": [
+        "screen: after each open exactly 1 menu with role menu is in the page, its top edge below the title's bottom edge",
+        "screen: after the second press, Escape and the outside click, 0 menus remain",
+        "fail if: 2 menus show, a menu stays after Escape or the click, or the menu opens away from the title"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.title-keyboard-key-hints",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "keyboard",
+      "title": "With the name menu open, pressing R opens Rename and D starts Delete, as the key hints offer",
+      "description": "The menu draws P, R and D as keys. The book says R is offered as Rename's key; whether pressing it acts is not written, so a hint that does nothing is a finding for the PM.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1",
+        "press the title",
+        "press the R key",
+        "if a dialog headed 'Rename Chat' opened, press Cancel",
+        "press the title, then the D key",
+        "if a dialog opened, press Cancel"
+      ],
+      "expected": [
+        "screen: after R, exactly 1 dialog headed 'Rename Chat' is open",
+        "screen: after D, exactly 1 dialog (role dialog) asking about the delete is open, and api: 0 delete requests are sent",
+        "fail if: either key leaves the menu open with no dialog while its hint is drawn, or D deletes without a dialog"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.t.menu-item",
+          "quote": "Rename, with R offered as its key"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-threads.title-words-chat-store-menu",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "words",
+      "title": "A chat-store conversation's name menu reads Pin (off, with its reason), Mark as unread, Rename and Delete",
+      "description": "Pin cannot work in a conversation nothing keeps, and its tooltip must say why rather than looking broken.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation of the chat store (C1) reached at /chat/<handle>: today only Create Draft on a template page makes one, and Templates is hidden this phase (chat-thread.r.a-hidden-section-address-opens-new-chat); when no screen reaches one, the case is not-run"
+      ],
+      "steps": [
+        "open C1",
+        "press the title",
+        "point at Pin"
+      ],
+      "expected": [
+        "screen: the menu reads, in order, 'Pin' (key 'P', disabled), 'Mark as unread' (key 'U'), 'Rename' (key 'R'), a rule, 'Delete' (key 'D')",
+        "screen: Pin's tooltip reads exactly 'Send a message first. A chat is saved, and can be pinned or archived, once it has one.'",
+        "fail if: Pin can be picked, a word or key differs, or the tooltip differs by a letter"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.thread-screen.more-pin-chat",
+          "quote": "Send a message first. A chat is saved, and can be pinned or archived, once it has one."
+        },
+        {
+          "kind": "book",
+          "ref": "screen.title.mark-unread",
+          "quote": "Mark as unread, with U as its key hint"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.title.pin",
+          "quote": "drawn off in a conversation of the chat store, with the same reason as screen.thread-screen.more-pin-chat"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-happy-agent-header-everywhere",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "happy",
+      "title": "Renaming an agent conversation from its header says Chat renamed. and the new name shows in the header, the rail and the History page",
+      "description": "This is the feature's job: give a thread a name you will recognise and find it by that name in every list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1",
+        "press the title, then Rename, select all and type '  QA test only - chat-threads - 1 Acme cap  '",
+        "press Update",
+        "open /history"
+      ],
+      "expected": [
+        "screen: 'Chat renamed.' shows once and the header reads exactly 'QA test only - chat-threads - 1 Acme cap'",
+        "screen: K1's rail row and its History page row read exactly 'QA test only - chat-threads - 1 Acme cap', with no reload",
+        "api: exactly 1 rename request carries the name without its leading and trailing spaces",
+        "fail if: any of the three places shows the old name or spaces at either end, or no message shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.sets-the-name",
+          "quote": "with the blank space at each end dropped, close the dialog"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.update-waits-for-the-save",
+          "quote": "a success on an agent's conversation says"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-empty-input-history-page",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "empty-input",
+      "title": "On the History page an emptied name cannot be saved, and the row keeps its name",
+      "description": "The History page's row menu is a third way into the dialog; the blank-name refusal must hold there too.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /history and point at K1's row",
+        "press its ⋮, then Rename",
+        "clear the field and press Enter, then press Update",
+        "press Cancel"
+      ],
+      "expected": [
+        "screen: the dialog stays open after Enter and after the press on Update, with Update disabled",
+        "screen: after Cancel, K1's History page row reads 'QA test only - chat-threads - 1'",
+        "api: 0 rename requests are sent",
+        "fail if: the dialog closes on an empty field, a rename request is sent, or the row changes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.a-blank-name-is-not-saved",
+          "quote": "keep Update off and make Enter do nothing"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-a-blank-name-is-refused"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-bad-input-same-name",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "bad-input",
+      "title": "Saving the name a conversation already has writes it again and says Chat renamed.",
+      "description": "The book and the code disagree. The visible name is the same either way, but on an agent conversation the book's way says Chat renamed. and the code's says nothing. Reviewer: the book decides this (chat-thread.rename.r.sets-the-name: saving the very name the conversation already has writes it again; chat-thread.rename.r.update-waits-for-the-save: a success on an agent's conversation says Chat renamed.), so review is bug. Old code oracle kept here for the trail: app/src/clavia/chat/RenameChatDialog.tsx 'if (next === name.trim()) return onClose()' - today's code writes nothing, so expect a fail whose class (book or code) the run decides.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename",
+        "press Update without changing the field"
+      ],
+      "expected": [
+        "screen: the dialog closes and the header still reads exactly 'QA test only - chat-threads - 1'",
+        "api: exactly 1 request renames K1's case, carrying the name 'QA test only - chat-threads - 1'",
+        "screen: the message 'Chat renamed.' shows exactly once",
+        "fail if: the dialog stays open, the name changes, 0 rename requests are sent, or no 'Chat renamed.' shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.sets-the-name",
+          "quote": "already has writes it again"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.update-waits-for-the-save",
+          "quote": "a success on an agent's conversation says"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-too-many-300-characters",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "too-many",
+      "title": "A 300-character name on an agent conversation is kept whole by the platform",
+      "description": "The book says a typed name is kept however long it is; the platform case may cut it. A cut name breaks the promise silently.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename",
+        "select all and paste a 300-character name starting 'QA test only - chat-threads - 1 '",
+        "press Update, wait for 'Chat renamed.'",
+        "reload, press the title, then Rename"
+      ],
+      "expected": [
+        "screen: the field holds all 300 characters, in order",
+        "fail if: the field holds fewer than 300 characters, an ellipsis, or a failure message showed on save"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.a-typed-name-is-not-cut",
+          "quote": "keep every word of it, however long it is"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-same-time-double-press",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "same-time",
+      "title": "Two quick presses on Update send one rename",
+      "description": "A double press during a slow save must not write twice or say Chat renamed. twice.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename, select all and type 'QA test only - chat-threads - 1 once'",
+        "turn on 'slow 3g'",
+        "double-click Update"
+      ],
+      "expected": [
+        "api: exactly 1 rename request is sent",
+        "screen: 'Chat renamed.' shows exactly once and the header reads 'QA test only - chat-threads - 1 once'",
+        "fail if: 2 requests are sent or the message shows twice"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.update-waits-for-the-save",
+          "quote": "keep Update and Cancel off and let neither Escape nor a click outside close the dialog"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "retired",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "retired_reason": "re-runs the agreed proof.chat-rename-on-an-agent-chat-waits-for-the-save with nothing added: that proof presses Update again while the rename call is held and fails on more than 1 rename call or an early Chat renamed.; a double-click on slow 3g is the same read"
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-half-way-history-row-fails",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "half-way",
+      "title": "A rename from the History page that fails leaves the old name on the page, in the rail and after a reload",
+      "description": "A failed write must not leave a list showing a name the platform never saved.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /history, press K1's ⋮, then Rename, select all and type 'QA test only - chat-threads - 1 lost'",
+        "in the driver, make the rename request fail with HTTP 500",
+        "press Update",
+        "reload /history"
+      ],
+      "expected": [
+        "screen: 'This chat could not be renamed.' shows and the dialog closes",
+        "screen: before and after the reload, K1's History page row and rail row read 'QA test only - chat-threads - 1'",
+        "fail if: 'lost' shows in any row, 'Chat renamed.' shows, or no message shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.update-waits-for-the-save",
+          "quote": "a failure is said in a message of its own"
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-rename-on-an-agent-chat-that-fails"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-linked-gone-deleted-in-other-tab",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "linked-gone",
+      "title": "Renaming a conversation that another tab deleted while the dialog was open fails with a message and brings nothing back",
+      "description": "The book covers this only for a chat-store conversation (the write finds no row). For an agent conversation the platform answers, and what the lawyer sees is not written.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "in tab A open K1, press the title, then Rename, select all and type 'QA test only - chat-threads - 1 ghost'",
+        "in tab B open /, press K1's rail row ⋯, Delete, then Delete",
+        "in tab A press Update"
+      ],
+      "expected": [
+        "screen: tab A says 'This chat could not be renamed.' and moves to New Chat, or says nothing and moves to New Chat",
+        "screen: no rail row and no History page row reads 'QA test only - chat-threads - 1 ghost' in either tab",
+        "fail if: 'Chat renamed.' shows, or the deleted conversation reappears under the new name"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.k.changed-while-open",
+          "quote": "a rename of a conversation deleted while the dialog was open writes nothing and breaks nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-history-writes-one-call",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "history",
+      "title": "A rename writes the name and nothing else: no history row, one call",
+      "description": "The action page writes no history. A rename that also writes an activity row, or touches other records, is a change the book did not ask for. Reviewer: the old oracle (book chat-thread.rename 'writes_history: []') is the chat-store action's front matter; the book says the agent conversation's rename is 'not this record and not this action', and no page says how many calls it sends or that it writes no history row. Re-oracled to judgement, review pm.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename, select all and type 'QA test only - chat-threads - 1 audit'",
+        "record every non-GET request",
+        "press Update"
+      ],
+      "expected": [
+        "api: exactly 1 write request is sent, and it renames K1's case",
+        "screen: the header reads 'QA test only - chat-threads - 1 audit'",
+        "fail if: a second write request (to any other object or an activity log) is sent"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.rename-after-age-and-place",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "after",
+      "title": "After a rename the History page row reads Just now but keeps its place in Most Recent",
+      "description": "The book records that the age and the order come from two different times. A lawyer may see a renamed old chat read Just now while sitting low in the list.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)",
+        "a second agent conversation made the same way and named 'QA test only - chat-threads - 2' (K2)"
+      ],
+      "steps": [
+        "make K1, then K2 (K2 is newer)",
+        "open /history on Most Recent and note the row order",
+        "rename K1 from its ⋮ to 'QA test only - chat-threads - 1 later'",
+        "read the rows again"
+      ],
+      "expected": [
+        "screen: K2 is still above K1 in Recents",
+        "screen: K1's TIME & DATE reads 'Just now'",
+        "fail if: K1 jumps above K2, or K1's age does not read 'Just now'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.a-chats-age-is-said-short",
+          "quote": "in a list that still puts it where its last message was"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1 and QA test only - chat-threads - 2, two conversations with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.delete-happy-header-agent-asks-first",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "happy",
+      "title": "Delete in an agent conversation's name menu asks once, then erases it and goes to New Chat",
+      "description": "The book gives the title menu's Delete to chat-thread.remove, which asks nothing, but that is the chat store's. On an agent conversation the code asks with a 'Delete Chat' question whose words no book row holds. Reviewer: code oracle removed because it decided behaviour; kept for the trail: app/src/clavia/chat/caseControls.tsx \"title=\"Delete Chat\"\".",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1",
+        "press the title, then Delete",
+        "read the question",
+        "press Delete in the question"
+      ],
+      "expected": [
+        "screen: after the press on Delete in the name menu, exactly 1 dialog (role dialog) opens and api: 0 delete requests are sent until its own Delete is pressed; the run records the dialog's title and text letter for letter for the PM",
+        "screen: after Delete in the dialog, 'Chat deleted.' shows once, the address is /, and no rail row reads 'QA test only - chat-threads - 1'",
+        "screen: /history has 0 rows reading 'QA test only - chat-threads - 1'",
+        "fail if: K1 is deleted with no dialog first, more than 1 dialog opens, or any list still holds K1 afterwards"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.deleting-a-listed-chat-is-for-ever",
+          "quote": "Delete chat erases the conversation and its messages for good"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.delete-not-allowed-cancel-keeps-it",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "not-allowed",
+      "title": "Cancel, Escape and a click outside the rail row's Delete chat question delete nothing",
+      "description": "A lawyer who backs out of a permanent delete must keep the conversation.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /",
+        "press K1's rail row ⋯, then Delete, then Cancel",
+        "press Delete again, then Escape",
+        "press Delete again, then click outside the question"
+      ],
+      "expected": [
+        "screen: each time the question closes and K1's rail row still reads 'QA test only - chat-threads - 1'",
+        "api: 0 delete requests are sent",
+        "fail if: any of the three deletes K1"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.deleting-a-listed-chat-is-for-ever",
+          "quote": "Cancel, Escape or a click outside the question"
+        }
+      ],
+      "covers_proof": [
+        "proof.delete-chat-asks-erases-it-and-goes-to-new-chat"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.delete-not-found-stale-row",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "not-found",
+      "title": "Deleting from a rail row that another tab already deleted says what happened and leaves no ghost row",
+      "description": "Without a refocus the rail can hold a stale row. What the lawyer is told when she deletes it again is not written in the book. Reviewer: code oracle removed because it decided behaviour; kept for the trail: app/src/clavia/history/chatRowActions.tsx \"'This chat could not be deleted.',\".",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "in tab A open / with K1 in the rail",
+        "in tab B delete K1 from its rail row",
+        "in tab A, without moving the focus away, press K1's ⋯, then Delete, then Delete"
+      ],
+      "expected": [
+        "screen: tab A shows exactly 1 message, and the run records its words letter for letter",
+        "screen: afterwards tab A's rail has 0 rows reading 'QA test only - chat-threads - 1'",
+        "fail if: tab A shows 'Chat deleted.' and the row stays, no message shows, or an error with no words shows"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.delete-same-time-second-write-waits",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "same-time",
+      "title": "While one row write runs, a second from the row menus does nothing and says nothing",
+      "description": "The book says a second write is refused silently; the code says 'Another change to a chat is still being saved. Try again in a moment.'. One of them is wrong.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)",
+        "a second agent conversation made the same way and named 'QA test only - chat-threads - 2' (K2)"
+      ],
+      "steps": [
+        "open /",
+        "in the driver, hold the next pin request",
+        "press K2's rail row ⋯, then Pin",
+        "while held, press K1's ⋯, Delete, then Delete",
+        "let the pin request go"
+      ],
+      "expected": [
+        "api: no delete request for K1 is sent while the pin is held",
+        "screen: while held, no message shows; K1's row is still listed after the pin lands",
+        "fail if: K1 is deleted, or a message shows for the refused press"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.a-row-menu-pins-renames-and-deletes",
+          "quote": "A second write refused while one runs says nothing"
+        }
+      ],
+      "covers_proof": [
+        "proof.row-menu-pins-unpins-and-the-page-menu-has-no-pin"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1 and QA test only - chat-threads - 2, two conversations with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.delete-half-way-call-fails",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "half-way",
+      "title": "A delete whose call fails keeps the conversation and says it could not be deleted",
+      "description": "The book says what a delete does when it works; the failure message the code shows is not in the book. Reviewer: code oracle removed because it decided behaviour; kept for the trail: app/src/clavia/history/chatRowActions.tsx \"'This chat could not be deleted.',\".",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /",
+        "in the driver, make the delete request fail with HTTP 500",
+        "press K1's rail row ⋯, then Delete, then Delete",
+        "reload /"
+      ],
+      "expected": [
+        "screen: exactly 1 message shows, its words are not 'Chat deleted.', and the run records them letter for letter",
+        "screen: K1's rail row still reads 'QA test only - chat-threads - 1' after the message, and again after a reload of /",
+        "fail if: the row disappears, 'Chat deleted.' shows, or no message shows"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.delete-history-one-call",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "history",
+      "title": "A confirmed delete sends one delete call and writes no history row",
+      "description": "Both action pages write no history. A delete that also writes elsewhere, or deletes more than the one case, is outside the book. Reviewer: the old oracles (book chat-thread.remove 'writes_history: []', the chat-store action's front matter; and chat-thread.r.deleting-a-listed-chat-is-for-ever 'Delete chat erases the conversation and its messages for good') do not say that a listed chat's delete sends exactly one write and writes no history row. Re-oracled to judgement, review pm.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)",
+        "a second agent conversation made the same way and named 'QA test only - chat-threads - 2' (K2)"
+      ],
+      "steps": [
+        "open /, record every non-GET request",
+        "press K1's rail row ⋯, then Delete, then Delete"
+      ],
+      "expected": [
+        "api: exactly 1 write request is sent, and it deletes K1's case",
+        "screen: 'Chat deleted.' shows once",
+        "fail if: a second write request is sent, or K2's row disappears"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1 and QA test only - chat-threads - 2, two conversations with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.delete-after-history-page-stays",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "after",
+      "title": "Deleting from a History page row says Chat deleted., drops the row from the page and the rail, and stays on History",
+      "description": "Only a delete of the open conversation from the rail moves to New Chat; a delete from History must leave the lawyer where she is.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open /history",
+        "press K1's ⋮, then Delete, then Delete"
+      ],
+      "expected": [
+        "screen: 'Chat deleted.' shows and the address is still /history",
+        "screen: neither Recents nor the rail lists 'QA test only - chat-threads - 1', with no reload",
+        "fail if: the screen moves away, or either list still holds K1"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.deleting-a-listed-chat-is-for-ever",
+          "quote": "read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.chat-threads.delete-happy-chat-store-no-question",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "happy",
+      "title": "Delete in a chat-store conversation's name menu goes at once to New Chat with 'Conversation deleted.'",
+      "description": "chat-thread.remove asks nothing and offers nothing back. Covered in full by the proof; this case adds the rail read, since the code also lists chat-store rows there.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation of the chat store (C1) reached at /chat/<handle>: today only Create Draft on a template page makes one, and Templates is hidden this phase (chat-thread.r.a-hidden-section-address-opens-new-chat); when no screen reaches one, the case is not-run"
+      ],
+      "steps": [
+        "open C1 and read its name N1",
+        "press the title, then Delete",
+        "read the rail"
+      ],
+      "expected": [
+        "screen: no question shows; the address is / and the message reads exactly 'Conversation deleted.' with no button in it",
+        "screen: no rail row reads N1",
+        "fail if: anything asks first, the message offers a way back, or a row reading N1 stays in the rail"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.remove.r.nothing-asks-first",
+          "quote": "without asking anybody to confirm it"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.remove.t.deleted",
+          "quote": "Conversation deleted."
+        }
+      ],
+      "covers_proof": [
+        "proof.chat-delete-goes-at-once-and-goes-home"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "retired",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "retired_reason": "re-runs the agreed proof.chat-delete-goes-at-once-and-goes-home with nothing added: same chat-store conversation from Create Draft, same no-question, New Chat at / and 'Conversation deleted.' with no button; its only extra read (no rail row reads N1) is already qa.ui.chat-threads.rail-normal-no-chat-store-rows, because the rail lists no chat-store conversation at all"
+    },
+    {
+      "id": "qa.access.chat-threads.who-may-lawyer-owner",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "who-may",
+      "title": "The lawyer who started a conversation sees Rename and Delete in its name menu and in its rail row menu",
+      "description": "The starter holds every right on her own chat; a missing Rename or Delete would strand her.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1 and press the title",
+        "press Escape, open /, press K1's rail row ⋯"
+      ],
+      "expected": [
+        "screen: both menus offer 'Rename' and 'Delete'",
+        "fail if: either menu lacks Rename or Delete"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename",
+          "quote": "who_may: [actor.lawyer, actor.requester]"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "Rename EDIT, Delete DELETE"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.who-may-requester-owner-r",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "who-may",
+      "title": "A requester who started a conversation sees Rename and Delete in its name menu and in its rail row menu",
+      "description": "Both actions name actor.requester in who_may, and the starter of a conversation holds every right on it. A requester who could not rename or delete their own chat, or who saw someone else's, would break chat-thread.r.only-the-starter-may-read-it. Added by the reviewer: no case played this actor.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "signed in as a requester (actor.requester) through the driver's login command; when the run has no requester test user the case is not-run",
+        "a conversation with the Clavia agent made by this requester: open /, ask 'QA test only - chat-threads - req 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case> (call it R1)"
+      ],
+      "steps": [
+        "open R1 at /chat/c/<case> and press the title",
+        "press Escape, open /, point at R1's rail row and press its ⋯"
+      ],
+      "expected": [
+        "screen: the name menu offers 'Rename' and 'Delete'",
+        "screen: the rail row menu offers 'Rename' and, under a rule, 'Delete'",
+        "fail if: either menu lacks Rename or Delete, or R1 is missing from the requester's rail"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename",
+          "quote": "who_may: [actor.lawyer, actor.requester]"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.remove",
+          "quote": "who_may: [actor.lawyer, actor.requester]"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "Rename EDIT, Delete DELETE"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - req 1",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.who-may-commenter-cannot-rename-or-delete",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "who-may",
+      "title": "On a chat shared with her as Commenter, the lawyer's menus offer no Rename and no Delete",
+      "description": "A Commenter reads and comments only. A Rename or Delete she can press would let a reader change or erase someone else's chat.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a second test user has started 'QA test only - chat-threads - shared 1' (S1) and shared it with this lawyer with the Commenter role; when the run has no second user the case is not-run"
+      ],
+      "steps": [
+        "open the shared chat S1 by its address",
+        "press the title",
+        "open /, press S1's rail row ⋯ (if listed)"
+      ],
+      "expected": [
+        "screen: neither menu offers 'Rename' or 'Delete'",
+        "screen: no ask box accepts typing in S1",
+        "fail if: Rename or Delete is offered, or a message can be sent"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "so a Commenter reads and comments and does nothing else"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - shared 1, shared as Commenter by a second test user",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.who-may-unshared-link-opens-new-chat",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.title",
+      "state": "who-may",
+      "title": "Another person's unshared chat address opens New Chat with no title and no message of theirs",
+      "description": "Only the starter may read a conversation. A header or a turn drawn for a stranger, even briefly, leaks a legal conversation.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a second test user has started 'QA test only - chat-threads - private 1' and shared it with nobody; when the run has no second user the case is not-run"
+      ],
+      "steps": [
+        "open the address /chat/c/<case> of a chat a second test user started and did not share",
+        "read the page every 200 ms for 5 seconds"
+      ],
+      "expected": [
+        "screen: the page lands on / with New Chat",
+        "screen: at no read does the other user's chat name or any of its turns show",
+        "fail if: any part of the other chat shows at any moment, or an error page shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "A link to a chat the platform will not show the person opens a new chat, with no message"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - private 1, by a second test user",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.ripple-playbook-chat-id-cleared",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "ripple",
+      "title": "Deleting a playbook's chat clears the chat it keeps, so the next Edit with chat starts a new one",
+      "description": "When the kept chat is gone, Edit with chat must not reopen a deleted conversation or fail.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "make playbook 'QA test only - chat-threads - playbook 1' and press Edit with chat; ask one question and wait for the reply",
+        "open / and delete that chat from its rail row (Delete, then Delete)",
+        "open the playbook and press Edit with chat"
+      ],
+      "expected": [
+        "screen: the chat that opens holds 0 messages, none of them the question asked before the delete, and its ask box is empty",
+        "screen: no error and no 'No conversation here. It may have been deleted.' line shows",
+        "fail if: the deleted chat's turns show, an error shows, or Edit with chat opens nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.remove~obj-lb-playbook.l.chat",
+          "quote": "the playbook's chat id is cleared, so the next Edit with chat on it starts a new chat"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - playbook 1, a playbook with one chat",
+      "status": "retired",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      },
+      "retired_reason": "the later duplicate of qa.access.chat-flows.edit-with-chat-after-the-chat-is-deleted (prd-work/qa/cases/part-1-chat/chat-flows.json): same steps (Edit with chat on a QA playbook, ask, delete that chat from its rail row, Edit with chat again) and same expected (0 messages of the deleted chat, no error), and the survivor also reads the stored chat id; the ripple row chat-thread.remove~obj-lb-playbook.l.chat stays covered by that survivor"
+    },
+    {
+      "id": "qa.access.chat-threads.ripple-intake-card-goes-with-turns",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "ripple",
+      "title": "Deleting a chat-store conversation that holds an intake card leaves no card pointing at it",
+      "description": "The card and its turn are inside the conversation; a card left elsewhere would open a conversation that no longer exists.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation of the chat store (C1) reached at /chat/<handle>: today only Create Draft on a template page makes one, and Templates is hidden this phase (chat-thread.r.a-hidden-section-address-opens-new-chat); when no screen reaches one, the case is not-run; and the conversation holds an intake card (rq-ses- conversations are not handed out since LB-99)"
+      ],
+      "steps": [
+        "open C1 that holds a card made by the intake flow, and note the card's address",
+        "press the title, then Delete",
+        "open the card's address"
+      ],
+      "expected": [
+        "screen: the address shows 'No conversation here. It may have been deleted.'",
+        "fail if: any part of C1 or its card shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.remove~chat-turn.l.artifact-thread",
+          "quote": "the card and the turn are deleted together"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.part-way-rename-while-agent-answers",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "part-way",
+      "title": "Renaming while the agent is still answering keeps the reply drawing and keeps the new name after the reply ends",
+      "description": "The book says a running reply is untouched by a rename. On an agent conversation the header reads the platform's name again when the reply stops, which could put the old name back.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open /, ask 'QA test only - chat-threads - 3: list five contract risks in detail' and, as soon as the address is /chat/c/<case> and the reply is still drawing, press the title, then Rename",
+        "select all, type 'QA test only - chat-threads - 3', press Update",
+        "wait until the reply ends"
+      ],
+      "expected": [
+        "screen: the reply goes on drawing and ends with an answer",
+        "screen: after the reply ends, the header and the rail row read 'QA test only - chat-threads - 3'",
+        "fail if: the reply stops or vanishes, or the name changes back after the reply ends"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename~chat-turn.s.running",
+          "quote": "a reply still running is untouched"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Part-way",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 3, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.part-way-delete-while-agent-answers",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "part-way",
+      "title": "Deleting an agent conversation from its rail row while the agent answers loses the reply and leaves no ghost",
+      "description": "For the chat store the book says the turns go with it and the reply lands nowhere. For an agent conversation it says nothing, so what the lawyer sees is a PM question.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command"
+      ],
+      "steps": [
+        "open /, ask 'QA test only - chat-threads - 4: list five contract risks in detail' and, while the reply draws, press its rail row ⋯, Delete, then Delete",
+        "wait 30 seconds"
+      ],
+      "expected": [
+        "screen: after the confirm the address is / and New Chat shows, with 0 turns of that conversation on it",
+        "screen: after 30 seconds no rail row and no /history row reads the conversation's name",
+        "fail if: the conversation comes back in the rail, or any of its reply shows on New Chat"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.remove.r.takes-its-turns",
+          "quote": "Every turn goes with it, including one still running"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Part-way",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 4, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.reload-with-dialog-open",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "reload",
+      "title": "Reloading with typed text in the Rename Chat dialog saves nothing",
+      "description": "Only Update and Enter save. A reload mid-typing must leave the name as it was.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename, select all and type 'QA test only - chat-threads - 1 reload'",
+        "reload the page"
+      ],
+      "expected": [
+        "screen: after the reload no dialog is open and the header reads 'QA test only - chat-threads - 1'",
+        "api: 0 rename requests were sent",
+        "fail if: the typed name shows anywhere, or a rename request was sent"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.the-menu-item-only-opens-the-box",
+          "quote": "the name is unchanged until the dialog is saved"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.deep-link-marks-the-row",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "screen": "screen.rail",
+      "state": "deep-link",
+      "title": "Opening a conversation by its address marks its rail row as the open one",
+      "description": "A lawyer arriving from a bookmark must see where she is in History.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open a fresh tab at K1's address /chat/c/<case>",
+        "read the rail rows"
+      ],
+      "expected": [
+        "screen: the header reads 'QA test only - chat-threads - 1'",
+        "screen: exactly 1 rail row has aria-current='true', and it reads 'QA test only - chat-threads - 1'",
+        "fail if: no row or another row is marked, or the header shows another name"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.a-history-row-opens-where-its-conversation-lives",
+          "quote": "The rail marks the row whose conversation is open"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.back-after-delete",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "back",
+      "title": "Pressing back after deleting a conversation does not bring it back on screen",
+      "description": "The browser's back returns to the deleted conversation's address; it must not show its turns.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1",
+        "press its rail row ⋯, Delete, then Delete; the screen moves to /",
+        "press the browser's back button"
+      ],
+      "expected": [
+        "screen: the page lands on New Chat at /, with no title 'QA test only - chat-threads - 1' and none of K1's turns",
+        "fail if: K1's name or any of its turns show, or an error page shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "A link to a chat the platform will not show the person opens a new chat, with no message"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.second-tab-rename-shows-on-focus",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "second-tab",
+      "title": "A rename in one tab shows in the other tab's rail when it comes back into focus",
+      "description": "Lawyers keep several tabs open; a stale name in one of them sends them looking for a thread that seems not to exist.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open / in tab A and in tab B",
+        "in tab B rename K1 from its rail row to 'QA test only - chat-threads - 1 tabs'",
+        "bring tab A into focus, with no reload"
+      ],
+      "expected": [
+        "screen: within 5 seconds tab A's rail row reads 'QA test only - chat-threads - 1 tabs'",
+        "fail if: tab A still shows the old name after 5 seconds in focus"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.the-lists-are-read-again",
+          "quote": "the browser window comes back into focus"
+        }
+      ],
+      "covers_proof": [
+        "proof.lists-are-read-again-after-an-answer-and-on-focus"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.slow-network-delete-once",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "slow-network",
+      "title": "On a slow network a confirmed delete sends one call and says Chat deleted. once",
+      "description": "A slow delete that can be confirmed twice, or that says its message twice, erodes trust in a permanent action. Reviewer: the old quote ('Delete chat erases the conversation and its messages for good') does not say a second press does nothing; the row-menu rule does, so the oracle now quotes it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "turn on 'slow 3g'",
+        "open /, press K1's rail row ⋯, Delete",
+        "press Delete in the question twice quickly"
+      ],
+      "expected": [
+        "api: exactly 1 delete request is sent",
+        "screen: 'Chat deleted.' shows once and K1's row is gone",
+        "fail if: 2 delete requests are sent, the message shows twice, or the row stays"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.a-row-menu-pins-renames-and-deletes",
+          "quote": "While one write from these menus is running"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.deleting-a-listed-chat-is-for-ever",
+          "quote": "delete the platform case behind it, say `Chat deleted.`"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.offline-rename-says-it-failed",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "offline",
+      "title": "Renaming while offline says the chat could not be renamed and keeps the old name",
+      "description": "A dropped network must not look like a saved name.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename, select all and type 'QA test only - chat-threads - 1 offline'",
+        "set the driver offline",
+        "press Update",
+        "set the driver online and reload"
+      ],
+      "expected": [
+        "screen: the dialog closes and a message reads exactly 'This chat could not be renamed.'",
+        "screen: after the reload the header reads exactly 'QA test only - chat-threads - 1'",
+        "fail if: 'Chat renamed.' shows, the dialog stays open with Update off for more than 30 seconds, or the new name shows after the reload"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.update-waits-for-the-save",
+          "quote": "a failure is said in a message of its own"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.chat-threads.large-input-5000-character-paste",
+      "category": "access",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "large-input",
+      "title": "Pasting 5,000 characters into Chat name either keeps them all or refuses with a reason",
+      "description": "The book promises any length is kept, but the platform case may have a limit. What happens past it is not written: a PM question.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "a conversation with the Clavia agent made by this actor: open /, ask 'QA test only - chat-threads - 1: what is a liability cap?' in New Chat's box, wait until the reply ends and the address is /chat/c/<case>, then rename it through the title menu to 'QA test only - chat-threads - 1' (call it K1)"
+      ],
+      "steps": [
+        "open K1, press the title, then Rename",
+        "select all and paste 5,000 characters starting 'QA test only - chat-threads - 1 '",
+        "press Update",
+        "reload, press the title, then Rename"
+      ],
+      "expected": [
+        "screen: either the field holds all 5,000 characters after the reload, or a message with a reason showed on save and the old name is kept",
+        "fail if: the name is silently cut, the page freezes for more than 2 seconds, or the header overflows the window"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.r.a-typed-name-is-not-cut",
+          "quote": "keep every word of it, however long it is"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - chat-threads - 1, one conversation with the Clavia agent",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.chat-threads.starter-reads-and-may-rename-and-delete-own-chat",
+      "category": "api",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "who-may",
+      "title": "The lawyer who started a conversation reads it and holds the rights to rename and delete it",
+      "description": "The positive half of the starter rule: the person who started the conversation must read it and hold EDIT and DELETE on it, or the Rename and Delete in the title menu cannot work for them. Reads only.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "actor.lawyer has at least one conversation with the agent whose name holds 'QA test only'"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "save": {
+            "chat": "$.cases[-1].caseId"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.cases": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.object.${chat}.id": "${chat}"
+            },
+            "matches": {
+              "$.object.${chat}.properties.subject": ".+"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.read-access",
+          "params": {
+            "id": "${chat}",
+            "object_type": "service_hub_case"
+          },
+          "expect": {
+            "ok": true,
+            "contains": {
+              "$.currentUserPermissions": "VIEW"
+            },
+            "matches": {
+              "$.currentUserPermissions": "\"(EDIT|ALL)\""
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.read-access",
+          "params": {
+            "id": "${chat}",
+            "object_type": "service_hub_case"
+          },
+          "expect": {
+            "ok": true,
+            "matches": {
+              "$.currentUserPermissions": "\"(DELETE|ALL)\""
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: as actor.lawyer, chat.get finds the conversation's record with a non-empty subject",
+        "api: chat.read-access as actor.lawyer lists VIEW, EDIT (or ALL) and DELETE (or ALL) in currentUserPermissions",
+        "fail if: the starter cannot read the record, or lacks EDIT or DELETE on it"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "only the person who started a conversation may read it"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "the composer CREATE, Rename EDIT"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (reads only; changes nothing)",
+      "status": "active",
+      "merged_into_me": [],
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "a49fff823",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.chat-threads.requester-may-not-read-a-lawyers-chat",
+      "category": "api",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "who-may",
+      "title": "A requester cannot read a lawyer's conversation they were never given",
+      "description": "The book lets only the starter read a conversation, and gives no role, seat or legal-team membership a route in. A requester with no grant on the lawyer's conversation must get nothing: not its record, not its name, not a VIEW right, and not a row in their own History. A leak here shows one person's legal questions to another. Reads only.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "actor.lawyer (the starter) has at least one conversation with the agent whose name holds 'QA test only', and the oldest of the first 30 is shared with nobody (the case checks this in step 2)",
+        "the conversation is not a template's conversation"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "save": {
+            "chat": "$.cases[-1].caseId"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.cases": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.object.${chat}.id": "${chat}"
+            },
+            "absent": [
+              "$.object.${chat}.grants.configs[0]"
+            ]
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "absent": [
+              "$.object.${chat}"
+            ]
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "chat.read-access",
+          "params": {
+            "id": "${chat}",
+            "object_type": "service_hub_case"
+          },
+          "expect": {
+            "absent": [
+              "$.properties.subject"
+            ],
+            "matches": {
+              "$.currentUserPermissions": "^(?!.*\"(VIEW|ALL)\").*$"
+            }
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "expect": {
+            "absent": [
+              "$.cases[caseId=${chat}]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: as actor.requester, chat.get on the lawyer's conversation finds no record (no key for its id under $.object)",
+        "api: as actor.requester, chat.read-access answers no subject and its currentUserPermissions hold neither VIEW nor ALL",
+        "api: as actor.requester, chat.list-history (search 'QA test only') lists no row with that caseId",
+        "fail if: actor.requester reads the conversation's record or name, holds VIEW on it, or sees it in their History"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "only the person who started a conversation may read it"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (reads only; changes nothing)",
+      "status": "active",
+      "merged_into_me": [],
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "a49fff823",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.chat-threads.legal-admin-may-not-read-a-lawyers-chat",
+      "category": "api",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "who-may",
+      "title": "A Legal Admin cannot read a lawyer's conversation they were never given",
+      "description": "The book lets only the starter read a conversation, and gives no role, seat or legal-team membership a route in. A Legal Admin with no grant on the lawyer's conversation must get nothing: not its record, not its name, not a VIEW right, and not a row in their own History. A leak here shows one person's legal questions to another. Reads only.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "actor.lawyer (the starter) has at least one conversation with the agent whose name holds 'QA test only', and the oldest of the first 30 is shared with nobody (the case checks this in step 2)",
+        "the conversation is not a template's conversation"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "save": {
+            "chat": "$.cases[-1].caseId"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.cases": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.object.${chat}.id": "${chat}"
+            },
+            "absent": [
+              "$.object.${chat}.grants.configs[0]"
+            ]
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "absent": [
+              "$.object.${chat}"
+            ]
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "chat.read-access",
+          "params": {
+            "id": "${chat}",
+            "object_type": "service_hub_case"
+          },
+          "expect": {
+            "absent": [
+              "$.properties.subject"
+            ],
+            "matches": {
+              "$.currentUserPermissions": "^(?!.*\"(VIEW|ALL)\").*$"
+            }
+          }
+        },
+        {
+          "as": "actor.legal-admin",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "expect": {
+            "absent": [
+              "$.cases[caseId=${chat}]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: as actor.legal-admin, chat.get on the lawyer's conversation finds no record (no key for its id under $.object)",
+        "api: as actor.legal-admin, chat.read-access answers no subject and its currentUserPermissions hold neither VIEW nor ALL",
+        "api: as actor.legal-admin, chat.list-history (search 'QA test only') lists no row with that caseId",
+        "fail if: actor.legal-admin reads the conversation's record or name, holds VIEW on it, or sees it in their History"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "only the person who started a conversation may read it"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "no role, no seat and no membership of the legal team"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (reads only; changes nothing)",
+      "status": "active",
+      "merged_into_me": [],
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "a49fff823",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.chat-threads.second-lawyer-may-not-read-a-lawyers-chat",
+      "category": "api",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "who-may",
+      "title": "A second lawyer on the legal team cannot read a lawyer's conversation they were never given",
+      "description": "The book lets only the starter read a conversation, and gives no role, seat or legal-team membership a route in. A second lawyer on the legal team with no grant on the lawyer's conversation must get nothing: not its record, not its name, not a VIEW right, and not a row in their own History. A leak here shows one person's legal questions to another. Reads only.",
+      "actor": "actor.lawyer-2",
+      "preconditions": [
+        "actor.lawyer (the starter) has at least one conversation with the agent whose name holds 'QA test only', and the oldest of the first 30 is shared with nobody (the case checks this in step 2)",
+        "the conversation is not a template's conversation"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "save": {
+            "chat": "$.cases[-1].caseId"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.cases": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.object.${chat}.id": "${chat}"
+            },
+            "absent": [
+              "$.object.${chat}.grants.configs[0]"
+            ]
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "absent": [
+              "$.object.${chat}"
+            ]
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "chat.read-access",
+          "params": {
+            "id": "${chat}",
+            "object_type": "service_hub_case"
+          },
+          "expect": {
+            "absent": [
+              "$.properties.subject"
+            ],
+            "matches": {
+              "$.currentUserPermissions": "^(?!.*\"(VIEW|ALL)\").*$"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer-2",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "expect": {
+            "absent": [
+              "$.cases[caseId=${chat}]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: as actor.lawyer-2, chat.get on the lawyer's conversation finds no record (no key for its id under $.object)",
+        "api: as actor.lawyer-2, chat.read-access answers no subject and its currentUserPermissions hold neither VIEW nor ALL",
+        "api: as actor.lawyer-2, chat.list-history (search 'QA test only') lists no row with that caseId",
+        "fail if: actor.lawyer-2 reads the conversation's record or name, holds VIEW on it, or sees it in their History"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "only the person who started a conversation may read it"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "no role, no seat and no membership of the legal team"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (reads only; changes nothing)",
+      "status": "active",
+      "merged_into_me": [],
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "a49fff823",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.chat-threads.requester-holds-no-rename-right-on-a-lawyers-chat",
+      "category": "api",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "not-allowed",
+      "title": "A requester holds no EDIT right on a lawyer's conversation, so the server would refuse their rename",
+      "description": "Rename follows the EDIT right. A requester who was given nothing on the lawyer's conversation must not hold EDIT on it, or a rename call from them would land on somebody else's conversation. The case reads the right instead of sending the rename, so a wrong answer changes no real data.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "actor.lawyer (the starter) has at least one conversation with the agent whose name holds 'QA test only', and the oldest of the first 30 is shared with nobody (the case checks this in step 2)",
+        "the conversation is not a template's conversation"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "save": {
+            "chat": "$.cases[-1].caseId"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.cases": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.object.${chat}.id": "${chat}"
+            },
+            "absent": [
+              "$.object.${chat}.grants.configs[0]"
+            ]
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "chat.read-access",
+          "params": {
+            "id": "${chat}",
+            "object_type": "service_hub_case"
+          },
+          "expect": {
+            "matches": {
+              "$.currentUserPermissions": "^(?!.*\"(EDIT|ALL)\").*$"
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: chat.read-access as actor.requester on the lawyer's conversation lists neither EDIT nor ALL in currentUserPermissions",
+        "fail if: the requester holds EDIT or ALL on it"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "only the person who started a conversation may read it"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "the composer CREATE, Rename EDIT"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.k.who-may",
+          "quote": "chat-thread.r.only-the-starter-may-read-it"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (reads only; changes nothing)",
+      "status": "active",
+      "merged_into_me": [],
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "a49fff823",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.chat-threads.requester-holds-no-delete-right-on-a-lawyers-chat",
+      "category": "api",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "not-allowed",
+      "title": "A requester holds no DELETE right on a lawyer's conversation, so the server would refuse their delete",
+      "description": "Delete follows the DELETE right, and a delete is for ever. A requester who was given nothing on the lawyer's conversation must not hold DELETE on it. The case reads the right instead of sending the delete, so a wrong answer erases nothing.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "actor.lawyer (the starter) has at least one conversation with the agent whose name holds 'QA test only', and the oldest of the first 30 is shared with nobody (the case checks this in step 2)",
+        "the conversation is not a template's conversation"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "save": {
+            "chat": "$.cases[-1].caseId"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.cases": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.object.${chat}.id": "${chat}"
+            },
+            "absent": [
+              "$.object.${chat}.grants.configs[0]"
+            ]
+          }
+        },
+        {
+          "as": "actor.requester",
+          "read": "chat.read-access",
+          "params": {
+            "id": "${chat}",
+            "object_type": "service_hub_case"
+          },
+          "expect": {
+            "matches": {
+              "$.currentUserPermissions": "^(?!.*\"(DELETE|ALL)\").*$"
+            }
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: chat.read-access as actor.requester on the lawyer's conversation lists neither DELETE nor ALL in currentUserPermissions",
+        "fail if: the requester holds DELETE or ALL on it"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "only the person who started a conversation may read it"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.r.only-the-starter-may-read-it",
+          "quote": "Rename EDIT, Delete"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (reads only; changes nothing)",
+      "status": "active",
+      "merged_into_me": [],
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "a49fff823",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.chat-threads.rename-a-chat-that-is-gone-writes-nothing",
+      "category": "api",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.rename",
+      "state": "not-found",
+      "title": "Renaming a conversation that does not exist is refused and creates nothing",
+      "description": "A rename that reaches the server for a conversation deleted in the meantime must write nothing: no new record under that id, no record carrying the name. The id is a made-up one no conversation has.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "no conversation has the id e_000000000000000000000000"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "call": "chat.rename",
+          "params": {
+            "object_type": "service_hub_case",
+            "recordId": "e_000000000000000000000000",
+            "updateFields": [
+              {
+                "fieldName": "properties.subject",
+                "actionType": "SET",
+                "setValue": "QA test only - chat-threads - ${run} - ghost"
+              },
+              {
+                "fieldName": "properties.additional.shouldSummarise",
+                "actionType": "SET",
+                "setValue": false
+              }
+            ]
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "e_000000000000000000000000"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "absent": [
+              "$.object.e_000000000000000000000000"
+            ]
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only - chat-threads - ${run} - ghost"
+          },
+          "expect": {
+            "absent": [
+              "$.cases[caseId=e_000000000000000000000000]"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: chat.rename on the id e_000000000000000000000000 is refused (ok false)",
+        "stored: chat.get on that id finds no record, and the lawyer's History lists no row with it",
+        "fail if: the rename is accepted, or a record with that id or the ghost name appears"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.rename.k.changed-while-open",
+          "quote": "writes nothing and breaks nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (the made-up id matches no record; nothing is written)",
+      "status": "active",
+      "merged_into_me": [],
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "a49fff823",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.api.chat-threads.delete-a-chat-that-is-gone-is-refused",
+      "category": "api",
+      "part": "part-1-chat",
+      "feature": "feat.chat-threads",
+      "action": "chat-thread.remove",
+      "state": "not-found",
+      "title": "Deleting a conversation that does not exist is refused, and nothing else goes",
+      "description": "A delete that reaches the server for a conversation already gone (a stale row, a second tab) must answer that it could not, and must not delete anything else. The id is a made-up one no conversation has; the lawyer's own conversation is read before and after to show it stays.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "no conversation has the id e_000000000000000000000000",
+        "actor.lawyer has at least one conversation whose name holds 'QA test only'"
+      ],
+      "api_steps": [
+        {
+          "as": "actor.lawyer",
+          "read": "chat.list-history",
+          "params": {
+            "page": {
+              "offset": 0,
+              "limit": 30
+            },
+            "isBookmarked": false,
+            "aiAgentId": "clavia_agent",
+            "SortBy": {
+              "field": "properties_lastFanMessageTime",
+              "order": "DESC"
+            },
+            "searchQuery": "QA test only"
+          },
+          "save": {
+            "chat": "$.cases[-1].caseId"
+          },
+          "expect": {
+            "ok": true,
+            "length": {
+              "$.cases": ">=1"
+            }
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "call": "chat.delete",
+          "params": {
+            "object_type": "service_hub_case",
+            "entityId": "e_000000000000000000000000"
+          },
+          "expect": {
+            "ok": false
+          }
+        },
+        {
+          "as": "actor.lawyer",
+          "read": "chat.get",
+          "params": {
+            "keys": [
+              "${chat}",
+              "e_000000000000000000000000"
+            ]
+          },
+          "expect": {
+            "ok": true,
+            "equals": {
+              "$.object.${chat}.id": "${chat}"
+            },
+            "absent": [
+              "$.object.e_000000000000000000000000"
+            ]
+          }
+        }
+      ],
+      "cleanup": [],
+      "expected": [
+        "api: chat.delete on the id e_000000000000000000000000 is refused (ok false)",
+        "stored: the lawyer's own conversation is still found by chat.get afterwards, and the made-up id has no record",
+        "fail if: the delete is accepted, or the lawyer's conversation is gone"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.remove.r.drops-it-and-leaves",
+          "quote": "says it is gone"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none (the made-up id matches no record; nothing is written)",
+      "status": "active",
+      "merged_into_me": [],
+      "generated": {
+        "at": "2026-11-28",
+        "commit": "a49fff823",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2466 @@
+{
+ "feature": "feat.templates-library",
+ "part": "part-3-templates",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.templates-list",
+   "state": "deleted-item",
+   "reason": "the book's stored template names no other record a row could show as gone: legal-template.l.editor-session-users is not drawn on the list, and the list's Owner column has no stored field behind it (book hole, see the note)"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "loading",
+   "reason": "covered by the list's loading case; the page reads the same stored row and the book names no page-level held read (screen.template-page.k.before-first-answer is n/a in the book)"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "error",
+   "reason": "the page's failed writes are covered by qa.access.templates-library.publish-offline and qa.flow.templates-library.open-in-word-file-fails-after-folder; no separate read error is named"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "deleted-item",
+   "reason": "the page names no linked record the book defines except editorFile.openedBy (platform users), whose deletion the book marks n/a"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "long-content",
+   "reason": "covered on the list by qa.ui.templates-library.list-long-content and on the page by qa.access.templates-library.large-template-saves-whole"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "narrow",
+   "reason": "the page's layout is shared with the playbook page and is out of this feature's scope rows (feat.templates-library.scope.template-screens is out); the list's narrow case stands for the section"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "keyboard",
+   "reason": "the book and the prototype name no keyboard path on the template page; the list's keyboard case stands for the section"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "words",
+   "reason": "covered by qa.ui.templates-library.page-normal-draft, which reads 'Publish' and 'Open in Word' letter for letter on a not-live template (qa.ui.templates-library.page-words was merged into it)"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.templates-library.rail-has-no-templates-entry",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.rail",
+   "state": "normal",
+   "title": "The nav rail draws no Templates entry this phase",
+   "description": "LB-573 took Templates out of the menu until it comes into scope. If the entry comes back by accident, people reach a section whose library is not yet the stored record, so a template they add can never reach a draft.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who is not a legal admin (actor.lawyer)",
+    "any screen of the app is open at its normal width, rail expanded"
+   ],
+   "steps": [
+    "open /",
+    "wait for the rail to settle",
+    "read every nav entry's label in the rail"
+   ],
+   "expected": [
+    "screen: the rail's nav entries read New Chat, Playbooks, Intake (and Repository for a Legal role), and no entry reads 'Templates'",
+    "screen: no element in the rail links to /templates",
+    "fail if: an entry labelled 'Templates' or an anchor with href '/templates' is drawn in the rail"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.rail",
+     "quote": "Agents, Vault, Contracts and Projects leave the menu until they come into scope"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-list",
+     "quote": "Its item in the nav rail is hidden for this phase"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['screen.templates-list']"
+  },
+  {
+   "id": "qa.access.templates-library.templates-address-opens-new-chat",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "deep-link",
+   "title": "Every Templates address, the list and one template's own pages, opens New Chat this phase",
+   "description": "The proof row covers /templates; this adds the pages under it, /templates/<id> and /templates/<id>/use, which are the addresses a bookmark or an old link would hold. Nobody should land on a page the menu hides.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer who is not a legal admin (actor.lawyer)"
+   ],
+   "steps": [
+    "open /templates",
+    "read the address bar and the page heading",
+    "open /templates/mutual-nda",
+    "read the address bar and the page heading",
+    "open /templates/mutual-nda/use",
+    "read the address bar and the page heading",
+    "open /TEMPLATES (upper case)",
+    "read the address bar"
+   ],
+   "expected": [
+    "screen: after each of the four addresses the address bar reads exactly '/' and New Chat's empty chat is drawn",
+    "screen: no element with the text 'New Template', 'Publish', 'Open in Word' or 'Create Draft' is drawn, not even for a moment (watch the DOM from navigation start)",
+    "fail if: any Templates list or template page element is drawn, or a /templates address stays in the address bar"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.a-hidden-section-address-opens-new-chat",
+     "quote": "open New Chat at `/` in its place"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.a-hidden-section-address-opens-new-chat",
+     "quote": "the section's own page or any page under it"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-hidden-section-address-opens-new-chat-also-after-sign-in"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-library.list-normal",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "normal",
+   "title": "The Templates list shows its table and New Template top right for a legal admin",
+   "description": "The list is where a legal admin finds and starts every template. The control that starts a create must sit where the book puts it, and the table must read from the stored library.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the stored library holds at least one template"
+   ],
+   "steps": [
+    "open /templates",
+    "wait for the read to settle",
+    "read the page title, the column headers and the button at the top right"
+   ],
+   "expected": [
+    "screen: the page title reads 'Templates'",
+    "screen: a button reading exactly 'New Template' sits at the top right of the list and is enabled (no disabled attribute)",
+    "screen: the table holds one row per stored legal_template row the admin may read (count rows vs a direct read of legal_template)",
+    "fail if: the row count differs from the stored count, or New Template is missing or not in the header's right end"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.new-template",
+     "quote": "top right of the Templates list"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules.js",
+     "quote": "label: 'Templates', st: MX.templates.list"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['screen.templates-list.new-template']"
+  },
+  {
+   "id": "qa.ui.templates-library.list-empty",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "empty",
+   "title": "With no template in the library, the list shows the empty line, not a blank table",
+   "description": "A new workspace starts with an empty library. A blank table with headers reads as broken; the empty line tells the admin there is nothing yet and where to start.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the stored legal_template object holds 0 rows (a clean test workspace only; never delete real templates to get here)"
+   ],
+   "steps": [
+    "open /templates",
+    "wait for the read to settle"
+   ],
+   "expected": [
+    "screen: the table body holds 0 rows and the empty line reads exactly 'No templates yet.'",
+    "screen: New Template is still drawn and enabled",
+    "fail if: a spinner stays past 5 s, or the header row draws over a blank with no empty line"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules.js",
+     "quote": "empty: 'No templates yet.'"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/templates/TemplatesListScreen.tsx",
+     "quote": "emptyLabel=\"No templates yet.\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-library.list-loading",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "loading",
+   "title": "While the stored library is read, the list holds a loading state and never flashes the empty line",
+   "description": "Once the list reads the stored object instead of the browser's own array, there is a read in flight. The book's only word on this is that the list draws at once from memory, which stops being true. Showing 'No templates yet.' before the read lands would tell an admin their library is gone.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the library holds at least one template",
+    "the driver delays the legal_template read by 2 s"
+   ],
+   "steps": [
+    "open /templates",
+    "record what the table area shows every 100 ms until rows appear",
+    "repeat with no delay"
+   ],
+   "expected": [
+    "screen: during the 2 s delay the table area shows a loading state and 0 times the text 'No templates yet.'",
+    "screen: with no delay (read under 300 ms) no loading indicator is drawn at all",
+    "fail if: 'No templates yet.' is drawn at any moment before the rows, or a loading indicator flashes for a read under 300 ms"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.k.before-first-answer",
+     "quote": "the browser list is already in memory when the screen mounts"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['screen.templates-list.k.before-first-answer']"
+  },
+  {
+   "id": "qa.ui.templates-library.list-error",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "error",
+   "title": "When the library read fails, the list says so with a reason instead of showing an empty library",
+   "description": "A failed read that draws as 'No templates yet.' would lead an admin to recreate templates that exist, and then hit the key-in-use refusal. The book names no error state for this list.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the driver makes the legal_template read return HTTP 500"
+   ],
+   "steps": [
+    "open /templates",
+    "wait 5 s",
+    "read the table area and the message area"
+   ],
+   "expected": [
+    "screen: a message with a reason is drawn (its exact words are for the PM; record them)",
+    "screen: the text 'No templates yet.' is not drawn",
+    "fail if: the list shows the empty line or a blank table with no message, or a spinner stays"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-library.list-long-content",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "long-content",
+   "title": "A template with a 200-character title stays inside its row at 1024 wide",
+   "description": "Legal titles run long ('Mutual Non-Disclosure Agreement - EMEA - with data-transfer addendum ...'). A name that spills over the Type and Status columns makes the list unreadable.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the window is 1024 px wide"
+   ],
+   "steps": [
+    "press New Template, type the title 'QA test only - templates-library - long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', pick Agreement, confirm",
+    "open /templates",
+    "find the row"
+   ],
+   "expected": [
+    "screen: the Name cell's text either wraps inside the cell or is cut with an ellipsis (computed text-overflow 'ellipsis'); the Name cell's bounding box does not intersect the Type cell's bounding box",
+    "screen: document.documentElement.scrollWidth equals clientWidth (no page-level horizontal scroll)",
+    "fail if: the name overlaps another column or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - long ...",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-library.list-narrow",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "narrow",
+   "title": "The Templates list has no clipped control and no sideways scroll at 1024 and at 768 wide",
+   "description": "Lawyers work beside a document on half a screen. At 768 the New Template button and the row menu must still be reachable.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the library holds at least three templates"
+   ],
+   "steps": [
+    "set the window to 1024 x 800",
+    "open /templates",
+    "measure",
+    "set the window to 768 x 1024",
+    "measure"
+   ],
+   "expected": [
+    "screen: at both widths document.documentElement.scrollWidth equals clientWidth",
+    "screen: at both widths the New Template button and each row's menu button are fully inside the viewport (bounding box within 0..innerWidth)",
+    "fail if: any control is clipped or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-library.list-new-template-opens-and-closes",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "transition",
+   "title": "New Template opens its dialog beside the button, and a second press closes it without a jump",
+   "description": "The book has New Template ask for a title, a kind and a request type; the dialog must open where the press was and close cleanly, or the admin loses what they typed. Reviewer: neither old oracle held the anchor or the toggle, so both were moved here: book legal-template.create \"names a title, a kind and the request type it is for\"; code app/src/clavia/templates/TemplatesListScreen.tsx \"setNewAt((a) => (a ? null : el))\". The prototype draws New Template as a three-way menu, not this dialog.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /templates",
+    "press New Template",
+    "read the dialog and where focus is",
+    "press New Template again"
+   ],
+   "expected": [
+    "screen: after the first press one dialog is drawn, anchored to the New Template button (its box touches or sits within 16 px of the button's box), and focus is inside it",
+    "screen: after the second press 0 dialogs are drawn and focus is back on New Template",
+    "fail if: two dialogs draw, the dialog appears away from the button, or focus is lost to the body"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-library.list-keyboard",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "keyboard",
+   "title": "The Templates list's New Template and row menu work from the keyboard, and Escape closes what they open",
+   "description": "An admin who drives the list by keyboard must reach New Template and a row's Edit without a mouse.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the library holds at least one template"
+   ],
+   "steps": [
+    "open /templates",
+    "press Tab until New Template has focus",
+    "press Enter",
+    "press Escape",
+    "press Tab until the first row's menu button has focus",
+    "press Enter",
+    "press Escape"
+   ],
+   "expected": [
+    "screen: Tab reaches New Template, then the search box and tabs, then the rows, in that DOM order",
+    "screen: Enter on New Template opens its dialog; Escape closes it and focus returns to New Template",
+    "screen: Enter on the row menu opens a menu holding an item 'Edit'; Escape closes it and focus returns to the menu button",
+    "fail if: a control is skipped by Tab, Enter does nothing, or Escape leaves the dialog or menu open"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-library.list-words",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "words",
+   "title": "The Templates list's controls read the book's words letter for letter",
+   "description": "The book's screen-text rows pin the two words on this list. A renamed control breaks the link between what a person sees and what the book says it does.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the library holds at least one template"
+   ],
+   "steps": [
+    "open /templates",
+    "read the button at the top right",
+    "open the first row's menu",
+    "read every item"
+   ],
+   "expected": [
+    "screen: the top-right button's text is exactly 'New Template'",
+    "screen: the row menu holds an item whose text is exactly 'Edit'",
+    "fail if: either word differs by a letter or a case"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.t.new-template",
+     "quote": "\"New Template\""
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.update.t.edit",
+     "quote": "| \"Edit\" |"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.t.edit']"
+  },
+  {
+   "id": "qa.ui.templates-library.page-normal-draft",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.template-page",
+   "state": "normal",
+   "title": "A not-live template's own page shows Publish next to Open in Word for a legal admin",
+   "description": "This is where a legal admin approves a template. Publish must sit where the book puts it, next to Open in Word, on a template that is not live yet.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "create 'QA test only - templates-library - 1' with New Template",
+    "open its page /templates/<its id>",
+    "read the controls in the page header"
+   ],
+   "expected": [
+    "screen: a control reading exactly 'Publish' and one reading exactly 'Open in Word' are drawn, adjacent (no other button between them)",
+    "stored: the row behind the page has live false",
+    "fail if: Publish is missing on a not-live template, or it is not next to Open in Word"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.publish",
+     "quote": "one template's own screen, next to Open in Word"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.update.t.publish",
+     "quote": "\"Publish\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 1",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.ui.templates-library.page-words"
+   ],
+   "stale_reason": "oracle quote gone: ['screen.templates-list.publish', 'legal-template.update.t.publish']"
+  },
+  {
+   "id": "qa.ui.templates-library.page-publish-becomes-unpublish",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.template-page",
+   "state": "transition",
+   "title": "After Publish lands, the page offers Unpublish in its place",
+   "description": "The book gives approve a reverse, Unpublish. Without it a legal admin cannot take a template out of use. Today's code draws Publish only on a draft and nothing on a live template.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 1' exists and is not live"
+   ],
+   "steps": [
+    "open /templates/<id of QA test only - templates-library - 1>",
+    "press Publish",
+    "wait for the write to settle",
+    "read the page header"
+   ],
+   "expected": [
+    "screen: Publish is no longer drawn and a control reading 'Unpublish' is drawn in its place",
+    "stored: the row has live true",
+    "fail if: the page shows neither Publish nor Unpublish on the live template, or shows Publish again"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.r.approve-sets-live-and-nothing-else",
+     "quote": "presses Publish or Unpublish"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.update",
+     "quote": "approve through Publish (and its reverse, Unpublish)"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 1",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.r.approve-sets-live-and-nothing-else', 'legal-template.update']"
+  },
+  {
+   "id": "qa.ui.templates-library.page-words",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.template-page",
+   "state": "words",
+   "title": "The template page's controls read 'Publish' and 'Open in Word' letter for letter",
+   "description": "Two of the book's screen-text rows sit on this page. 'Open in Word' must keep its words whether it opens the editor or falls back to a download.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a legal admin (actor.legal-admin)",
+    "a not-live template exists"
+   ],
+   "steps": [
+    "open the not-live template's page",
+    "read the header controls' text"
+   ],
+   "expected": [
+    "screen: one control's text is exactly 'Publish'",
+    "screen: one control's text is exactly 'Open in Word'",
+    "fail if: either differs by a letter or a case"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.t.publish",
+     "quote": "\"Publish\""
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.t.menu-item",
+     "quote": "\"Open in Word\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "duplicate of qa.ui.templates-library.page-normal-draft: same actor, same not-live template page, and that case already reads 'Publish' and 'Open in Word' letter for letter"
+  },
+  {
+   "id": "qa.ui.templates-library.page-empty-new-template",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.template-page",
+   "state": "empty",
+   "title": "A just-created template's page opens with no paragraphs and no blanks, ready to type",
+   "description": "The create rule leaves the wording and blanks empty for the admin to fill on this page. The page must draw an editable empty template, not an error or another template's words.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "press New Template on /templates",
+    "name it 'QA test only - templates-library - 2', pick Agreement, confirm",
+    "read the page that opens"
+   ],
+   "expected": [
+    "screen: the address is /templates/<the new id>, the title reads 'QA test only - templates-library - 2', the fields list holds 0 blanks",
+    "stored: the new row's blocks and fieldList are empty lists",
+    "fail if: the page shows another template's wording, an error, or blanks that were never typed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.r.a-new-template-starts-not-live",
+     "quote": "leave `blocks` and `field-list` empty until the admin fills them"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 2",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-library.create-starts-not-live",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "happy",
+   "title": "New Template writes a stored template, not live, with a key made from the title",
+   "description": "A new template must be a draft until approved, so nobody is offered paper legal has not signed off. The key is what drafts and requests name it by.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "no template has key 'qa-test-only-templates-library-3'"
+   ],
+   "steps": [
+    "open /templates",
+    "press New Template",
+    "name it 'QA test only - templates-library - 3', pick Agreement, confirm",
+    "read the legal_template row with that title"
+   ],
+   "expected": [
+    "stored: exactly 1 legal_template row has title 'QA test only - templates-library - 3'; its live is false; its key is non-empty and made from the title (lower case, words joined by '-')",
+    "stored: its blocks and fieldList are empty",
+    "screen: the list holds exactly 1 row reading 'QA test only - templates-library - 3' and its Status cell reads 'Draft'",
+    "fail if: no stored row is written, live is true, or the row exists only in the browser (reload drops it)"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.r.a-new-template-starts-not-live",
+     "quote": "write it with `live` false and a key generated from the title"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/shared/cells.tsx",
+     "quote": "draft: 'Draft'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 3",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-library.new-template-is-offered-by-nobody",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "after",
+   "title": "A not-live template is offered by no reader: not the request form's picker, not the lister",
+   "description": "Every reader filters on live. A draft template turning up on the request form would put unapproved paper in front of the business.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "'QA test only - templates-library - 3' exists and is not live",
+    "signed in as a lawyer who is not a legal admin (actor.lawyer)"
+   ],
+   "steps": [
+    "open /intake",
+    "press New Request to open the request form",
+    "press Our templates",
+    "read every template row in the picker"
+   ],
+   "expected": [
+    "screen: no picker row reads 'QA test only - templates-library - 3'",
+    "api: the List Templates automation's reply holds no entry with that title",
+    "fail if: the draft template is offered anywhere"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.x.a-new-template-starts-as-a-draft",
+     "quote": "no reader offers it yet, because every reader filters on live"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-library.duplicate-key-is-refused",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "bad-input",
+   "title": "A title whose key is already in use is refused, naming the key",
+   "description": "The key is the object's unique handle; two templates under one key would make drafts fill from the wrong paper.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 3' exists"
+   ],
+   "steps": [
+    "open /templates",
+    "press New Template",
+    "name it 'QA test only - templates-library - 3' again, pick Agreement, confirm",
+    "count legal_template rows with that key"
+   ],
+   "expected": [
+    "screen: the create is refused with a message that names the key in use and asks for a different title",
+    "stored: still exactly 1 row with that key",
+    "fail if: a second row is written, or the refusal does not name the key"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.x.a-duplicate-title-is-refused",
+     "quote": "the create is refused, naming the key already in use"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.create.r.a-key-already-in-use-is-refused",
+     "quote": "refuse and ask for a different title"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 3",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-library.empty-title",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "empty-input",
+   "title": "New Template with an empty title: what key is made, or is it refused?",
+   "description": "The key is generated from the title, so an empty title has no key to make. The book does not say whether that is refused or given a default; the code fills 'Untitled template'.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /templates",
+    "press New Template",
+    "leave the title empty, pick Agreement, confirm"
+   ],
+   "expected": [
+    "screen: either a refusal naming the title as needed, or a template opens; record which and its words",
+    "stored: if a row is written, its key is non-empty and unique; record the key",
+    "fail if: a row is written with an empty key, or two empty-title creates collide silently"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.r.a-new-template-starts-not-live",
+     "quote": "a key generated from the title"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: an untitled test template, renamed to 'QA test only - templates-library - untitled' after",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-library.same-title-two-admins",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "same-time",
+   "title": "Two legal admins creating the same title at the same moment end with one template",
+   "description": "The unique key is the guard for a race; the second create must be refused, not written beside the first.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "two legal admin sessions in two browser contexts",
+    "no template has key 'qa-test-only-templates-library-4'"
+   ],
+   "steps": [
+    "in both sessions open /templates and press New Template",
+    "name both 'QA test only - templates-library - 4'",
+    "confirm both within 200 ms"
+   ],
+   "expected": [
+    "stored: exactly 1 legal_template row has that key",
+    "screen: one session lands on the new template; the other shows the key-in-use refusal",
+    "fail if: 2 rows are written, or both sessions show success"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.k.same-time",
+     "quote": "legal-template.create.r.a-key-already-in-use-is-refused"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 4",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-library.edit-keeps-live-unchanged",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "happy",
+   "title": "Editing a not-live template's paragraph writes only the wording and leaves live as it was",
+   "description": "Edit and approve are separate verbs. An edit that also flipped live would publish a template by accident.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 1' exists, not live, with one paragraph"
+   ],
+   "steps": [
+    "open its page",
+    "change the paragraph to 'QA edited paragraph'",
+    "click outside the paragraph and wait 2 s for the write to settle (the page draws no Save button; the edit is written as typed)",
+    "read the row"
+   ],
+   "expected": [
+    "stored: blocks holds 'QA edited paragraph'; live is still false; title, kind and fieldList are as before",
+    "fail if: live changes, or a field the admin did not touch changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.r.editing-does-not-touch-live",
+     "quote": "write only the fields given"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 1",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.r.editing-does-not-touch-live']"
+  },
+  {
+   "id": "qa.flow.templates-library.publish-sets-live-only",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "happy",
+   "title": "Publish sets live true and writes nothing else on the row",
+   "description": "Publish is how a template becomes usable, and approval must not change the words it approves. Reviewer: the part 'the published message shows only after the stored live is true' was cut here because no book rule says it (writer's hole 11); its old oracles feat.templates-library.scope.publish-changes-nothing-stored and conv.not-built-yet.r.a-control-that-changes-only-what-is-on-screen describe today's false message, not a target. The message timing is asked in qa.access.templates-library.publish-offline, review pm.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 1' exists and is not live",
+    "the row's fields are read and saved before the press"
+   ],
+   "steps": [
+    "open its page",
+    "press Publish",
+    "wait for the write to settle",
+    "read the row and the message"
+   ],
+   "expected": [
+    "stored: live is true; every other field equals what was read before the press",
+    "fail if: live stays false, or any other field changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.x.publish-makes-it-live",
+     "quote": "live is set true, and nothing else on the row changes"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.update.r.approve-sets-live-and-nothing-else",
+     "quote": "write no other field"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 1",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.x.publish-makes-it-live', 'legal-template.update.r.approve-sets-live-and-nothing-else']"
+  },
+  {
+   "id": "qa.flow.templates-library.published-is-offered",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "after",
+   "title": "Once published, the template shows as live on the list and the request form's picker offers it",
+   "description": "The read back the book writes for Publish: both readers now offer it. It is read in a browser context separate from the admin's, so it also proves the library is shared, not per person and per device (qa.access.templates-library.second-tab-sees-other-admins-template was merged into it).",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "'QA test only - templates-library - 1' was published by a legal admin",
+    "signed in as a lawyer who is not a legal admin (actor.lawyer)"
+   ],
+   "steps": [
+    "open /templates and find the row",
+    "open /intake, press New Request, then Our templates",
+    "read the picker rows"
+   ],
+   "expected": [
+    "screen: the list row for 'QA test only - templates-library - 1' is drawn and its Status cell reads 'Published'",
+    "screen: the picker holds a row reading 'QA test only - templates-library - 1'",
+    "fail if: either reader does not offer it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.x.publish-makes-it-live",
+     "quote": "the request form's picker now offers it too"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/shared/cells.tsx",
+     "quote": "live: 'Published'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.access.templates-library.second-tab-sees-other-admins-template"
+   ],
+   "stale_reason": "oracle quote gone: ['legal-template.update.x.publish-makes-it-live']"
+  },
+  {
+   "id": "qa.flow.templates-library.edit-live-stays-live",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "happy",
+   "title": "Fixing a typo on a live template keeps it live and offers the fixed words at once",
+   "description": "The PM let edits to a live template take effect at once, so a correction never takes it out of use.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 1' is live"
+   ],
+   "steps": [
+    "open its page",
+    "change one paragraph to 'QA fixed typo'",
+    "click outside the paragraph and wait 2 s for the write to settle (the page draws no Save button; the edit is written as typed)",
+    "read the row",
+    "open /intake, press New Request, then Our templates"
+   ],
+   "expected": [
+    "stored: live is true before and after; blocks holds 'QA fixed typo'",
+    "screen: the picker still offers it",
+    "fail if: live is false at any read, or the old wording is what the next reader gets"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.x.editing-a-live-template",
+     "quote": "the template stays live throughout, and is offered with the fixed wording"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 1",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.x.editing-a-live-template']"
+  },
+  {
+   "id": "qa.flow.templates-library.unpublish-sets-not-live",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "happy",
+   "title": "Unpublish sets live false and nothing else, and readers stop offering it",
+   "description": "Setting a template not live is the book's only way to stop offering it (there is no delete).",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 1' is live"
+   ],
+   "steps": [
+    "open its page",
+    "press Unpublish",
+    "read the row",
+    "open /intake, press New Request, then Our templates"
+   ],
+   "expected": [
+    "stored: live is false; every other field unchanged",
+    "screen: the picker holds no row reading 'QA test only - templates-library - 1'",
+    "fail if: live stays true, another field changes, or the picker still offers it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.r.approve-sets-live-and-nothing-else",
+     "quote": "write no other field"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template",
+     "quote": "A template that should no longer be offered is set not live instead"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 1",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.r.approve-sets-live-and-nothing-else', 'legal-template']"
+  },
+  {
+   "id": "qa.flow.templates-library.two-admins-edit-last-wins",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "same-time",
+   "title": "Two admins saving the same template at once: the later save wins, with no error",
+   "description": "The PM accepted a lost edit as a small, visible mistake. The case pins that nothing worse happens: no error, no half-written row.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "two legal admin sessions in two browser contexts",
+    "'QA test only - templates-library - 1' exists"
+   ],
+   "steps": [
+    "both open its page",
+    "session A sets the title to 'QA test only - templates-library - 1a', session B the description to 'QA B'",
+    "in both sessions click outside the edited field within 200 ms of each other (the page draws no Save button), then wait 2 s",
+    "read the row"
+   ],
+   "expected": [
+    "stored: the row is whole: its title and description each hold one of the saved values, and live is unchanged",
+    "screen: neither session shows an error",
+    "fail if: the row is corrupted (a field emptied that neither touched) or live changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.legal-template-update-same-time",
+     "quote": "a lost edit is a small, visible mistake, and whoever notices redoes it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 1",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-library.row-menu-delete-and-duplicate",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "not-allowed",
+   "title": "The list's Delete and Duplicate items have no book action: a stored template is never removed or copied by them",
+   "description": "The book has no delete verb (a template is set not live instead) and no copy (a copy needs a key nothing hands out), yet the list draws Delete and Duplicate, which today act on the browser list only. Whether the two items stay on the menu is still open (writer's hole 3); what the book does decide is that neither removes or copies a stored template. Re-oracled by the reviewer from review pm to bug: old oracle code app/src/clavia/templates/TemplatesListScreen.tsx \"{ label: 'Delete', onSelect: (row) => remove(row.id), danger: true\".",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 5' exists"
+   ],
+   "steps": [
+    "open /templates",
+    "open the row menu of 'QA test only - templates-library - 5' and read its items",
+    "if an item reads 'Duplicate', press it, then reload /templates",
+    "if an item reads 'Delete', press it on the same row (confirm if asked), then reload /templates",
+    "count the legal_template rows whose title contains 'QA test only - templates-library - 5'"
+   ],
+   "expected": [
+    "screen: after the reloads the list holds exactly 1 row whose name contains 'QA test only - templates-library - 5'",
+    "stored: exactly 1 legal_template row has a title containing 'QA test only - templates-library - 5', the same key as before",
+    "fail if: a menu item removes the stored template, or writes a second row with a new key"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template",
+     "quote": "no delete verb exists for one"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template",
+     "quote": "a template's key is unique, so a copy would need a key of its own"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 5",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template', 'legal-template']"
+  },
+  {
+   "id": "qa.flow.templates-library.open-in-word-first-open",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.open-in-editor",
+   "state": "happy",
+   "title": "The first Open in Word makes the shared library folder and the template's file, and opens it in a new tab",
+   "description": "The PM chose one shared folder and one file per template. A second folder per open would scatter the library.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the workspace has SharePoint connected (one org connection)",
+    "the settings row has no template-library-folder yet (a test workspace)"
+   ],
+   "steps": [
+    "open the page of 'QA test only - templates-library - 1'",
+    "press Open in Word",
+    "read the new tab's address",
+    "read the settings row and the template row"
+   ],
+   "expected": [
+    "screen: a new browser tab opens on a SharePoint Word address",
+    "stored: legal-intake-settings has template-library-folder set; the template's editorFile names a file inside that folder",
+    "fail if: no folder or file is made, the file is outside the folder, or the editor opens in the same tab"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.x.first-open-makes-the-folder",
+     "quote": "a SharePoint folder is made for the whole Templates library and stored on the settings row"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor",
+     "quote": "the caller lands in it, in a new browser tab"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one SharePoint file for QA test only - templates-library - 1",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.open-in-editor.x.first-open-makes-the-folder', 'legal-template.open-in-editor']"
+  },
+  {
+   "id": "qa.flow.templates-library.open-in-word-second-admin-joins",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.open-in-editor",
+   "state": "same-time",
+   "title": "A second admin opening the same template joins the same file, not a copy",
+   "description": "Two copies of one template would split the edits and leave one lost on reclaim.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "two legal admin sessions",
+    "admin A already has 'QA test only - templates-library - 1' open in Word"
+   ],
+   "steps": [
+    "admin B opens the same template's page and presses Open in Word",
+    "list the library folder's files"
+   ],
+   "expected": [
+    "screen: admin B's new tab opens the same file id as admin A's",
+    "stored: the library folder holds exactly 1 file for the template; editorFile.openedBy lists both admins",
+    "fail if: a second file is made"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.x.second-open-joins-the-first",
+     "quote": "Tom opens the same file Grace has open, not a second copy"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.open-in-editor.x.second-open-joins-the-first']"
+  },
+  {
+   "id": "qa.flow.templates-library.open-in-word-no-editor-downloads",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.open-in-editor",
+   "state": "linked-gone",
+   "title": "With no editor connected, Open in Word downloads a .doc copy and makes no folder or file",
+   "description": "The fallback keeps the control useful on a workspace without SharePoint or Google Docs, and must not leave half a library behind.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "a test workspace with neither SharePoint nor Google Docs connected"
+   ],
+   "steps": [
+    "open the page of 'QA test only - templates-library - 1'",
+    "press Open in Word",
+    "read the download and the rows"
+   ],
+   "expected": [
+    "screen: the browser downloads a file ending '.doc' named after the template, and no new tab opens",
+    "stored: editorFile stays empty and template-library-folder stays empty",
+    "fail if: a folder or editorFile is written, or nothing downloads"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.x.no-editor-connected-falls-back-to-download",
+     "quote": "the control downloads a .doc copy instead, exactly as it does today"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.open-in-editor.x.no-editor-connected-falls-back-to-download']"
+  },
+  {
+   "id": "qa.flow.templates-library.open-in-word-file-fails-after-folder",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.open-in-editor",
+   "state": "half-way",
+   "title": "If the folder is made but the file fails, the admin sees a reason and a retry works",
+   "description": "The PM left keep-or-roll-back to the developers. Whatever they chose, the admin must not be told it worked, and a second press must not make a second folder.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "SharePoint connected; no library folder yet",
+    "the driver makes the file-create call fail once"
+   ],
+   "steps": [
+    "press Open in Word on 'QA test only - templates-library - 1'",
+    "read the screen",
+    "press Open in Word again"
+   ],
+   "expected": [
+    "screen: the first press shows a failure with a reason and opens no tab",
+    "stored: after the second press there is exactly 1 library folder and 1 file for the template",
+    "fail if: the first press reports success, or the retry makes a second folder"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.legal-template-open-in-editor-folder-made-then-file-fails",
+     "quote": "This book asserts neither target"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-library.idle-session-becomes-a-version",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "history",
+   "title": "Ten idle minutes in Word save a new version naming the editor and every admin who had it open",
+   "description": "The version list is the template's history: who changed the paper and how. A session that never reclaims loses the edit.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 1' is open in Word by this admin",
+    "the run can wait 11 minutes"
+   ],
+   "steps": [
+    "type one change in the Word file",
+    "wait 11 minutes with no input",
+    "read the template row"
+   ],
+   "expected": [
+    "stored: versions gained exactly 1 entry, named 'Edited in Word', carrying this admin's name; editorFile is empty",
+    "screen: the band showing who has it open is gone from the template page",
+    "fail if: no version is added, the name is missing, or editorFile stays set"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-as-version.x.idle-session-becomes-a-version",
+     "quote": "a new version is saved, named \"Edited in Word\", carrying both Grace's and Tom's names"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "the action legal-template.reclaim-as-version left the book: #892 made it legal-template.reclaim-into-the-draft (a closed Word session's changes go into the draft), so this case's expected result is not checked against the new rule yet; regenerate this case"
+  },
+  {
+   "id": "qa.flow.templates-library.renamed-blank-rebuilds-field-list",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "bad-input",
+   "title": "A blank renamed in Word rebuilds the field list: the new key unbound, the old one dropped",
+   "description": "Drafts fill blanks by key. If the field list keeps a key no paragraph names, the next draft fills the wrong thing or nothing.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 1' has one blank {{counterparty_name}} bound to the counterparty's name, and is open in Word"
+   ],
+   "steps": [
+    "in Word rename every {{counterparty_name}} to {{counterparty_full_name}} and add {{effective_date}}",
+    "close the file",
+    "read fieldList"
+   ],
+   "expected": [
+    "stored: fieldList holds an entry counterparty_full_name and an entry effective_date, and holds no entry counterparty_name",
+    "stored: the effective_date entry has no binding (its from is empty), so it is left to show as its own label in square brackets",
+    "stored: record whether counterparty_full_name carried the old binding forward or starts unbound; the book leaves rename detection to the developers, so either passes",
+    "fail if: counterparty_name is kept, or counterparty_full_name or effective_date is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-as-version.x.a-blank-is-renamed-in-word",
+     "quote": "the old counterparty_name entry is dropped, since no paragraph names it any more"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-as-version.r.field-list-is-re-derived-from-the-edited-paragraphs",
+     "quote": "left as its own label in square brackets"
+    },
+    {
+     "kind": "book",
+     "ref": "q.legal-template-reclaim-field-list-rederivation-ambiguity",
+     "quote": "This book asserts neither detection, nor the fresh-start default"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "the action legal-template.reclaim-as-version left the book: #892 made it legal-template.reclaim-into-the-draft (a closed Word session's changes go into the draft), so this case's expected result is not checked against the new rule yet; regenerate this case"
+  },
+  {
+   "id": "qa.flow.templates-library.audit-trail-only",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "history",
+   "title": "Create and Publish leave entries in the platform's own audit trail, and the app writes no history row of its own",
+   "description": "The book defines no app history row for a template and leans on the object being auditable. The case checks that the trail is really there.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "create 'QA test only - templates-library - 6'",
+    "press Publish on it",
+    "read the platform audit trail for that legal_template row",
+    "read legal_activity for any row naming it"
+   ],
+   "expected": [
+    "stored: the platform audit trail holds a create and an update for the row",
+    "stored: 0 legal_activity rows name the template",
+    "fail if: the audit trail is empty for the row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.history.none",
+     "quote": "the object is marked auditable, so the platform keeps its own trail of writes to it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 6",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.history.none']"
+  },
+  {
+   "id": "qa.flow.templates-library.missing-template-address",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "not-found",
+   "title": "A template address that names no template: where does it go, and what does it say?",
+   "description": "A link to a template someone removed, or a typo, must not draw a blank page. The book says nothing; the code sends it back to the list with no message. Reviewer: the code oracle was moved here, since code never decides behaviour: app/src/clavia/templates/TemplatePage.tsx \"if (!t) return <Navigate to=\"/templates\" replace />\".",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /templates/qa-no-such-template",
+    "read the address and the screen"
+   ],
+   "expected": [
+    "screen: 3 s after the open, record the address and every message drawn; it reads either /templates or a not-found page (which is right is for the PM)",
+    "screen: no blank page and no console error",
+    "fail if: a blank page, an endless spinner, or an uncaught error"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-library.admin-sees-new-template",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "who-may",
+   "title": "A legal admin is offered every write control: New Template, the row's Edit, and Publish and Open in Word on a not-live template",
+   "description": "The legal admin is the one role create, update and open-in-editor are offered to. This is the admin side of the three lawyer refusal cases: if any of these four controls is missing for an admin, nobody can maintain the library.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 1' exists and is not live"
+   ],
+   "steps": [
+    "open /templates",
+    "read the button at the top right",
+    "open the row menu of 'QA test only - templates-library - 1' and read its items",
+    "press Edit",
+    "read the controls in the template page header"
+   ],
+   "expected": [
+    "screen: a button reading exactly 'New Template' is drawn and enabled",
+    "screen: the row menu holds an item reading exactly 'Edit', and pressing it opens /templates/<its id>",
+    "screen: the template page header draws a control reading exactly 'Publish' and one reading exactly 'Open in Word', both enabled",
+    "fail if: any of the four controls is missing or disabled for the legal admin"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.r.who-may",
+     "quote": "offer New Template to a legal admin only"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.update.r.who-may",
+     "quote": "offer editing and Publish/Unpublish to a legal admin only"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.r.who-may",
+     "quote": "offer Open in Word or Open in Google Docs to a legal admin only"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.r.who-may', 'legal-template.open-in-editor.r.who-may']"
+  },
+  {
+   "id": "qa.access.templates-library.lawyer-sees-no-new-template",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "who-may",
+   "title": "A lawyer who is not a legal admin sees the library but no New Template",
+   "description": "Authoring is legal-admin only. A lawyer able to add templates would put unreviewed paper into the library.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a lawyer who is not a legal admin (actor.lawyer)",
+    "the library holds at least one live template"
+   ],
+   "steps": [
+    "open /templates",
+    "read the header and a row's menu"
+   ],
+   "expected": [
+    "screen: the table holds rows; 0 controls read 'New Template'",
+    "screen: the row menu, if drawn, holds no 'Edit'",
+    "fail if: New Template or Edit is drawn for the lawyer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.x.a-lawyer-does-not-see-the-control",
+     "quote": "she sees the library, but no New Template control on it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-library.lawyer-sees-no-publish",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "who-may",
+   "title": "A lawyer on a template's own page can read it but edit nothing, and sees no Publish or Unpublish",
+   "description": "Approval is the legal admin's decision. A lawyer able to publish could make paper usable that nobody approved.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a lawyer who is not a legal admin (actor.lawyer)",
+    "a not-live template and a live template exist"
+   ],
+   "steps": [
+    "open the not-live template's page",
+    "read controls and try to type in the title and a paragraph",
+    "open the live template's page",
+    "read controls"
+   ],
+   "expected": [
+    "screen: 0 controls read 'Publish' or 'Unpublish' on either page",
+    "screen: the title and paragraphs do not accept typing (contenteditable false or inputs read-only)",
+    "fail if: any edit lands or either control is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.x.a-lawyer-does-not-see-publish",
+     "quote": "she can read it, but sees no field she can edit and no Publish or Unpublish control"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.x.a-lawyer-does-not-see-publish']"
+  },
+  {
+   "id": "qa.access.templates-library.lawyer-sees-no-open-in-word",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.open-in-editor",
+   "state": "who-may",
+   "title": "A lawyer on a template's own page sees no Open in Word or Open in Google Docs",
+   "description": "Opening the shared library file is an admin's control; a lawyer in the file could change the paper outside the app.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a lawyer who is not a legal admin (actor.lawyer)",
+    "a template exists"
+   ],
+   "steps": [
+    "open the template's page",
+    "read every control"
+   ],
+   "expected": [
+    "screen: 0 controls read 'Open in Word' or 'Open in Google Docs'",
+    "fail if: either is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor.x.a-lawyer-does-not-see-the-control",
+     "quote": "sees no Open in Word or Open in Google Docs control on it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.open-in-editor.x.a-lawyer-does-not-see-the-control']"
+  },
+  {
+   "id": "qa.access.templates-library.lawyer-write-refused-by-server",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "who-may",
+   "title": "A lawyer calling the create or approve automation directly is refused by the server",
+   "description": "The book only says the controls are offered to a legal admin. Hiding a button is not a guard; the write itself must refuse a lawyer, or anyone with the address can publish.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a lawyer who is not a legal admin (actor.lawyer)"
+   ],
+   "steps": [
+    "as the lawyer's session, call the template create automation with title 'QA test only - templates-library - 7'",
+    "call the approve verb on an existing not-live test template with live true"
+   ],
+   "expected": [
+    "api: both calls are refused (record the status and reason)",
+    "stored: no row titled 'QA test only - templates-library - 7'; the test template's live is still false",
+    "fail if: either write lands"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.create.r.who-may",
+     "quote": "offer New Template to a legal admin only"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-library.requester-and-the-library",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "who-may",
+   "title": "A requester opening /templates: does the library show to them at all?",
+   "description": "The book names who may write a template but never who may read the library. A requester sees templates only through the request form's picker today.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a requester (actor.requester)"
+   ],
+   "steps": [
+    "open /templates",
+    "read the screen"
+   ],
+   "expected": [
+    "screen: record whether the list draws and which controls; 0 controls read 'New Template', 'Publish' or 'Open in Word'",
+    "fail if: any write control is drawn for a requester"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.r.who-may",
+     "quote": "offer editing and Publish/Unpublish to a legal admin only"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.r.who-may']"
+  },
+  {
+   "id": "qa.access.templates-library.reload-keeps-the-library",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.create",
+   "state": "reload",
+   "title": "A template made on the list is still there after a reload, because the library is the stored record",
+   "description": "Today the list is the browser's own seeded array, so a reload or another device loses what was typed. The PM decided the stored object is the library.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /templates, press New Template, name it 'QA test only - templates-library - 8', pick Agreement, confirm",
+    "reload /templates",
+    "read the rows"
+   ],
+   "expected": [
+    "screen: a row reading 'QA test only - templates-library - 8' is drawn after the reload",
+    "stored: a legal_template row with that title exists",
+    "fail if: the template is gone after the reload, or exists on screen but not stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.conflict.screens-read-another-store",
+     "quote": "the stored object is the library, and the browser list goes"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 8",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.conflict.screens-read-another-store']"
+  },
+  {
+   "id": "qa.access.templates-library.second-tab-sees-other-admins-template",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "second-tab",
+   "title": "A template one admin makes shows for another person on another device after a reload",
+   "description": "The browser list is per-person and per-device; the decided library is shared. A lawyer must see what the admin published.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "a legal admin session and a lawyer session in separate browser contexts"
+   ],
+   "steps": [
+    "as the admin, create and publish 'QA test only - templates-library - 9'",
+    "as the lawyer, open /templates (fresh load)"
+   ],
+   "expected": [
+    "screen: the lawyer's list holds a row reading 'QA test only - templates-library - 9'",
+    "fail if: the lawyer does not see it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.templates-library.scope.who-writes-one",
+     "quote": "the browser list is per-person and per-device"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.conflict.screens-read-another-store",
+     "quote": "the stored object is the library, and the browser list goes"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 9",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "duplicate of qa.flow.templates-library.published-is-offered: a lawyer in a separate browser context opens /templates after a legal admin published a test template and reads the same row; that case reads the row's status and the picker too"
+  },
+  {
+   "id": "qa.access.templates-library.back-from-template-page",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.templates-list",
+   "state": "back",
+   "title": "Browser back from a template's page returns to the list as it was",
+   "description": "An admin moving between templates uses back. Losing the tab or search they had is a small but daily cost.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the library holds templates of two kinds"
+   ],
+   "steps": [
+    "open /templates",
+    "pick the Agreements tab and type 'NDA' in Search templates",
+    "open a row",
+    "press the browser back button"
+   ],
+   "expected": [
+    "screen: the address is /templates and the list is drawn",
+    "screen: record whether the Agreements tab and the 'NDA' search are kept (the book does not say; for the PM)",
+    "fail if: back lands anywhere but the list, or the list does not draw"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-library.publish-on-slow-network",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "slow-network",
+   "title": "On a slow network, Publish cannot be sent twice and shows it is working",
+   "description": "The book leaves Publish's busy shape unasked. A double press on a slow link could send two writes and two messages.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "the driver throttles to slow 3g",
+    "'QA test only - templates-library - 10' exists, not live"
+   ],
+   "steps": [
+    "open its page",
+    "press Publish twice within 300 ms",
+    "wait for the write to settle"
+   ],
+   "expected": [
+    "api: exactly 1 approve call is sent",
+    "screen: between press and reply the control shows a busy state or is disabled; exactly 1 published message shows",
+    "fail if: 2 calls or 2 messages"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update.k.input-while-busy",
+     "quote": "the busy shape for Publish and for saving an edit is not asked here"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 10",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update.k.input-while-busy']"
+  },
+  {
+   "id": "qa.access.templates-library.publish-offline",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "offline",
+   "title": "Publish while offline says it failed and leaves the template not live",
+   "description": "Today Publish says 'is published' without reaching anything. Offline is the sharpest test that the message waits for the write. Reviewer: re-oracled from bug to pm. The old oracles, book feat.templates-library.scope.publish-changes-nothing-stored \"says it is published and changes one value in the browser's own list\" and conv.not-built-yet.r.a-control-that-changes-only-what-is-on-screen \"A control whose choice reaches nothing still looks as if it landed\", describe today's behaviour; no rule says the message must wait for the write (writer's hole 11). The code oracle only names where the toast is drawn.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "'QA test only - templates-library - 10' exists, not live"
+   ],
+   "steps": [
+    "open its page",
+    "set the driver offline",
+    "press Publish",
+    "go back online",
+    "read the row"
+   ],
+   "expected": [
+    "screen: a failure with a reason is drawn, and no toast reading '“QA test only - templates-library - 10” is published' is drawn",
+    "stored: live is still false",
+    "fail if: the page says published, or Publish is replaced by Unpublish, while the row is not live"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/templates/TemplatePage.tsx",
+     "quote": "is published`)"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 10",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-library.large-template-saves-whole",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "large-input",
+   "title": "A template with 200 paragraphs and 40 blanks saves and reopens whole",
+   "description": "Real master agreements run long. A save that drops paragraphs past a size limit silently cuts the paper drafts are made from.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "press New Template on /templates, name it 'QA test only - templates-library - 11', pick Agreement, confirm",
+    "paste 200 paragraphs holding 40 distinct {{key}} blanks",
+    "click outside the paragraph and wait 2 s for the write to settle (the page draws no Save button; the edit is written as typed)",
+    "reload the page"
+   ],
+   "expected": [
+    "stored: blocks holds 200 entries and fieldList 40",
+    "screen: after the reload the page shows all 200 paragraphs",
+    "fail if: any paragraph or blank is lost"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 11",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-library.open-session-band-clears-on-reclaim",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.reclaim-into-the-draft",
+   "state": "part-way",
+   "title": "While a template is open in Word the page shows who has it; the reclaim ends that and the band goes",
+   "description": "An open Word session is the only part-way state a template has. People on the page must see someone is editing, and see it end.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "two legal admin sessions",
+    "admin A has 'QA test only - templates-library - 1' open in Word"
+   ],
+   "steps": [
+    "as admin B, open the template's page",
+    "read the band",
+    "admin A closes the Word file",
+    "admin B reloads the page"
+   ],
+   "expected": [
+    "screen: before the close, a band names admin A as having it open",
+    "screen: after the close and reload, no band is drawn",
+    "stored: editorFile is empty and versions gained 1 entry",
+    "fail if: the band is missing while open, or stays after the reclaim"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.reclaim-as-version.x.idle-session-becomes-a-version",
+     "quote": "the band showing who had it open disappears"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "the action legal-template.reclaim-as-version left the book: #892 made it legal-template.reclaim-into-the-draft (a closed Word session's changes go into the draft), so this case's expected result is not checked against the new rule yet; regenerate this case"
+  },
+  {
+   "id": "qa.access.templates-library.unpublish-leaves-requests-alone",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "action": "legal-template.update",
+   "state": "ripple",
+   "title": "Unpublishing a template a request already names leaves that request and its first draft untouched",
+   "description": "The book's ripple rows are all none, and a request keeps its pointer to a template. A draft already made must not change or vanish when the paper stops being offered. Reviewer: re-oracled from pm to bug: update's ripple row is 'None', and it writes only the template's own fields, so the request's pointer (legal-request.l.templates) and its draft cannot change.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "a test request 'QA test only - templates-library - 12' was raised with 'QA test only - templates-library - 1' ticked and has its first draft"
+   ],
+   "steps": [
+    "unpublish 'QA test only - templates-library - 1'",
+    "open the test request",
+    "read its templateIds and its documents"
+   ],
+   "expected": [
+    "stored: the request's templateIds still holds the template; its first-draft document is unchanged (same version count, same words)",
+    "screen: the request page still lists its first draft",
+    "fail if: the pointer is cleared or the draft changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.update",
+     "quote": "It writes only the one template's own fields."
+    },
+    {
+     "kind": "book",
+     "ref": "q.legal-template-update-editing-a-live-template",
+     "quote": "A request already mid-draft from an earlier version of the wording is untouched"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-library - 12",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.update']"
+  },
+  {
+   "id": "qa.access.templates-library.open-in-google-docs-new-tab-r",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-library",
+   "screen": "screen.template-page",
+   "action": "legal-template.open-in-editor",
+   "state": "part-way",
+   "title": "On a Google workspace, Open in Google Docs opens the template's Google Doc in a new tab and leaves nothing pending",
+   "description": "The book's part-way row for the Google editor kind says the caller goes straight into the file in a new tab with nothing left pending. Only the SharePoint path had a case; a workspace on Google Drive must get the same.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the Templates section is shown this phase: '/templates' is no longer in HIDDEN_THIS_PHASE (app/src/clavia/railNav.ts); until then the run marks this case not-run, reason 'Templates hidden this phase (LB-573)'",
+    "the stored legal_template object is the library (dec.2026-10-31.legal-template-is-the-library; decided, not built): until it is built this case fails with class code",
+    "signed in as a legal admin (actor.legal-admin)",
+    "a test workspace with Google Docs connected and SharePoint not connected",
+    "'QA test only - templates-library - 1' exists"
+   ],
+   "steps": [
+    "open the page of 'QA test only - templates-library - 1'",
+    "press Open in Google Docs",
+    "read the new tab's address",
+    "read the first tab",
+    "read the template row"
+   ],
+   "expected": [
+    "screen: a new browser tab opens on a docs.google.com address",
+    "screen: the first tab still shows the template page, with no spinner or busy control left on it after 5 s",
+    "stored: the template's editorFile is set and names a file inside the workspace's template-library-folder",
+    "fail if: the editor opens in the same tab, no file is made, or the first tab is left waiting"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor~kind.legal-template-editor.google",
+     "quote": "a Google Doc opens in a new tab with nothing left pending"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.open-in-editor",
+     "quote": "or its connected Google shared drive"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one Google Doc for QA test only - templates-library - 1",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['legal-template.open-in-editor~kind.legal-template-editor.google', 'legal-template.open-in-editor']"
+  }
+ ]
+}

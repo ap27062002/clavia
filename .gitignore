@@ -29,3 +29,9 @@ data-model.json
 # Storybook build output
 app/storybook-static/
 .browser/
+
+# QA loops: workers notes and run output stay local. A run's evidence lives on its Atlas tickets
+# (screenshot attached); only the small summary.json of each run is kept as history.
+prd-work/qa/gen/
+prd-work/qa/runs/*/*
+!prd-work/qa/runs/*/summary.json

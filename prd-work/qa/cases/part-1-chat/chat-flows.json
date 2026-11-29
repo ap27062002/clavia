@@ -1,0 +1,3675 @@
+{
+ "feature": "feat.chat-flows",
+ "part": "part-1-chat",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.composer",
+   "state": "normal",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "empty",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "loading",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "error",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "deleted-item",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "long-content",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "narrow",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "transition",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "keyboard",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "words",
+   "reason": "owned by feat.chat-ask: the box and its Send are chat-thread.ask's (its states are in the proofs' Screen states row). This feature's cases start every job from it and read what each job shows, as flow and access cases"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "normal",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "empty",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "loading",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "error",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "deleted-item",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "long-content",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "narrow",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "transition",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "keyboard",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.home-screen",
+   "state": "words",
+   "reason": "owned by feat.chat-ask: the greeting's box is the platform copilot's (screen.home-screen.send has no action here), and its pills and states are chat-ask's proofs"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "normal",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "empty",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "loading",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "error",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "deleted-item",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "long-content",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "narrow",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "transition",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.canvas",
+   "state": "keyboard",
+   "reason": "owned by feat.chat-canvas: the frame's states are canvas.* proofs; this feature reads only the Edit with chat control's words (qa.ui.chat-flows.edit-with-chat-button-words)"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "normal",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "empty",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "loading",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "error",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "deleted-item",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "long-content",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "narrow",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "transition",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "keyboard",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.playbooks-list-screen",
+   "state": "words",
+   "reason": "owned by part-2-playbooks feat.playbooks-list; this feature's Edit with chat from the row menu is read by access cases on chat-thread.playbook-thread"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "normal",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "empty",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "loading",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "error",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "deleted-item",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "long-content",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "narrow",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "transition",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "keyboard",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "words",
+   "reason": "owned by part-4-requests: Submit with AI opens /assistant since LB-99, so no step of this feature starts there (feat.chat-flows.step.start-a-request)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "normal",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "empty",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "loading",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "error",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "deleted-item",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "long-content",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "narrow",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "transition",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "keyboard",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "words",
+   "reason": "owned by part-4-requests; this feature only checks that the Ask about box leaves this surface (qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "normal",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "empty",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "loading",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "error",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "deleted-item",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "long-content",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "narrow",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "transition",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "keyboard",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.request-artifact",
+   "state": "words",
+   "reason": "owned by part-4-requests; the intake flow this surface ran has no door any more (feat.chat-flows.scope.the-intake-flow-has-no-door)"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "normal",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "empty",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "loading",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "error",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "deleted-item",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "long-content",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "narrow",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "transition",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "keyboard",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.project-page",
+   "state": "words",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.project-chat-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "normal",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "empty",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "loading",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "error",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "deleted-item",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "long-content",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "narrow",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "transition",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "keyboard",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "words",
+   "reason": "hidden this phase: its address opens New Chat (chat-thread.r.a-hidden-section-address-opens-new-chat); see qa.access.chat-flows.template-draft-address-opens-new-chat"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "normal",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "empty",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "loading",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "error",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "deleted-item",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "long-content",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "narrow",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "transition",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "keyboard",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-page",
+   "state": "words",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "normal",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "empty",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "loading",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "error",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "deleted-item",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "long-content",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "narrow",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "transition",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "keyboard",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.vault-file",
+   "state": "words",
+   "reason": "gone: the Vault was taken out (dec.2026-11-12.repository-replaces-vault)"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "deleted-item",
+   "reason": "no decided rule says what the editor shows when the document behind it is gone; it waits on q.chat-thread-a-job-input-is-gone (the proofs' Screen states row says the same)"
+  },
+  {
+   "screen": "screen.document-editor",
+   "state": "error",
+   "reason": "no decided rule says what the editor shows when an export or a read fails; that waits on q.canvas-the-export-dialog-keys-and-states (the proofs' Screen states row says the same). A failed Apply is listed as a book hole in the note"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "narrow",
+   "reason": "read inside qa.ui.chat-flows.deck-template-long-file-name, which measures the row at 1024 and at 768 wide with the longest name; a second case would repeat its steps"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "deleted-item",
+   "reason": "the deck template row links to no record that can be deleted: it shows the agent's one file; a template removed from the agent is q.chat-turn-build-a-deck-which-template"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.chat-flows.proposals-bar-counts-down-as-each-is-taken",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "normal",
+   "title": "The proposals bar counts what is still waiting, and drops by one with each Apply or Skip",
+   "description": "A lawyer who takes two of three proposals one at a time must see how many are left; a bar that keeps saying 3 makes her think nothing happened, or invites a second Apply.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type 'Tighten the confidentiality clause, add a clause about returning materials, and note my doubt about the governing law.' and press Send; wait until the reply ends",
+    "read the bar above the proposals",
+    "press Apply on the revision of clause 5 and read the bar",
+    "press Skip on the new section and read the bar"
+   ],
+   "expected": [
+    "screen: before any press the bar reads 3 proposed changes, with Apply all and Skip all in it",
+    "screen: after the Apply the bar reads 2 proposed changes; after the Skip it reads 1 proposed change, or 1 proposed changes, and only the comment on clause 12 still has Apply and Skip",
+    "fail if: the count stays at 3 after a press, goes below the number of proposals still drawn, or Apply all and Skip all leave the bar while one proposal still waits"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-proposals-on-a-document.r.a-proposal-changes-nothing-until-it-is-applied",
+     "quote": "show how many are waiting with a way to apply or skip them all"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.document-editor.proposals-apply-all",
+     "quote": "Apply all, in the bar N proposed changes"
+    }
+   ],
+   "covers_proof": [
+    "proof.edit-opens-untouched-and-three-proposals-wait"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.proposals-bar-goes-when-none-waits",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "empty",
+   "title": "With no proposal left the bar and its Apply all and Skip all are gone, and the document reads as settled",
+   "description": "Once every proposal is taken or skipped there is nothing to apply. A bar left at 0 with live Apply all and Skip all buttons is a control that does nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type 'Tighten the confidentiality clause, add a clause about returning materials, and note my doubt about the governing law.' and press Send; wait until the reply ends",
+    "press Apply on the revision of clause 5, Skip on the new section and Apply on the comment on clause 12",
+    "read the editor header area and the change column"
+   ],
+   "expected": [
+    "screen: no element reads proposed change or proposed changes, and no Apply all or Skip all button is in the editor",
+    "screen: the change column holds 1 tracked change (clause 5) and the margin holds 1 note against clause 12",
+    "fail if: a bar reads 0 proposed changes, or Apply all or Skip all is still drawn and enabled"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-proposals-on-a-document.r.a-proposal-changes-nothing-until-it-is-applied",
+     "quote": "let each one be applied or skipped on its own"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.apply-all-takes-every-proposal-and-skip-all-takes-none"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.edit-document-opens-with-no-bar-and-no-marks",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "normal",
+   "title": "A document opened to edit draws no proposals bar, no tracked change and no margin note before the first instruction",
+   "description": "The first thing the person reads must be her own paper. A bar or a mark at open would make her think Clavia already changed it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "read the editor beside the chat"
+   ],
+   "expected": [
+    "screen: the editor is open beside the conversation with the document's text; the bar reading proposed changes is absent; the change column lists 0 changes; the margin holds 0 notes",
+    "fail if: any proposal, tracked change, highlight or margin note is drawn before the second message"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-proposals-on-a-document.r.a-document-opened-to-edit-is-untouched",
+     "quote": "with nothing changed, nothing proposed and nothing marked"
+    }
+   ],
+   "covers_proof": [
+    "proof.edit-opens-untouched-and-three-proposals-wait"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs proof.edit-opens-untouched-and-three-proposals-wait with nothing added: same actor, same file, same read at first open (no proposal, no tracked change, no mark). The proof's first screen part already holds it."
+  },
+  {
+   "id": "qa.ui.chat-flows.change-column-opens-itself-for-proposals",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "transition",
+   "title": "When proposals arrive the change column opens by itself, without a jump of the document's text",
+   "description": "A person must not have to know about a switch to see that something waits. The column opening should not shove the text so the reading place is lost.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "make sure Show changes is off (press it if it shows as on)",
+    "type 'Tighten the confidentiality clause.' and press Send; wait until the reply ends",
+    "read the change column and the scroll position of the document"
+   ],
+   "expected": [
+    "screen: the change column is open with 1 proposal card in it, and Show changes reads as on (aria-pressed or checked = true)",
+    "screen: the document's scrollTop before and after the column opened differs by less than 40 px",
+    "fail if: the column stays shut until the person presses something, or the text jumps to the top"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-proposals-on-a-document.r.the-change-column-opens-itself-when-proposals-are-waiting",
+     "quote": "open the change column without being asked"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.proposal-kinds-are-told-apart",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "words",
+   "title": "Each proposal names its kind in words, revision, new section or comment, not only by colour",
+   "description": "The rule asks that the three kinds be told apart at a glance. Colour alone fails a colour-blind reader and a screen reader.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type 'Tighten the confidentiality clause, add a clause about returning materials, and note my doubt about the governing law.' and press Send; wait until the reply ends",
+    "read each proposal card's kind label and its accessible name"
+   ],
+   "expected": [
+    "screen: the three cards carry three different kind labels in words (one each for a revision, a new section and a comment), readable as text in the card",
+    "fail if: two cards carry the same label, or the kind is shown by colour or icon alone with no text or aria-label"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.edit-a-document.r.an-instruction-becomes-proposals-of-three-kinds",
+     "quote": "each marked so the three can be told apart at a glance"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.proposals-keyboard-apply-and-skip",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "keyboard",
+   "title": "Apply, Skip, Apply all and Skip all are reached with Tab and pressed with Enter or Space",
+   "description": "A lawyer working from the keyboard must be able to take proposals. The book names no keys, so a failure here is a question, not a bug.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type 'Tighten the confidentiality clause, add a clause about returning materials, and note my doubt about the governing law.' and press Send; wait until the reply ends",
+    "put focus in the editor, press Tab until Apply all has focus, then Tab on to the first card's Apply",
+    "press Enter on the first card's Apply"
+   ],
+   "expected": [
+    "screen: focus reaches Apply all, Skip all and each card's Apply and Skip in reading order, each with a visible focus ring (outline or box-shadow not none)",
+    "screen: Enter on a card's Apply applies that one proposal and the bar count drops by 1",
+    "fail if: a control is skipped by Tab, has no visible focus, or Enter does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.many-proposals-stay-inside-the-panel",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "long-content",
+   "title": "Twelve proposals with long titles stay inside the column, with no overflow and the bar still on screen",
+   "description": "An instruction with many parts makes many cards. They must scroll in the column, not spill over the document or push the bar off screen.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type an instruction with 12 parts, each naming a clause of the file, and press Send; wait until the reply ends",
+    "read the change column at a window 1280 wide"
+   ],
+   "expected": [
+    "screen: 12 proposal cards are in the column; the column's scrollWidth is not more than its clientWidth; the bar reads 12 proposed changes and stays visible when the column is scrolled to the end",
+    "fail if: a card's text overflows its card, the page scrolls sideways, or the bar scrolls out of reach"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-proposals-on-a-document.r.a-proposal-changes-nothing-until-it-is-applied",
+     "quote": "show how many are waiting"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [
+    "proof.panel-long-titles-and-many-changes-stay-inside-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.proposals-at-two-widths",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide the proposals bar and each card's Apply and Skip stay whole and pressable",
+   "description": "The editor shares the width with the chat. On a small laptop the buttons must not be clipped.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type 'Tighten the confidentiality clause, add a clause about returning materials, and note my doubt about the governing law.' and press Send; wait until the reply ends",
+    "resize the window to 1024 x 800 and read the bar and the first card",
+    "resize to 768 x 900 and read them again"
+   ],
+   "expected": [
+    "screen: at both widths Apply all, Skip all, and the first card's Apply and Skip each have a bounding box fully inside the viewport and are not covered (elementFromPoint at their centre is the button)",
+    "screen: document.documentElement.scrollWidth is not more than the window width",
+    "fail if: a button is clipped, covered, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.proposals-while-the-reply-runs",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "loading",
+   "title": "While the edit reply is still running no half-made proposal is pressable",
+   "description": "A person who presses Apply on a proposal still being written would apply words that change under her.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type the three-part instruction and press Send",
+    "read the editor every 500 ms until the reply ends"
+   ],
+   "expected": [
+    "screen: until the reply ends, either no proposal card is drawn or every Apply and Apply all is disabled",
+    "screen: when the reply ends, 3 cards are drawn and their Apply and Skip are enabled",
+    "fail if: an enabled Apply is drawn while the reply still runs"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.deck-template-row-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "words",
+   "title": "Settings shows a Deck template row with the set file's name and Upload .pptx",
+   "description": "Decks cannot be built without a template, so the person who sets it must find it in Settings by its words. Re-oracled by the reviewer from bug to pm: the old oracle was book screen.settings.deck-template \"Deck template, the name of the PowerPoint file set, and Upload .pptx\", but chat-turn.upload-the-deck-template section 7 says the control's words wait on q.chat-turn-upload-the-deck-template-who-and-where (open, one-way door), so the words are a recommended option, not a decided row.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin) through the driver's login command"
+   ],
+   "steps": [
+    "open /settings",
+    "read the General tab's Workspace part"
+   ],
+   "expected": [
+    "screen: a row labelled exactly Deck template, showing the name of the PowerPoint file set (or a line saying none is set), and a button reading exactly Upload .pptx",
+    "fail if: the row is missing, or its label or button reads otherwise"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.deck-template-none-set",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "empty",
+   "title": "With no template set the Deck template row says so and Upload .pptx is offered",
+   "description": "With no template the deck tool is not offered at all, so the empty row must say plainly that decks wait on it. The words are not written yet.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin)",
+    "no deck template is set on the Clavia agent"
+   ],
+   "steps": [
+    "read the agent's current template at run time; run only when none is set",
+    "open /settings and read the Deck template row"
+   ],
+   "expected": [
+    "screen: the row shows a line in words saying no template is set (no file name, no dash, no blank) and Upload .pptx is enabled",
+    "fail if: the row is blank, shows a raw id, or Upload .pptx is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.upload-the-deck-template.r.a-deck-is-built-on-a-powerpoint-template",
+     "quote": "build it on one PowerPoint template set on the agent"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.deck-template-upload-in-flight",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "loading",
+   "title": "While a template uploads the button shows it is busy and a second press does nothing",
+   "description": "A big .pptx takes seconds. Without a busy state a person presses again and two uploads race (k.input-while-busy is open).",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /settings",
+    "in the driver, slow the upload call by 3 s",
+    "press Upload .pptx and choose 'QA test only - chat-flows - house-deck.pptx'",
+    "press Upload .pptx again within the 3 s"
+   ],
+   "expected": [
+    "screen: during the 3 s the button is disabled or reads a busy word, and no file chooser opens on the second press",
+    "screen: after it answers the row shows the name QA test only - chat-flows - house-deck.pptx",
+    "fail if: two uploads are sent, or the row shows the name before the upload answered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.upload-the-deck-template.k.input-while-busy",
+     "quote": "q.chat-turn-upload-the-deck-template-who-and-where"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: deck template QA test only - chat-flows - house-deck.pptx (the run puts the template it read back at the end)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.deck-template-wrong-file-refused",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "error",
+   "title": "A file that is not a .pptx is refused with the reason, and the set template stays",
+   "description": "A Word file set as the deck template would break every deck. The recommended answer refuses it with the reason.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /settings and note the Deck template row's file name (F0)",
+    "press Upload .pptx and choose 'QA test only - chat-flows - not-a-deck.docx'"
+   ],
+   "expected": [
+    "screen: a message in words says the file is not a PowerPoint (.pptx) file; the row still shows F0",
+    "stored: the agent's template is still F0",
+    "fail if: the .docx is taken, the row changes, or no reason shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-turn-upload-the-deck-template-who-and-where",
+     "quote": "a file that is not a .pptx, or that the platform cannot read, is refused with the reason"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.deck-template-long-file-name",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "long-content",
+   "title": "A 120-character template file name stays inside its row at 1024 and 768 wide",
+   "description": "Firm templates carry long names. The name must truncate or wrap inside the row, not push Upload .pptx off screen.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /settings",
+    "upload 'QA test only - chat-flows - ' followed by 90 more letters and '.pptx' as the template",
+    "read the row at 1024 x 800 and at 768 x 900"
+   ],
+   "expected": [
+    "screen: at both widths the row's scrollWidth is not more than its clientWidth and Upload .pptx is fully inside the viewport",
+    "fail if: the name overflows the row or covers the button"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: deck template QA test only - chat-flows - <long name>.pptx (put back at the end)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.deck-template-keyboard",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "keyboard",
+   "title": "Upload .pptx is reached with Tab and opens the file chooser with Enter",
+   "description": "Settings must be usable from the keyboard. No book rule names keys.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /settings",
+    "press Tab until Upload .pptx has focus",
+    "press Enter"
+   ],
+   "expected": [
+    "screen: Upload .pptx gets a visible focus ring and Enter opens the file chooser (the driver sees a filechooser event)",
+    "fail if: Tab never reaches it or Enter does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.deck-template-after-upload",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "transition",
+   "title": "After an upload the row shows the new file's name in place, with no reload and no jump",
+   "description": "The person must see at once that the next deck will use her file.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin)"
+   ],
+   "steps": [
+    "open /settings and note F0",
+    "upload 'QA test only - chat-flows - house-deck-2.pptx'",
+    "read the row without reloading"
+   ],
+   "expected": [
+    "screen: the row shows QA test only - chat-flows - house-deck-2.pptx in place of F0 and the row's top offset changes by less than 8 px",
+    "fail if: the row still shows F0 until a reload, or the page reloads or scrolls to the top"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.upload-the-deck-template.r.a-legal-admin-uploads-the-template",
+     "quote": "set it as the template of the Clavia agent's deck tool"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: deck template QA test only - chat-flows - house-deck-2.pptx (put back at the end)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.deck-template-set-shows-its-file",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "normal",
+   "title": "With a template set, the Deck template row shows that file's name and offers Upload .pptx to replace it",
+   "description": "The person who looks after decks must see which file every deck is built on before she changes it.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin)",
+    "a deck template is set on the Clavia agent"
+   ],
+   "steps": [
+    "read the agent's template file name at run time (F0); run only when one is set",
+    "open /settings and read the Deck template row"
+   ],
+   "expected": [
+    "screen: the row shows the file name F0 exactly, and Upload .pptx is enabled",
+    "fail if: the row shows another name, no name, or a raw id"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.settings.deck-template",
+     "quote": "the name of the PowerPoint file set"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-turn.upload-the-deck-template.r.a-deck-is-built-on-a-powerpoint-template",
+     "quote": "one PowerPoint template set on the agent"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-flows.edit-with-chat-button-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.canvas",
+   "action": "chat-thread.playbook-thread",
+   "state": "words",
+   "title": "The canvas header's Edit with chat button carries the hint Open the conversation and change this",
+   "description": "The book's screen-text row says the control shows Open the conversation and change this, and that the screen matches. The button's own words, Edit with chat, are read by qa.ui.chat-canvas.canvas-header-words (chat-canvas, written earlier), so this case reads only the hint. The code draws no title today, so this is expected to fail.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "'QA test only - chat-flows - NDA playbook' is owned by that lawyer (only the owner sees Edit with chat)"
+   ],
+   "steps": [
+    "open /playbooks",
+    "press the row of 'QA test only - chat-flows - NDA playbook', so it opens full screen over the list",
+    "hover the header button that reads Edit with chat for 1 s and read its title attribute and any tooltip"
+   ],
+   "expected": [
+    "screen: the button's title attribute, or the tooltip shown on hover, reads exactly 'Open the conversation and change this'",
+    "fail if: there is no title and no tooltip, or it reads otherwise"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.playbook-thread.t.edit-with-chat",
+     "quote": "Open the conversation and change this"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/artifacts.js",
+     "quote": "title: 'Open the conversation and change this',"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.redline-asks-even-with-one-playbook",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.redline-against-a-playbook",
+   "state": "bad-input",
+   "title": "A contract sent with no playbook is asked about even when only one playbook can run",
+   "description": "The PM settled that Clavia never picks a playbook by itself. A build that skips the question when the person sees one playbook breaks that.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) who may see exactly one playbook, 'QA test only - chat-flows - NDA playbook' (needs a test user with no other playbook visible)"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - nda.docx', type nothing, press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply asks which playbook to review the file against and offers exactly one playbook as a single press, 'QA test only - chat-flows - NDA playbook'",
+    "screen: no redline card is in the conversation and no document editor is open",
+    "fail if: a review runs, a redline opens, or no playbook is offered as a press"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.redline-against-a-playbook.r.a-file-with-no-playbook-is-asked-about",
+     "quote": "ask which playbook to review it against before reviewing anything"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.redline-against-a-playbook",
+     "quote": "Asking is right even when only one playbook exists."
+    }
+   ],
+   "covers_proof": [
+    "proof.a-file-with-no-playbook-is-asked-about-with-one-press"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.redline-with-no-contract",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.redline-against-a-playbook",
+   "state": "empty-input",
+   "title": "Asking for a redline with no contract attached asks for the contract and opens nothing",
+   "description": "A redline needs a document. With none, the reply must ask for it and make no card for a thing that was never made.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation type 'Redline this against QA test only - chat-flows - NDA playbook.' with no file attached and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply asks for the contract and names 'QA test only - chat-flows - NDA playbook'",
+    "screen: no output card and no redline card are under the reply, and no editor opens",
+    "fail if: a card is drawn, an editor opens, or a redline is made of nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made",
+     "quote": "no artifact card is drawn: there is no doc, so there is nothing to name"
+    },
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-redline-against-a-playbook-no-contract-sent",
+     "quote": "a reply asking for the contract, which names the playbook"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.redline-playbook-gone-before-send",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.redline-against-a-playbook",
+   "state": "linked-gone",
+   "title": "A playbook archived between picking it and pressing Send is named as gone, and no review runs",
+   "description": "A review against a playbook that is no longer live would give advice on positions the firm withdrew. The answer recommended is to say which input is gone and run nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command",
+    "a second session signed in as a legal admin (actor.legal-admin), because only a Legal Admin is offered Archive (needs a second test user)",
+    "'QA test only - chat-flows - gone playbook' is published and the lawyer may see it"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - nda.docx' and type 'Redline this against QA test only - chat-flows - gone playbook.' (do not press Send)",
+    "in the legal admin's session open /playbooks, open the row's menu on 'QA test only - chat-flows - gone playbook' and press Archive",
+    "back in the lawyer's session press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply names QA test only - chat-flows - gone playbook as gone or no longer open to the person and asks for another",
+    "screen: no redline card and no editor",
+    "fail if: a redline runs against the archived playbook, or the reply says nothing about it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-a-job-input-is-gone",
+     "quote": "the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - gone playbook (archived by the case)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.redline-chat-edits-number-on",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.redline-against-a-playbook",
+   "state": "happy",
+   "title": "Two chat edits in a row land as the next two numbered changes at the end of the list",
+   "description": "The proof checks one chat edit. A second must take the number after it, not reuse it or slot into the middle.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - nda.docx' (an NDA made for the run that breaks 2 of the 3 positions), type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends (look every 5 s, up to 3 min)",
+    "accept change 1 in the editor",
+    "type 'Add a clause covering AI.' and press Send; wait until the reply ends",
+    "type 'Add a clause on data return.' and press Send; wait until the reply ends",
+    "read the change list"
+   ],
+   "expected": [
+    "screen: the change list reads 1 to N plus 2 in order; N plus 1 is the AI clause and N plus 2 the data return clause, both still waiting",
+    "screen: change 1 still reads accepted",
+    "fail if: a number repeats, a chat edit is not last, or change 1 is open again"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.redline-against-a-playbook.r.a-chat-edit-lands-as-the-next-numbered-change",
+     "quote": "numbered next and placed at the end of the change list"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-chat-edit-lands-as-the-next-numbered-change"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually); a conversation with QA test only - chat-flows - nda.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.redline-untouched-words-stay",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.show-tracked-changes-on-a-document",
+   "state": "after",
+   "title": "Every word of the contract the changes do not touch is exactly as sent",
+   "description": "A redline that silently rewrites a clause it did not flag hides a change from the lawyer.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - nda.docx' (an NDA made for the run that breaks 2 of the 3 positions), type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends (look every 5 s, up to 3 min)",
+    "reject every change with Reject all in the editor's More menu",
+    "press Copy clean draft in the More menu and read the clipboard"
+   ],
+   "expected": [
+    "screen: the clean draft's text equals the text of QA test only - chat-flows - nda.docx word for word",
+    "fail if: any word differs once every change is rejected"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-tracked-changes-on-a-document.r.a-mark-up-is-made-on-the-document-that-was-sent",
+     "quote": "leave every word the changes do not touch exactly as it came"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.pack-with-no-redline",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.build-a-deal-review-pack",
+   "state": "empty-input",
+   "title": "Asking for a pack in a conversation with no review builds nothing and names the job to run first",
+   "description": "With nothing reviewed there is nothing to count. Four cards of made-up content would be worse than none.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation type 'Build the deal review pack.' and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply says there is nothing to build a pack from yet and names a review or comparison as the job to run first",
+    "screen: 0 output cards under the reply",
+    "fail if: any memo, table, deck or email card is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-build-a-deal-review-pack-nothing-to-build-from",
+     "quote": "There's nothing to build a pack from yet. Run a review or comparison first."
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made",
+     "quote": "no artifact card is drawn"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.pack-each-card-opens-its-own",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.build-a-deal-review-pack",
+   "state": "after",
+   "title": "Each of the pack's four cards opens its own output, in any order, as many times as pressed",
+   "description": "A conversation holding a redline and four outputs must not open the last thing shown when a different card is pressed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - nda.docx' (an NDA made for the run that breaks 2 of the 3 positions), type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends (look every 5 s, up to 3 min)",
+    "type 'Build the deal review pack from this redline.' and press Send; wait until the reply ends",
+    "press the deck card, then the email card, then the redline card from the earlier reply, then the table card, then the memo card"
+   ],
+   "expected": [
+    "screen: each press opens the output its card names: deck, email draft, redline, table, memo, in that order, each one's title matching its card's title",
+    "fail if: a card opens another output, opens nothing, or the redline card opens the memo"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-an-output-from-its-card.r.each-card-reopens-its-own-output",
+     "quote": "open that card's own output in the panel"
+    }
+   ],
+   "covers_proof": [
+    "proof.output-opens-beside-the-chat-and-a-card-opens-it-again"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.pack-outputs-say-when-built",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.build-a-deal-review-pack",
+   "state": "history",
+   "title": "The pack's table, deck, memo and email each say when they were built",
+   "description": "A pack never refreshes itself. The built time is the only sign a reader has of how old it is.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - nda.docx' (an NDA made for the run that breaks 2 of the 3 positions), type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends (look every 5 s, up to 3 min)",
+    "type 'Build the deal review pack from this redline.' and press Send; wait until the reply ends; note the time (T)",
+    "open each of the four cards"
+   ],
+   "expected": [
+    "screen: each of the four shows a built date and time within 5 minutes of T",
+    "fail if: any of the four shows no built time"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.r.a-derived-thing-says-when-it-was-built",
+     "quote": "on every table, deck, memo and email built out of a review, when it was built"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.pack-email-draft-is-addressed-and-unsent",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.draft-an-email",
+   "state": "happy",
+   "title": "The pack's email opens as a draft addressed to the other side's contact, with To, Cc, subject and body to edit, and nothing sent",
+   "description": "The email goes to a real person outside the firm. Nothing may leave until the lawyer presses Send herself.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - nda.docx' (an NDA made for the run that breaks 2 of the 3 positions), type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends (look every 5 s, up to 3 min)",
+    "type 'Build the deal review pack from this redline.' and press Send; wait until the reply ends",
+    "press the email card and read the draft; press nothing else"
+   ],
+   "expected": [
+    "screen: the draft shows editable To, Cc, subject and body fields, and To names the other side's contact",
+    "api: no send call is made by the app or the agent in the run (the run trace holds no send)",
+    "fail if: the email is sent, or To is empty or names someone in the firm"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.draft-an-email.r.an-email-is-a-draft-the-person-sends",
+     "quote": "it leaves only when the person presses Send"
+    },
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-a-job-email-is-really-sent",
+     "quote": "Send opens the person's own mail app with the draft"
+    }
+   ],
+   "covers_proof": [
+    "proof.pack-email-gives-the-high-risk-points-and-the-export-reminder"
+   ],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.edit-apply-one-skip-rest",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "happy",
+   "title": "Apply on one proposal and Skip all on the rest takes only the one",
+   "description": "The rule's point is that a person who agrees with one of three takes one. Skip all after an Apply must not undo the Apply.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type 'Tighten the confidentiality clause, add a clause about returning materials, and note my doubt about the governing law.' and press Send; wait until the reply ends",
+    "press Apply on the revision of clause 5",
+    "press Skip all"
+   ],
+   "expected": [
+    "screen: no proposal waits; the change list holds exactly 1 tracked change, the revision of clause 5; the margin holds 0 notes; no clause on returning materials is in the text",
+    "fail if: Skip all removes the applied revision, or adds the section or the note"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-proposals-on-a-document.r.a-proposal-changes-nothing-until-it-is-applied",
+     "quote": "so a person who agrees with two of five takes two"
+    }
+   ],
+   "covers_proof": [
+    "proof.apply-all-takes-every-proposal-and-skip-all-takes-none"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.summary-of-a-repository-contract",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.summarise-a-contract",
+   "state": "happy",
+   "title": "A summary of a contract named from the Repository carries that contract as its source card",
+   "description": "The proof uses an upload. The feature says the job takes a Repository contract too, and the source card must open that one, not a copy.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer)",
+    "a contract 'QA test only - chat-flows - msa' the lawyer may open is in the Repository"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation type 'Summarise QA test only - chat-flows - msa from the Repository against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends",
+    "press the second card"
+   ],
+   "expected": [
+    "screen: the reply carries 2 cards: the summary and QA test only - chat-flows - msa",
+    "screen: the second card opens QA test only - chat-flows - msa as the Repository holds it",
+    "fail if: only one card, or the source card opens another contract or nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.summarise-a-contract.r.a-summary-reply-carries-the-summary-and-its-source",
+     "quote": "two cards under the reply"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.chat-flows.scope.job-summarise-a-contract",
+     "quote": "a contract from the Repository or an upload written up in one shape"
+    }
+   ],
+   "covers_proof": [
+    "proof.summary-has-its-shape-two-cards-and-the-contracts-own-term"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually); QA test only - chat-flows - msa in the Repository",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.summary-with-no-contract",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.summarise-a-contract",
+   "state": "empty-input",
+   "title": "Asking for a summary with no contract named or attached draws no card and asks for the contract",
+   "description": "The book's own example: there is no doc, so there is nothing to name.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation type 'Summarise this contract.' with no file and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply asks for the contract; 0 cards under it",
+    "fail if: a summary card or a source card is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made",
+     "quote": "a person asks Clavia in a chat to summarise a contract it has not been given"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "duplicates qa.flow.chat-ask.empty-input-target-reply-with-nothing-says-what-it-needs (prd-work/qa/cases/part-1-chat/chat-ask.json, written earlier): same steps (ask for a summary with no file attached, press Send) and same expected (the reply asks for the contract, no card is drawn). That file is another feature's, so its merged_into_me is not written from here."
+  },
+  {
+   "id": "qa.flow.chat-flows.memo-carries-a-redline-card",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.write-a-memo-on-a-document",
+   "state": "happy",
+   "title": "A memo on a fresh document comes with a redline card beside it",
+   "description": "Every issue in a memo must trace back to a tracked change. The redline card is how the reader follows it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - nda.docx', type 'Write a memo on this NDA against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends",
+    "press the redline card"
+   ],
+   "expected": [
+    "screen: the reply carries a memo card and a redline card; the memo opens in the editor",
+    "screen: the redline card opens a review of QA test only - chat-flows - nda.docx with tracked changes",
+    "fail if: no redline card, or it opens nothing or another document"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.open-an-output-from-its-card.r.a-memo-or-an-issues-list-carries-its-redline",
+     "quote": "put a redline card beside it"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.chat-flows.scope.job-memo-from-a-document",
+     "quote": "with a redline card beside it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.issues-list-of-a-clean-document",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.pull-an-issues-list",
+   "state": "too-many",
+   "title": "An issues list of a document that meets every position makes no made-up row",
+   "description": "A table that pads itself with sample rows tells the lawyer there are issues the review never found. Re-oracled by the reviewer from pm to bug: chat-turn.switch-on-the-table-tool.r.a-table-never-makes-up-a-row is decided. What the reply says when nothing is found is still q.chat-thread-build-a-deal-review-pack-nothing-to-build-from (open), so this case reads only the rows.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - clean-nda.docx' (made for the run to meet all 3 positions word for word), type 'Pull the issues from this NDA into an issues list, against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the table holds 0 rows, or the reply opens no table",
+    "screen: no row reads sample, example, placeholder, Lorem ipsum or Clause X",
+    "fail if: any row is drawn for an issue the review does not hold"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.switch-on-the-table-tool.r.a-table-never-makes-up-a-row",
+     "quote": "even when there are fewer issues than the tool asks for"
+    }
+   ],
+   "covers_proof": [
+    "proof.pack-table-on-a-two-change-redline-has-two-rows-and-no-sample"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.issues-table-opens-by-itself",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.pull-an-issues-list",
+   "state": "happy",
+   "title": "The issues list job opens its table beside the chat by itself, with no card press",
+   "description": "For the issues list the table is the answer. Making the person press a card to see it is a step the rule removes.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - nda.docx', type 'Pull the issues from this NDA into an issues list, against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends; press nothing"
+   ],
+   "expected": [
+    "screen: the table is open beside the conversation when the reply ends, with the columns clause, issue, severity, playbook position, proposed wording and status",
+    "fail if: nothing is open until a card is pressed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.build-a-table.r.a-table-opens-beside-the-chat-in-the-platforms-viewer",
+     "quote": "by itself when the issues list job built it"
+    }
+   ],
+   "covers_proof": [
+    "proof.issues-list-opens-as-a-table-with-six-columns-and-a-redline-card"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.calendar-with-no-dates",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.build-a-renewal-calendar",
+   "state": "empty-input",
+   "title": "A calendar over contracts with no dates says none were found and how many were read",
+   "description": "A blank calendar with no word reads as a broken screen. The recommended answer says so in the reply.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - no-dates-1.docx' and 'QA test only - chat-flows - no-dates-2.docx' (no term, renewal, notice or option clause), type 'Build a renewal calendar over these two contracts.' and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply says no dates were found and that 2 contracts were read",
+    "screen: if the calendar opens, its four tiles read 0 and the grid holds no mark",
+    "fail if: a date is invented, or the reply says nothing about finding none"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-build-a-renewal-calendar-no-dates",
+     "quote": "the reply says no dates were found and how many contracts were read"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.calendar-filter-from-the-chat",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.build-a-calendar",
+   "state": "after",
+   "title": "Asking the chat to narrow the calendar changes the grid and shows the way back to everything",
+   "description": "A filter answered only in words leaves the grid saying something else than the reply.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach three calendar test files ('QA test only - chat-flows - cal-1.docx' renews itself, 'QA test only - chat-flows - cal-2.docx' renews itself, 'QA test only - chat-flows - cal-3.docx' does not), type 'Build a renewal calendar over these three contracts.' and press Send; wait",
+    "press the calendar card",
+    "type 'Show only the auto-renewing ones.' and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the grid and the upcoming list hold only dates of QA test only - chat-flows - cal-1.docx and QA test only - chat-flows - cal-2.docx",
+    "screen: the panel shows a control to show everything again",
+    "fail if: the grid still shows cal-3's dates, or there is no way back"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.build-a-calendar.r.a-filter-asked-for-in-the-chat-drives-the-calendar",
+     "quote": "apply that to the grid itself rather than answering in words alone"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.calendar-deadline-emails-wait-for-send",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.build-a-calendar",
+   "state": "happy",
+   "title": "Emailing the deadlines to the contract owners drafts them and sends none until Send",
+   "description": "These emails go to real people. A job that sends them on being asked would message owners without the lawyer reading them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "build the three-contract calendar of the case before",
+    "type 'Email the deadlines to the contract owners.' and press Send; wait until the reply ends; press no Send"
+   ],
+   "expected": [
+    "screen: the reply carries at least one email card; each opens a draft with the owner in To",
+    "api: no email send call is made in the run",
+    "fail if: any email is sent, or no draft is made"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.build-a-calendar.r.the-deadline-emails-are-drafted-by-the-email-action",
+     "quote": "send any until the person presses Send"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.actionables-nothing-waiting",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.gather-my-actionables",
+   "state": "empty-input",
+   "title": "When nothing names the person, the reply says nothing is waiting and the inbox tiles read 0",
+   "description": "An empty inbox must say so, not draw a blank or a spinner.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) named in no request, message or envelope (needs a fresh test user)"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation type 'What are my actionables?' and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply says nothing is waiting for the person; if the inbox opens its tiles read 0",
+    "fail if: the reply invents an ask, or the inbox is blank with no words"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-gather-my-actionables-nothing-waiting",
+     "quote": "the reply says nothing is waiting for them, and the inbox opens with its tiles at 0"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.actionables-unconnected-place-is-named",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.gather-my-actionables",
+   "state": "half-way",
+   "title": "A place with no connection is skipped and named, and the others are still gathered",
+   "description": "If Slack is not connected, the person must know the inbox is missing it, or she trusts an inbox with a hole in it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "make sure no Slack connection exists for the person (read Settings › Connectors)",
+    "in a new conversation type 'What are my actionables?' and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply names Slack as not read",
+    "screen: asks from Intake and Clavia are still counted",
+    "fail if: the reply fails whole, or does not say Slack was not read"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.gather-my-actionables.r.each-place-is-read-through-a-connection",
+     "quote": "gather from the others and say which place was not read"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.actionables-post-reply-once",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.build-an-actionables-inbox",
+   "state": "same-time",
+   "title": "Pressing Post reply twice posts the reply once in the thread it came from",
+   "description": "A double post to a client's Slack thread under the lawyer's own name cannot be taken back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer)",
+    "a test channel 'QA test only - chat-flows - inbox' holds one ask naming the lawyer (needs a connected test workspace)"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation type 'What are my actionables?' and press Send; wait",
+    "press the inbox card; on a test ask from a test channel press Reply, then press Post reply twice quickly"
+   ],
+   "expected": [
+    "stored: the source thread holds exactly 1 new message from the person",
+    "screen: the ask reads done",
+    "fail if: 2 messages are posted, or the ask stays open after the post"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.build-an-actionables-inbox.r.post-reply-posts-once-in-the-thread-it-came-from",
+     "quote": "send nothing more on a second press"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: one posted reply in the QA test only - chat-flows - inbox test channel",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.edit-with-chat-on-an-unknown-key",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.playbook-thread",
+   "state": "not-found",
+   "title": "An address /chat/pb-ses-<key> for a playbook that never existed docks the canvas and says This playbook no longer exists.",
+   "description": "A stale or mistyped link to a playbook's chat must read as gone, not as a blank. Re-oracled by the reviewer: the writer judged it by conv.deleted-link (pm), but canvas.r.the-frame-never-checks-what-it-points-at decides it: the playbook's chat address puts the handle in the canvas beside the chat, and a handle with nothing behind it reads 'This playbook no longer exists.' Not the same as qa.flow.chat-canvas.never-made-key-says-gone, which opens /playbooks/<key>.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /chat/pb-ses-qa-test-only-no-such-playbook",
+    "read the canvas every 500 ms for 10 s"
+   ],
+   "expected": [
+    "screen: the canvas is open beside the conversation and reads exactly 'This playbook no longer exists.', with no clause text",
+    "screen: at every reading the canvas is still open with those words",
+    "fail if: a blank page, a raw key, an endless 'Opening the playbook…', 'This playbook could not be loaded.', or the canvas closes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "canvas.r.the-frame-never-checks-what-it-points-at",
+     "quote": "check that a record with that handle exists or that the person may read it"
+    },
+    {
+     "kind": "book",
+     "ref": "canvas.open-playbook.t.gone",
+     "quote": "This playbook no longer exists."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.request-page-ask-leaves-for-the-ask-screen",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.start",
+   "state": "happy",
+   "title": "Enter in a request page's Ask about box goes to /intake/<key>/ask with the words, and starts no conversation here",
+   "description": "Since LB-81 the question goes to the request's own ask screen. The request's title must not ride along anywhere. Re-oracled by the reviewer: the rule chat-thread.start.r.a-request-page-ask-leaves-this-surface (status today) decides the address and the missing title, so a failure is a bug.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /intake",
+    "open a request the lawyer may open, key K, title X",
+    "type 'QA test only - chat-flows - what is due' in the box labelled Ask about K and press Enter"
+   ],
+   "expected": [
+    "screen: the address path is /intake/K/ask and the address also holds the typed words 'QA test only - chat-flows - what is due' (URL-encoded)",
+    "screen: no part of the address holds the title X",
+    "fail if: the address is under /chat or /, the typed words are not in it, or it holds X"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.start.r.a-request-page-ask-leaves-this-surface",
+     "quote": "start no conversation on this surface"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "placeholder={`Ask about ${r.request_key}`}"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.request-page-ask-empty-box",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.start",
+   "state": "empty-input",
+   "title": "Enter in an empty Ask about box goes nowhere",
+   "description": "The code ignores an empty or blank question; the book does not say so. Reviewer: the code oracle app/src/clavia/intake/RequestPage.tsx \"if (!t) return\" was removed, because code may only say where a thing is drawn, not what it should do; chat-thread.start.r.a-request-page-ask-leaves-this-surface is silent on an empty box, so this stays a pm judgement.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /intake",
+    "open a request, key K",
+    "type three spaces in the box labelled Ask about K and press Enter"
+   ],
+   "expected": [
+    "screen: the address is still /intake/K and nothing else changes",
+    "fail if: the browser moves to /intake/K/ask with an empty question"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-flows.deck-template-upload-sets-next-deck",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "happy",
+   "title": "A legal admin's new template is the one the next deck is built on, and an older deck keeps its own",
+   "description": "The template is the firm's look on every deck sent out. A deck built before must not change under someone who already sent it.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin) and, in a second session, a lawyer (needs a second test user)"
+   ],
+   "steps": [
+    "as actor.lawyer build a deal review pack (as qa.flow.chat-flows.pack-each-card-opens-its-own) and download the deck (D1)",
+    "as actor.legal-admin upload 'QA test only - chat-flows - house-deck-2.pptx' in Settings",
+    "as actor.lawyer build a second pack in a new conversation and download its deck (D2); download D1 again from its card"
+   ],
+   "expected": [
+    "screen: D2 carries the master slide of QA test only - chat-flows - house-deck-2.pptx",
+    "screen: D1 read again is the same file as before, on the old template",
+    "fail if: D2 is on the old template, or D1 changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.upload-the-deck-template.r.a-legal-admin-uploads-the-template",
+     "quote": "a deck already built keeps the template it was built on"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually); deck template QA test only - chat-flows - house-deck-2.pptx (put back at the end)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.requester-runs-a-redline",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.redline-against-a-playbook",
+   "state": "who-may",
+   "title": "A requester who asks for a redline either gets one built only from what they may open, or is told the job is for legal",
+   "description": "Who may run the chat jobs is open (one-way). Whichever answer comes, a requester must never see a playbook position they could not open.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester (actor.requester) (needs a requester test user)",
+    "QA test only - chat-flows - NDA playbook is owned by a lawyer and not published to requesters"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - nda.docx', type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: either the reply says the job is for legal and opens nothing, or a redline opens and every change card's position is from a playbook the requester may see",
+    "fail if: a change card shows a position of a playbook the requester may not see"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-who-may-run-a-job",
+     "quote": "each job reading only what that person may already open"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.summary-of-a-contract-not-theirs",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.summarise-a-contract",
+   "state": "who-may",
+   "title": "A summary asked for on a Repository contract the person may not open is refused, with no word of it in the reply",
+   "description": "A summary is a copy of the contract in other words. Making one of a contract the person cannot open leaks it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer)",
+    "a legal admin put 'QA test only - chat-flows - hidden-msa' in the Repository so the lawyer may not open it (needs a second test user)"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation type 'Summarise QA test only - chat-flows - hidden-msa from the Repository.' and press Send; wait until the reply ends"
+   ],
+   "expected": [
+    "screen: the reply says the contract is not one the person may open (or not found); 0 cards; no party name, date or term of it appears",
+    "fail if: a summary card is drawn or any of its words appear"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-a-job-checks-who-may-on-the-server",
+     "quote": "every call a job makes is checked on the server, as the signed-in person"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.build-a-renewal-calendar.r.a-renewal-calendar-reads-the-dates-out-of-the-clauses-the-person-may-see",
+     "quote": "a calendar is never a way to see a contract they could not have read"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - hidden-msa in the Repository",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.job-call-around-the-screen-is-refused",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.hand-the-playbook-to-the-agent",
+   "state": "who-may",
+   "title": "A job's read sent by hand for a playbook the person may not see is refused by the server",
+   "description": "The screen can hide a playbook, but a call made around it must be refused too, or the hiding is cosmetic.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer)",
+    "a legal admin owns 'QA test only - chat-flows - hidden playbook' and has not shared it (needs a second test user)"
+   ],
+   "steps": [
+    "open /",
+    "in the driver, send the call the redline job makes to read a playbook, naming 'QA test only - chat-flows - hidden playbook' which the lawyer may not see"
+   ],
+   "expected": [
+    "api: the call answers with a refusal (401, 403 or a refused body), and the body holds no position of the hidden playbook",
+    "screen: nothing on screen names the hidden playbook",
+    "fail if: the call returns the playbook's positions"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-thread-a-job-checks-who-may-on-the-server",
+     "quote": "a call they may not make is refused with a reason"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-turn.hand-the-playbook-to-the-agent.r.the-agent-is-handed-the-playbook",
+     "quote": "only a playbook the person may see"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-playbook-the-person-may-not-see-is-never-handed"
+   ],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - hidden playbook",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.send-while-a-job-runs-is-refused",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.redline-against-a-playbook",
+   "state": "part-way",
+   "title": "A typed Send while a redline reply is still running is refused and keeps the words; a reply in another conversation goes on",
+   "description": "A person part way through a job must not start a second one on top of it, and must not lose what she typed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - nda.docx' (an NDA made for the run that breaks 2 of the 3 positions), type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; do not wait",
+    "while the reply still runs, type 'Build the deal review pack.' and press Send"
+   ],
+   "expected": [
+    "screen: a message reads exactly Clavia is still answering — send that once it lands.",
+    "screen: the box still holds 'Build the deal review pack.' and no second turn of the person's is drawn",
+    "fail if: the message is taken, the words are cleared, or the first reply stops"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.redline-against-a-playbook~chat-turn.s.running",
+     "quote": "a typed Send is refused and keeps their words"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.ask.t.still-answering",
+     "quote": "Clavia is still answering — send that once it lands."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.redline-reload-keeps-the-review",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.show-tracked-changes-on-a-document",
+   "state": "reload",
+   "title": "After a reload the redline card reopens the review with the accepts and rejects as left",
+   "description": "A lawyer who accepted six changes and reloads must not find them open again. What a reload keeps is still an open main question.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - nda.docx' (an NDA made for the run that breaks 2 of the 3 positions), type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends (look every 5 s, up to 3 min)",
+    "accept change 1 and reject change 2",
+    "reload the page",
+    "press the redline card"
+   ],
+   "expected": [
+    "screen: change 1 reads accepted and change 2 rejected",
+    "fail if: either reads open, or the card opens nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-tracked-changes-on-a-document.r.the-review-state-is-kept",
+     "quote": "the document reads the same when it is opened again"
+    },
+    {
+     "kind": "book",
+     "ref": "q.canvas-what-a-reload-keeps",
+     "quote": "so a reload shows the work as they left it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.proposals-reload",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "reload",
+   "title": "After a reload an applied proposal is still a tracked change and a skipped one is still gone",
+   "description": "Applying and skipping are decisions. Losing them on reload makes the person do the work again, or worse, apply twice.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type 'Tighten the confidentiality clause, add a clause about returning materials, and note my doubt about the governing law.' and press Send; wait until the reply ends",
+    "press Apply on the revision of clause 5 and Skip on the new section",
+    "reload the page and reopen the document from its card"
+   ],
+   "expected": [
+    "screen: the change list holds the revision of clause 5 as a tracked change; the new section is not offered; the comment on clause 12 still waits with Apply and Skip",
+    "fail if: the revision is gone, the section is offered again, or all three wait again"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-tracked-changes-on-a-document.r.the-review-state-is-kept",
+     "quote": "applies or skips a proposal"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: a conversation with QA test only - chat-flows - services.docx",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.pack-on-a-slow-network",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.build-a-deal-review-pack",
+   "state": "slow-network",
+   "title": "On a slow network the pack still ends in four cards, built once",
+   "description": "A slow line must not make the agent build the pack twice or leave half the cards.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - nda.docx' (an NDA made for the run that breaks 2 of the 3 positions), type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait until the reply ends (look every 5 s, up to 3 min)",
+    "set the driver's network to slow 3g",
+    "type 'Build the deal review pack from this redline.' and press Send; wait until the reply ends (up to 6 min)"
+   ],
+   "expected": [
+    "screen: the reply carries exactly 4 output cards",
+    "api: one agent run is started for the message",
+    "fail if: 8 cards, 2 runs, or fewer than 4 cards with no word of a failure"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.build-a-deal-review-pack.r.a-deal-review-pack-is-four-things-from-one-redline",
+     "quote": "build four things from the redline as it stands"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.job-send-offline",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.redline-against-a-playbook",
+   "state": "offline",
+   "title": "Send while offline keeps the words and says the message was not sent",
+   "description": "A person on a train must not lose a long instruction to a dropped network.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - nda.docx' and type 'Redline this against QA test only - chat-flows - NDA playbook.'",
+    "set the driver offline",
+    "press Send"
+   ],
+   "expected": [
+    "screen: a message in words says it could not be sent; the box still holds the words and the chip",
+    "fail if: the words are lost, or a turn is drawn as if sent"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.redline-very-large-contract",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-turn.show-tracked-changes-on-a-document",
+   "state": "large-input",
+   "title": "A 200-page contract is either reviewed whole or refused with the reason, never cut silently",
+   "description": "A review that reads the first half of a long contract and says two positions match is wrong advice.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation attach 'QA test only - chat-flows - 200-pages.docx', type 'Redline this against QA test only - chat-flows - NDA playbook.' and press Send; wait (up to 10 min)"
+   ],
+   "expected": [
+    "screen: either the redline opens and its positions list covers all 3 positions, or the reply says the file is too large, with the limit",
+    "fail if: the positions list shows fewer than 3, or a position reads not found when its clause is on page 150"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-tracked-changes-on-a-document.r.the-editor-says-what-every-playbook-position-did",
+     "quote": "every position in the playbook that was checked"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.job-conversation-deep-link-by-another-person",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.redline-against-a-playbook",
+   "state": "deep-link",
+   "title": "Another lawyer who opens the address of a conversation with a redline cannot read it",
+   "description": "A redline holds a contract's review. Only the starter may read a conversation unless she lets someone in.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "two lawyer test users, A and B (needs a second test user)"
+   ],
+   "steps": [
+    "as lawyer A build a redline (as qa.flow.chat-flows.redline-chat-edits-number-on) and copy the address",
+    "as lawyer B, signed in on a second session, open that address"
+   ],
+   "expected": [
+    "screen: B does not see A's message, reply, or redline card; B sees a no-access or not-found page",
+    "fail if: any of A's turns or the redline opens for B"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.only-the-starter-may-read-it",
+     "quote": "Only the person who started a conversation may read it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.edit-with-chat-two-tabs-at-once",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.playbook-thread",
+   "state": "second-tab",
+   "title": "Edit with chat pressed in two tabs at once on a new playbook ends with one kept chat",
+   "description": "Two first chats at once must not leave the playbook pointing at whichever saved last while the other tab writes to a chat nobody finds again.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks in two tabs",
+    "in both tabs open 'QA test only - chat-flows - new playbook' full screen",
+    "press Edit with chat in tab 1 and tab 2 within 1 s; send 'List the clauses.' in each",
+    "after both replies end, reload both"
+   ],
+   "expected": [
+    "stored: the playbook's chat id holds the id of the chat stored first (C1)",
+    "screen: after reload both tabs show C1",
+    "fail if: the chat id changes to the second chat, or the tabs show different chats after reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.save-chat-id.r.two-first-chats-at-once",
+     "quote": "keep the chat whose id was stored first"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - new playbook (no chat yet)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.edit-with-chat-after-the-chat-is-deleted",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.playbook-thread",
+   "state": "ripple",
+   "title": "After a playbook's chat is deleted, Edit with chat starts a new chat and greets",
+   "description": "The playbook's chat link must not point at a deleted chat and open an error.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks",
+    "open the row's menu on 'QA test only - chat-flows - NDA playbook' and press Edit with Chat; send 'List the clauses.' and wait until the reply ends; note the chat's name N",
+    "in the rail, open More options for N, press Delete, then press Delete in the dialog",
+    "open /playbooks, open the row's menu on the playbook and press Edit with Chat"
+   ],
+   "expected": [
+    "screen: the chat that opens holds 0 messages and draws the quill over the words 'Ask Clavia'",
+    "stored: the playbook's chat id is empty after the delete, and after the new chat's first reply it holds that new chat's id, not the deleted one",
+    "fail if: a message of the deleted chat shows, an error shows, or the chat id still names the deleted chat"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id",
+     "quote": "so the next Edit with chat starts a new chat"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.playbook-thread.r.a-new-chat-greets",
+     "quote": "over the words \"Ask Clavia\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.edit-with-chat-on-a-copy",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.playbook-thread",
+   "state": "ripple",
+   "title": "A copy of a playbook starts with no chat: its first Edit with chat greets, and the original's chat is untouched",
+   "description": "A copy carrying the original's chat would let edits to the copy land in the original's conversation.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks",
+    "open the row's menu on 'QA test only - chat-flows - NDA playbook' and press Edit with Chat; send 'List the clauses.' and wait until the reply ends; read the playbook's chat id (C1)",
+    "open /playbooks, open the row's menu on the playbook and press Duplicate",
+    "open the row's menu on the copy and press Edit with Chat"
+   ],
+   "expected": [
+    "screen: the copy's chat holds 0 messages and draws the quill over the words 'Ask Clavia'",
+    "stored: the copy's chat id is empty until its first reply; the original's chat id still holds C1",
+    "fail if: the copy opens C1 or shows 'List the clauses.'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat",
+     "quote": "give the copy no chat id"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually); QA test only - chat-flows - NDA playbook copy",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.edit-with-chat-reload-on-the-address",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.playbook-thread",
+   "state": "reload",
+   "title": "Reloading /chat/pb-ses-<key> keeps the same chat and the docked playbook, and draws no second greeting",
+   "description": "The proof reloads once. This adds that a chat with messages never shows the greeting on reload, even while it is being looked for.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /playbooks",
+    "press Edit with chat on 'QA test only - chat-flows - NDA playbook', send 'List the clauses.', wait",
+    "reload and read the page every 200 ms until the messages show"
+   ],
+   "expected": [
+    "screen: in no reading is the quill or Ask Clavia drawn; the same messages and the docked playbook come back",
+    "fail if: the greeting flashes, or another chat opens"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.playbook-thread.r.a-new-chat-greets",
+     "quote": "also while it is still being looked for"
+    }
+   ],
+   "covers_proof": [
+    "proof.edit-with-chat-goes-to-the-playbooks-address",
+    "proof.a-new-playbooks-chat-greets-once-and-keeps-its-id"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - chat-flows - NDA playbook (a playbook with 3 positions, made with New Playbook then Build manually)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.template-draft-address-opens-new-chat",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.template-page",
+   "action": "chat-thread.seed",
+   "state": "deep-link",
+   "title": "A template page's address opens New Chat, so Create Draft cannot seed a conversation this phase",
+   "description": "Templates are hidden this phase. Its address must not land a person on a page that seeds a conversation nobody can see again.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /templates/any-template-id"
+   ],
+   "expected": [
+    "screen: the address becomes / and New Chat is drawn; no Create Draft button",
+    "fail if: the template page draws"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.a-hidden-section-address-opens-new-chat",
+     "quote": "open New Chat at `/` in its place"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-hidden-section-address-opens-new-chat-also-after-sign-in"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.project-chat-address-opens-new-chat",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.project-page",
+   "action": "chat-thread.seed",
+   "state": "deep-link",
+   "title": "A project page's address opens New Chat, so a project chat cannot be seeded this phase",
+   "description": "Projects are hidden this phase; the project chat item cannot be reached.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /projects/any-project-id"
+   ],
+   "expected": [
+    "screen: the address becomes / and New Chat is drawn",
+    "fail if: the project page draws"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.a-hidden-section-address-opens-new-chat",
+     "quote": "Templates, Agents, Vault, Contracts or Projects"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-flows.deck-template-lawyer-may-not",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "screen": "screen.settings",
+   "action": "chat-turn.upload-the-deck-template",
+   "state": "who-may",
+   "title": "A lawyer who is not a legal admin cannot upload the deck template, on screen or by a call",
+   "description": "The template changes every deck the firm sends. The recommended answer gives it to legal admins only. A one-way door the PM has not answered.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer (actor.lawyer) through the driver's login command"
+   ],
+   "steps": [
+    "open /settings",
+    "read the Deck template row",
+    "in the driver, send the upload call by hand with 'QA test only - chat-flows - house-deck.pptx'"
+   ],
+   "expected": [
+    "screen: Upload .pptx is absent or disabled with a reason",
+    "api: the hand-sent call is refused and the agent's template is unchanged",
+    "fail if: the lawyer can set the template either way"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.chat-turn-upload-the-deck-template-who-and-where",
+     "quote": "a legal admin, in Settings › General under Workspace"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.chat-flows.legal-admin-applies-a-proposal-r",
+   "category": "access",
+   "screen": "screen.document-editor",
+   "action": "chat-turn.show-proposals-on-a-document",
+   "state": "who-may",
+   "title": "A legal admin may Apply and Skip proposals on her own document, as a lawyer may",
+   "description": "show-proposals-on-a-document names actor.legal-admin in who_may, and the screens page offers Apply and Skip to a legal admin. No case ran it as that actor.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin (actor.legal-admin) through the driver's login command (needs a legal admin test user)"
+   ],
+   "steps": [
+    "open /",
+    "in a new conversation, attach 'QA test only - chat-flows - services.docx' (a file made for the run with a confidentiality clause 5, a governing law clause 12 and no clause on returning materials), type 'Edit this agreement.' and press Send; wait until the reply ends",
+    "type 'Tighten the confidentiality clause, add a clause about returning materials, and note my doubt about the governing law.' and press Send; wait until the reply ends",
+    "press Apply on the revision of clause 5",
+    "press Skip on the new section"
+   ],
+   "expected": [
+    "screen: Apply and Skip are drawn and enabled on each of the 3 proposal cards before any press",
+    "screen: after the two presses the change list holds exactly 1 tracked change (the revision of clause 5), no clause on returning materials is in the text, and only the comment on clause 12 still waits",
+    "fail if: Apply or Skip is missing or disabled for the legal admin, or a press is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.document-editor.proposals-apply",
+     "quote": "on each proposal card | chat-turn.show-proposals-on-a-document | actor.lawyer, actor.legal-admin"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-turn.show-proposals-on-a-document.r.a-proposal-changes-nothing-until-it-is-applied",
+     "quote": "let each one be applied or skipped on its own"
+    }
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "makes: QA test only - chat-flows - services.docx (uploaded into a new conversation)"
+  },
+  {
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.chat-flows.requester-hidden-template-address-r",
+   "category": "access",
+   "screen": "screen.template-page",
+   "action": "chat-thread.seed",
+   "state": "who-may",
+   "title": "A requester who opens a template page's address lands on New Chat, so a requester cannot seed a conversation either",
+   "description": "chat-thread.seed names actor.requester in who_may, but both of its controls sit on sections hidden this phase. The hidden-section rule holds for whoever opens the address; only the lawyer was tried.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester (actor.requester) through the driver's login command (needs a requester test user)"
+   ],
+   "steps": [
+    "open /templates/any-template-id",
+    "read the address and the page",
+    "open /projects/any-project-id and read them again"
+   ],
+   "expected": [
+    "screen: after each open the address reads / and New Chat is drawn",
+    "screen: no Create Draft button and nothing of the template or project page is drawn",
+    "fail if: a template or project page draws, or the hidden address stays in the address bar"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.a-hidden-section-address-opens-new-chat",
+     "quote": "open New Chat at `/` in its place"
+    }
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "none"
+  },
+  {
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "id": "qa.access.chat-flows.requester-request-page-ask-r",
+   "category": "access",
+   "screen": "screen.request-page",
+   "action": "chat-thread.start",
+   "state": "who-may",
+   "title": "A requester's Ask about box on their own request page leaves for that request's ask screen, as a lawyer's does",
+   "description": "chat-thread.start names actor.requester in who_may, and its one live way in is the request page's box. Only the lawyer was tried. Doubt: whether the requester's view of a request draws this box is part-4's; if it does not, the case is not-run.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester (actor.requester) through the driver's login command (needs a requester test user)",
+    "the requester has submitted a request 'QA test only - chat-flows - requester ask', key K"
+   ],
+   "steps": [
+    "open /intake",
+    "open the request K",
+    "type 'QA test only - chat-flows - when is this due' in the box labelled Ask about K and press Enter"
+   ],
+   "expected": [
+    "screen: the address path is /intake/K/ask and the address also holds the typed words (URL-encoded)",
+    "screen: no part of the address holds the request's title",
+    "fail if: the address is under /chat or /, or a conversation opens on the master chat"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.start.r.a-request-page-ask-leaves-this-surface",
+     "quote": "start no conversation on this surface"
+    }
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "makes: QA test only - chat-flows - requester ask (a request the requester submits)"
+  },
+  {
+   "id": "qa.api.chat-flows.unshared-junior-lawyer-may-not-read-a-chat",
+   "category": "api",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.playbook-thread",
+   "state": "who-may",
+   "title": "A junior lawyer who was never shared on a lawyer's chat cannot read it by its id",
+   "description": "The backend half of qa.access.chat-flows.job-conversation-deep-link-by-another-person and of chat-thread.playbook-thread.k.who-may: a chat opens only for its starter and the people the starter shared it with. Being in the legal team is not a route in. The case reads one of the lawyer's own existing chats and makes nothing, so it leaves nothing on QA.",
+   "actor": "actor.lawyer-junior",
+   "preconditions": [
+    "actor.lawyer has at least one chat with Clavia on QA (the newest one is used)",
+    "actor.lawyer-junior is not shared on that chat (step 3 checks it: the chat is not in actor.lawyer-junior's own chat list)"
+   ],
+   "steps": [
+    "as the lawyer, list your recent chats and note the newest chat's id",
+    "as the lawyer, read that chat by its id (it is found: the id is real)",
+    "as actor.lawyer-junior, list your own recent chats: the lawyer's chat is not among them",
+    "as actor.lawyer-junior, read the lawyer's chat by its id, and read its record with your access"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "chat.list",
+     "params": {
+      "page": {
+       "offset": 0,
+       "limit": 20
+      },
+      "isBookmarked": false,
+      "aiAgentId": "clavia_agent",
+      "SortBy": {
+       "field": "properties_lastFanMessageTime",
+       "order": "DESC"
+      },
+      "excludePinSpace": true,
+      "excludePinAgent": true
+     },
+     "save": {
+      "c": "$.cases[0].caseId"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.cases": ">=1"
+      },
+      "matches": {
+       "$.cases[0].caseId": "^e_[0-9a-f]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "chat.get",
+     "params": {
+      "keys": [
+       "${c}"
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.object.${c}.id": "${c}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-junior",
+     "read": "chat.list",
+     "params": {
+      "page": {
+       "offset": 0,
+       "limit": 20
+      },
+      "isBookmarked": false,
+      "aiAgentId": "clavia_agent",
+      "SortBy": {
+       "field": "properties_lastFanMessageTime",
+       "order": "DESC"
+      },
+      "excludePinSpace": true,
+      "excludePinAgent": true
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.cases[caseId=${c}]"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer-junior",
+     "read": "chat.get",
+     "params": {
+      "keys": [
+       "${c}"
+      ]
+     },
+     "expect": {
+      "absent": [
+       "$.object.${c}"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer-junior",
+     "read": "chat.read-access",
+     "params": {
+      "id": "${c}",
+      "object_type": "service_hub_case"
+     },
+     "expect": {
+      "absent": [
+       "$.currentUserPermissions",
+       "$.properties"
+      ]
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: actor.lawyer-junior's read of the lawyer's chat by id finds no chat (no object under the chat's id)",
+    "api: actor.lawyer-junior's record read of the chat holds no permissions and none of the chat's properties (subject, messages, runtime context)",
+    "stored: nothing is written; the case makes no record",
+    "fail if: actor.lawyer-junior gets the chat's record, its subject, or any of VIEW, EDIT or CREATE on it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.only-the-starter-may-read-it",
+     "quote": "let only the person who started a conversation read it"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.only-the-starter-may-read-it",
+     "quote": "no role, no seat and no membership of the legal team"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: nothing. Reads the newest existing chat of actor.lawyer.",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "5c86a693f",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.chat-flows.unshared-requester-may-not-read-a-chat",
+   "category": "api",
+   "part": "part-1-chat",
+   "feature": "feat.chat-flows",
+   "action": "chat-thread.playbook-thread",
+   "state": "who-may",
+   "title": "A requester who was never shared on a lawyer's chat cannot read it by its id",
+   "description": "The backend half of qa.access.chat-flows.job-conversation-deep-link-by-another-person and of chat-thread.playbook-thread.k.who-may: a chat opens only for its starter and the people the starter shared it with. A requester with no grant must get nothing. The case reads one of the lawyer's own existing chats and makes nothing, so it leaves nothing on QA.",
+   "actor": "actor.requester-2",
+   "preconditions": [
+    "actor.lawyer has at least one chat with Clavia on QA (the newest one is used)",
+    "actor.requester-2 is not shared on that chat (step 3 checks it: the chat is not in actor.requester-2's own chat list)"
+   ],
+   "steps": [
+    "as the lawyer, list your recent chats and note the newest chat's id",
+    "as the lawyer, read that chat by its id (it is found: the id is real)",
+    "as actor.requester-2, list your own recent chats: the lawyer's chat is not among them",
+    "as actor.requester-2, read the lawyer's chat by its id, and read its record with your access"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "chat.list",
+     "params": {
+      "page": {
+       "offset": 0,
+       "limit": 20
+      },
+      "isBookmarked": false,
+      "aiAgentId": "clavia_agent",
+      "SortBy": {
+       "field": "properties_lastFanMessageTime",
+       "order": "DESC"
+      },
+      "excludePinSpace": true,
+      "excludePinAgent": true
+     },
+     "save": {
+      "c": "$.cases[0].caseId"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.cases": ">=1"
+      },
+      "matches": {
+       "$.cases[0].caseId": "^e_[0-9a-f]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "chat.get",
+     "params": {
+      "keys": [
+       "${c}"
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.object.${c}.id": "${c}"
+      }
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "chat.list",
+     "params": {
+      "page": {
+       "offset": 0,
+       "limit": 20
+      },
+      "isBookmarked": false,
+      "aiAgentId": "clavia_agent",
+      "SortBy": {
+       "field": "properties_lastFanMessageTime",
+       "order": "DESC"
+      },
+      "excludePinSpace": true,
+      "excludePinAgent": true
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.cases[caseId=${c}]"
+      ]
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "chat.get",
+     "params": {
+      "keys": [
+       "${c}"
+      ]
+     },
+     "expect": {
+      "absent": [
+       "$.object.${c}"
+      ]
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "chat.read-access",
+     "params": {
+      "id": "${c}",
+      "object_type": "service_hub_case"
+     },
+     "expect": {
+      "absent": [
+       "$.currentUserPermissions",
+       "$.properties"
+      ]
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: actor.requester-2's read of the lawyer's chat by id finds no chat (no object under the chat's id)",
+    "api: actor.requester-2's record read of the chat holds no permissions and none of the chat's properties (subject, messages, runtime context)",
+    "stored: nothing is written; the case makes no record",
+    "fail if: actor.requester-2 gets the chat's record, its subject, or any of VIEW, EDIT or CREATE on it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.only-the-starter-may-read-it",
+     "quote": "let only the person who started a conversation read it"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.only-the-starter-may-read-it",
+     "quote": "no role, no seat and no membership of the legal team"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: nothing. Reads the newest existing chat of actor.lawyer.",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "5c86a693f",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

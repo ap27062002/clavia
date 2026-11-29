@@ -1,0 +1,2159 @@
+{
+ "feature": "feat.settings-intake",
+ "part": "part-9-settings",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.settings",
+   "state": "empty",
+   "reason": "the Settings modal's own states belong to feat.settings-app, whose case file covers them; this feature has no control or text on it since LB-780, so only its absence is checked (qa.ui.settings-intake.settings-modal-has-no-intake-tab)"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "loading",
+   "reason": "the Settings modal's own states belong to feat.settings-app, whose case file covers them; this feature has no control or text on it since LB-780, so only its absence is checked (qa.ui.settings-intake.settings-modal-has-no-intake-tab)"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "error",
+   "reason": "the Settings modal's own states belong to feat.settings-app, whose case file covers them; this feature has no control or text on it since LB-780, so only its absence is checked (qa.ui.settings-intake.settings-modal-has-no-intake-tab)"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "deleted-item",
+   "reason": "the Settings modal's own states belong to feat.settings-app, whose case file covers them; this feature has no control or text on it since LB-780, so only its absence is checked (qa.ui.settings-intake.settings-modal-has-no-intake-tab)"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "long-content",
+   "reason": "the Settings modal's own states belong to feat.settings-app, whose case file covers them; this feature has no control or text on it since LB-780, so only its absence is checked (qa.ui.settings-intake.settings-modal-has-no-intake-tab)"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "narrow",
+   "reason": "the Settings modal's own states belong to feat.settings-app, whose case file covers them; this feature has no control or text on it since LB-780, so only its absence is checked (qa.ui.settings-intake.settings-modal-has-no-intake-tab)"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "transition",
+   "reason": "the Settings modal's own states belong to feat.settings-app, whose case file covers them; this feature has no control or text on it since LB-780, so only its absence is checked (qa.ui.settings-intake.settings-modal-has-no-intake-tab)"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "keyboard",
+   "reason": "the Settings modal's own states belong to feat.settings-app, whose case file covers them; this feature has no control or text on it since LB-780, so only its absence is checked (qa.ui.settings-intake.settings-modal-has-no-intake-tab)"
+  },
+  {
+   "screen": "screen.settings",
+   "state": "normal",
+   "reason": "covered by qa.access.settings-intake.legal-admin-finds-no-intake-control, which reads every tab as the feature's actor"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "empty",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "loading",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "error",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "deleted-item",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "long-content",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "narrow",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "transition",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "keyboard",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "words",
+   "reason": "the Intake list's states belong to feat.intake-list; this feature owns only the removed Intake settings cog (qa.ui.settings-intake.intake-list-has-no-settings-cog)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "normal",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "empty",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "loading",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "error",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "deleted-item",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "long-content",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "narrow",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "transition",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "keyboard",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.settings-intake (Channels, Request details, Routing rules)",
+   "state": "words",
+   "reason": "gone from the code (LB-780); the book indexes no screen for them (feat.settings-intake.scope.settings-screens)"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "normal",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "empty",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "loading",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "error",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "deleted-item",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "long-content",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "narrow",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "transition",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "keyboard",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  },
+  {
+   "screen": "screen.requester-portal",
+   "state": "words",
+   "reason": "screen.requester-portal is feat.intake-requester-view's screen; this feature only reads the settings row it receives there (qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it), so its states are that feature's cases"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.settings-intake.settings-modal-has-no-intake-tab",
+   "category": "ui",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "screen": "screen.settings",
+   "state": "words",
+   "title": "The Settings modal lists exactly four tabs and none of them is an Intake, Channels, Request details or Routing rules page",
+   "description": "Since LB-780 the old Settings › Intake pages are gone and the book says no screen shows the intake settings. If an old page comes back half-wired, a lawyer reads switches the book says nothing honours.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "open /repository",
+    "press the account row at the foot of the rail, then Settings",
+    "read the side list of the dialog",
+    "press each tab in turn and read its body"
+   ],
+   "expected": [
+    "screen: the side list holds exactly 4 tabs, reading 'General', 'Connectors', 'Skills' and 'Get App & Extension' in that order",
+    "screen: no tab label and no heading in the dialog reads 'Intake', 'Channels', 'Request details' or 'Routing rules'",
+    "fail if: a fifth tab shows, or any tab body draws a cutoff, working days, holidays, due days, acknowledgement or routing rule control"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.settings",
+     "quote": "four tabs, General, Connectors, Skills and Get App & Extension"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.settings-intake.step.read-what-intake-asks-for",
+     "quote": "no screen shows these settings now"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.settings-intake.intake-list-has-no-settings-cog",
+   "category": "ui",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "screen": "screen.intake-list",
+   "state": "normal",
+   "title": "The Intake list shows no Intake settings cog beside New Request",
+   "description": "The cog opened the routing rules, and Part 1 ships with routing switched off, so QA asked for it to go. A cog that comes back leads to a page that no longer exists.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "open /requests",
+    "wait for the list read to settle",
+    "read the controls beside New Request"
+   ],
+   "expected": [
+    "screen: 0 elements with the aria-label 'Intake settings' on the page",
+    "screen: the button 'New Request' is drawn with no cog icon button next to it",
+    "fail if: a cog or any control labelled 'Intake settings' shows, or pressing anything beside New Request navigates to /settings/rules"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.intake-settings",
+     "quote": "the cog beside New Request is removed"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.settings-intake.scope.routing-rules-toggle",
+     "quote": "remove the settings icon, as there is no use of that without routing rules"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.settings-intake.legal-admin-finds-no-intake-control",
+   "category": "access",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "screen": "screen.settings",
+   "state": "who-may",
+   "title": "A legal admin, the one actor this feature names, finds no control in Settings that changes an intake setting or turns a routing rule on or off",
+   "description": "The feature's two steps are gone from the code. The legal admin is the person most likely to look for the routing switch; the book says it is gone, so finding one means a screen came back without its rules.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a legal admin on the QA tenant (Legal access side, Admin level)"
+   ],
+   "steps": [
+    "open /",
+    "press the account row at the foot of the rail, then Settings",
+    "open General, Connectors, Skills and Get App & Extension in turn",
+    "read every switch, box and button in each"
+   ],
+   "expected": [
+    "screen: General holds the Profile boxes and Company name, and no box for a cutoff, timezone, working days, holidays or default due days",
+    "screen: 0 switches in the whole dialog whose label names a routing rule",
+    "fail if: any control in the dialog writes legal_intake_settings columns other than company, or writes a routing rule record"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.settings-intake.step.turn-a-routing-rule-on-or-off",
+     "quote": "no screen turns a rule on or off now"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.settings",
+     "quote": "four tabs, General, Connectors, Skills and Get App & Extension"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.settings-intake.old-intake-addresses-open-the-modal-over-home",
+   "category": "access",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "screen": "screen.settings",
+   "state": "deep-link",
+   "title": "An old /settings/rules, /settings/intake or /settings/channels address opens the Settings modal over Home, on General",
+   "description": "Bookmarks and old links to the intake settings pages still exist. They must land somewhere real rather than on a blank page or a 404. (Was also oracled on code app/src/App.tsx \"Settings is a modal since LB-780: an old /settings link opens it over Home\"; replaced by the book's own words that it opens on General.)",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "open /settings/rules",
+    "read the address and the page",
+    "close the modal",
+    "open /settings/intake, then /settings/channels, reading each the same way"
+   ],
+   "expected": [
+    "screen: after each open the address reads '/' and a dialog labelled 'Settings' is open with 'General' marked as the open tab",
+    "screen: Home is drawn behind the dimmed backdrop",
+    "fail if: any of the three addresses shows a blank page, a not-found page, an old Intake settings page, or a tab other than General"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.settings",
+     "quote": "or by an old `/settings` address, which opens it over Home"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.settings",
+     "quote": "It opens on General"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.settings-intake.back-after-an-old-address-does-not-reopen-it",
+   "category": "access",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "screen": "screen.settings",
+   "state": "back",
+   "title": "Browser Back after an old /settings/rules address returns to the page before it, not to the old address again",
+   "description": "The old address is replaced by Home. If Back returns to /settings/rules, the person is bounced into the modal again and cannot leave with Back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "open /repository",
+    "type /settings/rules into the address bar and press Enter",
+    "close the modal",
+    "press the browser's Back"
+   ],
+   "expected": [
+    "screen: after Back the address reads '/repository' and no Settings dialog is open",
+    "fail if: Back lands on /settings/rules, reopens the Settings dialog, or needs two presses to leave Home"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.settings-intake.a-deleted-request-number-is-never-handed-out-again",
+   "category": "access",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "ripple",
+   "title": "Deleting a test request leaves the counter where it was, and the next request takes the next counter number, never the deleted one",
+   "description": "A person reading RQ numbers assumes they count requests. The counter must not walk back on a delete, or a deleted request's number would name a different request later, which breaks every link and email that quoted it. The agreed proof proof.a-deleted-requests-number-is-never-handed-out-again checks only that the next number is greater; this case adds the exact counter value right after the delete and runs as the assignee, not a legal admin.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "this case runs alone on the tenant, because it raises the one counter every submit claims from",
+    "signed in as a lawyer on the QA tenant; a request a lawyer raises is assigned to them at once, so its Intake list row menu offers Delete",
+    "the run reads nextNumber on the settings row keyed default (N0) before it starts"
+   ],
+   "steps": [
+    "open /requests, press New Request, then Fill in a form",
+    "type 'QA test only - settings-intake - delete me <tag>' in Request Title and press Submit Request; note its number",
+    "on the Intake list press that row's menu, then Delete, then Delete in the confirming dialog",
+    "submit a second request titled 'QA test only - settings-intake - after delete <tag>' the same way; note its number"
+   ],
+   "expected": [
+    "stored: the first request is RQ-N0 and after the delete nextNumber still reads N0 + 1",
+    "stored: the second request is RQ-(N0 + 1), and no stored request other than the deleted one ever held RQ-N0",
+    "screen: the Intake list, with no reload, shows RQ-(N0 + 1) and no RQ-N0",
+    "fail if: nextNumber goes down after the delete, or the second request is given RQ-N0"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.next-number",
+     "quote": "a request being deleted never puts its number back in the pool"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-number-comes-from-a-stored-counter",
+     "quote": "keep the number reserved so it is never handed out"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.delete.x.the-number-stays-used",
+     "quote": "the new request is RQ-1061, because the counter never counts back"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-deleted-requests-number-is-never-handed-out-again",
+    "proof.legal-intake-the-number-comes-from-the-counter"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - delete me <tag> (deleted by the case), QA test only - settings-intake - after delete <tag>",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.settings-intake.two-tabs-submit-at-once-get-two-numbers",
+   "category": "access",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "second-tab",
+   "title": "Two tabs that press Submit Request in the same second get two different numbers and the counter rises by two",
+   "description": "Two lawyers filing at the same moment is ordinary. A shared number would make two requests answer to one handle. The proof row pauses the run by hand; this case does it with two real browsers.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "this case runs alone on the tenant, because it raises the one counter every submit claims from",
+    "signed in as a lawyer in two browser sessions on the QA tenant",
+    "the run reads nextNumber (N0) before it starts"
+   ],
+   "steps": [
+    "in both sessions open /requests, press New Request, then Fill in a form",
+    "type 'QA test only - settings-intake - tab A <tag>' and 'QA test only - settings-intake - tab B <tag>' in Request Title",
+    "press Submit Request in both sessions within 200 ms of each other",
+    "read each confirmation"
+   ],
+   "expected": [
+    "stored: two legal_request rows exist with the two titles, numbered RQ-N0 and RQ-(N0 + 1) in some order",
+    "stored: nextNumber reads N0 + 2",
+    "screen: each confirmation names its own number, and the two numbers differ",
+    "fail if: the two rows share a number, either session shows a request number that was not stored, or a session that was answered busy stored anything"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.three-lost-claims-end-the-run",
+     "quote": "read the counter again and claim again, up to three times in all"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-three-lost-claims-answer-busy-and-store-nothing"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - tab A <tag>, QA test only - settings-intake - tab B <tag>",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it",
+   "category": "access",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "screen": "screen.requester-portal",
+   "state": "who-may",
+   "title": "The requester view's read of the settings row carries no person's name or address in its who-may-ask column",
+   "description": "Every requester's browser receives the whole settings row. The who-may-ask column is marked personal on the cautious side because nobody knows what it holds; if it ever names people, every requester can read them in the network panel. The book asserts nothing about what whoMayAsk holds, so the 'no person in it' read is a judgement; the book quotes only say the whole row reaches the browser and the column is marked personal.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a requester (Non-Legal access side) on the QA tenant who submitted at least one request"
+   ],
+   "steps": [
+    "open /intake/<id>/requester for one of their requests",
+    "read the network response of the legal_intake_settings read"
+   ],
+   "expected": [
+    "api: the read returns 1 row whose key is 'default'",
+    "stored: that row's whoMayAsk is empty, or a single word, and holds no email address and no person's name",
+    "screen: the requester view shows the company name at its top left as the row holds it",
+    "fail if: whoMayAsk holds an email address or names a person, which the book says owes an erase rule before it ships"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.company",
+     "quote": "every requester's and stakeholder's browser receives this whole row on each open"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.who-may-ask",
+     "quote": "It is marked personal on the cautious side"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.every-reader-asks-for-the-one-default-row",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "Every screen that reads the intake settings asks for the one row keyed default and takes one",
+   "description": "The book's one rule here is that there is one settings row. A reader that lists the object instead would pick an arbitrary row the day a second one appears. (was also oracled on code app/src/data/intakeRecords.ts \"value: 'default'\"; the code no longer decides, and the unbacked 'at most 1 row' read was dropped.)",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "open /requests and open any request",
+    "open /playbooks",
+    "read every network read of legal_intake_settings the two pages make"
+   ],
+   "expected": [
+    "api: every read of legal_intake_settings the two pages make carries a filter on properties.key equal to 'default'",
+    "stored: a run-time query finds exactly 1 legal_intake_settings row keyed 'default'",
+    "console: no error line from a legal_intake_settings read",
+    "fail if: any read of the object has no key filter, or the store holds 2 rows keyed default"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.r.one-row-keyed-default",
+     "quote": "have every reader ask for that one row"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "moved to api: qa.api.settings-intake.one-row-keyed-default-and-no-other"
+  },
+  {
+   "id": "qa.flow.settings-intake.the-settings-save-with-no-row-refuses",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "not-found",
+   "title": "The settings window's save, run with no row keyed default, refuses with its own words and writes nothing",
+   "description": "A new environment has no settings row until the seed writes one. A save that made a half row would leave a record every reader then trusts.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run changes the row's key from default to held-<tag> through the store, as the company-save proof does, and sets it back when it ends",
+    "signed in as a legal admin on the QA tenant"
+   ],
+   "steps": [
+    "as the legal admin, run `Legal Intake | Settings` with op 'save', part 'apRules' and value []",
+    "read its answer",
+    "query legal_intake_settings"
+   ],
+   "expected": [
+    "api: the answer has ok false and an error containing 'no settings record'",
+    "api: the answer's design is an empty map",
+    "stored: 0 rows keyed default exist, and the row keyed held-<tag> is unchanged",
+    "fail if: a row keyed default is made, the held row changes, or the answer says ok true"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.x.no-settings-row",
+     "quote": "the run refuses and writes nothing, and its own words say there is no settings record"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.r.one-row-keyed-default",
+     "quote": "shall** refuse a settings run outright, writing nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.x.no-settings-row",
+     "quote": "the window is given an empty set of parts back rather than a half-made one"
+    }
+   ],
+   "covers_proof": [
+    "proof.settings-a-company-save-with-no-settings-row-is-refused"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.a-create-with-no-row-falls-back-on-every-default",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "not-found",
+   "title": "A request submitted while no row is keyed default is dated and numbered from the defaults written into the run",
+   "description": "The book's example says the create run falls back on every default when the row is missing. If it fails instead, a fresh environment cannot take its first request.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run changes the row's key from default to held-<tag> through the store and sets it back when it ends",
+    "only on a tenant whose stored requests hold no RQ-1001; otherwise not-run, because the case would make a second RQ-1001",
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "open /requests, press New Request, then Fill in a form",
+    "type 'QA test only - settings-intake - no row <tag>' in Request Title and press Submit Request",
+    "read the confirmation and query the new row"
+   ],
+   "expected": [
+    "stored: the new legal_request row is numbered RQ-1001",
+    "stored: if its due is set, it is 17:00 Asia/Kolkata on a Monday to Friday date",
+    "screen: the confirmation names RQ-1001",
+    "fail if: the submit fails, a legal_intake_settings row keyed default is created by the run, or the number is anything but RQ-1001"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.x.no-settings-row",
+     "quote": "and a first request number of 1001"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: QA test only - settings-intake - no row <tag>",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.the-one-save-writes-only-its-part",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "The settings window's save writes only the named part of design and leaves every other column of the row as it was",
+   "description": "It is the one write to this row anything a person touches can make. If it touched more, a save of one part would wipe the cutoff, the counter or the company.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "signed in as a legal admin on the QA tenant",
+    "the run reads the whole row before (R0)"
+   ],
+   "steps": [
+    "as the legal admin, run `Legal Intake | Settings` with op 'save', part 'apRules' and value [{\"name\": \"QA test only - settings-intake - <tag>\"}]",
+    "read the answer",
+    "read the row again (R1)",
+    "write R0's design.apRules back"
+   ],
+   "expected": [
+    "api: the answer has ok true and save true",
+    "stored: R1's design.apRules equals the value sent, and R1's design.settings and design.signRules equal R0's",
+    "stored: every other column of R1 (nextNumber, cutoff, timezone, workingDays, holidays, company, detailsByType) equals R0's",
+    "fail if: any column but design changes, or another part of design changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.settings-intake.scope.the-one-save",
+     "quote": "the settings window writing a named part into the `design` column, and nothing else on the row"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.the-settings-save-refuses-a-part-it-does-not-know",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "bad-input",
+   "title": "The settings window's save refuses a part other than settings, signRules or apRules, and a value that is not a list or map",
+   "description": "The code refuses both with its own words, but the book names neither refusal. A wrong part saved anyway would add an unread blob to the one row.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "signed in as a legal admin on the QA tenant"
+   ],
+   "steps": [
+    "run `Legal Intake | Settings` with op 'save', part 'qaTest' and value []",
+    "run it again with part 'apRules' and value 'text'",
+    "read both answers and the row"
+   ],
+   "expected": [
+    "api: the first answer has ok false and error 'part must be settings, signRules or apRules'",
+    "api: the second answer has ok false and error 'value must be the part as the window keeps it'",
+    "stored: the row's design is unchanged after both",
+    "fail if: either run writes the row"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    },
+    {
+     "kind": "code",
+     "ref": "backend/entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_14.json",
+     "quote": "part must be settings, signRules or apRules"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.an-unknown-timezone-dates-in-utc-and-an-empty-one-in-kolkata",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "bad-input",
+   "title": "With the timezone column set to a value that is not a timezone, a due date is set at 17:00 UTC; emptied, at 17:00 Asia/Kolkata",
+   "description": "The timezone decides the hour every due date lands on. A bad value must not stop a submission, and the fallback must be the one the book names, or every due date is hours off. Reviewer: moved from actor.lawyer to actor.requester, because a lawyer-raised request is given no due date at all.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run writes the routing rule 'QA test only - settings-intake - two days' through the store, first in the rule order and switched on, fitting the type Advice and giving 2 working days; it removes that rule when it ends, even when it fails",
+    "the cutoff is set to 23:59 and the holidays to [] for the case",
+    "signed in as a requester, because a request somebody on the legal team raises gets no routing and no due date (legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing), on the QA tenant, on a Monday to Friday"
+   ],
+   "steps": [
+    "set timezone to 'Mars/Olympus'",
+    "open /requests, press New Request, then Fill in a form, type 'Question QA test only - settings-intake - tz bad <tag>' and press Submit Request",
+    "set timezone to empty",
+    "submit 'Question QA test only - settings-intake - tz empty <tag>' the same way",
+    "query both rows' due"
+   ],
+   "expected": [
+    "stored: the first request's due is 17:00 UTC on the second working day after the submit",
+    "stored: the second request's due is 17:00 Asia/Kolkata (11:30 UTC) on the second working day after the submit",
+    "fail if: either submit fails, or either due lands at another hour"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.timezone",
+     "quote": "falls back to Asia/Kolkata when the column is empty, and to UTC when the value is not a timezone it knows"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+     "quote": "so no rule gives it a due date, a handling or a rule name"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-the-due-date-skips-the-cutoff-the-weekend-and-a-holiday"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - two days (rule, removed), two QA test only requests",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.empty-working-days-count-monday-to-friday",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "empty-input",
+   "title": "With the working days list emptied, a due date skips Saturday and Sunday",
+   "description": "An emptied list must not mean every day is a day off, which would loop, or every day is worked, which would date requests on weekends. Reviewer: moved from actor.lawyer to actor.requester, because a lawyer-raised request is given no due date at all.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run writes the routing rule 'QA test only - settings-intake - two days' through the store, first in the rule order and switched on, fitting the type Advice and giving 2 working days; it removes that rule when it ends, even when it fails",
+    "the cutoff is set to 23:59 and the holidays to [] for the case",
+    "signed in as a requester, because a request somebody on the legal team raises gets no routing and no due date (legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing), on the QA tenant, on a Thursday or Friday in the row's timezone"
+   ],
+   "steps": [
+    "set workingDays to []",
+    "open /requests, press New Request, then Fill in a form, type 'Question QA test only - settings-intake - no days <tag>' and press Submit Request",
+    "query the row's due"
+   ],
+   "expected": [
+    "stored: the due is 17:00 in the row's timezone on a Monday or Tuesday: the second Monday-to-Friday day after the submit",
+    "screen: the request's Due date cell on the Intake list reads that date in the form '20 Nov 2026'",
+    "fail if: the submit fails or hangs, or the due falls on a Saturday or Sunday"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.working-days",
+     "quote": "falls back to Monday through Friday when the list is empty"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+     "quote": "so no rule gives it a due date, a handling or a rule name"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - two days (rule, removed), one QA test only request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.an-unreadable-cutoff-is-read-as-five-pm",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "bad-input",
+   "title": "With the cutoff set to words that are not a time, an ask before 17:00 counts from today and one after counts from the next working day",
+   "description": "The cutoff decides which day the count starts. A bad value must fall back to 17:00, not stop the run or move every request a day. Reviewer: moved from actor.lawyer to actor.requester, because a lawyer-raised request is given no due date at all.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run writes the routing rule 'QA test only - settings-intake - two days' through the store, first in the rule order and switched on, fitting the type Advice and giving 2 working days; it removes that rule when it ends, even when it fails",
+    "the holidays are set to [] and workingDays to Monday to Friday for the case",
+    "signed in as a requester, because a request somebody on the legal team raises gets no routing and no due date (legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing), on the QA tenant, on a Monday to Thursday before 16:30 in the row's timezone"
+   ],
+   "steps": [
+    "set cutoff to 'late'",
+    "open /requests, press New Request, then Fill in a form, type 'Question QA test only - settings-intake - cutoff <tag>' and press Submit Request",
+    "query the row's due"
+   ],
+   "expected": [
+    "stored: the due is 17:00 in the row's timezone on the second working day after the day of the submit",
+    "fail if: the submit fails, or the due is one working day later, as it would be for an ask after the cutoff"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.cutoff",
+     "quote": "falls back to 17:00 when the column is empty or cannot be read as a time"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+     "quote": "so no rule gives it a due date, a handling or a rule name"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - two days (rule, removed), one QA test only request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.a-rule-with-no-days-takes-the-default-due-days",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "When the rule that fits names no days, the due date uses the row's default due days, and five working days when that is empty",
+   "description": "Default due days is one of the six columns that really decide what Intake does. If it is ignored, every request routed by a rule with no days is undated or dated wrong. Reviewer: moved from actor.lawyer to actor.requester, because a lawyer-raised request is given no due date at all.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run writes the routing rule 'QA test only - settings-intake - no days' through the store, first and switched on, fitting the type Advice and naming no number of days; it removes it when it ends",
+    "the cutoff is set to 23:59 and the holidays to [] for the case",
+    "signed in as a requester, because a request somebody on the legal team raises gets no routing and no due date (legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing), on the QA tenant, on a Monday to Friday"
+   ],
+   "steps": [
+    "set defaultDueIn to 3",
+    "submit 'Question QA test only - settings-intake - default 3 <tag>' from /requests › New Request › Fill in a form",
+    "set defaultDueIn to empty",
+    "submit 'Question QA test only - settings-intake - default empty <tag>' the same way",
+    "query both rows' due"
+   ],
+   "expected": [
+    "stored: the first request's due is 17:00 in the row's timezone on the third working day after the submit",
+    "stored: the second request's due is 17:00 on the fifth working day after the submit",
+    "fail if: either request has no due, or either lands on another day"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.default-due-in",
+     "quote": "falls back to this column, and then to five working days when it is empty"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+     "quote": "so no rule gives it a due date, a handling or a rule name"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - no days (rule, removed), two QA test only requests",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.a-deal-with-no-currency-takes-the-row-currency-then-gbp",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "empty-input",
+   "title": "An ask carrying a deal value with no currency is stored in the row's currency, and in GBP when the row has none",
+   "description": "The currency column is read by the create run. A deal value with the wrong currency misstates the size of the deal legal is asked to review.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "set currency to 'EUR'",
+    "as the lawyer, submit through `Legal Intake | Create Request (gated)` an ask titled 'QA test only - settings-intake - eur <tag>' with a deal value of 1000 and no currency",
+    "set currency to empty",
+    "submit 'QA test only - settings-intake - gbp <tag>' the same way",
+    "query both rows' deal"
+   ],
+   "expected": [
+    "stored: the first request's deal currency is 'EUR'",
+    "stored: the second request's deal currency is 'GBP'",
+    "fail if: either deal currency is empty or anything else"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.currency",
+     "quote": "The create run falls back to this column, and then to GBP when it is empty too"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: two QA test only requests",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.a-form-request-lists-what-its-type-is-missing",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "A form request of a type the row has details for stores the labels it lacks as missing, and no ready mark",
+   "description": "The details per type are the exact strings the create run matches on and keeps as what a request is missing. A request with the wrong list is chased for the wrong things.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run sets the detailsByType row for Advice to the labels ['QA test only label A <tag>', 'QA test only label B <tag>'] and writes the old row back when it ends",
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "open /requests, press New Request, then Fill in a form",
+    "type 'Question QA test only - settings-intake - details <tag>', tick nothing, attach nothing and press Submit Request",
+    "query the new row's missing and ready"
+   ],
+   "expected": [
+    "stored: missing holds both 'QA test only label A <tag>' and 'QA test only label B <tag>'",
+    "stored: ready is not set to true",
+    "fail if: missing holds the automation's own fallback list instead of the row's labels, or the submit is refused for a missing label"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.details-by-type",
+     "quote": "The create run reads the row whose type matches, and falls back to a list written into the automation"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready",
+     "quote": "is stored with those four on its missing list and no ready flag"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one QA test only request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.raising-the-counter-writes-no-history-of-its-own",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "history",
+   "title": "Submitting a request writes no history row about the settings row, and no activity line names the counter",
+   "description": "The book defines no history record for the settings row. A line that exposed the counter on the thread would show requesters an internal number.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a lawyer on the QA tenant",
+    "the run reads nextNumber (N0) before it starts"
+   ],
+   "steps": [
+    "submit 'QA test only - settings-intake - history <tag>' from /requests › New Request › Fill in a form",
+    "open the request's Activity tab",
+    "query legal_activity rows for the request"
+   ],
+   "expected": [
+    "stored: no legal_activity row for the request has a what text containing 'nextNumber' or 'counter'",
+    "stored: 0 legal_activity rows carry the settings row's id as their request id",
+    "screen: no line on the request's Activity tab contains the word 'counter' or 'nextNumber'",
+    "fail if: any activity line names the counter, or any activity row points at the settings row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.history.none",
+     "quote": "never names the counter it raised"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one QA test only request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.switching-the-acknowledgement-off-changes-nothing-that-runs",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "after",
+   "title": "With ack switched off on the row, a new request's thread and replies are the same as with it on",
+   "description": "The book records that no automation reads the acknowledgement switch, and the developers hold whether it is built. If a run starts reading it, the book must learn that before an admin is told the switch does nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "with ack true, submit 'QA test only - settings-intake - ack on <tag>' and read its Activity tab",
+    "set ack to false",
+    "submit 'QA test only - settings-intake - ack off <tag>' and read its Activity tab"
+   ],
+   "expected": [
+    "screen: the two Activity tabs hold the same number of lines, with the same kinds in the same order",
+    "stored: the two requests' legal_activity rows have the same count and the same ev values in the same order",
+    "fail if: the ack-off request lacks a line the ack-on request has, or the other way round"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.ack",
+     "quote": "no automation reads it, so switching it has no effect on anything that runs"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: two QA test only requests",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.the-routing-rule-record-routes-a-gated-submit",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "A test routing rule written in the routing rule record, first and on, is the rule a form submission ends up routed by",
+   "description": "The decision says the record is the rules. A form submit goes through the gated create, whose Route Request reads the record; if the request ends up routed by the settings window copy instead, edits to the rules change nothing that routes.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run writes the routing rule 'QA test only - settings-intake - record rule' through the store, first in rule order and switched on, fitting the type Advice and naming Sam (a lawyer who does not sign in); it removes it when it ends",
+    "signed in as a requester on the QA tenant"
+   ],
+   "steps": [
+    "open /requests, press New Request, then Fill in a form",
+    "type 'Question QA test only - settings-intake - routing <tag>' and press Submit Request",
+    "query the new row"
+   ],
+   "expected": [
+    "stored: the request's rule name is 'QA test only - settings-intake - record rule' and its owner is Sam",
+    "screen: the Intake list, opened as a lawyer, shows Sam in its Assigned to column for the request",
+    "fail if: the request is routed by any other rule, or by a rule that exists only in design.settings"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "dec.2026-10-30.the-routing-rule-record-is-the-rules",
+     "quote": "the routing rule record is the rules"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.conflict.routing-rules-live-in-two-places",
+     "quote": "it does read the routing-rule record"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - record rule (removed), one QA test only request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.a-rule-switched-off-in-the-record-is-passed-over",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "after",
+   "title": "Switching the test routing rule off in the record means the next submission is not routed by it",
+   "description": "Turning a rule on or off was the one Settings control that wrote. Its screen is gone, but the record still carries the switch and Route Request reads it.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the run writes the routing rule 'QA test only - settings-intake - off rule' through the store, first in rule order, fitting the type Advice and naming Sam, and then sets it off; it removes it when it ends",
+    "signed in as a requester on the QA tenant"
+   ],
+   "steps": [
+    "submit 'Question QA test only - settings-intake - off <tag>' from /requests › New Request › Fill in a form",
+    "query the new row"
+   ],
+   "expected": [
+    "stored: the request's rule name is not 'QA test only - settings-intake - off rule' and its owner is not Sam unless another rule names him",
+    "fail if: the switched-off rule routes the request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits",
+     "quote": "shall** use the first one that is switched on"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - off rule (removed), one QA test only request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.a-direct-create-still-routes-from-the-settings-window",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "linked-gone",
+   "title": "A request made by the assistant's own submit tool, which calls the create run directly, is routed from design.settings and not from the record",
+   "description": "The decision says the copy inside the settings window comes out, but the deployed create run still routes from it when called directly. This case shows the gap is still live, so the PM can see it close. Reviewer: review moved from pm to bug, because dec.2026-10-30.the-routing-rule-record-is-the-rules decides the expected (the record is the rules; the create run is owed a read of it), so a failure is the owed code change, not a PM question. Actor moved to requester, because routing never runs over a lawyer-raised request.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "the routing rule 'QA test only - settings-intake - record rule' exists in the record as in the case above; design.settings holds no rule of that name",
+    "signed in as a requester, because a request somebody on the legal team raises gets no routing and no due date (legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing), on the QA tenant"
+   ],
+   "steps": [
+    "open /, ask Clavia in a new chat to submit a request titled 'Question QA test only - settings-intake - direct <tag>' for advice, and confirm the submit",
+    "query the new row"
+   ],
+   "expected": [
+    "stored: per the decision, the request's rule name is 'QA test only - settings-intake - record rule'",
+    "screen: the chat names the stored number",
+    "fail if: the request is routed by a rule read from design.settings, which is the owed change the decision names"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "dec.2026-10-30.the-routing-rule-record-is-the-rules",
+     "quote": "the create run has to read the routing-rule record"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits",
+     "quote": "so a chat draft submitted that way is routed by this run and not on the server"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one QA test only request",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.send-for-signature-reads-the-signing-column-the-book-calls-unread",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "after",
+   "title": "The request page's Send for signature reads the settings row's signing column, which the book says nothing reads",
+   "description": "The code takes the signing service from legal_intake_settings.signing; the book says no app screen reads or writes it. Either the book or the code is wrong, and the PM decides which.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "a QA test only request with one document exists",
+    "signed in as a lawyer on the QA tenant"
+   ],
+   "steps": [
+    "note the row's signing (G0)",
+    "open the test request and press Select docs for signature; read the dialog",
+    "set signing to {} on the row",
+    "reload, press Select docs for signature again; read the dialog",
+    "write G0 back"
+   ],
+   "expected": [
+    "screen: the dialog opens and offers the same service both times",
+    "stored: signing is G0 again at the end",
+    "fail if: the dialog changes, refuses or names another service once signing is emptied, which shows a reader the book does not name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.signing",
+     "quote": "Nothing in the app and nothing in any automation reads it or writes it"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "const signing = settingsRows?.[0]?.signing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - signing <tag> (request)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.settings-intake.a-run-that-breaks-gives-its-number-back-only-if-still-last",
+   "category": "flow",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "half-way",
+   "title": "A submission undone part way lowers the counter by one only when no later submission has taken the next number",
+   "description": "The undo is the one place a number goes back. Lowering it after another request took the next number would hand a number out twice.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "this case runs alone on the tenant, because it changes the one legal_intake_settings row keyed default that every submit reads; before it starts the run notes the columns it will change and writes them back exactly when it ends, even when it fails",
+    "on the test tenant the run makes `Legal Intake | Create Request (gated)` fail after the row is stored (for example by pausing it and removing the add_doc automation id for one run); not-run when that cannot be arranged",
+    "signed in as a lawyer on the QA tenant",
+    "nextNumber reads N0 before it starts"
+   ],
+   "steps": [
+    "submit 'QA test only - settings-intake - breaks <tag>' with one file attached, so the run breaks after storing",
+    "read what the form says",
+    "query the counter and the requests"
+   ],
+   "expected": [
+    "stored: no legal_request row titled 'QA test only - settings-intake - breaks <tag>' remains, and nextNumber reads N0",
+    "screen: the form says the submission failed and names no number",
+    "fail if: the counter stays at N0 + 1 when no later request took a number, or goes below N0, or the row remains"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-number-comes-from-a-stored-counter",
+     "quote": "Give the number back, only if no later request has taken the next one"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: QA test only - settings-intake - breaks <tag> (removed by the undo)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.settings-intake.one-row-keyed-default-and-no-other",
+   "category": "api",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "The settings store holds exactly one row, and a read keyed default returns that row",
+   "description": "The book's one rule for this record is that there is one settings row keyed default and every reader asks for it. A second row, or a row under another key, means a reader can pick the wrong settings the day it appears. Moved from the browser case: the half that watched the app's own network reads (each read carries the key filter) is now held only by the callmap's settings.read entry, which sends the same filter.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the actors are signed in on the QA tenant; the case changes nothing on the shared settings row and only reads it; every request it reads it made itself"
+   ],
+   "steps": [
+    "read the settings object keyed default",
+    "read the settings object with no filter and count the rows"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "settings.read",
+     "params": {
+      "where": {
+       "key": "default"
+      },
+      "limit": 1
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "equals": {
+       "$.rows[0].key": "default"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "settings.read",
+     "params": {
+      "limit": 5
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": 1,
+       "$.rows[0].key": "default"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: the read keyed default returns 1 row whose key is 'default'",
+    "stored: a read of the object with no filter counts total 1, and that row's key is 'default'",
+    "fail if: the keyed read returns 0 or 2 rows, or the store holds a second row under any key"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.r.one-row-keyed-default",
+     "quote": "have every reader ask for that one row"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "merged_into_me": [
+    "qa.flow.settings-intake.every-reader-asks-for-the-one-default-row"
+   ],
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "a49fff823",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.settings-intake.a-requester-reads-the-row-with-no-address-in-who-may-ask",
+   "category": "api",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "screen": "screen.requester-portal",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A requester's read of the settings row returns the one row, and its who-may-ask column holds no email address",
+   "description": "Every requester's browser receives the whole settings row. The who-may-ask column is marked personal on the cautious side; if it ever holds an address, every requester can read it. The api twin proves the read and the stored value without the requester view's screen.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the actors are signed in on the QA tenant; the case changes nothing on the shared settings row and only reads it; every request it reads it made itself"
+   ],
+   "steps": [
+    "as the requester, read the settings object keyed default"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "settings.read",
+     "params": {
+      "where": {
+       "key": "default"
+      },
+      "limit": 1
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "equals": {
+       "$.rows[0].key": "default"
+      },
+      "matches": {
+       "$.rows[0].whoMayAsk": "^[^@]*$"
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's read returns 1 row whose key is 'default'",
+    "stored: that row's whoMayAsk holds no '@', so no email address",
+    "fail if: the requester is refused the row, gets a second row, or whoMayAsk holds an email address"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.company",
+     "quote": "every requester's and stakeholder's browser receives this whole row on each open"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.who-may-ask",
+     "quote": "It is marked personal on the cautious side"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "twin_of": "qa.access.settings-intake.the-requester-view-gets-the-row-with-no-person-in-it",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "a49fff823",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.settings-intake.a-deleted-request-leaves-the-counter-and-its-number-stays-used",
+   "category": "api",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "ripple",
+   "title": "Deleting a request does not walk the counter back, the deleted number reads not found, and the next request gets a different number",
+   "description": "A deleted request's number must stay used for good. If the counter goes back on a delete, a link or email that quoted the number later opens a different request. The api twin reads the stored counter right after the delete, as the lawyer who raised and deleted the request.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the actors are signed in on the QA tenant; the case changes nothing on the shared settings row and only reads it; every request it reads it made itself"
+   ],
+   "steps": [
+    "read nextNumber on the row keyed default (N0)",
+    "the lawyer files a request and deletes it",
+    "read nextNumber again",
+    "read the deleted number",
+    "file a second request"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "settings.read",
+     "params": {
+      "where": {
+       "key": "default"
+      },
+      "limit": 1
+     },
+     "save": {
+      "n0": "$.rows[0].nextNumber"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.rows[0].nextNumber": "^\\d+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - settings-intake - ${run} - delete me",
+      "type": "Contract review",
+      "source": "form",
+      "papers": []
+     },
+     "save": {
+      "a": "$.id",
+      "an": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-\\d+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request.delete",
+     "params": {
+      "id": "${a}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "settings.read",
+     "params": {
+      "where": {
+       "key": "default"
+      },
+      "limit": 1
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.rows[0].nextNumber": "^(?!${n0}$)\\d+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${an}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - settings-intake - ${run} - after delete",
+      "type": "Contract review",
+      "source": "form",
+      "papers": []
+     },
+     "save": {
+      "b": "$.id",
+      "bn": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-\\d+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get",
+     "params": {
+      "request_key": "${bn}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.row.number": "^(?!${an}$)RQ-\\d+$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${b}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${a}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: after the delete, nextNumber on the row keyed default is not back at N0, the value read before the first request",
+    "api: a read of the deleted number answers not found",
+    "stored: the second request's number is not the deleted request's number",
+    "fail if: nextNumber returns to N0 after the delete, or the second request is given the deleted number"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.next-number",
+     "quote": "a request being deleted never puts its number back in the pool"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-number-comes-from-a-stored-counter",
+     "quote": "keep the number reserved so it is never handed out"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-the-number-comes-from-the-counter"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - <run> - delete me (deleted by the case) and - after delete (deleted by the cleanup), by actor.lawyer",
+   "status": "active",
+   "twin_of": "qa.access.settings-intake.a-deleted-request-number-is-never-handed-out-again",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "a49fff823",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.settings-intake.two-creates-at-once-get-two-numbers",
+   "category": "api",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "same-time",
+   "title": "Two requests filed at the same moment are both stored, with two different numbers",
+   "description": "Two people filing at once is ordinary. A shared number would make two requests answer to one handle. The api twin sends both creates at the same moment with no browser.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the actors are signed in on the QA tenant; the case changes nothing on the shared settings row and only reads it; every request it reads it made itself"
+   ],
+   "steps": [
+    "the lawyer and the requester each file a request at the same moment",
+    "read the second back by its number"
+   ],
+   "api_steps": [
+    {
+     "parallel": [
+      {
+       "as": "actor.lawyer",
+       "call": "request.create",
+       "params": {
+        "title": "QA test only - settings-intake - ${run} - same time A",
+        "type": "Contract review",
+        "source": "form",
+        "papers": []
+       },
+       "save": {
+        "a": "$.id",
+        "an": "$.number"
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.number": "^RQ-\\d+$"
+        }
+       }
+      },
+      {
+       "as": "actor.requester",
+       "call": "request.create",
+       "params": {
+        "title": "QA test only - settings-intake - ${run} - same time B",
+        "type": "Contract review",
+        "source": "form",
+        "papers": []
+       },
+       "save": {
+        "b": "$.id",
+        "bn": "$.number"
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.number": "^RQ-\\d+$"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get",
+     "params": {
+      "request_key": "${bn}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.title": "QA test only - settings-intake - ${run} - same time B"
+      },
+      "matches": {
+       "$.row.number": "^(?!${an}$)RQ-\\d+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get",
+     "params": {
+      "request_key": "${an}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.title": "QA test only - settings-intake - ${run} - same time A"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${a}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${b}"
+     }
+    }
+   ],
+   "expected": [
+    "api: both creates answer with a number and no error",
+    "stored: each number reads back the request with its own title, and the two numbers differ",
+    "fail if: either create is refused or answered busy, or the two requests share a number"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.three-lost-claims-end-the-run",
+     "quote": "read the counter again and claim again, up to three times in all"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-three-lost-claims-answer-busy-and-store-nothing"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - <run> - same time A (actor.lawyer) and - same time B (actor.requester), both deleted by the cleanup",
+   "status": "active",
+   "twin_of": "qa.access.settings-intake.two-tabs-submit-at-once-get-two-numbers",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "a49fff823",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.settings-intake.raising-the-counter-writes-no-activity-line",
+   "category": "api",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "history",
+   "title": "Filing a request writes no activity line naming the counter, and none against the settings row",
+   "description": "The book defines no history record for the settings row. A line that named the counter on the request's thread would show requesters an internal number. The api twin reads the stored activity rows with no Activity tab.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the actors are signed in on the QA tenant; the case changes nothing on the shared settings row and only reads it; every request it reads it made itself"
+   ],
+   "steps": [
+    "read the row keyed default and keep its id",
+    "the lawyer files a request",
+    "read the request's activity",
+    "read activity for the settings row's id"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "settings.read",
+     "params": {
+      "where": {
+       "key": "default"
+      },
+      "limit": 1
+     },
+     "save": {
+      "sid": "$.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - settings-intake - ${run} - history",
+      "type": "Contract review",
+      "source": "form",
+      "papers": []
+     },
+     "save": {
+      "r": "$.id",
+      "rn": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-\\d+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${r}",
+      "limit": 100
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": ">=1"
+      },
+      "matches": {
+       "$.rows": "^(?![\\s\\S]*(nextNumber|counter))"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${sid}",
+      "limit": 100
+     },
+     "expect": {
+      "absent": [
+       "$.rows[0]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the request's activity rows (at least 1) hold no text 'nextNumber' or 'counter'",
+    "stored: 0 activity rows are stored against the settings row's id",
+    "fail if: any activity line names the counter, or any activity row points at the settings row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.history.none",
+     "quote": "never names the counter it raised"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - <run> - history, by actor.lawyer (deleted by the cleanup)",
+   "status": "active",
+   "twin_of": "qa.flow.settings-intake.raising-the-counter-writes-no-history-of-its-own",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "a49fff823",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.settings-intake.a-form-request-is-missing-the-labels-the-row-holds-for-its-type",
+   "category": "api",
+   "part": "part-9-settings",
+   "feature": "feat.settings-intake",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "A form NDA filed with no details is stored with the row's NDA labels as missing, and no ready mark",
+   "description": "The details per type are the exact strings the create run matches on and keeps as what a request is missing. This case reads the labels the live row holds for NDA, so it needs no change to the shared row; the browser case that writes its own labels keeps the half that tells the row's list from the automation's fallback list.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the actors are signed in on the QA tenant; the case changes nothing on the shared settings row and only reads it; every request it reads it made itself"
+   ],
+   "steps": [
+    "read the NDA labels on the row keyed default",
+    "the requester files an NDA from the form with no details",
+    "read the request back as the legal admin"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "settings.read",
+     "params": {
+      "where": {
+       "key": "default"
+      },
+      "limit": 1
+     },
+     "save": {
+      "f": "$.rows[0].detailsByType[type=NDA].fields"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows[0].detailsByType[type=NDA].fields": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - settings-intake - ${run} - details",
+      "type": "NDA",
+      "source": "form",
+      "papers": []
+     },
+     "save": {
+      "r": "$.id",
+      "rn": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.request.missing": "${f}"
+      },
+      "absent": [
+       "$.request.ready"
+      ]
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get",
+     "params": {
+      "request_key": "${rn}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.missing": "${f}"
+      },
+      "absent": [
+       "$.row.ready"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the new request's missing list equals the labels the row keyed default holds for NDA, in the same order",
+    "stored: the request has no ready mark",
+    "fail if: missing holds any other list, is empty, or ready is set"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.f.details-by-type",
+     "quote": "The create run reads the row whose type matches, and falls back to a list written into the automation"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready",
+     "quote": "is stored with those four on its missing list and no ready flag"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - settings-intake - <run> - details, by actor.requester (deleted by the cleanup)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "a49fff823",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

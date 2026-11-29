@@ -1,0 +1,3219 @@
+{
+ "feature": "feat.intake-triage",
+ "part": "part-4-requests",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.request-page",
+   "state": "loading",
+   "reason": "the request page's loading is feat.intake-work's; triage adds no read of its own to it"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "error",
+   "reason": "the request page's failed read is feat.intake-work's (This request could not be loaded); triage adds no read"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "narrow",
+   "reason": "the Details card at 1024 and 768 is feat.intake-work's; the triage rows sit in the same card"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "transition",
+   "reason": "no triage control opens, closes or moves anything on the request page any more (both are gone)"
+  },
+  {
+   "screen": "screen.request-page",
+   "state": "keyboard",
+   "reason": "the two triage controls are gone; the More actions menu's keyboard order is feat.intake-work's"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "empty",
+   "reason": "the list with no rows is feat.intake-list's; triage adds no empty state"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "loading",
+   "reason": "the list's reads are feat.intake-list's; the assignee menu's Loading people… is feat.intake-work's"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "long-content",
+   "reason": "the longest owner name in the cell is feat.intake-list's; triage writes no other list text"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "narrow",
+   "reason": "the list at 1024 and 768 is feat.intake-list's"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "transition",
+   "reason": "the assignee menu opening is feat.intake-work's; triage adds no transition"
+  },
+  {
+   "screen": "screen.intake-list",
+   "state": "keyboard",
+   "reason": "the assignee menu's keyboard is feat.intake-work's; triage adds no control to the list"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.intake-triage.request-menu-has-no-reroute-or-check",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "normal",
+   "title": "The request page's More actions menu offers neither Run the routing rules again nor Check what is missing",
+   "description": "Both triage controls were taken out (LB-440, LB-428 for the re-route; LB-72 and LB-426 for the check). A lawyer who still finds either would start a run the book says nothing reaches any more.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake as the lawyer and press the test request's row",
+    "press More actions (the kebab at the top right)",
+    "read every item of the menu"
+   ],
+   "expected": [
+    "screen: no menu item reads 'Run the routing rules again' or 'Run the Routing Rules Again', in any case",
+    "screen: no menu item reads 'Check what is missing'",
+    "screen: the menu includes items reading exactly 'Open Requester View', 'Share' and 'Copy Link'",
+    "fail if: either triage item is drawn, even disabled"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-reroute",
+     "quote": "gone from the code: taken out of the request menu by LB-440 and LB-428"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-check",
+     "quote": "It was an item of the request menu, which holds six items today and none of them checks"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.intake-triage.scope.check-again",
+     "quote": "asking for the missing-details check again from the request page"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-share",
+     "quote": "the request menu, after Open Requester View"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (a request through Fill in a form)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.overview-has-no-what-legal-still-needs",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "normal",
+   "title": "The Overview tab has no What legal still needs block and no Check again button",
+   "description": "The PM took the block and its Check again off the Overview tab (LB-426); what is missing now lives in the AI summary. A block that came back would show a list nothing keeps up to date.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the Overview tab and wait for it to settle"
+   ],
+   "expected": [
+    "screen: no heading or text on the Overview tab reads 'What legal still needs'",
+    "screen: no button reads 'Check again' or 'Checking…'",
+    "screen: no line reads 'Nothing is missing'",
+    "fail if: any of the three is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.check-again",
+     "quote": "taken off the Overview tab with the What legal still needs block by LB-426"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-check-details.t.nothing-missing",
+     "quote": "no longer shown: the block left the Overview tab with LB-426"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared with the case above)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.details-handled-by-a-lawyer",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "normal",
+   "title": "A request no rule fitted shows Handled by A lawyer on the Details tab",
+   "description": "Handling says how much Clavia does alone. With the rules off in Part 1, every routed request falls to the lawyer handling; a wrong label tells legal Clavia is doing work it is not.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the Details tab",
+    "read the Handled by row"
+   ],
+   "expected": [
+    "screen: the Handled by row reads exactly 'A lawyer'",
+    "stored: the request's handling is 'lawyer'",
+    "fail if: the row reads 'Clavia, end to end' or 'Clavia first, then a lawyer', shows a raw code such as 'lawyer' or 'ai', or is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "kind.legal-request-handling",
+     "quote": "The request page shows it as Handled by"
+    },
+    {
+     "kind": "book",
+     "ref": "kind.legal-request-handling.lawyer",
+     "quote": "is also what a request gets when no routing rule fits it"
+    },
+    {
+     "kind": "book",
+     "ref": "kind.legal-request-handling.lawyer",
+     "quote": "A lawyer"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.ai-summary-needed-point",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "words",
+   "title": "What a request still lacks is shown as the AI summary's Needed point",
+   "description": "With the Check again block gone, the AI summary is the one place legal reads what is still missing. If the Needed point is absent, legal starts work without knowing a detail is outstanding.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' made through Submit with AI whose stored missing list holds at least one label (the run reads the list first; if it is empty the case is not-run, not a pass)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "on the Overview tab, open AI Summary if it is folded",
+    "read the summary's points"
+   ],
+   "expected": [
+    "screen: the AI Summary holds a point headed 'Needed'",
+    "screen: the Needed point names each label in the stored missing list (compare word by word, ignoring case)",
+    "fail if: the stored missing list is not empty and no Needed point is drawn, or the point names a detail the list does not hold"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.check-again",
+     "quote": "what is still missing is shown as the AI summary's Needed point"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-check-details.t.ai-summary",
+     "quote": "AI Summary, with what is still needed from the requester inside it"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "'AI Summary'"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 2 (a request through Submit with AI)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.where-the-date-came-from-words",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "words",
+   "title": "A due date the requester asked for says so on the Details tab",
+   "description": "The book records the requester as the due source even when the rule's floor moved the date. The words on the Details tab are the code's alone; the book names no screen words for the due source.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' made through Submit with AI by the QA requester, asking for it by a working day 20 days ahead, so its due source is stored as requester"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the Details tab",
+    "read the Where the date came from row"
+   ],
+   "expected": [
+    "stored: the request's dueSource is 'requester'",
+    "screen: the Where the date came from row reads exactly 'the date the requester asked for'",
+    "fail if: the row is missing while dueSource is 'requester', or reads 'set by a routing rule'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored",
+     "quote": "put the person who asked down as where the date came from"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/common.tsx",
+     "quote": "requester: 'the date the requester asked for'"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-date-the-person-asked-for-is-kept-and-floored"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 3 (a request through Submit with AI)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.due-source-row-absent-when-unrecorded",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "empty",
+   "title": "With no due source stored, the Details tab draws no Where the date came from row and the header's Due hint says it is not recorded",
+   "description": "The code hides the row when nothing is recorded and puts a hint on the header's Due. The book names neither, so a failure here is a question for the PM, not a bug.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' whose stored dueSource is empty (a request a lawyer raised, which no routing rule runs over)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the Details tab",
+    "hover the Due text in the header and read its title"
+   ],
+   "expected": [
+    "stored: the request's dueSource is empty",
+    "screen: the Details tab holds no row labelled 'Where the date came from'",
+    "screen: the header Due element's title reads 'where this date came from is not recorded'",
+    "fail if: the row is drawn with an empty value, or the hint claims a source the record does not hold"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/common.tsx",
+     "quote": "'where this date came from is not recorded'"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "'Where the date came from'"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 4 (a request the lawyer raises through Fill in a form)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.routed-by-cell",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "words",
+   "title": "The Details tab's Routed by row names the rule that routed the request",
+   "description": "Routed by is drawn by the code from the stored rule name; no book screen row names it. Legal reads it to know why the request landed where it did.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the run notes the routing rule list as it stands (R0), writes the rule 'QA test only - intake-triage - rule <n>' through the store first in the list and switched on, fitting the type NDA and naming the QA lawyer, with lawyer handling and 3 working days, and puts the list back exactly as R0 when the case ends, even when it fails",
+    "a test NDA request 'QA test only - intake-triage - <n>' submitted by the QA requester after the rule is written"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the Details tab",
+    "read the Routed by row"
+   ],
+   "expected": [
+    "stored: the request's ruleName is 'QA test only - intake-triage - rule <n>'",
+    "screen: the Routed by row reads exactly 'QA test only - intake-triage - rule <n>'",
+    "fail if: the row is blank or shows a rule key instead of the name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits",
+     "quote": "the rule's own name"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestPage.tsx",
+     "quote": "cell('Routed by', r.rule_name ?? null)"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-non-legal-admin-raises-a-request-and-it-is-routed"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: one routing rule (removed after) and QA test only - intake-triage - 5",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.routed-by-long-rule-name",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "long-content",
+   "title": "A 200-character rule name in Routed by wraps inside the Details card",
+   "description": "Rule names are free text in Settings. A long one must not push the Details card wider than the page.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the run notes the routing rule list as it stands (R0), writes the rule a rule named 'QA test only - intake-triage - long ' followed by letters up to 200 characters through the store first in the list and switched on, fitting the type NDA and naming the QA lawyer, with lawyer handling and 3 working days, and puts the list back exactly as R0 when the case ends, even when it fails",
+    "a test NDA request 'QA test only - intake-triage - <n>' submitted by the QA requester after the rule is written"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer at 1280 wide",
+    "press the Details tab"
+   ],
+   "expected": [
+    "screen: the Routed by row holds the full 200 characters (text read equals the stored name)",
+    "screen: document.documentElement.scrollWidth equals its clientWidth (no horizontal page scroll)",
+    "fail if: the name is cut with no way to read it, or the card overflows its column"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: one routing rule (removed after) and QA test only - intake-triage - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.routed-by-after-the-rule-is-gone",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "state": "deleted-item",
+   "title": "After its routing rule is deleted, the request's Routed by still reads the name it was routed by",
+   "description": "The request keeps a copy of the rule's name, not a link the book says reads as gone. Whether a deleted rule should read as deleted (conv.deleted-link) is not said anywhere, so this is for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the run notes the routing rule list as it stands (R0), writes the rule 'QA test only - intake-triage - rule <n>' through the store first in the list and switched on, fitting the type NDA and naming the QA lawyer, with lawyer handling and 3 working days, and puts the list back exactly as R0 when the case ends, even when it fails",
+    "a test NDA request 'QA test only - intake-triage - <n>' submitted by the QA requester while the rule is on",
+    "then the run removes the rule from the list (putting the list back as R0)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the Details tab",
+    "read the Routed by row"
+   ],
+   "expected": [
+    "stored: the request's ruleName is still 'QA test only - intake-triage - rule <n>'",
+    "screen: the Routed by row reads 'QA test only - intake-triage - rule <n>', with or without a mark that the rule is gone",
+    "fail if: the page errors, the row shows a raw id, or reads 'not found'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-route-request~obj-lb-request.l.rule",
+     "quote": "the rule row itself is only read"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: one routing rule (removed during the case) and QA test only - intake-triage - 7",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.no-intake-settings-cog",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.intake-list",
+   "state": "normal",
+   "title": "The Intake list has no Intake settings cog beside New Request",
+   "description": "The cog opened the routing rules, which Part 1 ships switched off; QA asked for it to go (LB-440).",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)"
+   ],
+   "steps": [
+    "open /intake as the lawyer",
+    "read the controls beside New Request"
+   ],
+   "expected": [
+    "screen: no element has the aria-label 'Intake settings'",
+    "screen: no link or button on the page leads to /settings/rules",
+    "fail if: the cog is drawn, hidden or not"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.intake-settings",
+     "quote": "the cog beside New Request is removed"
+    },
+    {
+     "kind": "book",
+     "ref": "q.legal-activity-the-routing-line-and-the-settings-button-go",
+     "quote": "the settings button is removed"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.assignee-menu-has-no-reroute",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.intake-list",
+   "state": "normal",
+   "title": "The list's assignee menu lists legal people and Remove assignee, never Run the routing rules again",
+   "description": "LB-72 swapped the re-route item for a person picker. The two are opposite answers to who owns a request; both showing would let one undo the other.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake as the legal admin",
+    "press the owner cell (Unassigned) of the test request's row",
+    "read every item"
+   ],
+   "expected": [
+    "screen: the menu is titled 'Assign an attorney' and has a search box",
+    "screen: no item reads 'Run the routing rules again'",
+    "fail if: a re-route item is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.assignee-reroute",
+     "quote": "LB-72 took the re-route item out of the assignee menu"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.assignee-option",
+     "quote": "the assignee menu, titled Assign an attorney, with a search box"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.assignee-menu-suggests-the-rule-owner",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.intake-list",
+   "state": "normal",
+   "title": "While nobody has a request, the owner its routing rule names is marked Suggested in the assignee menu",
+   "description": "The suggestion is what is left of routing for a legal admin handing work out by hand. A wrong or missing mark sends confidential work to the wrong person.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin)",
+    "the run notes the routing rule list as it stands (R0), writes the rule 'QA test only - intake-triage - rule <n>' through the store first in the list and switched on, fitting the type NDA and naming the QA lawyer as its owner, with lawyer handling and 3 working days, and puts the list back exactly as R0 when the case ends, even when it fails",
+    "a test NDA request 'QA test only - intake-triage - <n>' submitted by the QA requester, then made Unassigned by the legal admin with Remove assignee"
+   ],
+   "steps": [
+    "open /intake as the legal admin",
+    "press the owner cell of the test request's row",
+    "read the QA lawyer's item"
+   ],
+   "expected": [
+    "screen: the QA lawyer's item carries the mark 'Suggested'",
+    "screen: exactly 1 item carries 'Suggested'",
+    "fail if: no item is marked, or someone not named by the rule is"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.assignee-option",
+     "quote": "the owner of the routing rule that matched it marked Suggested while nobody has it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one routing rule (removed after) and QA test only - intake-triage - 8",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.unassigned-words-in-the-owner-cell",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.intake-list",
+   "state": "words",
+   "title": "A request no rule fitted reads Unassigned in its owner cell, and a lawyer gets no menu on it",
+   "description": "Unassigned is the one visible result of the fallback in Part 1. A lawyer who is not a legal admin sees who has it with no control.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake as the lawyer",
+    "find the test request's row and read its owner cell",
+    "press the owner cell"
+   ],
+   "expected": [
+    "screen: the owner cell reads exactly 'Unassigned'",
+    "screen: pressing it opens no menu: no element titled 'Assign an attorney' is drawn",
+    "fail if: the cell is blank, shows a raw id, or opens the Assign an attorney menu for the lawyer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.assignee-button",
+     "quote": "the assignee's name, or Unassigned"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.assignee-button",
+     "quote": "anyone else, the assignee included, sees who has it with no control"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.suggested-mark-when-rules-cannot-be-read",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.intake-list",
+   "state": "error",
+   "title": "When the routing rules cannot be read, the assignee menu still offers the legal people, with no Suggested mark",
+   "description": "The menu reads the routing rules only to mark a suggestion. The book does not say what the menu shows when that read fails, so the expected here is a judgement for the PM.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake as the legal admin with the driver failing every read of the routing rules (HTTP 500)",
+    "press the owner cell of the test request's row"
+   ],
+   "expected": [
+    "screen: the menu lists at least 1 legal person and the Assign to… search box",
+    "screen: no item carries 'Suggested'",
+    "console: no uncaught error",
+    "fail if: the menu is empty, spins for more than 10 seconds, or the page shows an error page"
+   ],
+   "oracle": [
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/common.tsx",
+     "quote": "const { data: rules } = useRoutingRules()"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.intake-triage.suggested-owner-off-the-legal-side-is-not-offered",
+   "category": "ui",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.intake-list",
+   "state": "deleted-item",
+   "title": "A rule owner who is not on the legal side is neither offered nor suggested",
+   "description": "Only legal-side people may be given a request. A rule written before someone left the legal side must not slip them back in through the Suggested mark.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin)",
+    "the run notes the routing rule list as it stands (R0), writes the rule 'QA test only - intake-triage - rule <n>' through the store first in the list and switched on, fitting the type NDA and naming the QA requester (not on the legal side) as its owner, with lawyer handling and 3 working days, and puts the list back exactly as R0 when the case ends, even when it fails",
+    "a test NDA request 'QA test only - intake-triage - <n>' submitted by the QA requester; if routing gave it an owner, the legal admin presses its owner cell and Remove assignee, so it reads 'Unassigned' before the steps start"
+   ],
+   "steps": [
+    "open /intake as the legal admin",
+    "press the owner cell of the test request's row",
+    "type the QA requester's name in Assign to…"
+   ],
+   "expected": [
+    "screen: no item names the QA requester",
+    "screen: no item carries 'Suggested'",
+    "fail if: the QA requester is offered or marked Suggested"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.assign.r.only-the-legal-side-may-be-picked",
+     "quote": "Only somebody on the legal side may be given a request"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.assignee-option",
+     "quote": "one item per user of the app on the Legal side"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one routing rule (removed after) and QA test only - intake-triage - 9",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-triage.fallback-leaves-it-new-unassigned-three-days",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "happy",
+   "title": "With the rules off, a requester's submission arrives New, Unassigned, handled by a lawyer, due in three working days",
+   "description": "This is the whole of routing as Part 1 ships it. Adds to the proof row the list's due date and the request page header, read by the lawyer who picks it up.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the tenant's routing rules are as Part 1 ships them (every rule off)"
+   ],
+   "steps": [
+    "in a second session as the QA requester, open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - intake-triage - 10' in Request Title, pick no file and press Submit Request",
+    "read the confirmation toast and note the number RQ-n it names",
+    "as the lawyer, open /intake and find RQ-n",
+    "open RQ-n"
+   ],
+   "expected": [
+    "screen: the confirmation toast names RQ-n, the number stored on the new request, and its line contains the words 'waits in Unassigned' and names no person",
+    "stored: RQ-n's status is 'new', assignee and assigneeName empty, handling 'lawyer'",
+    "stored: RQ-n's due is 17:00 in the settings timezone on the third working day after the submit (the settings' working days and holidays read at run time)",
+    "screen: the list row shows RQ-n with status 'New', owner cell 'Unassigned', and that due date",
+    "screen: the request page header shows status 'New' and owner 'Unassigned'",
+    "fail if: the toast names a person or a number the record does not hold, RQ-n is given an owner, its status moves off New, or its due date is any other day"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.intake-part-1-ships-with-the-rules-switched-off",
+     "quote": "a request arrives unassigned with three working days to run"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status",
+     "quote": "leave its status at the opening one"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.counts-the-due-date-in-working-days",
+     "quote": "set the date at five in the afternoon of the workspace's own timezone"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submitted-toast",
+     "quote": "the request number, then either a name saying who has it or the words that it waits in Unassigned"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 10",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.flow.intake-triage.no-fit-confirmation-says-it-waits-in-unassigned"
+   ]
+  },
+  {
+   "id": "qa.flow.intake-triage.no-fit-confirmation-says-it-waits-in-unassigned",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "after",
+   "title": "The confirmation after a submission no rule fits says it waits in Unassigned",
+   "description": "No rule fitting is a real outcome; the screen must say so rather than name a person. The words are the code's; the book's screen-text row says what they mean.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the tenant's routing rules are as Part 1 ships them (every rule off)"
+   ],
+   "steps": [
+    "in a second session as the QA requester, open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - intake-triage - 11' in Request Title and press Submit Request",
+    "read the toast that appears"
+   ],
+   "expected": [
+    "screen: the toast's title reads '<RQ-n> is submitted' with the stored number",
+    "screen: the toast's line reads exactly 'It waits in Unassigned.'",
+    "stored: RQ-n's assignee is empty",
+    "fail if: the toast names a person, or names a number the record does not hold"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submitted-toast",
+     "quote": "the request number, then either a name saying who has it or the words that it waits in Unassigned"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.intake-triage.scope.no-rule-fits",
+     "quote": "the screen says so when it confirms the submission"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/intake/RequestForm.tsx",
+     "quote": "'It waits in Unassigned.'"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 11",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "duplicates qa.flow.intake-triage.fallback-leaves-it-new-unassigned-three-days (same requester submit through Fill in a form with the rules off); its confirmation read is folded into that case, and proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned already reads the same confirmation"
+  },
+  {
+   "id": "qa.flow.intake-triage.routed-confirmation-names-the-owner",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "happy",
+   "title": "When a rule fits, the confirmation names the person it went to and the list shows them",
+   "description": "The toast is read from the server's routing answer since LB-113. A toast that names one person while the record holds another tells the requester the wrong owner.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the run notes the routing rule list as it stands (R0), writes the rule 'QA test only - intake-triage - rule <n>' through the store first in the list and switched on, fitting the type NDA and naming the QA lawyer, with lawyer handling and 3 working days, and puts the list back exactly as R0 when the case ends, even when it fails"
+   ],
+   "steps": [
+    "in a second session as the QA requester, open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - intake-triage - 12', press Our templates, tick Mutual NDA, press Done, press Submit Request",
+    "read the toast",
+    "as the lawyer, open /intake and find the request"
+   ],
+   "expected": [
+    "screen: the toast's line reads '<the QA lawyer's name> has it.'",
+    "stored: the request's assigneeName is the QA lawyer's name and ruleName is 'QA test only - intake-triage - rule <n>'",
+    "screen: the list row's owner cell reads the QA lawyer's name",
+    "fail if: the toast says it waits in Unassigned, or names anyone else"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submitted-toast",
+     "quote": "the request number, then either a name saying who has it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits",
+     "quote": "use the first one that is switched on and every one of whose conditions fits"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-non-legal-admin-raises-a-request-and-it-is-routed"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: one routing rule (removed after) and QA test only - intake-triage - 12",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs proof.legal-intake-a-non-legal-admin-raises-a-request-and-it-is-routed with nothing added: same requester actor, a rule that fits, and the same three reads (confirmation names the owner, stored assigneeName and ruleName, list Assigned to column)"
+  },
+  {
+   "id": "qa.flow.intake-triage.legal-raised-request-is-not-routed",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "happy",
+   "title": "A request the lawyer raises is theirs at once, with no rule name, no handling and no due date from routing",
+   "description": "Routing leaves a request legal raised alone. Adds to the proof rows the toast and the Details tab as the raiser reads them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)"
+   ],
+   "steps": [
+    "open /intake as the lawyer, press New Request, then Fill in a form",
+    "type 'QA test only - intake-triage - 13' in Request Title and press Submit Request",
+    "read the toast",
+    "open the request's Details tab"
+   ],
+   "expected": [
+    "screen: the toast's line reads '<the lawyer's own name> has it.'",
+    "stored: assigneeName is the lawyer's name; ruleName, handling and dueSource are empty; due is empty",
+    "screen: the Details tab draws no Routed by value and no Where the date came from row",
+    "fail if: the toast says it waits in Unassigned, or any routing value is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+     "quote": "a lawyer or a legal admin who raises a request holds it from the moment it exists"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+     "quote": "the request keeps only what creation stored, with no due date"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-lawyer-raises-her-own-request-and-holds-it",
+    "proof.legal-intake-a-request-legal-raises-is-not-routed"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 13",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "re-runs proof.legal-intake-a-lawyer-raises-her-own-request-and-holds-it (confirmation names the raiser) and proof.legal-intake-a-request-legal-raises-is-not-routed (empty ruleName, due and due source, no routing rule named on the page); its one extra read, no Where the date came from row, is qa.ui.intake-triage.due-source-row-absent-when-unrecorded on the same lawyer-raised request"
+  },
+  {
+   "id": "qa.flow.intake-triage.routing-line-kept-off-the-timeline",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "history",
+   "title": "The routing step's line is stored on the request and not shown on its Activity tab",
+   "description": "QA asked for the routing line off the timeline while routing is off, and the PM rule legal-activity.r.the-routing-line-is-kept-and-not-shown is decided on that answer, so a failure is a bug. Reviewer note: proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned and create-request x.no-rule-fits (written before that answer) still expect the Clavia line on the Activity tab; that proof row is stale against the decided rule.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the Activity tab and read every line"
+   ],
+   "expected": [
+    "stored: the request's legal_activity rows include exactly 1 row whose what is 'routed this request' or 'could not route this request'",
+    "screen: no Activity line reads 'routed this request' or 'could not route this request'",
+    "fail if: the routing row is missing from the record, there are 2 or more, or it is drawn on the tab"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.r.the-routing-line-is-kept-and-not-shown",
+     "quote": "keep the line the routing step writes at submit (routed this request, or could not route this request)"
+    },
+    {
+     "kind": "book",
+     "ref": "q.legal-activity-the-routing-line-and-the-settings-button-go",
+     "quote": "the routing line is kept on the record and left off the timeline"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-triage.hand-picked-owner-stands-after-reload",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "after",
+   "title": "An owner a legal admin picks by hand stands after a reload, with handling and due unchanged, and the Assign line shown",
+   "description": "Nothing may route a request again over a person's pick. The person's own Assign line is still shown, unlike the routing line.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake as the legal admin",
+    "press the test request's owner cell and pick the QA lawyer",
+    "note handling and due",
+    "reload the page, then open the request and press its Activity tab"
+   ],
+   "expected": [
+    "stored: assigneeName is the QA lawyer's name; handling and due equal the values noted before the pick",
+    "screen: the list row and the request header read the QA lawyer's name",
+    "screen: the Activity tab shows the Assign line naming the QA lawyer",
+    "fail if: the owner reverts, handling or due change, or the Assign line is hidden"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-hand-picked-owner-is-never-overwritten",
+     "quote": "a later matching of the rules shall touch neither who holds it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.r.the-routing-line-is-kept-and-not-shown",
+     "quote": "a line a person's own Assign writes is still shown"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-hand-picked-owner-stands-and-the-rules-do-not-run-again"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 14 (a request through Fill in a form, assigned by hand)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-triage.missing-labels-in-workspace-words",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "happy",
+   "title": "Each missing detail is stored in the label the workspace wrote for the type, letter for letter",
+   "description": "The checklist's labels belong to the workspace. The action that stored them is retired and the feature row says nothing in the app writes the field, yet the AI summary reads it; the PM must say which is true.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the run reads the NDA checklist labels from the intake settings row (L)",
+    "a test NDA request 'QA test only - intake-triage - <n>' made through Submit with AI by the QA requester, naming a counterparty and no purpose"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "read the request's stored missing list through the run's record read"
+   ],
+   "expected": [
+    "stored: every entry of the missing list is one of L, letter for letter, curly apostrophes included",
+    "stored: the counterparty label is not in the list",
+    "screen: the AI Summary's Needed point names the purpose",
+    "fail if: an entry is re-cased, reworded, or not in L"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-triage.scope.check-details",
+     "quote": "recording which items are still missing, in the workspace's own words"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/data/intakeRecords.ts",
+     "quote": "settings LABELS, verbatim"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 15 (a request through Submit with AI)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-triage.two-submissions-at-once-each-routed-once",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "same-time",
+   "title": "Two requesters submitting at the same moment get two numbers and one routing outcome each",
+   "description": "Routing runs once per submission and refuses a second run. Two at once must not share a number or cross their routing lines.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the tenant's routing rules are as Part 1 ships them (every rule off)",
+    "two requester sessions (the QA requester and a second requester test user)"
+   ],
+   "steps": [
+    "in both requester sessions, open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - intake-triage - 16a' and '... - 16b', and press Submit Request in both within 1 second",
+    "as the lawyer, open /intake"
+   ],
+   "expected": [
+    "stored: two requests with different numbers, each with exactly 1 legal_activity row whose what is 'routed this request' or 'could not route this request'",
+    "screen: both rows are on the /intake list with status 'New' and owner cell 'Unassigned'",
+    "fail if: the numbers clash, either has 0 or 2 such routing rows, or one submission failed with no words on screen"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request",
+     "quote": "so no second run can give one request two owners or two routing lines on its thread"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 16a and 16b",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.intake-triage.no-date-asked-takes-the-fallback-days",
+   "category": "flow",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "state": "empty-input",
+   "title": "A submission that names no date gets the fallback's working days, and the due source is not the requester",
+   "description": "When nobody named a date, the floor alone sets it. What the Details tab then says depends on a source the book describes in two ways (rule, or the row's existing source), so this goes to the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the tenant's routing rules are as Part 1 ships them (every rule off)"
+   ],
+   "steps": [
+    "in a second session as the QA requester, submit 'QA test only - intake-triage - 17' through Fill in a form with no date",
+    "as the lawyer, open the request and press its Details tab"
+   ],
+   "expected": [
+    "stored: due is 17:00 settings time on the third working day after the submit; dueSource is not 'requester'",
+    "screen: the Where the date came from row is absent or reads 'set by a routing rule'",
+    "fail if: the row reads 'the date the requester asked for', or due is empty"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.counts-the-due-date-in-working-days",
+     "quote": "count the matched rule's number of working days forward from the moment the ask arrived"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 17",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.legal-admin-has-no-reroute",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "who-may",
+   "title": "A legal admin, who once could re-route, finds no re-route on the request menu or the assignee menu",
+   "description": "The re-route action's who-may still names the legal admin, but the control is offered to nobody. This checks the widest actor sees none.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the legal admin",
+    "press More actions and read every item",
+    "press the header's owner and read every item"
+   ],
+   "expected": [
+    "screen: neither menu holds an item reading 'Run the routing rules again'",
+    "screen: the More actions menu holds Delete Request for the legal admin",
+    "fail if: a re-route item is drawn on either menu"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-reroute",
+     "quote": "nobody: the control is not offered"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.legal-admin-has-no-check-again",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "action": "obj-lb-request.lb-intake-check-details",
+   "state": "who-may",
+   "title": "A legal admin finds no Check what is missing in the menu and no Check again on the Overview tab",
+   "description": "The check runs once, at creation. No actor, the legal admin included, may start it again from a screen.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as the QA legal admin (actor.legal-admin)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the legal admin",
+    "press More actions and read every item",
+    "close the menu and read the Overview tab"
+   ],
+   "expected": [
+    "screen: no item reads 'Check what is missing'",
+    "screen: no button reads 'Check again'",
+    "fail if: either is drawn"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.check-again",
+     "quote": "Nothing on the request page asks for the check again"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.ripple-owner-nobody-on-list-and-page",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.intake-list",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "ripple",
+   "title": "After routing points the request at nobody, the list row and the request header both read Unassigned",
+   "description": "The owner pointer is the routing write that ripples to every screen showing who has the request.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake as the lawyer and read the test request's owner cell",
+    "open the request and read the header's owner",
+    "open /intake again, pick the Unassigned view"
+   ],
+   "expected": [
+    "stored: assignee and assigneeName are empty",
+    "screen: the owner cell and the header both read 'Unassigned'",
+    "screen: the Unassigned view lists the test request",
+    "fail if: one screen names a person, or the request is missing from Unassigned"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-route-request~obj-lb-request.l.assignee",
+     "quote": "or at nobody when no rule fits"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.x.no-rule-fits",
+     "quote": "the Intake list, opened next, shows the request as New and Unassigned"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.ripple-rule-pointer-when-none-fits",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "ripple",
+   "title": "When no rule fits, what the request stores as its rule is the one the PM confirms",
+   "description": "The book holds three answers: the retired routing page clears the pointer, the submit page stores the Everything else rule's name, and the code expects 'No routing rule fits'. The run records which one it reads.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the Details tab and read Routed by"
+   ],
+   "expected": [
+    "stored: ruleName is read and recorded as one of: empty, 'Everything else', 'No routing rule fits'",
+    "screen: the Routed by row shows the same value as stored, or is absent when stored is empty",
+    "fail if: the screen and the record disagree"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-route-request~obj-lb-request.l.rule",
+     "quote": "the pointer is cleared when none fits"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.x.no-rule-fits",
+     "quote": "the rule's own name is stored on the request"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/data/intakeActions.ts",
+     "quote": "still carries a rule name"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.ripple-deal-is-never-written",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "ripple",
+   "title": "Routing and the detail check read a request's deal and never change it",
+   "description": "Both actions keep the deal: it is read for its amount only. A routing run that wrote the deal would change a record other teams own.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test deal 'QA test only - intake-triage - deal <n>' exists with an amount; the run notes all its fields (D0)"
+   ],
+   "steps": [
+    "in a second session as the QA requester, submit 'QA test only - intake-triage - 18' through Submit with AI naming that deal",
+    "as the lawyer, open the request",
+    "read the deal's record again"
+   ],
+   "expected": [
+    "stored: every field of the deal equals D0, its updated time included",
+    "screen: the request page opens with no error",
+    "fail if: any field of the deal differs from D0"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-route-request~obj-lb-request.l.deal",
+     "quote": "the deal is read for its amount when a rule tests the value, and is never written"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-check-details~obj-lb-request.l.deal",
+     "quote": "is read for its amount, to decide whether the deal value detail is satisfied, and is never written"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: a test deal and QA test only - intake-triage - 18",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.reload-routes-nothing-again",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "reload",
+   "title": "Reloading a routed request three times leaves its owner, handling, due and routing rows as they were",
+   "description": "The rules run once. A reload that re-ran them would add routing rows or move a due date.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer; note owner, handling, due and the count of legal_activity rows whose what is 'routed this request' or 'could not route this request' (S1)",
+    "reload the page three times, waiting for it to settle each time"
+   ],
+   "expected": [
+    "stored: owner, handling, due and the routing row count equal S1",
+    "screen: the header's owner still reads 'Unassigned' and its due date equals S1's",
+    "fail if: any of them changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request",
+     "quote": "the system shall** not run them again"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.deep-link-shows-the-same-routing",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "deep-link",
+   "title": "Opening a request by its address in a fresh session shows the same owner, handling and due as from the list",
+   "description": "Lawyers share request links. The routing values must not depend on having come through the list.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "in a new browser session as the lawyer, open /intake/<the test request's key> directly",
+    "press the Details tab"
+   ],
+   "expected": [
+    "screen: the header reads Unassigned; Handled by reads 'A lawyer'; the due date equals the list row's",
+    "console: no error line",
+    "fail if: any value differs from the list, or the page shows Request not found"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "kind.legal-request-handling.lawyer",
+     "quote": "is also what a request gets when no routing rule fits it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.slow-network-confirmation-waits-for-the-server",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "slow-network",
+   "title": "On a slow network the submit confirmation waits for the server's routing answer and never guesses an owner",
+   "description": "Since LB-113 routing is the server's. A screen that names an owner before the answer, or loses the answer, misleads the requester.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer)",
+    "the tenant's routing rules are as Part 1 ships them (every rule off)"
+   ],
+   "steps": [
+    "in a second session as the QA requester with the driver on slow 3g, open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - intake-triage - 19' and press Submit Request",
+    "watch the button and the toast"
+   ],
+   "expected": [
+    "screen: the button reads 'Submitting…' until the answer arrives, and is not pressable",
+    "screen: exactly 1 toast appears, after the answer, and its line contains the words 'waits in Unassigned' and names no person",
+    "stored: exactly 1 request titled 'QA test only - intake-triage - 19'",
+    "fail if: a toast names a person, two requests are stored, or the dialog closes with no toast"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-triage.scope.no-rule-fits",
+     "quote": "answer is the server's own and no handover can lose it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submit",
+     "quote": "Submitting… while it runs"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.t.submitted-toast",
+     "quote": "the words that it waits in Unassigned"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 19",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.lawyer-has-no-reroute-on-the-header-r",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.request-page",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "who-may",
+   "title": "A lawyer who is not a legal admin gets no menu on the request header's owner, so no re-route and no hand-pick",
+   "description": "The re-route action's who-may still names the lawyer, but the control is offered to nobody, and the header owner opens a menu only for a legal admin. A lawyer who found a menu there could change who holds confidential work.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer), who holds no Admin level role",
+    "a test request 'QA test only - intake-triage - <n>' submitted through Fill in a form by the QA requester (actor.requester, not on the legal side), with the tenant's routing rules as Part 1 ships them (every rule off, so only the fallback applies)"
+   ],
+   "steps": [
+    "open /intake/<the test request's key> as the lawyer",
+    "press the header's owner, which reads 'Unassigned'",
+    "press More actions and read every item"
+   ],
+   "expected": [
+    "screen: pressing the header's owner opens no menu: no element titled 'Assign an attorney' and no item reading 'Run the routing rules again' is drawn",
+    "screen: the More actions menu holds no item reading 'Run the routing rules again'",
+    "fail if: a menu opens on the header's owner, or a re-route item is drawn anywhere on the page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-page.assignee-button",
+     "quote": "anyone else, the assignee included, sees who has it with no control"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.request-page.more-reroute",
+     "quote": "nobody: the control is not offered"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 1 (shared)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.intake-triage.clavia-routes-with-nobody-at-a-screen-r",
+   "category": "access",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "screen": "screen.intake-list",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "who-may",
+   "title": "Routing at submit is done by Clavia on the server, not by the requester's browser, and is recorded as Clavia",
+   "description": "Clavia is the one actor that still runs the rules. The requester may not give a request an owner, so the routing writes must come from the server's run and be recorded as Clavia, never as the person who asked.",
+   "actor": "actor.clavia",
+   "preconditions": [
+    "signed in as the QA lawyer (actor.lawyer) in one session, to read the result",
+    "the tenant's routing rules are as Part 1 ships them (every rule off)",
+    "a second session as the QA requester (actor.requester), with the driver recording its network calls"
+   ],
+   "steps": [
+    "in the requester session, open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - intake-triage - 20' in Request Title and press Submit Request; note RQ-n from the toast",
+    "before any legal person opens RQ-n, read its record and its legal_activity rows",
+    "as the lawyer, open /intake and find RQ-n"
+   ],
+   "expected": [
+    "api: no call from the requester's browser names Route Request; the only write it sends is the submit",
+    "stored: RQ-n has handling 'lawyer' and a due date, written before any legal person opened it",
+    "stored: RQ-n's thread holds exactly 1 line recorded as Clavia with no user key, and no routing line is recorded as the QA requester",
+    "screen: the lawyer's list row for RQ-n reads 'Unassigned' with that due date",
+    "fail if: the browser sends its own route, handling or due is empty, or a routing line is recorded as the requester"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-triage.scope.no-rule-fits",
+     "quote": "the rules run on the server, in Route Request, after Create Request has stored the row"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+     "quote": "a line recorded as Clavia carrying the routing sentence"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - intake-triage - 20",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.no-fit-is-stored-new-unassigned-for-a-lawyer",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "happy",
+   "actor": "actor.requester",
+   "title": "A submission no rule fits is stored New, with no owner, handled by a lawyer, triaged, and the answer still names a rule",
+   "description": "API twin of qa.flow.intake-triage.fallback-leaves-it-new-unassigned-three-days: the stored half without the toast or the list. Routing runs on the server after the row is stored; with nothing fitting, the request must wait for a lawyer, keep its opening status, be marked as routed once, and the answer must still carry a rule name rather than reading like a match.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - no-fit",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number",
+      "rule": "$.route.ruleName"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$",
+       "$.route.ruleName": "\\S"
+      },
+      "equals": {
+       "$.route.fell": true,
+       "$.route.matched": false
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.status": "new",
+       "$.row.handling": "lawyer",
+       "$.row.triaged": true,
+       "$.row.ruleName": "${rule}"
+      },
+      "absent": [
+       "$.row.assignee",
+       "$.row.assigneeName"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create answers RQ-<n>, its route says no rule fitted (fell true, matched false) and still carries a non-blank rule name",
+    "stored: the request's status is 'new', handling 'lawyer', triaged true, assignee and assigneeName empty, and ruleName equals the answer's rule name",
+    "fail if: the request gets an owner, its status moves off new, handling is anything but lawyer, or the answer's rule name is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-triage.scope.no-rule-fits",
+     "quote": "the request is made unassigned, the answer still carries a rule name"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status",
+     "quote": "leave its status at the opening one"
+    },
+    {
+     "kind": "book",
+     "ref": "kind.legal-request-handling.lawyer",
+     "quote": "is also what a request gets when no routing rule fits it"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "makes: QA test only - intake-triage - <run> - no-fit (one request, hard-deleted by the legal admin in cleanup)",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.routing-line-is-stored-once-and-internal",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "history",
+   "actor": "actor.lawyer",
+   "title": "The routing step writes exactly one routing line on the request's thread, marked internal",
+   "description": "API twin of qa.flow.intake-triage.routing-line-kept-off-the-timeline: the stored half. The PM kept the routing line on the record and off the timeline, so the record must hold it once, inside legal; two lines would mean the rules ran twice.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - routing-line",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.rows": "^(?!.*\"what\":\"(routed this request|could not route this request)\".*\"what\":\"(routed this request|could not route this request)\").*\"what\":\"(routed this request|could not route this request)\""
+      },
+      "equals": {
+       "$.rows[ev=assign].internal": true,
+       "$.rows[ev=assign].requestId": "${rid}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the request's legal_activity rows hold exactly 1 row whose what is 'routed this request' or 'could not route this request'",
+    "stored: that row's internal is true and it carries the request's id",
+    "fail if: there is no routing row, there are 2 or more, or it is not internal"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.r.the-routing-line-is-kept-and-not-shown",
+     "quote": "keep the line the routing step writes at submit (routed this request, or could not route this request)"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request",
+     "quote": "two routing lines on its thread"
+    }
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "makes: QA test only - intake-triage - <run> - routing-line (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.hand-picked-owner-keeps-handling-and-due",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "after",
+   "actor": "actor.legal-admin",
+   "title": "An owner a legal admin picks by hand stands on re-read, with handling and due unchanged and no second routing line",
+   "description": "API twin of qa.flow.intake-triage.hand-picked-owner-stands-after-reload. A person's pick is settled: nothing may route the request again over it, move its handling or its due date, or add a second routing line.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)",
+    "actor.lawyer is on the legal side, so the legal admin may hand the request to them"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - hand-picked",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true
+     },
+     "save": {
+      "hand0": "$.row.handling",
+      "due0": "$.row.due"
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "user.whoami",
+     "params": {},
+     "save": {
+      "lid": "$.user.id",
+      "lname": "$.user.name"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.update-field.assignee",
+     "params": {
+      "id": "${rid}",
+      "value": "${lid}",
+      "name": "${lname}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.assignee": "${lid}",
+       "$.row.assigneeName": "${lname}",
+       "$.row.handling": "${hand0}",
+       "$.row.due": "${due0}"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.rows": "^(?!.*\"what\":\"(routed this request|could not route this request)\".*\"what\":\"(routed this request|could not route this request)\").*\"what\":\"(routed this request|could not route this request)\""
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the legal admin's assign answers ok",
+    "stored: assignee is the lawyer's user id and assigneeName the lawyer's name; handling and due equal the values read before the pick",
+    "stored: the thread still holds exactly 1 routing line",
+    "fail if: the owner reverts, handling or due change, or a second routing line appears"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.a-hand-picked-owner-is-never-overwritten",
+     "quote": "a later matching of the rules shall touch neither who holds it, nor how much Clavia does of it, nor when it is owed"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-a-hand-picked-owner-stands-and-the-rules-do-not-run-again"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "data": "makes: QA test only - intake-triage - <run> - hand-picked, assigned to actor.lawyer (hard-deleted in cleanup)",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.missing-is-stored-in-the-workspace-labels",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-check-details",
+   "state": "happy",
+   "actor": "actor.lawyer",
+   "title": "An NDA that names its counterparty stores the workspace's own NDA labels as missing, and not the counterparty label",
+   "description": "API twin of qa.flow.intake-triage.missing-labels-in-workspace-words: the stored half. The checklist's words belong to the workspace (detailsByType on the settings row); the stored list must use them letter for letter and must not ask for a detail the request already gives. Kept pm like its browser case: the book says nothing in the app writes the field today, yet it is written.",
+   "preconditions": [
+    "the settings row holds a detailsByType entry for NDA whose first label is the counterparty and whose last is the purpose"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "settings.read",
+     "params": {
+      "where": {
+       "key": "default"
+      },
+      "limit": 1
+     },
+     "save": {
+      "cpl": "$.rows[0].detailsByType[type=NDA].fields[0]",
+      "lbl": "$.rows[0].detailsByType[type=NDA].fields[-1]"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows[0].detailsByType[type=NDA].fields": ">=2"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - labels",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ],
+      "counterpartyName": "QA test only - intake-triage - ${run} - labels counterparty"
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "contains": {
+       "$.row.missing": "${lbl}"
+      },
+      "matches": {
+       "$.row.missing": "^(?!.*\"${cpl}\").*$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the request's missing list holds the NDA checklist's last label exactly as the settings row writes it",
+    "stored: the missing list does not hold the counterparty label (the first NDA label)",
+    "fail if: the purpose label is re-cased, reworded or absent, or the counterparty label is listed although the request names one"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-triage.scope.check-details",
+     "quote": "recording which items are still missing, in the workspace's own words"
+    },
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-check-details.x.nda-missing-the-purpose",
+     "quote": "the counterparty label is not listed, because Northwind Ltd is on the request"
+    }
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "data": "makes: QA test only - intake-triage - <run> - labels (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.two-at-once-each-routed-once",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "same-time",
+   "actor": "actor.requester",
+   "title": "Two requesters submitting at the same moment each get exactly one routing line",
+   "description": "API twin of qa.flow.intake-triage.two-submissions-at-once-each-routed-once: the stored half. The rules run once per submission; two runs at once must not cross their routing lines or route one request twice.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)",
+    "actor.requester-2 is a second requester test user"
+   ],
+   "api_steps": [
+    {
+     "parallel": [
+      {
+       "as": "actor.requester",
+       "call": "request.create",
+       "params": {
+        "title": "QA test only - intake-triage - ${run} - same-time a",
+        "type": "NDA",
+        "source": "form",
+        "paper": "ours",
+        "papers": [
+         {
+          "templateKey": "mutual-nda",
+          "whose": "clavia",
+          "name": "Mutual NDA"
+         }
+        ]
+       },
+       "save": {
+        "rid1": "$.id",
+        "num1": "$.number"
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.number": "^RQ-[0-9]+$"
+        }
+       }
+      },
+      {
+       "as": "actor.requester-2",
+       "call": "request.create",
+       "params": {
+        "title": "QA test only - intake-triage - ${run} - same-time b",
+        "type": "NDA",
+        "source": "form",
+        "paper": "ours",
+        "papers": [
+         {
+          "templateKey": "mutual-nda",
+          "whose": "clavia",
+          "name": "Mutual NDA"
+         }
+        ]
+       },
+       "save": {
+        "rid2": "$.id",
+        "num2": "$.number"
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.number": "^RQ-[0-9]+$"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid1}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.rows": "^(?!.*\"what\":\"(routed this request|could not route this request)\".*\"what\":\"(routed this request|could not route this request)\").*\"what\":\"(routed this request|could not route this request)\""
+      },
+      "equals": {
+       "$.rows[ev=assign].requestId": "${rid1}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid2}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.rows": "^(?!.*\"what\":\"(routed this request|could not route this request)\".*\"what\":\"(routed this request|could not route this request)\").*\"what\":\"(routed this request|could not route this request)\""
+      },
+      "equals": {
+       "$.rows[ev=assign].requestId": "${rid2}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num1}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.triaged": true
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num2}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.triaged": true
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid1}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid2}"
+     }
+    }
+   ],
+   "expected": [
+    "api: both creates answer a number",
+    "stored: each request's thread holds exactly 1 routing line, carrying its own request's id, and each is triaged",
+    "fail if: either has 0 or 2 routing lines, a line carries the other request's id, or either is not triaged"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request",
+     "quote": "so no second run can give one request two owners or two routing lines on its thread"
+    }
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "makes: QA test only - intake-triage - <run> - same-time a and b (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.no-date-asked-leaves-the-source-not-requester",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "empty-input",
+   "actor": "actor.lawyer",
+   "title": "A submission that names no date stores a due date, and its due source is not the requester",
+   "description": "API twin of qa.flow.intake-triage.no-date-asked-takes-the-fallback-days: the stored half. With no date asked, the requester must never be recorded as the source; whether a due date is set at all is what the browser case asks the PM (the Route Request code has no default days since LB-428).",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - no-date",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.row.dueSource": "^(?!requester$)",
+       "$.row.due": "^[0-9]{12,}$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: dueSource is not 'requester'",
+    "stored: due is set (epoch ms)",
+    "fail if: dueSource reads 'requester', or due is empty"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.counts-the-due-date-in-working-days",
+     "quote": "count the matched rule's number of working days forward from the moment the ask arrived"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "data": "makes: QA test only - intake-triage - <run> - no-date (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.owner-nobody-on-record-and-unassigned-read",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "After routing points a request at nobody, its record is empty of an owner and the Unassigned view's read returns it",
+   "description": "API twin of qa.access.intake-triage.ripple-owner-nobody-on-list-and-page (ripple row ~obj-lb-request.l.assignee). The owner pointer ripples to every read that says who has it: the list's Unassigned read must find the request the record says nobody holds.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - nobody",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.row.assignee",
+       "$.row.assigneeName"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.list",
+     "params": {
+      "where": [
+       {
+        "property": "properties.removed",
+        "filter": {
+         "operator": "NOT_EQUAL",
+         "value": true
+        }
+       },
+       {
+        "property": "properties.assigneeName",
+        "filter": {
+         "operator": "NOT_REGEX",
+         "value": "\\S"
+        }
+       },
+       {
+        "property": "properties.number",
+        "filter": {
+         "operator": "EQUAL",
+         "value": "${num}"
+        }
+       }
+      ],
+      "sort": [
+       {
+        "field": "createdTime",
+        "order": "DESC"
+       },
+       {
+        "field": "id",
+        "order": "DESC"
+       }
+      ],
+      "search": "{}",
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      },
+      "equals": {
+       "$.rows[0].id": "${rid}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: assignee and assigneeName are empty",
+    "api: the list read with the Unassigned view's leaf (assigneeName NOT_REGEX \\S) and the request's number returns exactly that request",
+    "fail if: the record names an owner, or the Unassigned read misses the request"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-route-request~obj-lb-request.l.assignee",
+     "quote": "or at nobody when no rule fits"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.x.no-rule-fits",
+     "quote": "the Intake list, opened next, shows the request as New and Unassigned"
+    }
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "makes: QA test only - intake-triage - <run> - nobody (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.rule-pointer-when-none-fits-matches-the-answer",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "ripple",
+   "actor": "actor.lawyer",
+   "title": "When no rule fits, the rule name stored on the request is the one the answer gave, and one of the three the book names",
+   "description": "API twin of qa.access.intake-triage.ripple-rule-pointer-when-none-fits (ripple row ~obj-lb-request.l.rule). The book holds three answers (cleared, Everything else, No routing rule fits); the run records which the server stores, and that record and answer agree.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - rule-pointer",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number",
+      "rule": "$.route.ruleName"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.ruleName": "${rule}"
+      },
+      "matches": {
+       "$.row.ruleName": "^(|Everything else|No routing rule fits)$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: ruleName equals the create answer's route ruleName",
+    "stored: ruleName is one of: empty, 'Everything else', 'No routing rule fits'",
+    "fail if: the record and the answer disagree, or the stored name is any other text"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "obj-lb-request.lb-intake-route-request~obj-lb-request.l.rule",
+     "quote": "the pointer is cleared when none fits"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.x.no-rule-fits",
+     "quote": "the rule's own name is stored on the request"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/data/intakeActions.ts",
+     "quote": "still carries a rule name"
+    }
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "data": "makes: QA test only - intake-triage - <run> - rule-pointer (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.reads-route-nothing-again",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "after",
+   "actor": "actor.lawyer",
+   "title": "Reading a routed request three times leaves its owner, handling, due and routing line count as they were",
+   "description": "API twin of qa.access.intake-triage.reload-routes-nothing-again: the stored half. The rules run once, at submit; a read (what a reload sends) must never run them again.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - reads",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true
+     },
+     "save": {
+      "a0": "$.row.assigneeName",
+      "h0": "$.row.handling",
+      "d0": "$.row.due",
+      "r0": "$.row.ruleName"
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true
+     },
+     "save": {
+      "n0": "$.total"
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.assigneeName": "${a0}",
+       "$.row.handling": "${h0}",
+       "$.row.due": "${d0}",
+       "$.row.ruleName": "${r0}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.total": "${n0}"
+      },
+      "matches": {
+       "$.rows": "^(?!.*\"what\":\"(routed this request|could not route this request)\".*\"what\":\"(routed this request|could not route this request)\").*\"what\":\"(routed this request|could not route this request)\""
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: after three more reads, assigneeName, handling, due and ruleName equal the first read",
+    "stored: the thread's line count is unchanged and it holds exactly 1 routing line",
+    "fail if: any of them changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.no-second-routing-of-a-triaged-request",
+     "quote": "the system shall** not run them again"
+    }
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "data": "makes: QA test only - intake-triage - <run> - reads (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.routing-line-is-recorded-as-clavia",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "who-may",
+   "actor": "actor.requester",
+   "title": "The routing line of a requester's submission is recorded as Clavia, never as the requester",
+   "description": "API twin of qa.access.intake-triage.clavia-routes-with-nobody-at-a-screen-r: the stored half. The requester may not route a request; the routing writes are the server's own run, so the line must be recorded as Clavia with no user key, not as the person who asked.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - clavia-line",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.handling": "lawyer"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[ev=assign].who.name": "Clavia"
+      },
+      "absent": [
+       "$.rows[ev=assign].who.userId"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the request's handling is written ('lawyer') with no legal person having touched it",
+    "stored: the routing line (ev assign) is recorded with who.name 'Clavia' and no who.userId",
+    "fail if: the routing line is recorded as the QA requester or carries their user id"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.intake-triage.scope.no-rule-fits",
+     "quote": "the rules run on the server, in Route Request, after Create Request has stored the row"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+     "quote": "a line recorded as Clavia carrying the routing sentence"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "data": "makes: QA test only - intake-triage - <run> - clavia-line (hard-deleted in cleanup)",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.a-requester-cannot-send-their-own-route",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "not-allowed",
+   "actor": "actor.requester",
+   "title": "A route the requester sends with the submit is ignored: no owner, rule name or handling of theirs is stored",
+   "description": "The requester is not in the routing action's who-may. The create call accepts a route parameter, so a requester who sends one could hand confidential work to a person and a handling of their choosing. The server must ignore it and route on its own.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - forged-route",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ],
+      "route": {
+       "matched": true,
+       "fell": false,
+       "ruleName": "QA test only - intake-triage - ${run} - forged rule",
+       "ruleKey": "qa-forged",
+       "assignee": "999999",
+       "assigneeName": "QA test only - intake-triage - ${run} - forged owner",
+       "handling": "ai",
+       "dueIn": 1
+      }
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request.get",
+     "params": {
+      "request_key": "${num}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.row.handling": "lawyer"
+      },
+      "matches": {
+       "$.row.ruleName": "^(?!QA test only).*$"
+      },
+      "absent": [
+       "$.row.assignee",
+       "$.row.assigneeName"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the request has no assignee and no assigneeName, handling 'lawyer', and a ruleName that is not the forged one",
+    "fail if: any forged value (owner, owner name, rule name, handling ai) is stored"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits",
+     "quote": "A route the form worked out in the browser and sent in is therefore ignored."
+    }
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "data": "makes: QA test only - intake-triage - <run> - forged-route (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.intake-triage.requester-activity-read-holds-no-internal-routing-line",
+   "category": "api",
+   "part": "part-4-requests",
+   "feature": "feat.intake-triage",
+   "action": "obj-lb-request.lb-intake-route-request",
+   "state": "who-may",
+   "actor": "actor.requester",
+   "title": "The requester's own activity read does not hand them the internal routing line",
+   "description": "The routing line is internal: it stays inside legal. The screen hides it, but the activity read the requester's browser receives must not carry it either, or any requester can read how legal routes their work. The book decides internal by the field and says nothing on where the line is withheld, so this goes to the PM.",
+   "preconditions": [
+    "no routing rule that is switched on fits a form NDA on our paper from the QA requester (on QA every OBJ_lb_routing_rule row reads on:false, read 2026-11-28)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - intake-triage - ${run} - requester-read",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "mutual-nda",
+        "whose": "clavia",
+        "name": "Mutual NDA"
+       }
+      ]
+     },
+     "save": {
+      "rid": "$.id",
+      "num": "$.number"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.rows[ev=assign].internal": true
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-activity.list",
+     "params": {
+      "request_id": "${rid}",
+      "limit": 50
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.rows[ev=assign]",
+       "$.rows[internal=true]"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${rid}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the lawyer's read shows the routing line, internal true",
+    "api: the requester's read of their own request holds no ev assign line and no line with internal true",
+    "fail if: the requester's answer carries the routing line or any internal line"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-activity.f.internal",
+     "quote": "whether the line stays inside legal"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-activity.r.the-routing-line-is-kept-and-not-shown",
+     "quote": "keep the line the routing step writes at submit"
+    }
+   ],
+   "severity": "Privacy",
+   "review": "pm",
+   "data": "makes: QA test only - intake-triage - <run> - requester-read (hard-deleted in cleanup)",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-28",
+    "commit": "7727c04c8",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

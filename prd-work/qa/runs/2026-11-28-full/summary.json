@@ -1,0 +1,194 @@
+{
+ "run": "2026-11-28-full",
+ "made_at": "2026-11-28 01:11 UTC",
+ "app": "http://localhost:5333",
+ "commit": "44c7d4e69",
+ "tenant": "QA (qa.unifyapps.com) through local app",
+ "runner": "Harshal Kotti",
+ "planned": 1812,
+ "by_status": {
+  "fail": 299,
+  "not-run": 241,
+  "pass": 1129,
+  "blocked": 143
+ },
+ "by_category": {
+  "access": {
+   "fail": 72,
+   "not-run": 62,
+   "pass": 206,
+   "blocked": 54
+  },
+  "ui": {
+   "fail": 86,
+   "not-run": 86,
+   "blocked": 50,
+   "pass": 333
+  },
+  "flow": {
+   "blocked": 39,
+   "fail": 70,
+   "not-run": 93,
+   "pass": 167
+  },
+  "api": {
+   "pass": 423,
+   "fail": 71
+  }
+ },
+ "by_feature": {
+  "feat.part-4-requests-screens": {
+   "fail": 4,
+   "not-run": 6,
+   "pass": 1
+  },
+  "feat.repository-details": {
+   "blocked": 28,
+   "fail": 3,
+   "pass": 25,
+   "not-run": 2
+  },
+  "feat.chat-canvas": {
+   "not-run": 10,
+   "pass": 23,
+   "fail": 12
+  },
+  "feat.intake-channels": {
+   "not-run": 27,
+   "pass": 11,
+   "fail": 10
+  },
+  "feat.chat-ask": {
+   "fail": 18,
+   "not-run": 6,
+   "pass": 24
+  },
+  "feat.part-1-chat-screens": {
+   "pass": 38,
+   "fail": 9
+  },
+  "feat.web-review-redline": {
+   "not-run": 45,
+   "pass": 5
+  },
+  "feat.templates-library": {
+   "not-run": 46,
+   "pass": 2
+  },
+  "feat.repository-download-and-delete": {
+   "fail": 7,
+   "blocked": 30,
+   "pass": 32,
+   "not-run": 1
+  },
+  "feat.every-version-editable": {
+   "blocked": 7,
+   "pass": 42,
+   "fail": 20,
+   "not-run": 9
+  },
+  "feat.settings-app": {
+   "fail": 21,
+   "pass": 57,
+   "blocked": 3,
+   "not-run": 5
+  },
+  "feat.request-doc-playbook-ask": {
+   "fail": 13,
+   "pass": 28,
+   "blocked": 2,
+   "not-run": 1
+  },
+  "feat.repository-add": {
+   "not-run": 9,
+   "blocked": 24,
+   "pass": 23,
+   "fail": 17
+  },
+  "feat.intake-submit": {
+   "pass": 52,
+   "fail": 18,
+   "not-run": 1
+  },
+  "feat.chat-threads": {
+   "pass": 49,
+   "fail": 13,
+   "not-run": 3
+  },
+  "feat.playbooks-build": {
+   "pass": 121,
+   "fail": 18,
+   "not-run": 2,
+   "blocked": 1
+  },
+  "feat.repository-list": {
+   "blocked": 24,
+   "pass": 44,
+   "not-run": 5,
+   "fail": 6
+  },
+  "feat.intake-work": {
+   "pass": 105,
+   "fail": 9,
+   "not-run": 1
+  },
+  "feat.playbooks-list": {
+   "pass": 64,
+   "fail": 14,
+   "not-run": 1
+  },
+  "feat.playbooks-archive-and-delete": {
+   "pass": 65,
+   "fail": 17
+  },
+  "feat.chat-flows": {
+   "not-run": 37,
+   "fail": 15,
+   "pass": 11
+  },
+  "feat.playbooks-publish": {
+   "pass": 77,
+   "fail": 23,
+   "not-run": 1
+  },
+  "feat.settings-intake": {
+   "not-run": 14,
+   "pass": 16
+  },
+  "feat.part-6-vault-screens": {
+   "blocked": 24,
+   "pass": 1
+  },
+  "feat.intake-triage": {
+   "fail": 5,
+   "pass": 31,
+   "not-run": 6
+  },
+  "feat.part-2-playbooks-screens": {
+   "fail": 5,
+   "pass": 27
+  },
+  "feat.intake-list": {
+   "pass": 51,
+   "fail": 4,
+   "not-run": 1
+  },
+  "feat.intake-requester-view": {
+   "pass": 52,
+   "not-run": 2,
+   "fail": 4
+  },
+  "feat.intake-documents": {
+   "fail": 14,
+   "pass": 52
+  }
+ },
+ "by_status_api": {
+  "pass": 423,
+  "fail": 71
+ },
+ "bugs": 201,
+ "pm_findings": 98,
+ "not_run": 384,
+ "unplanned_results": 0
+}

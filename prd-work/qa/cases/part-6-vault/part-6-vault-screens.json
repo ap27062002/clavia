@@ -1,0 +1,1255 @@
+{
+  "feature": "feat.part-6-vault-screens",
+  "part": "part-6-vault",
+  "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [
+    {
+      "screen": "screen.repository-retention-warning",
+      "state": "empty",
+      "reason": "the warning reads nothing; it always names the one change already made on the page behind it (proofs Screen states)"
+    },
+    {
+      "screen": "screen.repository-retention-warning",
+      "state": "loading",
+      "reason": "the warning reads nothing; it names the change already made on the page (screen.repository-retention-warning.k.before-first-answer)"
+    },
+    {
+      "screen": "screen.repository-retention-warning",
+      "state": "error",
+      "reason": "the warning makes no call of its own that can fail; Save is the save of the control that opened it, whose refusal is that control's (proofs Screen states); the second-tab case reads that refusal"
+    },
+    {
+      "screen": "screen.repository-retention-warning",
+      "state": "deleted-item",
+      "reason": "the warning opens only while the document is open on the page behind it (proofs Screen states)"
+    },
+    {
+      "screen": "screen.repository-status-warning",
+      "state": "empty",
+      "reason": "the warning reads nothing; it always names the one change already made (proofs Screen states)"
+    },
+    {
+      "screen": "screen.repository-status-warning",
+      "state": "loading",
+      "reason": "the warning reads nothing (screen.repository-status-warning.k.before-first-answer)"
+    },
+    {
+      "screen": "screen.repository-status-warning",
+      "state": "error",
+      "reason": "the warning makes no call of its own; its confirm is the save of the control that opened it (proofs Screen states); the second-tab case reads that refusal"
+    },
+    {
+      "screen": "screen.repository-status-warning",
+      "state": "deleted-item",
+      "reason": "the warning opens only while the document is open on the page behind it (proofs Screen states)"
+    },
+    {
+      "screen": "screen.repository-status-warning",
+      "state": "long-content",
+      "reason": "the warning names a field, Status, and no document by name (proofs Screen states); the narrow case reads it at 768"
+    },
+    {
+      "screen": "screen.repository-upload-notice",
+      "state": "normal",
+      "reason": "read in full by the agreed proofs on Intake, the list and the details page (proof.repository-upload-notice-on-intake-and-its-close, proof.repository-upload-the-notice-on-another-page-and-its-status-link); a case would only repeat them"
+    },
+    {
+      "screen": "screen.repository-upload-notice",
+      "state": "empty",
+      "reason": "with no ended batch the notice does not show at all (proof.repository-upload-no-notice-while-the-card-is-open; qa.ui.repository-add.card-turns-in-place also reads that no notice shows)"
+    },
+    {
+      "screen": "screen.repository-upload-notice",
+      "state": "loading",
+      "reason": "the notice shows only once the batch has ended, with nothing to wait for (screen.repository-upload-notice.k.before-first-answer)"
+    },
+    {
+      "screen": "screen.repository-upload-notice",
+      "state": "error",
+      "reason": "the notice reads nothing and makes no call of its own (proofs Screen states)"
+    },
+    {
+      "screen": "screen.repository-upload-notice",
+      "state": "deleted-item",
+      "reason": "the notice names no document, file or record (proofs Screen states)"
+    },
+    {
+      "screen": "screen.repository-upload-notice",
+      "state": "long-content",
+      "reason": "its words are fixed; the long-content row is proof.repository-upload-the-notice-on-another-page-and-its-status-link (1280 and 390 px), and the narrow case adds 1024 and 768"
+    },
+    {
+      "screen": "screen.repository-upload-notice",
+      "state": "keyboard",
+      "reason": "already a case: qa.ui.repository-add.notice-keys (no focus taken, Tab reaches status then ×, Enter on status)"
+    },
+    {
+      "screen": "screen.repository-upload-notice",
+      "state": "words",
+      "reason": "the words letter for letter, the one link and the × are read by every notice proof (for example proof.repository-upload-hiding-the-card-then-the-notice-on-the-list)"
+    }
+  ],
+  "cases": [
+    {
+      "id": "qa.ui.part-6-vault-screens.erase-warning-normal-dialog-over-unchanged-page",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "state": "normal",
+      "title": "The erase warning opens centred over the dimmed details page, Cancel first and Save second, with the page behind still showing the old End date",
+      "description": "A wrong year picked in the End date calendar would erase a document a day later with no way back. The warning must stand over the page before anything is saved, and the page behind must not already show the new date, or the person thinks it is saved.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 1', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 1'",
+        "press the End date (31 Dec 2026) to open its calendar, move it to December 2017 and pick 31",
+        "read the dialog and the page behind it without pressing anything"
+      ],
+      "expected": [
+        "screen: one dialog with role alertdialog shows, centred over a dimmed page; its footer holds exactly 2 buttons, 'Cancel' first and 'Save' second",
+        "screen: the Save button is drawn in the danger colour (the same class or computed background as the Delete dialog's Delete), Cancel in the plain style",
+        "screen: behind the dialog the End date still reads 31 Dec 2026 and Status still reads Active; no message shows in the app's message area",
+        "stored: the document's End date is still 2026-12-31 and erase-not-before is blank while the dialog is open",
+        "fail if: the End date behind already reads 31 Dec 2017, a save message shows, the buttons are in the other order, or no dialog shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.repository-retention-warning.cancel",
+          "quote": "ours: the dialog's buttons, first"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.repository-retention-warning.save",
+          "quote": "ours: the dialog's buttons, second"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/playbooks.js",
+          "quote": "h('button', { class: 'pb-btn pb-btn--danger', type: 'button'"
+        }
+      ],
+      "covers_proof": [
+        "proof.repository-edit-that-would-make-a-document-due-is-warned-and-cancelled"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 1 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.erase-warning-words",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "state": "words",
+      "title": "The erase warning's title reads 'Erase this document in 24 hours?', its button 'Save', and its line names the document and the 24 hours",
+      "description": "The words are the only thing between a typo and an erase. They must say plainly that the document will be erased and when, and the button must say what it does.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 2', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 2'",
+        "press the End date, move the calendar to June 2017 and pick 30",
+        "read the dialog's title, its line and both buttons, then press Cancel"
+      ],
+      "expected": [
+        "screen: the dialog's title reads exactly 'Erase this document in 24 hours?'",
+        "screen: the line under it holds the document's name 'QA test only - part-6-vault-screens - 2' and the words 'erased in 24 hours'",
+        "screen: the buttons read exactly 'Cancel' and 'Save'",
+        "fail if: the title or a button reads other words, the line does not name the document, or it gives a time other than 24 hours"
+      ],
+      "oracle": [
+        {
+          "kind": "proto",
+          "ref": "prototype/src/repository.js",
+          "quote": "title: 'Erase this document in 24 hours?'"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/repository.js",
+          "quote": "so it will be erased in 24 hours."
+        },
+        {
+          "kind": "book",
+          "ref": "screen.repository-retention-warning",
+          "quote": "it says the document will be erased in 24 hours"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 2 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.erase-warning-keys",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "state": "keyboard",
+      "title": "In the erase warning focus starts on Cancel, Enter is no, and Escape closes it without leaving the details page or saving",
+      "description": "The details page itself goes back to the list on Escape. If the dialog lets Escape through, a keyboard user loses the page; if Enter means Save, one key erases a document a day later.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 3', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 3'",
+        "with the keyboard, focus the End date, press Enter, move to December 2017 and pick 31 with Enter",
+        "read which element has focus; press Enter",
+        "open the warning the same way again; press Tab once and read the focus; press Escape"
+      ],
+      "expected": [
+        "screen: when the warning opens, focus is on 'Cancel'",
+        "screen: Enter on Cancel closes the warning; the End date still reads 31 Dec 2026 and no message shows",
+        "screen: Tab from Cancel moves focus to 'Save'",
+        "screen: Escape closes the warning, the address is still /repository/<this document's id>, the End date still reads 31 Dec 2026, and focus is back on the End date control",
+        "stored: End date is still 2026-12-31 and erase-not-before is blank after both closes",
+        "fail if: focus starts on Save, Enter saves, Escape also leaves the details page for the list, or focus is lost to the page body"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+          "quote": "Escape closes without a change"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+          "quote": "focus goes back to the control that opened it"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/playbooks.js",
+          "quote": "dim.querySelector('.pb-btn')?.focus()"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 3 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.erase-warning-at-1024-and-768",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the erase warning sits inside the window with its title, line, Cancel and Save whole",
+      "description": "Lawyers work in split windows. A Save or Cancel pushed off screen leaves the person unable to answer the warning, or to read what they are agreeing to.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 4', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand"
+      ],
+      "steps": [
+        "set the window to 1024 x 768",
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 4'",
+        "press the End date, pick 31 Dec 2017 and measure the dialog",
+        "press Cancel; set the window to 768 x 1024 and do the same again"
+      ],
+      "expected": [
+        "screen: at both widths the dialog's box is inside the window (left >= 0, right <= window width) and the page has no horizontal scroll",
+        "screen: at both widths the title, the whole line, 'Cancel' and 'Save' are visible, none cut (each element's scrollWidth <= clientWidth)",
+        "fail if: a button or a word of the line is cut, hidden under the edge, or needs a sideways scroll to reach"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 4 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.erase-warning-cancel-and-outside-click-close-clean",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "state": "transition",
+      "title": "Cancel closes the erase warning with no save, no message and no flash of the new date; a click on the dimmed page saves nothing either",
+      "description": "Closing the warning must leave the page exactly as it was. A brief flash of the new date or a save message would make the person believe the change went through. Reviewer: the old proto oracle (prototype/src/playbooks.js 'onclick: (e) => { if (e.target === dim) close(); }') said only that an outside click closes, which is behaviour; the case now asks only that it saves nothing.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 5', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 5'",
+        "press the End date and pick 31 Dec 2017; press Cancel and read the End date every 100 ms for 2 s",
+        "pick 31 Dec 2017 again; click the dimmed page outside the dialog and read the End date the same way"
+      ],
+      "expected": [
+        "screen: after Cancel the dialog is gone within 300 ms and the End date reads 31 Dec 2026 at every reading",
+        "screen: after the click on the dimmed page the End date reads 31 Dec 2026 at every reading, whether the dialog closes or stays open (whether it closes is the prototype's way, not a book rule)",
+        "screen: no message shows in the app's message area after Cancel or after the outside click",
+        "stored: End date is still 2026-12-31, erase-not-before is blank and Last updated has not moved",
+        "fail if: the End date reads 31 Dec 2017 at any reading, a message shows, Last updated moves, or the outside click saves the change"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first",
+          "quote": "save the change only if the person confirms; Cancel saves nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 5 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.erase-warning-viewer-never-reaches-it",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "action": "legal-repository-document.set-end-date",
+      "state": "who-may",
+      "title": "A Viewer of a document sees End date and Status as plain words, so no edit and no erase warning can start from their page",
+      "description": "Only the owner and Legal Admins are Editors. If a Viewer could open the calendar, they could make another person's document due for erase.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "two lawyers signed in on separate browsers; the first owns 'QA test only - part-6-vault-screens - 6', End date 31 Dec 2026, no Status set by hand",
+        "the second lawyer is not a Legal Admin"
+      ],
+      "steps": [
+        "as the owning lawyer, share 'QA test only - part-6-vault-screens - 6' with a second lawyer as Viewer",
+        "sign in as the second lawyer, open /repository and click the document's row",
+        "click the End date and the Status values"
+      ],
+      "expected": [
+        "screen: End date reads 31 Dec 2026 and Status reads Active as plain text: neither value is, or sits inside, an element with role button, combobox or aria-haspopup, and Tab from the page top never lands on either",
+        "screen: clicking them opens no calendar, no dropdown and no dialog; no Delete shows",
+        "stored: End date is still 2026-12-31 and erase-not-before is blank",
+        "fail if: a calendar or Status dropdown opens for the Viewer, or a warning dialog shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.repository-retention-warning.save",
+          "quote": "a Viewer sees a value as plain words and no Delete"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.viewer-and-editor",
+          "quote": "who may open, read and download it and is not offered Share"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 6 (a signed PDF added with Upload Files, shared to one test lawyer as Viewer)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.erase-warning-reload-or-back-saves-nothing",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "action": "legal-repository-document.set-end-date",
+      "state": "reload",
+      "title": "A reload or the browser's Back while the erase warning is open saves nothing; the document keeps its End date and is not due",
+      "description": "The save waits on the person's yes. Leaving by reload or Back is not a yes, and must never be read as one.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 7', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 7'",
+        "press the End date and pick 31 Dec 2017; with the warning open, reload the page",
+        "read the page; pick 31 Dec 2017 again; with the warning open, press the browser's Back; open the document again from its row"
+      ],
+      "expected": [
+        "screen: after the reload no warning shows and the End date reads 31 Dec 2026, Status Active",
+        "screen: after Back the Repository list shows the row with Status Active; reopened, the End date reads 31 Dec 2026",
+        "stored: End date is still 2026-12-31, erase-not-before is blank and Last updated has not moved after either",
+        "fail if: the reload or Back saves 31 Dec 2017, sets erase-not-before, or the warning comes back by itself after the reload"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first",
+          "quote": "save the change only if the person confirms; Cancel saves nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 7 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.erase-warning-save-after-a-change-in-another-tab",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "action": "legal-repository-document.set-end-date",
+      "state": "second-tab",
+      "title": "Save in an erase warning left open while the same document was changed in another tab is refused with its reason, and nothing is made due",
+      "description": "A warning left open is a question about the document as it was. If its Save writes over a newer change, the person agrees to an erase on facts that are no longer true.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 8', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand"
+      ],
+      "steps": [
+        "open 'QA test only - part-6-vault-screens - 8' at /repository/<id> in tab A and tab B",
+        "in tab A press the End date and pick 31 Dec 2017; leave the warning open",
+        "in tab B pick 30 Jun 2027 in the End date calendar (it saves with no warning)",
+        "in tab A press Save and read the page and the message area"
+      ],
+      "expected": [
+        "screen: tab A shows a refusal in the app's message area and reads the document again, showing End date 30 Jun 2027",
+        "stored: End date is 2027-06-30 and erase-not-before is blank",
+        "fail if: tab A's Save writes 31 Dec 2017 over tab B's change, sets erase-not-before, or shows a success message"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.two-people-change-one-document",
+          "quote": "refuse the second save with its reason, and read the document again"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 8 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.status-warning-words",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-status-warning",
+      "state": "words",
+      "title": "The status warning names Status and the hand-set value it clears; its title and button words are not in the book",
+      "description": "The PM asked that the warning say which fields the change can affect. The book fixes what it must say but gives no title and no button words, so the words on screen today are the code's alone. Reviewer: the old code oracle (app/src/clavia/repository/RepositoryDocumentPage.tsx \"if (status) return { title: 'Clear the Status set by hand?', action: 'Save' }\") only records today's words; it cannot decide them.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 9', a signed PDF added with Upload, Upload Files, End date one year from today, Expired picked by hand in its Status"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 9'",
+        "press the End date and pick a day one year later than it holds",
+        "read the dialog's title, its line and both buttons, then press Cancel"
+      ],
+      "expected": [
+        "screen: the line names 'Status' as the field the change affects and says the Status set by hand ('Expired') will be cleared",
+        "screen: the title reads 'Clear the Status set by hand?' and the buttons read 'Cancel' and 'Save' (the code's words; the PM to confirm)",
+        "screen: the Save button is not drawn in the danger colour",
+        "fail if: the line does not name Status, does not say the hand-set status is cleared, or names a field the change does not affect"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.repository-status-warning",
+          "quote": "it names Status as the field the change can affect and says the status set by hand will be cleared"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [
+        "proof.repository-status-warning-on-an-end-date-or-renewal-edit"
+      ],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 9 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.status-and-erase-warning-together",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-status-warning",
+      "state": "normal",
+      "title": "An End date pick on a hand-set document that would also make it due asks about both Status and the 24-hour erase before anything is saved",
+      "description": "One pick can both drop a hand-set status and start the erase clock. The book says nothing is saved unless the Editor confirms both; a dialog that names only one hides the bigger loss. Reviewer: the code oracle (RepositoryDocumentPage.tsx 'Clear the hand-set Status and erase in 24 hours?') was dropped; the book rule alone holds the expected, and either one combined dialog or two dialogs pass.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 10', a signed PDF added with Upload, Upload Files, End date one year from today, Expired picked by hand in its Status"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 10'",
+        "press the End date, move the calendar to December 2017 and pick 31",
+        "read every dialog that shows; press Cancel on the first"
+      ],
+      "expected": [
+        "screen: before any save, the dialog or dialogs together name Status as the field the change affects and say the document will be erased in 24 hours",
+        "screen: after Cancel no dialog shows, End date still reads its earlier day and Status still reads Expired",
+        "stored: End date unchanged, the hand-set status still 'expired', erase-not-before blank, Last updated unchanged",
+        "fail if: only one of the two is named, the End date saves after a single yes that named only one, or Cancel saves anything"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status",
+          "quote": "nothing is saved unless the Editor confirms both"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 10 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.status-warning-keys",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-status-warning",
+      "state": "keyboard",
+      "title": "Escape closes the status warning on the details page with the hand-set status kept",
+      "description": "The status warning shares the details page, where Escape goes back to the list. Escape in the dialog must only close the dialog. Reviewer: the part 'focus starts on Cancel' was dropped; neither the book nor a prototype screen says where focus starts in this dialog.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 11', a signed PDF added with Upload, Upload Files, End date one year from today, Expired picked by hand in its Status"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 11'",
+        "with the keyboard, open the End date calendar, move one year on and pick the day with Enter",
+        "press Escape"
+      ],
+      "expected": [
+        "screen: Escape closes the warning, the address is still /repository/<this document's id>, End date reads as before and Status reads Expired",
+        "stored: the hand-set status is still 'expired' and Last updated has not moved",
+        "fail if: Escape also leaves for the list, or Escape saves the new End date or clears the hand-set status"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+          "quote": "Escape closes without a change"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status",
+          "quote": "Cancel saves nothing and keeps the hand-set status"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 11 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.status-warning-at-1024-and-768",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-status-warning",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the status warning sits inside the window with its line and both buttons whole",
+      "description": "The status warning's line is the longest of the details page's dialogs. At a narrow width it must wrap, not push a button off screen.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 12', a signed PDF added with Upload, Upload Files, End date one year from today, Expired picked by hand in its Status"
+      ],
+      "steps": [
+        "set the window to 1024 x 768",
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 12'",
+        "press the End date and pick a day one year on; measure the dialog",
+        "press Cancel; set the window to 768 x 1024 and do the same again"
+      ],
+      "expected": [
+        "screen: at both widths the dialog is inside the window, with no horizontal page scroll",
+        "screen: the whole line, 'Cancel' and the confirm button are visible and none is cut (scrollWidth <= clientWidth)",
+        "fail if: a button or a word of the line is cut or needs a sideways scroll"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 12 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.status-warning-cancel-puts-focus-back",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-status-warning",
+      "state": "transition",
+      "title": "Cancel on the status warning closes it with no message and puts focus back on the End date, with the calendar closed",
+      "description": "After Cancel the person needs to try another day or leave. Focus left on the page body, or a calendar still open behind a closed dialog, leaves them lost.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 13', a signed PDF added with Upload, Upload Files, End date one year from today, Expired picked by hand in its Status"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 13'",
+        "press the End date and pick a day one year on",
+        "press Cancel; read the page every 100 ms for 2 s and read which element has focus"
+      ],
+      "expected": [
+        "screen: the dialog is gone within 300 ms, the End date calendar is closed, and focus is on the End date control",
+        "screen: End date reads its earlier day and Status reads Expired at every reading; no message shows",
+        "fail if: the new day shows at any reading, a message shows, the calendar stays open, or focus is on the page body"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.the-keys-the-request-does-not-give",
+          "quote": "focus goes back to the control that opened it"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status",
+          "quote": "Cancel saves nothing and keeps the hand-set status"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 13 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.status-warning-reload-keeps-the-hand-set-status",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-status-warning",
+      "action": "legal-repository-document.set-end-date",
+      "state": "reload",
+      "title": "A reload while the status warning is open saves nothing and keeps the status set by hand",
+      "description": "The hand-set status is a person's own decision about the document. Only a yes in the warning may clear it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 14', a signed PDF added with Upload, Upload Files, End date one year from today, Expired picked by hand in its Status"
+      ],
+      "steps": [
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 14'",
+        "press the End date and pick a day one year on; with the warning open, reload the page"
+      ],
+      "expected": [
+        "screen: after the reload no warning shows; End date reads its earlier day and Status reads Expired",
+        "stored: End date unchanged, the hand-set status still 'expired', Last updated unchanged",
+        "fail if: the new End date is saved, the hand-set status is cleared, or the warning comes back by itself"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.an-end-date-or-renewal-edit-drops-a-hand-set-status",
+          "quote": "Cancel saves nothing and keeps the hand-set status"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 14 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.status-warning-confirm-after-status-changed-elsewhere",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-status-warning",
+      "action": "legal-repository-document.set-end-date",
+      "state": "second-tab",
+      "title": "Confirming a status warning left open while the Status was picked again in another tab is refused with its reason",
+      "description": "The warning names the hand-set value it clears. If that value changed in another tab, confirming would clear something the person never saw.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 15', a signed PDF added with Upload, Upload Files, End date one year from today, Expired picked by hand in its Status"
+      ],
+      "steps": [
+        "open 'QA test only - part-6-vault-screens - 15' at /repository/<id> in tab A and tab B",
+        "in tab A press the End date and pick a day one year on; leave the warning open",
+        "in tab B pick Active in Status",
+        "in tab A press the warning's confirm button and read the page and the message area"
+      ],
+      "expected": [
+        "screen: tab A shows a refusal in the app's message area and reads the document again, showing Status Active and the earlier End date",
+        "stored: End date unchanged and the hand-set status is 'active' (tab B's pick)",
+        "fail if: tab A's confirm saves the new End date or clears tab B's pick, or shows a success message"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.two-people-change-one-document",
+          "quote": "refuse the second save with its reason, and read the document again"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 15 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.status-warning-double-confirm-on-slow-network",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-status-warning",
+      "action": "legal-repository-document.set-end-date",
+      "state": "slow-network",
+      "title": "On a slow 3G network, two quick presses on the status warning's confirm save once and show one message",
+      "description": "On a slow line people press again. A second save would move Last updated twice and show two messages for one change.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 16', a signed PDF added with Upload, Upload Files, End date one year from today, Expired picked by hand in its Status"
+      ],
+      "steps": [
+        "set the network to slow 3G",
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 16'",
+        "press the End date and pick a day one year on",
+        "double-click the warning's confirm button; wait for the page to settle"
+      ],
+      "expected": [
+        "screen: exactly 1 message shows, reading 'End date set to <the new day, d MMM yyyy> by <the lawyer's name>.'; End date reads the new day and Status Active",
+        "api: exactly 1 save call for this document after the double-click",
+        "stored: the hand-set status is blank and Last updated moved once",
+        "fail if: two save calls are sent, two messages show, or a second warning opens"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date",
+          "quote": "End date set to <date> by <person>."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 16 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.notice-at-1024-and-768",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-upload-notice",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide the upload notice stays in the top-right corner, inside the window, with its mark, words, link and × whole",
+      "description": "The proofs measure the notice at 1280 and 390. Laptops in split view sit at 1024 and 768, where the notice must still be whole and must not run past the edge.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) with no unclosed upload card; her computer holds 'QA test only - part-6-vault-screens - 17a.pdf' and '17b.pdf', each a signed 150-page scan with no text layer, so its checks run for minutes"
+      ],
+      "steps": [
+        "set the window to 1024 x 768",
+        "open /repository, press Upload, Upload Files and choose the 2 files",
+        "once the card shows a step name, open Intake from the rail and wait for the notice (up to 60 minutes)",
+        "measure the notice; set the window to 768 x 1024 and measure it again"
+      ],
+      "expected": [
+        "screen: at both widths the notice's box lies in the window's top-right quarter (its left edge >= window width / 2 and its bottom <= window height / 2)",
+        "screen: at both widths the notice is inside the window and the upload mark, 'Upload process completed · Check ', the link 'status' and the × are visible and none cut",
+        "fail if: the notice runs past the window's edge, wraps the × onto its own line outside the box, or cuts a word"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-import.r.the-upload-notice",
+          "quote": "show once, in the top-right corner, a notice with an upload mark"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-repository-import.r.the-upload-notice",
+          "quote": "Upload process completed · Check status"
+        }
+      ],
+      "covers_proof": [
+        "proof.repository-upload-the-notice-on-another-page-and-its-status-link"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 17a, 17b (signed PDFs added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.notice-covers-no-control-and-moves-nothing",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-upload-notice",
+      "state": "transition",
+      "title": "When the notice appears on Intake it moves no row of the page and covers no control the person needs",
+      "description": "The notice shows without warning while the person works. If it pushes the list down or sits over a header control, it costs a misclick at the moment it appears.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) with no unclosed upload card; her computer holds 'QA test only - part-6-vault-screens - 18.pdf', each a signed 150-page scan with no text layer, so its checks run for minutes"
+      ],
+      "steps": [
+        "open /repository, press Upload, Upload Files and choose the file",
+        "once the card shows a step name, open Intake from the rail; note the top of the first list row and the box of each control in the top 80 px of the page",
+        "wait for the notice; read the same boxes again; press each of those controls' centres' element (elementFromPoint)"
+      ],
+      "expected": [
+        "screen: the first list row's top is the same before and after the notice shows (0 px change)",
+        "screen: for each control in the top 80 px, the element at its centre is the control itself, not the notice",
+        "fail if: the list moves when the notice appears, or the notice sits over a control so a click on it reaches the notice"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 18 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.notice-status-on-the-list-keeps-the-search",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-upload-notice",
+      "state": "transition",
+      "title": "On the Repository list with the card hidden, 'status' brings the finished card back in place; whether the search and filters stay is not in the book",
+      "description": "The person hid the card and kept working in a filtered list. If 'status' reloads the list and drops their search, they lose their place; the book says only that the card comes back. Reviewer: the old code oracle (app/src/clavia/repository/UploadNotice.tsx 'if (onList) e.preventDefault()') says what the code does, not what it should do.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) with no unclosed upload card; her computer holds 'QA test only - part-6-vault-screens - 19a.pdf' and '19b.pdf', each a signed 150-page scan with no text layer, so its checks run for minutes"
+      ],
+      "steps": [
+        "open /repository, press Upload, Upload Files and choose the 2 files",
+        "once the card shows a step name, press its round × to hide it",
+        "type 'QA test only' into Search documents and wait for the list to narrow",
+        "wait for the notice (up to 60 minutes); press 'status'"
+      ],
+      "expected": [
+        "screen: the notice is gone and one finished card shows, reading 'Processing completed'",
+        "screen: Search documents still holds 'QA test only' and the list is still narrowed (the code keeps it; the PM to confirm)",
+        "fail if: no finished card shows, two cards show, the notice stays, or the search box is emptied"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-import.x.the-notice-on-the-list",
+          "quote": "\"status\" brings back the finished card, and the notice closes"
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [
+        "proof.repository-upload-the-card-hides-with-its-x-and-the-notice-shows-on-the-list"
+      ],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 19a, 19b (signed PDFs added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.notice-shown-then-reload-does-not-bring-it-back",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-upload-notice",
+      "state": "reload",
+      "title": "A reload of Intake while the notice shows does not bring the notice back",
+      "description": "The book says a notice already shown does not show again after a reload. What the Repository list shows after that reload is not in the book (see the review note), so this case reads only Intake.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) with no unclosed upload card; her computer holds 'QA test only - part-6-vault-screens - 20a.pdf', a signed 150-page scan with no text layer, so its checks run for minutes, and 'QA test only - part-6-vault-screens - 20b.pdf', a 0-byte file that will fail"
+      ],
+      "steps": [
+        "open /repository, press Upload, Upload Files and choose the 2 files (one a 0-byte file that will fail)",
+        "once the card shows a step name, open Intake from the rail and wait for the notice",
+        "reload Intake without pressing the notice; wait 1 minute"
+      ],
+      "expected": [
+        "screen: after the reload no notice shows on Intake at any reading of the minute (one reading every 5 s)",
+        "fail if: the notice shows again after the reload, or two notices show"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-import.r.the-upload-notice",
+          "quote": "a notice already shown does not show again after a reload"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 20a (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.notice-not-again-after-status-and-back",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-upload-notice",
+      "state": "back",
+      "title": "After 'status' opens the list, the browser's Back returns to Intake with no notice; it shows once per batch",
+      "description": "Back is how people return to what they were doing. A notice that comes back on Back would ask about a batch already dealt with.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) with no unclosed upload card; her computer holds 'QA test only - part-6-vault-screens - 21.pdf', each a signed 150-page scan with no text layer, so its checks run for minutes"
+      ],
+      "steps": [
+        "open /repository, press Upload, Upload Files and choose the file",
+        "once the card shows a step name, open Intake from the rail and wait for the notice",
+        "press 'status'; on the list, press the browser's Back; wait 1 minute on Intake"
+      ],
+      "expected": [
+        "screen: 'status' opens /repository with the finished card and no notice",
+        "screen: after Back the address is /intake and no notice shows at any reading of the minute",
+        "fail if: the notice shows again on Intake, or a second finished card shows when the list is opened again"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.repository-upload-notice.close",
+          "quote": "It stays until × or the link (no timer); once per batch."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 21 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.notice-in-a-second-tab",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-upload-notice",
+      "state": "second-tab",
+      "title": "With Intake open in a second tab when the batch ends, which tab shows the notice is not in the book",
+      "description": "People keep the app in several tabs. A notice in every tab that cannot be closed from one, or in none of the tabs they are looking at, both mislead.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) with no unclosed upload card; her computer holds 'QA test only - part-6-vault-screens - 22.pdf', each a signed 150-page scan with no text layer, so its checks run for minutes"
+      ],
+      "steps": [
+        "in tab A open /repository, press Upload, Upload Files and choose the file",
+        "once the card shows a step name, open /intake in tab A; open /intake in a new tab B",
+        "wait until the batch ends; read the top-right corner of both tabs every 10 s for 3 minutes; press × in the tab that shows a notice and read the other"
+      ],
+      "expected": [
+        "screen: tab A (the tab that started and watched the batch) shows exactly 1 notice",
+        "screen: tab B shows no notice, or, if it shows one, its × works there and pressing × in tab A does not leave a notice the person cannot close in tab B (the PM to decide)",
+        "fail if: neither tab shows a notice, or a notice in one tab cannot be closed"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-import.r.the-upload-notice",
+          "quote": "The notice lives in the page that started the batch and watches it"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 22 (a signed PDF added with Upload Files)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.part-6-vault-screens.erase-warning-long-document-name-r",
+      "category": "ui",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "state": "long-content",
+      "title": "The erase warning for a document with a 140-character name keeps the whole name readable and both buttons inside the dialog",
+      "description": "The prototype's line and proof 403 name the document in the warning, so its length does change, unlike the Screen states row says. A long name that pushes Save off the dialog, or is cut so the person cannot tell which document will be erased, defeats the warning.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (a Legal Senior) who owns 'QA test only - part-6-vault-screens - 23 - Master Services Agreement between Northwind Holdings and Contoso Legal Services with all schedules', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand"
+      ],
+      "steps": [
+        "set the window to 1280 x 800",
+        "open /repository and click the row of 'QA test only - part-6-vault-screens - 23...'",
+        "press the End date, move the calendar to December 2017 and pick 31",
+        "measure the dialog, its line and both buttons, then press Cancel"
+      ],
+      "expected": [
+        "screen: the dialog's line holds the whole name 'QA test only - part-6-vault-screens - 23 - Master Services Agreement between Northwind Holdings and Contoso Legal Services with all schedules' in its text, wrapped onto more lines, not cut (the line's scrollWidth <= clientWidth)",
+        "screen: the dialog's box is inside the window and 'Cancel' and 'Save' are both visible inside it, on the dialog's last row",
+        "fail if: the name is cut with no way to read it whole, a button leaves the dialog or the window, or the page gets a horizontal scroll"
+      ],
+      "oracle": [
+        {
+          "kind": "proto",
+          "ref": "prototype/src/repository.js",
+          "quote": "is past the 7-year keep, so it will be erased in 24 hours."
+        },
+        {
+          "kind": "judgement"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 23 - Master Services Agreement between Northwind Holdings and Contoso Legal Services with all schedules (a signed PDF; Cancel only, never made due)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.erase-warning-legal-admin-not-owner-r",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-retention-warning",
+      "action": "legal-repository-document.set-end-date",
+      "state": "who-may",
+      "title": "A Legal Admin who does not own a document is an Editor of it, so her End date pick into the 7 years gets the erase warning, and Cancel saves nothing",
+      "description": "Every Legal Admin is an Editor of a document she can see, not only its owner. She can make another person's document due for erase, so she must get the same warning before anything is saved.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "a lawyer (a Legal Senior) owns 'QA test only - part-6-vault-screens - 24', a signed PDF added with Upload, Upload Files, End date 31 Dec 2026, no Status set by hand, and has shared it with the test Legal Admin as Viewer",
+        "the Legal Admin is signed in on a separate browser"
+      ],
+      "steps": [
+        "as the Legal Admin, open /repository and click the row of 'QA test only - part-6-vault-screens - 24'",
+        "press the End date, move the calendar to December 2017 and pick 31",
+        "read the dialog, then press Cancel"
+      ],
+      "expected": [
+        "screen: the End date and Status show as controls the Legal Admin can open (a calendar opens on End date)",
+        "screen: after the pick the erase warning shows, its line naming 'QA test only - part-6-vault-screens - 24' and 'erased in 24 hours', with 'Cancel' first and 'Save' second",
+        "screen: after Cancel the End date reads 31 Dec 2026",
+        "stored: End date is still 2026-12-31 and erase-not-before is blank",
+        "fail if: the Legal Admin sees the values as plain words, the date saves without the warning, or Cancel saves anything"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.r.viewer-and-editor",
+          "quote": "treat its owner and every Legal Admin as Editors"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first",
+          "quote": "save the change only if the person confirms; Cancel saves nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 24 (a signed PDF, shared with the test Legal Admin; Cancel only, never made due)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.part-6-vault-screens.notice-not-shown-to-another-legal-user-r",
+      "category": "access",
+      "part": "part-6-vault",
+      "feature": "feat.part-6-vault-screens",
+      "screen": "screen.repository-upload-notice",
+      "state": "who-may",
+      "title": "A Legal Admin who did not start the batch sees no upload notice when a lawyer's batch ends; only the uploader does",
+      "description": "The notice belongs to the uploader, as the card does. A Legal Admin sees every document as an Editor, which makes her the most likely person to be wrongly shown another person's notice, and its status link would lead her to a card that is not hers.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "a lawyer (a Legal Senior) with no unclosed upload card, signed in on browser A; her computer holds 'QA test only - part-6-vault-screens - 25.pdf', a signed 150-page scan with no text layer, so its checks run for minutes",
+        "the test Legal Admin signed in on browser B"
+      ],
+      "steps": [
+        "on browser A, as the lawyer, open /repository, press Upload, Upload Files and choose the file",
+        "once the card shows a step name, open /intake on browser A",
+        "on browser B, as the Legal Admin, open /intake and then /repository and stay there",
+        "wait until the batch ends (the notice shows on browser A); read the top-right corner of browser B every 10 s for 3 minutes"
+      ],
+      "expected": [
+        "screen: browser A (the uploader) shows exactly 1 notice reading 'Upload process completed · Check status'",
+        "screen: browser B (the Legal Admin) shows 0 notices and 0 upload cards at every reading",
+        "fail if: browser B shows a notice or the lawyer's finished card"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-repository-import.r.the-upload-notice",
+          "quote": "only the uploader sees the notice, as only they see the card"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.repository-upload-notice.status",
+          "quote": "actor.lawyer, actor.legal-admin, the uploader only"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - part-6-vault-screens - 25 (a signed PDF)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-26",
+        "commit": "a960fac12",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

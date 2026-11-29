@@ -1,0 +1,2410 @@
+{
+ "feature": "feat.part-1-chat-screens",
+ "part": "part-1-chat",
+ "generated": {
+  "at": "2026-11-26",
+  "commit": "a960fac12",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.login",
+   "state": "deleted-item",
+   "reason": "the sign-in page names no record (screen.login.k.how-records-open)"
+  },
+  {
+   "screen": "screen.login",
+   "state": "long-content",
+   "reason": "the card shows fixed words and what the person types; no record's name grows on it, and the platform's reason is one short line"
+  },
+  {
+   "screen": "screen.forgot-password",
+   "state": "deleted-item",
+   "reason": "the page names no record (screen.forgot-password.k.how-records-open)"
+  },
+  {
+   "screen": "screen.forgot-password",
+   "state": "long-content",
+   "reason": "fixed words and one box; nothing grows with data"
+  },
+  {
+   "screen": "screen.forgot-password",
+   "state": "keyboard",
+   "reason": "one box and buttons, no menu, popover, grid or list (screen.forgot-password.k.keyboard); the box takes focus on arrival and Enter submits, read in forgot-empty-box-sends-nothing"
+  },
+  {
+   "screen": "screen.update-password",
+   "state": "deleted-item",
+   "reason": "the page names no record (screen.update-password.k.how-records-open)"
+  },
+  {
+   "screen": "screen.update-password",
+   "state": "long-content",
+   "reason": "fixed words, two boxes and at most one policy notes line; nothing grows with data"
+  },
+  {
+   "screen": "screen.update-password",
+   "state": "keyboard",
+   "reason": "two boxes and buttons, no menu, popover, grid or list (screen.update-password.k.keyboard)"
+  },
+  {
+   "screen": "screen.update-password",
+   "state": "normal",
+   "reason": "the normal state is the words case update-normal-and-words; a Submit that goes through would really change the test user's password and end the run's session, so no case presses it with valid matching values"
+  },
+  {
+   "screen": "screen.history-screen",
+   "state": "normal",
+   "reason": "the normal state is held by seven agreed or draft proof rows (proof.history-page-pinned-table-and-recents-thirty-at-a-time and the others in the Screen states table); a case would only re-run them"
+  },
+  {
+   "screen": "screen.history-screen",
+   "state": "empty",
+   "reason": "proof.a-new-person-sees-no-sample-chats-and-the-empty-line reads Your chats will appear here, and proof.history-page-search-waits-shows-the-words-and-says-none reads the no-match line; a case would only re-run them"
+  },
+  {
+   "screen": "screen.history-screen",
+   "state": "error",
+   "reason": "proof.history-and-its-page-when-the-reads-fail reads both failure lines; a case would only re-run it"
+  },
+  {
+   "screen": "screen.history-screen",
+   "state": "deleted-item",
+   "reason": "proof.delete-chat-asks-erases-it-and-goes-to-new-chat and qa.flow.chat-threads.delete-after-history-page-stays read a deleted row going; no rule says what a History page open in another tab shows for a conversation deleted elsewhere"
+  },
+  {
+   "screen": "screen.delete-chat",
+   "state": "normal",
+   "reason": "proof.delete-chat-asks-erases-it-and-goes-to-new-chat and qa.flow.chat-threads.delete-not-allowed-cancel-keeps-it hold it"
+  },
+  {
+   "screen": "screen.delete-chat",
+   "state": "empty",
+   "reason": "the question reads nothing and shows no list or count (inventory Screen states)"
+  },
+  {
+   "screen": "screen.delete-chat",
+   "state": "error",
+   "reason": "no rule says what the question shows when the platform refuses or fails the delete (inventory Screen states); the held-delete case asks the PM"
+  },
+  {
+   "screen": "screen.delete-chat",
+   "state": "deleted-item",
+   "reason": "no rule says what happens when the conversation is deleted elsewhere while the question is open (inventory Screen states)"
+  },
+  {
+   "screen": "screen.delete-chat",
+   "state": "long-content",
+   "reason": "the question shows only fixed words and no name of the conversation"
+  },
+  {
+   "screen": "screen.user-turn",
+   "state": "empty",
+   "reason": "a bubble is drawn only for a message that was sent, and an empty message cannot be sent (chat-thread.ask)"
+  },
+  {
+   "screen": "screen.user-turn",
+   "state": "loading",
+   "reason": "the bubble is the person's own words, drawn whole before anything is read (screen.user-turn.k.before-first-answer)"
+  },
+  {
+   "screen": "screen.user-turn",
+   "state": "error",
+   "reason": "Edit is a stub per the book and Copy is browser only; nothing they do can fail in a way the book names"
+  },
+  {
+   "screen": "screen.user-turn",
+   "state": "deleted-item",
+   "reason": "a bubble names no other record"
+  },
+  {
+   "screen": "screen.user-turn",
+   "state": "long-content",
+   "reason": "a long message's bubble belongs to feat.chat-ask, whose rows type the message"
+  },
+  {
+   "screen": "screen.user-turn",
+   "state": "narrow",
+   "reason": "the bubble sits in the conversation column, whose narrow widths feat.chat-ask and feat.chat-canvas read"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.part-1-chat-screens.login-normal-two-halves",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "normal",
+   "title": "The sign-in page draws the brand on the left and the card on the right, with Forgot password? linking to /forgot-password",
+   "description": "The sign-in page is the first screen every person sees. If the two halves collapse, or Forgot password? is a dead button as in the prototype, a person who cannot sign in has no way forward.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the app takes a username and password (a PASSWORD provider is turned on), as on the run's tenant"
+   ],
+   "steps": [
+    "set the window to 1440 x 900",
+    "open /login and wait until the card holds the Username* box"
+   ],
+   "expected": [
+    "screen: a section with aria-label 'The Legal Brain' sits to the left of the main card: its right edge is at or left of the card's left edge",
+    "screen: the card holds, top to bottom, the heading 'Ask Clavia', the line 'Your Legal Brain that gets work done', the boxes labelled 'Username*' and 'Password*', a link 'Forgot password?', a button 'Continue' and the line 'New to Clavia? Ask your legal operations admin for access.'",
+    "screen: the 'Forgot password?' element is an <a> whose href ends with '/forgot-password'",
+    "console: no error",
+    "fail if: the brand is missing, sits under the card at 1440 wide, or Forgot password? is a button with no href"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login",
+     "quote": "on the left the brand, over a photograph of a forest, and on the right one card that holds the sign-in"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.login.forgot-password",
+     "quote": "a link to /forgot-password, opening screen.forgot-password"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.login-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "words",
+   "title": "Every word on the sign-in card and brand half matches the book letter for letter",
+   "description": "The PM approved these exact words through LB-779. A drifted label or placeholder is the first thing a new user reads.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card"
+   ],
+   "steps": [
+    "open /login and wait until the card holds the Username* box",
+    "read the text of the brand half and the card, the two boxes' placeholders, and the eye button's aria-label"
+   ],
+   "expected": [
+    "screen: the brand half reads 'Clavia', 'The Legal Brain' and 'Your AI legal team across the organization, bringing answers, reviews and signed contracts to every request.'",
+    "screen: the card reads 'Ask Clavia' and 'Your Legal Brain that gets work done'",
+    "screen: the boxes are labelled exactly 'Username*' and 'Password*', with placeholders exactly 'Enter your username' and 'Enter your password'",
+    "screen: the eye button's aria-label is exactly 'Show password'; the help line is exactly 'New to Clavia? Ask your legal operations admin for access.'",
+    "screen: no 'Privacy' or 'Terms of Service' words show (q.login-legal-links is open and the page leaves them off)",
+    "fail if: any word differs, the old title 'Log in to your account' shows, or Privacy or Terms of Service show"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.brand",
+     "quote": "The Legal Brain, and under it Your AI legal team across the organization"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.login.title",
+     "quote": "Your Legal Brain that gets work done"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/login.js",
+     "quote": "field('lg-username', 'Username*', 'text', 'Enter your username', 'Enter your username.')"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/login.js",
+     "quote": "field('lg-password', 'Password*', 'password', 'Enter your password', 'Enter your password.')"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.login.help",
+     "quote": "New to Clavia? Ask your legal operations admin for access."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.login-empty-boxes-named",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "empty",
+   "title": "Continue with empty boxes names the empty box under it, puts the cursor there and sends nothing",
+   "description": "A person who presses Continue too early must be told which box is missing, not shown a wrong-password reason or the browser's bubble.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver counts the network calls the page makes after it has drawn the card"
+   ],
+   "steps": [
+    "open /login and wait until the card holds the Username* box",
+    "on /login type three spaces in Username* and press Continue",
+    "on /login type 'qa-test-only-nobody' in Username*, leave the second box empty, and press Continue"
+   ],
+   "expected": [
+    "screen: after the first press, the line under Username* reads exactly 'Enter your username.', the Username* box has focus and aria-invalid='true'",
+    "screen: after the second press, the line under the second box reads exactly 'Enter your password.' and that box has focus",
+    "api: no sign-in call is made after either press",
+    "fail if: a sign-in call starts, a banner reason shows, or the browser's own required bubble is the only sign"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.username",
+     "quote": "Continue with it empty, or only spaces, says Enter your username. under the box, puts the cursor in it, and sends nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.login.password",
+     "quote": "Continue with it empty says Enter your password. under the box"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.login-loading-providers-held",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "loading",
+   "title": "While the app's sign-in providers are read, the right half is one spinner labelled Loading and the brand is already drawn",
+   "description": "The card cannot be drawn until the platform says which ways in the app has. A blank right half or a card that redraws itself reads as broken.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver can hold the call that reads the app's identity providers"
+   ],
+   "steps": [
+    "hold the identity providers call",
+    "open /login and read the page after 1 second",
+    "let the call go and read the page again"
+   ],
+   "expected": [
+    "screen: while held, the right half holds one element with role='status' and aria-label 'Loading', and no Username* box and no Continue button",
+    "screen: while held, the brand half already reads 'The Legal Brain'",
+    "screen: after the call goes, the spinner is gone and the card shows 'Ask Clavia'",
+    "fail if: the right half is blank while held, the brand waits for the call, or the spinner stays after the call answers"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.k.before-first-answer",
+     "quote": "the right half is one spinning circle labelled Loading, and the brand is drawn at once"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.login-error-refusal-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "error",
+   "title": "A refused sign-in shows Signing in… with the boxes off while it runs, then only the platform's reason, and typing clears it",
+   "description": "Before LB-868 a refusal printed [UAFetchError], the call's address and its id. A person must read only why, get their boxes back, and land in the Password box to try again.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver can hold the sign-in call; the username used belongs to no account, so no real account is locked"
+   ],
+   "steps": [
+    "open /login and wait for the Username* box",
+    "on /login type 'qa-test-only-nobody' in Username* and 'QA-not-a-real-secret-1' in the second box of the /login card",
+    "hold the sign-in call, press Continue and read the card",
+    "let the call go and wait for the banner",
+    "read the banner text, which element has focus, and the two boxes' values",
+    "on /login type one more letter in Username* and read the card"
+   ],
+   "expected": [
+    "screen: while held, the Continue button reads 'Signing in…' and is disabled, and both boxes are disabled",
+    "screen: after the refusal, one element with role='alert' shows a reason that holds no '[UAFetchError]', no 'http', no '[' and no ']' (the platform says for example 'Invalid username or password')",
+    "screen: after the refusal, Continue reads 'Continue' and is enabled, both boxes are enabled and keep what was typed, and the second box has focus",
+    "screen: after the extra letter, no role='alert' banner is on the card",
+    "fail if: the banner shows the error name, an address or an id, the boxes stay off, the cursor is nowhere, or the reason stays after typing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.error",
+     "quote": "The reason is the platform's words alone, for example Invalid username or password, never the name of the error, the address of the call or its id"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.login.error",
+     "quote": "It goes as soon as the person types in a box again"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.login.continue",
+     "quote": "While it runs the button and the boxes are off and the quill writes"
+    },
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-14.login-boxes-off-while-signing-in",
+     "quote": "after a refusal put the cursor in the Password box"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.login-error-no-providers",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "error",
+   "title": "When the providers read fails the card says Sorry, we could not fetch the login details.; when the app has none it says No sign-in methods are configured",
+   "description": "A person who meets a card with no boxes and no words cannot tell an outage from a setup gap, and calls the wrong team.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver can make the identity providers call fail, or answer it with an empty list"
+   ],
+   "steps": [
+    "make the identity providers call fail with a 500",
+    "open /login and read the card",
+    "make the identity providers call answer an empty list of providers",
+    "reload /login and read the card"
+   ],
+   "expected": [
+    "screen: with the failed call, the card's role='alert' banner reads exactly 'Sorry, we could not fetch the login details.' and no Continue button shows",
+    "screen: with the empty list, the banner reads exactly 'No sign-in methods are configured for this application.'",
+    "fail if: either state shows a blank card, the spinner for ever, or the other state's words"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.error",
+     "quote": "Sorry, we could not fetch the login details. when the page cannot read how to sign in; No sign-in methods are configured for this application. when the app has none"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.login-transition-show-password",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "transition",
+   "title": "The eye at the end of the second box shows what was typed, turns to Hide password, and hides it again",
+   "description": "A person unsure of what they typed needs to see it before a refusal; the toggle must flip both the box and its own label so a screen reader hears the truth.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card"
+   ],
+   "steps": [
+    "open /login and wait for the Username* box",
+    "on /login type 'QA-not-a-real-secret-1' in the second box of the card",
+    "on /login press the eye button at the right end of that box, then read the box's type and the button's aria-label and aria-pressed",
+    "on /login press the eye button again and read them again"
+   ],
+   "expected": [
+    "screen: before the press, the box's type is 'password' and the button's aria-label is 'Show password', aria-pressed 'false'",
+    "screen: after the first press, the box's type is 'text', its value reads 'QA-not-a-real-secret-1', the aria-label is 'Hide password' and aria-pressed is 'true'",
+    "screen: after the second press, the box's type is 'password' and the aria-label is 'Show password' again",
+    "screen: focus stays on the eye button after each press and the box keeps its value",
+    "fail if: the label does not flip, the value is cleared, or a press submits the form"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.show-password",
+     "quote": "Show password, or Hide password once it is shown (the aria-label)"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/login.js",
+     "quote": "eye.setAttribute('aria-label', 'Show password');"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.login-keyboard-tab-and-enter",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "keyboard",
+   "title": "Tab walks the sign-in card in order and Enter in a box presses Continue",
+   "description": "Many people sign in without the mouse. A Tab order that skips the eye or lands on the brand first, or an Enter that does nothing, blocks them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver counts sign-in calls"
+   ],
+   "steps": [
+    "open /login and wait for the Username* box",
+    "on /login click inside the Username* box",
+    "on /login press Tab four times, reading the focused element after each",
+    "on /login press Shift+Tab until the Username* box has focus, then press Enter"
+   ],
+   "expected": [
+    "screen: the four Tabs land in order on the second box, its eye button ('Show password'), the 'Forgot password?' link and the 'Continue' button",
+    "screen: Enter in the empty Username* box shows 'Enter your username.' under it",
+    "api: no sign-in call is made",
+    "fail if: the order differs, a Tab lands on the brand half, or Enter does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.k.keyboard",
+     "quote": "Tab moves through them and Enter presses Continue"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.login-narrow-1024-and-768",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "narrow",
+   "title": "At 1024 wide the two halves sit side by side; at 768 the brand sits above the card, with no sideways scroll",
+   "description": "Laptops and tablets meet the sign-in page first. A card clipped off the right edge, or a page that scrolls sideways, makes Continue hard to reach.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card"
+   ],
+   "steps": [
+    "set the window to 1024 x 768 and open /login",
+    "read the brand's and the card's boxes and document.documentElement.scrollWidth",
+    "set the window to 768 x 1024 and reload /login",
+    "read them again"
+   ],
+   "expected": [
+    "screen: at 1024, the brand half's right edge is at or left of the card's left edge, and scrollWidth equals the window width",
+    "screen: at 768, the brand half's bottom edge is at or above the card's top edge, and scrollWidth equals the window width",
+    "screen: at both, the Continue button is whole inside the window (its right edge <= window width)",
+    "fail if: the page scrolls sideways, the card is clipped, or the brand sits beside the card at 768"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login",
+     "quote": "On a screen 980px wide or less the brand sits above the card"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.login-returnto-after-session-ended",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "deep-link",
+   "title": "A person whose session ended who opens a page by its address lands on /login, and after signing in is on that page; a hidden section's address lands on New Chat",
+   "description": "A lawyer clicks a link to a playbook from an email after her session ran out. Landing on New Chat instead of the page she asked for, or on a page this phase hides, loses her place.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "then the driver drops the session cookies, so the session has ended"
+   ],
+   "steps": [
+    "open /playbooks by its address",
+    "read the address once it settles",
+    "sign in with the driver's login command on that /login page, so the page's own returnTo is used",
+    "read the address and the page heading",
+    "drop the session cookies again, open /requests/new by its address, sign in on the /login page with the driver's login command, and read the address"
+   ],
+   "expected": [
+    "screen: after the first open, the address path is /login and its query carries a returnTo naming /playbooks",
+    "screen: after signing in, the address path is /playbooks and the Playbooks list is drawn",
+    "screen: after the second sign-in, the address path is / and New Chat is drawn, not the Contracts page",
+    "fail if: the person lands on / after asking for /playbooks, lands on /requests/new, or loops back to /login"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.x.nishtha-signs-in-on-a-contracts-address",
+     "quote": "opening `/intake/RQ-1` or `/playbooks` the same way opens that page as addressed"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.x.nishtha-signs-in-on-a-contracts-address",
+     "quote": "New Chat opens, at `/`, and not the Contracts page"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.login.continue",
+     "quote": "When it goes through the page is replaced by where the person was going"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['chat-thread.x.nishtha-signs-in-on-a-contracts-address']"
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.login-signed-in-person-opens-login",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "who-may",
+   "title": "A person who is already signed in and opens /login is taken into the app rather than shown the sign-in card",
+   "description": "A signed-in lawyer who follows an old /login bookmark sees a sign-in card although she is in, and may sign in again as someone else in the same browser. The book does not say what /login does for a signed-in person.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "open / and wait for New Chat",
+    "open /login by its address and wait 5 seconds",
+    "read the address and whether a Username* box or a Continue button is drawn"
+   ],
+   "expected": [
+    "screen: within 5 seconds the address path leaves /login for / (the recommended answer) and New Chat is drawn",
+    "fail if: the sign-in card is drawn for a person who is signed in"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.login-returnto-never-leaves-the-app",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "deep-link",
+   "title": "A returnTo that names another site or a sign-in page lands on the app's first screen after sign-in",
+   "description": "A crafted link /login?returnTo=https://elsewhere would send a person who just signed in to someone else's page. The code refuses it; the book has no rule for it. Reviewer: the code oracle app/src/routes/returnTo.ts \"if (url.origin !== origin) return base\" was dropped, because code may not decide behaviour; it is where today's build does it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card"
+   ],
+   "steps": [
+    "open /login?returnTo=https%3A%2F%2Fexample.com%2Fqa-test-only and sign in there with the driver's login command",
+    "read the address once it settles",
+    "drop the session cookies, open /login?returnTo=%2Flogin and sign in there with the driver's login command",
+    "read the address once it settles"
+   ],
+   "expected": [
+    "screen: after the first sign-in, the address is on the app's own origin with path / and New Chat is drawn",
+    "screen: after the second sign-in, the address path is / and no sign-in card is drawn",
+    "fail if: the browser leaves the app's origin, or the second sign-in lands back on /login"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.login-session-drops-mid-page",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "part-way",
+   "title": "When the session ends while a person is on History, the next read takes them to /login and signing in brings them back to /history",
+   "description": "A session can end under a person mid-task. If the next read fails silently the page looks empty; if it lands on /login without a way back the person loses their place.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "at least one conversation with the Clavia agent exists for this actor"
+   ],
+   "steps": [
+    "open /history and wait until its rows show",
+    "drop the session cookies",
+    "type 'qa' in the Search... box and wait 3 seconds",
+    "read the address",
+    "sign in on that /login page with the driver's login command and read the address"
+   ],
+   "expected": [
+    "screen: after the search, the address path is /login (with a returnTo naming /history) and the sign-in card is drawn",
+    "screen: after signing in, the address path is /history and the History heading is drawn",
+    "fail if: the page stays on /history showing Your chats could not be loaded. or no rows with no sign-in, or signing in lands on / instead"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.x.nishtha-signs-in-on-a-contracts-address",
+     "quote": "opening `/intake/RQ-1` or `/playbooks` the same way opens that page as addressed"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "stale",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   },
+   "stale_reason": "oracle quote gone: ['chat-thread.x.nishtha-signs-in-on-a-contracts-address']"
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.login-sign-out-lands-on-login",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "ripple",
+   "title": "Log out from the rail asks Are you sure, and Log out lands on the app's own /login with no return address",
+   "description": "Sign out is the one way a person on a shared machine leaves. It must ask once, then land on the sign-in card, and the next person must not be sent back into the last person's page.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "no playbook or document is open with unsaved words"
+   ],
+   "steps": [
+    "open /history and wait for its heading",
+    "press the signed-in person's row at the foot of the rail, then Log Out",
+    "read the dialog",
+    "press Cancel and read the address",
+    "press the person's row, then Log Out, then Log out in the dialog",
+    "wait until the sign-in card is drawn and read the address"
+   ],
+   "expected": [
+    "screen: the dialog reads 'Are you sure you want to log out?' with the buttons 'Cancel' and 'Log out'",
+    "screen: after Cancel, the address is still /history and the rail still shows the person's row",
+    "screen: after Log out, the address path is /login and the query holds no returnTo",
+    "screen: the sign-in card shows 'Ask Clavia'",
+    "fail if: Log out lands anywhere but /login, the address carries returnTo=/history, or no question is asked"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.rail.sign-out",
+     "quote": "loads the app's own sign-in page in place of the page, with no return address"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.rail.sign-out",
+     "quote": "Are you sure you want to log out?, with Cancel and Log out"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.login-sign-out-second-tab",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "second-tab",
+   "title": "After Log out in one tab, a second tab still on History lands on /login at its next read",
+   "description": "A person who signs out in one tab and leaves another open on a shared machine expects the other tab to stop showing their chats once it is used.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "at least one conversation with the Clavia agent exists for this actor"
+   ],
+   "steps": [
+    "open /history in tab A and in tab B, and wait for rows in both",
+    "in tab A press the person's row at the foot of the rail, then Log Out, then Log out, and wait for /login",
+    "in tab B type 'qa' in the Search... box and wait 3 seconds",
+    "read tab B's address and page"
+   ],
+   "expected": [
+    "screen: tab B's address path is /login and its rows are gone",
+    "fail if: tab B keeps listing the person's chats after its read, or shows an error line with the rows still on screen"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "q.rail-sign-out-browser-data",
+     "quote": "Other open tabs are not signed out on screen until their next call."
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.login-slow-network-signing-in-holds",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.login",
+   "state": "slow-network",
+   "title": "On a slow network, a sign-in that goes through keeps Signing in… until the next page opens and never flashes Continue",
+   "description": "Before LB-868 Continue came back for a moment after a sign-in went through, so people pressed it again. On a slow line that moment is long.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver throttles the network to slow 3g"
+   ],
+   "steps": [
+    "open /login and wait for the Username* box",
+    "start sampling the Continue button's text every 100 ms",
+    "sign in with the driver's login command on this /login page",
+    "stop sampling once the address path leaves /login"
+   ],
+   "expected": [
+    "screen: once the first 'Signing in…' sample is read, no later sample reads 'Continue' before the address leaves /login",
+    "screen: the address ends on the app's first screen with New Chat drawn",
+    "fail if: any sample after Signing in… reads Continue, or the boxes are enabled while Signing in… shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.continue",
+     "quote": "so it never shows Continue again on the way out"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.forgot-normal-and-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.forgot-password",
+   "state": "words",
+   "title": "The Forgot your password card shows the platform's words, a Username box, Send Reset Link and a Back to Login link to /login",
+   "description": "A person who forgot their password reads only this card. The words come from the platform and must match it; Back to Login must really go back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card"
+   ],
+   "steps": [
+    "open /login, press Forgot password? and wait for the card",
+    "read the card's text, the box's label and placeholder, and the Back to Login link's href",
+    "press Back to Login (the link to /login) and read the address"
+   ],
+   "expected": [
+    "screen: the address path is /forgot-password and the card reads 'Forgot your password' and 'Enter your username and we will send a link to reset your password.'",
+    "screen: the box is labelled 'Username' with placeholder 'Enter your username'; the main button reads 'Send Reset Link'",
+    "screen: 'Back to Login' is an <a> under the button whose href ends with '/login'; pressing it lands on /login with the sign-in card",
+    "screen: the brand half reads 'The Legal Brain'",
+    "fail if: any word differs, the old 'Send reset instructions' shows, or Back to Login goes elsewhere"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password",
+     "quote": "Forgot your password, with Enter your username and we will send a link to reset your password. under it"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.back-to-login",
+     "quote": "a link to /login, opening screen.login"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.send",
+     "quote": "Send Reset Link"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.username",
+     "quote": "Username, with Enter your username in the empty box"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.forgot-empty-box-sends-nothing",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.forgot-password",
+   "state": "empty",
+   "title": "Send Reset Link with an empty box sends nothing and the browser asks for the username",
+   "description": "An empty send would ask the platform to mail nobody and could read as done. The book says the browser's own bubble asks for it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver counts network calls after the card is drawn"
+   ],
+   "steps": [
+    "open /login, press Forgot password? and wait for the card",
+    "press Send Reset Link with the box empty",
+    "read the box's validity and which element has focus"
+   ],
+   "expected": [
+    "screen: the Username box has validity.valueMissing true and has focus; the card is still the Forgot your password card",
+    "api: no reset call is made",
+    "fail if: a reset call starts, or the card turns to Check your email"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.username",
+     "quote": "An empty box sends nothing, and the browser's own bubble asks for it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.forgot-loading-send-held",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.forgot-password",
+   "state": "loading",
+   "title": "While the reset call runs, Send Reset Link is off and keeps its words",
+   "description": "A person who presses twice must not send two mails; a button that changes its words mid-call jumps under the cursor.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver can hold the reset call and answer it itself, so no mail is ever sent"
+   ],
+   "steps": [
+    "open /login, press Forgot password? and wait for the card",
+    "type 'qa-test-only-nobody' in the Username box",
+    "hold the reset call, press Send Reset Link and read the button",
+    "answer the held call with a 500 and no body"
+   ],
+   "expected": [
+    "screen: while held, the button reads 'Send Reset Link' and is disabled",
+    "api: exactly one reset call starts",
+    "fail if: the button is enabled while held, its words change, or a second call starts"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.send",
+     "quote": "It is off while that runs, and keeps its words"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.forgot-error-reason-and-clears",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.forgot-password",
+   "state": "error",
+   "title": "A refused reset shows the platform's reason, or Couldn’t send reset link when it gives none, and typing clears it",
+   "description": "Before LB-868 a refusal showed the whole failed call. The person needs one plain reason, and it must go once they fix the username.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver answers the reset call itself, so no mail is ever sent"
+   ],
+   "steps": [
+    "open /login, press Forgot password? and wait for the card",
+    "type 'qa-test-only-nobody' in the Username box",
+    "make the reset call answer a 500 with no reason, press Send Reset Link and read the card",
+    "type one more letter in the box and read the card",
+    "make the reset call answer a 400 whose errorMessage is 'QA test only reason', press Send Reset Link and read the card"
+   ],
+   "expected": [
+    "screen: with no reason, a role='alert' banner above the box reads exactly 'Couldn’t send reset link'",
+    "screen: after the extra letter, no role='alert' banner shows",
+    "screen: with a reason, the banner reads exactly 'QA test only reason', with no '[UAFetchError]' and no 'http'",
+    "fail if: the banner is empty, shows the call's address or id, or stays after typing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.send",
+     "quote": "or Couldn’t send reset link when it gives none, until the person types in the box again"
+    },
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-14.reset-pages-reason-clears-on-typing",
+     "quote": "clear the reason as soon as the person types, as the sign-in card does"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.forgot-transition-check-your-email",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.forgot-password",
+   "state": "transition",
+   "title": "A reset that goes through turns the card to Check your email in place, with Back to Login as a dark button",
+   "description": "This is the last thing a person sees before going to their mailbox. Wrong words or a missing way back strand them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver answers the reset call itself with a 200, so no mail is ever sent"
+   ],
+   "steps": [
+    "open /login, press Forgot password? and wait for the card",
+    "type 'qa-test-only-nobody' in the Username box",
+    "make the reset call answer 200, press Send Reset Link and read the card"
+   ],
+   "expected": [
+    "screen: the address is still /forgot-password and the card reads 'Check your email', 'We’ve sent reset instructions to your email.', 'Haven’t received the email?' and 'If you don’t see the email in your inbox, please check your spam or junk folder.'",
+    "screen: a 'Back to Login' link at the foot of the card has the dark main-button class 'lg-go' without 'alt', and its href ends with '/login'",
+    "screen: no Username box shows",
+    "fail if: the words differ, a dialog opens instead, or the card has no way back to /login"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.send",
+     "quote": "Then the card turns to Check your email, with We’ve sent reset instructions to your email."
+    },
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.back-to-login",
+     "quote": "at the foot of the Check your email card, drawn as a dark one"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.forgot-resend-email-has-no-row",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.forgot-password",
+   "state": "normal",
+   "title": "The Check your email card's Resend email button: the book names no such control",
+   "description": "The code draws a Resend email button after Haven’t received the email?, which mails again. The book lists that line as plain words and has no row for the button, so what it may do is undecided.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card",
+    "the driver answers every reset call itself with a 200, so no mail is ever sent"
+   ],
+   "steps": [
+    "open /login, press Forgot password? and wait for the card",
+    "type 'qa-test-only-nobody' in the Username box, make the reset call answer 200, and press Send Reset Link",
+    "read the Check your email card's buttons"
+   ],
+   "expected": [
+    "screen: the card holds no control the book does not name: 'Haven’t received the email?' is plain words with no button after it (the book's reading)",
+    "fail if: a 'Resend email' button shows with no book row saying what it does"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password.send",
+     "quote": "Haven’t received the email? and and If you don’t see the email"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/routes/ForgotPassword.tsx",
+     "quote": "Resend email"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.forgot-narrow-768",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.forgot-password",
+   "state": "narrow",
+   "title": "At 768 wide the Forgot your password card sits under the brand, whole, with no sideways scroll",
+   "description": "The three sign-in pages share one frame; a person on a tablet must reach Send Reset Link without scrolling sideways.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed out: a fresh driver session with no cookies, so /login draws its card"
+   ],
+   "steps": [
+    "set the window to 768 x 1024",
+    "open /login, press Forgot password? and wait for the card",
+    "read the brand's and the card's boxes and document.documentElement.scrollWidth"
+   ],
+   "expected": [
+    "screen: the brand half's bottom edge is at or above the card's top edge",
+    "screen: scrollWidth equals 768 and the Send Reset Link button's right edge is <= 768",
+    "fail if: the page scrolls sideways or the button is clipped"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login",
+     "quote": "On a screen 980px wide or less the brand sits above the card"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.forgot-password",
+     "quote": "it sits in the same two halves as screen.login"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.update-normal-and-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.update-password",
+   "state": "words",
+   "title": "Update password shows the platform's words, two dotted boxes with an eye each, Submit, and nothing listed under the boxes",
+   "description": "The PM took every rule line and Both passwords match off this card. A returning checklist or an old label is a regression of LB-868.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "open /update-password by its address (signed in with the driver's login command first) and wait for the Submit button",
+    "read the card's text, the two boxes' labels and placeholders, the eye buttons, and any text between the second box and Submit"
+   ],
+   "expected": [
+    "screen: the card reads 'Update password' and 'Please update your password on first sign-in'",
+    "screen: the boxes are labelled exactly 'Password' and 'Confirm Password', each with placeholder '••••••••' and type 'password', each with one button whose aria-label is 'Show password'",
+    "screen: the main button reads 'Submit'",
+    "screen: no text 'At least 8 characters', 'One uppercase letter' or 'Both passwords match' shows; at most one line (the policy's notes) sits between the boxes and Submit",
+    "fail if: any word differs, the old 'Set a new password' or 'Update password' button words show, or a checklist shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.update-password",
+     "quote": "Update password, with Please update your password on first sign-in under it"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.update-password.new-password",
+     "quote": "Password, with eight dots in the empty box, and the eye of screen.login.show-password"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.update-password.confirm-password",
+     "quote": "Confirm Password, with eight dots in the empty box"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.update-password.new-password",
+     "quote": "Nothing is listed under the two boxes"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.update-empty-names-unmet-rules",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.update-password",
+   "state": "empty",
+   "title": "Submit with both boxes empty names the rules not met above the boxes and sends nothing",
+   "description": "Without the checklist, the only way a person learns the policy is Submit's line. It must name what is missing and never send a call the page knows will fail.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the app's password policy has at least one rule (minimum length), as on the run's tenant",
+    "the driver counts network calls after the card is drawn"
+   ],
+   "steps": [
+    "open /update-password by its address (signed in with the driver's login command first) and wait for the Submit button",
+    "press Submit with both boxes empty and read the card"
+   ],
+   "expected": [
+    "screen: a role='alert' banner above the boxes starts with exactly 'Your password needs ' and ends with '.'",
+    "api: no update call is made",
+    "fail if: an update call starts, the banner reads 'Your password does not meet the requirements below.', or nothing shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.update-password.update",
+     "quote": "says Your password needs, then each rule not met"
+    },
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-16.update-password-names-unmet-rules",
+     "quote": "name each rule not met, Your password needs at least 8 characters, one uppercase letter (A-Z)."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.update-error-boxes-differ",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.update-password",
+   "state": "error",
+   "title": "With every rule met but the two boxes different, Submit says Passwords do not match above the boxes and sends nothing",
+   "description": "A mismatch must be caught on the page. Sending it would end the session for nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the app's policy is met by the two made-up values below (length 19, upper, lower, digit and !)",
+    "the driver counts network calls after the card is drawn"
+   ],
+   "steps": [
+    "open /update-password by its address (signed in with the driver's login command first) and wait for the Submit button",
+    "type 'Qa-Test-Only-1!aaaa' in the first box and 'Qa-Test-Only-2!aaaa' in the second",
+    "press Submit and read the card"
+   ],
+   "expected": [
+    "screen: a role='alert' banner above the boxes reads exactly 'Passwords do not match'",
+    "api: no update call is made",
+    "fail if: an update call starts, the old 'The two passwords do not match.' shows, or a rule line shows instead"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.update-password.update",
+     "quote": "with every rule met but the two boxes different, says Passwords do not match. Either shows above the boxes and sends nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.update-loading-policy-held",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.update-password",
+   "state": "loading",
+   "title": "Until the app's password policy is read, Submit is off",
+   "description": "If Submit were on before the policy is known, the page could pass a value the platform then refuses.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "the driver can hold the call that reads the app's password policy"
+   ],
+   "steps": [
+    "hold the app's policy read for this page",
+    "open /update-password by its address (signed in with the driver's login command first) and read the Submit button after 1 second",
+    "let the call go and read Submit again"
+   ],
+   "expected": [
+    "screen: while held, the card is drawn and the Submit button is disabled",
+    "screen: after the call goes, Submit is enabled",
+    "fail if: Submit is enabled while held, or the card waits blank for the call"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.update-password.k.before-first-answer",
+     "quote": "Submit stays off until the app's password policy has been read"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.update-transition-each-eye",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.update-password",
+   "state": "transition",
+   "title": "Each box's eye shows and hides only its own box",
+   "description": "Two boxes with one shared toggle, or a toggle that flips the wrong box, make a person retype a value they cannot see.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "open /update-password by its address (signed in with the driver's login command first) and wait for the Submit button",
+    "type 'Qa-Test-Only-1!aaaa' in the first box and 'Qa-Test-Only-2!aaaa' in the second",
+    "press the eye button at the right end of the first box and read both boxes' types and both buttons' aria-labels",
+    "press it again and read them again"
+   ],
+   "expected": [
+    "screen: after the first press, the first box's type is 'text' and its button reads 'Hide password'; the second box's type is still 'password' and its button reads 'Show password'",
+    "screen: after the second press, both boxes' types are 'password'",
+    "api: no update call is made",
+    "fail if: one press flips both boxes, the label does not flip, or the press submits the form"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login.show-password",
+     "quote": "the right end of each password box, on screen.login and screen.update-password"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.update-narrow-768",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.update-password",
+   "state": "narrow",
+   "title": "At 768 wide the Update password card sits under the brand, whole, with no sideways scroll",
+   "description": "A person forced to change their password on a tablet must reach Submit without scrolling sideways.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "set the window to 768 x 1024",
+    "open /update-password by its address (signed in with the driver's login command first) and wait for the Submit button",
+    "read the brand's and the card's boxes and document.documentElement.scrollWidth"
+   ],
+   "expected": [
+    "screen: the brand half's bottom edge is at or above the card's top edge",
+    "screen: scrollWidth equals 768 and the Submit button's right edge is <= 768",
+    "fail if: the page scrolls sideways or Submit is clipped"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.login",
+     "quote": "On a screen 980px wide or less the brand sits above the card"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.update-password",
+     "quote": "it sits in the same two halves as screen.login"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.history-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "words",
+   "title": "The History page's heading, line, search box, sort button and column heads match the book",
+   "description": "History is where a lawyer finds an old conversation. A wrong placeholder or a sort button that does not say Most Recent misleads her about what she sees.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "this actor has at least one conversation with the Clavia agent: open /, ask 'QA test only - part-1-chat-screens - 1: what is a liability cap?' in New Chat's box and wait until the reply ends"
+   ],
+   "steps": [
+    "open /history and wait until a row shows",
+    "read the heading, the line under it, the search box's placeholder and aria-label, the sort button's text, and the Recents table's column heads"
+   ],
+   "expected": [
+    "screen: the heading reads 'History' and the line under it 'Find all your chat history here'",
+    "screen: the search box has placeholder 'Search...' and aria-label 'Search chats'",
+    "screen: the sort button reads 'Most Recent'",
+    "screen: the Recents table's column heads read 'Chat' and 'Time & Date' (compared without case, as CSS may upper-case them)",
+    "fail if: any word differs or the sort button names another order on arrival"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.history-screen.search",
+     "quote": "Search... (the placeholder), Search chats (the aria-label)"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.history-screen.search",
+     "quote": "under the heading History and the line Find all your chat history here"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.history-screen.sort",
+     "quote": "Most Recent when the page opens"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.the-history-page-lists-every-conversation",
+     "quote": "each with the columns CHAT and TIME & DATE"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - 1, a conversation with the Clavia agent",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.history-loading-held-reads",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "loading",
+   "title": "While both lists are read the History page says Loading your chats… in one line, with no table",
+   "description": "A blank page while the reads are out reads as having no chats. The page must say it is waiting, then draw the rows once.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "this actor has at least one conversation with the Clavia agent: open /, ask 'QA test only - part-1-chat-screens - 1: what is a liability cap?' in New Chat's box and wait until the reply ends",
+    "the driver can hold the calls that read the pinned and recent lists"
+   ],
+   "steps": [
+    "hold both list calls",
+    "open /history and read the page after 1 second",
+    "let both calls go and read the page"
+   ],
+   "expected": [
+    "screen: while held, the page shows exactly one line 'Loading your chats…' and no element with role='table'",
+    "screen: after the calls go, the line is gone and the Recents table holds at least one row",
+    "fail if: the page is blank while held, shows Your chats will appear here while held, or keeps Loading your chats… after the answers"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.the-history-page-says-what-it-is-waiting-for",
+     "quote": "Loading your chats…"
+    }
+   ],
+   "covers_proof": [
+    "proof.history-lists-pinned-apart-and-newest-first"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - 1, a conversation with the Clavia agent",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.history-transition-new-sort-fades-old-rows",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "transition",
+   "title": "A new sort keeps the rows on screen, faded, until the new order lands, with no blank between",
+   "description": "A table that empties and redraws on every sort jumps under the reader. The rule asks the old rows to stay, faded, until the new ones land.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "this actor has at least one conversation with the Clavia agent: open /, ask 'QA test only - part-1-chat-screens - 1: what is a liability cap?' in New Chat's box and wait until the reply ends",
+    "the driver can hold the next call that reads the recent list"
+   ],
+   "steps": [
+    "open /history and wait until a row shows",
+    "hold the next recent list call",
+    "press the sort button (Most Recent), pick A to Z, and read the Recents table after 500 ms",
+    "let the call go and read it again"
+   ],
+   "expected": [
+    "screen: while held, the Recents table still holds its rows and carries the data-stale mark (or an opacity below 1)",
+    "screen: after the call goes, the rows carry no data-stale mark and the sort button reads 'A to Z'",
+    "fail if: the table empties while held, shows Loading your chats…, or the faded state stays after the answer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.the-history-page-reads-thirty-at-a-time",
+     "quote": "leaving the rows it had on screen, faded, until the new ones land"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - 1, a conversation with the Clavia agent",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.history-keyboard-row-and-menu",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "keyboard",
+   "title": "Tab reaches each row, Enter on a focused row opens its conversation, and the row's ⋮ shows on focus",
+   "description": "A keyboard user must be able to open an old conversation and reach its menu without a mouse.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "this actor has at least one conversation with the Clavia agent: open /, ask 'QA test only - part-1-chat-screens - 1: what is a liability cap?' in New Chat's box and wait until the reply ends"
+   ],
+   "steps": [
+    "open /history, type 'QA test only - part-1-chat-screens - 1' in the Search... box and wait until one row shows",
+    "press Tab from the search box until that row has focus, and read its TIME & DATE cell",
+    "press Tab once more and read the focused element",
+    "press Shift+Tab, then Enter, and read the address"
+   ],
+   "expected": [
+    "screen: with the row focused, its ⋮ button, whose aria-label is exactly 'More options for ' followed by the row's name, is visible (not display none, opacity above 0)",
+    "screen: the next Tab lands on that ⋮ button",
+    "screen: Enter on the focused row moves the address to /chat/c/<case> with the conversation's question on screen",
+    "fail if: the row cannot take focus, Enter does nothing, or the ⋮ stays hidden on focus"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.history-screen.row",
+     "quote": "Enter on a focused row does the same"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.history-screen.row-more",
+     "quote": "a ⋮ that takes the age's place on hover or focus"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - 1, a conversation with the Clavia agent",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.history-narrow-1024-and-768",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide the History table keeps both columns whole with no sideways scroll",
+   "description": "The page is a full-width table beside the rail. At tablet width the Time & Date column must not be pushed off screen. Reviewer: was judgement/pm; proof.long-chat-names-stay-in-their-rows-at-two-widths says the page scrolls down, not sideways, at 1280 and 390 wide. This case reads the two widths between.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "this actor has at least one conversation with the Clavia agent: open /, ask 'QA test only - part-1-chat-screens - 1: what is a liability cap?' in New Chat's box and wait until the reply ends"
+   ],
+   "steps": [
+    "set the window to 1024 x 768 and open /history; wait until a row shows",
+    "read document.documentElement.scrollWidth and the first row's Time & Date cell box",
+    "set the window to 768 x 1024, reload and read them again"
+   ],
+   "expected": [
+    "screen: at both widths, scrollWidth equals the window width",
+    "screen: at both widths, the first row's Time & Date cell's right edge is <= the window width and the search box is whole",
+    "fail if: the page scrolls sideways, or a column is clipped"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "proof.long-chat-names-stay-in-their-rows-at-two-widths",
+     "quote": "the History page scrolls down its list, not sideways"
+    }
+   ],
+   "covers_proof": [
+    "proof.long-chat-names-stay-in-their-rows-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - 1, a conversation with the Clavia agent",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.history-long-content-long-name",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "long-content",
+   "title": "A conversation with a 200-letter name stays on one row and does not push Time & Date off",
+   "description": "A lawyer pastes a whole clause as the first question, so the name is long. The row must stay readable and its menu reachable. Reviewer: was judgement/pm; the draft proof proof.long-chat-names-stay-in-their-rows-at-two-widths decides it (one line, ellipsis, age and ⋮ whole). This case adds a name made by the first question, not a rename, and a Tab to the ⋮.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command"
+   ],
+   "steps": [
+    "open / and ask, in New Chat's box, 'QA test only - part-1-chat-screens - long ' followed by 180 letters 'a', and wait until the reply ends",
+    "open /history, type 'QA test only - part-1-chat-screens - long' in the Search... box, wait 1 second",
+    "read that row's height and a short row's height, the name cell's text-overflow and title, and its Time & Date cell"
+   ],
+   "expected": [
+    "screen: the long row's height equals a short row's height (the name stays on one line), and the name cell ends in an ellipsis (computed text-overflow 'ellipsis' with scrollWidth > clientWidth)",
+    "screen: pointing at the name shows the full name (a title or tooltip holding 'QA test only - part-1-chat-screens - long ' and the 180 letters)",
+    "screen: the Time & Date cell's right edge is <= the table's right edge and shows the short age (for example 'Just now' or '1m ago')",
+    "screen: the row's ⋮ is reachable by Tab",
+    "fail if: the name wraps onto a second line, spills into Time & Date, the full name is not shown on pointing, the page scrolls sideways, or the ⋮ is off screen"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "proof.long-chat-names-stay-in-their-rows-at-two-widths",
+     "quote": "the long name stays on one line inside its row"
+    },
+    {
+     "kind": "book",
+     "ref": "proof.long-chat-names-stay-in-their-rows-at-two-widths",
+     "quote": "the History page row's age under TIME & DATE shows whole"
+    }
+   ],
+   "covers_proof": [
+    "proof.long-chat-names-stay-in-their-rows-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - long, a conversation with the Clavia agent",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.history-reload-starts-on-most-recent",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "reload",
+   "title": "Reloading /history after picking Z to A opens on Most Recent again, with nothing typed in search",
+   "description": "The page is to remember no choice. A sort or search that survives a reload shows a lawyer a list she did not ask for.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "this actor has at least one conversation with the Clavia agent: open /, ask 'QA test only - part-1-chat-screens - 1: what is a liability cap?' in New Chat's box and wait until the reply ends"
+   ],
+   "steps": [
+    "open /history and wait until a row shows",
+    "type 'qa' in the Search... box, press the sort button and pick Z to A",
+    "reload the page and wait until a row shows",
+    "read the sort button and the search box"
+   ],
+   "expected": [
+    "screen: after the reload the sort button reads 'Most Recent' and the search box is empty",
+    "fail if: Z to A or the typed words survive the reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.the-history-page-sorts-four-ways",
+     "quote": "start on Most Recent every time it opens and remember no choice"
+    }
+   ],
+   "covers_proof": [
+    "proof.history-page-sorts-four-ways-and-starts-on-most-recent"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - 1, a conversation with the Clavia agent",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.delete-chat-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.delete-chat",
+   "state": "words",
+   "title": "The Delete chat question reads its title, its for-ever line, Cancel, and a danger Delete",
+   "description": "This is the only warning before a conversation is erased for good. Softer words, or a Delete that does not look dangerous, lets a lawyer erase work she meant to keep.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a conversation made for this case: open /, ask 'QA test only - part-1-chat-screens - del: what is a cap?' in New Chat's box and wait until the reply ends (call it D)"
+   ],
+   "steps": [
+    "open /history and type 'QA test only - part-1-chat-screens - del' in the Search... box; wait until one row shows",
+    "press that row's ⋮, then Delete",
+    "read the question's title, its line, its two buttons and the Delete button's class",
+    "press Cancel"
+   ],
+   "expected": [
+    "screen: the question's title reads exactly 'Delete chat' and its line reads exactly 'This will permanently delete this chat and its messages. This can’t be undone.'",
+    "screen: the buttons read 'Cancel' and 'Delete', Cancel on the left, and the Delete button carries a danger class",
+    "screen: after Cancel, the row is still listed",
+    "fail if: any word differs, the Delete button looks like an ordinary button, or the row goes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.delete-chat.confirm",
+     "quote": "under the title Delete chat and the line This will permanently delete this chat and its messages. This can’t be undone."
+    }
+   ],
+   "covers_proof": [
+    "proof.delete-chat-asks-erases-it-and-goes-to-new-chat"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - del, a conversation with the Clavia agent; the case never confirms Delete, so it stays",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.delete-chat-keyboard-cancel-has-focus",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.delete-chat",
+   "state": "keyboard",
+   "title": "Cancel has the focus when the question opens, so Enter is no and deletes nothing",
+   "description": "A person who opens the question by mistake and presses Enter must not lose the conversation.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a conversation made for this case: open /, ask 'QA test only - part-1-chat-screens - del: what is a cap?' in New Chat's box and wait until the reply ends (call it D)",
+    "the driver counts delete calls"
+   ],
+   "steps": [
+    "open /history and type 'QA test only - part-1-chat-screens - del' in the Search... box; wait until one row shows",
+    "press that row's ⋮, then Delete",
+    "read the focused element",
+    "press Enter",
+    "read the page"
+   ],
+   "expected": [
+    "screen: on open, the focused element is the button reading exactly 'Cancel', on the question titled 'Delete chat'",
+    "screen: after Enter, the question is closed and the row is still listed",
+    "api: no delete call is made",
+    "fail if: Delete has the focus, Enter deletes, or the question stays open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.delete-chat.cancel",
+     "quote": "Cancel, which has the focus, so Enter is no; Escape and a click outside are no too"
+    }
+   ],
+   "covers_proof": [
+    "proof.delete-chat-asks-erases-it-and-goes-to-new-chat"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - del, a conversation with the Clavia agent; the case never confirms Delete, so it stays",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.delete-chat-transition-dimmed-and-centred",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.delete-chat",
+   "state": "transition",
+   "title": "The question opens once in the middle of the screen over a dimmed page, and closes with no trace",
+   "description": "A question that opens off-centre or leaves its dim layer behind after Escape blocks the page and hides what is being deleted.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a conversation made for this case: open /, ask 'QA test only - part-1-chat-screens - del: what is a cap?' in New Chat's box and wait until the reply ends (call it D)"
+   ],
+   "steps": [
+    "open /history and type 'QA test only - part-1-chat-screens - del' in the Search... box; wait until one row shows",
+    "press that row's ⋮, then Delete",
+    "read the dialog's box, the backdrop's computed background, and the count of dialogs",
+    "press Escape and read the page again"
+   ],
+   "expected": [
+    "screen: exactly one dialog is open; its centre is within 40 px of the window's horizontal centre",
+    "screen: a backdrop behind it has a background whose alpha is above 0",
+    "screen: after Escape, no dialog and no backdrop remain, and the row is still listed",
+    "fail if: two dialogs draw, the page is not dimmed, or the backdrop stays after Escape"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.delete-chat",
+     "quote": "in the middle of the screen, over a dimmed page; opened by Delete in the menu of a conversation listed in the rail"
+    }
+   ],
+   "covers_proof": [
+    "proof.delete-chat-asks-erases-it-and-goes-to-new-chat"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - del, a conversation with the Clavia agent; the case never confirms Delete, so it stays",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.delete-chat-loading-held-delete",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.delete-chat",
+   "state": "loading",
+   "title": "While a confirmed delete runs, the question shows it is working and a second press sends nothing",
+   "description": "The book says a second write refused while one runs says nothing, so a second press looks lost. What the question shows while the delete runs is not written.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a conversation made for this case: open /, ask 'QA test only - part-1-chat-screens - del: what is a cap?' in New Chat's box and wait until the reply ends (call it D)",
+    "the driver can hold the delete call and then answer it with a 500, so D is never deleted"
+   ],
+   "steps": [
+    "open /history and type 'QA test only - part-1-chat-screens - del' in the Search... box; wait until one row shows",
+    "press that row's ⋮, then Delete",
+    "hold the delete call, press Delete in the question and read it after 500 ms",
+    "press Delete again",
+    "answer the held call with a 500"
+   ],
+   "expected": [
+    "screen: while held, the question's Delete button is disabled or shows it is working (the recommended answer)",
+    "api: exactly one delete call starts",
+    "fail if: a second delete call starts, or the question looks idle while the call runs"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.delete-chat.confirm",
+     "quote": "deletes the platform case behind the listed conversation for good"
+    },
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - del, a conversation with the Clavia agent; the case never confirms Delete, so it stays",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.delete-chat-narrow-768",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.delete-chat",
+   "state": "narrow",
+   "title": "At 768 wide the Delete chat question fits inside the window with both buttons whole",
+   "description": "On a tablet a clipped question can hide Cancel, leaving only Delete in reach.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a conversation made for this case: open /, ask 'QA test only - part-1-chat-screens - del: what is a cap?' in New Chat's box and wait until the reply ends (call it D)"
+   ],
+   "steps": [
+    "set the window to 768 x 1024",
+    "open /history and type 'QA test only - part-1-chat-screens - del' in the Search... box; wait until one row shows",
+    "press that row's ⋮, then Delete",
+    "read the dialog's box and both buttons' boxes",
+    "press Cancel"
+   ],
+   "expected": [
+    "screen: the dialog's left edge >= 0 and right edge <= 768, and both Cancel and Delete are whole inside it",
+    "fail if: the dialog or a button is clipped"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - del, a conversation with the Clavia agent; the case never confirms Delete, so it stays",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.user-turn-words",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.user-turn",
+   "state": "words",
+   "title": "Under your own message, the bubble sits on the right with Copy and Edit under it",
+   "description": "Copy and Edit are the only controls on a sent message; their labels are the book's and the bubble's side tells a reader who spoke.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a playbook named 'QA test only - part-1-chat-screens - pb' made the way a lawyer makes one, opened with Edit with chat, and the question 'QA test only - part-1-chat-screens - uptime clause?' asked there and waited on until the reply ends"
+   ],
+   "steps": [
+    "on that conversation's page, read the last right-hand bubble and the buttons under it"
+   ],
+   "expected": [
+    "screen: the bubble reads exactly 'QA test only - part-1-chat-screens - uptime clause?' and its right edge is nearer the column's right edge than its left edge is to the column's left edge",
+    "screen: the buttons under it are labelled 'Copy' and 'Edit' (text or aria-label)",
+    "fail if: either label differs, a third control shows, or the bubble sits on the left"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.user-turn",
+     "quote": "the conversation, right-hand bubbles"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.user-turn.copy",
+     "quote": "under your own bubble"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - pb, a playbook, and its conversation",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.user-turn-copy-puts-words-on-clipboard",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.user-turn",
+   "state": "normal",
+   "title": "Copy under your own message puts exactly that message's words on the clipboard",
+   "description": "A lawyer copies her own question to reuse it elsewhere. Copying the reply, or the words with markup, breaks that.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a playbook named 'QA test only - part-1-chat-screens - pb' made the way a lawyer makes one, opened with Edit with chat, and the question 'QA test only - part-1-chat-screens - uptime clause?' asked there and waited on until the reply ends",
+    "the driver has clipboard read permission"
+   ],
+   "steps": [
+    "on that conversation's page, press Copy under the last right-hand bubble",
+    "read the clipboard"
+   ],
+   "expected": [
+    "screen: the clipboard holds exactly 'QA test only - part-1-chat-screens - uptime clause?'",
+    "fail if: the clipboard holds the reply, extra markup, or nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.user-turn.copy",
+     "quote": "It puts that message's words on the clipboard"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - pb, a playbook, and its conversation",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.user-turn-edit-in-an-agent-conversation",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.user-turn",
+   "state": "transition",
+   "title": "Edit under your message in a playbook's conversation opens an Update message box; the book says Edit is a stub",
+   "description": "The book says Edit only shows Editing a sent message comes with a live model. The code, in an agent conversation, opens an inline box with Cancel and Update that re-asks. The two disagree, and what Update does to the turns after it is undecided. Reviewer: was pm; the book row screen.user-turn.edit decides it (a stub that shows its message), with no exception for an agent conversation, so a failure is a bug for triage to class as code or book.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a playbook named 'QA test only - part-1-chat-screens - pb' made the way a lawyer makes one, opened with Edit with chat, and the question 'QA test only - part-1-chat-screens - uptime clause?' asked there and waited on until the reply ends"
+   ],
+   "steps": [
+    "on that conversation's page, press Edit under the last right-hand bubble and read what shows",
+    "press Escape and read the bubble"
+   ],
+   "expected": [
+    "screen: Edit shows the message 'Editing a sent message comes with a live model.' and no box can be typed into (the book's reading)",
+    "screen: after Escape, the bubble still reads 'QA test only - part-1-chat-screens - uptime clause?'",
+    "fail if: an 'Update message' box opens, or the stub message does not show"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.user-turn.edit",
+     "quote": "Editing a sent message comes with a live model."
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/chat/ThreadScreen.tsx",
+     "quote": "aria-label=\"Update message\""
+    }
+   ],
+   "covers_proof": [
+    "proof.retry-and-edit-show-a-message-and-change-nothing"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - pb, a playbook, and its conversation",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.part-1-chat-screens.user-turn-keyboard-reaches-copy-and-edit",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.user-turn",
+   "state": "keyboard",
+   "title": "Tab reaches Copy and Edit under your message, each with a visible focus ring",
+   "description": "Copy and Edit are drawn quietly under the bubble; a keyboard user must still be able to reach and see them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer through the driver's login command",
+    "a playbook named 'QA test only - part-1-chat-screens - pb' made the way a lawyer makes one, opened with Edit with chat, and the question 'QA test only - part-1-chat-screens - uptime clause?' asked there and waited on until the reply ends"
+   ],
+   "steps": [
+    "on that conversation's page, click the last right-hand bubble's text, then press Tab until Copy has focus",
+    "read its outline or box-shadow",
+    "press Tab once and read the focused element"
+   ],
+   "expected": [
+    "screen: Copy takes focus and its computed outline or box-shadow is not 'none'",
+    "screen: the next Tab lands on Edit",
+    "fail if: Copy or Edit cannot take focus or shows no focus mark"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - pb, a playbook, and its conversation",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.history-requester-reaches-row-and-delete-r",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "who-may",
+   "title": "A requester opens History, finds their own conversation, and its ⋮ reaches Rename, Delete and the Delete chat question",
+   "description": "Every History control and the Delete chat question name actor.lawyer, actor.legal-admin and actor.requester as who sees it. The run's lawyer cases never show that a requester reaches the page, the row menu and the question; a page that hides them from this role strands its old conversations.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester through the driver's login command",
+    "this actor has a conversation with the Clavia agent: open /, ask 'QA test only - part-1-chat-screens - history-requester-reaches-row-and-delete: what is a liability cap?' in New Chat's box and wait until the reply ends"
+   ],
+   "steps": [
+    "open /history and type 'QA test only - part-1-chat-screens - history-requester-reaches-row-and-delete' in the Search... box; wait until one row shows",
+    "read the heading, the row's name and its TIME & DATE cell",
+    "press that row's ⋮ and read the menu's items",
+    "press Delete in the menu and read the question",
+    "press Cancel and read the page"
+   ],
+   "expected": [
+    "screen: the heading reads 'History' and exactly one row holds the name starting 'QA test only - part-1-chat-screens - history-requester-reaches-row-and-delete'",
+    "screen: the row's menu holds 'Rename' and 'Delete', and no 'Pin'",
+    "screen: Delete opens the question titled exactly 'Delete chat' with 'Cancel' and 'Delete'",
+    "screen: after Cancel, the question is closed and the row is still listed",
+    "api: no delete call is made",
+    "fail if: the page, the row, the ⋮ or the question is missing for a requester, or Cancel deletes the row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.history-screen.row-delete",
+     "quote": "opens screen.delete-chat, as screen.rail.row-delete does"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.the-history-page-lists-every-conversation",
+     "quote": "on hover its age gives way to a ⋮ that opens Rename and Delete"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.delete-chat.cancel",
+     "quote": "closes the question and deletes nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - history-requester-reaches-row-and-delete, a conversation with the Clavia agent; the case never confirms Delete, so it stays",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.part-1-chat-screens.history-legal-admin-reaches-row-and-delete-r",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.part-1-chat-screens",
+   "screen": "screen.history-screen",
+   "state": "who-may",
+   "title": "A legal admin opens History, finds their own conversation, and its ⋮ reaches Rename, Delete and the Delete chat question",
+   "description": "Every History control and the Delete chat question name actor.lawyer, actor.legal-admin and actor.requester as who sees it. The run's lawyer cases never show that a legal admin reaches the page, the row menu and the question; a page that hides them from this role strands its old conversations.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as actor.legal-admin through the driver's login command",
+    "this actor has a conversation with the Clavia agent: open /, ask 'QA test only - part-1-chat-screens - history-legal-admin-reaches-row-and-delete: what is a liability cap?' in New Chat's box and wait until the reply ends"
+   ],
+   "steps": [
+    "open /history and type 'QA test only - part-1-chat-screens - history-legal-admin-reaches-row-and-delete' in the Search... box; wait until one row shows",
+    "read the heading, the row's name and its TIME & DATE cell",
+    "press that row's ⋮ and read the menu's items",
+    "press Delete in the menu and read the question",
+    "press Cancel and read the page"
+   ],
+   "expected": [
+    "screen: the heading reads 'History' and exactly one row holds the name starting 'QA test only - part-1-chat-screens - history-legal-admin-reaches-row-and-delete'",
+    "screen: the row's menu holds 'Rename' and 'Delete', and no 'Pin'",
+    "screen: Delete opens the question titled exactly 'Delete chat' with 'Cancel' and 'Delete'",
+    "screen: after Cancel, the question is closed and the row is still listed",
+    "api: no delete call is made",
+    "fail if: the page, the row, the ⋮ or the question is missing for a legal admin, or Cancel deletes the row"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.history-screen.row-delete",
+     "quote": "opens screen.delete-chat, as screen.rail.row-delete does"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.the-history-page-lists-every-conversation",
+     "quote": "on hover its age gives way to a ⋮ that opens Rename and Delete"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.delete-chat.cancel",
+     "quote": "closes the question and deletes nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - part-1-chat-screens - history-legal-admin-reaches-row-and-delete, a conversation with the Clavia agent; the case never confirms Delete, so it stays",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-26",
+    "commit": "a960fac12",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}
