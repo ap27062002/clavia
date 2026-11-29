@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Move each AGENT_TURN step's words out of loop.json into .claude/lb-loops/steps/<loop>/<step>.md.
+
+    python3 .claude/lb-loops/factory/split_steps.py split   # once: write the step files, leave pointers in loop.json
+    python3 .claude/lb-loops/factory/split_steps.py check   # every pointer has its file and every file its step
+
+After the split, the words of a step live in its file and reach every run when the PR merges (a run clones
+main). loop.json keeps only what AI Factory itself must hold: the steps, their when, actions, and the FACTS
+lines it fills in for each run. Change those with factory.mjs push.
+"""
+import json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+LOOPS = {'legal-brain-build-loop': 'build', 'legal-brain-triage-loop': 'triage', 'legal-brain-sweep-loop': 'sweep'}
+REF = re.compile(r'\{\{\s*([^}]+?)\s*\}\}')
+FACT = re.compile(r'^\s*(?:READ:\s*)?(?:-\s*)?([A-Za-z][\w ,/()\'-]{0,40}):\s*(.*\{\{.*)$')
+POINTER = 'Loop {loop}, step "{step}". Open {path} in this checkout and do exactly what it says, in order. ' \
+          'Read it before anything else. Answer only with the JSON its ANSWER part shows.'
+
+def name_of(ref):
+    return {'task': 'task', 'runId': 'runId', 'loopRunId': 'loopRunId'}.get(ref, ref.split('.')[-1])
+
+def split_text(text):
+    facts, body, seen = [], [], set()
+    def add(line):
+        if line not in seen: seen.add(line); facts.append(line)
+    for line in text.split('\n'):
+        if '{{' not in line:
+            body.append(line); continue
+        m = FACT.match(line)
+        if m and not re.match(r'^\s*(\d+\.|GOAL|DO|STOP|ANSWER|\{)', line):
+            add(f'{m.group(1)}: {m.group(2)}')
+            if line.lstrip().startswith('READ:'):
+                body.append(f'READ: {m.group(1)} in FACTS.')
+            continue
+        # a value inside an instruction or an example: name it and send its value as a fact
+        def sub(mm):
+            ref = mm.group(1)
+            if ref == '...': return 'the values from FACTS'
+            n = name_of(ref); add(f'{n}: {{{{{ref}}}}}'); return f'<{n} from FACTS>'
+        body.append(REF.sub(sub, line).replace('keep the three the values from FACTS values as given',
+                                                'copy kind, route and slackReply from FACTS as given'))
+    out = []
+    for i, line in enumerate(body):
+        # a READ: whose list was all facts now points at them
+        if line.strip() == 'READ:' and (i + 1 == len(body) or not body[i + 1].lstrip().startswith('-')):
+            line = 'READ: FACTS (this run\'s values).'
+        out.append(line)
+    return facts, '\n'.join(out).strip() + '\n'
+
+def split():
+    for loop, short in LOOPS.items():
+        p = ROOT / f'.claude/lb-loops/factory/{loop}/loop.json'
+        d = json.loads(p.read_text())
+        for s in d['properties']['iteration']['steps']:
+            if s.get('type') != 'AGENT_TURN' or not s.get('with') or 'Open .claude/lb-loops/steps/' in s['with']:
+                continue
+            rel = f'.claude/lb-loops/steps/{short}/{s["name"]}.md'
+            facts, body = split_text(s['with'])
+            head = f'# {loop}: {s["name"]}\n\nFACTS in your prompt hold this run\'s values. Where this file says "from FACTS", use them.\n\n'
+            (ROOT / rel).parent.mkdir(parents=True, exist_ok=True)
+            (ROOT / rel).write_text(head + body)
+            s['with'] = POINTER.format(loop=loop, step=s['name'], path=rel) + ('\nFACTS:\n' + '\n'.join(facts) if facts else '')
+        p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
+        print('split', loop)
+
+def check():
+    bad = 0; used = set()
+    for loop, short in LOOPS.items():
+        d = json.loads((ROOT / f'.claude/lb-loops/factory/{loop}/loop.json').read_text())
+        for s in d['properties']['iteration']['steps']:
+            if s.get('type') != 'AGENT_TURN': continue
+            m = re.search(r'Open (\.claude/lb-loops/steps/\S+\.md)', s.get('with') or '')
+            if not m: print(f'{loop} {s["name"]}: words still in loop.json'); bad += 1; continue
+            used.add(m.group(1))
+            f = ROOT / m.group(1)
+            if not f.exists(): print(f'{loop} {s["name"]}: {m.group(1)} missing'); bad += 1; continue
+            if '{{' in f.read_text(): print(f'{m.group(1)}: holds {{{{...}}}}, which only loop.json fills in'); bad += 1
+    for f in (ROOT / '.claude/lb-loops/steps').rglob('*.md'):
+        r = str(f.relative_to(ROOT))
+        if f.name != 'README.md' and r not in used: print(f'{r}: no step points to it'); bad += 1
+    print('ok' if not bad else f'{bad} problems'); return 1 if bad else 0
+
+if __name__ == '__main__':
+    sys.exit(split() if sys.argv[1:] == ['split'] else check())
