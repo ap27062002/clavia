@@ -731,25 +731,51 @@
           "command": "bash .claude/lb-loops/scripts/ci-wait.sh chore/loop-{{runId}} ci-wait_again 30"
         },
         {
+          "type": "ACTION",
+          "name": "ticket_read",
+          "when": "(decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd' || gaps.hasGap == true || pr_text.title != null) && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "get_issues",
+              "record": {
+                "issues": [
+                  "{{input.key}}"
+                ],
+                "fields": [
+                  "links"
+                ]
+              }
+            }
+          }
+        },
+        {
           "type": "AGENT_TURN",
-          "name": "pm_note",
+          "name": "ticket_note",
           "run": "writer",
           "retries": 1,
-          "when": "((decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd') || gaps.hasGap == true) && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "when": "(decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd' || gaps.hasGap == true || pr_text.title != null) && input.key != null && input.key != '' && input.dryRun != 'true'",
           "outputSchema": {
             "required": [
+              "case",
+              "status",
+              "addLink",
+              "links",
               "body"
             ]
           },
           "tools": {
             "mode": "read-only"
           },
-          "with": "Loop legal-brain-build-loop, step \"pm_note\". Open .claude/lb-loops/steps/build/pm_note.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nDecision: {{steps.decide.output}}\nBook gaps: {{steps.gaps.output.gaps}}\nPR: {{steps.create_pr.output}}\nrunId: {{runId}}"
+          "with": "Loop legal-brain-build-loop, step \"ticket_note\". Open .claude/lb-loops/steps/build/ticket_note.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nTicket now: {{steps.ticket_read.output}}\nDecision: {{steps.decide.output}}\nverdict: {{steps.decide.output.verdict}}\nBook gaps: {{steps.gaps.output.gaps}}\nPR: {{steps.create_pr.output}}\nPR text: {{steps.pr_text.output.title}}\nVerify: {{steps.verify.output.checks}} {{steps.final_verify.output.checks}}\nBuild: {{steps.build.output.summary}}\nCI: {{steps.ci_wait.output}}; after the fix: {{steps.ci_wait_again.output}}\nrunId: {{runId}}"
         },
         {
           "type": "ACTION",
-          "name": "pm_comment",
-          "when": "pm_note.body != null",
+          "name": "ticket_comment",
+          "when": "ticket_note.body != null && ticket_note.body != ''",
           "action": {
             "appName": "mcp_servers",
             "resourceName": "mcp_servers_invoke_tool",
@@ -761,7 +787,7 @@
                 "comments": [
                   {
                     "issue": "{{input.key}}",
-                    "body": "{{steps.pm_note.output.body}}"
+                    "body": "{{steps.ticket_note.output.body}}"
                   }
                 ]
               }
@@ -770,8 +796,8 @@
         },
         {
           "type": "ACTION",
-          "name": "pm_block",
-          "when": "pm_note.body != null",
+          "name": "ticket_link",
+          "when": "ticket_note.addLink == true",
           "action": {
             "appName": "mcp_servers",
             "resourceName": "mcp_servers_invoke_tool",
@@ -783,7 +809,29 @@
                 "updates": [
                   {
                     "issue": "{{input.key}}",
-                    "status": "Dev Blocked"
+                    "links": "{{steps.ticket_note.output.links}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_status",
+          "when": "ticket_note.status == 'Dev Review' || ticket_note.status == 'Dev Blocked'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "status": "{{steps.ticket_note.output.status}}"
                   }
                 ]
               }
@@ -800,7 +848,7 @@
               "report"
             ]
           },
-          "with": "Loop legal-brain-build-loop, step \"report\". Open .claude/lb-loops/steps/build/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nDecision: {{steps.decide.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}} {{steps.final_verify.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}\nReview: {{steps.review.output}} {{steps.review_fix.output}}\nChecks: {{steps.final_checks.output}}\nPR: {{steps.create_pr.output}}\nCI: {{steps.ci_wait.output}}; fix: {{steps.ci_fix.output.summary}}; after the fix: {{steps.ci_wait_again.output}}\nBook only: {{steps.book_add.output}}\nBook gaps: {{steps.gaps.output}}\nPM comment: {{steps.pm_comment.output}}; status move: {{steps.pm_block.output}}\ndryRun: {{input.dryRun}}\nverdict: {{steps.decide.output.verdict}}",
+          "with": "Loop legal-brain-build-loop, step \"report\". Open .claude/lb-loops/steps/build/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nDecision: {{steps.decide.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}} {{steps.final_verify.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}\nReview: {{steps.review.output}} {{steps.review_fix.output}}\nChecks: {{steps.final_checks.output}}\nPR: {{steps.create_pr.output}}\nCI: {{steps.ci_wait.output}}; fix: {{steps.ci_fix.output.summary}}; after the fix: {{steps.ci_wait_again.output}}\nBook only: {{steps.book_add.output}}\nBook gaps: {{steps.gaps.output}}\nTicket note: {{steps.ticket_note.output.case}} -> {{steps.ticket_note.output.status}}; comment: {{steps.ticket_comment.output}}; link: {{steps.ticket_link.output}}; status move: {{steps.ticket_status.output}}\ndryRun: {{input.dryRun}}\nverdict: {{steps.decide.output.verdict}}",
           "tools": {
             "mode": "read-only"
           }

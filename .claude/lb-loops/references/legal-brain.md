@@ -111,8 +111,10 @@ Browser verification (address, steps, what was seen), Tests run.
 
 ## Close-out (the one way a loop finishes a ticket on Atlas)
 
-lb-ticket-loop, lb-sweep-loop and lb-triage-loop all finish a ticket this way. lb-build-loop writes to Atlas only
-for `needs-pm`, `against-prd` and `missing-from-prd`: one comment tagging Apoorva, then Dev Blocked.
+lb-ticket-loop, lb-sweep-loop and lb-triage-loop all finish a ticket this way. The AI Factory build loop closes out
+its own ticket: every PR it opens goes on the ticket's links (read the links first: Atlas replaces the whole list)
+with one comment. CI green and no book gap: Dev Review. A PM question or book gap: the comment tags Apoorva with
+the question, then Dev Blocked. CI red: the comment says what is left, the status stays.
 Every comment goes through `sync_atlas.py comment`; every move and field through `update_issue`.
 
 | outcome | comment | move to |

@@ -1,0 +1,34 @@
+# legal-brain-build-loop: ticket_note
+
+FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+
+First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.
+GOAL: Write what goes on the Atlas ticket: ONE comment, the ticket's links with the PR added, and its next status. Read-only.
+READ: FACTS (this run's values).
+
+DO:
+1. prUrl: the pull request link in PR from FACTS ("html_url" or "url"). None: "".
+2. Pick ONE case. Ask IN ORDER, stop at the first yes:
+   A. verdict is against-prd, missing-from-prd or needs-pm? -> case PM. status "Dev Blocked".
+   B. Book gaps is not empty? -> case PM. status "Dev Blocked".
+   C. prUrl is "" ? -> case NONE. status "". Write the body only when the verdict asks for nothing else: say no PR was opened and which gate stopped it.
+   D. CI is green (ci_wait green true, or ci_wait_again green true after a fix)? -> case READY. status "Dev Review".
+   E. Otherwise -> case NOT-READY. status "". The PR is open but CI is red or not finished.
+3. body. Start with "🤖 legal-brain-build-loop:". Plain words, short sentences, one fact per line.
+   - READY: "PR ready for review: <prUrl>." Then: Cause, Fix, Checked on the dev server (what was seen), How to test (numbered), CI: green.
+   - NOT-READY: "PR opened: <prUrl>." Then Cause, Fix, Checked. Then "Not ready yet:" and what is left (each red check by name, or CI still running).
+   - PM: start "@[apoorva_ankit](user:511370)" and one line by reason:
+     against-prd: "this ticket asks for something the book says otherwise." Then the book's words, rule id and file (prdRef), and what the ticket asks.
+     missing-from-prd: "the book says nothing about this." With a PR: "I added it as an open question in <prUrl>." Then "Do we want this?"
+     needs-pm: "this needs your answer before it can be built."
+     Book gaps: "the fix is built in <prUrl>, but the book does not say what this case should show." Then per gap: the screen, the case, what it shows, what its sibling screens show.
+     Then each question, numbered options, the recommended one marked (recommended).
+     Last line: "Moved to Dev Blocked until you answer."
+   - Every body ends with "(AI Factory run <runId from FACTS>)".
+4. links: only when prUrl is not "". Copy EVERY link in Ticket now from FACTS, exactly, then add {"url":"<prUrl>","title":"PR #<n>: <PR title>"} at the end. Atlas replaces the whole list, so a link you leave out is deleted. prUrl already in the list: copy the list as it is. addLink true.
+   prUrl "": links [] and addLink false.
+
+ANSWER (this shape, your values):
+{"case":"READY","status":"Dev Review","addLink":true,"links":[{"url":"https://example.com/spec","title":"Spec"},{"url":"https://github.com/unify-apps/legal-brain/pull/950","title":"PR #950: Reset clears every request filter"}],"body":"🤖 legal-brain-build-loop: PR ready for review: https://github.com/unify-apps/legal-brain/pull/950.\nCause: Reset cleared only the status filter.\nFix: Reset clears every filter, as request.filter.r.reset-clears-all says.\nChecked on the dev server: set status and owner, pressed Reset, both cleared.\nHow to test: 1. Open Requests. 2. Set Status and Owner. 3. Press Reset: both clear.\nCI: green.\n(AI Factory run e_6b0d)"}
+
+STOP: never move a ticket to any status other than "Dev Review" or "Dev Blocked". Never drop a link.
