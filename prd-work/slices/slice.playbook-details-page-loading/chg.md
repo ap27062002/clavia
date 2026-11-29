@@ -21,7 +21,7 @@ page's circular loader. No backend change.
 | screen.playbook-details-page.k.before-first-answer | changed | screens/part-2-playbooks.md | says Opening the playbook…; why: d.01, t.01 |
 | obj-lb-playbook.r.a-link-opens-one-playbook | changed | part-2-playbooks/obj-lb-playbook/00-about.md | the wait's words, and gone waits for the reads; why: d.02, t.02 |
 | screen.playbook-chat-gate.k.before-first-answer | changed | screens/part-2-playbooks.md | one circular loader; why: d.03, t.03 |
-| screen.home-screen.k.before-first-answer | changed | screens/part-1-chat.md | one circular loader; why: d.04, t.04 |
+| screen.home-screen.k.before-first-answer | changed | screens/part-1-chat.md | one circular loader, and the app frame's loader says the same words on New Chat; why: d.04, t.04, LB-1363 |
 | screen.thread-screen.k.before-first-answer | changed | screens/part-1-chat.md | one circular loader; why: d.05, t.05 |
 | screen.request-page.ask-clavia | changed | screens/part-4-requests.md | the ask screen's wait; why: d.06, t.06 |
 | screen.playbook-details-page.k.loads-in-pieces | changed | screens/part-2-playbooks.md | says Opening the playbook…; why: d.01, t.01 |
@@ -90,3 +90,14 @@ The other rows are on their pages in this PR.
   They run on their defaults until the PM answers.
 - The book missed these: round 3 was built from a code sweep before the rows were written. Written
   here after a book-vs-code check found the Intake conflict.
+
+## Round 4 (LB-1363, 2026-11-29): the app frame's loader says the chat's words on New Chat
+
+- LB-1363 "New Chat shows two loading marks and the menu while it opens": the app frame draws first and its
+  own loader said Opening Clavia… on every route, so New Chat showed that name and then the chat's own
+  Opening the chat… on the same load. Engineering decided option A on 2026-11-29, no PM needed: the frame
+  keeps drawing first as the app frame, and its loader says Opening the chat… on New Chat's addresses (/ and
+  /chat) and Opening Clavia… elsewhere (dec.2026-11-29.new-chat-frame-loader-says-opening-the-chat).
+- screen.home-screen.k.before-first-answer now says the frame's loader says the same words on New Chat, so one
+  loader name shows throughout. The logged getSnapshot warning the ticket also names comes from the platform's
+  chat helper in a local build only, and is not this app's code.

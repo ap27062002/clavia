@@ -6,6 +6,8 @@ import { AppBuilderProvider } from '@unifyapps/app-builder-sdk'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
 import PageLoader from '@/clavia/shared/PageLoader'
+import { appBase } from '@/lib/appBase'
+import { interfaceLoaderLabel } from '@/lib/interfaceLoaderLabel'
 
 // Code-builder preview only: load the visual select/edit bridge. The flag is
 // baked in by the preview build (VITE_SELECT_MODE=1); a real deploy build drops
@@ -53,10 +55,11 @@ createRoot(document.getElementById('root')!).render(
       baseUrl={entityApiBase}
       interfaceId={APPLICATION_ID}
       isPreview={IS_PREVIEW}
-      // while the SDK reads the app's own settings, the app's ring and words, not the SDK's dots (LB-571)
+      // while the SDK reads the app's own settings, the app's ring and words, not the SDK's dots (LB-571);
+      // New Chat's frame says the chat's words, so the screen never shows two loader names (LB-1363)
       interfaceFallback={
         <div style={{ display: 'flex', minHeight: '100dvh' }}>
-          <PageLoader label="Opening Clavia…" />
+          <PageLoader label={interfaceLoaderLabel(window.location.pathname, appBase())} />
         </div>
       }
     >
