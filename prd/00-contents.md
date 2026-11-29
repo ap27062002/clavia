@@ -66,7 +66,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Turn Show changes or Track changes on or off in the editor](part-1-chat/canvas/switch-show-or-track-changes.md) | canvas.switch-show-or-track-changes | action | draft | 3 | 0 | 0 |
 | [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
 | [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 31 | 1 | 22 |
-| [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 20 | 10 | 3 |
+| [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 20 | 9 | 3 |
 | [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 4 | 0 | 0 |
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
 | [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
@@ -903,6 +903,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Teams' legal channel gets no pinned Need legal? message](decisions/dec.2026-11-28.teams-keeps-no-pinned-need-legal.md) | dec.2026-11-28.teams-keeps-no-pinned-need-legal | decision | agreed | 0 | 0 | 0 |
 | [The new composer replaces the old ask box, and the model picker and the Apps menu come out with it](decisions/dec.2026-11-28.the-new-composer-replaces-the-old-one.md) | dec.2026-11-28.the-new-composer-replaces-the-old-one | decision | agreed | 0 | 0 | 0 |
 | [In Slack, the person confirms by typing yes or no in the thread, with no Raise request or Not now button](decisions/dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no.md) | dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no | decision | agreed | 0 | 0 | 0 |
+| [A box whose reply is still running keeps the words and says why it refused](decisions/dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why.md) | dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why | decision | agreed | 0 | 0 | 0 |
 | [A menu opened from the docked line is pinned with its foot just above that line, and scrolls inside itself](decisions/dec.2026-11-29.a-docked-menu-sits-just-above-its-line.md) | dec.2026-11-29.a-docked-menu-sits-just-above-its-line | decision | agreed | 0 | 0 | 0 |
 | [A publish whose second write fails is undone](decisions/dec.2026-11-29.a-half-done-publish-is-undone.md) | dec.2026-11-29.a-half-done-publish-is-undone | decision | agreed | 0 | 0 | 0 |
 | [A Playbooks row's Download gives a Word .docx](decisions/dec.2026-11-29.a-playbook-download-is-a-docx.md) | dec.2026-11-29.a-playbook-download-is-a-docx | decision | agreed | 0 | 0 | 0 |

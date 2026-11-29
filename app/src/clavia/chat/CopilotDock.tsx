@@ -10,12 +10,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
+import { toast } from 'sonner'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
 import { dockInsets } from '@/clavia/chat/dockInsets'
 import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from '@/clavia/chat/chatStart'
+import { STILL_ANSWERING, sendRefusal } from '@/clavia/chat/busySend'
 import { describeFromNewChat } from '@/clavia/templates/chat/templateChat'
 
 /** The copilot's message column (760px at most): Clavia's replies first, else any message. */
@@ -193,13 +195,17 @@ export default function CopilotDock({
         generating={isGenerating}
         onStop={stopResponse}
         onSend={(text, extra) => {
-          if (isGenerating) return false
+          // the box refuses while Clavia answers, while its question card stands in the box's
+          // place, and before its input panel is drawn; the words stay, and a busy press says why
+          const refusal = sendRefusal({ generating: isGenerating, asking: asked, panel: !!chatOf(dock.current)?.querySelector(PANEL) })
+          if (refusal === 'busy') toast(STILL_ANSWERING)
+          if (refusal) return false
           const files = extra?.attachments
           // a template ask as New Chat's first message runs Templates' Describe (area F, legal-template.start-describing)
           if (opening && describeFromNewChat(text, files?.map((f) => f.name) ?? [], navigate)) return
           // the start screen goes now, not when the copilot's thread catches up; only once the
           // copilot has drawn its input panel, as its sendMessage does nothing before it mounts
-          if (chatOf(dock.current)?.querySelector(PANEL)) setStarted(true)
+          setStarted(true)
           // a picked skill goes as its id, so Clavia loads it for this answer (LB-870); the copilot's
           // sendMessage passes its input through to the block, which reads skillIds, though its
           // type names only message and attachments

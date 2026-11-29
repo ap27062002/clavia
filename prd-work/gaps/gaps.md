@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**728 confirmed, 0 still to check, 568 dropped.**
+**730 confirmed, 0 still to check, 568 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 713 |
+| normal | 715 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 357 |
+| rule-differs | 359 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -122,6 +122,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1045-signed-card-middle | 1 |
 | slice.lb-1047-signed-card-filing-line | 1 |
 | slice.lb-1151-a-gone-playbook-keeps-its-way-back | 1 |
+| slice.lb-1173-chat-dock-refuses-a-send-while-a-reply-runs | 2 |
 | slice.lb-1205-clear-filters-goes-to-the-top | 1 |
 | slice.lb-1237-a-carried-clause-lands-before | 1 |
 | slice.lb-1241-skill-call-fails-says-our-words | 2 |
@@ -461,7 +462,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 87 |
+| part-1-chat | 89 |
 | part-2-playbooks | 90 |
 | part-3-templates | 154 |
 | part-4-requests | 210 |
@@ -500,7 +501,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (713)
+## Confirmed: normal (715)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -559,6 +560,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.beside-chat-comments | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the canvas is never narrower than 380 pixels and the conversation keeps 360 | with the chat's Comments open the docked canvas took 75% of its width with no floor, so a canvas dragged to 380 pixels was drawn at 285 and the request card's values broke letter by letter | fe:clavia/clavia.css "minmax(0, min(max(380px, calc(var(--artifact-w) * 0.75))" | slice.canvas-request-card-fits-narrow |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.request-page-doc-pane | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the line between the conversation and the canvas drags, held at 380 pixels for the canvas and 360 for the conversation; the book has no rule or screen row for the line between a request and its open document on the request page (Atlas LB-584 asks for it to drag as the canvas's does) | the request page drew no line between the request and its document: the sheet styled a .rqp-split but the page never drew one, so the document pane could not be resized | fe:clavia/intake/RequestPage.tsx "onPointerDown={dragDoc}" | slice.canvas-set-width-request-doc-pane |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.split-line-not-counted | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | keeping the canvas at least 380 pixels wide and leaving the conversation at least 360 pixels | the limit leaves 360 for the conversation and the 7px split line together, so a drag far left (and the default width at 1024) leaves the conversation 353px (Atlas LB-1410, QA run 2026-11-28) | fe:clavia/shared/splitDrag.ts "Math.max(PANE_MIN, Math.min(right - x, hostWidth - PAGE_MIN))" | slice.chat-canvas-narrow-widths |
+| rule-differs:chat-thread.ask.r.one-typed-message-at-a-time.lb-1149 | rule-differs | chat-thread.ask.r.one-typed-message-at-a-time | A chat of the store refuses a typed message while the reply runs, and says so: While a reply in an open conversation of the chat store is still running, when somebody sends a message from the box docked under it, then the system shall refuse to take it, leave what they typed in the box, and say that Clavia is still answering. | a second message during a reply gives no word and the box is emptied when the question card is up or the input panel is not drawn (Atlas LB-1149) | fe:clavia/chat/CopilotDock.tsx "if (isGenerating) return false" | slice.lb-1173-chat-dock-refuses-a-send-while-a-reply-runs |
+| rule-differs:chat-thread.ask.r.one-typed-message-at-a-time.lb-1173 | rule-differs | chat-thread.ask.r.one-typed-message-at-a-time | A chat of the store refuses a typed message while the reply runs, and says so: While a reply in an open conversation of the chat store is still running, when somebody sends a message from the box docked under it, then the system shall refuse to take it, leave what they typed in the box, and say that Clavia is still answering. | the docked composer's onSend returns false while isGenerating without a toast, so the press gives no word; it also sends when the question card is up or the input panel is not drawn (Atlas LB-1173) | fe:clavia/chat/CopilotDock.tsx "if (isGenerating) return false" | slice.lb-1173-chat-dock-refuses-a-send-while-a-reply-runs |
 | rule-differs:chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard | rule-differs | chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard | [decided] When a menu or a picker in this feature opens, the system shall open it downward, and shall, where the window is too short, pin it to a place that fits and scroll inside itself rather than flipping upward; step back on Escape before it closes anything. | In the chat thread (an agent answers) the + menu always opens upward above +, and elsewhere it flips up when the window is short. Escape closes whatever is open at once rather than stepping back, and the + menu rows take no arrow keys (only the / list does). | fe:clavia/chat/Composer.tsx "menu always opens above +; ours below unless the window runs out" | slice.chat-thread-attach-context |
 | rule-differs:chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves | rule-differs | chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves | [decided] put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, shall keep Send at the far right, and shall not move any control while the person types. | The thread's chat box still draws the model picker in the bar (ThreadScreen passes no noModel), has no Tag and no Improve Prompt control, and the mic is switched off (DICTATION = false), so the bar is +, pills, model picker, Send rather than the six decided controls. In the agent's chat box Send is drawn only once there is text (or a kept send), so Send appears and disappears as the person types, against Send staying fixed at the far right. | fe:clavia/chat/Composer.tsx "{!noModel && <div className=" | slice.chat-thread-attach-context |
 | rule-differs:chat-thread.playbook-thread.t.edit-with-chat.hint-text | rule-differs | chat-thread.playbook-thread.t.edit-with-chat | Edit with chat shows the text Open the conversation and change this | the Edit with chat button has no title and no hint (Atlas LB-1224, QA run 2026-11-28) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={editWithChat}>" | slice.edit-with-chat-hint |

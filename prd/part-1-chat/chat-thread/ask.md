@@ -260,30 +260,33 @@ words and send staying off, as Intake does. Nothing is posted, so the conversati
 the person did not mean to send. This is for the template chats only; every other chat keeps
 chat-thread.ask.r.one-typed-message-at-a-time, which is the Chat part's.
 
-#### chat-thread.ask.r.one-typed-message-at-a-time · A chat of the store refuses a typed message while the reply runs, and says so
-**While** a reply in an open conversation of the chat store is still running, **when** somebody sends a message from the box docked under it, **then the system shall** refuse to take it, leave what they typed in the box, and say that Clavia is still answering.
+#### chat-thread.ask.r.one-typed-message-at-a-time · A chat's box refuses a typed message while the reply runs, and says so
+**While** a reply in a chat is still running, **when** somebody presses Enter or Send from the box under it, **then the system shall** refuse to take the message, leave what they typed in the box, and show the line "Clavia is still answering — send that once it lands." The box refuses the same way while the question card is up and before its input panel is drawn, so the box is never emptied with nothing sent.
 
 ```rule
 id: chat-thread.ask.r.one-typed-message-at-a-time
 ears: complex
 uses: [chat-turn.f.thinking]
-cases: [same-time]
+cases: [same-time, input-while-busy]
 states: [chat-turn.s.running]
-status: unknown
-decision: none
-questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
+status: decided
+decision: dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why
+questions: []
 examples: [chat-thread.ask.x.one-typed-message-at-a-time]
 proofs: []
 sources:
   - fe:clavia/chat/ThreadScreen.tsx "const busy = thread.messages.some((m)"
   - fe:clavia/chat/ThreadScreen.tsx "toast('Clavia is still answering — send that once it lands.')"
+  - fe:clavia/chat/CopilotDock.tsx "if (refusal) return false"
+  - fe:clavia/chat/CopilotDock.tsx "const refusal = sendRefusal"
   - fe:clavia/chat/Composer.tsx "if (sent === false) return"
 ```
 
 This is what the code does today, and it keeps the id it always had: every chat job's same-time row
-and the proof of a second typed message name it for this behaviour. The template chats' rule above
-has an id of its own. The press is taken and then refused, so send looks on; the template chats' rule
-keeps send off instead.
+and the proof of a second typed message name it for this behaviour. The chat screen's own box already
+shows the line; the box docked under a chat refuses the press and shows nothing, so this slice brings
+it into line. The template chats' rule above has an id of its own. The press is taken and then
+refused, so send looks on; the template chats' rule keeps send off instead.
 
 #### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
 **While** a reply in the open conversation is still running, **when** somebody presses a suggestion under an earlier reply whose own set has not been pressed before, **then the system shall** take it, send it as the next message and start a second reply, because the refusal is in the box and not in the action.
@@ -943,7 +946,7 @@ of them had already fired — with the one certainty that the reply they were dr
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | shown in a chat of the store only (chat-thread.ask.r.one-typed-message-at-a-time). True of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs). A template's chat shows no message at all: send is off (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs | no |
+| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | shown by the box while a reply runs (chat-thread.ask.r.one-typed-message-at-a-time), in the chat screen's own box and in the box docked under a chat. True of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs). A template's chat shows no message at all: send is off (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). | chat-thread.ask.r.one-typed-message-at-a-time | yes |
 | chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked Both the menu and this count go with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so nothing will claim a connection at all. | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
 | chat-thread.ask.t.submitted-is-with-legal | screen.composer.send | Submitted. {id} is with legal now | the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have. No person reaches this text this phase | q.chat-ask-no-screen-reaches-the-chat-store-flows | no |
 | chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing The picker goes with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so no name will be shown and no choice offered. | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
