@@ -2993,7 +2993,9 @@ const RENDER = { deck: renderDeck, sheet: renderSheet, doc: renderDoc, app: rend
   /* two versions of one agreement, and what moved */
   get diff() { return typeof renderDiff === 'function' ? renderDiff : renderDoc; },
   /* what becomes a field, when a template is being made */
-  get fields() { return typeof renderFields === 'function' ? renderFields : renderDoc; } };
+  get fields() { return typeof renderFields === 'function' ? renderFields : renderDoc; },
+  /* a file of values, against the fields it is meant to fill */
+  get vals() { return typeof renderVals === 'function' ? renderVals : renderDoc; } };
 
 let openKeyHandler = null;
 /* Closing empties the panel on a delay so the slide-out has something to
@@ -3458,10 +3460,10 @@ const KIND_ICON = {
 };
 
 const KIND_LABEL = { deck: 'Presentation', sheet: 'Spreadsheet', doc: 'Document', app: 'Interactive HTML', mail: 'Email',
-  mapping: 'Clause mapping', concepts: 'How I read it', rules: 'How I read it', pairs: 'Pairing', yard: 'The yardstick', diff: 'What changed', fields: 'The template' };
+  mapping: 'Clause mapping', concepts: 'How I read it', rules: 'How I read it', pairs: 'Pairing', yard: 'The yardstick', diff: 'What changed', fields: 'The template', vals: 'The values' };
 
 /* the short form the library uses — a card has no room for a sentence */
-const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP', concepts: 'READ', rules: 'READ', pairs: 'PAIR', yard: 'BASE', diff: 'DIFF', fields: 'TPL' };
+const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP', concepts: 'READ', rules: 'READ', pairs: 'PAIR', yard: 'BASE', diff: 'DIFF', fields: 'TPL', vals: 'VALS' };
 
 /* The Office kinds carry the real product artwork. These render through
    <img>, which keeps each file its own document — the gradient ids in the

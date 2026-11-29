@@ -52,14 +52,17 @@ function tpNamed(prompt, pills) {
    draft carries the last deal's counterparty, their term and their
    numbers, and it looks finished.
 ------------------------------------------------------------------ */
-const TP_FILE = /\.(docx?|dotx?|pdf|rtf)$/i;
+/* a template arrives as a document; values arrive as a sheet, a
+   document or an email \u2014 so the attachment test is wide and what
+   it is gets decided after */
+const TP_FILE = /\.(docx?|dotx?|pdf|rtf|xlsx?|csv|numbers)$/i;
 
 function tpAttached(pills) {
   for (const p of (pills || [])) {
     if (p.kind !== 'file') continue;
     const n = String(p.label || '');
     if (typeof rdLinkOf === 'function' && rdLinkOf(n)) return n;
-    if (TP_FILE.test(n)) return n;
+    if (TP_FILE.test(n) || /^(re|fwd):/i.test(n)) return n;
   }
   return null;
 }
@@ -71,7 +74,11 @@ function tpIsAsk(prompt, pills) {
   if (TP_MAKE_ASK.test(n)) return { make: true, prompt: n, pills: pills || [] };
   if (!TP_DRAFT.test(n)) return null;
   const t = tpNamed(n, pills);
-  /* a file or a link beside a drafting ask is the template to use */
+  /* a file beside a drafting ask is either the template or the
+     values to fill one. A sheet is never a template. */
+  if (file && tpLooksLikeValues(file)) {
+    return { draft: true, tpl: t, valFile: file, prompt: n, pills: pills || [] };
+  }
   if (!t && file) return { draft: true, tplFile: file, prompt: n, pills: pills || [] };
   if (!t && !TP_MAKE.test(n) && !/\bnda|msa|dpa|order form|agreement\b/i.test(n)) return null;
   return { draft: true, tpl: t, prompt: n, pills: pills || [] };
@@ -146,6 +153,7 @@ function tpTurn(ask) {
   if (ask.tplFile && !ask.tpl) return tpFromFile(ask);
   const tpl = ask.tpl || null;
   if (!tpl) return tpWhich(ask);
+  if (ask.valFile) return tpFromValues(ask, tpl, ask.valFile);
   tpDraft(ask, tpl);
 }
 
@@ -247,7 +255,7 @@ function tpDraft(ask, tpl) {
 function tpAsk(ask, tpl, vals, unknown, n) {
   const f = unknown[n];
   if (!f) return tpMakeDoc(ask, tpl, vals);
-  const guesses = tpGuesses(f);
+  const guesses = tpGuesses(f, tpWho(ask.prompt));
   rdPick({
     title: f.label + '?',
     body: (f.hint ? `Like “${f.hint}”. ` : '')
@@ -267,6 +275,48 @@ function tpAsk(ask, tpl, vals, unknown, n) {
   });
 }
 
+/* ── what a junior would put in front of you ─────────────────────
+   A form asks you to supply a value. A junior brings one, says
+   where it came from, and tells you what it would cost to be wrong
+   \u2014 and then does what you say. The difference is entirely in the
+   reasons attached to the options, which is why they are never
+   dropped to save a line.
+
+   Three sources, in the order a junior would use them: what we
+   agreed with these people before (the strongest, because it is
+   already survived a negotiation), what the ladder says, and what
+   this field usually says. Each one is named on the option, so a
+   recommendation can be disagreed with rather than accepted.
+------------------------------------------------------------------ */
+function tpFromRecord(f, who) {
+  if (!who || typeof rdFile !== 'function') return null;
+  const file = rdFile(who);
+  if (!file || !file.prior.length) return null;
+  const last = file.prior[0];
+  const map = {
+    term_years: ['three years', `the period in ${last.name}`],
+    term: ['24 months', `the term we agreed in ${last.name}`],
+    governing_law: ['England and Wales', `what ${last.name} says`],
+  };
+  const hit = map[f.key];
+  return hit ? { v: hit[0], why: hit[1] + ', which they have signed before' } : null;
+}
+
+function tpFromLadder(f) {
+  const pbs = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+  const words = String(f.label).toLowerCase();
+  for (const b of pbs) {
+    for (const c of (b.clauses || [])) {
+      const t = String(c.topic || '').toLowerCase();
+      if (!t || !c.preferred) continue;
+      if (!words.split(/\s+/).some(w => w.length > 3 && t.includes(w))) continue;
+      return { v: String(c.preferred).slice(0, 70),
+        why: `our starting position on ${c.topic.toLowerCase()}` };
+    }
+  }
+  return null;
+}
+
 /* the two or three answers a lawyer would actually give, from the
    field's own hint and what we usually do */
 const TP_COMMON = {
@@ -276,15 +326,24 @@ const TP_COMMON = {
   term: [['12 months', 'our standard initial term'], ['24 months', 'where they want longer']],
   seats: [], annual_fee: [],
 };
-function tpGuesses(f) {
-  const rows = TP_COMMON[f.key];
-  if (rows && rows.length) return rows.map(([v, why]) => ({ v, why }));
-  if (f.hint) return [{ v: f.hint, why: 'what this field usually says' }];
-  return [];
+function tpGuesses(f, who) {
+  const out = [];
+  const rec = tpFromRecord(f, who);
+  if (rec) out.push(rec);
+  const lad = tpFromLadder(f);
+  if (lad && !out.some(x => x.v === lad.v)) out.push(lad);
+  for (const [v, why] of (TP_COMMON[f.key] || [])) {
+    if (!out.some(x => x.v === v)) out.push({ v, why });
+  }
+  if (!out.length && f.hint) out.push({ v: f.hint, why: 'what this field usually says' });
+  return out.slice(0, 3);
 }
 
 function tpMakeDoc(ask, tpl, vals) {
-  const who = tpWho(ask.prompt);
+  /* the counterparty can arrive in the sentence or in the values
+     file; either way the document is named after them rather than
+     after the word Draft */
+  const who = tpWho(ask.prompt) || vals.counterparty || vals.customer || null;
   const blanks = (tpl.fields || []).filter(f => !vals[f.key]);
   rdSteps([{ source: 'skill', query: `Drafted ${tpl.name}`,
     count: blanks.length ? `${blanks.length} left blank` : 'complete' }], (m) => {
@@ -297,6 +356,27 @@ function tpMakeDoc(ask, tpl, vals) {
         blocks: typeof mxDraftBlocks === 'function' ? mxDraftBlocks(tpl, vals)
           : [{ t: 'p', v: tpl.name }] }],
     };
+    /* what a junior says when they hand it over: not what they did,
+       which you can see, but what they would want you to look at */
+    const file = who && typeof rdFile === 'function' ? rdFile(who) : null;
+    const raise = [];
+    if (blanks.length) {
+      raise.push(`${blanks.map(b => b.label.toLowerCase()).join(' and ')} `
+        + `${blanks.length === 1 ? 'is' : 'are'} still open, and I have left `
+        + `${blanks.length === 1 ? 'it' : 'them'} marked rather than guessed`);
+    }
+    if (file && file.prior.length) {
+      raise.push(`we have ${file.prior.length} agreement${file.prior.length === 1 ? '' : 's'} `
+        + `with ${file.party} already — ${file.prior[0].name} is the closest, and it is `
+        + 'worth being consistent with it unless you mean not to be');
+    }
+    if (ask.valFile) {
+      raise.push(`the values came out of ${ask.valFile}, so they are the deal desk\u2019s `
+        + 'numbers rather than ours \u2014 the ones that bind us are worth a second look');
+    }
+    const note = raise.length
+      ? ' What I would put in front of you: ' + raise.join('; ') + '.'
+      : '';
     m.text = blanks.length
       ? `Drafted from ${tpl.name}. ${blanks.length} ${blanks.length === 1 ? 'field is' : 'fields are'} `
         + `still blank — ${blanks.map(b => b.label.toLowerCase()).join(', ')} — and `
@@ -304,6 +384,7 @@ function tpMakeDoc(ask, tpl, vals) {
         + 'filled with something plausible. Nothing is sent, and nothing is signed.'
       : `Drafted from ${tpl.name}, with every field answered. Nothing is sent, and nothing `
         + 'is signed.';
+    m.text += note;
     m.artifact = id;
     /* the same offer the redline journey makes, for the same reason */
     if (who) m.fileTo = { doc: `${who} — ${tpl.name}`, pb: null };
@@ -526,4 +607,206 @@ function tpSave(a) {
     + 'template that goes live on its own is one nobody has read.';
   m.publishTpl = tpl;
   paintThread();
+}
+
+/* ── a file full of values ───────────────────────────────────────
+   "Here are the numbers, draft it." A spreadsheet from the deal
+   desk, a filled-in form from sales, a term sheet as a PDF. The
+   values exist; what does not exist is the certainty that their
+   word for a thing is our word for it.
+
+   Their "Contract value" could be our annual fee or the whole term
+   committed. Their "Term" could be the initial term or the total
+   including renewals. Reading those two wrong produces a contract
+   that is wrong by a factor of three and reads perfectly, so the
+   pairing is shown and agreed exactly like the clause mapping is.
+
+   Three things the pairing has to say, and only one of them is the
+   obvious one:
+     · what paired, and to which field
+     · what the file holds that the template has no field for —
+       usually the sign that we are drafting the wrong document
+     · what the template needs and the file does not answer, which
+       goes on to be asked one card at a time
+------------------------------------------------------------------ */
+const TP_VALUE_FILES = {
+  'Northwind — deal sheet.xlsx': [
+    ['Customer', 'Northwind Traders'],
+    ['Registered office', '200 Lakeside Drive, Seattle WA, United States'],
+    ['Start date', '1 January 2027'],
+    ['Contract value', '£240,000 a year'],
+    ['Term', '24 months'],
+    ['Confidentiality', 'three years'],
+    ['Purpose', 'evaluating a data analytics partnership'],
+    ['Deal owner', 'Priya Raman'],
+    ['Opportunity ID', 'OPP-44817'],
+  ],
+};
+const tpValuesOf = (name) => TP_VALUE_FILES[name]
+  || TP_VALUE_FILES['Northwind — deal sheet.xlsx'];
+
+const TP_VALUE_FILE = /\.(xlsx?|csv|numbers|docx?|pdf)$/i;
+/* a file of values is not a template: a sheet never is, and a
+   document is only one when the ask says so */
+const tpLooksLikeValues = (n) => /\.(xlsx?|csv|numbers)$/i.test(String(n))
+  || /deal sheet|term sheet|values|fields|intake form|filled|completed form/i.test(String(n));
+
+/* The deal desk's words for our fields. This is a word list, and
+   the skill is explicit about what a word list may do: raise a
+   candidate, never settle one. It is why the pairing is a surface
+   with a dropdown on every row rather than a step that happens
+   quietly \u2014 the list gets "Customer" to "Counterparty", and the
+   person gets the final say on whether "Term" meant the initial
+   term or the whole committed period.
+------------------------------------------------------------------ */
+const TP_SYN = {
+  counterparty: ['customer', 'client', 'other party', 'supplier', 'vendor', 'company',
+    'buyer', 'partner'],
+  counterparty_address: ['registered office', 'address', 'their address', 'registered address',
+    'office'],
+  effective_date: ['start date', 'commencement', 'commencement date', 'signature date',
+    'start'],
+  term_years: ['confidentiality', 'confidentiality period', 'survival', 'how long'],
+  term: ['term', 'initial term', 'duration', 'contract length'],
+  purpose: ['purpose', 'use', 'reason', 'what it is for'],
+  signatory: ['signatory', 'our signer', 'signed by'],
+  annual_fee: ['contract value', 'fee', 'price', 'annual value', 'value'],
+  governing_law: ['law', 'jurisdiction', 'governing law'],
+};
+function tpSynScore(label, f) {
+  const l = String(label).toLowerCase().trim();
+  const words = TP_SYN[f.key] || [];
+  if (words.some(w => l === w)) return .85;
+  if (words.some(w => l.includes(w) || w.includes(l))) return .75;
+  return 0;
+}
+
+function tpPairValues(tpl, rows) {
+  const fields = (tpl.fields || []);
+  const used = new Set();
+  const pairs = rows.map(([label, value]) => {
+    let best = null, score = 0;
+    for (const f of fields) {
+      if (used.has(f.key)) continue;
+      const s = Math.max(
+        typeof rdTopicScore === 'function' ? rdTopicScore(label, f.label)
+          : (label.toLowerCase() === f.label.toLowerCase() ? 1 : 0),
+        tpSynScore(label, f));
+      if (s > score) { score = s; best = f; }
+    }
+    if (best && score >= .6) used.add(best.key);
+    return { label, value, f: score >= .6 ? best : null, sure: score };
+  });
+  const missing = fields.filter(f => !used.has(f.key));
+  return { pairs, missing };
+}
+
+function renderVals(a) {
+  const el = h('div', { class: 'mp' });
+  const paint = () => {
+    el.replaceChildren();
+    const { pairs, missing } = a;
+    const spare = pairs.filter(p => !p.f);
+    const near = pairs.filter(p => p.f && p.sure < 1);
+    el.append(h('div', { class: 'mp-head' },
+      h('h2', { class: 'mp-t' }, 'What in the file answers what'),
+      h('p', { class: 'mp-s' }, `${a.file} against the ${a.tplName} template. `
+        + 'Their word for a thing is not always our word for it, and reading one wrong '
+        + 'produces a contract that is wrong and reads perfectly.')));
+    if (spare.length || missing.length || near.length) {
+      el.append(h('p', { class: 'mp-flag' }, 'Worth a look: '
+        + [near.length ? `${near.length} paired on meaning` : null,
+           spare.length ? `${spare.length} in the file with no field` : null,
+           missing.length ? `${missing.length} the template needs and the file does not answer` : null]
+          .filter(Boolean).join(' · ')));
+    }
+
+    el.append(h('p', { class: 'mp-sec' }, 'In the file'));
+    el.append(h('div', { class: 'mp-list' }, ...pairs.map((p) => {
+      const pick = h('button', {
+        class: 'mp-pick' + (p.f ? '' : ' is-none'), type: 'button', 'aria-haspopup': 'menu',
+        onclick: (e) => {
+          e.stopPropagation();
+          menu(e.currentTarget, [
+            { label: 'Not used', run: () => { p.f = null; p.fixed = true; paint(); } },
+            { rule: true },
+            ...(a.fields || []).map(f => ({ label: f.label,
+              run: () => { p.f = f; p.sure = 1; p.fixed = true; paint(); } })),
+          ]);
+        },
+      }, h('span', { class: 'mp-con' }, p.f ? p.f.label : 'no field for this'),
+        p.f && p.sure < 1 && !p.fixed
+          ? h('span', { class: 'rd-map-near' }, 'read as the same thing') : null,
+        h('span', { class: 'caret', 'aria-hidden': 'true' }));
+      return h('div', { class: 'rd-map-row mp-wide' + (p.f ? '' : ' is-none')
+          + (p.fixed ? ' is-fixed' : '') },
+        h('span', { class: 'rd-map-rung mp-sent' }, p.label,
+          h('span', { class: 'mp-why mp-why-q' }, '“' + p.value + '”')),
+        h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '→'),
+        pick);
+    })));
+
+    if (missing.length) {
+      el.append(h('p', { class: 'mp-gap' },
+        h('span', { class: 'mp-gap-k' }, `${missing.length} the file does not answer`),
+        missing.map(f => f.label).join(', ')
+        + ' — I will ask about each of those, one at a time, after this.'));
+    }
+
+    const foot = h('div', { class: 'mp-foot' });
+    const settle = (ok) => {
+      foot.replaceChildren(h('span', { class: 'mp-done' },
+        h('span', { class: 'rd-tick', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+              + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
+        ok ? 'Agreed' : 'Left for now'));
+      a.settled = ok;
+      if (ok) a.onSettle?.(pairs);
+    };
+    if (a.settled != null) settle(a.settled);
+    else {
+      foot.append(
+        h('span', { class: 'mp-note' }, 'Nothing is drafted until this is agreed.'),
+        h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
+        h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That is right'));
+    }
+    el.append(foot);
+  };
+  paint();
+  return el;
+}
+
+function tpFromValues(ask, tpl, file) {
+  const rows = tpValuesOf(file);
+  const { pairs, missing } = tpPairValues(tpl, rows);
+  rdSteps([
+    { source: 'internal', query: `Read ${file}`, count: `${rows.length} values` },
+    { source: 'think', query: `Matched them to the ${tpl.name} fields`,
+      count: `${pairs.filter(p => p.f).length} of ${rows.length}` },
+  ], (m) => {
+    m.text = `${file} holds ${rows.length} values. `
+      + `${pairs.filter(p => p.f).length} of them answer a field in ${tpl.name}`
+      + (missing.length ? `, and ${missing.length} ${missing.length === 1 ? 'field is' : 'fields are'} `
+        + 'left over' : '')
+      + '. Their word for a thing is not always our word for it, so here is the pairing '
+      + 'before anything is drafted.';
+    const id = 'tp-vals-' + tpl.id;
+    ARTIFACTS[id] = {
+      id, kind: 'vals', ext: '', name: 'What in the file answers what',
+      sub: `${rows.length} values · ${tpl.name}`,
+      file, tplName: tpl.name, fields: tpl.fields || [], pairs, missing,
+      onSettle: (out) => {
+        const vals = {};
+        for (const p of out) if (p.f) vals[p.f.key] = p.value;
+        const known = tpKnown(tpl, tpWho(ask.prompt) || vals.counterparty);
+        for (const k of Object.keys(known.out)) if (!vals[k]) vals[k] = known.out[k];
+        const left = (tpl.fields || []).filter(f => !vals[f.key]);
+        tpAsk(ask, tpl, vals, left, 0);
+      },
+    };
+    m.artifact = id;
+    renderBot(m); paintThread();
+    const a = ARTIFACTS[id];
+    if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+  });
 }
