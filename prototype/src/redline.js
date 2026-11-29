@@ -293,10 +293,24 @@ function rdReqMatches(doc) {
 /* what that request already holds, so a second turn is filed as a
    second turn */
 function rdReqDocs(r) {
-  const rows = (typeof RP_ROWS !== 'undefined' ? RP_ROWS : []);
-  const mine = rows.filter(x => r.counterparty
-    && rdNorm(x[3]).split(' ')[0] === rdNorm(r.counterparty).split(' ')[0]);
-  const out = mine.map(x => ({ name: x[1], v: 1 }));
+  /* the request's own documents, as the request page builds them:
+     each one with the turns it already holds, so "a new version of"
+     means version n+1 of a thing that exists rather than of a name
+     we matched in the repository */
+  let out = [];
+  try {
+    const docs = (typeof mxDocuments === 'function' ? mxDocuments(r) : r.documents) || [];
+    out = docs.map(d => ({ name: String(d.title || '').replace(/\.\w+$/, ''),
+      v: (d.versions || []).length || 1 }));
+  } catch {}
+  /* and, where it has none, what the repository holds with the same
+     counterparty \u2014 weaker evidence, so it is used second */
+  if (!out.length) {
+    const rows = (typeof RP_ROWS !== 'undefined' ? RP_ROWS : []);
+    out = rows.filter(x => r.counterparty
+      && rdNorm(x[3]).split(' ')[0] === rdNorm(r.counterparty).split(' ')[0])
+      .map(x => ({ name: x[1], v: 1 }));
+  }
   try {
     const held = (typeof state !== 'undefined' && state.rdFiled && state.rdFiled[r.id]) || [];
     for (const d of held) {
