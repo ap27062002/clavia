@@ -261,6 +261,21 @@ const RD_HEDGE = /\b(normally|generally|typically|usually|preferably|ideally|as 
 /* a sentence that is true only sometimes */
 const RD_COND = /\b(for (EU|US|UK|public sector|regulated)|where the (deal|contract|counterparty)|if the (deal|contract) value|only (when|where)|elsewhere)\b/i;
 
+/* Why a sentence was read the way it was — what the sentence does,
+   never which word gave it away. A lawyer asked to check a reading can
+   check "it refuses rather than asks"; they can do nothing with "it
+   matched /never|under no circumstances/", which is not a reason but
+   an implementation detail that happens to correlate with one. */
+const RD_WHY = {
+  preferred: 'It states what we want, without conditioning it — so it is where we open.',
+  fallback: 'It describes what we will take when the first ask fails, which is a concession rather than an opening.',
+  walkaway: 'It refuses rather than asks. A refusal is a line, not a position.',
+  process: 'Its subject is us, and no clause in their contract can carry it. It is a rule for us.',
+  skip: 'It tells the reader how to use the guide rather than what to ask for.',
+  hedged: 'It states what we want but qualifies the commitment, so it could be where we open or the most we will take.',
+  cond: 'It holds only in some deals, and the guide does not say whether this is one of them.',
+};
+
 function rdRuleMemory() {
   try { return (typeof state !== 'undefined' && state.rdRules) || {}; } catch { return {}; }
 }
@@ -287,14 +302,12 @@ function rdInferRules(name) {
           why: 'Settled last time for this file.' };
       }
       if (sec.front) {
-        return { text, role: 'skip', sure: .9,
-          why: 'Front matter — it tells the reader how to use the guide, not what to ask for.' };
+        return { text, role: 'skip', sure: .9, why: RD_WHY.skip };
       }
-      let role = 'preferred', sure = .4, why = 'No signal either way, so read as where we open.';
+      let role = 'preferred', sure = .4, why = RD_WHY.preferred;
       for (const [re, r, c] of RD_LINE_HINTS) {
         if (!re.test(text)) continue;
-        role = r; sure = c;
-        why = `“${(text.match(re) || [''])[0]}” reads as ${RD_COL_ROLES[r].label.toLowerCase()}.`;
+        role = r; sure = c; why = RD_WHY[r];
         break;
       }
       const hedged = role !== 'process' && RD_HEDGE.test(text);
@@ -302,14 +315,8 @@ function rdInferRules(name) {
          ("where the counterparty insists") without being one: it is
          not a rung either way, so there is nothing to ask about */
       const cond = role !== 'process' && RD_COND.test(text);
-      if (hedged) {
-        sure = Math.min(sure, .45);
-        why = `“${(text.match(RD_HEDGE) || [''])[0]}” is a hedge — it could be where we open or the most we will take.`;
-      }
-      if (cond) {
-        sure = Math.min(sure, .5);
-        why = 'True only in some deals, and the guide does not say which this is.';
-      }
+      if (hedged) { sure = Math.min(sure, .45); why = RD_WHY.hedged; }
+      if (cond) { sure = Math.min(sure, .5); why = RD_WHY.cond; }
       return { text, role, sure, why, hedged, cond };
     });
     /* what the section never says. Silence about a fallback is not a
@@ -1333,7 +1340,7 @@ function renderMapping(a) {
           : 'nothing in the document',
         pr.clauses.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null,
         pr.near && !a.fix[pr.topic]
-          ? h('span', { class: 'rd-map-near' }, 'different name') : null,
+          ? h('span', { class: 'rd-map-near' }, 'read as the same clause') : null,
         h('span', { class: 'caret', 'aria-hidden': 'true' }));
       return h('div', { class: 'rd-map-row' + (pr.clauses.length ? '' : ' is-none')
           + (a.fix[pr.topic] ? ' is-fixed' : '') },

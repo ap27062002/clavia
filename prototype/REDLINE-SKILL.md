@@ -43,6 +43,92 @@ where most of the failure modes below live.
 
 ---
 
+## Nothing is matched. Everything is read.
+
+Every failure in this document has the same shape underneath it, and it
+is worth naming before the five decisions rather than after them.
+
+> **A fixed device may raise a candidate. It may never settle one.**
+
+A keyword list, a heading map, a synonym table, a rule that the word
+*normally* means a hedge — each of these is a guess wearing the face of
+a rule. They are right often enough to be trusted and wrong silently,
+which is the worst combination available: the output looks the same
+whether the device understood the sentence or merely recognised a
+string in it.
+
+So the order of work inside every one of the five decisions is the
+same, and it does not start with the text.
+
+### 1 · Hold our concepts first
+
+Before reading a word of anybody's document, the agent has to know what
+*we* mean by the four things it is about to sort sentences into. These
+are our definitions, not the dictionary's, and they are the thing a
+lawyer has never seen:
+
+| Our concept | What it means here | What follows from it |
+|---|---|---|
+| **Starting position** | Where a redline opens when we are pushing. | A clause already here is left alone. Never moved down. |
+| **Fallback** | The most we concede, and still sign. | Acceptable. Noted, not changed, unless the posture says push. |
+| **Not acceptable** | What we do not sign, whatever the posture. | Marked up every time. The posture cannot soften it. |
+| **What it covers** | What counts as this clause, in words. | The matching instruction. The only field that says what to look for rather than what to want. |
+| **A rule for us** | Something we must do, not something the contract says. | Never enters the markup. Carried to the end and said. |
+
+A sentence is sorted by whether it **does what the concept describes**,
+not by whether it contains a word associated with the concept. "We will
+not sign an agreement with no security commitments" is *not acceptable*
+because it refuses, not because it contains *will not*. "Escalate to
+the General Counsel" is *a rule for us* because the subject of the
+sentence is us and the obligation cannot be written into a contract
+with a third party — not because it starts with a verb on a list.
+
+### 2 · Then read the text whole, on its own terms
+
+Not the sentence, not the clause: the text. What it defines, what it
+points at, what it says twice, what it says once and then qualifies
+somewhere else. The whole-text rule below is a consequence of this one,
+not a separate instruction.
+
+### 3 · Only then, judge each part against the concept
+
+And say why **in the words of both** — what this sentence does, and
+which of our concepts that is. The reason given to a lawyer has to be
+sayable to a lawyer. These are not the same statement:
+
+| Machine reasoning | A reading |
+|---|---|
+| "*normally* is a hedge" | "It states what we want but qualifies the commitment, so it could be where we open or the most we will take" |
+| "no heading match" | "The guide asks for security measures; nothing in this agreement is about them" |
+| "string distance 0.9" | "The guide calls it sub-processors and the agreement calls it subprocessors; I have read them as the same rung" |
+
+The first column is how the answer was found. The second is the answer.
+Only the second is shown, because the first is not a reason — it is an
+implementation detail that happens to correlate with one.
+
+### 4 · Confidence is the strength of the reading, not of the match
+
+A heading that matched exactly and a sentence that was understood are
+not equally certain, and the certainty that gets reported has to be the
+second one. Where the reading does not resolve — the sentence genuinely
+supports two of our concepts, or it depends on a fact about this deal
+that the document cannot hold — the agent says so at the place it
+happens and asks. It does not pick the higher-scoring branch and move
+on.
+
+### The test
+
+> Delete every word list from the implementation. If the analysis
+> changes, the word lists were deciding — and what the person approved
+> was never a reading.
+
+This is also why the two reading surfaces exist (the columns of a
+spreadsheet, the sentences of a guide) and why both are agreed before
+anything is paired. They are the places where the reading can still be
+corrected by the only party who knows whether it is right.
+
+---
+
 ## The five decisions, and what goes wrong at each
 
 ### 1 · What kind of paper is this?
@@ -274,6 +360,10 @@ Needs         The document · the playbook · which side we are on
 Not for       Drafting from scratch; reviewing our own template
 
 Order of work
+  0 Hold        our concepts, in our words, before reading anything:
+                starting position · fallback · not acceptable · covers ·
+                a rule for us. A sentence is sorted by what it does,
+                never by a word it contains.
   1 Classify   what kind of paper, and whose. Say it back. Stop if unsure.
   2 Map        every rung → the clauses that bear on it, using `covers`,
                not headings. Read the definitions first. Read annexes and
@@ -286,6 +376,10 @@ Order of work
   5 Account    rung, reason, and confidence at every clause. Worst first.
 
 Never
+  · let a word list, a heading map or a synonym table settle anything;
+    they raise candidates, the reading decides
+  · give a reason that is how the answer was found rather than what
+    the answer is
   · accept, apply, or send
   · move a clause down the ladder
   · redline a commercial term
@@ -317,7 +411,8 @@ the gap between the two columns is the real backlog.
 |---|---|
 | **One rung, many clauses** | **Asked.** Shown in the mapping, and a question naming the clauses: which governs. Within one document only — it does not reach into an annex |
 | **Many rungs, one clause** | **Not built.** A "Miscellaneous" clause holding assignment, notices and governing law is still one clause with one topic |
-| **Headings lie** | **Not built.** Matching is still by topic, which is the thing this says not to trust. `covers` is in the data and unused |
+| **Headings lie** | **Part built.** A ladder read out of a file is paired on meaning as well as on the name, and a pairing that was not an exact hit is shown as a reading, not as a match. For the seeded playbooks it is still topic-to-topic, and `covers` is in the data and unused |
+| **Nothing is matched, everything is read** | **Not built, and it cannot be built here.** The prototype decides with word lists; what it does honestly is show every reading before it is used and let the person change it. The rule above is what the real skill must do instead |
 | **Defined terms move the meaning** | **Flagged, not read.** It raises the doubt once, at the definitions clause, naming what leans on it. It does not read the definition |
 | **Order of precedence** | **Flagged, not read.** It spots a clause deferring to an Order Form and says so. It does not fetch it |
 | **Better than preferred** | **Built, not detected.** Its own rung, never touched at any posture — but a status in the data, not a reading |
