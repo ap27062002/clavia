@@ -55,6 +55,10 @@ pages it touches, the PM answers, and the prototype screen. Then give exactly on
 A one-way door inside an otherwise solvable ticket makes it `needs-pm`, never a guess.
 So does a ticket whose expected result no prd/ row or PM answer states: an "Ask PM" title, a judgement oracle,
 or a Book id that is only a QA case id (`qa.*`). The build step stops on these, so decide stops first.
+A rule with `status: today` or `decision: none` describes the code as it was when the page was written; it is
+not a decision. When the code now differs from it, find the change with `git log -S "<code line>"`. If the change
+was on purpose (a review fix, a comment saying why), the book is stale: `needs-pm`, with the code's way recommended.
+Never revert a deliberate change to match a today row.
 
 ## Gates before merge (all must hold)
 
