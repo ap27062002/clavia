@@ -562,11 +562,15 @@ so their rows are not in this table yet.
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.playbook-details-page.home | Home, or Back when the list opened it | top left of the link page | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>" |
-| screen.artifact-blocked.back | Back to artifacts | under the no-access or broken-link words | no action: goes to the Playbooks list | actor.lawyer, actor.legal-admin, actor.requester, actor.link-guesser | fe:clavia/playbooks/ArtifactBlocked.tsx "onClick={onBack ?? (() => navigate('/playbooks'))}>" |
+| screen.artifact-blocked.back | Back to Playbooks | under the no-access or broken-link words | no action: goes to the Playbooks list | actor.lawyer, actor.legal-admin, actor.requester, actor.link-guesser | fe:clavia/playbooks/ArtifactBlocked.tsx "onClick={onBack ?? (() => navigate('/playbooks'))}>" |
 
-The button says "Back to artifacts" and goes to the Playbooks list; the PM's request says "Back to
-playbooks" (pm:request-2026-10-31-playbook-publish-parity.md "Back to playbooks"). Its words do not
-match where it goes.
+The button says "Back to Playbooks" and goes to the Playbooks list, as the PM's request asked
+(pm:request-2026-10-31-playbook-publish-parity.md "Back to playbooks"). Decided by engineering
+(Harshal Kotti) on 2026-11-29.
+
+The no-access page's words are "You need access to this artifact" and "You do not have access to
+this list of rules. Ask its owner to share it."; the broken-link page's are "This artifact link is
+broken" and "The artifact may have been deleted, or the link is invalid."
 
 ### Rename Playbook dialog
 
@@ -701,7 +705,7 @@ delete page's.
 | screen.artifact-blocked.k.loads-in-pieces | loads-in-pieces | n/a: it reads nothing |
 | screen.artifact-blocked.k.speed | speed | n/a: no load target is set for this page; it reads nothing and is drawn only after the read that blocks it has answered |
 | screen.artifact-blocked.k.how-records-open | how-records-open | n/a: the page names no record; it says only that the playbook cannot be seen or is not there |
-| screen.artifact-blocked.k.keyboard | keyboard | n/a: the page has one button and no menu, popover, grid or list; Tab reaches Back to artifacts and Enter presses it |
+| screen.artifact-blocked.k.keyboard | keyboard | n/a: the page has one button and no menu, popover, grid or list; Tab reaches Back to Playbooks and Enter presses it |
 | screen.rename-playbook-dialog.k.figures | figures | n/a: the dialog shows no number |
 | screen.rename-playbook-dialog.k.before-first-answer | before-first-answer | n/a: the dialog opens filled with the name the list already holds |
 | screen.rename-playbook-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads the row again only when Rename is pressed |

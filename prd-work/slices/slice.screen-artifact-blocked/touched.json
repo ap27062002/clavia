@@ -1,0 +1,30 @@
+{
+ "slice": "slice.screen-artifact-blocked",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-29T17:17:33Z",
+ "seeds": [
+  "screen.artifact-blocked",
+  "screen.artifact-blocked.back"
+ ],
+ "rows": [
+  {
+   "id": "screen.artifact-blocked",
+   "kind": "screen",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.artifact-blocked.back",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

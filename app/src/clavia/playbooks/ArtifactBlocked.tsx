@@ -1,11 +1,11 @@
-// The two pages a playbook link can end on instead of the playbook, in the enterprise chat's
-// words: one the signed-in person may not see, and one that is not there at all.
+// The two pages a playbook link can end on instead of the playbook: one the signed-in person may
+// not see, and one that is not there at all.
 import { useNavigate } from 'react-router-dom'
 
 const COPY = {
   access: {
     title: 'You need access to this artifact',
-    line: 'Sorry, you can’t access this artifact. You might not have the right permissions, or it hasn’t been shared with you.',
+    line: 'You do not have access to this list of rules. Ask its owner to share it.',
   },
   broken: {
     title: 'This artifact link is broken',
@@ -36,10 +36,9 @@ export default function ArtifactBlocked({ kind, onBack }: { kind: BlockedKind; o
       </span>
       <h2 className="pb-blocked-t">{title}</h2>
       <p className="pb-blocked-p">{line}</p>
-      {/* the enterprise chat's words; its button goes to its Artifacts page, and this app's
-          nearest is the Playbooks list */}
+      {/* the Playbooks list, as the book's control row says (screen.artifact-blocked.back) */}
       <button className="btn btn--primary" type="button" onClick={onBack ?? (() => navigate('/playbooks'))}>
-        Back to artifacts
+        Back to Playbooks
       </button>
     </div>
   )
