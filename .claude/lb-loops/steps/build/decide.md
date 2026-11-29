@@ -31,7 +31,7 @@ DO:
 4. solvable only. path: short when 1 to 3 gaps, severity normal, no open PM question, no stored data change. Otherwise full.
 5. solvable only. browser: false only when a vitest test in app/ can prove the fix (a helper, parser, mapping, message
    choice) AND the changed code is used by one screen only. Shared code used by more screens: true.
-6. bookIds: the slice id first (slice.<name>, from the ticket's Book id or prd-work/gaps/gaps.json), then the rule ids.
+6. bookIds: the slice id first (slice.<name>, from the ticket's Book id or prd-work/gaps/gaps.json), then the rule ids. No slice yet is fine: list the rule ids; the build step makes the gap rows and the slice.
 7. question: empty for already-fixed, duplicate and solvable. Otherwise ONE question with options:
    - against-prd: "Should the book change?" The book's way recommended.
    - missing-from-prd: "Do we want this?" The ticket's way recommended when valid.

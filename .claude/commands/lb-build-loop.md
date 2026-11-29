@@ -45,7 +45,10 @@ sign-in the cookie cannot give (ask the runner once, with the address; in `--wor
 Only that worktree from now on. Read code on this fresh `origin/main` copy, never on an older local branch.
 
 **2. Slice first, before any code.** From `WT`, dev-loop's `pick` for this ticket: `size_slice.py` decides short
-(S1 check-today + `write_short_slice.py`) or full (S1 to S5); `full` wins a tie; never add a gap row by hand. A line
+(S1 check-today + `write_short_slice.py`) or full (S1 to S5); `full` wins a tie; never add a gap row by hand.
+The ticket's rows have no gap row or slice (a QA or person ticket): make them by script, never stop for it:
+`python3 .claude/lb-loops/scripts/add-gap-row.py --ticket LB-<n> --slug <words> --book-id <row>... --code-does "..." --source '<alias>:<path> "<code, no double quote>"'`
+(book silent: add the rule through write-prd first). It writes `prd-work/gaps/done/lb-<n>.json`, runs join.py and the gap check. A line
 stopping on an open PM question ends the build: return `needs-pm` with the question.
 
 **3. Build.**
@@ -60,6 +63,7 @@ stopping on an open PM question ends the build: return `needs-pm` with the quest
   returns `needs-backend`.
 
 **4. Local checks and PR.** `cd app && npx tsc --noEmit -p tsconfig.app.json` and `npx vitest run <touched folders>`.
+`bash .claude/lb-loops/scripts/ci-local.sh` (the PR check's JSON, conflict-marker, gap-list and book checks). After merging main use `sync_main.sh`: it rebuilds the generated files and the gap list.
 Self-review `git diff origin/main...HEAD`. Commit, push, open the PR as a **draft** with legal-brain.md's body
 ("Browser verification: pending" until stage 5). `--worker` stops here and returns.
 

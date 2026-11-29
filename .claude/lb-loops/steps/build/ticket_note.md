@@ -16,9 +16,10 @@ DO:
 3. Pick ONE case. Ask IN ORDER, stop at the first yes:
    A. verdict is against-prd, missing-from-prd or needs-pm? -> case PM. status "Dev Blocked".
    B. Book gaps is not empty? -> case PM. status "Dev Blocked".
-   C. prUrl is "" ? -> case NONE (Parent plan mode "parent": case PARENT, as in 2). status "". Write the body only when the verdict asks for nothing else: say no PR was opened and which gate stopped it.
-   D. CI is green (ci_wait green true, or ci_wait_again green true after a fix)? -> case READY. status "Dev Review".
-   E. Otherwise -> case NOT-READY. status "". The PR is open but CI is red or not finished.
+   C. Build from FACTS has stop true? -> case STOPPED. status "Dev Blocked" when its summary says needs-backend, a one-way door or a PM question; else "". Body: "No PR: the build stopped." then the stop reason in plain words and what a person does next.
+   D. prUrl is "" ? -> case NONE (Parent plan mode "parent": case PARENT, as in 2). status "". Write the body only when the verdict asks for nothing else: say no PR was opened and which gate stopped it.
+   E. CI is green (ci_wait green true, or ci_wait_again green true after a fix)? -> case READY. status "Dev Review".
+   F. Otherwise -> case NOT-READY. status "". The PR is open but CI is red or not finished.
 4. body. Start with "🤖 legal-brain-build-loop:". Plain words, short sentences, one fact per line.
    - READY: "PR ready for review: <prUrl>." Then: Cause, Fix, Checked on the dev server (what was seen), How to test (numbered), CI: green.
    - NOT-READY: "PR opened: <prUrl>." Then Cause, Fix, Checked. Then "Not ready yet:" and what is left (each red check by name, or CI still running).

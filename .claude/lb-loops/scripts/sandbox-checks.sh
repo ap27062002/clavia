@@ -2,7 +2,7 @@
 # Run a set of checks in an AI Factory sandbox and write .loop/<out>.json.
 #
 #   bash .claude/lb-loops/scripts/sandbox-checks.sh <out> <check>...
-#   checks: book (build.py + check.py on prd/), types (tsc -b), lint (oxlint on the app files this run changed), tests (vitest run), build (vite build)
+#   checks: ci (ci-local.sh: the PR's JSON, conflict-marker, gap-list and changed-pages book checks), book (build.py + check.py on prd/), types (tsc -b), lint (oxlint on the app files this run changed), tests (vitest run), build (vite build)
 #   -> {"green": bool, "<check>": bool, ..., "failed": "<the first failed check and its log tail>", "flaky": "<test files that failed once and passed alone>"}
 #
 # Runs sandbox-setup.sh first when the sandbox was replaced (no .loop/setup.json). Each check runs in
@@ -18,6 +18,7 @@ OUT="${1:?usage: sandbox-checks.sh <out> <check>...}"; shift
 
 cmd_for() {
   case "$1" in
+    ci)    echo "bash .claude/lb-loops/scripts/ci-local.sh" ;;
     book)  echo "python3 .claude/skills/write-prd/book/scripts/build.py prd && python3 .claude/skills/write-prd/book/scripts/check.py prd" ;;
     types) echo "cd app && tsc -b" ;;
     # only the app files this run changed: main carries lint errors of its own, and a run must not

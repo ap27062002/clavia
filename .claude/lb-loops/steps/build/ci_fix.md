@@ -7,10 +7,10 @@ GOAL: Make the draft PR's checks green. Commit on chore/loop-<runId from FACTS>.
 READ: the CI result above; the failing check logs.
 DO:
 1. Sandbox rules 7 and 8. Work on branch chore/loop-<runId from FACTS>.
-2. conflict true: `git fetch origin main && git merge origin/main`. Settle each conflict by reading both sides. For the book's generated files run `python3 .claude/skills/write-prd/book/scripts/build.py prd`; never hand-edit them.
+2. conflict true: `bash .claude/lb-loops/scripts/sync_main.sh .`. It takes main's copy of the book's generated files and the gap list, then rebuilds them (build.py, join.py). Exit 3 names real conflicts: `git merge origin/main`, settle each by reading both sides, then run it again. Never hand-edit prd/generated, gaps.json or gaps.md.
 3. Each failed check: `gh pr checks chore/loop-<runId from FACTS>`, then `gh run view <run id> --log-failed | tail -80`. Find the cause.
-4. Fix it within the ticket's scope. "slice path" fails: run `bash .claude/lb-loops/scripts/build-slice.sh <slice-id>` and add the missing files. Build only from the book in prd/.
-5. Run the same checks yourself: `bash .claude/lb-loops/scripts/sandbox-checks.sh ci-fix book types tests`. .loop/ci-fix.json must say green true.
+4. Fix it within the ticket's scope. "slice path" fails: run `bash .claude/lb-loops/scripts/build-slice.sh <slice-id>` and add the missing files. A gap check (G1, G2, G12, G14, G15) fails: fix the row in prd-work/gaps/done/lb-<n>.json (or run add-gap-row.py again), never gaps.json. Build only from the book in prd/.
+5. Run the same checks yourself: `bash .claude/lb-loops/scripts/sandbox-checks.sh ci-fix ci book types tests`. .loop/ci-fix.json must say green true.
 6. Never edit .claude/skills, .claude/scripts or a lockfile. No deploys, no tenant roles or settings, no real DocuSign, Slack or email.
 7. `git add <files>` then `git commit -m "LB-<n>: fix CI (<check name>)"`.
 ANSWER (this shape, your values):

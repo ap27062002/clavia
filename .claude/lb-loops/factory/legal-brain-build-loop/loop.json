@@ -388,7 +388,7 @@
             "timeoutMillis": 1800000
           },
           "parse": ".loop/checks.json",
-          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh checks book types tests"
+          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh checks ci book types tests"
         },
         {
           "type": "AGENT_TURN",
@@ -529,7 +529,7 @@
         {
           "type": "STAGE",
           "name": "regression",
-          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh regression types lint tests build",
+          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh regression ci types lint tests build",
           "parse": ".loop/regression.json",
           "retries": 1,
           "limits": {
@@ -670,7 +670,7 @@
         {
           "type": "STAGE",
           "name": "final_checks",
-          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh final-checks book types tests",
+          "command": "bash .claude/lb-loops/scripts/sandbox-checks.sh final-checks ci book types tests",
           "parse": ".loop/final-checks.json",
           "retries": 1,
           "limits": {
@@ -889,19 +889,19 @@
           "type": "AGENT_TURN",
           "name": "fan_out",
           "agentId": "ai_frontend_engineer_agent",
-          "when": "parent_plan.mode == 'parent' && (parent_plan.foundation != true || ci_wait.green == true || ci_wait_again.green == true)",
+          "when": "parent_plan.mode == 'parent' && (parent_plan.foundation != true || ci_wait.green == true || ci_wait_again.green == true || build.stop == true || decide.verdict != 'solvable' || ci_wait.green == false)",
           "outputSchema": {
             "required": [
               "started",
               "notStarted"
             ]
           },
-          "with": "Loop legal-brain-build-loop, step \"fan_out\". Open .claude/lb-loops/steps/build/fan_out.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nParent key: {{input.key}}\nParent plan: {{steps.parent_plan.output}}\nSub tickets: {{steps.parent_subs.output}}\nFoundation PR: {{steps.create_pr.output}}\nBuild runs: {{steps.build_runs.output}}\nrunId: {{runId}}\ndryRun: {{input.dryRun}}\nqaUser: {{input.qaUser}}"
+          "with": "Loop legal-brain-build-loop, step \"fan_out\". Open .claude/lb-loops/steps/build/fan_out.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nParent key: {{input.key}}\nParent plan: {{steps.parent_plan.output}}\nSub tickets: {{steps.parent_subs.output}}\nFoundation PR: {{steps.create_pr.output}}\nBuild: {{steps.build.output}}\nverdict: {{steps.decide.output.verdict}}\nCI: {{steps.ci_wait.output}}\nBuild runs: {{steps.build_runs.output}}\nrunId: {{runId}}\ndryRun: {{input.dryRun}}\nqaUser: {{input.qaUser}}"
         },
         {
           "type": "ACTION",
           "name": "ticket_read",
-          "when": "(decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd' || gaps.hasGap == true || pr_text.title != null || parent_plan.mode == 'parent') && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "when": "(decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd' || gaps.hasGap == true || pr_text.title != null || parent_plan.mode == 'parent' || build.stop == true) && input.key != null && input.key != '' && input.dryRun != 'true'",
           "action": {
             "appName": "mcp_servers",
             "resourceName": "mcp_servers_invoke_tool",
@@ -925,7 +925,7 @@
           "name": "ticket_note",
           "run": "writer",
           "retries": 1,
-          "when": "(decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd' || gaps.hasGap == true || pr_text.title != null || parent_plan.mode == 'parent') && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "when": "(decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd' || gaps.hasGap == true || pr_text.title != null || parent_plan.mode == 'parent' || build.stop == true) && input.key != null && input.key != '' && input.dryRun != 'true'",
           "outputSchema": {
             "required": [
               "case",
@@ -938,7 +938,7 @@
           "tools": {
             "mode": "read-only"
           },
-          "with": "Loop legal-brain-build-loop, step \"ticket_note\". Open .claude/lb-loops/steps/build/ticket_note.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nTicket now: {{steps.ticket_read.output}}\nDecision: {{steps.decide.output}}\nverdict: {{steps.decide.output.verdict}}\nBook gaps: {{steps.gaps.output.gaps}}\nPR: {{steps.create_pr.output}}\nPR text: {{steps.pr_text.output.title}}\nVerify: {{steps.verify.output.checks}} {{steps.final_verify.output.checks}}\nBuild: {{steps.build.output.summary}}\nCI: {{steps.ci_wait.output}}; after the fix: {{steps.ci_wait_again.output}}\nrunId: {{runId}}\nParent plan: {{steps.parent_plan.output}}\nChildren: {{steps.fan_out.output}}\nBase: {{steps.pr_candidate.output.base}}"
+          "with": "Loop legal-brain-build-loop, step \"ticket_note\". Open .claude/lb-loops/steps/build/ticket_note.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nTicket now: {{steps.ticket_read.output}}\nDecision: {{steps.decide.output}}\nverdict: {{steps.decide.output.verdict}}\nBook gaps: {{steps.gaps.output.gaps}}\nPR: {{steps.create_pr.output}}\nPR text: {{steps.pr_text.output.title}}\nVerify: {{steps.verify.output.checks}} {{steps.final_verify.output.checks}}\nBuild: {{steps.build.output}}\nCI: {{steps.ci_wait.output}}; after the fix: {{steps.ci_wait_again.output}}\nrunId: {{runId}}\nParent plan: {{steps.parent_plan.output}}\nChildren: {{steps.fan_out.output}}\nBase: {{steps.pr_candidate.output.base}}"
         },
         {
           "type": "ACTION",

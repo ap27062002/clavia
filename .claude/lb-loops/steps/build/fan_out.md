@@ -10,8 +10,10 @@ READ: FACTS.
 
 DO:
 1. base for every child:
-   - Parent plan foundation is true: "chore/loop-<runId from FACTS>" (this run's PR branch).
-   - Otherwise: Parent plan base. Empty: "main".
+   - Parent plan foundation is true and CI from FACTS is green: "chore/loop-<runId from FACTS>" (this run's PR branch).
+   - Otherwise (no shared part, or it was not built: build stopped, verdict not solvable, or CI red): Parent plan base. Empty: "main".
+     When the shared part was not built, add to each task: "Shared part: not built (<why, from FACTS>). Build what this ticket needs on main; reuse code that exists."
+     and leave out the "It is already built" sentence.
 2. Build runs from FACTS lists runs of this loop. A lane whose first key already has a RUNNING or PENDING run: start nothing, notStarted with why "already running <runId>".
 3. For each other lane, start ONLY its first key. Each later key in that lane: notStarted, why "waits for <first key>: run the parent again after it merges".
 4. task for a key, from its row in Sub tickets from FACTS:

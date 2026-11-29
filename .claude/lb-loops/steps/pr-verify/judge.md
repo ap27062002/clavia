@@ -8,7 +8,7 @@ READ: FACTS (this run's values); .claude/lb-loops/references/legal-brain.md part
 
 DO:
 1. Go through these gates IN ORDER. Write each one as {"gate","pass","why"}. A gate that did not run is pass false, why "not run: <reason>".
-   G1 PR: state OPEN, base main, mergeable not CONFLICTING (PR info).
+   G1 PR: state OPEN, base main, and mergeable not CONFLICTING (PR info), or Checkout from FACTS has main "synced-pushed" (the loop merged main into the PR branch by script; CI runs again on it, so G2 waits for that run).
    G2 CI: every check on the PR is green; none pending, none failed (PR info checks).
    G3 Repro: needed false, or reproduced true, or reproduced false with a verify check that the screen is right.
    G4 Verify: pass true, every check passed, no notRun about the ticket's own result.

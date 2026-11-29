@@ -5,6 +5,7 @@
 #
 # exit 1 = the book check blocks on a page this branch changed.
 # Generated files (prd/generated/*, prd/answers/*, prd/00-contents.md): take main's copy, then rebuild.
+# The gap list (prd-work/gaps/gaps.json, gaps.md): take main's copy, then join.py rebuilds it from done/ (CI G14).
 # Append-only files (prd-work/pm/answers.md, prd/CHANGES.md, prd-work/gaps/*.md): union of both sides.
 # Any other conflict: abort the merge and print the files, for a person or the agent to resolve by reading them.
 set -euo pipefail
@@ -18,7 +19,7 @@ else
   other=()
   while IFS= read -r f; do
     case "$f" in
-      prd/generated/*|prd/answers/*|prd/00-contents.md)
+      prd/generated/*|prd/answers/*|prd/00-contents.md|prd-work/gaps/gaps.json|prd-work/gaps/gaps.md)
         git checkout --theirs -- "$f"; git add "$f" ;;
       prd-work/pm/answers.md|prd/CHANGES.md|prd-work/gaps/*.md)
         git show ":1:$f" > "$T"/base 2>/dev/null || : > "$T"/base
@@ -36,8 +37,10 @@ else
   git commit -q --no-edit
 fi
 python3 .claude/skills/write-prd/book/scripts/build.py prd >/dev/null
+# join.py exits 1 for old problems already on main; it still writes both files
+python3 .claude/skills/scan-gaps/scripts/join.py prd-work/gaps >/dev/null 2>&1 || true
 if ! git diff --quiet; then
-  git add -A prd && git commit -q -m "Rebuild the book's generated files after merging main"
+  git add -A prd prd-work/gaps && git commit -q -m "Rebuild the book's generated files and the gap list after merging main"
 fi
 # Main itself can carry blocking lines (K83/K87/K92 on 2026-11-17), so judge only the pages this branch changed,
 # the same way CI's "product-book check" passes.
