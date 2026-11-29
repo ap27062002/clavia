@@ -392,6 +392,26 @@ of attaching and it is a different job, so the fork is asked **before**
 the yardstick question — asking which of them is the position has
 already assumed the wrong one.
 
+**How it is decided is the whole of it, and it is not the file
+name.** "MSA_final_FINAL (2).docx" and "Acme master agreement —
+clean" are the same document and agree on nothing; two different
+agreements with one counterparty can have almost the same name, and
+reading those as versions of each other reports every clause of one
+as a change to the other. So it is read off the documents:
+
+| Read | Why it matters |
+|---|---|
+| Counterparty, and their registered address | The gate. A different party is a different agreement whatever else matches — no amount of structural similarity makes a contract with Northwind a version of one with Acme |
+| What the agreement is for | Same party, different purpose, is their MSA and their NDA — two agreements, not two versions |
+| Effective date, and when it ends | Where the parties and the purpose agree, this is what says which state each one is in |
+| Signed or not | A signed one and a draft are a yardstick and a draft, not two versions |
+
+Where neither document names a party, nothing has been established
+and nothing is assumed. And the evidence goes **on the card** — line
+by line, what agrees and what differs — because a question that
+rests on a reading has to show the reading, or it is an assertion
+with buttons under it.
+
 Most of the apparatus built for the ladder is wrong for a version
 comparison, and saying which parts and why is the whole of getting
 it right:
@@ -626,7 +646,7 @@ the gap between the two columns is the real backlog.
 | **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
 | **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
 | **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
-| **Versions of one agreement** | **Built.** Asked before the yardstick fork; no mapping, no whose-paper, no posture; reworded / added / deleted / gone listed, and the ladder offered as a second pass |
+| **Versions of one agreement** | **Built.** Decided on the counterparty, their address, the purpose, the dates and whether either is signed — never on the file name — with the evidence on the card. Asked before the yardstick fork; no mapping, no whose-paper, no posture; reworded / added / deleted / gone listed, and the ladder offered as a second pass |
 | **The repository lookup** | **Built.** Always run, in the batch too, with *nothing on file* and *nothing to match on* each said out loud; an empty result never stops the work and never becomes a question |
 | **A document that is only a link** | **Built.** The connector is checked before the read-back, missing ones are named together, connecting is a control in the thread, the work resumes itself, and the document stops being called by its URL |
 | **Whose paper, per document** | **Built.** On the row, with its reason, one tap to flip, and it changes how an absent clause is reported |
