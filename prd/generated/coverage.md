@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 252. Rules: 2348 (conflict 6, decided 1727, removed 227, today 215, unknown 173). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
+Things: 31. Actions: 252. Rules: 2349 (conflict 6, decided 1728, removed 227, today 215, unknown 173). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 31. Actions: 252. Rules: 2348 (conflict 6, decided 1727, removed 227, to
 | part-1-chat | 278 | 55 | 192 |
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 510 | 1 | 135 |
-| part-4-requests | 825 | 60 | 618 |
+| part-4-requests | 826 | 60 | 618 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
 | part-9-settings | 110 | 28 | 70 |
@@ -209,7 +209,7 @@ Things: 31. Actions: 252. Rules: 2348 (conflict 6, decided 1727, removed 227, to
 | part-4-requests/legal-document/ask-in-pane.md | 11 | 0 | 10 |
 | part-4-requests/legal-document/delete.md | 11 | 0 | 10 |
 | part-4-requests/legal-document/download.md | 7 | 0 | 5 |
-| part-4-requests/legal-document/edit-in-place.md | 39 | 1 | 31 |
+| part-4-requests/legal-document/edit-in-place.md | 40 | 1 | 31 |
 | part-4-requests/legal-document/open-in-editor.md | 13 | 0 | 10 |
 | part-4-requests/legal-document/propose-edits-by-chat.md | 8 | 0 | 8 |
 | part-4-requests/legal-document/reclaim-as-version.md | 7 | 1 | 9 |

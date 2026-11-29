@@ -308,6 +308,26 @@ sources:
   - fe:clavia/intake/LiveDocEditor.tsx "The document is over the 4 MB limit, so the words typed since the last save could not be saved and are lost."
 ```
 
+#### legal-document.edit-in-place.r.a-paste-over-the-limit-is-refused · A paste or a drop that would take the document over the 4 MB limit is refused before it lands
+**If** a paste or a drop would take the live doc over the 4 MB limit, **then the system shall** add nothing, leave the document exactly as it was, and say "That paste would take the document over the 4 MB limit, so nothing was added.", with no Try again, and the page **shall** keep taking typing.
+
+```rule
+id: legal-document.edit-in-place.r.a-paste-over-the-limit-is-refused
+ears: unwanted
+uses: [legal-document.f.artifact-id]
+cases: [too-many]
+states: [legal-document.s.live]
+level: edge
+ours: yes
+status: decided
+decision: dec.2026-11-29.a-paste-over-the-limit-is-refused
+questions: []
+examples: [legal-document.edit-in-place.x.a-paste-over-the-limit-is-refused]
+proofs: []
+sources:
+  - fe:clavia/intake/LiveDocEditor.tsx "That paste would take the document over the 4 MB limit, so nothing was added."
+```
+
 #### legal-document.edit-in-place.r.word-and-the-page-edit-at-once · Open in Word does not lock the page: both edit at once
 **While** someone has the document open in Word, **the system shall** keep it editable on the request page too, both at once; **when** the Word copy comes back, it **shall** be merged with what was typed here, a paragraph both sides changed being offered as a clash (legal-document.edit-in-place.r.a-clash-asks-whose-words-stay).
 
@@ -1102,6 +1122,22 @@ proof: none
 ```
 
 ```example
+id: legal-document.edit-in-place.x.a-paste-over-the-limit-is-refused
+rules: [legal-document.edit-in-place.r.a-paste-over-the-limit-is-refused]
+case: too-many
+states: [legal-document.s.live]
+given:
+  - Ana is typing into the Northwind NDA on the request page, and the document is just under the 4 MB limit
+when: Ana pastes a long clause from another document, and the words she pastes would take it over the limit
+then:
+  - nothing is added: the document reads exactly as it did before the paste
+  - the page says "That paste would take the document over the 4 MB limit, so nothing was added." with no Try again
+  - the page keeps taking typing, and Ana's next save writes her words as usual
+  - read back: the document pane shows the same words as before the paste
+proof: none
+```
+
+```example
 id: legal-document.edit-in-place.x.open-in-word-elsewhere
 rules: [legal-document.edit-in-place.r.word-and-the-page-edit-at-once]
 case: same-time
@@ -1483,6 +1519,7 @@ way through something when a version is typed into:
 | legal-document.edit-in-place.t.word-clash | screen.request-page.live-doc-word-clash | "Changed in Word by <name>" with Use Word's and Keep this, on the paragraph | Use Word's puts Word's words on the paragraph (or takes it out); Keep this leaves the page's words | legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it | yes |
 | legal-document.edit-in-place.t.names | screen.request-page.live-doc-names | the names of the others whose cursor is in a paragraph, beside it | nothing is written; who is where is read every 5 seconds | legal-document.edit-in-place.r.names-on-paragraphs | yes |
 | legal-document.edit-in-place.t.lost | screen.request-page.live-doc | "The document is over the 4 MB limit, so the words typed since the last save could not be saved and are lost." or "This document was deleted while you were editing, so the words typed since the last save are lost." | the page stops taking typing; the words are not kept | legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost | yes |
+| legal-document.edit-in-place.t.paste-over-limit | screen.request-page.live-doc | "That paste would take the document over the 4 MB limit, so nothing was added." | the paste or drop adds nothing and the document is left exactly as it was; the page keeps taking typing | legal-document.edit-in-place.r.a-paste-over-the-limit-is-refused | yes |
 | legal-document.edit-in-place.t.restart-approval | screen.request-page.restart-approval-prompt | "v<n> is waiting for approval from <names>. You edited it. Restart the approval?" with Restart approval and Keep it | Restart approval withdraws the waiting ask, telling the approvers, then asks the same people again on the same version; Keep it changes nothing | legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval | no |
 | legal-document.edit-in-place.t.edited-in-place | screen.request-page.version-menu-item | "Edited in place by <name>" under a version whose typed words were kept, and "v<n> with edits" when it is opened | the version's number is unchanged; "v<n> with edits" shows the kept words, read only | legal-document.edit-in-place.r.typed-text-stays-on-its-version | no |
 | legal-document.edit-in-place.t.read-only | screen.request-page.read-only-reason | the reason line, such as "Only the legal team edits this document." | nothing can be typed into the version on show | legal-document.edit-in-place.r.a-read-only-document-says-why | yes |

@@ -281,7 +281,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 11 | 0 | 10 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
-| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 39 | 1 | 31 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 40 | 1 | 31 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 13 | 0 | 10 |
 | [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 8 | 0 | 8 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 1 | 9 |
@@ -906,6 +906,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A box whose reply is still running keeps the words and says why it refused](decisions/dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why.md) | dec.2026-11-29.a-busy-box-keeps-the-words-and-says-why | decision | agreed | 0 | 0 | 0 |
 | [A menu opened from the docked line is pinned with its foot just above that line, and scrolls inside itself](decisions/dec.2026-11-29.a-docked-menu-sits-just-above-its-line.md) | dec.2026-11-29.a-docked-menu-sits-just-above-its-line | decision | agreed | 0 | 0 | 0 |
 | [A publish whose second write fails is undone](decisions/dec.2026-11-29.a-half-done-publish-is-undone.md) | dec.2026-11-29.a-half-done-publish-is-undone | decision | agreed | 0 | 0 | 0 |
+| [A paste or a drop that would take the document over the 4 MB limit is refused before it lands](decisions/dec.2026-11-29.a-paste-over-the-limit-is-refused.md) | dec.2026-11-29.a-paste-over-the-limit-is-refused | decision | agreed | 0 | 0 | 0 |
 | [A Playbooks row's Download gives a Word .docx](decisions/dec.2026-11-29.a-playbook-download-is-a-docx.md) | dec.2026-11-29.a-playbook-download-is-a-docx | decision | agreed | 0 | 0 | 0 |
 | [A rewrite keeps the person's own words, lines and lists, never contradicts what was picked in the box, and keeps its kind's instructions at any length](decisions/dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask.md) | dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask | decision | agreed | 0 | 0 | 0 |
 | [On the Templates list an owner the users lookup gives no name reads Unknown user, in the cell, the Owner filter, the Owner group and the Owner sort, and search finds no name for them](decisions/dec.2026-11-29.a-template-owner-with-no-name-reads-unknown-user.md) | dec.2026-11-29.a-template-owner-with-no-name-reads-unknown-user | decision | agreed | 0 | 0 | 0 |
