@@ -86,6 +86,9 @@ const RD_FLOWS = [
     doc: 'Alpen Bank Master Services Agreement', from: 'repository',
     pbs: ['saas', 'services'],
     note: 'One redline per playbook, and where they collide' },
+  { n: '10 · A document out of an email',
+    doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
+    todo: 'Email as the eighth source' },
   { n: '11 · Their draft against the one we signed',
     /* no playbook at all: two agreements, and the older one is the
        position. One rung per clause, and no posture to choose */
@@ -100,9 +103,6 @@ const RD_FLOWS = [
     yard: 'Acme Corporation MSA (signed 2024).pdf',
     say: 'Mark these up against the Acme agreement we signed',
     note: 'The same yardstick over a batch' },
-  { n: '10 · A document out of an email',
-    doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
-    todo: 'Email as the eighth source' },
 ];
 
 const FLOWS = [
@@ -262,10 +262,18 @@ function flowsMenu(anchor) {
      to edge stops looking like a menu. It hangs down from the control,
      which sits at the top of the rail, and is pinned to a place that
      fits if the window is short. */
-  const h2 = Math.min(menu.offsetHeight, innerHeight - 28, 560);
+  /* as tall as the window allows. The old cap of 560px cut the list
+     at case 8 on a laptop and there was nothing on the screen saying
+     the rest existed — a demo control that hides half the demo. */
+  const h2 = Math.min(menu.offsetHeight, innerHeight - 28);
   menu.style.maxHeight = h2 + 'px';
   menu.style.left = Math.round(r.left) + 'px';
   menu.style.top = Math.round(Math.min(r.bottom + 6, innerHeight - 14 - h2)) + 'px';
+  /* the fade is only there while there is something under it */
+  const fade = () => menu.classList.toggle('more',
+    menu.scrollTop + menu.clientHeight < menu.scrollHeight - 4);
+  fade();
+  menu.addEventListener('scroll', fade, { passive: true });
 
   menu.addEventListener('click', (e) => e.stopPropagation());
   setTimeout(() => {

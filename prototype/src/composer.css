@@ -667,12 +667,25 @@
   box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 26px 52px -24px rgba(70,66,58,.4);
   animation: menuIn .16s var(--ease) backwards;
 }
+/* the list is long and it scrolls, so the group you are inside stays
+   at the top of it: scrolling past "redline journeys" into a list of
+   twelve numbered lines otherwise leaves you reading numbers with no
+   idea what they belong to */
 .flows-sec {
-  margin: 7px 0 3px; padding: 0 9px;
+  position: sticky; top: -6px; z-index: 1;
+  margin: 7px 0 3px; padding: 7px 9px 4px;
+  background: var(--surface);
   font-family: var(--mono); font-size: 10px; font-weight: 500;
   letter-spacing: .085em; text-transform: uppercase; color: var(--text-faint);
 }
 .flows-sec:first-child { margin-top: 2px; }
+/* and the foot says there is more below it */
+.flows-menu.more::after {
+  content: ''; position: sticky; bottom: -6px; display: block;
+  height: 26px; margin: -26px -6px -6px;
+  background: linear-gradient(to bottom, transparent, var(--surface) 78%);
+  pointer-events: none;
+}
 .flows-row {
   width: 100%; appearance: none; background: 0; border: 0; cursor: pointer;
   display: flex; flex-direction: column; gap: 1px; text-align: left;
