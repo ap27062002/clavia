@@ -349,6 +349,110 @@ function rdAskConnect(need, docs, then) {
   paintThread();
 }
 
+/* ── are these the same agreement, or two different ones? ────────
+   The names were doing this job and the names cannot do this job.
+   "v2" and "v3 (their markup)" happen to agree; "MSA_final_FINAL
+   (2).docx" and "Acme master agreement — clean" do not, and they
+   are the same document. Worse, two different agreements with one
+   counterparty can have almost the same name, and reading them as
+   versions of each other would report every clause of one as a
+   change to the other.
+
+   So it is decided on what is inside: who the parties are and where
+   they are, what the agreement is for, the dates it turns on, and
+   whether either has been signed. Each one is a line of evidence
+   the person can check, and where the evidence does not settle it,
+   the question is asked with the evidence on it rather than asserted.
+
+   The rule that matters: the counterparty is a gate, not a signal.
+   A different counterparty is a different agreement whatever the
+   rest says, because no amount of structural similarity makes a
+   contract with Northwind a version of a contract with Acme.
+------------------------------------------------------------------ */
+const RD_ADDRESS = {
+  'Acme Corporation': '1 Hanover Quay, Dublin 2, Ireland',
+  'Alpen Bank AG': 'Bahnhofstrasse 17, 8001 Zurich, Switzerland',
+  'Northwind Traders': '200 Lakeside Drive, Seattle WA, United States',
+  'Birch Labs Inc.': '44 Cambridge Street, Boston MA, United States',
+  'Harbor Retail Group': '3 Harbour Exchange, London E14, United Kingdom',
+  'Orion Logistics': 'Europalaan 22, Utrecht, Netherlands',
+  'Apex Analytics': '12 Bridge Road, Manchester, United Kingdom',
+  'Vantage Health': '8 Clarendon Road, Leeds, United Kingdom',
+};
+
+/* what the file itself says about the agreement in it */
+function rdFacts(doc) {
+  const n = String(doc || '');
+  const rows = (typeof RP_ROWS !== 'undefined' ? RP_ROWS : []);
+  const hit = rows.find(r => r[1] === n)
+    || rows.find(r => n.toLowerCase().includes(String(r[3]).split(' ')[0].toLowerCase()));
+  /* the counterparty is a name, never a role. "Customer" is what
+     the playbook calls the other end, and treating it as the party
+     makes every customer agreement a version of every other. */
+  const known = [...new Set([...rows.map(x => x[3]), ...Object.keys(RD_ADDRESS)])]
+    .filter(Boolean);
+  const named = known.find(k => {
+    const w = String(k).split(/\s+/).find(x => x.length > 3);
+    return w && new RegExp('\\b' + rdEsc(w) + '\\b', 'i').test(n);
+  });
+  const party = (hit ? hit[3] : null) || named || null;
+  const kind = (rdKindOf(n)[0] || {}).id || (hit ? hit[4] : null);
+  return {
+    party,
+    address: party ? (RD_ADDRESS[party] || null) : null,
+    purpose: kind,
+    effective: hit ? hit[5] : null,
+    ends: hit ? hit[6] : null,
+    /* a signed agreement says so on its face, and the repository
+       knows when it was filed */
+    signed: /\b(signed|executed|countersigned)\b/i.test(n) || (hit ? !!hit[5] : false),
+  };
+}
+
+const RD_FACT_LABEL = {
+  party: 'Counterparty', address: 'Registered address', purpose: 'What it is for',
+  effective: 'Effective date', ends: 'Ends', signed: 'Signed',
+};
+/* what the agreement is for, in words a lawyer would use rather
+   than the id the matcher works in */
+const RD_PURPOSE = {
+  saas: 'a subscription to our software', nda: 'confidentiality',
+  dpa: 'processing personal data', services: 'professional services',
+  supplier: 'buying from a supplier',
+};
+const rdFactSay = (k, v) => v == null || v === ''
+  ? 'not stated'
+  : k === 'signed' ? (v ? 'yes' : 'not yet')
+  : k === 'purpose' ? (RD_PURPOSE[v] || String(v))
+  : String(v);
+
+/* the comparison, fact by fact, with its verdict */
+function rdSamePaper(a, b) {
+  const fa = rdFacts(a), fb = rdFacts(b);
+  const keys = ['party', 'address', 'purpose', 'effective', 'ends', 'signed'];
+  const rows = keys.map((k) => ({
+    k, label: RD_FACT_LABEL[k],
+    a: rdFactSay(k, fa[k]), b: rdFactSay(k, fb[k]),
+    known: fa[k] != null && fb[k] != null,
+    agree: fa[k] != null && fb[k] != null && String(fa[k]) === String(fb[k]),
+  }));
+  /* the gate: a different counterparty is a different agreement,
+     whatever else matches */
+  const party = rows.find(x => x.k === 'party');
+  if (party.known && !party.agree) return { same: false, gate: true, rows, fa, fb };
+  /* and where neither document names one, nothing has been
+     established: two agreements that agree only on being
+     agreements are not versions of each other */
+  if (!party.known) return { same: false, rows, fa, fb };
+  const purpose = rows.find(x => x.k === 'purpose');
+  if (purpose.known && !purpose.agree) return { same: false, rows, fa, fb };
+  const agreed = rows.filter(x => x.known && x.agree).length;
+  const differ = rows.filter(x => x.known && !x.agree);
+  /* same parties and same purpose: it is one agreement in two
+     states, and what differs says which state */
+  return { same: agreed >= 2, rows, differ, fa, fb };
+}
+
 /* ── two versions of one agreement ───────────────────────────────
    Not every pair of documents is a draft and a yardstick. Often it
    is the same agreement twice: the version we sent and the version
@@ -381,6 +485,32 @@ const RD_VER = /\b(v\.?\s?\d+|version\s?\d+|rev\.?\s?\d+|draft\s?\d+|markup|mark
    what marks the version — and if they do not, this is not it */
 function rdVersionPair(docs) {
   if ((docs || []).length !== 2) return null;
+  const [a, b] = docs;
+  /* what is inside decides it. The names are evidence, not the
+     test: "MSA_final_FINAL (2).docx" and "Acme master agreement —
+     clean" are the same document and agree on nothing. */
+  const paper = rdSamePaper(a, b);
+  if (paper.gate) return null;
+  if (paper.same) return { was: rdOlder(a, b, paper), now: rdNewer(a, b, paper), paper };
+  return null;
+}
+
+/* which of the two is the later state. The dates first, then
+   whether one is signed, and only then the version mark in the
+   name — the weakest evidence, used last. */
+function rdOlder(a, b, paper) { return rdNewer(a, b, paper) === a ? b : a; }
+function rdNewer(a, b, paper) {
+  const fa = paper.fa, fb = paper.fb;
+  if (fa.effective && fb.effective && fa.effective !== fb.effective) {
+    return fa.effective > fb.effective ? a : b;
+  }
+  if (fa.signed !== fb.signed) return fa.signed ? b : a;
+  const mark = (n) => /markup|marked.?up|redline|their/i.test(String(n)) ? 99
+    : (parseInt((String(n).match(/\b(?:v\.?\s?|version\s?|rev\.?\s?|draft\s?|turn\s?)(\d+)/i) || [])[1] || '0', 10));
+  return mark(b) >= mark(a) ? b : a;
+}
+
+function rdVersionPairByName(docs) {
   const [a, b] = docs;
   /* every version mark, not the first: "v3 (their markup)" carries
      two of them, and stripping one leaves two names that disagree */
@@ -484,11 +614,13 @@ function rdDiffArtifact(pair, rows) {
 
 /* the fork: the same agreement twice, or one of them the position */
 function rdWhichPair(ask, pair, then) {
+  const rows = (pair.paper?.rows || []).filter(r => r.known);
   rdPick({
     title: 'Are these two versions of the same agreement?',
-    body: `\u201c${pair.was}\u201d and \u201c${pair.now}\u201d read as one agreement twice. `
-      + 'Comparing versions and measuring a draft against a settled agreement are '
-      + 'different jobs, and they produce different things.',
+    facts: rows,
+    body: 'I have read this off the documents rather than their names. Comparing versions '
+      + 'and measuring a draft against a settled agreement are different jobs, and they '
+      + 'produce different things.',
     options: [
       { label: 'Yes, show me what changed',
         note: 'A comparison: what moved between the two, and nothing judged. No playbook '
@@ -1378,6 +1510,16 @@ function rdPick(q) {
   const el = h('div', { class: 'agb-q rd-card rd-ask', role: 'group', 'aria-label': q.title });
   el.append(h('div', { class: 'agb-q-top' }, h('b', {}, q.title)));
   if (q.body) el.append(h('p', { class: 'rd-card-b' }, q.body));
+  /* the evidence, where the question rests on a reading rather than
+     on something the person told us: what agrees, what differs, and
+     what the two documents actually say */
+  if (q.facts?.length) {
+    el.append(h('div', { class: 'rd-facts' }, ...q.facts.map(f =>
+      h('div', { class: 'rd-fact' + (f.agree ? ' is-same' : '') },
+        h('span', { class: 'rd-fact-k' }, f.label),
+        h('span', { class: 'rd-fact-v' }, f.agree ? f.a : `${f.a} / ${f.b}`),
+        h('span', { class: 'rd-fact-m' }, f.agree ? 'same' : 'differs')))));
+  }
   el.append(h('div', { class: 'rd-rows' }, ...q.options.map((o, i) => h('button', {
     class: 'rd-row', type: 'button',
     onclick: (e) => {

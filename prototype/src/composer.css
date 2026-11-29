@@ -796,6 +796,27 @@
 }
 .rd-map-row.is-spare .rd-map-cl { color: var(--text-faint); font-style: italic; }
 
+/* ── the evidence a reading rests on ─────────────────────────────
+   A question that says "these look like the same agreement" is an
+   assertion. The same question with six lines under it saying what
+   agrees and what does not is a reading somebody can check, which
+   is the only kind worth asking about. */
+.rd-facts {
+  display: flex; flex-direction: column; gap: 1px;
+  margin: 0 0 10px; padding: 7px 0 0; border-top: 1px solid var(--line-soft);
+}
+.rd-fact {
+  display: grid; grid-template-columns: 104px 1fr auto; gap: 8px;
+  align-items: baseline; padding: 3px 0; font-size: 12.2px;
+}
+.rd-fact-k { color: var(--text-faint); }
+.rd-fact-v { color: var(--text); }
+.rd-fact-m {
+  font-size: 10.5px; color: var(--gold-tint);
+  border: 1px solid currentColor; border-radius: 999px; padding: 0 5px;
+}
+.rd-fact.is-same .rd-fact-m { color: var(--text-faint); opacity: .65; }
+
 /* a clarifying card's answers: rows you pick, each saying what
    picking it means */
 .rd-rows { display: flex; flex-direction: column; gap: 4px; }
