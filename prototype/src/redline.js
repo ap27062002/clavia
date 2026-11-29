@@ -245,6 +245,110 @@ function rdInferColumns(name) {
   });
 }
 
+/* ── a document that is only a link ──────────────────────────────
+   "Redline this" with a SharePoint URL in it is not the same ask as
+   one with a file attached. Nothing has arrived: there is an address
+   for something behind a door we may not have a key to.
+
+   The failure to avoid is the quiet one. An agent that cannot reach
+   the document and says so three steps later — after the read-back,
+   after the setup questions — has wasted the only thing the person
+   gave it, their attention. And an agent that guesses from the file
+   name in the URL is worse: it produces a confident reading of a
+   document it never opened.
+
+   So the connection is checked before anything else, every missing
+   one is named together, and connecting is offered rather than
+   described. Nothing is read, and no question is asked, until the
+   door is open.
+------------------------------------------------------------------ */
+const RD_CONNECTORS = {
+  sharepoint: { id: 'sharepoint', name: 'Microsoft SharePoint',
+    blurb: 'Open and read files in your team sites and libraries.' },
+  gdrive: { id: 'gdrive', name: 'Google Drive',
+    blurb: 'Open and read documents and files in your Drive.' },
+  onedrive: { id: 'onedrive', name: 'Microsoft OneDrive',
+    blurb: 'Open and read files in your OneDrive.' },
+  dropbox: { id: 'dropbox', name: 'Dropbox',
+    blurb: 'Open and read files in your Dropbox.' },
+  outlook: { id: 'outlook', name: 'Microsoft Outlook',
+    blurb: 'Search, send, and manage emails and contacts.' },
+};
+const RD_HOSTS = [
+  [/sharepoint\.com|\/sites\//i, 'sharepoint'],
+  [/drive\.google\.com|docs\.google\.com/i, 'gdrive'],
+  [/1drv\.ms|onedrive\.live\.com|onedrive\./i, 'onedrive'],
+  [/dropbox\.com/i, 'dropbox'],
+  [/outlook\.(office|live)\.com|mail\.google\.com|^re:|^fwd:/i, 'outlook'],
+];
+
+/* what is connected today. Seeded so the prototype shows both
+   halves: a link into a place we can reach, and one we cannot. */
+function rdConnState() {
+  try {
+    if (typeof state === 'undefined' || !state) return {};
+    if (!state.rdConn) {
+      state.rdConn = { sharepoint: true, gdrive: false, onedrive: false,
+        dropbox: false, outlook: false };
+      if (typeof save === 'function') save();
+    }
+    return state.rdConn;
+  } catch { return {}; }
+}
+function rdConnect(id) {
+  try {
+    const c = rdConnState(); c[id] = true;
+    if (typeof state !== 'undefined' && state) state.rdConn = c;
+    if (typeof save === 'function') save();
+  } catch {}
+}
+
+/* is this a link rather than a file, and whose */
+function rdLinkOf(label) {
+  const n = String(label || '');
+  if (!/^https?:\/\//i.test(n) && !/^(re|fwd):/i.test(n)) return null;
+  for (const [re, id] of RD_HOSTS) if (re.test(n)) return RD_CONNECTORS[id];
+  return null;
+}
+/* the short name a link should be called by while we cannot open it */
+function rdLinkName(label) {
+  const n = String(label || '');
+  if (/^(re|fwd):/i.test(n)) return n;
+  try {
+    const tail = decodeURIComponent(n.split(/[?#]/)[0].split('/').pop() || '');
+    return tail || n;
+  } catch { return n; }
+}
+
+/* every connector these documents need and we do not have */
+function rdNeedConn(docs) {
+  const have = rdConnState();
+  const out = [];
+  for (const d of docs || []) {
+    const c = rdLinkOf(d);
+    if (c && !have[c.id] && !out.some(x => x.id === c.id)) out.push(c);
+  }
+  return out;
+}
+
+/* the card, in the thread, with the work stopped behind it */
+function rdAskConnect(need, docs, then) {
+  const m = { role: 'bot', steps: [], text: '', thinking: false };
+  thread.messages.push(m);
+  const links = (docs || []).filter(d => rdLinkOf(d));
+  const mail = links.filter(d => /^(re|fwd):/i.test(String(d))).length;
+  m.text = need.length === 1
+    ? `${links.length === 1 ? 'That document is' : 'Those documents are'} `
+      + `${mail ? 'in an email' : 'behind a link'} I cannot open yet. `
+      + `Connect ${need[0].name} and I will pick this up where it stops — `
+      + 'I have read nothing and assumed nothing.'
+    : `These are behind ${need.length} places I cannot open yet. Connect them and I `
+      + 'will carry on from here.';
+  m.conn = need.map(c => ({ ...c }));
+  m.connThen = then;
+  paintThread();
+}
+
 /* ── a document as the yardstick ─────────────────────────────────
    "Mark their draft up against the one we signed last year" is the
    same job with a different kind of ladder, and the difference is
@@ -736,6 +840,10 @@ function rdParts(pills) {
   const docs = [], pbs = [], maybe = [];
   for (const p of pills || []) {
     if (p.kind === 'file') {
+      /* a link is a document like any other once the door is open,
+         and it keeps its address so the connector can be worked out
+         from it later */
+      if (rdLinkOf(p.label)) { docs.push(p.label); continue; }
       /* a file can be either half of this job */
       const look = rdLooksLikePlaybook(p.label);
       if (look === 'sheet') pbs.push(rdReadLadder(p.label));
@@ -1633,9 +1741,16 @@ function renderMapping(a) {
     el.replaceChildren();
     const Ms = groups.map(g => rdMapping(g.F, { id: g.pbId, name: g.pbName }, g.fix));
 
+    /* For one document the subtitle said what the title, the flag
+       line and the rows underneath all say again — "against the SaaS
+       playbook" is in the readback, and "any of them can be changed"
+       is what a dropdown is for. Explaining a list above the list is
+       how a surface stops being read. The tabs still get a line,
+       because a tab you have not opened is the one thing the page
+       does not show you. */
     el.append(h('div', { class: 'mp-head' },
       h('h2', { class: 'mp-t' }, many ? 'How I have read them' : 'How I have read it'),
-      h('p', { class: 'mp-s' }, many
+      !many ? null : h('p', { class: 'mp-s' }, many
         ? (oneDoc
             ? `${groups[0].doc} against ${groups.length} ladders — one tab each, because `
               + 'each ladder asks a different question of the same text. The line below '
@@ -3132,6 +3247,22 @@ function rdBatch(prompt, ask) {
 }
 
 function rdTurn(prompt, ask) {
+  /* a link is not a document. Before the read-back, before the
+     questions: can I open these at all? */
+  if (!ask.connSeen) {
+    const need = rdNeedConn([...(ask.docs || []), ...(ask.pbs || []).map(b => b.file)]);
+    if (need.length) {
+      /* once the door is open the link is a document like any other,
+         and it stops being called by its URL: forty characters of
+         percent-encoding in the read-back is not the name of
+         anything */
+      const open = () => {
+        const docs = (ask.docs || []).map(d => rdLinkOf(d) ? rdLinkName(d) : d);
+        rdTurn(prompt, { ...ask, connSeen: true, docs, doc: docs[0] });
+      };
+      return rdAskConnect(need, ask.docs, open);
+    }
+  }
   /* ── what it was not given ──────────────────────────────────
      Asked before anything else, because there is nothing to read
      back until both halves exist. The document first: a playbook

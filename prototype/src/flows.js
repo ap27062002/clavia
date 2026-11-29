@@ -32,6 +32,11 @@ const RD_FLOWS = [
     doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas' },
   { n: '3 · Playbook + a file from SharePoint',
     doc: 'Vantage — Reseller Agreement.docx', from: 'sharepoint', pb: 'services' },
+  { n: '3b · Playbook + a Google Drive link',
+    /* nothing has arrived: there is an address for something behind
+       a door we have no key to */
+    doc: 'https://drive.google.com/file/d/1aZ/Vantage%20%E2%80%94%20Reseller%20Agreement.docx',
+    pb: 'services', note: 'Not connected — it asks before it reads' },
   { n: '4 · Playbook + a document already in the chat',
     doc: 'Kestrel Renewal — Position Brief', from: 'artifact', pb: 'services' },
   { n: '5 · A playbook that is itself a spreadsheet',
@@ -88,7 +93,7 @@ const RD_FLOWS = [
     note: 'One redline per playbook, and where they collide' },
   { n: '10 · A document out of an email',
     doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
-    todo: 'Email as the eighth source' },
+    note: 'Outlook is not connected, so that comes first' },
   { n: '11 · Their draft against the one we signed',
     /* no playbook at all: two agreements, and the older one is the
        position. One rung per clause, and no posture to choose */
@@ -96,6 +101,13 @@ const RD_FLOWS = [
            'Acme Corporation MSA (signed 2024).pdf'],
     say: 'Mark this up against the one we signed',
     note: 'A document as the ladder — one rung per clause' },
+  { n: '11c · Two SharePoint links, no playbook',
+    /* SharePoint is connected in the seed, so this one runs: the
+       pair is read, and which is the yardstick is still asked */
+    docs: ['https://contoso.sharepoint.com/sites/legal/Acme%20MSA%20(draft).docx',
+           'https://contoso.sharepoint.com/sites/legal/Acme%20MSA%20(signed%202024).pdf'],
+    say: 'Mark this up against the one we signed',
+    note: 'Links, and SharePoint is already connected' },
   { n: '11b · Three drafts against the one we signed',
     docs: ['Acme Corporation Master Services Agreement',
            'Northwind Master Services Agreement.docx',

@@ -44,6 +44,12 @@ const PK_MARKS = {
   onedrive: '<svg viewBox="0 0 24 24" aria-hidden="true">'
     + '<path d="M7.9 8.4a4.6 4.6 0 0 1 8.4-1.3 3.7 3.7 0 0 1 4.3 2.6 3.3 3.3 0 0 1-.9 6.5H7.2A4.2 4.2 0 0 1 7.9 8.4z" fill="#0364B8"/>'
     + '<path d="M7.2 16.2h11.5a3.3 3.3 0 0 0 2.6-5.3 10 10 0 0 0-6.6 1.1 9 9 0 0 0-5.4-1.4 4.2 4.2 0 0 0-2.1 5.6z" fill="#28A8EA"/></svg>',
+  /* mail, for a document that arrives as an attachment */
+  outlook: '<svg viewBox="0 0 24 24" aria-hidden="true">'
+    + '<rect x="9.6" y="4.6" width="12" height="14.8" rx="1.1" fill="#0F6CBD"/>'
+    + '<path d="M9.6 8.2h12v1.1l-6 3.8-6-3.8z" fill="#fff" opacity=".85"/>'
+    + '<rect x="1.6" y="3.2" width="11.4" height="17.6" rx="1.6" fill="#0A5AA8"/>'
+    + '<ellipse cx="7.3" cy="12" rx="3.1" ry="3.8" fill="none" stroke="#fff" stroke-width="1.5"/></svg>',
   dropbox: '<svg viewBox="0 0 24 24" aria-hidden="true">'
     + '<path d="M6.6 3.4L1.6 6.9l5 3.5 5.4-3.5zM17.4 3.4l5 3.5-5 3.5L12 6.9zM1.6 13.9l5-3.5 5.4 3.5-5.4 3.5zM22.4 13.9l-5-3.5-5.4 3.5 5.4 3.5z" fill="#0061FE"/>'
     + '<path d="M6.8 18.6l5.2-3.4 5.2 3.4-5.2 2.9z" fill="#0061FE" opacity=".85"/></svg>',

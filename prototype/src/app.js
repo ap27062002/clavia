@@ -3738,6 +3738,50 @@ function renderBot(m) {
     } else if (m.artifact) el.append(artifactCard(m.artifact));
     /* a ladder read out of a file is not a playbook until somebody
        says so (D4, REDLINE-JOURNEY.md) */
+    /* ── a door we do not have the key to ──────────────────────
+       The work is stopped behind this card, so it sits with the
+       message that says so rather than in the tray: the tray is for
+       questions about the job, and this is not a question — it is a
+       thing only the person can do. */
+    if (m.conn?.length) {
+      const box = h('div', { class: 'cn-box' });
+      const head = h('div', { class: 'cn-head' },
+        h('span', { class: 'cn-h' }, 'Connectors that could help'),
+        h('button', { class: 'cn-x', type: 'button', title: 'Not now',
+          'aria-label': 'Dismiss',
+          onclick: () => { m.conn = null; box.remove(); },
+        }, h('span', { 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+              + 'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' })));
+      box.append(head);
+      for (const c of m.conn) {
+        const row = h('div', { class: 'cn-row' });
+        row.append(
+          h('span', { class: 'cn-ic', 'aria-hidden': 'true',
+            html: (typeof PK_MARKS !== 'undefined' && PK_MARKS[c.id]) || '' }),
+          h('span', { class: 'cn-t' },
+            h('span', { class: 'cn-n' }, c.name),
+            h('span', { class: 'cn-b' }, c.blurb)),
+          c.done ? h('span', { class: 'cn-done' }, 'Connected') : h('button', {
+            class: 'btn btn--ghost cn-go', type: 'button',
+            onclick: (e) => {
+              rdConnect(c.id);
+              /* remembered on the row, not only in the DOM: the
+                 thread repaints as the work resumes, and a button
+                 that comes back saying Connect has undone itself */
+              c.done = true;
+              e.currentTarget.replaceWith(h('span', { class: 'cn-done' }, 'Connected'));
+              /* every door open, and the journey resumes itself */
+              if (!m.conn.some(x => !rdConnState()[x.id])) {
+                const go = m.connThen; m.connThen = null;
+                if (go) setTimeout(go, 420);
+              }
+            },
+          }, 'Connect'));
+        box.append(row);
+      }
+      el.append(box);
+    }
     if (m.keepPb) {
       const row = h('div', { class: 'rd-keep' },
         h('button', {
