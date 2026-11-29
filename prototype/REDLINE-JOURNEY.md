@@ -235,14 +235,14 @@ piece of work with progress and a notification. Question 9.
 |---|---|---|---|
 | 1 | Playbook + local file | B (if a scan) | — |
 | 2 | Playbook + repository file | — | — |
-| 3 | Playbook + cloud file | — | — |
+| 3 | Playbook + cloud file | — | **Built.** A link is checked against the connector before the read-back, and connecting is offered in the thread |
 | 4 | Playbook + an artifact in the thread | — | Treat an artifact as a source |
 | 5 | Playbook **as a file** + any document | A | **Built.** A spreadsheet is read as a ladder; what it read is shown and agreed before use; a name that could mean either half is asked about |
 | 6 | Several documents × several playbooks | C | **Built.** A pairing surface: one row per document, the reason in words, the playbook a control, and the playbook nobody is using named. A direction in the message is taken as given, and the surface only opens when something is left to settle |
 | 7 | Folders, archives, locked files | B, D | **Built.** Everything that cannot be opened, read or trusted is said once, together. An archive is opened and counted but never run blind; a locked file is named and handed back and no password is asked for; a scan ends in an issues memo, not a redline |
 | 8 | One document, then another playbook, then another | — | `rerun()` reached from the chat |
 | 9 | One document × several playbooks at once | C | **Built.** One redline per playbook, then where the two ladders collide: the clauses both claim, the ones both would change to different wording, and the rule that accepting one is what decides what the other reads |
-| 10 | A document out of an email | — | Email as the eighth source |
+| 10 | A document out of an email | — | **Part built.** The mailbox is a connector and is asked for before anything is read; picking the attachment out of a thread is not built |
 | 11 | **One agreement against another** — not in the original ten, and the same journey. The older document is the ladder: one rung per clause, no posture to choose, and every finding phrased as a difference from what we signed. The batch runs over it unchanged | A | **Built** |
 
 Six of the ten need no new flow at all. The work is in the forks.

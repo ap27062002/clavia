@@ -359,6 +359,31 @@ notices clause is furniture, the liability cap is the deal. Carrying
 all of them in means marking up a draft for changing an address, so
 the agent proposes which to hold and the person turns the rest off.
 
+### A document that is only a link
+
+A SharePoint or Drive URL, or an attachment named in an email, is
+not a document. It is an address for something behind a door we may
+not have a key to, and two failures follow if that is not settled
+first.
+
+The quiet one: saying so three steps later, after the read-back and
+the setup questions, spends the only thing the person gave — their
+attention — on work that cannot happen. **The connection is checked
+before anything else**, every missing one is named together, and
+connecting is offered as the control that does it rather than
+described in a sentence.
+
+The loud one: **guessing from the file name in the URL.** A name in
+a path tells you what somebody called a file. A confident reading of
+a document that was never opened is the worst output this product
+can produce, and it is indistinguishable from the real thing. The
+honest line is *I have read nothing and assumed nothing.*
+
+This applies wherever a document can come from a link: a playbook
+plus a cloud file, two cloud documents compared against each other,
+and email — where the mailbox is the connector and the attachment is
+the document.
+
 ### And one that is not ours at all
 
 A folder holds what a folder holds. Something in it may not be an
@@ -542,6 +567,7 @@ the gap between the two columns is the real backlog.
 | **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
 | **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
 | **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
+| **A document that is only a link** | **Built.** The connector is checked before the read-back, missing ones are named together, connecting is a control in the thread, the work resumes itself, and the document stops being called by its URL |
 | **Whose paper, per document** | **Built.** On the row, with its reason, one tap to flip, and it changes how an absent clause is reported |
 | **A document as the yardstick** | **Built.** One rung per clause, the yardstick asked for rather than guessed, furniture turned off before anything is compared, no posture question, and every account phrased as a difference from what we signed |
 | **Nothing is matched, everything is read** | **Not built, and it cannot be built here.** The prototype decides with word lists; what it does honestly is show every reading before it is used and let the person change it. The rule above is what the real skill must do instead |
@@ -572,8 +598,9 @@ not:
   Everything downstream would handle two — they would be two ladders
   and the collision questions already know what to do with that — but
   the question that chooses is single-answer.
-- **A yardstick out of an email.** Same gap as case 10, and the same
-  cause: email is not a source yet.
+- **A yardstick out of an email.** An email yardstick would be found
+  the same way a draft is, now that the mailbox is a connector, but
+  nothing picks the attachment out of a thread yet.
 
 Everything else does carry: any source, an archive or a scan among
 the documents, a locked file named and handed back, something in the
