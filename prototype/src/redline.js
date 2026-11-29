@@ -113,16 +113,79 @@ const RD_COL_HINTS = [
    not the same as a column of names, and the heading is not always
    the best evidence. */
 const RD_SHEETS = {
-  'Our DPA positions.xlsx': [
-    { head: 'Clause', eg: ['Security measures', 'Sub-processors'] },
-    { head: 'What we ask for', eg: ['Annex II measures, audited annually'] },
-    { head: 'Tier 2', eg: ['SOC 2 report in place of an audit right'] },
-    { head: 'Red line', eg: ['No security commitments at all'] },
-    { head: 'Owner', eg: ['Meera Nair', 'Roger Bennett'] },
-    { head: 'Last reviewed', eg: ['2026-07-14'] },
-  ],
+  'Our DPA positions.xlsx': {
+    cols: ['Clause', 'What we ask for', 'Tier 2', 'Red line', 'Owner', 'Last reviewed'],
+    /* the sheet's own rows, in its own words. They are what the ladder
+       is actually made of: the columns only say which of them is which
+       rung, and a reading of the columns that never reaches the rows
+       is a reading of nothing. */
+    rows: [
+      ['Security measures',
+        'The measures set out in Annex II, audited annually by an independent auditor.',
+        'A current SOC 2 Type II report in place of an audit right.',
+        'No security commitments at all.', 'Meera Nair', '2026-07-14'],
+      ['Sub-processors',
+        'Thirty days\u2019 notice of a new sub-processor and a right to object.',
+        'Notice at the time of appointment, with a right to terminate.',
+        'General authorisation with no notice of any kind.', 'Meera Nair', '2026-07-14'],
+      ['Breach notification',
+        'Notice without undue delay and in any event within 24 hours.',
+        'Within 72 hours, with a first report inside 24.',
+        'Any period longer than 72 hours.', 'Roger Bennett', '2026-06-02'],
+      ['International transfers',
+        'Standard Contractual Clauses attached, with a transfer impact assessment.',
+        'SCCs attached, assessment to follow within 30 days.',
+        'Transfers with no transfer mechanism at all.', 'Roger Bennett', '2026-06-02'],
+      ['Audits and inspections',
+        'One audit a year on reasonable notice, and more after an incident.',
+        'One audit a year, at the auditing party\u2019s cost.',
+        'No audit right and no report in its place.', 'Meera Nair', '2026-07-14'],
+      ['Processing instructions',
+        'Processing only on documented instructions, with notice where law requires otherwise.',
+        'The same, with a general standing instruction for the services.',
+        'Any right to process for the processor\u2019s own purposes.', 'Meera Nair', '2026-07-14'],
+      ['Return and deletion of data',
+        'Deletion or return within 30 days of the services ending.',
+        'The same, plus written certification on request.',
+        'Retention at the processor\u2019s discretion.', 'Roger Bennett', '2026-06-02'],
+      ['Liability under the DPA',
+        'Data protection claims sit outside the general cap.',
+        'A separate super-cap for data protection claims.',
+        'Data claims inside the general cap with no uplift.', 'Roger Bennett', '2026-06-02'],
+    ],
+  },
 };
-const rdSheetCols = (name) => RD_SHEETS[name] || RD_SHEETS['Our DPA positions.xlsx'];
+const rdSheet = (name) => RD_SHEETS[name] || RD_SHEETS['Our DPA positions.xlsx'];
+/* the columns, with their own values as the examples \u2014 so what is
+   shown beside a heading is a thing in the file rather than a thing
+   written next to a description of the file */
+const rdSheetCols = (name) => {
+  const sh = rdSheet(name);
+  return sh.cols.map((head, i) => ({
+    head, eg: sh.rows.map(r => r[i]).filter(Boolean).slice(0, 2),
+  }));
+};
+
+/* ── the sheet's rows as the ladder ──────────────────────────────
+   The same contract as the guide in prose: what was agreed is what
+   is used. The columns say which field is which rung; the rows are
+   the rungs. A column reading that is approved and then not used is
+   the approval of nothing. */
+function rdClausesFromCols(name, cols) {
+  const sh = rdSheet(name);
+  const at = (role) => cols.findIndex(c => c.role === role);
+  const iT = at('topic'), iP = at('preferred'), iF = at('fallback'),
+        iW = at('walkaway'), iC = at('covers');
+  if (iT < 0) return [];
+  return sh.rows.map(r => ({
+    topic: r[iT],
+    covers: iC >= 0 ? r[iC] : '',
+    preferred: iP >= 0 ? r[iP] : '',
+    fallback: iF >= 0 ? r[iF] : '',
+    walkaway: iW >= 0 ? r[iW] : '',
+    fromFile: true,
+  })).filter(c => c.topic);
+}
 
 /* a column of dates or short names is not a position, whatever its
    heading says — the values are better evidence than the word above
@@ -386,7 +449,7 @@ function rdClausesFromRules(secs) {
     /* kept on the rung, not thrown away: a rule for us has to reach
        the end of the journey, where it is said out loud */
     process: s.rows.filter(r => r.role === 'process').map(r => r.text),
-    fromGuide: true,
+    fromFile: true,
   }));
 }
 
@@ -710,7 +773,7 @@ function rdFindings(review, push) {
    never answers are kept to be said at the end.
 ------------------------------------------------------------------ */
 function rdNarrow(F, pb, fix) {
-  if (!F || pb.builtFrom !== 'prose') return F;
+  if (!F || !pb.builtFrom) return F;
   const M = rdMapping(F, pb, fix || {});
   const keep = new Set(M.pairs.flatMap(p => p.clauses.map(c => c.n)));
   F.must = F.must.filter(c => keep.has(c.n));
@@ -960,6 +1023,21 @@ function renderConcepts(a) {
     if (open) {
       el.append(h('p', { class: 'mp-flag' },
         `${open} ${open === 1 ? 'column' : 'columns'} I could not place from the heading.`));
+    }
+    /* two columns on one rung. A ladder has one of each, so the second
+       is read past \u2014 and that is said here rather than discovered
+       later as a position that quietly went missing. */
+    const seen = {};
+    for (const c of cols) {
+      if (c.role === 'skip' || c.role === 'topic' || c.role === 'covers') continue;
+      (seen[c.role] = seen[c.role] || []).push(c.head);
+    }
+    for (const k of Object.keys(seen)) {
+      if (seen[k].length < 2) continue;
+      el.append(h('p', { class: 'mp-flag' },
+        `\u201c${seen[k].join('\u201d and \u201c')}\u201d are both set to `
+        + `${RD_COL_ROLES[k].label.toLowerCase()}. A rung holds one column, so I read `
+        + `\u201c${seen[k][0]}\u201d as that rung and read past the ${seen[k].length - 1} after it.`));
     }
 
     el.append(h('p', { class: 'mp-sec' }, 'In the file'));
@@ -1260,9 +1338,9 @@ function rdRungCard(pbId, topic) {
     card('fallback', r.fallback),
     /* a rung the guide never writes is a fact about the guide, and
        the hover is where somebody looking at that rung will be */
-    r.fromGuide && !(r.preferred && r.fallback && r.walkaway)
+    r.fromFile && !(r.preferred && r.fallback && r.walkaway)
       ? h('p', { class: 'rd-hov-c rd-hov-gap' },
-          'The guide says nothing about '
+          'The file says nothing about '
           + ['preferred', 'fallback', 'walkaway'].filter(k => !r[k])
               .map(k => RD_COL_ROLES[k].label.toLowerCase()).join(' or ')
           + ' here.')
@@ -1294,9 +1372,9 @@ function renderMapping(a) {
 
     el.append(h('div', { class: 'mp-head' },
       h('h2', { class: 'mp-t' }, 'How I have read it'),
-      h('p', { class: 'mp-s' }, a.fromGuide
-        ? `${a.doc} against the positions I read out of \u201c${a.fromGuide}\u201d. `
-          + 'Where the guide and the agreement use different names for the same clause I '
+      h('p', { class: 'mp-s' }, a.fromFile
+        ? `${a.doc} against the positions I read out of \u201c${a.fromFile}\u201d. `
+          + 'Where the file and the agreement use different names for the same clause I '
           + 'have paired them on meaning and said so. Any of these can be changed.'
         : `${a.doc} against the ${a.pbName} playbook. `
           + 'Everything after this is built on these pairings, and any of them can be changed.')));
@@ -1311,8 +1389,8 @@ function renderMapping(a) {
       el.append(h('p', { class: 'mp-flag' }, 'Worth a look: ' + bits.join(' \u00b7 ')));
     }
 
-    el.append(h('p', { class: 'mp-sec' }, a.fromGuide
-      ? 'What the guide asks for' : 'The playbook\u2019s positions'));
+    el.append(h('p', { class: 'mp-sec' }, a.fromFile
+      ? 'What the file asks for' : 'The playbook\u2019s positions'));
     el.append(h('div', { class: 'mp-list' }, ...M.pairs.map(pr => {
       /* the clause is a control, not a label: the agent's reading is a
          proposal, and the person who knows the document should be able
@@ -1357,7 +1435,7 @@ function renderMapping(a) {
           h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
           h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
           h('span', { class: 'rd-map-cl' },
-            a.fromGuide ? 'the guide has no view' : 'the playbook has no view')))));
+            a.fromFile ? 'the file has no view' : 'the playbook has no view')))));
     }
 
     const foot = h('div', { class: 'mp-foot' });
@@ -1397,7 +1475,7 @@ function rdMappingArtifact(doc, pb, F, onSettle) {
     /* a ladder read out of a guide is described as that, because
        "against the Negotiation guidelines playbook" is a sentence
        about something that does not exist */
-    fromGuide: pb.builtFrom === 'prose' ? pb.file : null,
+    fromFile: pb.builtFrom ? pb.file : null,
     F,
     fix: {},            // topic -> [clause n], whatever the person corrected
     onSettle,
@@ -1566,6 +1644,9 @@ function rdShowLadder(ask, then) {
     m.artifact = rdConceptsArtifact(pb.file, pb.cols, (ok, cols) => {
       if (!ok) return;
       rdRememberLadder(pb.file, cols);
+      /* what was agreed is what is used, from here on */
+      const built = rdClausesFromCols(pb.file, cols);
+      if (built.length) { pb.clauses = built; pb.builtFrom = 'sheet'; rdKeepAdhoc(pb); }
       then();
     });
     paintThread();
@@ -1850,9 +1931,9 @@ function rdTurn(prompt, ask) {
     const F = rdFindings(review, RD_SETUP.push.options[SET.push].k);
     /* a ladder read out of a guide has as many rungs as the guide
        has sections, not as many as the playbook it stood in for */
-    if (F && pb.builtFrom === 'prose') F.rules = (pb.clauses || []).length;
+    if (F && pb.builtFrom) F.rules = (pb.clauses || []).length;
     steps([
-      { source: 'think', query: pb.builtFrom === 'prose'
+      { source: 'think', query: pb.builtFrom
           ? `Matched its clauses to the positions in \u201c${pb.file}\u201d`
           : `Matched its clauses to the ${pb.name} playbook`,
         count: F ? `${F.rules} positions` : '' },
@@ -1943,8 +2024,9 @@ function rdTurn(prompt, ask) {
       /* the file is named once, at the end. Three sentences that each
          open with the same forty-character filename read like a form
          letter, and the reader stops at the second one. */
+      const src = pb.kind === 'prose' ? 'The guide' : 'The sheet';
       const gapSay = (F?.noRung || []).length
-        ? ` The guide also asks for ${F.noRung.map(t => t.toLowerCase()).join(' and ')}`
+        ? ` ${src} also asks for ${F.noRung.map(t => t.toLowerCase()).join(' and ')}`
           + `, and the agreement says nothing about ${F.noRung.length === 1 ? 'it' : 'them'}. `
           + 'There is no text to mark up there \u2014 it is a clause to add, if you want it.'
         : '';
@@ -1991,7 +2073,7 @@ function rdMapping(F, pb, fix) {
      when there is one, and the seeded playbook otherwise */
   const lad = rdLadderById(pb.id) || rdLadderById(A.playbook?.id);
   const rungs = lad?.clauses || [];
-  const loose = !!lad?.fromGuide || lad?.builtFrom === 'prose';
+  const loose = !!lad?.builtFrom;
   const docs = (A.clauses || []).filter(c => c.topic && c.status !== 'none');
 
   let none = 0, many = 0;
