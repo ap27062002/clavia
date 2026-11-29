@@ -31,9 +31,9 @@ const RD_FLOWS = [
        record to read before it asks anything */
     doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas' },
   { n: '3 · Playbook + a file from SharePoint',
-    doc: 'Vantage — Reseller Agreement.docx', from: 'sharepoint', pb: 'supplier' },
+    doc: 'Vantage — Reseller Agreement.docx', from: 'sharepoint', pb: 'services' },
   { n: '4 · Playbook + a document already in the chat',
-    doc: 'Kestrel Renewal — Position Brief', from: 'artifact', pb: 'supplier' },
+    doc: 'Kestrel Renewal — Position Brief', from: 'artifact', pb: 'services' },
   { n: '5 · A playbook that is itself a spreadsheet',
     doc: 'Harbor Retail — DPA.docx', from: 'device',
     pbFile: 'Our DPA positions.xlsx',
@@ -62,7 +62,8 @@ const RD_FLOWS = [
   { n: '7 · A folder, an archive, a locked file',
     docs: ['Q4 counterparty pack.zip', 'Birch Labs — NDA (scan).pdf',
            'Alpen Bank — MSA (locked).pdf'],
-    pbs: ['nda'], todo: 'Expanding, OCR, and the locked path' },
+    pbs: ['nda', 'saas', 'services', 'dpa'],
+    note: 'Opened, counted, and the locked one handed back' },
   { n: '8 · One document, then another playbook, then another',
     doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas',
     then: ['dpa', 'nda'], note: 'Cumulative — each pass builds on the accepted one' },
@@ -127,9 +128,12 @@ const FLOWS = [
 function flowRedline(f) {
   f = f || RD_FLOWS[1];
   const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
-  const pbOf = (id) => all.find(b => b.id === id) || { name: id };
+  /* an id with no playbook behind it is dropped, not stubbed: a stub
+     becomes a pill with a name nobody recognises, which is then read
+     as a document and quietly counted as one */
+  const pbOf = (id) => all.find(b => b.id === id) || null;
   const docs = f.docs || [f.doc];
-  const pbs = (f.pbs || [f.pb]).filter(Boolean).map(pbOf);
+  const pbs = (f.pbs || [f.pb]).map(pbOf).filter(Boolean);
 
   if (typeof PK_SRC_ON !== 'undefined') PK_SRC_ON = [];
   const pills = [

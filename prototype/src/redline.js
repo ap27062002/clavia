@@ -1795,6 +1795,115 @@ function rdKindOf(doc) {
     .map(([, id, why]) => ({ id, why }));
 }
 
+/* ── what came in, and what can be done with it ──────────────────
+   A folder, a zip, a photograph of a contract and a file nobody can
+   open are four different problems, and the thing they have in
+   common is that none of them is a reason to stop. The rule from the
+   journey: say everything that cannot be done **once, together**,
+   get on with everything that can, and never ask a question per
+   file — five files that cannot be read is one message, not five.
+
+   Three refusals are worth naming because they are policy, not
+   mechanics:
+
+     · A password is never asked for. A chat is the wrong place for
+       one and a prototype is the wrong place to teach the habit. The
+       file is named and handed back.
+     · An archive is never run blind. What is inside it and how many
+       is said first, because nobody means "mark up thirty contracts"
+       by dropping one zip.
+     · A scan does not end in a redline. Tracked changes cannot be
+       put into a photograph honestly, so it ends in a memo that says
+       what is wrong and what we would ask for — and offers the way
+       to a real redline, which is a Word file.
+------------------------------------------------------------------ */
+const RD_ZIPS = {
+  'Q4 counterparty pack.zip': [
+    'Northwind Master Services Agreement.docx',
+    'Vantage — Reseller Agreement.docx',
+    'Apex Analytics Mutual NDA.docx',
+    'Harbor Retail — DPA.docx',
+    'Orion Logistics Master Services Agreement.docx',
+    'Meridian — NDA (scan).pdf',
+  ],
+};
+const rdZipOf = (n) => RD_ZIPS[n] || RD_ZIPS['Q4 counterparty pack.zip'];
+
+const RD_LOCKED = /\(locked\)|password|protected|encrypted/i;
+const RD_SCAN = /\(scan\)|scanned|photo|\.(jpe?g|png|tiff?|heic)$/i;
+const RD_ARCHIVE = /\.(zip|rar|7z|tar|gz)$/i;
+const RD_FOLDER = /\/$|\bfolder\b/i;
+
+/* one pass over what was attached, with archives opened out */
+function rdIntake(docs) {
+  const out = { ready: [], scans: [], locked: [], packs: [] };
+  const sort = (n, from) => {
+    if (RD_LOCKED.test(n)) out.locked.push({ n, from });
+    else if (RD_SCAN.test(n)) out.scans.push({ n, from });
+    else out.ready.push({ n, from });
+  };
+  for (const d of docs) {
+    const n = String(d);
+    if (RD_ARCHIVE.test(n) || RD_FOLDER.test(n)) {
+      const inside = rdZipOf(n);
+      out.packs.push({ n, inside });
+      inside.forEach(x => sort(x, n));
+      continue;
+    }
+    sort(n, null);
+  }
+  return out;
+}
+
+/* ── a memo, where a redline cannot honestly go ──────────────────
+   The same findings, written as what is wrong rather than as marks
+   in a text we are not certain we read correctly. It says its own
+   confidence at the top, because a reader who does not know the
+   source was a photograph will treat this like everything else.
+------------------------------------------------------------------ */
+function rdMemo(doc, pb, review, push, conf) {
+  const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
+  const id = 'rd-memo-' + review.id + '-' + pb.id;
+  if (typeof ARTIFACTS === 'undefined') return null;
+  if (ARTIFACTS[id]) return id;
+  const esc = (t) => String(t == null ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const F = rdFindings(review, push);
+  const lad = (pb.clauses || []).reduce((m, c) => (m[c.topic] = c, m), {});
+
+  const blocks = [
+    { t: 'meta', v: `Read from a scan · ${Math.round((conf || .86) * 100)}% of the text came `
+      + `through cleanly · against the ${esc(pb.name)} playbook` },
+    { t: 'p', v: 'This is a memo rather than a redline. Tracked changes cannot be put into a '
+      + 'photograph honestly, so what follows is what is wrong and what we would ask for. '
+      + 'Send a Word version of this agreement and I will mark it up properly.' },
+  ];
+  const say = (c, lead) => {
+    const rung = lad[c.topic];
+    blocks.push({ t: 'h2', v: esc(c.heading || 'Clause ' + c.n) });
+    blocks.push({ t: 'p', v: esc(lead) });
+    if (c.text) blocks.push({ t: 'p', v: '<del>' + esc(String(c.text).slice(0, 260)) + '</del>' });
+    if (rung?.preferred) blocks.push({ t: 'p', v: '<ins>' + esc(rung.preferred) + '</ins>' });
+  };
+  for (const c of (F?.must || [])) say(c, 'Below where we open. We would ask for:');
+  for (const c of (F?.could || [])) say(c, 'Within what we would accept, so nothing is asked — '
+    + 'for the record, our position is:');
+  if ((F?.must || []).length + (F?.could || []).length === 0) {
+    blocks.push({ t: 'p', v: 'Nothing in what I could read sits below our position.' });
+  }
+  blocks.push({ t: 'h2', v: 'What I could not read' });
+  blocks.push({ t: 'p', v: 'Anything the scan lost is not in this memo. Where a page came '
+    + 'through badly the clause is missing from the list above rather than reported as fine.' });
+
+  ARTIFACTS[id] = {
+    id, kind: 'doc', ext: 'docx',
+    name: String(doc).replace(/\.\w+$/, '') + ' — issues',
+    sub: `Memo · ${pb.name}`,
+    versions: [{ name: 'Memo', when: 'Just now', by: 'Clavia', blocks }],
+  };
+  return id;
+}
+
 /* ── when the person says which goes with which ──────────────────
    "Use the NDA playbook for Apex, the DPA for Harbor, and leave
    Orion for now" is not a vaguer version of attaching three files.
@@ -1877,8 +1986,15 @@ function rdPairUp(docs, pbs, dir) {
         why: near
           ? `None of the playbooks you attached is written for this. It reads as `
             + `${near.name.toLowerCase()}, which you have but did not attach.`
-          : 'None of the playbooks you attached is written for this, and I cannot tell '
-            + 'from the name what it is.' };
+          /* there is a difference between not knowing what a document
+             is and knowing exactly what it is and having no ladder for
+             it. The second is a gap in the playbooks, not in the
+             reading, and saying so is how it gets filled. */
+          : cands.length
+            ? `I read it as ${cands[0].why.replace(/^it (is|reads as) /, '')}, `
+              + 'and there is no playbook for that \u2014 attached or otherwise.'
+            : 'None of the playbooks you attached is written for this, and I cannot tell '
+              + 'from the name what it is.' };
     }
     if (mine.length > 1) {
       return { doc, pb: mine[0].pb, sure: .5, cands,
@@ -2025,6 +2141,60 @@ function rdBatch(prompt, ask) {
     more: docs.length - 1 });
   paintThread();
 
+  /* everything that cannot be opened, read or trusted \u2014 said once,
+     before any of it is worked on, and never one question per file */
+  const IN = rdIntake(docs);
+  const SCAN = new Set(IN.scans.map(x => x.n));
+  if (IN.packs.length || IN.locked.length || IN.scans.length) return intake();
+  begin(docs);
+
+  function intake() {
+    const lines = [];
+    for (const p of IN.packs) {
+      lines.push(`\u201c${p.n}\u201d holds ${p.inside.length} documents. `
+        + 'I have not run anything out of it yet \u2014 nobody means \u201cmark up '
+        + `${p.inside.length} contracts\u201d by dropping in one archive.`);
+    }
+    if (IN.locked.length) {
+      lines.push(`${IN.locked.map(x => '\u201c' + x.n + '\u201d').join(' and ')} `
+        + `${IN.locked.length === 1 ? 'is' : 'are'} locked. I do not ask for passwords \u2014 `
+        + 'unlock and add again, and I will pick up where this leaves off.');
+    }
+    if (IN.scans.length) {
+      lines.push(`${IN.scans.map(x => '\u201c' + x.n + '\u201d').join(' and ')} `
+        + `${IN.scans.length === 1 ? 'is a scan' : 'are scans'}. `
+        + 'Tracked changes cannot go into a photograph honestly, so '
+        + `${IN.scans.length === 1 ? 'it ends' : 'they end'} in a memo of what is wrong `
+        + 'rather than a redline. A Word version gets you the real thing.');
+    }
+    const able = IN.ready.length + IN.scans.length;
+    rdSteps([{ source: 'internal', query: `Opened what you attached`,
+              count: `${able} readable \u00b7 ${IN.locked.length} locked` }], (m) => {
+      m.text = lines.join(' ');
+      renderBot(m); paintThread();
+      const direct = [...IN.ready, ...IN.scans].filter(x => !x.from).map(x => x.n);
+      const all = [...IN.ready, ...IN.scans].map(x => x.n);
+      if (!all.length) return;
+      rdPick({
+        title: `Run the ${all.length} I can read?`,
+        body: IN.packs.length
+          ? `${all.length - direct.length} of them came out of the archive. `
+            + 'It is a different size of job from the files you picked yourself.'
+          : 'Nothing is opened, drafted or saved until you say so.',
+        options: [
+          { label: `All ${all.length}`, note: 'Everything readable, archive included.' },
+          ...(direct.length && direct.length !== all.length
+            ? [{ label: `Only the ${direct.length} I attached`,
+                 note: 'Leave the archive for now.' }] : []),
+        ],
+        note: (i) => i === 0 ? `Running all ${all.length}.`
+          : `Running the ${direct.length} you attached.`,
+        onPick: (i) => begin(i === 0 ? all : direct),
+      });
+    });
+  }
+
+  function begin(docs) {
   rdSteps([{ source: 'internal', query: `Read ${docs.length} documents`,
             count: `${docs.length} read` },
            { source: 'think', query: 'Worked out which ladder each one is about',
@@ -2077,6 +2247,7 @@ function rdBatch(prompt, ask) {
       const art = ARTIFACTS[m.artifact];
       if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
     });
+  }
 
   /* the two questions that are about the negotiation rather than
      about any one document, asked once for the whole batch */
@@ -2121,8 +2292,12 @@ function rdBatch(prompt, ask) {
              { source: 'think', query: `Placed each one on the ${pb.name} ladder`,
                count: F ? `${F.must.length} below the line` : '' }],
       (m) => {
-        m.text = rdSay(doc, pb, F);
-        m.artifact = rdDoc(doc, pb, review, push);
+        const scan = SCAN.has(doc);
+        m.text = rdSay(doc, pb, F)
+          + (scan ? ' Read from a scan, so this is a memo of what is wrong rather than a '
+              + 'marked-up document.' : '');
+        m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
+          : rdDoc(doc, pb, review, push);
         m.standIn = review.pb !== (pb.standInFor?.id || pb.id);
         renderBot(m); paintThread();
         setTimeout(() => run(pairs, n + 1), 420);
