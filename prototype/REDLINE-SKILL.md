@@ -443,6 +443,40 @@ put it back in.
 
 ---
 
+## Where it goes afterwards
+
+A redline that stays in the chat is a redline in a chat. The request
+is where the rest of the organisation looks, and a document that
+never reaches it is a document the next person reviews again from
+scratch. So filing is **offered**, and three rules keep the offer
+honest.
+
+**Offered once, after the work, never before and never
+automatically.** An offer to file something you have not read is
+noise, and D4 says nothing is written anywhere without a person
+doing it.
+
+**The counterparty is required, not scored.** The open requests are
+read and matched on who the agreement is with. *Also an MSA* is not
+a reason to put this document on somebody else's request, and three
+suggestions that share nothing but a word in the title teach the
+person to stop reading suggestions. Where nothing open is about this
+counterparty, say that, and offer a new request rather than the
+nearest thing.
+
+**A new version is not a new document.** If the chosen request
+already holds something for this agreement, that is the second
+question, and it is the one that matters: *a new version of this, or
+a document it has not seen?* Filing a second turn as a new document
+is how a request ends up with four things on it and no history —
+and nobody notices until they need the history.
+
+One thing it does not do: open the new request itself. A request
+carries a team, an owner and a due date, and all three would be
+guesses.
+
+---
+
 ## The three failures that matter most
 
 Ranked by how much damage they do before anybody notices.
@@ -646,6 +680,7 @@ the gap between the two columns is the real backlog.
 | **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
 | **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
 | **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
+| **Filing it on a request** | **Built.** Offered after the work, matched on the counterparty, with new-version-or-new-document asked before anything is written |
 | **Versions of one agreement** | **Built.** Decided on the counterparty, their address, the purpose, the dates and whether either is signed — never on the file name — with the evidence on the card. Asked before the yardstick fork; no mapping, no whose-paper, no posture; reworded / added / deleted / gone listed, and the ladder offered as a second pass |
 | **The repository lookup** | **Built.** Always run, in the batch too, with *nothing on file* and *nothing to match on* each said out loud; an empty result never stops the work and never becomes a question |
 | **A document that is only a link** | **Built.** The connector is checked before the read-back, missing ones are named together, connecting is a control in the thread, the work resumes itself, and the document stops being called by its URL |
