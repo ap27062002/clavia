@@ -4306,12 +4306,43 @@ function rdDoc(doc, pb, review, push, skip) {
 
   const esc = (t) => String(t == null ? '' : t)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  /* the review holds each clause as segments: kept text, struck text,
-     and what we put in its place */
+  /* ── our marks on top of theirs ──────────────────────────────
+     What arrives is very often not a clean draft but their redline
+     of ours: the segments in the review are their deletions and
+     their insertions. Marking up on top of that is a different act
+     from marking up clean text, and the difference has to be
+     visible or the document lies about who proposed what.
+
+     So: their marks stay as they are and are never silently
+     accepted, our wording goes in beside them, and each is
+     attributed. A document where both sides' changes look alike is
+     a document nobody can negotiate from.
+  ------------------------------------------------------------ */
+  const seg = (c) => (c.segments || []).length ? c.segments : [['t', c.text || '']];
+  const theirs = (c) => seg(c).map(([k, t]) => k === 'del' ? `<del>${esc(t)}</del>`
+    : k === 'ins' ? `<ins>${esc(t)}</ins>` : esc(t)).join('');
+  /* a clause we are moving: strike what they put in, put ours in,
+     and mark both as ours so the next reader can tell the two
+     hands apart */
   const line = (c) => {
-    const segs = (c.segments || []).length ? c.segments : [['t', c.text || '']];
-    return segs.map(([k, t]) => k === 'del' ? `<del>${esc(t)}</del>`
-      : k === 'ins' ? `<ins>${esc(t)}</ins>` : esc(t)).join('');
+    const rung = (pb.clauses || []).find(r =>
+      String(r.topic || '').toLowerCase() === String(c.topic || '').toLowerCase());
+    const mine = push === 'preferred'
+      ? (rung?.preferred_language || rung?.preferred)
+      : (rung?.fallback_language || rung?.fallback || rung?.preferred_language);
+    if (!mine) return theirs(c);
+    /* Replace the clause, do not patch it. Splicing our sentence
+       into the middle of theirs leaves the tail of their sentence
+       hanging after it — "…within thirty (30) days of the invoice
+       date. days of the invoice date." — which is not a redline,
+       it is a mess that happens to contain the right words.
+
+       So their clause stands, with their own marks still on it and
+       the whole of it struck in our hand, and ours goes in after
+       it. That is what a replacement looks like on paper, and it
+       keeps both hands legible. */
+    return `<span class="cut-all">${theirs(c)}</span>`
+      + `<ins class="ours">${esc(mine)}</ins>`;
   };
 
   const F = rdFindings(review, push);
@@ -4326,7 +4357,10 @@ function rdDoc(doc, pb, review, push, skip) {
      None of that reasoning is lost: it is in the answer in the thread
      and in the mapping, which is where it was read before anyone
      opened this. A redline you would send is a redline you can read. */
-  const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook` }];
+  /* the legend, where there are two hands in the document */
+  const twoHands = (A?.clauses || []).some(c => (c.segments || []).some(x => x[0] !== 't'));
+  const blocks = [{ t: 'meta', v: `Marked up against the ${esc(pb.name)} playbook`
+    + (twoHands ? ' \u00b7 their changes in red, ours in green' : '') }];
   for (const c of (A?.clauses || [])) {
     if (c.heading) blocks.push({ t: 'h2', v: esc(c.heading) });
     blocks.push({ t: 'p', v: must.has(c.n) ? line(c) : esc(c.text || '') });
