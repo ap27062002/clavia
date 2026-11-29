@@ -1377,8 +1377,9 @@ function renderMapping(a) {
     el.append(h('div', { class: 'mp-head' },
       h('h2', { class: 'mp-t' }, many ? 'How I have read them' : 'How I have read it'),
       h('p', { class: 'mp-s' }, many
-        ? `${groups.length} documents, each against the ladder on its row. One section each, `
-          + 'and everything after this is built on these pairings — change any of them here.'
+        ? `${groups.length} documents, each against its own ladder — one tab each. `
+          + 'The line below counts everything worth a look across all of them, and each tab '
+          + 'carries its own, so nothing hides behind a tab you did not open.'
         : groups[0].fromFile
           ? `${groups[0].doc} against the positions I read out of \u201c${groups[0].fromFile}\u201d. `
             + 'Where the file and the agreement use different names for the same clause I '
@@ -1402,14 +1403,44 @@ function renderMapping(a) {
       el.append(h('p', { class: 'mp-flag' }, 'Worth a look: ' + bits.join(' \u00b7 ')));
     }
 
+    /* ── one document at a time, in one artifact ──────────────
+       Three documents end to end is a page you scroll rather than a
+       thing you check: by the third section nobody remembers which
+       agreement they are looking at, and a rung with nothing against
+       it slides past between two documents that were fine.
+
+       So the batch keeps its one surface and one approval, and the
+       documents are tabs on it. What stops a tab nobody opened from
+       hiding something is the line above: it counts the trouble
+       across all of them, and each tab carries its own count. */
+    if (many) {
+      const bar = h('div', { class: 'mp-tabs', role: 'tablist' });
+      groups.forEach((g, gi) => {
+        const M = Ms[gi];
+        const n = M.none + M.many + M.spare.length;
+        bar.append(h('button', {
+          class: 'mp-tab' + (gi === (a.tab || 0) ? ' on' : ''), type: 'button', role: 'tab',
+          'aria-selected': gi === (a.tab || 0) ? 'true' : 'false',
+          onclick: () => { a.tab = gi; paint(); },
+        }, h('span', { class: 'mp-tab-n' }, String(g.doc).replace(/\.\w+$/, '')),
+          n ? h('span', { class: 'mp-tab-c' }, String(n)) : null));
+      });
+      el.append(bar);
+    }
+
     groups.forEach((g, gi) => {
+      if (many && gi !== (a.tab || 0)) return;
       const M = Ms[gi];
       const A = g.F?.A;
       const all = (A?.clauses || []).map(c => ({ n: c.n, label: c.heading || 'Clause ' + c.n }));
 
+      /* the tab already says which document this is, so the line
+         under it says the only other thing you need and would
+         otherwise have to remember: which ladder it is being read
+         against */
       if (many) {
         el.append(h('div', { class: 'mp-doc' },
-          h('span', { class: 'mp-doc-n' }, String(g.doc).replace(/\.\w+$/, '')),
+          h('span', { class: 'mp-doc-x' }, 'Read against'),
           rdHover(h('span', { class: 'mp-doc-pb' }, g.pbName),
             () => rdPbCard(rdLadderById(g.pbId)))));
       }
@@ -1478,9 +1509,11 @@ function renderMapping(a) {
     else {
       const fixed = groups.reduce((n, g) => n + Object.keys(g.fix).length, 0);
       foot.append(
-        h('span', { class: 'mp-note' }, fixed
-          ? `${fixed} pairing${fixed === 1 ? '' : 's'} changed. Nothing is drafted until this is agreed.`
-          : 'Nothing is drafted until this is agreed.'),
+        h('span', { class: 'mp-note' },
+          (many ? `All ${groups.length} documents. ` : '')
+          + (fixed
+            ? `${fixed} pairing${fixed === 1 ? '' : 's'} changed. Nothing is drafted until this is agreed.`
+            : 'Nothing is drafted until this is agreed.')),
         h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
         h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That looks right'));
     }

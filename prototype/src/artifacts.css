@@ -1766,12 +1766,36 @@
    ladder it is being read against — because the second is the thing
    you would otherwise have to remember from two screens ago. */
 .mp-doc {
-  display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
-  margin: 26px 0 2px; padding-top: 16px;
-  border-top: 1px solid var(--line);
+  display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+  margin: 14px 0 2px;
 }
-.mp-list + .mp-doc, .mp-sec:first-child + .mp-doc { margin-top: 26px; }
-.mp-head + .mp-doc, .mp-flag + .mp-doc { margin-top: 6px; padding-top: 0; border-top: 0; }
+.mp-doc-x { font-size: 12.2px; color: var(--text-faint); }
+
+/* ── the documents, as tabs on one surface ──────────────────────
+   The same tab language the picker uses: a rule under the row, the
+   open one marked by a line in the primary colour and nothing else.
+   A count rides on a tab that has something worth looking at, so a
+   document nobody opened cannot hide a rung with nothing against
+   it. */
+.mp-tabs {
+  display: flex; align-items: flex-end; gap: 2px; flex-wrap: wrap;
+  margin: 16px 0 2px; border-bottom: 1px solid var(--line-soft);
+}
+.mp-tab {
+  appearance: none; cursor: pointer; font: inherit; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 9px; max-width: 230px;
+  border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  background: 0; color: var(--text-soft); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.mp-tab:hover { color: var(--text); }
+.mp-tab.on { color: var(--text); font-weight: 500; border-bottom-color: var(--primary); }
+.mp-tab-n { overflow: hidden; text-overflow: ellipsis; }
+.mp-tab-c {
+  font-size: 10.5px; color: var(--gold-tint); border: 1px solid currentColor;
+  border-radius: 999px; padding: 0 5px; font-variant-numeric: tabular-nums;
+}
 .mp-doc-n { font-size: 14.5px; font-weight: 550; color: var(--text); }
 .mp-doc-pb {
   font-size: 12.2px; color: var(--text-faint); cursor: help;
