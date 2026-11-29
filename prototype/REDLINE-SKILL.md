@@ -481,6 +481,36 @@ be consistent with.
 **The rule that falls out of it:** read what kind of history it is, not
 how much of it there is. A count is a lookup; a reading is a lawyer.
 
+### Where the record comes from, and what happens when it is empty
+
+The record is **the repository**, and the lookup is on the
+counterparty: every agreement we hold with these people, what kind,
+when it was signed, and what is still live. That is a lookup, not a
+judgement, so three rules follow.
+
+**It always runs.** Before the read-back in the single journey, and
+once per document in a batch — a batch is not a reason to stop
+reading the file. The counterparty is taken from the document, and
+where that cannot be matched to anything in the repository, that is
+the answer.
+
+**Nothing on file is a result, and it is said out loud.** *Nothing
+on file* and *nothing to match on* are two different findings and
+both get a line. Silence here is indistinguishable from not having
+looked, and the entire value of reading the record first is that the
+person can see it was read.
+
+**An empty result never stops the work and never becomes a
+question.** A new counterparty is the ordinary case. An agent that
+asks *we have no history with them, shall I continue?* has turned a
+lookup into an interruption, and taught the person that its
+questions are not worth reading. It carries on, with the playbook
+line, and says so in one line.
+
+What the record changes, when there is one, is in the table above:
+how hard the line is worth holding, whether consistency beats the
+playbook, and — if we ever walked away from them — everything.
+
 ### What still has to come from the lawyer
 
 Having read everything it can, three things remain, and they are the
@@ -567,6 +597,7 @@ the gap between the two columns is the real backlog.
 | **One clause, two ladders** | **Built.** A card per collision before anything is drafted, covering both shapes — both would rewrite it, or one would rewrite what the other accepts. The losing ladder leaves the clause alone and says so |
 | **A pass over a marked-up document** | **Built.** Each clause the new ladder would redo is asked about against what the last pass settled: keep, take, or leave |
 | **A batch's questions** | **Built.** The negotiation asked once, the pairing only when unsettled, the reading per document — all at once or one at a time, the person's choice |
+| **The repository lookup** | **Built.** Always run, in the batch too, with *nothing on file* and *nothing to match on* each said out loud; an empty result never stops the work and never becomes a question |
 | **A document that is only a link** | **Built.** The connector is checked before the read-back, missing ones are named together, connecting is a control in the thread, the work resumes itself, and the document stops being called by its URL |
 | **Whose paper, per document** | **Built.** On the row, with its reason, one tap to flip, and it changes how an absent clause is reported |
 | **A document as the yardstick** | **Built.** One rung per clause, the yardstick asked for rather than guessed, furniture turned off before anything is compared, no posture question, and every account phrased as a difference from what we signed |

@@ -3166,8 +3166,22 @@ function rdBatch(prompt, ask) {
   function oneByOne(items, n) {
     if (n >= items.length) return done(items);
     const it = items[n];
+    const seen = rdFile(it.doc);
     rdSteps([{ source: 'internal', query: `Read ${it.doc}`,
               count: it.F ? `${it.F.clauses} clauses` : 'read' },
+             /* the same lookup as the single journey, per document:
+                a batch is not a reason to stop reading the file */
+             { source: 'internal',
+               query: seen ? `Looked up what we have with ${seen.party}`
+                 : 'Looked in the repository for this counterparty',
+               count: seen
+                 ? (seen.prior.length
+                   ? `${seen.prior.length} agreement${seen.prior.length === 1 ? '' : 's'}`
+                   : 'nothing on file')
+                 : 'nothing to match on',
+               rows: (seen?.prior || []).slice(0, 3).map(x => ({
+                 source: 'sharepoint', title: x.name,
+                 meta: `${x.kind} \u00b7 signed ${rdYear(x.signed)}` })) },
              { source: 'think', query: `Matched its clauses to the ${it.pb.name} ladder`,
                count: it.F ? `${it.F.rules} positions` : '' }],
       (m) => {
@@ -3322,8 +3336,17 @@ function rdTurn(prompt, ask) {
     const file = rdFile(doc);
     const first = [{ source: 'internal', query: `Read ${doc}`,
                      count: A ? `${(A.clauses || []).length} clauses` : 'read' }];
-    /* before asking anything: what we already know about them */
-    if (file) first.push({
+    /* Before asking anything: the repository, for what we have
+       already signed with these people. It is a lookup, so it is
+       always done and always shown \u2014 including when it finds
+       nothing, which is the common case with a new counterparty and
+       is not a reason to stop or to ask.
+
+       Saying "nothing on file" out loud matters more than it looks:
+       silence here is indistinguishable from not having looked, and
+       the whole point of reading the record first is that the person
+       can see it was read. */
+    first.push(file ? {
       source: 'internal',
       query: `Looked up what we have with ${file.party}`,
       count: file.prior.length
@@ -3332,6 +3355,10 @@ function rdTurn(prompt, ask) {
       rows: file.prior.slice(0, 4).map(x => ({
         source: 'sharepoint', title: x.name, meta: `${x.kind} \u00b7 signed ${rdYear(x.signed)}`,
       })),
+    } : {
+      source: 'internal',
+      query: 'Looked in the repository for anything with this counterparty',
+      count: 'nothing to match on',
     });
     steps(first, () => {
       /* the playbook is checked against what the document actually is,
