@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 229. Rules: 2348 (conflict 6, decided 1722, removed 227, today 217, unknown 176). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
+Things: 31. Actions: 229. Rules: 2348 (conflict 6, decided 1723, removed 227, today 217, unknown 175). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
 
 ## Per part
 
@@ -20,7 +20,7 @@ Things: 31. Actions: 229. Rules: 2348 (conflict 6, decided 1722, removed 227, to
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 510 | 1 | 135 |
 | part-4-requests | 825 | 60 | 618 |
-| part-6-vault | 236 | 15 | 144 |
+| part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
 | part-9-settings | 110 | 29 | 70 |
 | screens | 0 | 0 | 9 |
@@ -257,7 +257,7 @@ Things: 31. Actions: 229. Rules: 2348 (conflict 6, decided 1722, removed 227, to
 | part-6-vault/legal-repository-document/00-about.md | 72 | 3 | 54 |
 | part-6-vault/legal-repository-document/add.md | 14 | 2 | 7 |
 | part-6-vault/legal-repository-document/delete.md | 10 | 0 | 6 |
-| part-6-vault/legal-repository-document/download-group.md | 4 | 1 | 4 |
+| part-6-vault/legal-repository-document/download-group.md | 4 | 0 | 4 |
 | part-6-vault/legal-repository-document/download.md | 4 | 0 | 0 |
 | part-6-vault/legal-repository-document/erase-after-retention.md | 11 | 3 | 5 |
 | part-6-vault/legal-repository-document/set-counterparty.md | 8 | 0 | 5 |

@@ -570,6 +570,8 @@ function ConnectedList() {
   const { run: runDelete } = useRepositoryDelete()
   // (the hold/undo window is the server's own: legal-repository-document.delete.r.when-the-delete-is-made)
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+  // the group values whose .zip is being built right now
+  const zipsInFlight = useRef<Set<string>>(new Set())
 
   const downloadOne = async (r: RepositoryRow) => {
     const res = await runDownload({ op: 'one', documentId: r.id, today })
@@ -583,22 +585,30 @@ function ConnectedList() {
   }
 
   const downloadGroup = async (g: RepositoryGroup) => {
-    // A group's .zip is built on the server and can take real time; say so at once, the same
-    // way a single document's download does, instead of showing nothing until it is ready
-    // (legal-repository-document.download-group, LB-883).
-    const said = toast(`Downloading ${groupName(group, g)}.zip`)
-    const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })
-    if (!res.ok) {
-      toast.dismiss(said)
-      toast.error(res.error)
-      return
+    // While this group's .zip is in flight, a second Download ZIP on the same group starts nothing;
+    // other groups and the list stay usable (legal-repository-document.download-group.r.the-zip-reads-the-whole-group).
+    if (zipsInFlight.current.has(g.value)) return
+    zipsInFlight.current.add(g.value)
+    try {
+      // A group's .zip is built on the server and can take real time; say so at once, the same
+      // way a single document's download does, instead of showing nothing until it is ready
+      // (legal-repository-document.download-group, LB-883).
+      const said = toast(`Downloading ${groupName(group, g)}.zip`)
+      const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })
+      if (!res.ok) {
+        toast.dismiss(said)
+        toast.error(res.error)
+        return
+      }
+      // the same message, now with how many documents the .zip holds: "Downloading N documents from
+      // <group> as one .zip file" (legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered, LB-1398)
+      toast(res.message || `Downloading ${res.count} ${res.count === 1 ? 'document' : 'documents'} from ${groupName(group, g)} as one .zip file`, {
+        id: said,
+      })
+      await saveFromUrl(res.url, res.fileName)
+    } finally {
+      zipsInFlight.current.delete(g.value)
     }
-    // the same message, now with how many documents the .zip holds: "Downloading N documents from
-    // <group> as one .zip file" (legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered, LB-1398)
-    toast(res.message || `Downloading ${res.count} ${res.count === 1 ? 'document' : 'documents'} from ${groupName(group, g)} as one .zip file`, {
-      id: said,
-    })
-    await saveFromUrl(res.url, res.fileName)
   }
 
   // Delete asks first (legal-repository-document.delete.r.asks-first); the dialog itself runs it

@@ -331,7 +331,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 72 | 3 | 54 |
 | [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 14 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
-| [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
+| [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 0 | 4 |
 | [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 4 | 0 | 0 |
 | [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 3 | 5 |
 | [Set, edit or remove a document's counterparty name](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 8 | 0 | 5 |
@@ -917,6 +917,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The model is given only what the person may open, for the run, and keeps nothing after it](decisions/dec.2026-11-29.the-model-sees-only-what-the-person-may-open.md) | dec.2026-11-29.the-model-sees-only-what-the-person-may-open | decision | agreed | 0 | 0 | 0 |
 | [A template's one share list is its conversation's chat share](decisions/dec.2026-11-29.the-template-share-list-is-the-chat-share.md) | dec.2026-11-29.the-template-share-list-is-the-chat-share | decision | agreed | 0 | 0 | 0 |
 | [The Word file is the draft's wording, kept in the app's own file storage](decisions/dec.2026-11-29.the-word-file-is-the-draft-wording.md) | dec.2026-11-29.the-word-file-is-the-draft-wording | decision | agreed | 0 | 0 | 0 |
+| [Download ZIP reads every matching document, keeps the list usable, and a second pick on the same group starts nothing](decisions/dec.2026-11-29.the-zip-reads-the-whole-group.md) | dec.2026-11-29.the-zip-reads-the-whole-group | decision | agreed | 0 | 0 | 0 |
 | [Templates in Intake: 30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent](decisions/dec.2026-11-29.use-template-load-and-cost.md) | dec.2026-11-29.use-template-load-and-cost | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

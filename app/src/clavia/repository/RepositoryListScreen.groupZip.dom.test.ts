@@ -14,6 +14,8 @@ import type { RepositoryDownloadResult, RepositoryFacets, RepositoryList, Reposi
 
 const FACETS: RepositoryFacets = { counterparty: [], type: [], status: [], source: [], endDate: [] }
 const GROUP = { value: 'acme', name: 'Acme Corp', count: 2 }
+// a second group, so "the list stays usable" can be told apart from the same-group guard (LB-1396)
+const GROUP2 = { value: 'birch', name: 'Birch Labs', count: 1 }
 
 // The grouped headers' own read (offset 0, no `group` on the params) answers with the groups;
 // each group's own rows (params.group set) answer empty, so the group is "ready" at once and the
@@ -28,7 +30,7 @@ const readFor = (params: RepositoryListParams) => {
   if (!read) {
     const data: RepositoryList =
       params.group === undefined
-        ? { rows: [], total: 2, all: 2, facets: FACETS, groups: [GROUP], inProcess: [], hasMore: false }
+        ? { rows: [], total: 3, all: 3, facets: FACETS, groups: [GROUP, GROUP2], inProcess: [], hasMore: false }
         : { rows: [], total: 0, all: 2, facets: FACETS, groups: [], inProcess: [], hasMore: false }
     read = { available: true, loading: false, forbidden: false, data, refetch: () => undefined }
     readCache.set(key, read)
@@ -100,8 +102,8 @@ afterEach(async () => {
   document.body.innerHTML = ''
 })
 
-const clickDownloadZip = async () => {
-  const groupHeader = host.querySelector<HTMLElement>('.rp-grp')!
+const clickDownloadZip = async (groupName = 'Acme Corp') => {
+  const groupHeader = [...host.querySelectorAll<HTMLElement>('.rp-grp')].find((h) => h.textContent?.includes(groupName))!
   const more = groupHeader.querySelector<HTMLButtonElement>('.pb-row-more')!
   await act(async () => more.click())
   const item = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((b) => b.textContent?.includes('Download ZIP'))!
@@ -141,5 +143,37 @@ describe('Download ZIP on a group shows feedback while the .zip is prepared (LB-
     expect(toastError).toHaveBeenCalledWith('Nothing to download yet.')
     expect(toastFn).toHaveBeenCalledTimes(1)
     expect(toastDismiss).toHaveBeenCalledWith('zip-toast')
+  })
+})
+
+describe('A second Download ZIP on a group whose .zip is still being built starts nothing (LB-1396)', () => {
+  it('sends one call and says the preparing message once when the same group is picked twice', async () => {
+    await clickDownloadZip()
+    await clickDownloadZip()
+    expect(runDownload).toHaveBeenCalledTimes(1)
+    expect(toastFn).toHaveBeenCalledTimes(1)
+    expect(toastFn).toHaveBeenCalledWith('Downloading Acme Corp.zip')
+  })
+
+  it('lets another group through while the first group is still being built, so the list stays usable', async () => {
+    await clickDownloadZip()
+    await clickDownloadZip('Birch Labs')
+    expect(runDownload).toHaveBeenCalledTimes(2)
+    expect(runDownload).toHaveBeenLastCalledWith(expect.objectContaining({ op: 'group', group: 'birch' }))
+    expect(toastFn).toHaveBeenCalledWith('Downloading Birch Labs.zip')
+  })
+
+  it('lets the next pick through once the first call has ended', async () => {
+    await clickDownloadZip()
+    await act(async () => resolveDownload!({ ok: true, url: 'https://example/x.zip', fileName: 'Acme Corp.zip', count: 2, message: '' }))
+    await clickDownloadZip()
+    expect(runDownload).toHaveBeenCalledTimes(2)
+  })
+
+  it('lets the next pick through after a refused call too', async () => {
+    await clickDownloadZip()
+    await act(async () => resolveDownload!({ ok: false, forbidden: false, deleted: false, error: 'Nothing to download yet.' }))
+    await clickDownloadZip()
+    expect(runDownload).toHaveBeenCalledTimes(2)
   })
 })
