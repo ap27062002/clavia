@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 224. Rules: 2348 (conflict 6, decided 1719, removed 227, today 217, unknown 179). Ripple rows: 196. Part-way rows: 46. Questions: 1353.
+Things: 31. Actions: 228. Rules: 2348 (conflict 6, decided 1719, removed 227, today 217, unknown 179). Ripple rows: 196. Part-way rows: 49. Questions: 1353.
 
 ## Per part
 
@@ -53,12 +53,13 @@ Things: 31. Actions: 224. Rules: 2348 (conflict 6, decided 1719, removed 227, to
 | part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
 | part-1-chat/chat-thread/00-about.md | 31 | 1 | 22 |
 | part-1-chat/chat-thread/ask.md | 20 | 10 | 3 |
+| part-1-chat/chat-thread/attach-context.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/build-a-renewal-calendar.md | 2 | 0 | 16 |
 | part-1-chat/chat-thread/compare-two-versions.md | 3 | 0 | 4 |
-| part-1-chat/chat-thread/compose-an-ask.md | 14 | 0 | 0 |
 | part-1-chat/chat-thread/edit-a-document.md | 1 | 0 | 6 |
 | part-1-chat/chat-thread/gather-my-actionables.md | 3 | 1 | 17 |
+| part-1-chat/chat-thread/improve-an-ask.md | 2 | 0 | 0 |
 | part-1-chat/chat-thread/playbook-thread.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/pull-an-issues-list.md | 2 | 1 | 5 |
 | part-1-chat/chat-thread/redline-against-a-playbook.md | 4 | 0 | 7 |
@@ -68,7 +69,9 @@ Things: 31. Actions: 224. Rules: 2348 (conflict 6, decided 1719, removed 227, to
 | part-1-chat/chat-thread/seed.md | 3 | 3 | 1 |
 | part-1-chat/chat-thread/start.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/summarise-a-contract.md | 3 | 0 | 5 |
+| part-1-chat/chat-thread/tag-in-an-ask.md | 1 | 0 | 0 |
 | part-1-chat/chat-thread/template-thread.md | 5 | 0 | 4 |
+| part-1-chat/chat-thread/use-the-prompt-library.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/write-a-memo-on-a-document.md | 1 | 0 | 5 |
 | part-1-chat/chat-turn/00-about.md | 19 | 4 | 10 |
 | part-1-chat/chat-turn/build-a-calendar.md | 7 | 7 | 3 |

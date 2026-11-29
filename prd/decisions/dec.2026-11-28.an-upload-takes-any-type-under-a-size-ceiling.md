@@ -22,7 +22,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-28
 answers: [q.chat-composer-which-file-types-upload-accepts]
-changes: [chat-thread.compose-an-ask.r.every-attachment-is-the-same-chip]
+changes: [chat-thread.attach-context.r.every-attachment-is-the-same-chip]
 may_change_if: the PM wants a type list after all, which would narrow what is already accepted and so needs its own decision
 ```
 

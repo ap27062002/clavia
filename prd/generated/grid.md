@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 242. Full grid (every action x every link of its thing, in or out): 1507 pairs, 1332 not answered anywhere. The full grid is only counted.
+Required pairs: 245. Full grid (every action x every link of its thing, in or out): 1523 pairs, 1348 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -210,12 +210,13 @@ Required pairs: 242. Full grid (every action x every link of its thing, in or ou
 | obj-lb-request.lb-intake-route-request | obj-lb-request.l.deal | touches | keep obj-lb-request.lb-intake-route-request.r.deal-value-needs-a-deal |
 | obj-lb-request.lb-intake-route-request | obj-lb-request.l.rule | touches | new-for-all obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer |
 | chat-thread.ask | chat-turn.s.running | part-way | block chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box |
+| chat-thread.attach-context | chat-turn.s.running | part-way | keep n/a: nothing this action does reaches a turn |
 | chat-thread.build-a-deal-review-pack | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.compare-two-versions | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
-| chat-thread.compose-an-ask | chat-turn.s.running | part-way | keep chat-thread.compose-an-ask.r.the-save-offer-comes-after-sending-and-once |
 | chat-thread.edit-a-document | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.gather-my-actionables | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.improve-an-ask | chat-turn.s.running | part-way | keep n/a: nothing this action does reaches a turn |
 | chat-thread.playbook-thread | chat-turn.s.running | part-way | keep n/a: opening the chat writes nothing to it, and the agent's chat draws its own turns |
 | chat-thread.pull-an-issues-list | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.redline-against-a-playbook | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
@@ -225,7 +226,9 @@ Required pairs: 242. Full grid (every action x every link of its thing, in or ou
 | chat-thread.seed | chat-turn.s.running | part-way | keep n/a: the write puts a whole conversation in front of the list and reads no turn of any other; the conversation it adds carries no running flag on any turn |
 | chat-thread.start | chat-turn.s.running | part-way | keep n/a: nothing in this action reads or writes another conversation's turns; the write it makes puts a conversation in front of the list and touches no turn in any other |
 | chat-thread.summarise-a-contract | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.tag-in-an-ask | chat-turn.s.running | part-way | keep n/a: nothing this action does reaches a turn |
 | chat-thread.template-thread | chat-turn.s.running | part-way | keep chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside |
+| chat-thread.use-the-prompt-library | chat-turn.s.running | part-way | keep chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once |
 | chat-thread.write-a-memo-on-a-document | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | legal-activity.legal-intake-update-field | legal-request.s.waiting-on-counterparty | part-way | clear legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |
 | legal-activity.legal-intake-update-field | legal-request.s.waiting-on-legal | part-way | clear legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries |

@@ -22,7 +22,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-28
 answers: [q.chat-composer-replaces-the-model-picker-and-apps, q.chat-model-picker-does-nothing]
-changes: [chat-thread.compose-an-ask.r.the-bar-keeps-its-order-and-send-never-moves, chat-thread.ask.r.the-model-choice-never-reaches-the-turn, chat-thread.ask.r.the-apps-menu-connects-nothing]
+changes: [chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves, chat-thread.ask.r.the-model-choice-never-reaches-the-turn, chat-thread.ask.r.the-apps-menu-connects-nothing]
 may_change_if: the PM wants a model choice offered again, which would be a new control rather than this one brought back
 ```
 

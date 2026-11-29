@@ -8,6 +8,7 @@ status: draft
 # Changes
 
 One line per merged change note, newest first.
+- 2026-11-29: chg.2026-11-29.split-compose-an-ask — writing an ask had 13 main rules, three over the ticket limit, so it is split into one action per composer control: chat-thread.attach-context (4 rules, with the bar's order and the menus), chat-thread.tag-in-an-ask (1), chat-thread.improve-an-ask (2) and chat-thread.use-the-prompt-library (7).
 - 2026-11-24: chg.2026-11-24.lb-1047-signed-card-filing-line — LB-1047 a signed copy being filed shows at once: the signed card opens straight away, with Filing in the Repository… as a status line in it until the filing ends filed or not filed, never the full working card in front of it, as Hitansh Chandra asked on LB-1047 (legal-document.r.a-signed-document-shows-a-card-not-a-preview).
 - 2026-11-19: chg.2026-11-19.chat-panel-actions — the panel beside the chat and the reply in the chat get eleven actions, one per control or part a person sees, so each frontend piece has a ticket; fifteen rules and ten examples moved off two thing pages.
 - 2026-11-19: chg.2026-11-19.split-mark-up-a-document — the marked-up document had 11 main rules, one over the ticket limit, so it is split in two: chat-turn.show-tracked-changes-on-a-document for every job's tracked changes (7 rules), and chat-turn.show-proposals-on-a-document for the edit job's proposals (4 rules).

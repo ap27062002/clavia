@@ -22,7 +22,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-28
 answers: [q.chat-composer-a-shared-name-clashes-with-the-house-prompt, q.chat-composer-who-may-replace-a-house-prompt-for-everyone]
-changes: [chat-thread.compose-an-ask.r.a-shared-copy-replaces-the-house-prompt-for-its-readers]
+changes: [chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers]
 may_change_if: the PM wants the firm's own prompts protected from being replaced by somebody else's edit
 ```
 

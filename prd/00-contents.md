@@ -67,12 +67,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
 | [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 31 | 1 | 22 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 20 | 10 | 3 |
+| [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 4 | 0 | 0 |
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
 | [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
 | [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 3 | 0 | 4 |
-| [Write an ask with its context, improve it, and keep it as a prompt](part-1-chat/chat-thread/compose-an-ask.md) | chat-thread.compose-an-ask | action | draft | 14 | 0 | 0 |
+| [Write an ask with its context, improve it, and keep it as a prompt](part-1-chat/chat-thread/compose-an-ask.md) | chat-thread.compose-an-ask | action | removed | 0 | 0 | 0 |
 | [Edit a document: open it as uploaded, and turn an instruction into proposals](part-1-chat/chat-thread/edit-a-document.md) | chat-thread.edit-a-document | action | draft | 1 | 0 | 6 |
 | [Gather the asks that mention me, wherever they came from](part-1-chat/chat-thread/gather-my-actionables.md) | chat-thread.gather-my-actionables | action | draft | 3 | 1 | 17 |
+| [Improve a half-written ask into the five-part shape](part-1-chat/chat-thread/improve-an-ask.md) | chat-thread.improve-an-ask | action | draft | 2 | 0 | 0 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 7 | 0 | 0 |
 | [Pull the issues out of a document into a table](part-1-chat/chat-thread/pull-an-issues-list.md) | chat-thread.pull-an-issues-list | action | draft | 2 | 1 | 5 |
 | [Redline a contract against a playbook, and flag what is off-position](part-1-chat/chat-thread/redline-against-a-playbook.md) | chat-thread.redline-against-a-playbook | action | draft | 4 | 0 | 7 |
@@ -82,7 +84,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 3 | 1 |
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | removed | 4 | 0 | 0 |
 | [Summarise a contract in a Word document](part-1-chat/chat-thread/summarise-a-contract.md) | chat-thread.summarise-a-contract | action | draft | 3 | 0 | 5 |
+| [Tag a person or a resource at the cursor in an ask](part-1-chat/chat-thread/tag-in-an-ask.md) | chat-thread.tag-in-an-ask | action | draft | 1 | 0 | 0 |
 | [Open the conversation a template is changed in](part-1-chat/chat-thread/template-thread.md) | chat-thread.template-thread | action | draft | 5 | 0 | 4 |
+| [Use, keep, share or delete a prompt in the prompt library](part-1-chat/chat-thread/use-the-prompt-library.md) | chat-thread.use-the-prompt-library | action | draft | 7 | 0 | 0 |
 | [Write a memo on a document, in the house format](part-1-chat/chat-thread/write-a-memo-on-a-document.md) | chat-thread.write-a-memo-on-a-document | action | draft | 1 | 0 | 5 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 19 | 4 | 10 |
 | [Build the renewal calendar a chat job asks for, beside the chat](part-1-chat/chat-turn/build-a-calendar.md) | chat-turn.build-a-calendar | action | draft | 7 | 7 | 3 |

@@ -30,7 +30,7 @@ When I am about to ask Clavia something that needs our own papers behind it, I w
 | feat.chat-composer.scope.placeholders | in | that using a prompt fills the box, closes the library and selects the first placeholder | the selected placeholder is what turns a saved prompt into a question about this matter rather than a paragraph to re-read | pm:request-2026-11-28-chat-composer-and-prompts.md "Using a prompt fills the box, closes the library and selects the first [placeholder]." |
 | feat.chat-composer.scope.house-prompts | in | that the firm's own prompts ship as house prompts, that editing one saves the person's own copy in its place, and that deleting one removes it for that person only | the firm's prompts and a person's own are two different things wearing one row, and what an edit or a delete means differs between them | pm:request-2026-11-28-chat-composer-and-prompts.md "Editing a built-in (house) prompt saves the user's own copy in its place." |
 | feat.chat-composer.scope.sharing | in | the three scopes — Only me as the default, Restricted to named people, Everyone at the workspace — set from a row inside the same window, with a Who has access list naming the Owner and Can use, and the Restricted list kept when the scope goes back to Only me | sharing is the one part of this feature that lets one person's work reach another's screen, so the scope and what Can use means are product decisions, not UI | pm:request-2026-11-28-chat-composer-and-prompts.md "Options: Only me (the default), Restricted (named people), Everyone at the workspace." |
-| feat.chat-composer.scope.shared-means-shared-to-use | in | that nobody a prompt is shared with may edit it, and that there is no link to anybody outside the firm | both are named as non-goals and both are the kind of thing that gets added back by accident; chat-thread.compose-an-ask.r.a-shared-prompt-is-shared-to-use-and-never-to-edit carries it | pm:request-2026-11-28-chat-composer-and-prompts.md "No link sharing, and no edit rights for others." |
+| feat.chat-composer.scope.shared-means-shared-to-use | in | that nobody a prompt is shared with may edit it, and that there is no link to anybody outside the firm | both are named as non-goals and both are the kind of thing that gets added back by accident; chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit carries it | pm:request-2026-11-28-chat-composer-and-prompts.md "No link sharing, and no edit rights for others." |
 | feat.chat-composer.scope.delete-takes-no-key | in | that the delete card names the prompt, puts focus on Cancel, and has no key that confirms — Escape cancels, Return does nothing, the backdrop cancels | a permanent delete that a stray Return can take is the one keyboard decision in the feature that cannot be undone | pm:request-2026-11-28-chat-composer-and-prompts.md "Cancel has focus by default. No key confirms the delete: Escape cancels and Return does nothing." |
 | feat.chat-composer.scope.save-offer | in | that nothing offers to save a prompt until a message is sent, and then a dismissable grey offer appears under it once per session, on the first message of at least 22 characters and 4 words that is not already in the library | the offer is the whole of how a person finds out the library exists, and the thresholds are the PM's numbers rather than a guess | pm:request-2026-11-28-chat-composer-and-prompts.md "It appears once per session, on the first message of at least 22 characters and 4 words that isn't already in the library." |
 | feat.chat-composer.scope.the-offer-is-retired-for-good | in | that accepting or dismissing the offer retires it permanently, and that the PM has already named this as something to revisit | an offer that fires once ever is a one-shot chance to teach the feature, and the PM wrote down her own doubt about it; q.chat-composer-save-offer-comes-back carries it | pm:request-2026-11-28-chat-composer-and-prompts.md "Accepting or dismissing it retires the offer permanently." |
@@ -49,12 +49,12 @@ When I am about to ask Clavia something that needs our own papers behind it, I w
 ## 3. How a user does it
 | id | step | screen control | action |
 |---|---|---|---|
-| feat.chat-composer.step.attach | press Add and pick an origin | n/a: no screen id yet; the prototype's composer bar is not in the screens inventory | chat-thread.compose-an-ask |
-| feat.chat-composer.step.pick-from-repository | search, tick a group or a row, and confirm | n/a: no screen id yet; the Repository picker is not in the screens inventory | chat-thread.compose-an-ask |
-| feat.chat-composer.step.tag | type @ and choose a person or a resource | n/a: no screen id yet; the @ menu is not in the screens inventory | chat-thread.compose-an-ask |
-| feat.chat-composer.step.improve | press Improve Prompt, or Cmd+J | n/a: no screen id yet; the composer bar is not in the screens inventory | chat-thread.compose-an-ask |
-| feat.chat-composer.step.use-a-prompt | open Prompts and click a row | n/a: no screen id yet; the prompt library is not in the screens inventory | chat-thread.compose-an-ask |
-| feat.chat-composer.step.keep-a-prompt | accept the offer under a sent message | n/a: no screen id yet; the save-prompt offer is not in the screens inventory | chat-thread.compose-an-ask |
+| feat.chat-composer.step.attach | press Add and pick an origin | n/a: no screen id yet; the prototype's composer bar is not in the screens inventory | chat-thread.attach-context |
+| feat.chat-composer.step.pick-from-repository | search, tick a group or a row, and confirm | n/a: no screen id yet; the Repository picker is not in the screens inventory | chat-thread.attach-context |
+| feat.chat-composer.step.tag | type @ and choose a person or a resource | n/a: no screen id yet; the @ menu is not in the screens inventory | chat-thread.tag-in-an-ask |
+| feat.chat-composer.step.improve | press Improve Prompt, or Cmd+J | n/a: no screen id yet; the composer bar is not in the screens inventory | chat-thread.improve-an-ask |
+| feat.chat-composer.step.use-a-prompt | open Prompts and click a row | n/a: no screen id yet; the prompt library is not in the screens inventory | chat-thread.use-the-prompt-library |
+| feat.chat-composer.step.keep-a-prompt | accept the offer under a sent message | n/a: no screen id yet; the save-prompt offer is not in the screens inventory | chat-thread.use-the-prompt-library |
 
 ## 4. Work with no screen
 | id | what | actor | action |
@@ -69,9 +69,12 @@ Nothing can be read off the prototype either: its lists are mock and its rewrite
 so they cost nothing.
 
 ## 6. Slices
-None: the one action page exists since 2026-11-28, and the slices come from scan-gaps once
-q.chat-composer-what-a-saved-prompt-is-stored-as is answered — until there is a store, no slice of
-the library, the pinning or the sharing can be built past its screens.
+None: the slices come from scan-gaps, one per action. Since chg.2026-11-29.split-compose-an-ask
+the feature has four action pages, one per trigger: chat-thread.attach-context (Add),
+chat-thread.tag-in-an-ask (Tag), chat-thread.improve-an-ask (Improve Prompt) and
+chat-thread.use-the-prompt-library (the library). The two rows about the bar as a whole,
+feat.chat-composer.scope.one-bar and feat.chat-composer.scope.menus-and-keys, have no trigger of their
+own: their rules live on chat-thread.attach-context, so its slice serves both rows.
 
 ## 7. Questions about scope
 
@@ -114,7 +117,7 @@ door: two-way
 level: main
 who: the PM team
 status: answered
-answer: the recommended option, keep them out — pm:answers.md "keep as it is: the skill library keeps its own entry point and stays out of the @ menu, and the skill chip keeps working from where it is". Apoorva Ankit on 2026-11-28. Nothing is built or unbuilt: the two doors are deliberate, so chat-thread.compose-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out and chat-thread.ask.r.a-picked-skill-is-loaded both stand, and the collision is settled as two entry points rather than one
+answer: the recommended option, keep them out — pm:answers.md "keep as it is: the skill library keeps its own entry point and stays out of the @ menu, and the skill chip keeps working from where it is". Apoorva Ankit on 2026-11-28. Nothing is built or unbuilt: the two doors are deliberate, so chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out and chat-thread.ask.r.a-picked-skill-is-loaded both stand, and the collision is settled as two entry points rather than one
 ```
 
 ```question
@@ -156,7 +159,7 @@ door: two-way
 level: main
 who: the PM team
 status: answered
-answer: the recommended option, say it when they run it — pm:answers.md "say it when they run it: the reply names what was skipped and why, so a reader of a shared prompt can tell a thin answer from a blocked one". Apoorva Ankit on 2026-11-28. Carried by chat-thread.compose-an-ask.r.a-shared-prompt-says-what-the-reader-could-not-reach. It sits with her ruling of 2026-11-18 that reads use the signed-in person's own permissions everywhere: the permissions do not change, only whether the reader is told they bit
+answer: the recommended option, say it when they run it — pm:answers.md "say it when they run it: the reply names what was skipped and why, so a reader of a shared prompt can tell a thin answer from a blocked one". Apoorva Ankit on 2026-11-28. Carried by chat-thread.use-the-prompt-library.r.a-shared-prompt-says-what-the-reader-could-not-reach. It sits with her ruling of 2026-11-18 that reads use the signed-in person's own permissions everywhere: the permissions do not change, only whether the reader is told they bit
 ```
 
 ```question
@@ -224,5 +227,5 @@ door: one-way
 level: main
 who: the PM, Apoorva Ankit
 status: answered
-answer: the second option, anyone on the legal side — pm:answers.md "any role can create and edit prompts: no gate on replacing, so any legal person's shared copy replaces the house prompt for everyone it reaches and the last share wins". Apoorva Ankit on 2026-11-28. Not the recommended option, and she chose it after being shown in those words that it lets a Junior overwrite the firm's standard prompt for the whole workspace with nobody's approval, and that the firm cannot take it back. Carried by chat-thread.compose-an-ask.r.a-shared-copy-replaces-the-house-prompt-for-its-readers under dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches
+answer: the second option, anyone on the legal side — pm:answers.md "any role can create and edit prompts: no gate on replacing, so any legal person's shared copy replaces the house prompt for everyone it reaches and the last share wins". Apoorva Ankit on 2026-11-28. Not the recommended option, and she chose it after being shown in those words that it lets a Junior overwrite the firm's standard prompt for the whole workspace with nobody's approval, and that the firm cannot take it back. Carried by chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers under dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches
 ```

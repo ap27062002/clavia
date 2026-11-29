@@ -22,7 +22,7 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-28
 answers: [q.chat-composer-what-a-saved-prompt-is-stored-as]
-changes: [chat-thread.compose-an-ask.r.a-shared-prompt-is-shared-to-use-and-never-to-edit]
+changes: [chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit]
 may_change_if: the PM wants a shared prompt frozen at the moment it was shared
 ```
 
