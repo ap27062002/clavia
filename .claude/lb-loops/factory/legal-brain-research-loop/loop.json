@@ -1,0 +1,471 @@
+{
+  "id": "e_6b0be90053d2da44f061a9b2",
+  "properties": {
+    "outputs": {
+      "file": "steps.write.output.path",
+      "pr": "steps.create_pr.output",
+      "report": "steps.report.output.report"
+    },
+    "goal": "One feature of Legal Brain has one research file in prd-work/research/: our side read first, what Harvey and Legora do from public sources (every claim with a URL and a read date), how Clavia could do it our own way, the libraries it may need with a pick, and the questions the PM must answer; opened as one draft PR with only that file and linked on the ticket for the PM; or stopped with one plain-words report saying why.",
+    "kind": "PIPELINE",
+    "description": "Research one Legal Brain feature before the book decides it: read our book pages, PM words and code, read what Harvey and Legora publicly show, write our own way (screens, frontend or backend, one-way doors), compare libraries (licence, price, React fit, upkeep, size, self-hosting), and write one prd-work/research file whose PM questions carry the research into the book. Opens one draft PR with that file only and comments it on the ticket for the PM. Never decides a rule, never changes app/, backend/ or prd/.",
+    "control": "ENGINE",
+    "doneWhen": [
+      {
+        "type": "PREDICATE",
+        "expression": "report.report != null"
+      }
+    ],
+    "stopWhen": {
+      "maxWallClockMillis": 3600000,
+      "maxPasses": 1,
+      "maxCostUsd": 10,
+      "noProgressPasses": 1
+    },
+    "triggers": [
+      {
+        "loopFinished": false,
+        "id": "t1",
+        "event": false,
+        "type": "MANUAL",
+        "watch": false,
+        "scheduled": false
+      }
+    ],
+    "observe": {
+      "notify": {
+        "on": [
+          "needs_human",
+          "done",
+          "stopped",
+          "failed"
+        ],
+        "via": [
+          "in_app"
+        ]
+      }
+    },
+    "agents": {
+      "analyst": "coding_explorer_agent",
+      "coder": "coding_coder_agent",
+      "investigator": "coding_explorer_agent",
+      "judge": "loop_judge_agent",
+      "lead": "coding_coder_agent",
+      "live-tester": "coding_live_tester_agent",
+      "reviewer": "coding_reviewer_agent",
+      "runner": "coding_coordinator_agent",
+      "tester": "coding_test_writer_agent",
+      "writer": "coding_docs_agent"
+    },
+    "input": {
+      "task": {
+        "type": "text",
+        "required": true,
+        "description": "the feature in plain words, or the ticket key LB-n with its title and text"
+      },
+      "key": {
+        "type": "text",
+        "description": "the ticket key, LB-n; the PR is linked and commented there"
+      },
+      "feature": {
+        "type": "text",
+        "description": "a short slug for the file name, e.g. clause-library; worked out from the task when empty"
+      },
+      "competitors": {
+        "type": "text",
+        "default": "Harvey, Legora",
+        "description": "the products to read, comma separated, at most 3"
+      },
+      "dryRun": {
+        "type": "text",
+        "default": "true",
+        "description": "true: research and write the file in the sandbox only; no PR, no ticket writes"
+      }
+    },
+    "approvals": [
+      {
+        "action": "push"
+      }
+    ],
+    "name": "legal-brain-research-loop",
+    "iteration": {
+      "context": "FRESH",
+      "steps": [
+        {
+          "type": "STAGE",
+          "name": "checkout",
+          "command": "set -e\nmkdir -p .loop/research\n# keep .loop/ out of git, as sandbox-setup.sh does (this loop does not run it)\nX=$(git rev-parse --git-path info/exclude); mkdir -p \"$(dirname \"$X\")\"; grep -qx '.loop/' \"$X\" 2>/dev/null || echo '.loop/' >> \"$X\"\nR=$(git rev-parse --show-toplevel 2>/dev/null || pwd)\nB=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo none)\nS=$(git rev-parse HEAD 2>/dev/null || echo none)\nD=$(date -u +%F)\n# can this sandbox reach the public web? one GET per site, 20 s each; 000 = no answer\ncode() { c=$(curl -s -L -o /dev/null -w '%{http_code}' --max-time 20 \"$1\" 2>/dev/null) || true; echo \"${c:-000}\"; }\nH=$(code https://www.harvey.ai/); L=$(code https://legora.com/); N=$(code https://registry.npmjs.org/react)\nW=false; case \"$H$L$N\" in *200*) W=true;; esac\nprintf '{\"ready\": true, \"root\": \"%s\", \"branch\": \"%s\", \"sha\": \"%s\", \"date\": \"%s\", \"web\": %s, \"webCodes\": {\"harvey\": \"%s\", \"legora\": \"%s\", \"npm\": \"%s\"}, \"dryRun\": \"%s\"}\\n' \"$R\" \"$B\" \"$S\" \"$D\" \"$W\" \"$H\" \"$L\" \"$N\" \"{{input.dryRun}}\" > .loop/checkout.json\ncat .loop/checkout.json",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "parse": ".loop/checkout.json",
+          "retries": 1,
+          "proof": {
+            "check": "output.ready == true",
+            "evidence": "the run's own checkout, today's date, and whether the sandbox reached harvey.ai, legora.com and the npm registry"
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_get",
+          "when": "input.key != null && input.key != ''",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "get_issues",
+              "record": {
+                "issues": [
+                  "{{input.key}}"
+                ],
+                "fields": [
+                  "description",
+                  "links",
+                  "customFields",
+                  "parent"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "read",
+          "run": "investigator",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "slug",
+              "part",
+              "stop"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-research-loop, step \"read\". Open .claude/lb-loops/steps/research/read.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nTicket key: {{input.key}}. Feature slug given: {{input.feature}}. Competitors: {{input.competitors}}.\nTicket now: {{steps.ticket_get.output}}\ndate: {{steps.checkout.output.date}}"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "competitors",
+          "run": "coder",
+          "retries": 1,
+          "when": "read.stop != true && read.slug != null",
+          "outputSchema": {
+            "required": [
+              "competitors",
+              "stop"
+            ]
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "with": "Loop legal-brain-research-loop, step \"competitors\". Open .claude/lb-loops/steps/research/competitors.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nFeature: {{steps.read.output.feature}}\nWhat to find out: {{steps.read.output.researchQuestions}}\nEarlier research to reuse: {{steps.read.output.earlier}}\nCompetitors: {{input.competitors}}\ndate: {{steps.checkout.output.date}}\nWeb probe: web {{steps.checkout.output.web}}, codes {{steps.checkout.output.webCodes}}"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "our_way",
+          "run": "investigator",
+          "retries": 1,
+          "when": "read.stop != true && read.slug != null && competitors.stop != true",
+          "outputSchema": {
+            "required": [
+              "screens",
+              "needsLibrary",
+              "stop"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-research-loop, step \"our_way\". Open .claude/lb-loops/steps/research/our_way.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nOur side: {{steps.read.output}}\nCompetitors: {{steps.competitors.output.competitors}}"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "libraries",
+          "run": "coder",
+          "retries": 1,
+          "when": "our_way.needsLibrary == true && our_way.stop != true",
+          "outputSchema": {
+            "required": [
+              "candidates",
+              "pick",
+              "stop"
+            ]
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "with": "Loop legal-brain-research-loop, step \"libraries\". Open .claude/lb-loops/steps/research/libraries.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nFeature: {{steps.read.output.feature}}\nWhat the library must do: {{steps.our_way.output.libraryNeed}}\nOur way: {{steps.our_way.output.summary}}\ndate: {{steps.checkout.output.date}}\nWeb probe: web {{steps.checkout.output.web}}, codes {{steps.checkout.output.webCodes}}"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "write",
+          "run": "coder",
+          "retries": 1,
+          "when": "read.stop != true && read.slug != null && competitors.stop != true && our_way.stop != true && libraries.stop != true",
+          "outputSchema": {
+            "required": [
+              "path",
+              "stop"
+            ]
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "with": "Loop legal-brain-research-loop, step \"write\". Open .claude/lb-loops/steps/research/write.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nTicket key: {{input.key}}\ndate: {{steps.checkout.output.date}}\nOur side: {{steps.read.output}}\nCompetitors: {{steps.competitors.output}}\nOur way: {{steps.our_way.output}}\nLibraries: {{steps.libraries.output}}"
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_candidate",
+          "when": "write.path != null && write.stop != true && input.dryRun != 'true'",
+          "retries": 1,
+          "parse": ".loop/pr-candidate.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop\ngit fetch -q origin main 2>/dev/null || true\nF=$(git diff --name-only origin/main...HEAD -- | sort -u)\nN=$(printf '%s\\n' \"$F\" | grep -c . || true)\nO=false; if [ \"$N\" = \"1\" ] && printf '%s\\n' \"$F\" | grep -q '^prd-work/research/[^/]*\\.md$'; then O=true; fi\nH=false; [ \"$N\" != \"0\" ] && H=true\nprintf '{\"hasChange\": %s, \"onlyResearch\": %s, \"files\": %s, \"file\": \"%s\", \"base\": \"main\"}\\n' \"$H\" \"$O\" \"$N\" \"$(printf '%s' \"$F\" | head -1)\" > .loop/pr-candidate.json\ncat .loop/pr-candidate.json",
+          "gitCredential": true
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_branch",
+          "when": "pr_candidate.hasChange == true && pr_candidate.onlyResearch == true",
+          "retries": 1,
+          "parse": ".loop/pr-branch.json",
+          "push": "chore/loop-{{runId}}",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "command": "mkdir -p .loop; git checkout -q -B chore/loop-{{runId}} HEAD || exit 3; F=$(git diff --name-only origin/main...chore/loop-{{runId}} | head -1); printf '{\"branch\": \"chore/loop-{{runId}}\", \"file\": \"%s\", \"fileUrl\": \"https://github.com/unify-apps/legal-brain/blob/chore/loop-{{runId}}/%s\"}' \"$F\" \"$F\" > .loop/pr-branch.json; cat .loop/pr-branch.json"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "pr_text",
+          "run": "writer",
+          "retries": 1,
+          "when": "pr_branch.branch != null",
+          "outputSchema": {
+            "required": [
+              "title",
+              "body"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-research-loop, step \"pr_text\". Open .claude/lb-loops/steps/research/pr_text.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket key: {{input.key}}\nFile: {{steps.write.output.path}}\nWritten: {{steps.write.output}}\nOur side: {{steps.read.output.feature}} {{steps.read.output.bookIds}}"
+        },
+        {
+          "type": "ACTION",
+          "name": "create_pr",
+          "when": "pr_branch.branch != null && pr_text.title != null",
+          "action": {
+            "appName": "git_by_unifyapps",
+            "resourceName": "git_by_unifyapps_create_pull_request",
+            "continueOnError": true,
+            "inputs": {
+              "connectionId": "{{scope.workspaceGitConnectionId}}",
+              "sessionId": "{{scope.workspaceSessionId}}",
+              "headBranch": "chore/loop-{{runId}}",
+              "baseBranch": "main",
+              "title": "{{steps.pr_text.output.title}}",
+              "body": "{{steps.pr_text.output.body}}",
+              "draft": "true"
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_read",
+          "when": "pr_text.title != null && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "get_issues",
+              "record": {
+                "issues": [
+                  "{{input.key}}"
+                ],
+                "fields": [
+                  "links"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "ticket_note",
+          "run": "writer",
+          "retries": 1,
+          "when": "pr_text.title != null && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "outputSchema": {
+            "required": [
+              "addLink",
+              "links",
+              "body"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-research-loop, step \"ticket_note\". Open .claude/lb-loops/steps/research/ticket_note.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nTicket now: {{steps.ticket_read.output}}\nPR: {{steps.create_pr.output}}\nFile link: {{steps.pr_branch.output.fileUrl}}\nWritten: {{steps.write.output}}\nrunId: {{runId}}"
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_comment",
+          "when": "ticket_note.body != null && ticket_note.body != ''",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "create_comments",
+              "record": {
+                "comments": [
+                  {
+                    "issue": "{{input.key}}",
+                    "body": "{{steps.ticket_note.output.body}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_link",
+          "when": "ticket_note.addLink == true",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "links": "{{steps.ticket_note.output.links}}"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "report",
+          "run": "writer",
+          "retries": 1,
+          "outputSchema": {
+            "required": [
+              "report"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "with": "Loop legal-brain-research-loop, step \"report\". Open .claude/lb-loops/steps/research/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nWeb probe: {{steps.checkout.output}}\nOur side: {{steps.read.output}}\nCompetitors: {{steps.competitors.output.stop}} {{steps.competitors.output.why}} {{steps.competitors.output.notChecked}}\nOur way: {{steps.our_way.output.stop}} {{steps.our_way.output.why}}\nLibraries: {{steps.libraries.output.pick}} {{steps.libraries.output.stop}} {{steps.libraries.output.why}}\nWritten: {{steps.write.output}}\nPR candidate: {{steps.pr_candidate.output}}\nPR: {{steps.create_pr.output}}\nTicket note: comment {{steps.ticket_comment.output}}; link {{steps.ticket_link.output}}\ndryRun: {{input.dryRun}}"
+        },
+        {
+          "afterRun": true,
+          "inputs": {
+            "defaultTools": {
+              "rememberFact": true
+            }
+          },
+          "name": "remember",
+          "outputSchema": {
+            "required": [
+              "remembered"
+            ]
+          },
+          "retries": 1,
+          "run": "writer",
+          "tools": {
+            "mode": "read-only"
+          },
+          "type": "AGENT_TURN",
+          "with": "Loop legal-brain-research-loop, step \"remember\". Open .claude/lb-loops/steps/research/remember.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows."
+        }
+      ]
+    },
+    "defaultScope": [
+      {
+        "kind": "repository",
+        "key": "repo_f5e6269b2f97c684f122570d3f745e59c1304823",
+        "workspace": "e_6afc21a42f94fa6a745d5434"
+      }
+    ],
+    "status": "ACTIVE"
+  }
+}

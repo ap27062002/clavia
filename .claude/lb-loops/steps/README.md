@@ -1,7 +1,7 @@
 # What each AI Factory loop step does
 
 One file per step: `<loop>/<step>.md` (build = legal-brain-build-loop, triage = legal-brain-triage-loop,
-sweep = legal-brain-sweep-loop). On AI Factory each step holds only a pointer to its file and a FACTS block,
+sweep = legal-brain-sweep-loop, research = legal-brain-research-loop). On AI Factory each step holds only a pointer to its file and a FACTS block,
 the run's values that AI Factory fills in. Every run clones `main`, so:
 
 | to change | edit | live when |

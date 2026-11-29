@@ -9,9 +9,19 @@ check reads (`routes.json` in `unify-apps/ai-frontend-engineer` lists this folde
 | `legal-brain-triage-loop` | `e_6b0b0a6ad8aa736e989a349b` | the router (`LB-`), the sweep, by hand with a ticket, Slack link or text |
 | `legal-brain-build-loop` | `e_6b0b103709ddfd3dc5532c86` | the Frontend Router (`LB-` UI), triage after a confirmed cause, the sweep, by hand |
 | `legal-brain-sweep-loop` | `e_6b0b10da09ddfd3dc553363a` | by hand only, to clear one person's board now |
+| `legal-brain-research-loop` | `e_6b0be90053d2da44f061a9b2` | by hand, with a feature: an LB key or plain words |
 
-All three run on `unify-apps/legal-brain` in workspace `e_6afc21a42f94fa6a745d5434` and follow the repo's own
+All of them run on `unify-apps/legal-brain` in workspace `e_6afc21a42f94fa6a745d5434` and follow the repo's own
 `.claude/commands/lb-*-loop.md`. They default to `dryRun` true.
+
+**The research loop** needs no app install, dev server or browser: its `checkout` stage only probes the web (one GET
+to harvey.ai, legora.com and the npm registry, saved as `web` and `webCodes` in `.loop/checkout.json`). Its web steps
+(`competitors`, `libraries`) run as `coder`, the one agent with a shell, so they can `curl` a public page when the
+agent has no web tool of its own. **Web access on AI Factory sandboxes is unverified**: outbound HTTPS is known to work
+for the Playwright download in `chrome-ensure.sh`, but no step has read a public web page yet, and no agent in
+`agents` is known to carry a web search or fetch tool. The first dry run proves it; when the web is not reached the
+step stops with why and never writes from memory. `factory.mjs` skips a loop with no `id`: create it on AI Factory
+by hand first, put its id in `loop.json`, then `pull`.
 
 ## In the sandbox
 

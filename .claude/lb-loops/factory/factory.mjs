@@ -33,6 +33,8 @@ const loops = readdirSync(here, { withFileTypes: true })
 
 for (const { name, file } of loops) {
   const local = JSON.parse(readFileSync(file, 'utf8'))
+  // a loop not made on AI Factory yet has no id: create it there by hand, then pull to write its id
+  if (!local.id) { console.log(`skipped ${name}: no id yet (not created on AI Factory)`); continue }
   const live = await http('GET', `/${local.id}`)
   if (cmd === 'pull') {
     writeFileSync(file, JSON.stringify({ id: live.id, properties: strip(live.properties) }, null, 2) + '\n')

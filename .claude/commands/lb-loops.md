@@ -1,5 +1,5 @@
 ---
-description: 'Entry point for the Legal Brain loops. Say what you need in plain words (a ticket link, a bug, "sweep my tickets", "test this on QA", "learn from LB-n") and it routes to the right lb loop: lb-ticket-loop, lb-sweep-loop, lb-triage-loop, lb-test-loop, lb-improve-loop or lb-build-loop. Lists the loops when called with nothing.'
+description: 'Entry point for the Legal Brain loops. Say what you need in plain words (a ticket link, a bug, "sweep my tickets", "test this on QA", "learn from LB-n") and it routes to the right lb loop: lb-ticket-loop, lb-sweep-loop, lb-triage-loop, lb-test-loop, lb-improve-loop, lb-research-loop or lb-build-loop. Lists the loops when called with nothing.'
 argument-hint: "[what you need, an LB ticket or link, or nothing to list the loops]"
 ---
 
@@ -21,6 +21,7 @@ fixed facts, the rules that never bend (from `CLAUDE.md`), the verdict table, th
 | `lb-test-loop` | `/lb-test-loop <LB-n \| feat.x \| ids \| owed> [--tenant qa\|orbit] [--qa-run]` | runs the book's agreed proof rows on the tenant by hand in a browser, then makes and runs the Test Studio cases, writes each row's last run in a PR; failures are fixed (dev) or filed (`--qa-run`) | a sign-in, the create loop's one-time run contract |
 | `lb-improve-loop` | `/lb-improve-loop <LB-n \| this \| --since N> [--dry-run]` | reads finished runs, finds each miss's root cause, fixes the rule in its one home, proves it, logs it | an upstream product-book change (drafted, filed on a yes) |
 | `lb-build-loop` | `/lb-build-loop LB-n "<what to change>" [--worker \| --finish <PR>]` | the one build engine the others call: worktree, slice first, change, checks, browser, review, merge | a one-way door found while building |
+| `lb-research-loop` | `/lb-research-loop <LB-n \| feature words> [--feature <slug>] [--competitors "Harvey, Legora"] [--no-pr]` | before the book decides a feature: our side first, then what Harvey and Legora show in public, our own way, the libraries with a pick, as one `prd-work/research` file and PM questions in a PR linked on the ticket | never; the PM answers its questions later |
 
 ```mermaid
 flowchart LR
@@ -49,6 +50,7 @@ passing the request through:
 | "debug", "why", "root cause", "QA rejected", "works on orbit not QA", a failing run | `lb-triage-loop` |
 | "test on QA", "live test owed", "run the proofs", "E2E tests" | `lb-test-loop` |
 | "learn from", "improve the loop", "why did this go wrong, fix it for next time" | `lb-improve-loop` |
+| "research", "how do Harvey / Legora do it", "competitors", "which library" | `lb-research-loop` |
 | a change already decided, with its ticket | `lb-build-loop` |
 
 ## Where things live
@@ -62,7 +64,7 @@ passing the request through:
 | `.claude/lb-loops/scripts/sync_main.sh` | `sync_main.sh <worktree>`: merge `origin/main`, settle the book's generated files, check changed pages |
 | `.claude/lb-loops/scripts/pick_rows.py` | `pick_rows.py --ticket LB-n \| --feature \| --ids \| --proof \| --slice`: the proof rows one test run checks, as the nightly plan's files |
 | `.claude/lb-loops/scripts/find_runs.py` | `find_runs.py LB-n \| --session <id> \| --since <days>`: evidence digests of past runs |
-| `.claude/lb-loops/factory/` | the AI Factory copies: `legal-brain-triage-loop`, `legal-brain-build-loop`, `legal-brain-sweep-loop` (`loop.json` + `SKILL.md` each); `factory.mjs pull \| push` keeps them and AI Factory the same |
+| `.claude/lb-loops/factory/` | the AI Factory copies: `legal-brain-triage-loop`, `legal-brain-build-loop`, `legal-brain-sweep-loop`, `legal-brain-research-loop` (`loop.json` + `SKILL.md` each); `factory.mjs pull \| push` keeps them and AI Factory the same |
 
 The loops are commands, not skills: `.claude/skills/` is the product-book copy and its push check refuses
 anything added by hand. Per-person state stays out of the repo: `~/.lb-sweep/` (sweep state and reports) and
