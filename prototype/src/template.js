@@ -149,6 +149,21 @@ function tpTurn(ask) {
       });
     }
   }
+  /* a channel, a DM or a mail thread is confirmed twice before
+     anything in it is read \u2014 the same gate the redline journey
+     uses, because it is the same danger */
+  if (!ask.chanSeen && typeof rdConfirmChannel === 'function') {
+    const where = [ask.tplFile, ask.valFile].find(x => x && rdChannelOf(x));
+    if (where) {
+      return rdConfirmChannel({ ...ask, docs: [where] }, where, (next) => {
+        const got = next.docs[0];
+        const asVals = tpLooksLikeValues(got);
+        tpTurn({ ...ask, chanSeen: true,
+          tplFile: asVals ? ask.tplFile === where ? null : ask.tplFile : got,
+          valFile: asVals ? got : (ask.valFile === where ? null : ask.valFile) });
+      });
+    }
+  }
   if (ask.make) return tpMake(ask);
   if (ask.tplFile && !ask.tpl) return tpFromFile(ask);
   const tpl = ask.tpl || null;
@@ -179,8 +194,20 @@ function tpFromFile(ask) {
       sub: `${(tpl.fields || []).length} fields`,
       from: 'one', ask, tpl,
       rows: [
-        ...(tpl.body || []).filter(b => b.h).slice(0, 6).map(b => ({
-          name: b.h, text: '', role: 'fixed', why: 'carried word for word' })),
+        /* the heading alone says nothing about what is in the
+           clause, and what is in the clause is the thing being
+           called fixed */
+        ...(tpl.body || []).filter(b => b.h).slice(0, 6).map((b, i, arr) => {
+          const at = (tpl.body || []).indexOf(b);
+          const next = (tpl.body || []).slice(at + 1).find(x => x.p);
+          /* a placeholder shown as {{term_years}} is the template's
+             own plumbing; what belongs on the page is the field it
+             stands for */
+          const plain = next ? String(next.p).replace(/\{\{([a-z0-9_]+)\}\}/gi,
+            (_, k) => '[' + ((tpl.fields || []).find(f => f.key === k)?.label || k) + ']') : '';
+          return { name: b.h, text: plain.slice(0, 110),
+            role: 'fixed', why: 'carried word for word' };
+        }),
         ...(tpl.fields || []).map(f => ({
           name: f.label, text: f.hint || '', role: 'field',
           why: 'different in every one of these' })),
@@ -564,6 +591,40 @@ const TP_ROLE = {
   out: { label: 'Left out', note: 'Not carried into the template.' },
 };
 
+/* ── our words, explaining themselves ───────────────────────────
+   "Fixed text" and "a field" are ours, not a lawyer's. They look
+   self-evident and they are not: the question is not whether the
+   words change but whether they change *per deal*, and the cost of
+   reading that wrong runs in opposite directions. So each one says
+   what it means, what happens to it, and what it costs to get
+   wrong \u2014 on hover, where the word is.
+------------------------------------------------------------------ */
+const TP_ROLE_SAY = {
+  fixed: ['Carried into every document word for word, and never asked about.',
+    'If it should have been a field, the first draft carries the last deal\u2019s '
+    + 'counterparty, their term and their numbers \u2014 and it looks finished.'],
+  field: ['Left blank in the template and asked for each time, or filled from the record '
+    + 'when the record holds it.',
+    'If it should have been fixed, every drafter is asked a question that has one right '
+    + 'answer, and sooner or later one of them gets it wrong.'],
+  alt: ['Kept beside the clause, not in it. Swapped in for the deals that need it, and '
+    + 'never drafted by default.',
+    'It is where a playbook\u2019s fallback wording goes, so a concession we have already '
+    + 'agreed to is one click away rather than written from scratch.'],
+  out: ['Not carried into the template at all.',
+    'The right answer for the bits of somebody else\u2019s document that were about their '
+    + 'deal \u2014 their signature block, their schedule of fees.'],
+};
+function tpRoleCard(k) {
+  const r = TP_ROLE[k]; const say = TP_ROLE_SAY[k];
+  if (!r || !say) return null;
+  return h('div', {},
+    h('p', { class: 'rd-hov-t' }, r.label),
+    h('p', { class: 'rd-hov-c' },
+      h('span', { class: 'rd-hov-k' }, 'What we mean by it'), say[0]),
+    h('p', { class: 'rd-hov-x' }, say[1]));
+}
+
 function tpSplit(from, docs, pbs) {
   const pb = pbs[0] || (typeof rdPlaybooks === 'function' ? rdPlaybooks()[0] : null);
   const cl = (pb?.clauses || []).slice(0, 8);
@@ -601,8 +662,16 @@ function renderFields(a) {
     el.append(h('div', { class: 'mp-head' },
       h('h2', { class: 'mp-t' }, 'What becomes a field'),
       h('p', { class: 'mp-s' }, `${n('fixed')} passages read as fixed, ${n('field')} as `
-        + `fields${n('alt') ? `, ${n('alt')} kept as alternatives` : ''}. Everything drafted `
-        + 'from this template inherits the split, so it is worth a minute now.')));
+        + `fields${n('alt') ? `, ${n('alt')} kept as alternatives` : ''}. `
+        + 'Fixed text is carried word for word and never asked about; a field is left blank '
+        + 'and filled per deal. The underlined words are ours \u2014 hover one to see what '
+        + 'each costs to get wrong. Everything drafted from this template inherits the '
+        + 'split.'
+        + (a.ask?.valFile
+          /* where the values are already in hand, the two surfaces
+             are one sequence and should read as one */
+          ? ` After this I will show you which value in \u201c${a.ask.valFile}\u201d answers `
+            + 'which of these fields.' : ''))));
     el.append(h('div', { class: 'mp-list' }, ...rows.map((r) => {
       const pick = h('button', {
         class: 'mp-pick' + (r.role === 'out' ? ' is-none' : ''), type: 'button',
@@ -616,6 +685,9 @@ function renderFields(a) {
         },
       }, h('span', { class: 'mp-con' }, TP_ROLE[r.role].label),
         h('span', { class: 'caret', 'aria-hidden': 'true' }));
+      /* the same promise the playbook's rungs make: there is more
+         here if you look */
+      if (typeof rdHover === 'function') rdHover(pick, () => tpRoleCard(r.role));
       return h('div', { class: 'rd-map-row mp-wide' + (r.role === 'out' ? ' is-none' : '')
           + (r.fixed ? ' is-fixed' : '') },
         h('span', { class: 'rd-map-rung mp-sent' }, r.name,

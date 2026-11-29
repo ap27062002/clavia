@@ -497,6 +497,39 @@ const RD_CHANNELS = {
       { name: 'Harbor Retail — DPA.docx', who: 'Meera Nair', when: 'yesterday',
         text: 'Harbor sent this version. Can you run it against the DPA playbook?' },
     ] },
+  /* ── and the mail threads ──────────────────────────────────
+     An email thread is a channel with two people in it. Same
+     danger, in a worse place: a thread is twelve messages long,
+     three of them carry a version of the agreement, and the one
+     that is right is the one somebody described in a sentence
+     rather than the one with the newest timestamp.
+
+     So a thread gets the same two confirmations as a channel, and
+     one extra thing is said: whether what we are using is an
+     attachment or something written in the body, because those
+     are read differently and mistaking one for the other is how
+     an agent drafts from a signature block. */
+  'Re: Birch Labs pilot — NDA attached': { app: 'outlook', thread: true,
+    channel: 'that thread with Birch Labs', files: [
+      { name: 'Birch Labs — Mutual NDA.docx', who: 'Sofia Marsh at Birch Labs',
+        when: 'Tuesday, 09:12', text: 'Our standard NDA for the pilot \u2014 shout if anything is off.' },
+    ] },
+  'Re: Our standard NDA — template attached': { app: 'outlook', thread: true,
+    channel: 'that thread with outside counsel', files: [
+      { name: 'Mutual NDA — firm precedent.docx', who: 'Dana Whitfield',
+        when: 'last Thursday', text: 'The form we use for pilots. Worth keeping.' },
+    ] },
+  'Re: Northwind — deal sheet attached': { app: 'outlook', thread: true,
+    channel: 'that thread with the deal desk', files: [
+      { name: 'Northwind — deal sheet.xlsx', who: 'Priya Raman', when: 'this morning',
+        text: 'Numbers for the Northwind NDA, as agreed on the call.' },
+    ] },
+  'Re: Northwind — details for the NDA': { app: 'outlook', thread: true,
+    channel: 'that thread with the deal desk', files: [
+      { name: 'Re: Northwind — details for the NDA', body: true, who: 'Priya Raman',
+        when: 'this morning',
+        text: 'The details are written in the message itself \u2014 no attachment.' },
+    ] },
   '#deal-desk (Teams)': { app: 'teams', channel: '#deal-desk', files: [
     { name: 'Mutual NDA — firm precedent.docx', who: 'Dana Whitfield',
       when: '2 days ago', text: 'Outside counsel\u2019s NDA form, for the Birch pilot.' },
@@ -1162,9 +1195,18 @@ function rdConfirmChannel(ask, label, then) {
     if (ch.files.length === 1) {
       const f = ch.files[0];
       return rdPick({
-        title: `Use \u201c${f.name}\u201d from ${ch.channel}?`,
-        body: `${f.who} posted it ${f.when}: \u201c${f.text}\u201d. It is the only document `
-          + 'in that channel I can see, which is not the same as it being the right one.',
+        title: f.body ? 'Use the details written in that message?'
+          : `Use \u201c${f.name}\u201d from ${ch.channel}?`,
+        body: `${f.who} ${ch.thread ? 'sent it' : 'posted it'} ${f.when}: `
+          + `\u201c${f.text}\u201d. `
+          + (f.body
+            /* a body and an attachment are read differently, and
+               mistaking one for the other is how an agent drafts
+               from a signature block */
+            ? 'It is written in the message rather than attached, so I will read the '
+              + 'sentences and show you what I took from each one.'
+            : `It is the only document in that ${place} I can see, which is not the same `
+              + 'as it being the right one.'),
         options: [
           { label: 'Yes, that one', note: 'Everything after this is about that document.' },
           { label: 'No \u2014 I will attach it', note: 'Nothing is read, and nothing is assumed.' },
@@ -1185,8 +1227,10 @@ function rdConfirmChannel(ask, label, then) {
     });
   };
 
+  const place = ch.thread ? 'email thread' : ch.dm ? 'chat' : 'channel';
   rdPick({
-    title: ch.dm ? `Look in ${ch.channel}?` : `Is ${ch.channel} the right place to look?`,
+    title: ch.thread ? `Is that the right email thread?`
+      : ch.dm ? `Look in ${ch.channel}?` : `Is ${ch.channel} the right place to look?`,
     body: `${ch.app === 'slack' ? 'Slack' : 'Teams'} \u00b7 ${ch.files.length} `
       + `document${ch.files.length === 1 ? '' : 's'} I can see there. `
       + (ch.dm
@@ -1194,12 +1238,15 @@ function rdConfirmChannel(ask, label, then) {
            folder, and reading one is not the same kind of act */
         ? 'That is a private conversation, so I will read the one document you point at '
           + 'and nothing else in it.'
+        : ch.thread
+        ? `${ch.channel[0].toUpperCase() + ch.channel.slice(1)}. A thread is long and the `
+          + 'right version is rarely the newest one in it, so I will not pick for you.'
         : 'A channel is not a folder: it holds the draft, the markup and the one somebody '
           + 'was asking a question about, and they look alike in a list.'),
     options: [
-      { label: ch.dm ? 'Yes, that chat' : `Yes, ${ch.channel}`,
+      { label: ch.dm ? 'Yes, that chat' : ch.thread ? 'Yes, that thread' : `Yes, ${ch.channel}`,
         note: ch.dm ? 'Then I will ask which document in it, and read only that.'
-          : 'Then I will ask which document in it.' },
+          : `Then I will ask which document in the ${place}.` },
       { label: 'No, somewhere else', note: 'Attach it or name the channel, and I will start there.' },
     ],
     note: (i) => i === 0 ? `Looking in ${ch.channel}.` : 'Waiting for where to look.',
@@ -4010,7 +4057,8 @@ function rdTurn(prompt, ask) {
   /* a channel holds more than one document, and the ask that
      brought us here named none of them */
   if (!ask.chanSeen) {
-    const ch = (ask.docs || []).find(d => rdChannelOf(d));
+    const ch = [...(ask.docs || []), ...(ask.pbs || []).map(b => b.file)]
+      .filter(Boolean).find(d => rdChannelOf(d));
     if (ch) return rdConfirmChannel(ask, ch, (next) => rdTurn(prompt, next));
   }
   if (ask.needs && (!ask.doc || !ask.pb)) return rdGather(prompt, ask);
