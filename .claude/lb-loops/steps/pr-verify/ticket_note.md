@@ -21,7 +21,7 @@ DO:
    - comment: "🤖 legal-brain-pr-verify-loop: PR couldn't be found. Details are at the end of the description." (one line)
    NOPR wins over DRY: it writes even when dryRun is "true", because nothing is merged.
 1. Merged from FACTS shows merged true: case MERGED.
-   - status "In QA". updateDescription false.
+   - status "In QA" only when PR info's base is main. A follow-up merged into another PR's branch: status "" (the ticket moves when that PR reaches main), and the comment says which PR now holds the fixes. updateDescription false.
    - comment: "🤖 legal-brain-pr-verify-loop: merged <PR url> (<merge sha>)." Then lines: Checked on the dev server before the PR (the repro), and after (each verify check: what was done and seen). Regression: green, which areas. Review: no blocker or major. How to test on QA: numbered steps.
 2. Otherwise: case BLOCKED.
    - status "Dev Blocked" when a gate failed on the PM or the book (G7), else "".
