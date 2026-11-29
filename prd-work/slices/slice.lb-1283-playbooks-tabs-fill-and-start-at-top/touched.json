@@ -1,0 +1,42 @@
+{
+ "slice": "slice.lb-1283-playbooks-tabs-fill-and-start-at-top",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-29T18:04:29Z",
+ "seeds": [
+  "feat.playbooks-list.scope.tabs",
+  "screen.playbooks-list-screen.tab-all",
+  "feat.playbooks-list.step.tab",
+  "feat.playbooks-list.scope.tabs",
+  "feat.playbooks-list.step.tab",
+  "screen.playbooks-list-screen.tab-all"
+ ],
+ "rows": [
+  {
+   "id": "feat.playbooks-list.scope.tabs",
+   "kind": "feature-row",
+   "page": "part-2-playbooks/feature-playbooks-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.playbooks-list.step.tab",
+   "kind": "feature-row",
+   "page": "part-2-playbooks/feature-playbooks-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.playbooks-list-screen.tab-all",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

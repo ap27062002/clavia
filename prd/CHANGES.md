@@ -8,6 +8,7 @@ status: draft
 # Changes
 
 One line per merged change note, newest first.
+- 2026-11-29: chg.2026-11-29.lb-1283-playbooks-tabs-fill-and-start-at-the-top — the Playbooks list's chosen tab is a filled pill with no line under it and a switch of tab starts the list again at its first row, both settled by engineering on Atlas LB-1283 (dec.2026-11-29.playbooks-tabs-fill-and-start-at-the-top, a two-way door).
 - 2026-11-29: chg.2026-11-29.template-page-proof-fixes — the rule for what Intake does with a template's field is homed in feat.use-template, and Jurisdiction and Language say they are picked from a list, never typed free words.
 - 2026-11-29: chg.2026-11-29.half-done-publish-has-no-test — the rule for a half-done publish is `unknown` until engineering says how a test can make the status write fail after the version write; the behaviour is unchanged.
 - 2026-11-29: chg.2026-11-29.split-template-publish — publishing a template held 12 edge rules, over the ticket limit for its edge ticket, so the Publish button and its box became legal-template-version.open-publish-box (6 rules, read only), and legal-template-version.publish keeps the publish itself (12 rules).

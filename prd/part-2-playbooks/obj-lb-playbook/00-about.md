@@ -942,7 +942,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time · The list reads every playbook, 200 at a time, and draws 25 more as you scroll
-**The system shall** read every playbook for the Playbooks list, 200 to a page, newest change first, to the total the first page states, show "Loading playbooks…" until every page answers, and draw 25 rows at a time as the person scrolls, with no line under the table that says how many, as Intake has none; the tabs, the status filter, the search and the sort all work in the browser on the whole read, so clearing them shows every playbook in it again.
+**The system shall** read every playbook for the Playbooks list, 200 to a page, newest change first, to the total the first page states, show "Loading playbooks…" until every page answers, and draw 25 rows at a time as the person scrolls, with no line under the table that says how many, as Intake has none; the tabs, the status filter, the search and the sort all work in the browser on the whole read, so clearing them shows every playbook in it again. The chosen tab **shall** be drawn as a filled pill, with no line drawn under it, and **when** a tab is chosen **the system shall** start the list again at its first row, since the new tab shows other rows (dec.2026-11-29.playbooks-tabs-fill-and-start-at-the-top).
 
 ```rule
 id: obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time
@@ -950,10 +950,10 @@ ears: ubiquitous
 uses: [obj-lb-playbook.c.may-see, obj-lb-playbook.c.sharing-is-on]
 cases: [loads-in-pieces, before-first-answer, filter-cleared]
 states: []
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-29.playbooks-tabs-fill-and-start-at-the-top
 questions: []
-examples: [obj-lb-playbook.x.sixty-playbooks-scroll-in]
+examples: [obj-lb-playbook.x.sixty-playbooks-scroll-in, obj-lb-playbook.x.a-tab-switch-starts-at-the-top]
 proofs: []
 sources:
   - fe:data/playbooks.ts "export const PLAYBOOKS_LIMIT = 200"
@@ -963,6 +963,8 @@ sources:
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "Loading playbooks…"
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "defaultSort={{ key: 'updated', dir: -1 }}"
   - pm:request-2026-11-02-infinite-scroll-lists.md "For both intake as well as the playbook."
+  - fe:clavia/clavia.css ".pb-tab-bar { display: none; }"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "rootRef.current?.closest('.view')?.scrollTo({ top: 0 })"
 ```
 
 Past 200 playbooks the list reads on to the end; only a read past 10000 playbooks, or one whose
@@ -985,6 +987,20 @@ then:
   - 25 rows show first, then 50, then all 60
   - no line under the table says how many are shown
   - the All tab counts 60 from the start
+proof: none
+```
+
+```example
+id: obj-lb-playbook.x.a-tab-switch-starts-at-the-top
+rules: [obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time]
+case: filter-cleared
+states: []
+given:
+  - Ana owns 60 playbooks and may see 40 of Priya's, so the All tab lists 100
+when: Ana opens the Playbooks list, scrolls past the first 50 rows, then presses the tab "Yours"
+then:
+  - the "Yours" tab is drawn as a filled pill, and no line is drawn under it
+  - the list shows Ana's own playbooks, at its first row, not where the All list was scrolled to
 proof: none
 ```
 

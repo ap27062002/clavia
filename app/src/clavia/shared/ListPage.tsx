@@ -1,8 +1,8 @@
 // The list page every Clavia module shares (playbooks.js pbList, modules.js
-// mxList): a sticky title with its New button, status tabs with counts and a
-// sliding underline, a search box, and a sortable table whose columns are spaced
-// evenly to fit (pbFit). The DOM and class names follow the reference one for
-// one so clavia.css lays it out identically.
+// mxList): a sticky title with its New button, status tabs with counts, a search
+// box, and a sortable table whose columns are spaced evenly to fit (pbFit). The
+// DOM and class names follow the reference one for one so clavia.css lays it out
+// identically.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PopMenu, { type GlyphKey } from '@/clavia/chat/PopMenu'
@@ -164,6 +164,11 @@ interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
   onNew?: (e: React.MouseEvent<HTMLButtonElement>) => void
   /** Adds the reference's `mx` class: the module pages (everything but Playbooks). */
   module?: boolean
+  /**
+   * The page's own root, for a page that needs to reach the scroller around it: a switch of
+   * tab starts the list again at its first row (LB-1283), through `closest('.view')`.
+   */
+  rootRef?: React.Ref<HTMLDivElement>
   children?: ReactNode
 }
 
@@ -248,9 +253,9 @@ export function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, 
   }, deps)
 }
 
-export default function ListPage<T>({ title, newLabel, onNew, module = false, children, ...table }: ListPageProps<T>) {
+export default function ListPage<T>({ title, newLabel, onNew, module = false, rootRef, children, ...table }: ListPageProps<T>) {
   return (
-    <div className={`pb${module ? ' mx' : ''} is-list`}>
+    <div className={`pb${module ? ' mx' : ''} is-list`} ref={rootRef}>
       <header className="lib-head pb-head">
         <h1 className="view-title">{title}</h1>
         {/* no onNew, no New button: a page may offer it only to some people (Playbooks' New Playbook) */}
@@ -313,7 +318,7 @@ export function ListTable<T>({
   const navigate = useNavigate()
   const allTabs = useMemo<ListTab<T>[]>(() => [{ key: 'all', label: allLabel, match: () => true }, ...tabs], [tabs, allLabel])
   const [ownTab, setOwnTab] = useState('all')
-  // controlled when the page passes a tab, so its read and the underline agree
+  // controlled when the page passes a tab, so its read and the chosen tab agree
   // with the tabs hidden, every row is shown: no tab the person cannot see narrows them
   const tab = hideTabs ? 'all' : (tabProp ?? ownTab)
   const setTab = (key: string) => (onTabChange ? onTabChange(key) : setOwnTab(key))
@@ -359,7 +364,7 @@ export function ListTable<T>({
   // a search that found nothing, said as one line under the table's head
   const lineOnly = !!noMatchLine && rows.length === 0 && query.trim() !== '' && !loading && !errorLabel
 
-  // the underline slides under the selected tab
+  // the bar that would slide under the selected tab (the CSS draws a filled pill instead)
   const tabsRef = useRef<HTMLDivElement>(null)
   const [bar, setBar] = useState<{ w: number; x: number; placed: boolean }>({ w: 0, x: 0, placed: false })
   useLayoutEffect(() => {

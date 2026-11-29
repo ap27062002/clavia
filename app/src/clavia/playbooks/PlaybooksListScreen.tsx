@@ -111,6 +111,14 @@ const CHEV = (
 export default function PlaybooksListScreen() {
   const navigate = useNavigate()
   const [tab, setTab] = useState('all')
+  // A switch of tab shows other rows, so the list starts again at its first row: the page's
+  // scroller goes back to the top, as the Intake list does when its filters are cleared
+  // (obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time, LB-1283)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const switchTab = (key: string) => {
+    setTab(key)
+    rootRef.current?.closest('.view')?.scrollTo({ top: 0 })
+  }
   const [status, setStatus] = useState<PlaybookStatus | 'any'>('any')
   const [statusAt, setStatusAt] = useState<HTMLElement | null>(null)
   const [newAt, setNewAt] = useState<HTMLElement | null>(null)
@@ -254,7 +262,8 @@ export default function PlaybooksListScreen() {
         sortValue: (p) => p.updated_at ?? 0,
       },
     ],
-    [],
+    // the Clauses cell reads countsLoading, so a finished count redraws the dash or the ring
+    [countsLoading],
   )
 
   const tabs = useMemo<ListTab<Row>[]>(
@@ -389,6 +398,7 @@ export default function PlaybooksListScreen() {
 
   return (
     <ListPage
+      rootRef={rootRef}
       title="Playbooks"
       newLabel="New Playbook"
       onNew={
@@ -409,7 +419,7 @@ export default function PlaybooksListScreen() {
       // the owner tabs go while sharing is off (their b_q70cP is hidden then)
       hideTabs={!sharing}
       tab={tab}
-      onTabChange={setTab}
+      onTabChange={switchTab}
       controls={controls}
       where={ofStatus}
       tabCount={(t) => rows.filter((r) => ofStatus(r) && (allTabs.find((x) => x.key === t.key)?.match(r) ?? true)).length}
