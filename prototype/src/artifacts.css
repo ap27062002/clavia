@@ -1760,6 +1760,24 @@
 /* a reason that is not a doubt — a reading that held, or an
    instruction being repeated back — carries no warning colour */
 .mp-why-q { color: var(--text-faint); }
+
+/* ── one document's section, inside a batch's reading ───────────
+   A heading that says which document you are looking at, and which
+   ladder it is being read against — because the second is the thing
+   you would otherwise have to remember from two screens ago. */
+.mp-doc {
+  display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
+  margin: 26px 0 2px; padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.mp-list + .mp-doc, .mp-sec:first-child + .mp-doc { margin-top: 26px; }
+.mp-head + .mp-doc, .mp-flag + .mp-doc { margin-top: 6px; padding-top: 0; border-top: 0; }
+.mp-doc-n { font-size: 14.5px; font-weight: 550; color: var(--text); }
+.mp-doc-pb {
+  font-size: 12.2px; color: var(--text-faint); cursor: help;
+  text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px;
+}
+.mp-doc-pb:hover { text-decoration-color: var(--accent); }
 /* An absence is a finding. It is quieter than a row, because it is
    not a thing the guide said \u2014 but it is here, at the section it is
    missing from, rather than in a list nobody reaches. */

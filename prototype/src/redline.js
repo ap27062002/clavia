@@ -1362,81 +1362,107 @@ function rdClauseCard(c) {
 
 function renderMapping(a) {
   const el = h('div', { class: 'mp' });
-  const A = a.F?.A;
-  /* every clause in the document, as the list a correction picks from */
-  const all = (A?.clauses || []).map(c => ({ n: c.n, label: c.heading || 'Clause ' + c.n }));
+  /* one document or several: the same surface either way. A batch
+     that skipped this would be asking for approval of the pairing of
+     ladders to documents and never of the pairing that the work is
+     actually built on. */
+  const groups = a.groups || [{ doc: a.doc, pbId: a.pbId, pbName: a.pbName,
+    F: a.F, fromFile: a.fromFile, fix: a.fix }];
+  const many = groups.length > 1;
 
   const paint = () => {
-    const M = rdMapping(a.F, { id: a.pbId, name: a.pbName }, a.fix);
     el.replaceChildren();
+    const Ms = groups.map(g => rdMapping(g.F, { id: g.pbId, name: g.pbName }, g.fix));
 
     el.append(h('div', { class: 'mp-head' },
-      h('h2', { class: 'mp-t' }, 'How I have read it'),
-      h('p', { class: 'mp-s' }, a.fromFile
-        ? `${a.doc} against the positions I read out of \u201c${a.fromFile}\u201d. `
-          + 'Where the file and the agreement use different names for the same clause I '
-          + 'have paired them on meaning and said so. Any of these can be changed.'
-        : `${a.doc} against the ${a.pbName} playbook. `
-          + 'Everything after this is built on these pairings, and any of them can be changed.')));
+      h('h2', { class: 'mp-t' }, many ? 'How I have read them' : 'How I have read it'),
+      h('p', { class: 'mp-s' }, many
+        ? `${groups.length} documents, each against the ladder on its row. One section each, `
+          + 'and everything after this is built on these pairings — change any of them here.'
+        : groups[0].fromFile
+          ? `${groups[0].doc} against the positions I read out of \u201c${groups[0].fromFile}\u201d. `
+            + 'Where the file and the agreement use different names for the same clause I '
+            + 'have paired them on meaning and said so. Any of these can be changed.'
+          : `${groups[0].doc} against the ${groups[0].pbName} playbook. `
+            + 'Everything after this is built on these pairings, and any of them can be changed.')));
 
-    if (M.none || M.many || M.spare.length || M.pairs.some(p => p.near)) {
+    /* the trouble, counted across everything on the page: a batch
+       whose warnings are buried one per section is a batch nobody
+       reads to the bottom of */
+    const none = Ms.reduce((n, M) => n + M.none, 0);
+    const twice = Ms.reduce((n, M) => n + M.many, 0);
+    const spare = Ms.reduce((n, M) => n + M.spare.length, 0);
+    const near = Ms.reduce((n, M) => n + M.pairs.filter(p => p.near).length, 0);
+    if (none || twice || spare || near) {
       const bits = [];
-      if (M.none) bits.push(`${M.none} with nothing against ${M.none === 1 ? 'it' : 'them'}`);
-      if (M.many) bits.push(`${M.many} answered by more than one clause`);
-      if (M.spare.length) bits.push(`${M.spare.length} ${M.spare.length === 1 ? 'clause' : 'clauses'} with no rung`);
-      const nr = M.pairs.filter(p => p.near).length;
-      if (nr) bits.push(`${nr} paired on meaning, not on ${nr === 1 ? 'its' : 'their'} name`);
+      if (none) bits.push(`${none} with nothing against ${none === 1 ? 'it' : 'them'}`);
+      if (twice) bits.push(`${twice} answered by more than one clause`);
+      if (spare) bits.push(`${spare} ${spare === 1 ? 'clause' : 'clauses'} with no rung`);
+      if (near) bits.push(`${near} paired on meaning, not on ${near === 1 ? 'its' : 'their'} name`);
       el.append(h('p', { class: 'mp-flag' }, 'Worth a look: ' + bits.join(' \u00b7 ')));
     }
 
-    el.append(h('p', { class: 'mp-sec' }, a.fromFile
-      ? 'What the file asks for' : 'The playbook\u2019s positions'));
-    el.append(h('div', { class: 'mp-list' }, ...M.pairs.map(pr => {
-      /* the clause is a control, not a label: the agent's reading is a
-         proposal, and the person who knows the document should be able
-         to say otherwise without going anywhere */
-      const pick = h('button', {
-        class: 'mp-pick' + (pr.clauses.length ? '' : ' is-none'), type: 'button',
-        'aria-haspopup': 'menu',
-        onclick: (e) => {
-          e.stopPropagation();
-          menu(e.currentTarget, [
-            { label: 'Nothing in the document', run: () => { a.fix[pr.topic] = []; paint(); } },
-            { rule: true },
-            ...all.map(c => ({
-              label: c.label,
-              /* the heading is rarely enough to pick by: two clauses
-                 can both be called General */
-              hover: () => rdClauseCard((A?.clauses || []).find(x => x.n === c.n)),
-              run: () => { a.fix[pr.topic] = [c.n]; paint(); },
-            })),
-          ]);
-        },
-      },
-        pr.clauses.length
-          ? pr.clauses.map(c => c.heading || 'clause ' + c.n).join(' \u00b7 ')
-          : 'nothing in the document',
-        pr.clauses.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null,
-        pr.near && !a.fix[pr.topic]
-          ? h('span', { class: 'rd-map-near' }, 'read as the same clause') : null,
-        h('span', { class: 'caret', 'aria-hidden': 'true' }));
-      return h('div', { class: 'rd-map-row' + (pr.clauses.length ? '' : ' is-none')
-          + (a.fix[pr.topic] ? ' is-fixed' : '') },
-        rdHover(h('span', { class: 'rd-map-rung has-hov' }, pr.topic),
-          () => rdRungCard(a.pbId, pr.topic)),
-        h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
-        pick);
-    })));
+    groups.forEach((g, gi) => {
+      const M = Ms[gi];
+      const A = g.F?.A;
+      const all = (A?.clauses || []).map(c => ({ n: c.n, label: c.heading || 'Clause ' + c.n }));
 
-    if (M.spare.length) {
-      el.append(h('p', { class: 'mp-sec' }, 'In the document, with no position against it'));
-      el.append(h('div', { class: 'mp-list' }, ...M.spare.map(c =>
-        h('div', { class: 'rd-map-row is-spare' },
-          h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
+      if (many) {
+        el.append(h('div', { class: 'mp-doc' },
+          h('span', { class: 'mp-doc-n' }, String(g.doc).replace(/\.\w+$/, '')),
+          rdHover(h('span', { class: 'mp-doc-pb' }, g.pbName),
+            () => rdPbCard(rdLadderById(g.pbId)))));
+      }
+
+      el.append(h('p', { class: 'mp-sec' }, g.fromFile
+        ? 'What the file asks for' : 'The playbook\u2019s positions'));
+      el.append(h('div', { class: 'mp-list' }, ...M.pairs.map(pr => {
+        /* the clause is a control, not a label: the agent's reading is a
+           proposal, and the person who knows the document should be able
+           to say otherwise without going anywhere */
+        const pick = h('button', {
+          class: 'mp-pick' + (pr.clauses.length ? '' : ' is-none'), type: 'button',
+          'aria-haspopup': 'menu',
+          onclick: (e) => {
+            e.stopPropagation();
+            menu(e.currentTarget, [
+              { label: 'Nothing in the document', run: () => { g.fix[pr.topic] = []; paint(); } },
+              { rule: true },
+              ...all.map(c => ({
+                label: c.label,
+                /* the heading is rarely enough to pick by: two clauses
+                   can both be called General */
+                hover: () => rdClauseCard((A?.clauses || []).find(x => x.n === c.n)),
+                run: () => { g.fix[pr.topic] = [c.n]; paint(); },
+              })),
+            ]);
+          },
+        },
+          pr.clauses.length
+            ? pr.clauses.map(c => c.heading || 'clause ' + c.n).join(' \u00b7 ')
+            : 'nothing in the document',
+          pr.clauses.length > 1 ? h('span', { class: 'rd-map-two' }, 'two clauses') : null,
+          pr.near && !g.fix[pr.topic]
+            ? h('span', { class: 'rd-map-near' }, 'read as the same clause') : null,
+          h('span', { class: 'caret', 'aria-hidden': 'true' }));
+        return h('div', { class: 'rd-map-row' + (pr.clauses.length ? '' : ' is-none')
+            + (g.fix[pr.topic] ? ' is-fixed' : '') },
+          rdHover(h('span', { class: 'rd-map-rung has-hov' }, pr.topic),
+            () => rdRungCard(g.pbId, pr.topic)),
           h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
-          h('span', { class: 'rd-map-cl' },
-            a.fromFile ? 'the file has no view' : 'the playbook has no view')))));
-    }
+          pick);
+      })));
+
+      if (M.spare.length) {
+        el.append(h('p', { class: 'mp-sec' }, 'In the document, with no position against it'));
+        el.append(h('div', { class: 'mp-list' }, ...M.spare.map(c =>
+          h('div', { class: 'rd-map-row is-spare' },
+            h('span', { class: 'rd-map-rung' }, c.heading || 'clause ' + c.n),
+            h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
+            h('span', { class: 'rd-map-cl' },
+              g.fromFile ? 'the file has no view' : 'the playbook has no view')))));
+      }
+    });
 
     const foot = h('div', { class: 'mp-foot' });
     const settle = (ok) => {
@@ -1446,11 +1472,11 @@ function renderMapping(a) {
               + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
         ok ? 'Approved' : 'Left for now'));
       a.settled = ok;
-      a.onSettle?.(ok, a.fix);
+      a.onSettle?.(ok, many ? groups.map(g => g.fix) : groups[0].fix);
     };
     if (a.settled != null) settle(a.settled);
     else {
-      const fixed = Object.keys(a.fix).length;
+      const fixed = groups.reduce((n, g) => n + Object.keys(g.fix).length, 0);
       foot.append(
         h('span', { class: 'mp-note' }, fixed
           ? `${fixed} pairing${fixed === 1 ? '' : 's'} changed. Nothing is drafted until this is agreed.`
@@ -1463,6 +1489,23 @@ function renderMapping(a) {
 
   paint();
   return el;
+}
+
+/* every document's reading on one page, when the batch is being
+   checked in one pass */
+function rdMappingBatch(items, onSettle) {
+  const id = 'rd-map-all-' + items.length + '-' + items.map(i => i.pb.id).join('+');
+  ARTIFACTS[id] = {
+    id, kind: 'mapping', ext: '',
+    name: `How I have read ${items.length} documents`,
+    sub: `${items.length} documents \u00b7 ${new Set(items.map(i => i.pb.id)).size} ladders`,
+    groups: items.map(it => ({
+      doc: it.doc, pbId: it.pb.id, pbName: it.pb.name, F: it.F,
+      fromFile: it.pb.builtFrom ? it.pb.file : null, fix: {},
+    })),
+    onSettle,
+  };
+  return id;
 }
 
 function rdMappingArtifact(doc, pb, F, onSettle) {
@@ -2353,26 +2396,106 @@ function rdBatch(prompt, ask) {
             + 'different fights, but that is a decision per document and this is one ask.',
           options: RD_SETUP.push.options,
           note: (j) => `Drafting all of them to ${RD_SETUP.push.options[j].label.toLowerCase()}.`,
-          onPick: (j) => { SET.push = j; run(pairs, 0); },
+          onPick: (j) => { SET.push = j; howTo(pairs); },
         });
       },
     });
   }
 
-  /* one at a time, each with its own line and its own document, so the
-     triage happens in the chat and the work happens in the editor */
-  const RESULTS = [];
-  function run(pairs, n) {
-    if (n >= pairs.length) return done(pairs);
-    const { doc, pb } = pairs[n];
+  /* ── all at once, or one at a time ────────────────────────────
+     The pairing says which ladder reads which document. It does not
+     say which clause answers which rung, and that reading is the one
+     everything is built on — skipping it for a batch would mean the
+     only approval you never get to give is the one that matters.
+
+     So it is asked rather than decided. Both answers are reasonable
+     and they are reasonable for different reasons: six documents you
+     recognise are faster checked in one pass, and six you do not
+     want to be read one at a time, because the second reading is
+     better for having seen the first.
+  ------------------------------------------------------------ */
+  function howTo(pairs) {
+    if (pairs.length < 2) return start(pairs, 'one');
+    rdPick({
+      title: 'How should I work through them?',
+      body: 'Either way you see the clause mapping before anything is drafted. The question '
+        + 'is whether you check all of them in one pass or each one as it comes.',
+      options: [
+        { label: 'All at once',
+          note: 'One mapping covering every document. Approve it and every redline is drafted.' },
+        { label: 'One at a time',
+          note: 'Its mapping, then its redline, then the next — so what you learn on the first '
+            + 'reaches the second.' },
+      ],
+      note: (i) => i === 0 ? 'One mapping for the batch.' : 'One document at a time.',
+      onPick: (i) => start(pairs, i === 0 ? 'all' : 'one'),
+    });
+  }
+
+  /* the reading for each pair, before anything is shown */
+  function prep(pairs) {
     const push = RD_SETUP.push.options[SET.push].k;
-    const review = rdReviewFor(doc, pb);
-    const F = rdFindings(review, push);
-    if (pb.builtFrom) rdNarrow(F, pb, {});
-    rdSteps([{ source: 'internal', query: `Read ${doc}`,
-              count: F ? `${F.clauses} clauses` : 'read' },
-             { source: 'think', query: `Placed each one on the ${pb.name} ladder`,
-               count: F ? `${F.must.length} below the line` : '' }],
+    return pairs.map(({ doc, pb }) => {
+      const review = rdReviewFor(doc, pb);
+      const F = rdFindings(review, push);
+      return { doc, pb, review, F, push };
+    });
+  }
+
+  function start(pairs, mode) {
+    const items = prep(pairs);
+    if (mode === 'one') return oneByOne(items, 0);
+
+    rdSteps([{ source: 'think', query: 'Matched every document to its ladder',
+              count: `${items.length} documents` }], (m) => {
+      m.text = 'Here is how I have read all of them — every position in each ladder and what '
+        + 'in that document answers it. Nothing is drafted until this is agreed.';
+      m.artifact = rdMappingBatch(items, (ok, fixes) => {
+        if (!ok) return;
+        items.forEach((it, i) => {
+          if (it.pb.builtFrom) rdNarrow(it.F, it.pb, fixes[i] || {});
+        });
+        runAll(items, 0);
+      });
+      renderBot(m); paintThread();
+      const art = ARTIFACTS[m.artifact];
+      if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+    });
+  }
+
+  /* one document's whole turn: its reading, its approval, its
+     document, and only then the next */
+  function oneByOne(items, n) {
+    if (n >= items.length) return done(items);
+    const it = items[n];
+    rdSteps([{ source: 'internal', query: `Read ${it.doc}`,
+              count: it.F ? `${it.F.clauses} clauses` : 'read' },
+             { source: 'think', query: `Matched its clauses to the ${it.pb.name} ladder`,
+               count: it.F ? `${it.F.rules} positions` : '' }],
+      (m) => {
+        m.text = `${n + 1} of ${items.length}. Here is how I have read ${it.doc} — `
+          + 'nothing is drafted for it until you have looked.';
+        m.artifact = rdMappingArtifact(it.doc, it.pb, it.F, (ok, fix) => {
+          if (!ok) return;
+          if (it.pb.builtFrom) rdNarrow(it.F, it.pb, fix);
+          draftOne(it, () => oneByOne(items, n + 1));
+        });
+        renderBot(m); paintThread();
+        const art = ARTIFACTS[m.artifact];
+        if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+      });
+  }
+
+  function runAll(items, n) {
+    if (n >= items.length) return done(items);
+    draftOne(items[n], () => runAll(items, n + 1));
+  }
+
+  const RESULTS = [];
+  function draftOne(it, next) {
+    const { doc, pb, review, F, push } = it;
+    rdSteps([{ source: 'skill', query: `Drafted the changes for ${doc}`,
+              count: F ? `${F.must.length} clauses` : 'applied' }],
       (m) => {
         const scan = SCAN.has(doc);
         /* a memo is not a redline with a caveat on it, so it does not
@@ -2383,7 +2506,7 @@ function rdBatch(prompt, ask) {
         m.text = scan
           ? `${below || 'No'} ${below === 1 ? 'clause sits' : 'clauses sit'} below our `
             + 'starting position. This came from a scan, so they are listed in a memo with '
-            + 'what we would ask for, rather than marked up \u2014 and anything the scan lost '
+            + 'what we would ask for, rather than marked up — and anything the scan lost '
             + 'is missing from that list rather than reported as fine.'
           : rdSay(doc, pb, F);
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
@@ -2391,7 +2514,7 @@ function rdBatch(prompt, ask) {
         RESULTS.push({ doc, pb, F, scan });
         m.standIn = review.pb !== (pb.standInFor?.id || pb.id);
         renderBot(m); paintThread();
-        setTimeout(() => run(pairs, n + 1), 420);
+        setTimeout(next, 420);
       });
   }
 
