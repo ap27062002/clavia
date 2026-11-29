@@ -289,6 +289,52 @@ function renderStand(a) {
   return el;
 }
 
+/* ── the asks that never became a ticket ─────────────────────────
+   The line at the bottom of the day used to be "only as complete
+   as the intake is" \u2014 true, and a cop-out: the things that go
+   wrong are sitting in a DM and an unanswered email, and both are
+   readable. So they are read.
+
+   Two kinds, and the second is the one nobody tracks:
+
+     \u00b7 somebody asked for something and it never became a request
+     \u00b7 we sent something and nobody replied
+
+   Each one says whether it already matches an open request, because
+   the useful finding is not "here is a message" \u2014 it is "here is a
+   message about a matter with no ticket behind it".
+------------------------------------------------------------------ */
+function wkInbox() {
+  const rows = wkRows().filter(r => r.status !== 'done');
+  const onTicket = (name) => {
+    const n = rdNorm(name);
+    return rows.find(r => r.counterparty
+      && n.includes(rdNorm(r.counterparty).split(' ')[0])) || null;
+  };
+  const out = [];
+  for (const [sub, ch] of Object.entries(typeof RD_CHANNELS !== 'undefined' ? RD_CHANNELS : {})) {
+    for (const f of (ch.files || [])) {
+      /* a message that asks for something: the question mark is a
+         weak signal and it is the one a person uses too */
+      if (!/\?|can (you|legal)|could you|have a look|review|need/i.test(f.text)) continue;
+      out.push({ k: 'ask', who: f.who, when: f.when, what: f.text,
+        where: ch.channel || sub, src: ch.app, req: onTicket(f.name + ' ' + f.text),
+        ref: ch.channel || sub });
+    }
+  }
+  for (const [sub, rowsOf] of Object.entries(typeof TP_EMAILS !== 'undefined' ? TP_EMAILS : {})) {
+    out.push({ k: 'ask', who: (rowsOf[0] || [])[2] ? 'the sender' : 'somebody',
+      when: 'this week', what: sub, where: 'email', src: 'outlook',
+      req: onTicket(sub), ref: 'email' });
+  }
+  for (const x of (typeof EM_SENT !== 'undefined' ? EM_SENT : [])) {
+    /* we wrote, and there is nothing after it in the record */
+    out.push({ k: 'chase', who: x.to, when: x.when, what: x.line,
+      where: 'your sent mail', src: 'outlook', req: onTicket(x.to), ref: 'to ' + x.to });
+  }
+  return out;
+}
+
 /* ── the day, as a page ──────────────────────────────────────────
    "What should I be doing today" is a question about a queue, and
    the answer a queue gives by default is everything sorted by
@@ -306,10 +352,19 @@ function wkToday(ask) {
   const days = (r) => Math.round((new Date(r.due) - now) / 864e5);
   const mine = rows.filter(r => !r.attorney || r.attorney === (typeof USER !== 'undefined'
     ? USER.name : 'Roger Bennett'));
+  const inbox = wkInbox();
+  const loose = inbox.filter(x => x.k === 'ask' && !x.req);
+  const chase = inbox.filter(x => x.k === 'chase');
   rdSteps([
     { source: 'internal', query: 'Read the open requests', count: `${rows.length} open` },
+    { source: 'slack', query: 'Read the channels and chats for anything being asked of you',
+      count: `${inbox.filter(x => x.k === 'ask').length} asks`,
+      rows: inbox.filter(x => x.k === 'ask').slice(0, 3).map(x => ({ source: x.src,
+        title: `${x.who} \u00b7 ${x.where}`, meta: String(x.what).slice(0, 80) })) },
+    { source: 'outlook', query: 'Read what you sent and nobody answered',
+      count: `${chase.length} unanswered` },
     { source: 'think', query: 'Sorted them by what goes wrong if nobody touches it today',
-      count: `${mine.filter(r => days(r) <= 0).length} cannot wait` },
+      count: `${mine.filter(r => days(r) <= 0).length + loose.length} cannot wait` },
   ], (m) => {
     /* ── your own queue is an answer ──────────────────────────
        A page of my own day is a page I read once and never open
@@ -324,6 +379,9 @@ function wkToday(ask) {
     const cites = [];
     const cite = (r) => { cites.push({ kind: 'req', r, title: `${r.id} \u00b7 ${r.title}`,
       label: r.id, source: 'internal' }); return `[${cites.length}]`; };
+    const cite0 = (x) => { cites.push({ kind: 'srcrow', x,
+      title: `${x.who} \u00b7 ${x.ref}`, label: x.src === 'outlook' ? 'mail' : x.src,
+      source: x.src }); return `[${cites.length}]`; };
     const line = (r) => `${r.title}${cite(r)}`
       + ` \u00b7 ${r.counterparty || 'no counterparty'}`
       + (days(r) < 0 ? ` \u00b7 ${-days(r)}d late`
@@ -343,10 +401,25 @@ function wkToday(ask) {
     };
     sec('Past the date', late);
     sec('Due today', now);
+    /* the ones with nothing behind them: no ticket, no owner, no
+       date, and somebody waiting anyway */
+    if (loose.length) {
+      out.push('**Asked of you, with no request behind it**');
+      out.push(loose.slice(0, 4).map(x => `- ${x.who} in ${x.where}, ${x.when}: `
+        + `\u201c${String(x.what).slice(0, 70)}\u201d`
+        + cite0(x) + ' \u2014 nothing filed, so nothing is tracking it').join('\n'));
+    }
     sec('Waiting on somebody else', wait);
+    if (chase.length) {
+      out.push('**You wrote, and nobody answered**');
+      out.push(chase.slice(0, 3).map(x => `- ${x.who}, ${x.when}: `
+        + `\u201c${String(x.what).slice(0, 60)}\u201d` + cite0(x)
+        + (x.req ? ` \u2014 on ${x.req.id}` : ' \u2014 and no request to chase it from'))
+        .join('\n'));
+    }
     sec('Coming', soon);
-    out.push('Only as complete as the intake is \u2014 what goes wrong is usually the thing '
-      + 'nobody filed.');
+    out.push('The requests are only as complete as the intake is, which is why the two '
+      + 'lists above are here: they are the work that has not been filed yet.');
     m.text = out.join('\n\n');
     m.cites = cites;
     m.asBoard = { rows, mine, days };
