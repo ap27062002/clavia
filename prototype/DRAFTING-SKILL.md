@@ -1,0 +1,184 @@
+# Drafting from our own paper
+
+Making a template, and drafting a document from one. The other half
+of the day from redlining, and a different job with different ways
+of going wrong.
+
+Redlining reads somebody else's paper and produces an opinion. A
+wrong opinion is arguable: a lawyer reads it, disagrees, and the
+disagreement is the work. **Drafting produces a document**, and a
+wrong document looks exactly like a right one. That asymmetry is
+the whole of this skill.
+
+---
+
+## The two rules everything else follows from
+
+> **Never invent a value.** A term, a cap, a notice period, a
+> signatory, a date. If the record does not hold it and nobody has
+> said it, it stays a marked blank.
+
+A plausible number in a contract is worse than an obvious gap,
+because the gap gets filled. Nobody checks `twelve months` — it
+reads like a decision somebody made. Everybody checks
+`[Initial term]`.
+
+> **Never let anything go live on its own.** A template made in a
+> chat is a draft until a person publishes it, and a draft is
+> usable by the person who made it and nobody else.
+
+A template is a multiplier. One wrong clause in it is wrong in every
+agreement drafted from it afterwards, by people who had no reason to
+read it, which is precisely why it cannot be the agent's decision.
+(This is D4, and it is the one place where D4 is not a courtesy.)
+
+---
+
+## Making a template
+
+### What it can be built from, in order of strength
+
+| From | What it gives | What it costs |
+|---|---|---|
+| **Several signed agreements of one kind** | What they all say is the template; what differs between them is a field. Agreement across documents is evidence | Needs three or four. With two, what looks constant is just what those two happened to agree on |
+| **A playbook** | Every clause at our starting position, with the fallback wording kept beside it as an alternative rather than thrown away. A template built this way opens where we would open | Says nothing about the parts of an agreement the ladder has no view on |
+| **One document** | A form, a precedent, somebody's last deal | It can only tell you what it says, not which parts were negotiated and which were never argued about. The fields are a guess worth checking |
+
+And one that is not a fourth way: **nothing attached**. A template
+written from house style looks exactly like one built from fifty
+signed agreements, holds none of our positions, and the next person
+to draft from it cannot tell which they have. The honest answer is
+to ask what to build it from.
+
+### The one decision in it
+
+Every passage is **fixed text**, **a field**, or **an alternative**
+held beside the clause for the deals that need it. That split is
+inherited by every document drafted from the template afterwards, so
+it is shown and agreed before anything is saved — the same contract
+as the clause mapping in the redline journey, for the same reason.
+
+Two mistakes it is built to prevent:
+
+- **A field that should have been fixed.** Now every drafter is
+  asked a question that has one right answer, and sooner or later
+  one of them gets it wrong.
+- **Fixed text that should have been a field.** Now the first draft
+  carries the last deal's counterparty, their term and their
+  numbers — and it looks finished.
+
+### A template that arrives rather than one we hold
+
+Somebody has it in Word, or a link to the team site, or it is the
+attachment on an email from outside counsel. Same job with a door in
+front of it: the connector first, then read, then agree, then draft.
+
+**A document in a folder called Templates is not a template.** It
+is a template once somebody has said which parts change per deal. So
+nothing is drafted from it until that reading is agreed, and
+afterwards it is kept on the shelf only if someone presses.
+
+---
+
+## Drafting from one
+
+### Fill what the record answers. Ask only what is left.
+
+The difference between a form and an assistant is how many fields it
+fills before it asks. Three kinds:
+
+| Kind | Where it comes from | Asked? |
+|---|---|---|
+| Ours, and the same every time — governing law, our entity, our signatory | Us | Never |
+| On file — their name, their registered address, what we have signed with them before | The repository | Never. It is said, not asked |
+| About this deal — the term, the fee, the purpose, the cap | Nowhere | Asked, one at a time |
+
+Say the count and the sources out loud — *five of seven are answered
+already, two are about this deal* — because a person who cannot see
+what was filled has to check all seven.
+
+### One card per field, and a way to leave it blank
+
+Each card says what the field is, what it usually says, and offers
+**leave it blank**. The blank option is not politeness: it is the
+only thing standing between the draft and an invented number. A
+blank is marked in the document; a guess is not.
+
+### What the document says about itself
+
+Every draft says what is still open, in words, before anyone opens
+it: *three fields are still blank — the initial term, the fee and
+our signatory — and they are marked in the text rather than filled
+with something plausible.* Then the line that ends every drafting
+turn, and means it: **nothing is sent, and nothing is signed.**
+
+---
+
+## What the agent must never do
+
+- Never invent a value for a field. Never round, never infer from
+  "what these usually say", never carry the last deal's number
+- Never publish a template, or make one live for other people
+- Never send, sign, or file anything. The offer to put a draft on a
+  request is a button, and the button is the person's
+- Never draft from a document it has not been allowed to read —
+  a link it cannot open is not a template, it is an address
+- Never present a draft from a thin source as if it were a draft
+  from a strong one. Where the template came from is part of what
+  the draft is
+
+---
+
+## How the skill should be written
+
+```
+Name          Draft from our paper
+For           A document we are writing, and the template behind it
+Needs         A template, or something to build one from · who it is for
+Not for       Marking up somebody else's draft (that is the redline skill)
+
+Order of work
+  0 Hold        what a field is, what fixed text is, and what an
+                alternative is. A passage is sorted by whether it
+                changes per deal, never by how it is worded
+  1 Source      template from the shelf, from a file, from a link,
+                from a mailbox. Open the door before reading
+  2 Read        what changes per deal and what does not. Show it.
+                Nothing is drafted until it is agreed
+  3 Fill        ours, then the record, then what is left
+  4 Ask         one field per card, each with a way to leave it blank
+  5 Produce     the document, what is still open, and nothing else
+                happening to it
+
+Never
+  · invent a value
+  · publish a template or make it live for others
+  · send, sign or file
+  · draft from a source you could not read
+
+When unsure
+  leave it blank and mark it
+```
+
+**Write the refusals as prominently as the steps.** An agent that
+knows what it must not do fails safely; one that only knows what to
+do fails confidently — and in drafting, a confident failure is a
+document somebody signs.
+
+---
+
+## What is actually built
+
+| The behaviour | State |
+|---|---|
+| Draft from a template on the shelf, with the record filling what it can | **Built** |
+| One card per field, with a blank that stays marked | **Built** |
+| Make a template from several signed agreements | **Built** |
+| Make a template from a playbook, fallbacks kept as alternatives | **Built** |
+| Make a template from one document | **Built**, and it says the fields are a guess |
+| Nothing attached | **Built as a refusal.** It asks what to build it from |
+| A template from a file, a link or an email | **Built**, through the same connector gate as the redline journey |
+| Template saved as a draft; live only when a person publishes | **Built** |
+| Offer to file the draft on a request | **Built** — the same offer the redline journey makes |
+| Reading the real fields out of a real Word file | **Not built.** The prototype stands in with the nearest template on the shelf, and says which |
+| Checking a finished draft against the playbook before it goes out | **Not built.** It is the obvious next thing: the ladder already knows what each clause should say |

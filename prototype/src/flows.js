@@ -160,9 +160,6 @@ const TP_FLOWS = [
   { n: 'Make a template from a playbook',
     say: 'Make a template for NDAs from our playbook',
     pbs: ['nda'], note: 'Every clause at our starting position' },
-  { n: 'Make a template from a description',
-    say: 'Make a template for short pilot agreements under 50k',
-    note: 'The weakest of the four ways, and it says so' },
 ];
 
 /* a plain ask, with whatever it is about attached */

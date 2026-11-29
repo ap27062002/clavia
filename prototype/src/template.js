@@ -318,16 +318,20 @@ function tpMakeDoc(ask, tpl, vals) {
 function tpMake(ask) {
   const { docs, pbs } = typeof rdParts === 'function' ? rdParts(ask.pills)
     : { docs: [], pbs: [] };
-  const from = docs.length > 1 ? 'many' : pbs.length ? 'playbook' : docs.length ? 'one' : 'words';
+  /* Nothing attached is not a fourth way to make a template, it is
+     a missing input. Drafting one from house style produces a
+     document that looks like a template and holds none of our
+     positions \u2014 and the person who uses it next has no way to tell.
+     So it asks for something to build from. */
+  if (!docs.length && !pbs.length) return tpMakeFrom(ask);
+  const from = docs.length > 1 ? 'many' : pbs.length ? 'playbook' : 'one';
   rdSteps([
     { source: 'internal',
       query: { many: `Read ${docs.length} agreements of this kind`,
         one: `Read ${docs[0] || 'the document'}`,
-        playbook: `Read the ${pbs[0]?.name || ''} playbook`,
-        words: 'Looked for anything of this kind we have already signed' }[from],
+        playbook: `Read the ${pbs[0]?.name || ''} playbook` }[from],
       count: { many: `${docs.length} documents`, one: '1 document',
-        playbook: `${(pbs[0]?.clauses || []).length} positions`,
-        words: 'nothing attached' }[from] },
+        playbook: `${(pbs[0]?.clauses || []).length} positions` }[from] },
     { source: 'think',
       query: from === 'many' ? 'Compared them clause by clause'
         : 'Worked out what is fixed and what changes every time',
@@ -343,14 +347,52 @@ function tpMake(ask) {
       playbook: 'Built from the ladder: every clause at our starting position, with the '
         + 'fallback wording kept as the alternative rather than thrown away. '
         + 'A template built this way opens where we would open.',
-      words: 'Nothing attached, so this is drafted from our house style and what we usually '
-        + 'say. It is the weakest of the four ways to make a template, and the one most '
-        + 'worth reading line by line.',
     }[from];
     m.artifact = tpFieldsArtifact(ask, from, docs, pbs);
     renderBot(m); paintThread();
     const a = ARTIFACTS[m.artifact];
     if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+  });
+}
+
+/* ── nothing to build it from ────────────────────────────────────
+   The one answer a template-maker must not give is a template. A
+   document invented from house style looks exactly like one built
+   from fifty signed agreements, holds none of our positions, and
+   the next person to draft from it cannot tell the difference.
+   So: what it needs, and the three places it can come from.
+------------------------------------------------------------------ */
+function tpMakeFrom(ask) {
+  const pbs = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+  rdPick({
+    title: 'What should I build it from?',
+    body: 'I will not invent one. A template written from nothing looks exactly like a '
+      + 'template built from fifty signed agreements, holds none of our positions, and '
+      + 'the next person to draft from it cannot tell which they have.',
+    options: [
+      { label: 'Agreements we have signed',
+        note: 'Attach several of one kind with +. What they all say becomes the template, '
+          + 'and what differs becomes a field \u2014 the strongest way.' },
+      { label: 'One document I will attach',
+        note: 'An old form or somebody\u2019s precedent. I read it and mark what changes '
+          + 'per deal, which is a guess worth checking.' },
+      { label: `Our ${pbs[0]?.name || 'playbook'}`,
+        note: 'Every clause at our starting position, with the fallback wording kept '
+          + 'beside it as the alternative.' },
+    ],
+    note: (i) => ['Waiting for the agreements.', 'Waiting for the document.',
+      `Building it from the ${pbs[0]?.name || 'playbook'}.`][i],
+    onPick: (i) => {
+      if (i === 2 && pbs[0]) {
+        return tpMake({ ...ask, pills: [...(ask.pills || []),
+          { kind: 'source', icon: 'playbooks', label: pbs[0].name }] });
+      }
+      const m = { role: 'bot', steps: [], text: i === 0
+        ? 'Add them with + and ask again. Three or four of one kind is enough: fewer than '
+          + 'that and what looks constant is just what those two happened to agree on.'
+        : 'Add it with + and ask again.', thinking: false };
+      thread.messages.push(m); renderBot(m); paintThread();
+    },
   });
 }
 
