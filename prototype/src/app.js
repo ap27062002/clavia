@@ -3868,6 +3868,25 @@ function renderBot(m) {
     /* a template read out of somebody's file is used for this draft
        and kept only if asked */
     /* the note our own draft goes out with */
+    /* an answer somebody else has to read becomes a page, and that
+       is the person's call: offered in one line, never made */
+    if (m.asDoc) {
+      el.append(h('div', { class: 'rd-keep' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const f = m.asDoc; m.asDoc = null;
+            e.currentTarget.closest('.rd-keep').remove();
+            const id = wkSummaryArtifact(f.r, f.src);
+            const n = { role: 'bot', steps: [], text: `${f.r.id} as a page, for somebody `
+              + 'who will not open the request. Same four states, same sources.',
+              thinking: false };
+            n.artifact = id;
+            thread.messages.push(n); paintThread();
+            setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+          },
+        }, 'As a document')));
+    }
     /* the summary of everything, and the note that sends it */
     if (m.sendPort) {
       el.append(h('div', { class: 'rd-keep' },

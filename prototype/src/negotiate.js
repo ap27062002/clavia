@@ -71,13 +71,16 @@ function ngTurn(ask) {
       count: who && typeof emThem === 'function' && emThem(who)
         ? `${emThem(who).seen} rounds` : 'none on file' },
   ], (m) => {
+    /* ── no artifact ──────────────────────────────────────────
+       Talking points are read once, ten minutes before a call,
+       and then the call happens. Publishing them makes a document
+       nobody opens twice and a shelf nobody wanted \u2014 the answer
+       is the deliverable, so it is said in the chat with its
+       citations on it and nothing else is made. */
     const out = ngPoints(ask, pb, rung, who);
     m.text = out.text;
     m.cites = out.cites;
-    m.artifact = ngArtifact(ask, pb, rung, who, out);
     renderBot(m); paintThread();
-    const a = ARTIFACTS[m.artifact];
-    if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
   });
 }
 
@@ -139,78 +142,9 @@ function ngPoints(ask, pb, rung, who) {
       + 'general. Name the clause and I will make them specific.';
 
   const text = [head, '**Points to make**', pts.join('\n'),
-    '**What not to say**', nots.join('\n')].filter(Boolean).join('\n\n');
+    '**What not to say**', nots.join('\n'),
+    'If they will not move at all, the question stops being drafting and becomes whether '
+    + 'we sign it \u2014 the one decision here that belongs to somebody with the deal in '
+    + 'front of them.'].filter(Boolean).join('\n\n');
   return { text, cites, pts, nots, rung, who, them, prior };
-}
-
-function ngArtifact(ask, pb, rung, who, out) {
-  const id = 'ng-' + (rung ? rdNorm(rung.topic).replace(/\s+/g, '-') : 'general')
-    + '-' + rdNorm(who || 'them').replace(/\s+/g, '-');
-  ARTIFACTS[id] = { id, kind: 'talk', ext: '',
-    name: `Talking points — ${rung ? rung.topic : 'the negotiation'}`
-      + (who ? ` with ${who}` : ''),
-    sub: `${out.pts.length} points · ${pb.name}`,
-    pb, rung, who, out, ask };
-  return id;
-}
-
-function renderTalk(a) {
-  const el = h('div', { class: 'mp' });
-  const { out } = a;
-  el.append(h('div', { class: 'mp-head' },
-    h('h2', { class: 'mp-t' }, a.name.replace(/^Talking points — /, 'Talking points: ')),
-    h('p', { class: 'mp-s' }, 'Each point says what it rests on, because the one that '
-      + 'matters is the one you can still stand behind when they push. Nothing here is '
-      + 'about what the deal is worth — that is not in the record and not mine.')));
-
-  const sec = (label, say, lines) => {
-    if (!lines.length) return;
-    el.append(h('p', { class: 'mp-sec' }, label));
-    if (say) el.append(h('p', { class: 'wk-say' }, say));
-    el.append(h('div', { class: 'mp-list' }, ...lines));
-  };
-
-  const row = (title, body, chip, hover) => {
-    const r = h('div', { class: 'rd-map-row mp-wide' },
-      h('span', { class: 'rd-map-rung mp-sent' }, title,
-        body ? h('span', { class: 'mp-why mp-why-q' }, body) : null),
-      h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '→'),
-      h('span', { class: 'mp-con' }, chip));
-    if (hover && typeof rdHover === 'function') rdHover(r, hover);
-    return r;
-  };
-
-  const lines = [];
-  if (a.rung?.preferred) {
-    lines.push(row('Open where we opened', a.rung.preferred, 'our position',
-      () => rdRungCard(a.pb.id, a.rung.topic)));
-  }
-  if (out.prior) {
-    lines.push(row('It is not new to them',
-      `${out.prior.name}, signed ${rdYear(out.prior.signed)}`, 'on file'));
-  }
-  for (const t of (out.them?.says || []).slice(0, 2)) {
-    lines.push(row(`Expect: ${t.what}`, `${t.from} — ${t.use}`, 'their pattern'));
-  }
-  if (a.rung?.fallback) {
-    lines.push(row('Where you can land', a.rung.fallback + ' — trade it, do not announce it',
-      'fallback', () => rdRungCard(a.pb.id, a.rung.topic)));
-  }
-  sec('Points to make', 'In the order they are worth making.', lines);
-
-  const nots = [];
-  if (a.rung?.walkaway) {
-    nots.push(row('Not the red line, out loud', a.rung.walkaway
-      + ' — said as a threat it becomes the new middle', 'hold'));
-  }
-  nots.push(row('Not what the deal is worth',
-    'Whether this is worth conceding is a commercial judgement, and nothing in the record '
-    + 'makes it mine', 'not mine'));
-  sec('What not to say', null, nots);
-
-  el.append(h('p', { class: 'mp-gap' },
-    h('span', { class: 'mp-gap-k' }, 'If they will not move at all'),
-    'Then the question stops being drafting and becomes whether we sign it, which is the '
-    + 'one decision on this page that belongs to a person with the deal in front of them.'));
-  return el;
 }

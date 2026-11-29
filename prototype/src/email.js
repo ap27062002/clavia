@@ -357,6 +357,17 @@ function emCiteCard(c) {
       h('p', { class: 'rd-hov-c rd-hov-gap' },
         `${(c.tpl.fields || []).length} fields \u00b7 ${c.tpl.status || 'live'}`));
   }
+  /* one line of a request's record: what it was and where it came from */
+  if (c.kind === 'srcrow') {
+    return h('div', {},
+      h('p', { class: 'rd-hov-t' }, c.x.who + ' \u00b7 ' + (c.x.ref || '')),
+      h('p', { class: 'rd-hov-x' }, c.x.what),
+      h('p', { class: 'rd-hov-c rd-hov-gap' },
+        h('span', { class: 'rd-hov-k' }, 'From'),
+        { doc: 'a document on the request', mail: 'an email thread', chat: 'a channel',
+          dm: 'a direct message', sent: 'something you sent',
+          signed: 'the repository' }[c.x.k] || c.x.src));
+  }
   if (c.kind === 'req') {
     return h('div', {},
       h('p', { class: 'rd-hov-t' }, `${c.r.id} \u00b7 ${c.r.title}`),

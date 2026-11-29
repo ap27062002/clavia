@@ -114,6 +114,18 @@ function wkSources(r) {
    questions, in the order a CXO asks them — what is this, where
    has it got to, what is holding it, and what do you need from me.
 ------------------------------------------------------------------ */
+/* ── the same rule here ──────────────────────────────────────────
+   "What is the latest on RQ-1047" is a question, and the answer to
+   a question is an answer. Publishing it makes a document nobody
+   asked for and a shelf that fills with stale status pages: the
+   state will have moved by Thursday and the page will not have.
+
+   It becomes a document only when the ask says so — a summary to
+   send, something for somebody who will not open the request. So
+   the answer goes in the chat with its sources on it, and the page
+   is offered in one line rather than made. */
+const WK_ASDOC = /\b(doc|document|summary|write.?up|one.?pager|send|share|for the (ceo|cxo|board|exec))\b/i;
+
 function wkLatestTurn(ask) {
   const r = ask.r;
   const src = wkSources(r);
@@ -130,14 +142,73 @@ function wkLatestTurn(ask) {
     { source: 'think', query: 'Sorted what is state from what is only activity',
       count: 'done' },
   ], (m) => {
-    m.text = `Here is where ${r.id} stands, written for somebody who has not been `
-      + 'following it. Everything in it is from the record and each line says which part '
-      + 'of the record — a status nobody can trace is a story.';
-    m.artifact = wkSummaryArtifact(r, src);
+    if (WK_ASDOC.test(ask.prompt)) {
+      m.text = `${r.id}, written for somebody who has not been following it. Everything in `
+        + 'it is from the record and each line says which part — a status nobody can trace '
+        + 'is a story.';
+      m.artifact = wkSummaryArtifact(r, src);
+      renderBot(m); paintThread();
+      const a = ARTIFACTS[m.artifact];
+      if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+      return;
+    }
+    const said = wkStandText(r, src);
+    m.text = said.text;
+    m.cites = said.cites;
+    /* a page is worth making only if somebody else has to read it,
+       and that is the person's call rather than mine */
+    m.asDoc = { r, src };
     renderBot(m); paintThread();
-    const a = ARTIFACTS[m.artifact];
-    if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
   });
+}
+
+/* the same four states, as an answer */
+function wkStandText(r, src) {
+  const cites = [];
+  const cite = (c) => { cites.push(c); return `[${cites.length}]`; };
+  const days = Math.round((new Date(r.due) - new Date()) / 864e5);
+  const dueSay = r.status === 'done' ? 'done'
+    : days < 0 ? `${-days} day${-days === 1 ? '' : 's'} past the date`
+    : days === 0 ? 'due today' : `due in ${days} day${days === 1 ? '' : 's'}`;
+  const docs = src.filter(x => x.k === 'doc');
+  const last = docs[docs.length - 1];
+  const talk = src.filter(x => x.k !== 'doc' && x.k !== 'signed');
+  const signed = src.filter(x => x.k === 'signed');
+
+  const out = [];
+  out.push(`${r.id}${cite({ kind: 'req', r, title: `${r.id} \u00b7 ${r.title}`,
+    label: r.id, source: 'internal' })} \u2014 ${r.title}. `
+    + `${r.counterparty || 'No counterparty'}, ${dueSay}, `
+    + (r.attorney ? `${r.attorney} has it` : 'nobody on legal has picked it up') + '.');
+
+  const pts = [];
+  pts.push('- **Where it has got to.** ' + (last
+    ? `${last.what} \u2014 ${last.who}, ${wkWhen(last.when)}`
+      + cite({ kind: 'srcrow', x: last, title: last.what, label: 'document',
+          source: last.src })
+      + `, ${docs.length} version${docs.length === 1 ? '' : 's'} in all`
+    : 'no document has come in yet, so there is nothing to read against a playbook'));
+  pts.push('- **What is holding it.** '
+    + (r.status === 'waiting' ? 'waiting on somebody outside legal'
+      : r.attorney ? `with ${r.attorney}` : 'nobody on legal has picked it up')
+    + `, ${dueSay}${r.urgent ? ', flagged urgent' : ''}`);
+  if (talk.length) {
+    pts.push('- **What has been said.** ' + talk.slice(0, 3).map(x =>
+      `${x.who} ${wkWhen(x.when)}: \u201c${String(x.what).slice(0, 80)}\u201d`
+      + cite({ kind: 'srcrow', x, title: `${x.who} \u00b7 ${x.ref}`,
+          label: x.k === 'sent' ? 'sent' : x.k === 'chat' ? 'channel' : x.k,
+          source: x.src })).join('; '));
+  }
+  if (signed.length) {
+    pts.push('- **What we already have with them.** ' + signed.map(x =>
+      `${x.what} (${x.ref}, ${x.when})`
+      + cite({ kind: 'srcrow', x, title: x.what, label: 'on file', source: x.src }))
+      .join('; '));
+  }
+  out.push(pts.join('\n'));
+  out.push('What this does not know: anything said on a call, and anything in a system I '
+    + 'am not connected to.');
+  return { text: out.join('\n\n'), cites };
 }
 
 function wkSummaryArtifact(r, src) {
