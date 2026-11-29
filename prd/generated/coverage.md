@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 31. Actions: 252. Rules: 2348 (conflict 6, decided 1724, removed 227, today 216, unknown 175). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
+Things: 31. Actions: 252. Rules: 2348 (conflict 6, decided 1725, removed 227, today 216, unknown 174). Ripple rows: 196. Part-way rows: 49. Questions: 1357.
 
 ## Per part
 
@@ -22,7 +22,7 @@ Things: 31. Actions: 252. Rules: 2348 (conflict 6, decided 1724, removed 227, to
 | part-4-requests | 825 | 60 | 618 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
-| part-9-settings | 110 | 29 | 70 |
+| part-9-settings | 110 | 28 | 70 |
 | screens | 0 | 0 | 9 |
 | conventions | 137 | 0 | 17 |
 
@@ -327,7 +327,7 @@ Things: 31. Actions: 252. Rules: 2348 (conflict 6, decided 1724, removed 227, to
 | part-9-settings/office-add-in/00-about.md | 1 | 0 | 0 |
 | part-9-settings/office-add-in/download-file.md | 3 | 0 | 0 |
 | part-9-settings/skill/00-about.md | 5 | 0 | 4 |
-| part-9-settings/skill/create-skill.md | 8 | 2 | 3 |
+| part-9-settings/skill/create-skill.md | 8 | 1 | 3 |
 | part-9-settings/skill/delete-skill.md | 3 | 0 | 0 |
 | part-9-settings/skill/edit-skill.md | 3 | 0 | 0 |
 | screens/part-1-chat.md | 0 | 0 | 6 |

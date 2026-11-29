@@ -72,6 +72,7 @@
   font: inherit; font-weight: 400; font-size: 13px; line-height: 20px; color: var(--sm-text); resize: vertical;
 }
 .sk-req { margin-left: 2px; color: var(--destructive); }
+.sk-count { align-self: flex-end; font-size: 12px; font-weight: 400; line-height: 16px; color: var(--sm-text-3); }
 .sk-field input:focus, .sk-field textarea:focus { border-color: var(--sm-text-5); }
 .sk-field input::placeholder, .sk-field textarea::placeholder { color: var(--sm-text-4); }
 

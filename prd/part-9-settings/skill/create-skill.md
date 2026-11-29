@@ -75,7 +75,7 @@ sources:
 ```
 
 #### skill.create-skill.r.length-limits · A name is at most 100 characters, a description 1024, the whole skill 100,000
-**If** the name is longer than 100 characters, the description longer than 1024, or the body longer than 100,000, **then the system shall** refuse with a sentence that names the limit and ends "Nothing was saved.", and write nothing.
+**If** the name is longer than 100 characters, the description longer than 1024, or the body longer than 100,000, **then the system shall** refuse with a sentence that names the limit and ends "Nothing was saved.", and write nothing; on the screen a box shows under itself the characters it holds and the limit, such as 100 of 100, once its text is near the limit, from 90 characters in Skill name and from 920 in Description.
 
 ```rule
 id: skill.create-skill.r.length-limits
@@ -83,17 +83,21 @@ ears: unwanted
 uses: [skill.f.name, skill.f.description, skill.f.skill]
 cases: [bad-input, too-many]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-29.the-skill-boxes-show-their-length
 questions: [q.skill-length-limits]
 examples: [skill.create-skill.x.a-long-name]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "A skill name can be at most 100 characters."
+  - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "A skill description can be at most 1024 characters."
   - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "A skill can be at most 100,000 characters."
+  - fe:clavia/settings/SkillsTab.tsx "const NAME_COUNT_FROM = 90"
+  - fe:clavia/settings/SkillsTab.tsx "const DESCRIPTION_COUNT_FROM = 920"
 ```
 
-The developer set the three limits; nobody has decided them, and a limit is a permission door.
+The three limits stand, as engineering decided on Atlas LB-1379 (dec.2026-11-29.the-skill-boxes-show-their-length):
+the developer set them, and the boxes cut the text at them, so the box now says what it holds as its text nears one.
 
 #### skill.create-skill.r.the-skill-md-is-built-from-the-boxes · The SKILL.md is the name and the description over the body
 **When** a skill is created, **the system shall** store its SKILL.md as front matter holding the name and the description, each on one line in double quotes so a colon, a # or a quote in them stays part of the words, then the body; a skill made by hand has the body "# <name>", a blank line and the description, until it is edited.
@@ -319,8 +323,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: dec.2026-11-29.the-skill-boxes-show-their-length — the three limits stand as the recommended option says, and, because the boxes cut text at them with no word, each box now shows what it holds and its limit once the text nears one (from 90 of 100 and from 920 of 1024). Engineering settled it on Atlas LB-1379 (Harshal Kotti, 2026-11-29); no PM answer was needed
 ```
 
 ```question

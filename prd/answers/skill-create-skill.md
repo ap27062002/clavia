@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-9-sett
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
-- **Started from:** "Upload Skill, Add .md, .zip, or .skill file under it" on Settings (the first item of screen.settings.skills-add's menu); "Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`) and Description, each label followed by a red required mark *, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes" on Settings (a dialog over Settings).
+- **Started from:** "Upload Skill, Add .md, .zip, or .skill file under it" on Settings (the first item of screen.settings.skills-add's menu); "Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`) and Description, each label followed by a red required mark *; under Skill name, from 90 characters, and under Description, from 920, a small line reading `<what the box holds> of <its limit>`, such as 100 of 100, tied to the box for a screen reader; Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes" on Settings (a dialog over Settings).
 - **Where the code starts it:** `screen.settings.skills-add-create`, `screen.settings.skills-create-submit`, `screen.settings.skills-add-upload`.
-- **Its own rules:** 8 (5 decided, 1 today, 2 unknown).
+- **Its own rules:** 8 (6 decided, 1 today, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -45,8 +45,8 @@ through `Legal Intake | Skills` (6afb046bd2aaf318a5db7891) with `op` create, whi
 - Example skill.create-skill.x.an-empty-name: Given Ana has "Create a skill" open. When Ana types only spaces as the name and a description. Then the labels read Skill name * and Description *, each * in red; Create skill stays off; a call that sends the blank name anyway answers "A skill needs a name. Nothing was saved.".
 
 #### skill.create-skill.r.length-limits · A name is at most 100 characters, a description 1024, the whole skill 100,000
-**If** the name is longer than 100 characters, the description longer than 1024, or the body longer than 100,000, **then the system shall** refuse with a sentence that names the limit and ends "Nothing was saved.", and write nothing.
-- Status: unknown; open: q.skill-length-limits.
+**If** the name is longer than 100 characters, the description longer than 1024, or the body longer than 100,000, **then the system shall** refuse with a sentence that names the limit and ends "Nothing was saved.", and write nothing; on the screen a box shows under itself the characters it holds and the limit, such as 100 of 100, once its text is near the limit, from 90 characters in Skill name and from 920 in Description.
+- Status: decided; answered: q.skill-length-limits.
 - Example skill.create-skill.x.a-long-name: Given Ana has "Create a skill" open. When a call sends a 130-character name. Then it answers "A skill name can be at most 100 characters. Nothing was saved."; no skill row is made.
 
 #### skill.create-skill.r.the-skill-md-is-built-from-the-boxes · The SKILL.md is the name and the description over the body
@@ -103,7 +103,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **same-time**: [skill.r.no-two-clavia-skills-share-a-name](../part-9-settings/skill/00-about.md) · No two of Clavia's skills share a name (decided).
 - **server-check**: [skill.create-skill.r.anyone-signed-in-adds](../part-9-settings/skill/create-skill.md) · Anyone signed in adds a skill, as its author (decided; answered: q.skill-who-may-add-change-delete).
 - **time**: n/a, the create writes at once; nothing runs on a clock.
-- **too-many**: [skill.create-skill.r.length-limits](../part-9-settings/skill/create-skill.md) · A name is at most 100 characters, a description 1024, the whole skill 100,000 (unknown; open: q.skill-length-limits).
+- **too-many**: [skill.create-skill.r.length-limits](../part-9-settings/skill/create-skill.md) · A name is at most 100 characters, a description 1024, the whole skill 100,000 (decided; answered: q.skill-length-limits).
 - **who-may**: [skill.create-skill.r.anyone-signed-in-adds](../part-9-settings/skill/create-skill.md) · Anyone signed in adds a skill, as its author (decided; answered: q.skill-who-may-add-change-delete).
 
 ## 8. Where the screen says something else
@@ -116,7 +116,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 10. Open questions on the way
 
-- [q.skill-length-limits](../part-9-settings/skill/create-skill.md) (one-way door, open): A skill's name is refused over 100 characters, its description over 1024, and the whole skill over 100,000. The developer set these limits; nobody decided them. Do they stand? If no answer: wait.
+- [q.skill-length-limits](../part-9-settings/skill/create-skill.md) (one-way door, answered): A skill's name is refused over 100 characters, its description over 1024, and the whole skill over 100,000. The developer set these limits; nobody decided them. Do they stand? If no answer: wait.
 - [q.skill-who-may-add-change-delete](../part-9-settings/feature-settings-app.md) (one-way door, answered): Who may add a skill on Settings › Skills, and who may change or delete one? This asks for Skills only; Connectors and Get App & Extension stay with q.settings-app-who-may-change-each-tab. If no answer: wait.
 - [q.skill-create-required-mark](../part-9-settings/skill/create-skill.md) (two-way door, answered): Skill name and Description must both hold text before Create skill turns on. Should their labels show a required mark? If no answer: yes: a red * right after each label.
 - [q.skill-the-screen-copies-the-enterprise-chat](../part-9-settings/feature-settings-app.md) (two-way door, answered): What does Settings › Skills show and offer? The phase-1 walk named a list with a search and Add Skill, and nothing of what they do. If no answer: the enterprise chat's Skills tab: the list with Last Updated and Author, the search, Add Skill with Upload Skill and Create Skill Manually, the Create a skill dialog, the skill editor with SKILL.md, and Delete with a confirm.

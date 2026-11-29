@@ -50,10 +50,20 @@ const I = {
   code: 'm16 18 6-6-6-6M8 6l-6 6 6 6',
 }
 
+const NAME_MAX = 100
+const DESCRIPTION_MAX = 1024
+// the count shows only once the text is close to its limit (skill.create-skill.r.length-limits): a line from
+// the first keystroke reads as a score on a short name
+const NAME_COUNT_FROM = 90
+const DESCRIPTION_COUNT_FROM = 920
 const NAME_PLACEHOLDER = 'e.g. Lead Qualifier'
 const DESCRIPTION_PLACEHOLDER =
   'Describe what this skill does and when it should be used.\n\nFor example: Qualifies inbound leads against the ICP and routes high-priority leads to the right sales representative.\n\nUse when a new lead is created or when a user asks to qualify, prioritize, or route a lead.'
 const NOT_YET = 'Uploading a .zip or .skill file is not available yet. Upload a .md file, or create the skill by hand.'
+
+/** "100 of 100" once the text nears its limit, else nothing: the box stops at the limit, so the count is
+ *  the only thing that says so (skill.create-skill.r.length-limits, LB-1379). */
+const countLine = (value: string, from: number, max: number) => (value.length >= from ? `${value.length} of ${max}` : null)
 
 /** While one of the tab's own dialogs is up, Escape is that dialog's, not the Settings modal's. */
 function HoldSettingsEscape() {
@@ -122,6 +132,8 @@ function CreateSkillDialog({
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
   const ready = name.trim() !== '' && description.trim() !== '' && !busy
+  const nameCount = countLine(name, NAME_COUNT_FROM, NAME_MAX)
+  const descriptionCount = countLine(description, DESCRIPTION_COUNT_FROM, DESCRIPTION_MAX)
   const create = async (close: () => void) => {
     // a second press (or Enter) while the first create runs sends nothing
     if (sending.current) return
@@ -158,20 +170,50 @@ function CreateSkillDialog({
             </button>
           </header>
           <div className="sk-create-b">
-            <label className="sk-field">
-              <span>
+            <div className="sk-field">
+              <label htmlFor="sk-name">
                 Skill name<span className="sk-req" aria-hidden="true">*</span>
-              </span>
+              </label>
               {/* the dialog opens to name the skill, so the first box takes the focus */}
               {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
-              <input autoFocus required aria-required="true" value={name} maxLength={100} placeholder={NAME_PLACEHOLDER} onChange={(e) => setName(e.target.value)} />
-            </label>
-            <label className="sk-field">
-              <span>
+              <input
+                id="sk-name"
+                autoFocus
+                required
+                aria-required="true"
+                value={name}
+                maxLength={NAME_MAX}
+                placeholder={NAME_PLACEHOLDER}
+                aria-describedby={nameCount ? 'sk-name-count' : undefined}
+                onChange={(e) => setName(e.target.value)}
+              />
+              {nameCount && (
+                <span className="sk-count" id="sk-name-count">
+                  {nameCount}
+                </span>
+              )}
+            </div>
+            <div className="sk-field">
+              <label htmlFor="sk-description">
                 Description<span className="sk-req" aria-hidden="true">*</span>
-              </span>
-              <textarea required aria-required="true" value={description} maxLength={1024} rows={7} placeholder={DESCRIPTION_PLACEHOLDER} onChange={(e) => setDescription(e.target.value)} />
-            </label>
+              </label>
+              <textarea
+                id="sk-description"
+                required
+                aria-required="true"
+                value={description}
+                maxLength={DESCRIPTION_MAX}
+                rows={7}
+                placeholder={DESCRIPTION_PLACEHOLDER}
+                aria-describedby={descriptionCount ? 'sk-description-count' : undefined}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+              {descriptionCount && (
+                <span className="sk-count" id="sk-description-count">
+                  {descriptionCount}
+                </span>
+              )}
+            </div>
             {failed && (
               <p className="sm-error" role="alert">
                 {failed}

@@ -420,7 +420,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Word add-in file (its Office manifest)](part-9-settings/office-add-in/00-about.md) | office-add-in | thing | draft | 1 | 0 | 0 |
 | [Download the Word add-in file](part-9-settings/office-add-in/download-file.md) | office-add-in.download-file | action | draft | 3 | 0 | 0 |
 | [A skill (the enterprise chat's skill record, scoped to Clavia)](part-9-settings/skill/00-about.md) | skill | thing | draft | 5 | 0 | 4 |
-| [Add a skill](part-9-settings/skill/create-skill.md) | skill.create-skill | action | draft | 8 | 2 | 3 |
+| [Add a skill](part-9-settings/skill/create-skill.md) | skill.create-skill | action | draft | 8 | 1 | 3 |
 | [Delete a skill I added](part-9-settings/skill/delete-skill.md) | skill.delete-skill | action | draft | 3 | 0 | 0 |
 | [Change a skill I added](part-9-settings/skill/edit-skill.md) | skill.edit-skill | action | draft | 3 | 0 | 0 |
 
@@ -943,6 +943,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The decided bar reaches New Chat, a conversation and Build with AI, with no Dictate yet](decisions/dec.2026-11-29.the-decided-bar-reaches-every-box.md) | dec.2026-11-29.the-decided-bar-reaches-every-box | decision | agreed | 0 | 0 | 0 |
 | [The model is given only what the person may open, for the run, and keeps nothing after it](decisions/dec.2026-11-29.the-model-sees-only-what-the-person-may-open.md) | dec.2026-11-29.the-model-sees-only-what-the-person-may-open | decision | agreed | 0 | 0 | 0 |
 | [A playbook chat's header carries an Open shortcut to the playbook beside it](decisions/dec.2026-11-29.the-playbook-chats-header-opens-its-playbook.md) | dec.2026-11-29.the-playbook-chats-header-opens-its-playbook | decision | agreed | 0 | 0 | 0 |
+| [A skill's name and description boxes show how much they hold as the text nears the limit, and the three limits stand](decisions/dec.2026-11-29.the-skill-boxes-show-their-length.md) | dec.2026-11-29.the-skill-boxes-show-their-length | decision | agreed | 0 | 0 | 0 |
 | [A template's one share list is its conversation's chat share](decisions/dec.2026-11-29.the-template-share-list-is-the-chat-share.md) | dec.2026-11-29.the-template-share-list-is-the-chat-share | decision | agreed | 0 | 0 | 0 |
 | [The Word file is the draft's wording, kept in the app's own file storage](decisions/dec.2026-11-29.the-word-file-is-the-draft-wording.md) | dec.2026-11-29.the-word-file-is-the-draft-wording | decision | agreed | 0 | 0 | 0 |
 | [Download ZIP reads every matching document, keeps the list usable, and a second pick on the same group starts nothing](decisions/dec.2026-11-29.the-zip-reads-the-whole-group.md) | dec.2026-11-29.the-zip-reads-the-whole-group | decision | agreed | 0 | 0 | 0 |
