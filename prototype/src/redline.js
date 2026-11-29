@@ -2293,9 +2293,17 @@ function rdBatch(prompt, ask) {
                count: F ? `${F.must.length} below the line` : '' }],
       (m) => {
         const scan = SCAN.has(doc);
-        m.text = rdSay(doc, pb, F)
-          + (scan ? ' Read from a scan, so this is a memo of what is wrong rather than a '
-              + 'marked-up document.' : '');
+        /* a memo is not a redline with a caveat on it, so it does not
+           borrow the redline's sentence. Saying "those are marked up"
+           about a document nothing was marked up in is the kind of
+           small lie that costs the whole account its credit. */
+        const below = (F?.must || []).length;
+        m.text = scan
+          ? `${below || 'No'} ${below === 1 ? 'clause sits' : 'clauses sit'} below our `
+            + 'starting position. This came from a scan, so they are listed in a memo with '
+            + 'what we would ask for, rather than marked up \u2014 and anything the scan lost '
+            + 'is missing from that list rather than reported as fine.'
+          : rdSay(doc, pb, F);
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
           : rdDoc(doc, pb, review, push);
         m.standIn = review.pb !== (pb.standInFor?.id || pb.id);
@@ -2307,7 +2315,13 @@ function rdBatch(prompt, ask) {
   function done(pairs) {
     const m = { role: 'bot', steps: [], text: '', thinking: false };
     thread.messages.push(m);
-    m.text = `${pairs.length} redlines, one per row. `
+    const memos = pairs.filter(p => SCAN.has(p.doc)).length;
+    const reds = pairs.length - memos;
+    const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+    m.text = (memos
+      ? [reds ? n(reds, 'redline', 'redlines') : null, n(memos, 'memo', 'memos')]
+          .filter(Boolean).join(' and ') + ', one per row. '
+      : `${pairs.length} redlines, one per row. `)
       + 'Nothing is saved, filed or sent — open any of them to work on it.';
     renderBot(m); paintThread();
   }
