@@ -1,0 +1,31 @@
+{
+ "kind": "question",
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "feature": "feat.templates-list",
+ "priority": "high",
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "title": "What someone who sees only the published version sees on the list",
+ "why": "The PM answers this. A template's draft can change after Publish. Some people may see only the published version, so the list must not show them changes that are not yet live.",
+ "question": "For a person who may see only the published version, which values do the list's cells, search, filters, groups and counts use?",
+ "options": [
+  "The last published version's values everywhere on the list, so they see nothing that is not yet live.",
+  "The template's current values, the same for everyone who may see it, even if not yet published.",
+  "Published values in the cells, but search, filters, groups and counts use the current values."
+ ],
+ "now": "Open in the slice. The slice recommends option A.",
+ "book": [
+  "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts"
+ ],
+ "book_id": "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+ "key": "question:q.legal-template-list-what-a-published-only-viewer-sees",
+ "details": [
+  "Slice question q.legal-template-list-what-a-published-only-viewer-sees, a one-way door",
+  "Answered by product",
+  "The exact words and options are in the slice's questions file"
+ ]
+}

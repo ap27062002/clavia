@@ -138,3 +138,4 @@ slice: gaps
 | scan-gaps | find | todo.401829 |
 | next-step | gaps | todo.964765 |
 | dev-loop | check_pr_slice | todo.298580 |
+| scan-gaps | find | todo.969590 |

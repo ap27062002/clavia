@@ -15,3 +15,5 @@ slice: feat.templates-library
 | write-proofs | P25/P28 states rows | todo.136812 |
 | write-proofs | card step 13 | todo.145571 |
 | write-proofs | step 3 rounds | todo.236793 |
+| write-proofs | feature_proofs.py list --slice | todo.715105 |
+| write-proofs | P23 / card step 2 | todo.893200 |

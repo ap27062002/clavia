@@ -1,0 +1,32 @@
+{
+ "kind": "question",
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-3-templates",
+ "feature": "feat.templates-list",
+ "priority": "high",
+ "done_when": [
+  "The PM picks one option",
+  "The answer is saved in the book"
+ ],
+ "title": "Who owns the six templates stored today",
+ "why": "The PM answers this. The six stored templates have no owner, and an owner never changes once set. The Templates list shows the owner, so each needs one before the list can go live.",
+ "question": "Who owns each stored template when the owner column is added? Is that person also shown as having published its moved version?",
+ "options": [
+  "The person the platform says made the row, if they have a Legal role; else a Legal Admin you name. A person confirms first. No one is shown as publisher.",
+  "The same owner rule, and that owner is also shown as the publisher of the moved version.",
+  "One Legal Admin you name owns every stored template, and is shown as the publisher.",
+  "The stored templates are deleted and made again, so each gets the person who makes it."
+ ],
+ "now": "Open in the slice. Engineering decided on 29 Nov to move the six rows once, after a person checks a list of them. The slice recommends option A.",
+ "book": [
+  "legal-template.f.owner"
+ ],
+ "book_id": "legal-template.f.owner",
+ "key": "question:q.legal-template-list-owner-of-old-rows",
+ "details": [
+  "Slice question q.legal-template-list-owner-of-old-rows, a one-way door",
+  "Answered by product",
+  "The exact words and options are in the slice's questions file"
+ ]
+}

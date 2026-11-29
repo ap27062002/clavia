@@ -1,0 +1,636 @@
+{
+ "slice": "slice.legal-template-list",
+ "book": "prd",
+ "inventory": "prd-work/slices/slice.legal-template-list/inventory/inventory.json",
+ "made_at": "2026-11-29T13:41:54Z",
+ "seeds": [
+  "legal-template.r.the-list-loads-as-the-intake-list-does",
+  "legal-template.r.the-status-view-counts",
+  "legal-template.r.all-status-shows-archived-too",
+  "legal-template.r.a-filter-offers-only-values-in-use-with-counts",
+  "legal-template.r.filters-tick-at-once-or-within-and-across",
+  "legal-template.r.owner-and-language-filter-order",
+  "legal-template.r.a-filter-reads-its-ticks",
+  "legal-template.r.a-filter-menu-closes",
+  "legal-template.r.an-added-filter-left-empty-goes",
+  "legal-template.r.the-custom-range-calendar",
+  "legal-template.r.clear-filters-keeps-view-search-group-and-sort",
+  "legal-template.r.the-list-counts-follow-the-other-narrowing",
+  "legal-template.r.grouped-headings-and-their-order",
+  "legal-template.r.the-default-columns",
+  "legal-template.r.the-column-choice-is-kept-for-the-person",
+  "legal-template.r.search-matches-name-type-owner-description-and-language",
+  "legal-template.r.escape-clears-search-and-clear-filters-keeps-it",
+  "legal-template.r.dates-in-the-list",
+  "legal-template.r.dates-on-the-template-page",
+  "legal-template.r.the-version-cell",
+  "legal-template.r.the-version-detail",
+  "legal-template.r.long-text-is-cut-and-shown-on-hover",
+  "legal-template.r.a-new-template-is-highlighted-once",
+  "legal-template.r.the-list-sorts-newest-updated-first",
+  "legal-template.r.every-heading-sorts",
+  "legal-template.r.empty-no-templates-yet",
+  "legal-template.r.empty-nothing-under-a-status",
+  "legal-template.r.empty-no-templates-match-these-filters",
+  "legal-template.r.empty-nothing-matches-the-search",
+  "legal-template.r.a-published-template-is-seen-by-everyone",
+  "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+  "legal-template.r.every-control-shows-only-to-who-may",
+  "legal-template.r.the-server-checks-every-action",
+  "legal-template.r.three-statuses",
+  "legal-template.r.only-the-allowed-status-changes-are-offered",
+  "feat.templates-list.scope.layout",
+  "feat.templates-list.scope.status-view",
+  "feat.templates-list.scope.filters",
+  "feat.templates-list.scope.add-filter",
+  "feat.templates-list.scope.clear-filters",
+  "feat.templates-list.scope.group",
+  "feat.templates-list.scope.columns",
+  "feat.templates-list.scope.search",
+  "feat.templates-list.scope.table",
+  "feat.templates-list.scope.sort",
+  "feat.templates-list.scope.open-a-template",
+  "feat.templates-list.scope.row-menu",
+  "feat.templates-list.scope.same-as-intake",
+  "feat.templates-list.scope.empty-states",
+  "legal-template.f.title",
+  "legal-template.f.status",
+  "legal-template.f.type",
+  "legal-template.f.language",
+  "legal-template.f.jurisdiction",
+  "legal-template.f.owner",
+  "legal-template.f.last-updated",
+  "legal-template.f.field-list",
+  "legal-template.f.description",
+  "legal-template.f.versions",
+  "legal-template.c.may-see",
+  "legal-template.c.may-see-the-draft",
+  "legal-template.conflict.screens-read-another-store",
+  "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+  "legal-template.r.the-list-loads-as-the-intake-list-does",
+  "legal-template.f.owner",
+  "legal-template.f.status",
+  "legal-template.r.a-filter-offers-only-values-in-use-with-counts",
+  "legal-template.r.dates-in-the-list",
+  "legal-template.r.empty-no-templates-yet",
+  "legal-template.r.search-matches-name-type-owner-description-and-language",
+  "legal-template.r.the-default-columns",
+  "legal-template.r.the-status-view-counts",
+  "legal-template.r.the-version-cell"
+ ],
+ "rows": [
+  {
+   "id": "feat.templates-list.scope.add-filter",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.clear-filters",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.columns",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.empty-states",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.filters",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.group",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.layout",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.open-a-template",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.row-menu",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.same-as-intake",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.search",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.sort",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.status-view",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.templates-list.scope.table",
+   "kind": "feature-row",
+   "page": "part-3-templates/feature-templates-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template",
+   "kind": "thing",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "thing of legal-template.r.the-list-loads-as-the-intake-list-does",
+    "thing of legal-template.r.the-status-view-counts",
+    "thing of legal-template.r.all-status-shows-archived-too",
+    "thing of legal-template.r.a-filter-offers-only-values-in-use-with-counts",
+    "thing of legal-template.r.filters-tick-at-once-or-within-and-across",
+    "thing of legal-template.r.owner-and-language-filter-order",
+    "thing of legal-template.r.a-filter-reads-its-ticks",
+    "thing of legal-template.r.a-filter-menu-closes",
+    "thing of legal-template.r.an-added-filter-left-empty-goes",
+    "thing of legal-template.r.the-custom-range-calendar",
+    "thing of legal-template.r.clear-filters-keeps-view-search-group-and-sort",
+    "thing of legal-template.r.the-list-counts-follow-the-other-narrowing",
+    "thing of legal-template.r.grouped-headings-and-their-order",
+    "thing of legal-template.r.the-default-columns",
+    "thing of legal-template.r.the-column-choice-is-kept-for-the-person",
+    "thing of legal-template.r.search-matches-name-type-owner-description-and-language",
+    "thing of legal-template.r.escape-clears-search-and-clear-filters-keeps-it",
+    "thing of legal-template.r.dates-in-the-list",
+    "thing of legal-template.r.dates-on-the-template-page",
+    "thing of legal-template.r.the-version-cell",
+    "thing of legal-template.r.the-version-detail",
+    "thing of legal-template.r.long-text-is-cut-and-shown-on-hover",
+    "thing of legal-template.r.a-new-template-is-highlighted-once",
+    "thing of legal-template.r.the-list-sorts-newest-updated-first",
+    "thing of legal-template.r.every-heading-sorts",
+    "thing of legal-template.r.empty-no-templates-yet",
+    "thing of legal-template.r.empty-nothing-under-a-status",
+    "thing of legal-template.r.empty-no-templates-match-these-filters",
+    "thing of legal-template.r.empty-nothing-matches-the-search",
+    "thing of legal-template.r.a-published-template-is-seen-by-everyone",
+    "thing of legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+    "thing of legal-template.r.every-control-shows-only-to-who-may",
+    "thing of legal-template.r.the-server-checks-every-action",
+    "thing of legal-template.r.three-statuses",
+    "thing of legal-template.r.only-the-allowed-status-changes-are-offered",
+    "thing of legal-template.f.title",
+    "thing of legal-template.f.status",
+    "thing of legal-template.f.type",
+    "thing of legal-template.f.language",
+    "thing of legal-template.f.jurisdiction",
+    "thing of legal-template.f.owner",
+    "thing of legal-template.f.last-updated",
+    "thing of legal-template.f.field-list",
+    "thing of legal-template.f.description",
+    "thing of legal-template.f.versions",
+    "thing of legal-template.c.may-see",
+    "thing of legal-template.c.may-see-the-draft",
+    "thing of legal-template.conflict.screens-read-another-store"
+   ]
+  },
+  {
+   "id": "legal-template.c.may-see",
+   "kind": "condition",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.c.may-see-the-draft",
+   "kind": "condition",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.conflict.screens-read-another-store",
+   "kind": "conflict",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.description",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.field-list",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.jurisdiction",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.language",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.last-updated",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.owner",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.status",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.title",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.type",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.f.versions",
+   "kind": "field",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.a-filter-menu-closes",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.a-filter-offers-only-values-in-use-with-counts",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.a-filter-reads-its-ticks",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.a-new-template-is-highlighted-once",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.a-published-template-is-seen-by-everyone",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.all-status-shows-archived-too",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.an-added-filter-left-empty-goes",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.clear-filters-keeps-view-search-group-and-sort",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.dates-in-the-list",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.dates-on-the-template-page",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.empty-no-templates-match-these-filters",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.empty-no-templates-yet",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.empty-nothing-matches-the-search",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.empty-nothing-under-a-status",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.escape-clears-search-and-clear-filters-keeps-it",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.every-control-shows-only-to-who-may",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.every-heading-sorts",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.filters-tick-at-once-or-within-and-across",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.grouped-headings-and-their-order",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.long-text-is-cut-and-shown-on-hover",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.only-the-allowed-status-changes-are-offered",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.owner-and-language-filter-order",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.search-matches-name-type-owner-description-and-language",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-column-choice-is-kept-for-the-person",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-custom-range-calendar",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-default-columns",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-list-counts-follow-the-other-narrowing",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-list-loads-as-the-intake-list-does",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-list-sorts-newest-updated-first",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-server-checks-every-action",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-status-view-counts",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-version-cell",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.the-version-detail",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-template.r.three-statuses",
+   "kind": "rule",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
