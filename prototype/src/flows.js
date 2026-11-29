@@ -267,6 +267,12 @@ const EM_FLOWS = [
     say: 'Draft an email to the counterparty following my usual structure' },
   { n: 'Correcting the agent\u2019s memory of you', note: 'Said in passing, kept for next time',
     say: 'Redraft the email on RQ-1047 in my tone, no call this time' },
+  { n: 'A note written for how that firm negotiates',
+    note: 'Their habits, used in the letter and never said in it',
+    say: 'Draft the email on RQ-1047 in my tone and the way Acme usually negotiates' },
+  { n: 'A firm we have one round with',
+    note: 'One thread is an anecdote, and it says so',
+    say: 'Draft an email to Alpen Bank in my tone' },
 ];
 
 const FLOWS = [

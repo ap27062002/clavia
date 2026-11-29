@@ -127,6 +127,53 @@ function emWhich(ask) {
   });
 }
 
+/* ── and how the firm on the other side negotiates ───────────────
+   Tone is half of it. The other half is them: a letter written the
+   way you always write it, to a firm that answers point by point
+   and pushes liability in every deal, is a letter that could have
+   done more work.
+
+   This comes out of the correspondence we already hold with that
+   firm \u2014 their notes to us, not ours \u2014 and what is read out of it
+   is behaviour rather than character:
+
+     · what they come back on every time (so it can be pre-empted)
+     · how they answer (point by point, or in prose)
+     · whether a call moves them
+     · how long they take
+
+   Three rules, and they are the same three that keep our own tone
+   honest. One thread is an anecdote and is named as one. Every
+   trait carries where it was seen. And none of it is ever said to
+   them \u2014 "you always push on liability" is a sentence that costs
+   more than it buys, so it shapes the letter and stays out of it.
+------------------------------------------------------------------ */
+const EM_THEM = {
+  'Acme Corp': { firm: 'Acme\u2019s in-house team', seen: 4, says: [
+    { k: 'liability', what: 'comes back on liability every time',
+      from: '4 of 4 rounds', use: 'say what we have already moved on it, before they ask' },
+    { k: 'pointwise', what: 'answers point by point, in our numbering',
+      from: '3 of 4 rounds', use: 'number the points so their reply lines up' },
+    { k: 'calls', what: 'settles faster on a call than in writing',
+      from: 'twice, both after one call', use: 'offer the call in this note rather than the next' },
+  ] },
+  'Harbor Retail plc': { firm: 'Harbor\u2019s counsel', seen: 2, says: [
+    { k: 'slow', what: 'takes about three weeks to reply',
+      from: '2 of 2 rounds', use: 'name a date rather than asking for one' },
+  ] },
+  'Alpen Bank AG': { firm: 'Alpen\u2019s legal team', seen: 1, says: [
+    { k: 'formal', what: 'wrote once, formally, through outside counsel',
+      from: 'one round \u2014 an anecdote, not a pattern',
+      use: 'nothing is assumed from it; the note is written straight' },
+  ] },
+};
+function emThem(party) {
+  if (!party) return null;
+  const key = Object.keys(EM_THEM).find(k =>
+    rdNorm(k).split(' ')[0] === rdNorm(party).split(' ')[0]);
+  return key ? { party: key, ...EM_THEM[key] } : null;
+}
+
 /* ── held in memory, not put up for approval ─────────────────────
    An earlier version of this published the habits as a surface and
    asked the lawyer to tick them. Wrong twice over: it makes the
@@ -189,10 +236,20 @@ function emTone(ask, r) {
   ], (m) => {
     const fixed = emTakeFix(ask.prompt);
     const traits = emMemory();
+    const them = emThem(r.counterparty);
     const on = traits.filter(t => t.on);
     m.text = 'From the five notes I have of yours I am carrying: '
       + on.map(t => t.label.toLowerCase()).join('; ')
-      + '. ' + (fixed.length
+      + '. '
+      /* their side of it, said here and never in the letter */
+      + (them
+        ? `And ${them.seen === 1 ? 'the one round' : them.seen + ' rounds'} we have with `
+          + `${them.firm}: ` + them.says.map(x => `${x.what} (${x.from}) \u2014 so `
+            + x.use).join('; ')
+          + '. None of that goes in the note: telling them what they always do costs more '
+          + 'than it buys. '
+        : '')
+      + (fixed.length
         ? 'You said otherwise about ' + fixed.map(f =>
             traits.find(t => t.k === f.k).label.toLowerCase()).join(' and ')
           + ', so that is changed and remembered. '
@@ -200,7 +257,8 @@ function emTone(ask, r) {
       + 'Say if any of it is not you and I will keep that for next time rather than '
       + 'asking again.';
     renderBot(m); paintThread();
-    setTimeout(() => emDraft(ask, r, traits, EM_SHAPE.map(x => ({ ...x, on: true }))), 420);
+    setTimeout(() => emDraft(ask, r, traits, EM_SHAPE.map(x => ({ ...x, on: true })),
+      them), 420);
   });
 }
 
@@ -208,8 +266,10 @@ function emTone(ask, r) {
    remembers is said in the thread where it can be argued with. */
 
 /* ── the note ────────────────────────────────────────────────── */
-function emDraft(ask, r, traits, shape) {
+function emDraft(ask, r, traits, shape, them) {
   const on = (k) => traits.find(t => t.k === k)?.on;
+  /* what we know about how they negotiate, used rather than said */
+  const they = (k) => !!them?.says.some(x => x.k === k);
   const step = (k) => shape.find(x => x.k === k)?.on;
   const doc = (typeof mxDocuments === 'function' ? (mxDocuments(r) || [])[0] : null);
   const points = emPoints(r);
@@ -222,10 +282,25 @@ function emDraft(ask, r, traits, shape) {
       + '. Our comments are attached, tracked alongside yours.' });
   }
   if (step('points') && points.ask.length) {
-    blocks.push({ t: 'p', v: (on('count')
-        ? `${points.ask.length === 1 ? 'One thing matters' : points.ask.length + ' things matter'}: `
-        : 'The substantive points are ')
-      + esc(points.ask.join(', ').replace(/, ([^,]*)$/, ' and $1')) + '.' });
+    /* they answer point by point, so the points are numbered: their
+       reply lines up with ours and the round is one shorter */
+    if (they('pointwise') && points.ask.length > 1) {
+      blocks.push({ t: 'p', v: (on('count')
+        ? `${points.ask.length} things matter, numbered so your reply can follow them:`
+        : 'The substantive points, numbered:') });
+      blocks.push({ t: 'ul', v: points.ask.map((x, i) => `${i + 1}. ${esc(x)}`) });
+    } else {
+      blocks.push({ t: 'p', v: (on('count')
+          ? `${points.ask.length === 1 ? 'One thing matters' : points.ask.length + ' things matter'}: `
+          : 'The substantive points are ')
+        + esc(points.ask.join(', ').replace(/, ([^,]*)$/, ' and $1')) + '.' });
+    }
+    /* the thing they come back on every round: answered before it
+       is asked, which is the whole value of having read the file */
+    if (they('liability') && !points.ask.some(x => /liabil/i.test(x))) {
+      blocks.push({ t: 'p', v: 'On liability, we have already moved as far as we can and '
+        + 'the drafting attached reflects that.' });
+    }
   }
   if (step('give') && points.give.length) {
     blocks.push({ t: 'p', v: 'We can live with '
@@ -235,9 +310,17 @@ function emDraft(ask, r, traits, shape) {
      Turned off, there is no call line at all \u2014 reading the switch
      the other way round was offering one precisely when the person
      had said not to. */
-  if (step('call') && on('call') && points.ask.length > 1) {
-    blocks.push({ t: 'p', v: 'Happy to take any of it on a call if that is quicker than '
-      + 'another pass.' });
+  /* a call is offered where our habit says so, and also where the
+     record says a call is what moves this firm */
+  if (step('call') && (they('calls') || (on('call') && points.ask.length > 1))) {
+    blocks.push({ t: 'p', v: they('calls')
+      ? 'Shall we take these on a call? The last two rounds went quicker that way.'
+      : 'Happy to take any of it on a call if that is quicker than another pass.' });
+  }
+  /* they are slow, so the date is named rather than asked for */
+  if (they('slow')) {
+    blocks.push({ t: 'p', v: 'If we can have your comments by the end of next week we '
+      + 'should still make the date you have in mind.' });
   }
   if (step('sign')) blocks.push({ t: 'p', v: 'Best regards,' });
 
@@ -254,6 +337,8 @@ function emDraft(ask, r, traits, shape) {
   const off = traits.filter(t => !t.on).map(t => t.label.toLowerCase());
   m.text = `Drafted on ${r.id}, in the shape your last five took: thanks, what is attached, `
     + 'the substantive points worst first, then what we can live with, then the call. '
+    + (them ? `It is also written for ${them.firm}: `
+      + them.says.filter(x => they(x.k)).map(x => x.use).join('; ') + '. ' : '')
     + (off.length ? `I have left out ${off.join(' and ')}, as you said. ` : '')
     + 'It has no recipient on it and nothing in it says where our fallback sits. Nothing '
     + 'is sent.';
