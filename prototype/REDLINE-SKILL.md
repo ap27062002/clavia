@@ -328,6 +328,49 @@ reasonable for different reasons: documents you recognise go faster
 in one pass, and documents you do not are better read one at a time,
 because the second reading is better for having seen the first.
 
+### Redlining over a redline
+
+The common case, and the one easiest to get subtly wrong: what
+arrives is not a clean draft but **their markup of ours**. Marking
+up on top of that is a different act from marking up clean text,
+and five things follow.
+
+**Their marks are evidence, not noise.** A clause they changed is a
+clause they care about. A clause they left alone is one they
+accepted — and that is worth saying, because it is the cheapest
+information in the document and nobody writes it down.
+
+**Never accept anything.** Not even the obviously harmless ones.
+Accepting is a decision about the negotiation, it is a person's, and
+an agent that quietly accepts six changes has moved the baseline for
+every pass after it (D5).
+
+**Say who proposed what.** Their changes and ours cannot look alike.
+A document where both hands are the same colour is not negotiable
+from: the other side cannot tell what we did, and neither can the
+next person here. Their marks stay as they are; ours go in beside
+them, attributed, with a line at the top of the document saying
+which is which.
+
+**Replace the clause, do not patch it.** Splicing our sentence into
+the middle of theirs leaves the tail of their sentence hanging after
+it — *"…within thirty (30) days of the invoice date. days of the
+invoice date."* That is not a redline; it is a mess that happens to
+contain the right words. Strike the clause whole, with their marks
+still legible inside it, and put ours after.
+
+**The clause they deleted is the one that gets missed.** It is not
+in the document to be read. The ladder wants it, the text does not
+show it, and nothing flags it unless the deletion itself is read as
+a change. It belongs in the account at the same weight as a clause
+they rewrote.
+
+And the comparison that makes all of this sharper: their markup of
+our paper is also **a version of a document we already have**. Run
+it against our last sent version as well as against the ladder, and
+the question *what did they change* gets a real answer rather than
+an inference from marks.
+
 ### A document standing in for the ladder
 
 "Mark their draft up against the one we signed last year" is the same
@@ -685,6 +728,7 @@ the gap between the two columns is the real backlog.
 | **The repository lookup** | **Built.** Always run, in the batch too, with *nothing on file* and *nothing to match on* each said out loud; an empty result never stops the work and never becomes a question |
 | **A document that is only a link** | **Built.** The connector is checked before the read-back, missing ones are named together, connecting is a control in the thread, the work resumes itself, and the document stops being called by its URL |
 | **Whose paper, per document** | **Built.** On the row, with its reason, one tap to flip, and it changes how an absent clause is reported |
+| **Redlining over their redline** | **Part built.** Their marks stay, ours go in beside them attributed, the clause is replaced rather than patched, and the document says which hand is which. What is not built: reading their deletions as findings in their own right |
 | **A document as the yardstick** | **Built.** One rung per clause, the yardstick asked for rather than guessed, furniture turned off before anything is compared, no posture question, and every account phrased as a difference from what we signed |
 | **Nothing is matched, everything is read** | **Not built, and it cannot be built here.** The prototype decides with word lists; what it does honestly is show every reading before it is used and let the person change it. The rule above is what the real skill must do instead |
 | **Defined terms move the meaning** | **Flagged, not read.** It raises the doubt once, at the definitions clause, naming what leans on it. It does not read the definition |
