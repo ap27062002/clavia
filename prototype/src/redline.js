@@ -2223,6 +2223,81 @@ function rdPairsArtifact(rows, pbs, onSettle) {
   return id;
 }
 
+/* ── the second playbook, over a document already marked up ──────
+   D3 and D5: a ladder run later builds on what is there. The part
+   that matters is not the carrying-over, which is easy; it is what
+   happens where the new ladder wants a clause the last pass already
+   rewrote.
+
+   Left alone, the second pass quietly overwrites the first, and the
+   person who approved the first change never learns it is gone. The
+   change they agreed to is the one thing in the document that was
+   decided by a person, so it is the one thing that cannot be undone
+   without asking.
+
+   So each one is a card: what the last pass did, what this one
+   would do instead, and three ways out — keep what we have, take
+   the new wording, or leave the clause alone and decide later.
+------------------------------------------------------------------ */
+function rdPriorPasses(doc) {
+  try {
+    return (thread.rdPasses || []).filter(p => p.doc === doc);
+  } catch { return []; }
+}
+function rdRecordPass(doc, pb, F, skip) {
+  try {
+    if (!thread) return;
+    thread.rdPasses = [...(thread.rdPasses || []), {
+      doc, pbId: pb.id, pbName: pb.name,
+      changed: (F?.must || []).filter(c => !skip || !skip.has(c.n))
+        .map(c => ({ n: c.n, head: c.heading || 'Clause ' + c.n, topic: c.topic || '' })),
+    }];
+  } catch {}
+}
+
+/* what this pass would redo, and who did it first */
+function rdPriorClashes(doc, F) {
+  const past = rdPriorPasses(doc);
+  if (!past.length) return [];
+  const out = [];
+  for (const c of (F?.must || [])) {
+    const k = rdNorm(c.topic || c.heading || '');
+    const was = past.find(p => p.changed.some(x => rdNorm(x.topic || x.head) === k));
+    if (was) out.push({ c, was });
+  }
+  return out;
+}
+
+function rdAskPrior(doc, pb, F, then) {
+  const clashes = rdPriorClashes(doc, F);
+  if (!clashes.length) return then(null);
+  const skip = new Set();
+  const ask = (n) => {
+    const x = clashes[n];
+    if (!x) return then(skip);
+    const head = x.c.heading || 'Clause ' + x.c.n;
+    rdPick({
+      title: `${head} was already rewritten for the ${x.was.pbName} playbook.`,
+      body: `${pb.name} would rewrite the same clause again, to a different position. `
+        + 'The change already in the document is one you agreed to, so I will not drop it '
+        + 'without asking.',
+      options: [
+        { label: `Keep the ${x.was.pbName} wording`,
+          note: 'The earlier change stands. This pass notes the clause instead of touching it.' },
+        { label: `Take the ${pb.name} wording`,
+          note: 'The earlier change is replaced. What it asked for is noted in the margin.' },
+        { label: 'Leave it as it is',
+          note: 'Neither wording. The clause goes back to how the counterparty drafted it.' },
+      ],
+      note: (i) => [`${head} keeps the ${x.was.pbName} wording.`,
+        `${head} rewritten to the ${pb.name} position.`,
+        `${head} left as the counterparty drafted it.`][i],
+      onPick: (i) => { if (i !== 1) skip.add(x.c.n); ask(n + 1); },
+    });
+  };
+  ask(0);
+}
+
 /* ── two ladders, one clause ─────────────────────────────────────
    Reading a document against several playbooks is not several
    independent jobs. They are reading the same sentences, and where
@@ -2948,6 +3023,12 @@ function rdTurn(prompt, ask) {
 
   /* ── and then the document ── */
   function draft(F, review) {
+    /* a ladder run over a document this thread has already marked up
+       asks before it touches anything the last pass changed */
+    rdAskPrior(doc, pb, F, (skip) => draftOn(F, review, skip));
+  }
+
+  function draftOn(F, review, skip) {
     steps([
       { source: 'think', query: 'Placed each one on the ladder',
         count: F ? `${F.must.length} below the line` : '' },
@@ -2972,7 +3053,10 @@ function rdTurn(prompt, ask) {
           + `, and the agreement says nothing about ${F.noRung.length === 1 ? 'it' : 'them'}. `
           + 'There is no text to mark up there \u2014 it is a clause to add, if you want it.'
         : '';
-      m.text = rdSay(doc, pb, F) + gapSay
+      const kept = skip ? skip.size : 0;
+      m.text = rdSay(doc, pb, F, skip) + gapSay
+        + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left as the `
+            + 'earlier pass settled it, as you asked.' : '')
         + (rules.length ? ` It sets ${rules.length === 1
             ? 'one rule that is for you rather than for the contract'
             : rules.length + ' rules that are for you rather than for the contract'}: `
@@ -2982,8 +3066,10 @@ function rdTurn(prompt, ask) {
         + (pb.adhoc ? ` This ladder came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
             + 'playbooks yet.' : '');
       if (pb.adhoc) m.keepPb = pb;
-      m.artifact = rdDoc(doc, pb, review, F?.push);
+      m.artifact = rdDoc(doc, pb, review, F?.push, skip);
       m.standIn = review.pb !== pb.id;
+      /* what this pass settled, for the next one to read */
+      rdRecordPass(doc, pb, F, skip);
       renderBot(m);
       paintThread();
     });

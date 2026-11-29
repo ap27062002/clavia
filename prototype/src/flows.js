@@ -72,7 +72,10 @@ const RD_FLOWS = [
     note: 'Opened, counted, and the locked one handed back' },
   { n: '8 · One document, then another playbook, then another',
     doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas',
-    then: ['dpa', 'nda'], note: 'Cumulative — each pass builds on the accepted one' },
+    /* the services ladder wants the liability clause the first pass
+       already rewrote, which is the whole point of the case */
+    then: ['services', 'dpa'],
+    note: 'Cumulative — and it asks before redoing a settled clause' },
   { n: '9 · One document against several playbooks at once',
     doc: 'Alpen Bank Master Services Agreement', from: 'repository',
     pbs: ['saas', 'services'],
@@ -155,16 +158,33 @@ function flowRedline(f) {
   setTimeout(() => {
     startThread(f.say || 'Redline this against our playbook', { pills });
     /* case 8 is the same document again, later, against the next one —
-       the second ask is a follow-up, not a new conversation */
-    (f.then || []).forEach((id, i) => setTimeout(() => {
-      const b = pbOf(id);
-      say('user', `Now check it against the ${b.name} playbook`,
-        { pills: [{ kind: 'source', icon: 'playbooks', label: b.name }] });
-      paintThread();
-      answer(`Now check it against the ${b.name} playbook`,
-        [{ kind: 'file', icon: 'doc', label: docs[0] },
-         { kind: 'source', icon: 'playbooks', label: b.name }]);
-    }, 9000 + i * 9000));
+       the second ask is a follow-up, not a new conversation.
+
+       It waits for the pass before it to finish rather than firing on
+       a timer: the journey has questions in it now, and a demo that
+       asks the next playbook while you are still answering the last
+       one is not the journey. */
+    const later = (rest) => {
+      if (!rest.length) return;
+      const b = pbOf(rest[0]);
+      if (!b) return later(rest.slice(1));
+      const want = (window.__rdPassesAtStart || 0) + 1;
+      const tick = () => {
+        const done = (typeof thread !== 'undefined' && thread.rdPasses || []).length;
+        if (done < want) return setTimeout(tick, 600);
+        window.__rdPassesAtStart = done;
+        say('user', `Now check it against the ${b.name} playbook`,
+          { pills: [{ kind: 'source', icon: 'playbooks', label: b.name }] });
+        paintThread();
+        answer(`Now check it against the ${b.name} playbook`,
+          [{ kind: 'file', icon: 'doc', label: docs[0] },
+           { kind: 'source', icon: 'playbooks', label: b.name }]);
+        setTimeout(() => later(rest.slice(1)), 1200);
+      };
+      setTimeout(tick, 600);
+    };
+    window.__rdPassesAtStart = 0;
+    if ((f.then || []).length) later(f.then);
   }, 60);
 }
 
