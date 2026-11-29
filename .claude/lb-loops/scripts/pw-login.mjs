@@ -58,6 +58,9 @@ if (!existsSync(exe)) {
 }
 
 const browser = await chromium.launch({ executablePath: exe, args: ['--no-zygote'] })
+// the sandbox kills a command silent for 5 minutes; page load plus the card wait can pass that
+const signingIn = Date.now()
+const beat = setInterval(() => console.log(`[pw-login] signing in, ${Math.round((Date.now() - signingIn) / 1000)}s`), 30000)
 let result
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -66,9 +69,10 @@ try {
   const page = await ctx.newPage()
   await page.goto(`${base}/login`, { waitUntil: 'domcontentloaded', timeout: 120000 })
   const userBox = page.locator('input[autocomplete="username"]').first()
-  if (!(await userBox.isVisible({ timeout: 30000 }).catch(() => false))) {
-    await page.getByRole('button', { name: /login via username/i }).click({ timeout: 30000 })
-  }
+  const viaUsername = page.getByRole('button', { name: /login via username/i })
+  // a cold dev server can take minutes to draw the card: wait for whichever view comes first
+  await userBox.or(viaUsername).first().waitFor({ state: 'visible', timeout: 180000 })
+  if (!(await userBox.isVisible())) await viaUsername.click({ timeout: 30000 })
   await userBox.fill(login.user, { timeout: 30000 })
   await page.locator('input[autocomplete="current-password"]').first().fill(login.pass)
   // Enter submits the form; the last button in the form can be a show-password toggle
@@ -85,6 +89,7 @@ try {
   // the message can hold a selector or url, never a field value
   result = { ok: false, reason: `sign-in failed: ${String(e.message).split('\n')[0].slice(0, 200)}` }
 } finally {
+  clearInterval(beat)
   await browser.close().catch(() => {})
 }
 say(result)
