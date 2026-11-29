@@ -245,6 +245,62 @@ function rdInferColumns(name) {
   });
 }
 
+/* ── saying where each claim comes from ──────────────────────────
+   The account names clauses and rungs in the middle of sentences:
+   "6 clauses sit below our starting position", "10. Indemnification
+   is written subject to 7. Data Protection". Every one of those is
+   a claim about a specific piece of text, and a lawyer's first
+   instinct is to check it \u2014 which, without a citation, means
+   finding the clause themselves in a forty-page document or taking
+   it on trust. Most take it on trust, which is how a confident
+   wrong reading survives.
+
+   So each mention carries its source, and the source opens on the
+   pointer rather than in another screen: a rung shows its three
+   positions, a clause shows its opening words. The rule is the one
+   the mapping surface already follows \u2014 the thing being claimed
+   and the thing it is claimed about go next to each other.
+
+   Cited once per answer, on the first mention. A sentence with a
+   chip after every noun is a sentence nobody finishes.
+------------------------------------------------------------------ */
+function rdCiteUp(text, pb, F) {
+  const A = F?.A;
+  if (!text || (!A && !pb)) return { text, cites: [] };
+  const cites = [];
+  /* longest first, so "10. Indemnification" wins over "Indemnification" */
+  const cands = [
+    ...(A?.clauses || []).filter(c => c.heading).map(c => ({
+      key: c.heading, kind: 'clause', c,
+      title: c.heading, label: (String(c.heading).match(/^(\d+)\./) || [])[1]
+        ? '\u00a7' + (String(c.heading).match(/^(\d+)\./) || [])[1] : 'clause',
+      source: 'internal' })),
+    ...(pb?.clauses || []).filter(r => r.topic).map(r => ({
+      key: r.topic, kind: 'rung', pbId: pb.id, topic: r.topic,
+      title: `${pb.name} \u00b7 ${r.topic}`, label: 'rung', source: 'playbook' })),
+    /* the ladder itself, wherever it is named: the commonest claim
+       in any of these answers is "against the X playbook", and it
+       is the one nobody can check without opening it */
+    ...(pb?.name ? [{ key: pb.name, kind: 'pb', pbId: pb.id,
+      title: pb.name, label: 'playbook', source: 'playbook' }] : []),
+  ].sort((a, b) => b.key.length - a.key.length);
+
+  let out = text;
+  const used = new Set();
+  for (const cand of cands) {
+    if (used.has(rdNorm(cand.key))) continue;
+    const esc = String(cand.key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(^|[^\\w§])(' + esc + ')(?![\\w])', 'i');
+    if (!re.test(out)) continue;
+    cites.push(cand);
+    const n = cites.length;
+    out = out.replace(re, (mm, a, b) => `${a}${b}[${n}]`);
+    used.add(rdNorm(cand.key));
+    if (cites.length >= 8) break;   /* an answer, not a bibliography */
+  }
+  return { text: out, cites };
+}
+
 /* ── the other things the same reading can become ────────────────
    A redline is one answer to the work, and it is the wrong one for
    half the people who need it. The deal lead does not open a
@@ -1455,6 +1511,10 @@ function rdCompare(pair) {
         : '')
       + '. I have not judged any of it: whether a change is acceptable is a question for a '
       + 'playbook, and you have not given me one.';
+    /* a comparison is all claims about specific clauses, so it is
+       the answer that most needs its sources on it */
+    const cited = rdCiteUp(m.text, null, { A: rdDiffOf(pair).A });
+    m.text = cited.text; m.cites = cited.cites;
     m.artifact = rdDiffArtifact(pair, rows);
     renderBot(m);
     paintThread();
@@ -4494,6 +4554,11 @@ function rdBatch(prompt, ask) {
           + gap
           + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left `
               + 'where another ladder has it, as you asked.' : '');
+        /* the batch's lines name clauses too, and a citation is
+           worth more there: nobody is going to find §9 of the
+           third document in a list of six */
+        const cited = rdCiteUp(m.text, pb, F);
+        m.text = cited.text; m.cites = cited.cites;
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
           : rdDoc(doc, pb, review, push, it.skipN);
         m.fileTo = { doc, pb };
@@ -4517,6 +4582,14 @@ function rdBatch(prompt, ask) {
       : `${pairs.length} redlines, one per row. `)
       + 'Nothing is saved, filed or sent — open any of them to work on it.'
       + rdTriage(RESULTS) + rdClash(RESULTS);
+    /* the clause a batch's closing line names is in one of six
+       documents: the citation is the only way to check it without
+       opening all of them */
+    const one = RESULTS[0];
+    if (one) {
+      const cited = rdCiteUp(m.text, one.pb, one.F);
+      m.text = cited.text; m.cites = cited.cites;
+    }
     renderBot(m); paintThread();
   }
 }
@@ -4899,7 +4972,7 @@ function rdTurn(prompt, ask) {
         : '';
       const kept = skip ? skip.size : 0;
       if (F) F.cuts = rdCuts(F, pb);
-      m.text = rdSay(doc, pb, F, skip) + gapSay
+      const said = rdSay(doc, pb, F, skip) + gapSay
         + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left as the `
             + 'earlier pass settled it, as you asked.' : '')
         + (rules.length ? ` It sets ${rules.length === 1
@@ -4910,6 +4983,9 @@ function rdTurn(prompt, ask) {
            an offer in words and a button, not a quiet write */
         + (pb.adhoc ? ` This ladder came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
             + 'playbooks yet.' : '');
+      /* every clause and rung it names, sourced where it is named */
+      const cited = rdCiteUp(said, pb, F);
+      m.text = cited.text; m.cites = cited.cites;
       if (pb.adhoc) m.keepPb = pb;
       /* and the offer to put it where the rest of the work is. An
          offer, in words, after the work \u2014 never a quiet write (D4) */

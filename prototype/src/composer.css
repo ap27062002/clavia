@@ -696,6 +696,11 @@
 .flows-note { font-size: 11.5px; color: var(--text-faint); }
 @media (prefers-reduced-motion: reduce) { .flows-menu { animation: none; } }
 
+/* a citation you can look into rather than only click: the dotted
+   underline is the same promise the playbook's rungs make */
+.cite--look { cursor: help; }
+.cite--look:hover { border-color: var(--line-strong); }
+
 /* ── a connector the work is waiting on ──────────────────────────
    In the message, not the tray: the tray holds questions about the
    job, and this is not a question. It is a door only the person can

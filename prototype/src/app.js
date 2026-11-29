@@ -3207,8 +3207,9 @@ function inlineCites(text, cites, m) {
   while ((mm = re.exec(text))) {
     if (mm.index > last) out.push(...bolded(text.slice(last, mm.index)));
     const c = cites[+mm[1] - 1];
-    if (c) out.push(h('button', {
-      class: 'cite', type: 'button', title: c.title,
+    if (c) {
+      const btn = h('button', {
+      class: 'cite' + (c.kind ? ' cite--look' : ''), type: 'button', title: c.title,
       'aria-label': `Source: ${c.title}`,
       onclick: () => {
         /* open the working, so the row it points at is on screen */
@@ -3219,7 +3220,19 @@ function inlineCites(text, cites, m) {
       /* the logo says which system; the name says which record, which is
          the part you cannot infer */
       h('span', { class: 'cite-mark', 'aria-hidden': 'true', html: glyph(c.source, 'cite-ic') }),
-      c.label || c.title));
+      c.label || c.title);
+      /* a playbook rung and a clause both have something worth
+         reading behind them, and the pointer is where a lawyer
+         checks a claim — not another screen */
+      if (c.kind === 'rung' && typeof rdHover === 'function') {
+        rdHover(btn, () => rdRungCard(c.pbId, c.topic));
+      } else if (c.kind === 'clause' && typeof rdHover === 'function') {
+        rdHover(btn, () => rdClauseCard(c.c));
+      } else if (c.kind === 'pb' && typeof rdHover === 'function') {
+        rdHover(btn, () => rdPbCard(rdLadderById(c.pbId)));
+      }
+      out.push(btn);
+    }
     last = mm.index + mm[0].length;
   }
   if (last < text.length) out.push(...bolded(text.slice(last)));
