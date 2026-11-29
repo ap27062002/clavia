@@ -3,6 +3,7 @@
 //
 //   node qa_api.mjs --cases <case files | shard json | run folder> --out <run>/results
 //                   [--app http://localhost:5333] [--actors ~/.lb-qa/actors.json] [--tenant qa]
+//   an actors entry is {env_file, user_key, pass_key} on a laptop, or {state: <pw-login.mjs session file>} in an AI Factory sandbox
 //                   [--callmap prd-work/qa/callmap.json] [--only id,id] [--concurrency 4]
 //
 // For each case with category "api" and api_steps:
@@ -136,9 +137,14 @@ function signIn(actor) {
   const p = (async () => {
     const a = ACTOR_MAP[actor];
     if (!a) return { error: `actor missing: ${actor} has no entry under "${TENANT}" in ${ACTORS}` };
-    if (!a.env_file || !a.user_key || !a.pass_key) return { error: `actor ${actor} entry lacks env_file, user_key or pass_key` };
     const session = `api-${RUN_TAG}-${actorShort(actor)}`;
-    const r = await runDriver(['--session', session, 'login', APP, '--env-file', a.env_file, '--user-key', a.user_key, '--pass-key', a.pass_key, ...(a.new_pass_key ? ['--new-pass-key', a.new_pass_key] : [])]);
+    let r;
+    // an AI Factory sandbox has no password file: pw-login.mjs saved the session, and the entry names it as state
+    if (a.state) r = await runDriver(['--session', session, '--state', a.state, 'login-state', APP]);
+    else {
+      if (!a.env_file || !a.user_key || !a.pass_key) return { error: `actor ${actor} entry lacks state, or env_file, user_key and pass_key` };
+      r = await runDriver(['--session', session, 'login', APP, '--env-file', a.env_file, '--user-key', a.user_key, '--pass-key', a.pass_key, ...(a.new_pass_key ? ['--new-pass-key', a.new_pass_key] : [])]);
+    }
     if (!r.ok) return { error: `sign-in failed for ${actor}: ${r.error || 'no answer'}` };
     // the app's own first calls taught the driver its x-ua-* headers; give them a moment to land
     await sendSock(session, { cmd: 'wait-idle', args: ['8000'], flags: {} }).catch(() => {});

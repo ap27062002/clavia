@@ -46,6 +46,8 @@
 //   viewport <w> <h>
 //   throttle slow3g|fast3g|none     network speed (CDP)
 //   offline on|off
+//   login-state <base-url>          with --state <file> on the session's FIRST command: start from a session saved by
+//                                   pw-login.mjs (no password here); opens <base-url>/ and fails when it lands on /login
 //   login <base-url> --env-file <path> [--user-key K] [--pass-key K] [--new-pass-key K]  (a first sign-in page gets the --new-pass-key value)
 //                                   sign in on <base-url>/login with the credentials in the env file.
 //                                   The password is read from the file and typed; it is never printed.
@@ -66,8 +68,9 @@ import { spawn } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const HOME = os.homedir();
-const PW_CORE = process.env.PW_CORE || path.join(HOME, '.claude/skills/figma-match/engine/node_modules/playwright-core');
-const PW_CHROME = process.env.PW_CHROME || findChrome();
+// in an AI Factory sandbox, . .loop/env.sh sets NODE_PATH (.loop/pw/node_modules) and CHROME_PATH (.loop/chrome)
+const PW_CORE = process.env.PW_CORE || (process.env.NODE_PATH && path.join(process.env.NODE_PATH.split(':')[0], 'playwright-core')) || path.join(HOME, '.claude/skills/figma-match/engine/node_modules/playwright-core');
+const PW_CHROME = process.env.PW_CHROME || process.env.CHROME_PATH || findChrome();
 const DIR = path.join(HOME, '.lb-qa/sessions');
 fs.mkdirSync(DIR, { recursive: true });
 
@@ -98,6 +101,8 @@ function hasFlag(name) {
 }
 
 const session = takeFlag('--session') || 'default';
+const stateFlag = takeFlag('--state');
+if (stateFlag) process.env.QA_STATE = path.resolve(stateFlag); // read by the daemon this command starts
 const isDaemon = hasFlag('--daemon');
 const sock = path.join(DIR, `${session}.sock`);
 const logFile = path.join(DIR, `${session}.log`);
@@ -191,8 +196,11 @@ async function startDaemon() {
 async function runDaemon() {
   const { chromium } = await import(pathToFileURL(path.join(PW_CORE, 'index.mjs')).href);
   if (!PW_CHROME) throw new Error('no Chromium headless shell found; set PW_CHROME');
-  const browser = await chromium.launch({ headless: true, executablePath: PW_CHROME });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'] });
+  // linux sandboxes have user namespaces off: Chromium needs --no-zygote there (as pw-login.mjs)
+  const browser = await chromium.launch({ headless: true, executablePath: PW_CHROME, args: process.platform === 'linux' ? ['--no-zygote'] : [] });
+  // QA_STATE: a session saved by pw-login.mjs (.loop/auth/<secret>.json), so this session starts signed in
+  const storageState = process.env.QA_STATE && fs.existsSync(process.env.QA_STATE) ? process.env.QA_STATE : undefined;
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, permissions: ['clipboard-read', 'clipboard-write'], storageState });
   const state = { context, pages: [], page: null, consoleLog: [], netLog: [], cdp: null, appHeaders: {} };
 
   const track = (page) => {
@@ -416,6 +424,14 @@ async function handle(req, state) {
       return { throttle: a(0) };
     }
     case 'offline': await state.context.setOffline(a(0) === 'on'); return { offline: a(0) === 'on' };
+    case 'login-state': {
+      const base = a(0).replace(/\/$/, '');
+      if (!process.env.QA_STATE) throw new Error('login-state: start the session with --state <file>');
+      await page.goto(base + '/', { waitUntil: 'load', timeout: 45000 });
+      await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+      if (new URL(page.url()).pathname.startsWith('/login')) throw new Error('login-state: the saved session landed on /login (expired or for another origin)');
+      return { ok: true, url: page.url() };
+    }
     case 'login': {
       const base = a(0).replace(/\/$/, '');
       const env = readEnv(flags.envFile);

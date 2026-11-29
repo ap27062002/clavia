@@ -11,6 +11,8 @@ check reads (`routes.json` in `unify-apps/ai-frontend-engineer` lists this folde
 | `legal-brain-sweep-loop` | `e_6b0b10da09ddfd3dc553363a` | by hand only, to clear one person's board now |
 | `legal-brain-research-loop` | `e_6b0be90053d2da44f061a9b2` | by hand, with a feature: an LB key or plain words |
 | `legal-brain-pr-verify-loop` | `e_6b0bef4609ddfd3dc55f0372` | by hand, with an LB ticket that has a PR: verify, then merge or note what is left |
+| `legal-brain-generate-test-loop` | `e_6b0c14743ef01156dc50783d` | by hand: write or refresh the QA cases (scope `since`, a part or features; at most `max` features a run), one draft PR of `prd-work/qa/` |
+| `legal-brain-validate-test-loop` | `e_6b0c14743ef01156dc50783f` | by hand: run the QA cases on the sandbox dev server against QA, as the test users of `qa-users.json` (AI Factory secrets); report, and a draft PR of the run summary |
 
 All of them run on `unify-apps/legal-brain` in workspace `e_6afc21a42f94fa6a745d5434` and follow the repo's own
 `.claude/commands/lb-*-loop.md`. They default to `dryRun` true.

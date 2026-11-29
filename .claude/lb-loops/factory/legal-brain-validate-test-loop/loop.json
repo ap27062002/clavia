@@ -1,0 +1,359 @@
+{
+  "id": "e_6b0c14743ef01156dc50783f",
+  "properties": {
+    "outputs": {
+      "report": "steps.report.output.report",
+      "pr": "steps.create_pr.output",
+      "summary": "steps.results.output.summary"
+    },
+    "goal": "The chosen QA cases are run on the sandbox dev server against QA, every case has a result (pass, fail with class, not-run with a reason), qa_report.py has written the report, and the run summary is opened as one draft PR that changes only the run summary and findings.md; or the run says plainly why not.",
+    "kind": "PIPELINE",
+    "description": "Run the Legal Brain QA cases (prd-work/qa/cases) against a dev server in the sandbox pointed at the QA tenant: test users signed in from AI Factory secrets, the api lane by qa_api.mjs, the browser lane by a worker driving qa_browser.mjs, then qa_report.py writes the report. Every failure carries its steps, the book words, what was seen and the console. The run summary and new PM findings go in one draft PR; nothing is filed.",
+    "control": "ENGINE",
+    "doneWhen": [
+      {
+        "type": "PREDICATE",
+        "expression": "report.report != null"
+      }
+    ],
+    "stopWhen": {
+      "maxWallClockMillis": 21600000,
+      "maxPasses": 1,
+      "maxCostUsd": 60,
+      "noProgressPasses": 1
+    },
+    "triggers": [
+      {
+        "loopFinished": false,
+        "id": "t1",
+        "event": false,
+        "type": "MANUAL",
+        "watch": false,
+        "scheduled": false
+      }
+    ],
+    "observe": {
+      "notify": {
+        "on": [
+          "needs_human",
+          "done",
+          "stopped",
+          "failed"
+        ],
+        "via": [
+          "in_app"
+        ]
+      }
+    },
+    "agents": {
+      "analyst": "coding_explorer_agent",
+      "coder": "coding_coder_agent",
+      "investigator": "coding_explorer_agent",
+      "judge": "loop_judge_agent",
+      "lead": "coding_coder_agent",
+      "live-tester": "coding_live_tester_agent",
+      "reviewer": "coding_reviewer_agent",
+      "runner": "coding_coordinator_agent",
+      "tester": "coding_test_writer_agent",
+      "writer": "coding_docs_agent"
+    },
+    "input": {
+      "task": {
+        "type": "text",
+        "required": true,
+        "description": "what to run, in plain words"
+      },
+      "scope": {
+        "type": "text",
+        "default": "",
+        "description": "empty or all, part-N-name, or feat.a,feat.b"
+      },
+      "ids": {
+        "type": "text",
+        "default": "",
+        "description": "case ids, comma separated"
+      },
+      "category": {
+        "type": "text",
+        "default": "",
+        "description": "ui, flow, access or api; empty for all"
+      },
+      "failedIn": {
+        "type": "text",
+        "default": "",
+        "description": "a run dir: run only the cases that did not pass there"
+      },
+      "maxPerFeature": {
+        "type": "text",
+        "default": "5",
+        "description": "at most this many cases per feature; 0 for no cap"
+      },
+      "dryRun": {
+        "type": "text",
+        "default": "true",
+        "description": "true: run and report in the sandbox only; no PR"
+      }
+    },
+    "approvals": [
+      {
+        "action": "push"
+      }
+    ],
+    "name": "legal-brain-validate-test-loop",
+    "iteration": {
+      "context": "FRESH",
+      "steps": [
+        {
+          "type": "STAGE",
+          "name": "checkout",
+          "command": "set -e\nmkdir -p .loop\nX=$(git rev-parse --git-path info/exclude); mkdir -p \"$(dirname \"$X\")\"; grep -qx '.loop/' \"$X\" 2>/dev/null || echo '.loop/' >> \"$X\"\nR=$(git rev-parse --show-toplevel 2>/dev/null || pwd)\nB=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo none)\nS=$(git rev-parse --short HEAD 2>/dev/null || echo none)\nD=$(date -u +%F); T=$(date -u +%Y-%m-%d-%H%M)\nP=false; command -v python3 >/dev/null && P=true\nprintf '{\"ready\": true, \"root\": \"%s\", \"branch\": \"%s\", \"sha\": \"%s\", \"date\": \"%s\", \"stamp\": \"%s\", \"python\": %s, \"dryRun\": \"%s\"}\\n' \"$R\" \"$B\" \"$S\" \"$D\" \"$T\" \"$P\" \"{{input.dryRun}}\" > .loop/checkout.json\ncat .loop/checkout.json",
+          "parse": ".loop/checkout.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "retries": 1,
+          "proof": {
+            "check": "output.ready == true",
+            "evidence": "the run has its own checkout of main"
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "setup",
+          "command": "mkdir -p .loop\nif [ ! -f .claude/lb-loops/scripts/sandbox-setup.sh ]; then printf '{\"green\": false, \"failed\": \"no .claude/lb-loops/scripts/sandbox-setup.sh in this checkout\"}\\n' > .loop/setup.json; cat .loop/setup.json; exit 0; fi\nbash .claude/lb-loops/scripts/sandbox-setup.sh\n# logs vanish with the sandbox: show their tails when setup is not green\nif ! grep -q '\"green\": true' .loop/setup.json; then for f in .loop/*.log; do [ -f \"$f\" ] && { echo \"--- $f\"; tail -15 \"$f\"; }; done; fi\ncat .loop/setup.json",
+          "parse": ".loop/setup.json",
+          "limits": {
+            "timeoutMillis": 1500000
+          },
+          "retries": 1,
+          "proof": {
+            "check": "output.green == true",
+            "evidence": "bun installed app/ from app/bun.lock, the Vite dev server answered on 127.0.0.1:5173, and .loop/dev.sh and .loop/env.sh are written for later steps"
+          },
+          "failWhen": [
+            {
+              "kind": "SETUP",
+              "when": "output.green != true",
+              "reason": "sandbox setup failed: {{output.failed}}"
+            }
+          ]
+        },
+        {
+          "type": "STAGE",
+          "name": "store",
+          "command": ". .loop/env.sh 2>/dev/null || true\npython3 .claude/lb-loops/scripts/qa_inventory.py > .loop/qa-inventory.log 2>&1\npython3 .claude/lb-loops/scripts/qa_callmap.py > .loop/qa-callmap.log 2>&1\nL=$(python3 .claude/lb-loops/scripts/qa_cases.py check 2>&1 | tail -20)\nE=$(printf '%s\\n' \"$L\" | grep -oE 'errors=[0-9]+' | tail -1 | cut -d= -f2)\npython3 - \"${E:-99}\" <<'EOF'\nimport json, sys\nu = json.load(open('.claude/lb-loops/qa-users.json'))['users']\n# one user per book actor: the first in qa-users.json whose bookActors holds it\nactors = {}\nfor x in u:\n    for a in x['bookActors']:\n        actors.setdefault(a, {'secret': x['secret'], 'user': x['user']})\nsecrets = sorted({v['secret'] for v in actors.values()})\no = {'errors': int(sys.argv[1]), 'actors': actors, 'secrets': secrets}\njson.dump(o, open('.loop/qa-store.json', 'w'))\nprint(json.dumps(o))\nEOF",
+          "parse": ".loop/qa-store.json",
+          "limits": {
+            "timeoutMillis": 900000
+          },
+          "retries": 1,
+          "when": "setup.green == true"
+        },
+        {
+          "type": "STAGE",
+          "name": "pick",
+          "command": "set -e\n. .loop/env.sh 2>/dev/null || true\nRUN=\"prd-work/qa/runs/{{steps.checkout.output.stamp}}-factory\"\nA=\"\"\nS='{{input.scope}}'\ncase \"$S\" in part-*) A=\"$A --part $S\";; feat.*) A=\"$A --feature $S\";; \"\"|all) ;; esac\n[ -n '{{input.ids}}' ] && A=\"$A --ids {{input.ids}}\"\n[ -n '{{input.category}}' ] && A=\"$A --category {{input.category}}\"\n[ -n '{{input.failedIn}}' ] && A=\"$A --failed-in {{input.failedIn}}\"\nM='{{input.maxPerFeature}}'; [ -n \"$M\" ] && [ \"$M\" != \"0\" ] && A=\"$A --max-per-feature $M\"\npython3 .claude/lb-loops/scripts/qa_cases.py pick --out \"$RUN\" --shards 1 --automatable $A > .loop/qa-pick.log 2>&1\npython3 - \"$RUN\" <<'EOF'\nimport json, sys\nrun = sys.argv[1]\ncs = json.load(open(run + '/shard-1.json'))\ncs = cs.get('cases', cs) if isinstance(cs, dict) else cs\napi = sum(1 for c in cs if c.get('category') == 'api')\no = {'run': run, 'shard': run + '/shard-1.json', 'total': len(cs), 'api': api, 'browser': len(cs) - api,\n     'features': sorted({c.get('feature') for c in cs}), 'actors': sorted({c.get('actor') for c in cs})}\njson.dump(o, open('.loop/qa-pick.json', 'w'))\nprint(json.dumps(o))\nEOF",
+          "parse": ".loop/qa-pick.json",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "retries": 1,
+          "when": "store.errors == 0"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "signin",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-validate-test-loop, step \"signin\". Open .claude/lb-loops/steps/validate-test/signin.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nSecrets: {{steps.store.output.secrets}}",
+          "outputSchema": {
+            "required": [
+              "signedIn",
+              "stop"
+            ]
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "when": "pick.total > 0"
+        },
+        {
+          "type": "STAGE",
+          "name": "actors",
+          "command": ". .loop/env.sh 2>/dev/null || true\npython3 - <<'EOF'\nimport json, os\nst = json.load(open('.loop/qa-store.json'))\nhave, missing = {}, []\nfor a, v in st['actors'].items():\n    f = f\".loop/auth/{v['secret']}.json\"\n    if os.path.exists(f): have[a] = {'state': os.path.abspath(f), 'user': v['user']}\n    else: missing.append(a)\njson.dump({'qa': have}, open('.loop/qa-actors.json', 'w'))\no = {'actors': {a: v['user'] for a, v in have.items()}, 'missing': sorted(set(missing)), 'count': len(have)}\njson.dump(o, open('.loop/qa-actors-out.json', 'w'))\nprint(json.dumps(o))\nEOF",
+          "parse": ".loop/qa-actors-out.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "retries": 1,
+          "when": "pick.total > 0"
+        },
+        {
+          "type": "STAGE",
+          "name": "api",
+          "command": ". .loop/env.sh 2>/dev/null || true\nR=\"{{steps.pick.output.run}}\"\n( node .claude/lb-loops/scripts/qa_api.mjs --cases \"$R/shard-1.json\" --out \"$R/results\" --app http://127.0.0.1:5173 --actors .loop/qa-actors.json --tenant qa --concurrency 3; echo \"exit=$?\" ) > .loop/qa-api.log 2>&1 &\nP=$!; t=0\nwhile kill -0 $P 2>/dev/null; do sleep 15; t=$((t+15)); [ $((t % 60)) = 0 ] && echo \"[api] ${t}s: $(tail -1 .loop/qa-api.log | cut -c1-160)\"; done\nN=$(ls \"$R/results\" 2>/dev/null | grep -c . || true)\nprintf '{\"done\": true, \"results\": %s, \"tail\": \"%s\"}\\n' \"${N:-0}\" \"$(tail -3 .loop/qa-api.log | tr -d '\"\\\\' | tr '\\n' ' ' | cut -c1-400)\" > .loop/qa-api.json\ncat .loop/qa-api.json",
+          "parse": ".loop/qa-api.json",
+          "limits": {
+            "timeoutMillis": 3600000
+          },
+          "retries": 1,
+          "when": "pick.api > 0 && actors.count > 0"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "browser",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-validate-test-loop, step \"browser\". Open .claude/lb-loops/steps/validate-test/browser.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nRun: {{steps.pick.output.run}}\nShard: {{steps.pick.output.shard}} (run only its cases whose category is not api)\nActors: .loop/qa-actors.json {{steps.actors.output.actors}}\nActors missing: {{steps.actors.output.missing}}",
+          "outputSchema": {
+            "required": [
+              "ran",
+              "stop"
+            ]
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "when": "pick.browser > 0 && actors.count > 0",
+          "limits": {
+            "timeoutMillis": 12600000
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "results",
+          "command": "set -e\n. .loop/env.sh 2>/dev/null || true\nR=\"{{steps.pick.output.run}}\"\npython3 .claude/lb-loops/scripts/qa_report.py --run \"$R\" --app http://127.0.0.1:5173 --commit \"{{steps.checkout.output.sha}}\" --tenant qa --runner \"AI Factory legal-brain-validate-test-loop\" > .loop/qa-report.log 2>&1\ngit add -f \"$R/summary.json\" prd-work/qa/findings.md 2>/dev/null || true\ngit diff --cached --quiet || git commit -q -m \"lb-qa: run $(basename \"$R\") summary\"\npython3 - \"$R\" <<'EOF'\nimport json, sys\nr = sys.argv[1]\ns = json.load(open(r + '/summary.json'))\njson.dump({'ok': True, 'run': r, 'reportFile': r + '/report.md', 'summary': s}, open('.loop/qa-report.json', 'w'))\nprint(json.dumps({'ok': True, 'run': r, 'reportFile': r + '/report.md', 'summary': s}))\nEOF",
+          "parse": ".loop/qa-report.json",
+          "limits": {
+            "timeoutMillis": 600000
+          },
+          "retries": 1,
+          "when": "pick.total > 0"
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_candidate",
+          "command": "mkdir -p .loop\ngit fetch -q origin main 2>/dev/null || true\nF=$(git diff --name-only origin/main...HEAD -- | sort -u)\nN=$(printf '%s\\n' \"$F\" | grep -c . || true)\nBAD=$(printf '%s\\n' \"$F\" | grep . | grep -vE '^prd-work/qa/(runs/[^/]+/summary\\.json$|findings\\.md$)' | head -3 | tr '\\n' ' ')\nO=false; [ \"$N\" != \"0\" ] && [ -z \"$BAD\" ] && O=true\nH=false; [ \"$N\" != \"0\" ] && H=true\nprintf '{\"hasChange\": %s, \"onlyRun\": %s, \"files\": %s, \"outside\": \"%s\", \"base\": \"main\"}\\n' \"$H\" \"$O\" \"$N\" \"$BAD\" > .loop/pr-candidate.json\ncat .loop/pr-candidate.json",
+          "parse": ".loop/pr-candidate.json",
+          "limits": {
+            "timeoutMillis": 180000
+          },
+          "retries": 1,
+          "when": "results.ok == true && input.dryRun != 'true'",
+          "gitCredential": true
+        },
+        {
+          "type": "STAGE",
+          "name": "pr_branch",
+          "when": "pr_candidate.hasChange == true && pr_candidate.onlyRun == true",
+          "retries": 1,
+          "parse": ".loop/pr-branch.json",
+          "push": "chore/loop-{{runId}}",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "command": "mkdir -p .loop; git checkout -q -B chore/loop-{{runId}} HEAD || exit 3; F=$(git diff --name-only origin/main...chore/loop-{{runId}} | head -1); printf '{\"branch\": \"chore/loop-{{runId}}\", \"file\": \"%s\", \"fileUrl\": \"https://github.com/unify-apps/legal-brain/blob/chore/loop-{{runId}}/%s\"}' \"$F\" \"$F\" > .loop/pr-branch.json; cat .loop/pr-branch.json"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "pr_text",
+          "run": "writer",
+          "retries": 1,
+          "with": "Loop legal-brain-validate-test-loop, step \"pr_text\". Open .claude/lb-loops/steps/validate-test/pr_text.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nRun: {{steps.pick.output}}\nSummary: {{steps.results.output.summary}}\nReport file: {{steps.results.output.reportFile}}\nSigned in: {{steps.signin.output}}",
+          "outputSchema": {
+            "required": [
+              "title",
+              "body"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          },
+          "when": "pr_branch.branch != null"
+        },
+        {
+          "type": "ACTION",
+          "name": "create_pr",
+          "when": "pr_branch.branch != null && pr_text.title != null",
+          "action": {
+            "appName": "git_by_unifyapps",
+            "resourceName": "git_by_unifyapps_create_pull_request",
+            "continueOnError": true,
+            "inputs": {
+              "connectionId": "{{scope.workspaceGitConnectionId}}",
+              "sessionId": "{{scope.workspaceSessionId}}",
+              "headBranch": "chore/loop-{{runId}}",
+              "baseBranch": "main",
+              "title": "{{steps.pr_text.output.title}}",
+              "body": "{{steps.pr_text.output.body}}",
+              "draft": "true"
+            }
+          }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "report",
+          "run": "writer",
+          "retries": 1,
+          "with": "Loop legal-brain-validate-test-loop, step \"report\". Open .claude/lb-loops/steps/validate-test/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nRun: {{steps.pick.output}}\nStore: {{steps.store.output.errors}} errors\nSigned in: {{steps.signin.output}}\nActors missing: {{steps.actors.output.missing}}\nAPI lane: {{steps.api.output}}\nBrowser lane: {{steps.browser.output}}\nSummary: {{steps.results.output.summary}}\nReport file: {{steps.results.output.reportFile}}\nPR: {{steps.create_pr.output}}\nPR candidate: {{steps.pr_candidate.output}}\ndryRun: {{input.dryRun}}",
+          "outputSchema": {
+            "required": [
+              "report"
+            ]
+          },
+          "tools": {
+            "mode": "read-only"
+          }
+        }
+      ]
+    },
+    "defaultScope": [
+      {
+        "kind": "repository",
+        "key": "repo_f5e6269b2f97c684f122570d3f745e59c1304823",
+        "workspace": "e_6afc21a42f94fa6a745d5434"
+      }
+    ],
+    "status": "ACTIVE"
+  }
+}

@@ -10,6 +10,8 @@ holds the categories, the grids, the case schema and the rules a case must keep.
 stages; the loop decides. It stops only when the book itself is missing for a feature (no feature page), and
 then it says so and goes on with the rest.
 
+On AI Factory the same work runs as `legal-brain-generate-test-loop` (`e_6b0c14743ef01156dc50783d`), step files in `.claude/lb-loops/steps/generate-test/`. There one coder writes the features in turn (no parallel workers) and a fresh tester agent reviews; `max` caps the features of a run.
+
 Request: $ARGUMENTS
 
 ## Input

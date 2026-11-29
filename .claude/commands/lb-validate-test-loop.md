@@ -8,6 +8,8 @@ argument-hint: "[all | part-N-name | feat.<id>,... | --ids a,b | --failed-in <ru
 Read `.claude/lb-loops/references/legal-brain.md` and `.claude/lb-loops/references/qa.md` first. Never ask
 permission between stages. Stop only for a sign-in no stored credential can give.
 
+On AI Factory the same work runs as `legal-brain-validate-test-loop` (`e_6b0c14743ef01156dc50783f`), step files in `.claude/lb-loops/steps/validate-test/`. There the test users sign in from AI Factory secrets (`qa-users.json`), `qa_browser.mjs` and `qa_api.mjs` reuse the saved sessions (`--state`), one worker runs the browser lane, and nothing is filed (`--file` is local only).
+
 Request: $ARGUMENTS
 
 ## Input
