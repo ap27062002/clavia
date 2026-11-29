@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**726 confirmed, 0 still to check, 556 dropped.**
+**727 confirmed, 0 still to check, 556 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 11 |
 | part-way | 2 |
-| normal | 713 |
+| normal | 714 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 355 |
+| rule-differs | 356 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -129,6 +129,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1279-a-refused-publish-says-why | 3 |
 | slice.lb-1283-playbooks-tabs-fill-and-start-at-top | 3 |
+| slice.lb-1316-upload-md-no-description | 1 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
 | slice.lb-1367-view-count-keeps-its-room | 1 |
 | slice.lb-1368-submit-stays-off-until-closed | 1 |
@@ -463,7 +464,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-3-templates | 154 |
 | part-4-requests | 210 |
 | part-6-vault | 101 |
-| part-9-settings | 28 |
+| part-9-settings | 29 |
 | screens | 54 |
 | unplaced | 1 |
 
@@ -490,7 +491,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (713)
+## Confirmed: normal (714)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -1148,6 +1149,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.settings.connectors-connect.does-nothing | rule-differs | screen.settings.connectors-connect | Connect shows only on SharePoint, when the person has no active SharePoint connection of their own, and opens the platform's connect page (as on the + menu, Atlas LB-478); Outlook and DocuSign have no button | Connect shows on Outlook, SharePoint and DocuSign and does nothing | fe:clavia/settings/SettingsTabs.tsx "{ name: 'DocuSign', icon: 'docusign' }," | slice.settings-connectors-real-state |
 | rule-differs:screen.settings.connectors-connected.always-on | rule-differs | screen.settings.connectors-connected | Connectors has three rows, Outlook, SharePoint and DocuSign; a row shows Connected only when its connection is really there: the organization's Outlook or DocuSign connection the settings row names, active, or the person's own active SharePoint connection. Outlook and DocuSign not connected read Not connected with Ask your admin to set this up. | the first row, Microsoft SharePoint Graph, is drawn as connected whatever the workspace holds, and no other row reads any connection | fe:clavia/settings/SettingsTabs.tsx "Access SharePoint data via Microsoft Graph." | slice.settings-connectors-real-state |
 | rule-differs:screen.settings.skills-search.escape-empties-the-box | rule-differs | screen.settings.skills-search | the search box filters the list as the person types; Escape empties the box | the Settings modal takes Escape on the window before the box sees it, so Escape with words in the box closes all of Settings instead of emptying the box (Atlas LB-1407, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "if (e.key === 'Escape' && query) {" | slice.settings-skills-search-escape |
+| rule-differs:skill.create-skill.r.upload-a-md-file.front-matter-with-no-description-fills-it | rule-differs | skill.create-skill.r.upload-a-md-file | take the name and the description from its front matter, or, with none, the name from the file name and the description from its first line of text; and if the file gives no name or no description, then the system shall open "Create a skill" filled with what it has instead | skillFromFile falls back to the body's first line for the description and to the file name for the name even when the file HAS front matter, so a file whose front matter gives a name and no description is added at once instead of opening Create a skill with the name filled and the description empty (Atlas LB-1316, QA run 2026-11-28) | fe:data/skills.ts "description: parsed.description \|\| firstLine.slice(0, 1024)" | slice.lb-1316-upload-md-no-description |
 | rule-differs:skill.delete-skill.r.a-skill-already-gone.call-drops-browser-words | rule-differs | skill.delete-skill.r.a-skill-already-gone | say ... in red in the question | a delete whose call never lands shows the browser's 'Failed to fetch' in the question, in grey rgb(106,102,98), not the fallback 'The skill was not deleted. Try again.' in red (Atlas LB-1241, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not deleted. Try again.'))" | slice.lb-1241-skill-call-fails-says-our-words |
 | rule-differs:skill.edit-skill.r.a-skill-that-is-gone.call-drops-browser-words | rule-differs | skill.edit-skill.r.a-skill-that-is-gone | refuse the save with ... under the editor, keep what was typed | a save whose call never lands shows the browser's 'Failed to fetch' under SKILL.md, not the fallback 'The skill was not saved. Try again.' (Atlas LB-1242, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not saved. Try again.'))" | slice.lb-1241-skill-call-fails-says-our-words |
 | seed:legal-intake-settings-a-routing-rule | rule-differs | legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported | When the run meets a routing rule whose deal-value threshold is not a number, it names that rule and its value in its answer, rather than treating the condition as not fitting. | Create Request v7 compares against a not-a-number, so the condition is false and the request falls to a later rule or the fallback with no warning. Route Request v4 does warn, but the agent submit path calls Create Request directly. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "if (op == 'is more than') return n(x) > n(v)" | slice.legal-intake-settings-legal-intake-create-request |

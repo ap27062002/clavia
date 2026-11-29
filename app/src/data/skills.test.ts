@@ -45,6 +45,34 @@ describe('SKILL.md', () => {
   it('a file called SKILL.md with no name asks for one', () => {
     expect(skillFromFile('SKILL.md', 'x').name).toBe('')
   })
+  it('a file whose front matter gives a name and no description asks for one, taking nothing from the file name or the first line', () => {
+    expect(skillFromFile('lease-review.md', '---\nname: lease-review\n---\nBody line.')).toEqual({
+      name: 'lease-review',
+      description: '',
+      body: 'Body line.',
+    })
+  })
+  it('a file whose front matter gives a description and no name asks for the name', () => {
+    expect(skillFromFile('lease-review.md', '---\ndescription: Review a lease\n---\nBody line.')).toEqual({
+      name: '',
+      description: 'Review a lease',
+      body: 'Body line.',
+    })
+  })
+  it('a file whose front matter gives neither a name nor a description asks for both', () => {
+    expect(skillFromFile('lease-review.md', '---\n---\nBody line.')).toEqual({
+      name: '',
+      description: '',
+      body: 'Body line.',
+    })
+  })
+  it('a file whose front matter holds only other keys asks for both too', () => {
+    expect(skillFromFile('lease-review.md', '---\nallowed-tools: Read\n---\nBody line.')).toEqual({
+      name: '',
+      description: '',
+      body: 'Body line.',
+    })
+  })
 })
 
 describe('search and time', () => {
