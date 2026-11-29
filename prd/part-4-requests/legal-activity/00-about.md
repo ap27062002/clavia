@@ -745,7 +745,7 @@ Three of the automations that write a line change nothing else but the request, 
 | merge | n/a: lines are never merged | be:entities/ENTITY_TYPE/legal_activity_16.json "One line of a request's history" |
 | change a field | legal-activity.legal-intake-update-field | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json "Legal Intake \| Update Field" |
 | add a note or a reply | legal-activity.legal-intake-add-note | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Legal Intake \| Add Note" |
-| change the deal team | legal-activity.legal-intake-change-deal-team | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_43.json "Legal Intake \| Change Deal Team" |
+| change the deal team | legal-activity.legal-intake-change-deal-team | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json "Legal Intake \| Change Deal Team" |
 | bring the asker's answer in from a joined channel thread | legal-activity.take-channel-reply | pm:answers.md "what the asker says back comes into the request" |
 | send a reply to the asker out to the joined channel thread | legal-activity.send-reply-to-channel | pm:answers.md "only a reply somebody addresses to the asker travels out to the channel" |
 | post each requester-view update to the joined thread | legal-activity.post-update-to-channel | pm:request-2026-11-21-slack-form-and-updates.md "Every update that appears on the request's requester view in Intake is posted in the thread." |

@@ -88,9 +88,9 @@
       "lines_changed": 242,
       "was": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json"
     },
-    "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_43.json": {
-      "lines_changed": 48,
-      "was": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json"
+    "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_44.json": {
+      "lines_changed": 699,
+      "was": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_43.json"
     },
     "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_24.json": {
       "lines_changed": null,
@@ -228,9 +228,9 @@
       "lines_changed": 879,
       "was": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json"
     },
-    "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_31.json": {
-      "lines_changed": 322,
-      "was": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json"
+    "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_32.json": {
+      "lines_changed": 1211,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_31.json"
     },
     "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_32.json": {
       "lines_changed": 330,

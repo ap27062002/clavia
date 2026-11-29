@@ -447,10 +447,10 @@ asked would see, the way it does for the doc comments drawn in the same Messages
 
 **Version 6 is deployed** (LB-325, 2026-11-05). For a
 reader outside legal it finds a line that names them by the typed column `properties_mentions_userId`
-(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_31.json "properties_mentions_userId"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_32.json "properties_mentions_userId"`),
 where version 5 looked for their id inside the mention's JSON text. And it finds a Clavia note written
 on their behalf by the real column
-(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_31.json "properties_who_onBehalfOf_userId"`);
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_32.json "properties_who_onBehalfOf_userId"`);
 version 5 named a path that is not a column, so that clause most likely never matched
 (f.2026-11-05-list-activity-on-behalf-names-no-column in `prd-work/findings.md`). Checked on RQ-2007 on
 2026-11-05: the requester's read now carries the note that names them and the Clavia note written for
