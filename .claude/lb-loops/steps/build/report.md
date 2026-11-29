@@ -12,7 +12,8 @@ DO:
 4. No PR opened: name the gate that stopped it (verify still failing, regression, review not fixed, checks, or dryRun) and what a person does next.
 5. dryRun true: say no PR was opened.
 6. Built with a PR: say whether the ticket got its comment, the PR link and its status move (Ticket note in FACTS).
-7. Never claim a merge or a deploy. Claim a ticket comment, link or move only when its output in FACTS shows it worked.
+7. Parent plan mode "parent": say whether a shared part was built (its PR) or already there (its base), then each sub-ticket started (key and run link) and each not started with why.
+8. Never claim a merge or a deploy. Claim a ticket comment, link or move only when its output in FACTS shows it worked.
 ANSWER (this shape, your values):
 {"report":"solvable: Reset skipped the owner filter. Fixed in RequestFilters.tsx; 3 checks passed on the dev server; CI green.","verdict":"<verdict from FACTS>","pr":"https://github.com/unify-apps/legal-brain/pull/950"}
 STOP: none. Always answer; pr is "none" when no PR was opened.

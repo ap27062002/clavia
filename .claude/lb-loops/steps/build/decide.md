@@ -7,6 +7,8 @@ GOAL: Decide what the loop does with ONE Legal Brain ticket. Read-only: change n
 READ: .claude/lb-loops/references/legal-brain.md part "Verdict"; the prd/ pages the ticket touches; prd-work/pm/answers.md; the app/ code; .loop/context/ files.
 
 DO:
+0. Parent plan from FACTS has mode "parent": this run builds ONLY its foundationScope, the shared part. Treat foundationScope as the ticket
+   and its bookIds as the rows. Its sub-tickets are not yours: their own runs build them. Then go on with 1.
 1. Task says "Root cause confirmed by legal-brain-triage-loop": trust it. Only check that its file and book row still exist. Then go to step 3, question G.
 2. Find the book rows the ticket touches: grep prd/ and prd-work/pm/answers.md for its screen, its control and its words. Only prd/ and PM answers decide behaviour. The prototype never does.
 3. Ask these questions IN ORDER. Stop at the FIRST yes. That is the verdict.

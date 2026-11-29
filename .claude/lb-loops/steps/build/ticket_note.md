@@ -8,13 +8,18 @@ READ: FACTS (this run's values).
 
 DO:
 1. prUrl: the pull request link in PR from FACTS ("html_url" or "url"). None: "".
-2. Pick ONE case. Ask IN ORDER, stop at the first yes:
+2. Parent plan from FACTS has mode "parent" (this run built the shared part, or only started sub-tickets):
+   - Every case below still applies to the parent ticket itself.
+   - Add to the body, before the run line: "Sub-tickets started on <base from Children>:" with one line per started key and its runUrl,
+     then one line per notStarted key with its why.
+   - prUrl is "" and the verdict asks nothing: case PARENT, status "". Body: "Shared part: <Parent plan base, or none needed>." then the sub-ticket lines.
+3. Pick ONE case. Ask IN ORDER, stop at the first yes:
    A. verdict is against-prd, missing-from-prd or needs-pm? -> case PM. status "Dev Blocked".
    B. Book gaps is not empty? -> case PM. status "Dev Blocked".
-   C. prUrl is "" ? -> case NONE. status "". Write the body only when the verdict asks for nothing else: say no PR was opened and which gate stopped it.
+   C. prUrl is "" ? -> case NONE (Parent plan mode "parent": case PARENT, as in 2). status "". Write the body only when the verdict asks for nothing else: say no PR was opened and which gate stopped it.
    D. CI is green (ci_wait green true, or ci_wait_again green true after a fix)? -> case READY. status "Dev Review".
    E. Otherwise -> case NOT-READY. status "". The PR is open but CI is red or not finished.
-3. body. Start with "🤖 legal-brain-build-loop:". Plain words, short sentences, one fact per line.
+4. body. Start with "🤖 legal-brain-build-loop:". Plain words, short sentences, one fact per line.
    - READY: "PR ready for review: <prUrl>." Then: Cause, Fix, Checked on the dev server (what was seen), How to test (numbered), CI: green.
    - NOT-READY: "PR opened: <prUrl>." Then Cause, Fix, Checked. Then "Not ready yet:" and what is left (each red check by name, or CI still running).
    - PM: start "@[apoorva_ankit](user:511370)" and one line by reason:
@@ -23,9 +28,10 @@ DO:
      needs-pm: "this needs your answer before it can be built."
      Book gaps: "the fix is built in <prUrl>, but the book does not say what this case should show." Then per gap: the screen, the case, what it shows, what its sibling screens show.
      Then each question, numbered options, the recommended one marked (recommended).
+   - Base from FACTS is not "main" (READY or NOT-READY): add "Built on <base>, the shared part's branch. This PR moves to main when that one merges; the book check runs then."
      Last line: "Moved to Dev Blocked until you answer."
    - Every body ends with "(AI Factory run <runId from FACTS>)".
-4. links: only when prUrl is not "". Copy EVERY link in Ticket now from FACTS, exactly, then add {"url":"<prUrl>","title":"PR #<n>: <PR title>"} at the end. Atlas replaces the whole list, so a link you leave out is deleted. prUrl already in the list: copy the list as it is. addLink true.
+5. links: only when prUrl is not "". Copy EVERY link in Ticket now from FACTS, exactly, then add {"url":"<prUrl>","title":"PR #<n>: <PR title>"} at the end. Atlas replaces the whole list, so a link you leave out is deleted. prUrl already in the list: copy the list as it is. addLink true.
    prUrl "": links [] and addLink false.
 
 ANSWER (this shape, your values):

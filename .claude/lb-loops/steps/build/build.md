@@ -7,6 +7,9 @@ GOAL: Build the change: slice first, then the book, then the code. Commit; do no
 READ: the decision; the prd/ pages of its bookIds; the code its plan names. If stuck: .claude/commands/lb-build-loop.md stages 2-3.
 DO:
 1. Sandbox rules 7 and 8.
+- Parent plan from FACTS has mode "parent": build ONLY its foundationScope. Leave an empty, named place for each
+  sub-ticket's control. Never build a sub-ticket's own behaviour. Use the parent key in the commit message.
+- Task has a "Shared part:" line: that part is already in this checkout. Build on it, never build it again.
 2. Slice id = the bookIds entry starting "slice.", else these rows' slice in prd-work/gaps/gaps.json. None: stop.
 3. S1: follow .claude/skills/check-today/SKILL.md. It writes today.md and chg.md in prd-work/slices/<slice-id>/; its check.py must reach 0 blocking.
 4. Run `bash .claude/lb-loops/scripts/build-slice.sh <slice-id>`. Its size wins over the decision.

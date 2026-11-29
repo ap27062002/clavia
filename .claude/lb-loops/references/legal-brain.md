@@ -115,6 +115,8 @@ lb-ticket-loop, lb-sweep-loop and lb-triage-loop all finish a ticket this way. T
 its own ticket: every PR it opens goes on the ticket's links (read the links first: Atlas replaces the whole list)
 with one comment. CI green and no book gap: Dev Review. A PM question or book gap: the comment tags Apoorva with
 the question, then Dev Blocked. CI red: the comment says what is left, the status stays.
+A parent ticket (one with sub-tickets) gets the shared part's PR, if one was built, and one comment listing each
+sub-ticket run started and each one not started with why. Each sub-ticket run closes out its own ticket.
 Every comment goes through `sync_atlas.py comment`; every move and field through `update_issue`.
 
 | outcome | comment | move to |

@@ -21,6 +21,20 @@ One engine, so every loop builds the same way and a lesson learned once (lb-impr
   - `--finish <PR>`: stages 5 to 7 on a PR a worker opened. Used by lb-sweep-loop's lead, one at a time.
 - `--qa`: the local server talks to the QA tenant. `--no-merge`: stop at a green, verified PR.
 
+## A parent ticket (one with sub-tickets)
+
+The ticket has sub-tickets: build the shared part first, then the sub-tickets side by side on top of it. The AI Factory
+build loop does this itself (its steps `parent_plan` and `fan_out`, in `.claude/lb-loops/steps/build/`); here, follow the
+same two files:
+1. `parent_plan.md`: is there a shared part (the parent's own text asks for something, or two or more sub-tickets need the
+   same UI that does not exist yet)? Already in an open PR titled `LB-<parent>:` or on main: do not build it again.
+2. Shared part: build only it, as this ticket, on the parent's key, with an empty named place for each sub-ticket's control.
+   Its PR title starts `LB-<parent>:`.
+3. Then one worker per lane (`--worker`, in parallel), each branched from the shared part's branch, its PR based on it
+   (stacked). Sub-tickets that edit the same file, or need each other, are one lane, in order.
+4. The design link (the parent's prototype) goes to every sub-ticket. Screens are compared with it in stage 5
+   (`node .claude/lb-loops/scripts/pw-design.mjs`), for looks only, never behaviour.
+
 **Never ask permission between stages.** Stop only for a one-way door (return it to the caller as `needs-pm`) or a
 sign-in the cookie cannot give (ask the runner once, with the address; in `--worker`/unattended runs, return
 `ready` instead of waiting).
