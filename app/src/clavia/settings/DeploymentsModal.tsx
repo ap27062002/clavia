@@ -5,9 +5,11 @@
 // Book: legal-intake-settings.connect-slack, legal-intake-settings.connect-gmail-mailbox,
 // legal-intake-settings.disconnect-channel. Slack's connection is made on the page from the
 // pasted bot and user tokens; Gmail's in the platform's connect popup (Google's sign-in needs
-// it). ./channelDeploy.ts does the rest. As the design draws it, Slack's head has a switch (off shows
-// nothing below the head; on shows the steps) and Gmail's head has Connect, or Connected with
-// Disconnect. Turning off marks the record not deployed; turning back on resumes it
+// it). ./channelDeploy.ts does the rest. As the design draws it, Slack's head has a switch (a record
+// turned off shows nothing below the head; on shows the steps) and Gmail's head has Connect, or
+// Connected with Disconnect. A channel with no connection at all shows Not connected and its set-up
+// whatever the switch is (dec.2026-11-29.slack-not-connected-shows-its-steps, LB-1227). Turning off
+// marks the record not deployed; turning back on resumes it
 // (resumeChannel). Not drawn, as each waits on a PM question:
 // the design's "Choose how people reach Clavia" step
 // (q.legal-intake-settings-slack-doorways-switchable) and Always CC
@@ -522,8 +524,10 @@ export default function DeploymentsModal() {
   } else if (mySwitching) {
     body = <BusyLine text={mySwitching === 'on' ? DEPLOY_TEXT.turningOn : DEPLOY_TEXT.turningOff} />
   } else if (channel === 'slack') {
-    // the design: Slack switched off shows nothing below its head
-    body = !switchOn ? null : !myBusy && view.deployment && (view.state === 'paused' || view.state === 'failed') ? (
+    // the design: Slack switched off shows nothing below its head. Slack with no connection at all
+    // shows its set-up whatever the switch (dec.2026-11-29.slack-not-connected-shows-its-steps, LB-1227)
+    const showSetUp = switchOn || view.state === 'not-connected'
+    body = !showSetUp ? null : !myBusy && view.deployment && (view.state === 'paused' || view.state === 'failed') ? (
       <StateBanner view={view} label={c.label} />
     ) : (
       <SlackSteps
@@ -558,8 +562,15 @@ export default function DeploymentsModal() {
   // in this click); Connected with Disconnect, which asks first, while it has a deployment
   let headControl: ReactNode = null
   if (!ready) headControl = null
-  else if (channel === 'slack') headControl = <Switch on={switchOn} label={DEPLOY_TEXT.switchLabel(c.label)} disabled={anyRunning} onClick={onSwitch} />
-  else if (view.deployment) {
+  else if (channel === 'slack') {
+    // Slack with no connection reads Not connected here too, beside its switch (LB-1227)
+    headControl = (
+      <div className="dp-head-acts">
+        {view.state === 'not-connected' && <span className="dp-not-connected">{DEPLOY_TEXT.state['not-connected']}</span>}
+        <Switch on={switchOn} label={DEPLOY_TEXT.switchLabel(c.label)} disabled={anyRunning} onClick={onSwitch} />
+      </div>
+    )
+  } else if (view.deployment) {
     const record = view.deployment
     headControl = (
       <div className="dp-head-acts">
@@ -598,7 +609,8 @@ export default function DeploymentsModal() {
                 {CHANNEL_KEYS.map((key) => {
                   const v = views[key]
                   const on = key === channel
-                  const word = v.loading || v.error || v.state === 'not-connected' || v.state === 'off' ? '' : DEPLOY_TEXT.state[v.state]
+                  // a channel with no connection at all says so on its entry (LB-1227); a turned-off one does not
+                  const word = v.loading || v.error || v.state === 'off' ? '' : DEPLOY_TEXT.state[v.state]
                   return (
                     <button
                       key={key}

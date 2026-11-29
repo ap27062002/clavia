@@ -39,7 +39,7 @@ uses: [legal-request.f.source]
 cases: [outside, deleted-link]
 states: []
 status: conflict
-decision: none
+decision: dec.2026-11-29.slack-not-connected-shows-its-steps
 questions: [q.legal-intake-settings-where-channels-are-connected]
 examples: [legal-intake-settings.connect-slack.x.slack-not-connected]
 proofs: []
