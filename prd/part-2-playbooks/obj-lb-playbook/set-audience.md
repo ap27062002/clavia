@@ -63,7 +63,7 @@ sources:
 ```
 
 #### obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view · Only the owner sets who can view a playbook and its link name
-**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing, **and shall** refuse a Legal Admin who does not own it the same as anybody else; editors change the draft, and only the owner presses Publish. This is the one thing a Legal Admin does not do on every playbook (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook), settled by the PM on 2026-11-23: an Admin may publish a playbook they do not own, and still may not change who it reaches.
+**If** anyone but the playbook's owner asks to set who can view it or its link name, **then the system shall** refuse and write nothing, **and shall** refuse a Legal Admin who does not own it the same as anybody else; editors change the draft, and only the owner presses Publish. A Legal Admin who publishes a playbook they do not own sends neither, so their publish goes through with no link name and no refusal (dec.2026-11-30.the-link-name-rides-on-the-publish). This is the one thing a Legal Admin does not do on every playbook (obj-lb-playbook.r.a-legal-admin-does-everything-on-every-playbook), settled by the PM on 2026-11-23: an Admin may publish a playbook they do not own, and still may not change who it reaches.
 
 ```rule
 id: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view
@@ -80,6 +80,7 @@ sources:
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
   - pm:answers.md "leave it as it is today: the owner alone sets who can view a playbook and its link name, and a legal admin who is not the owner does not, though that admin may publish it"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
+  - fe:data/playbookAccess.ts "if (!args.viewerIsOwner || args.linkSet) return {}"
 ```
 
 #### obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices · The app's own settings decide which choices are offered
@@ -159,7 +160,7 @@ examples: [obj-lb-playbook.set-audience.x.the-publish-is-refused]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (linkWrites.separately) await edit(setLinkNameInput(pb.id, linkWrites.separately))"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (audienceDirty && viewerIsOwner) await edit(setAudienceInput(pb.id, audience, people))"
 ```
 

@@ -247,8 +247,9 @@ obj-lb-playbook.r.every-write-checks-the-editor they move into the automations, 
 already moved.
 - Rename is held back while the name is blank or unchanged (fe:clavia/playbooks/playbookRowDialogs.tsx "const can = !!typed && typed !== was && !busy").
 - The sheet sends only what was edited since its last save, as `LB | playbook.edit` ops that write field by field, so an agent's edit to another field is kept (fe:clavia/playbooks/playbookEdits.ts "sends the differences as the automation's ops, ONE AT A TIME").
-- The link name is checked for playbooks only, once, by `set_link_name` itself; since LB-765 the
-  browser no longer re-checks it after the write (obj-lb-playbook.set-link-name).
+- The link name is checked for playbooks only, once, on the server; since LB-765 the
+  browser no longer re-checks it after the write, and since LB-1299 the owner's first publish
+  carries it, so the publish itself checks it before any version is written (obj-lb-playbook.set-link-name).
 
 ```example
 id: obj-lb-playbook.x.a-direct-call-renames-a-playbook
@@ -1545,7 +1546,7 @@ proof: none
 | rename | obj-lb-playbook.rename | fe:clavia/playbooks/playbookRowDialogs.tsx "await edit({ playbook_key: row.playbook_key, op: 'rename', name: to })" |
 | edit the description | obj-lb-playbook.edit-description | fe:clavia/playbooks/playbookEdits.ts "if (draft.description !== saved.description) return { op: 'set_description', description: draft.description }" |
 | choose who can view | obj-lb-playbook.set-audience | fe:clavia/playbooks/playbookRowDialogs.tsx "await edit(setAudienceInput(playbookKey, next.audience, next.people))" |
-| set the link name | obj-lb-playbook.set-link-name | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await edit(setLinkNameInput(pb.id, name_))" |
+| set the link name | obj-lb-playbook.set-link-name | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await publish({ playbookKey: pb.id, linkName: linkWrites.withPublish })" |
 | hand to a new owner | obj-lb-playbook.change-owner | pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner" |
 | keep the chat id | obj-lb-playbook.save-chat-id | pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat" |
 

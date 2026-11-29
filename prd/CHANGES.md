@@ -8,6 +8,7 @@ status: draft
 # Changes
 
 One line per merged change note, newest first.
+- 2026-11-30: chg.2026-11-30.lb-1299-link-name-rides-on-publish — the owner's first publish carries the link name inside the publish call, which claims it before any version is written, so the loser of a link name race stays a draft; a viewer who is not the owner, a Legal Admin included, sends no link name (dec.2026-11-30.the-link-name-rides-on-the-publish, a two-way door decided by engineering on Atlas LB-1299, LB-1356 and LB-1294).
 - 2026-11-29: chg.2026-11-29.lb-1283-playbooks-tabs-fill-and-start-at-the-top — the Playbooks list's chosen tab is a filled pill with no line under it and a switch of tab starts the list again at its first row, both settled by engineering on Atlas LB-1283 (dec.2026-11-29.playbooks-tabs-fill-and-start-at-the-top, a two-way door).
 - 2026-11-29: chg.2026-11-29.template-page-proof-fixes — the rule for what Intake does with a template's field is homed in feat.use-template, and Jurisdiction and Language say they are picked from a list, never typed free words.
 - 2026-11-29: chg.2026-11-29.half-done-publish-has-no-test — the rule for a half-done publish is `unknown` until engineering says how a test can make the status write fail after the version write; the behaviour is unchanged.

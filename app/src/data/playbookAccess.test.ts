@@ -19,6 +19,7 @@ import {
   rowOpensAt,
   isOwner,
   linkCandidate,
+  linkNameWrites,
   linkStatusOf,
   normalizeLinkInput,
   ownerTab,
@@ -278,6 +279,21 @@ describe('the Publish gate', () => {
     expect(publishGate({ linkSet: true, linkStatus: 'taken', contentChanged: true, audienceChanged: false }).canPublish).toBe(true)
     expect(publishGate({ linkSet: true, linkStatus: 'taken', contentChanged: false, audienceChanged: true }).canPublish).toBe(true)
     expect(publishGate({ linkSet: true, linkStatus: 'available', contentChanged: false, audienceChanged: false })).toEqual({ canPublish: false, reason: NOTHING_TO_PUBLISH })
+  })
+})
+
+describe('where Publish sends the link name (LB-1299, LB-1356)', () => {
+  const name = 'vendor-msa'
+  it("an owner's first publish sends it with the publish, never on its own", () => {
+    expect(linkNameWrites({ viewerIsOwner: true, linkSet: false, contentChanged: true, name })).toEqual({ withPublish: name })
+  })
+  it('a viewer who is not the owner sends it nowhere, Legal Admin included', () => {
+    expect(linkNameWrites({ viewerIsOwner: false, linkSet: false, contentChanged: true, name })).toEqual({})
+    expect(linkNameWrites({ viewerIsOwner: false, linkSet: false, contentChanged: false, name })).toEqual({})
+  })
+  it('an owner whose press publishes nothing sends it on its own; a set link is never sent again', () => {
+    expect(linkNameWrites({ viewerIsOwner: true, linkSet: false, contentChanged: false, name })).toEqual({ separately: name })
+    expect(linkNameWrites({ viewerIsOwner: true, linkSet: true, contentChanged: true, name })).toEqual({})
   })
 })
 

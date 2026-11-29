@@ -372,7 +372,7 @@ proofs: []
 sources:
   - fe:data/playbookAccess.ts "export const NOTHING_TO_PUBLISH = 'Nothing new to publish. Change the playbook or who can view it first.'"
   - fe:clavia/playbooks/playbookModel.ts "return pb.updatedAt > newest"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (contentChanged) await publish({ playbookKey: pb.id })"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (contentChanged) await publish({ playbookKey: pb.id, linkName: linkWrites.withPublish })"
 ```
 
 When only who can view it changed, the button writes that and calls no publish, so no version is
@@ -441,7 +441,7 @@ proofs: []
 sources:
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "{busy ? 'Publishing…' : published ? 'Publish Changes' : 'Publish'}"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "const canPublish = gate.canPublish && !busy"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (linkWrites.separately) await edit(setLinkNameInput(pb.id, linkWrites.separately))"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "toast.error(failureMessage(failure, 'Something went wrong. Please try again'))"
 ```
 

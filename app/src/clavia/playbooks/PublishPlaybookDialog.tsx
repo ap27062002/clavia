@@ -38,6 +38,7 @@ import {
   failureResult,
   isOwner,
   linkCandidate,
+  linkNameWrites,
   linkStatusOf,
   normalizeLinkInput,
   publishGate,
@@ -190,7 +191,9 @@ export default function PublishPlaybookDialog({
   const [publishedLink, setPublishedLink] = useState<string>()
   const link = openedLink ?? publishedLink
   const linkSet = !!link
-  const published = live || !!publishedLink
+  // a publish from this dialog by someone who may not name the link (not the owner) puts it live with none
+  const [publishedNoLink, setPublishedNoLink] = useState(false)
+  const published = live || !!publishedLink || publishedNoLink
   // a publish that landed in THIS dialog: the Published banner and Done, until the audience is edited
   const [justPublished, setJustPublished] = useState(false)
 
@@ -221,11 +224,14 @@ export default function PublishPlaybookDialog({
     return () => clearTimeout(t)
   }, [name])
   const settledName = linkCandidate(settled)
-  const { playbook: holder, loading: lookingUp } = usePlaybookByUniqueName(linkSet ? undefined : settledName || undefined)
+  // the link name is the owner's alone (LB-1356): a viewer who is not the owner never sends one,
+  // so for them the name is neither looked up nor gates Publish
+  const namesLink = viewerIsOwner && !linkSet
+  const { playbook: holder, loading: lookingUp } = usePlaybookByUniqueName(namesLink ? settledName || undefined : undefined)
   // the offered name is still looked up, so Publish can be held back on it, but its answer
-  // is not shown or waited on until the name is edited. `set_link_name` itself refuses a name
-  // another LIVE playbook holds (LB-765), so a race between this check and the write is the
-  // automation's refusal to catch, not a client-side recheck.
+  // is not shown or waited on until the name is edited. The publish itself refuses a name
+  // another playbook holds before it writes a version (LB-1299), so a race between this check
+  // and the write is the automation's refusal to catch, not a client-side recheck.
   const checked = nameEdited && !!settledName
   const status: LinkStatus = linkStatusOf({
     name,
@@ -236,10 +242,10 @@ export default function PublishPlaybookDialog({
 
   const contentChanged = !published || hasUnpublishedChanges(pb)
   const audienceDirty = audienceChanged({ audience, people }, baseline)
-  const gate = publishGate({ linkSet, linkStatus: status, contentChanged, audienceChanged: audienceDirty })
+  const gate = publishGate({ linkSet: !namesLink, linkStatus: status, contentChanged, audienceChanged: audienceDirty })
   const canPublish = gate.canPublish && !busy
   // the URL's status, as the line under the field shows it
-  const lineStatus = !(linkSet || busy) && showStatus ? status : undefined
+  const lineStatus = namesLink && !busy && showStatus ? status : undefined
   // why Publish is held back, in its tooltip — unless the line under the URL already says it
   // ("Checking availability…" twice was redundant, Slack 20 Nov)
   const holdReason = gate.reason && !(lineStatus && gate.reason === LINK_STATUS_WORDS[lineStatus]) ? gate.reason : undefined
@@ -259,7 +265,7 @@ export default function PublishPlaybookDialog({
     setBusy(true)
     setProblem(null)
     setRefusal(null)
-    const name_ = link ?? commitName(name)
+    const name_ = link ?? (viewerIsOwner ? commitName(name) : name)
     // whether the publish itself went through: until it does nothing was written, so a refusal
     // reads nothing again — a re-read of a playbook deleted elsewhere unmounts this dialog and
     // takes its message with it (LB-1279)
@@ -268,21 +274,27 @@ export default function PublishPlaybookDialog({
       // the automation snapshots the stored clause rows, so the draft is written first
       const unsaved = await saveNow()
       if (unsaved) throw new Error(unsaved)
-      if (contentChanged) await publish({ playbookKey: pb.id })
+      // The link name is the owner's alone, Legal Admin included (LB-1356): a viewer who is not
+      // the owner publishes with none. An owner's first publish carries it inside the publish
+      // call, which claims it before any version is written, so a taken name refuses the whole
+      // publish and the playbook stays a draft (LB-1299) — a playbook that never goes live never
+      // claims a link name. Only when nothing is published (a live playbook with no link yet)
+      // does `set_link_name` on `LB | playbook.edit` send it on its own, after.
+      const linkWrites = linkNameWrites({ viewerIsOwner, linkSet, contentChanged, name: name_ })
+      if (contentChanged) await publish({ playbookKey: pb.id, linkName: linkWrites.withPublish })
       landed = true
-      // The link name and the audience are set through `LB | playbook.edit`
-      // (obj-lb-playbook.r.every-write-checks-the-editor, LB-765), each its own op, only
-      // once the publish itself has landed: a playbook that never goes live never claims a
-      // link name, or an audience, nobody asked it to have. `set_link_name` is sent once,
-      // at the first publish; `set_audience` only when it changed.
-      if (!linkSet) await edit(setLinkNameInput(pb.id, name_))
+      if (linkWrites.separately) await edit(setLinkNameInput(pb.id, linkWrites.separately))
+      // `set_audience` goes through `LB | playbook.edit` (obj-lb-playbook.r.every-write-checks-the-editor,
+      // LB-765) once the publish has landed, and only when it changed.
       // who can view is the owner's alone (q.obj-lb-playbook-who-sets-the-audience, open): a
       // Legal Admin publishing someone else's playbook never sends it — on a first publish the
       // empty stored audience reads as changed, and the automation refuses the Admin (QA, 18 Nov);
       // left empty, a published row reads as the workspace (obj-lb-playbook.f.audience)
       if (audienceDirty && viewerIsOwner) await edit(setAudienceInput(pb.id, audience, people))
       setBaseline({ audience, people: audience === 'restricted' ? people : [] })
-      if (!linkSet) setPublishedLink(name_)
+      const claimed = linkWrites.withPublish ?? linkWrites.separately
+      if (claimed) setPublishedLink(claimed)
+      else if (!linkSet) setPublishedNoLink(true)
       // success stays on this view: the banner is the feedback
       setJustPublished(true)
       onPublished()

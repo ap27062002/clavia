@@ -947,6 +947,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Word file is the draft's wording, kept in the app's own file storage](decisions/dec.2026-11-29.the-word-file-is-the-draft-wording.md) | dec.2026-11-29.the-word-file-is-the-draft-wording | decision | agreed | 0 | 0 | 0 |
 | [Download ZIP reads every matching document, keeps the list usable, and a second pick on the same group starts nothing](decisions/dec.2026-11-29.the-zip-reads-the-whole-group.md) | dec.2026-11-29.the-zip-reads-the-whole-group | decision | agreed | 0 | 0 | 0 |
 | [Templates in Intake: 30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent](decisions/dec.2026-11-29.use-template-load-and-cost.md) | dec.2026-11-29.use-template-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [The owner's first publish carries the link name, and claims it before any version is written](decisions/dec.2026-11-30.the-link-name-rides-on-the-publish.md) | dec.2026-11-30.the-link-name-rides-on-the-publish | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

@@ -7,13 +7,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**727 confirmed, 0 still to check, 556 dropped.**
+**729 confirmed, 0 still to check, 556 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
-| privacy | 11 |
+| one-way-door | 1 |
+| privacy | 12 |
 | part-way | 2 |
 | normal | 714 |
 
@@ -22,7 +23,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 356 |
+| rule-differs | 358 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -129,6 +130,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1279-a-refused-publish-says-why | 3 |
 | slice.lb-1283-playbooks-tabs-fill-and-start-at-top | 3 |
+| slice.lb-1299-link-name-rides-on-publish | 2 |
 | slice.lb-1316-upload-md-no-description | 1 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
 | slice.lb-1367-view-count-keeps-its-room | 1 |
@@ -460,7 +462,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 87 |
-| part-2-playbooks | 91 |
+| part-2-playbooks | 93 |
 | part-3-templates | 154 |
 | part-4-requests | 210 |
 | part-6-vault | 101 |
@@ -468,13 +470,20 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | screens | 54 |
 | unplaced | 1 |
 
-## Confirmed: privacy (11)
+## Confirmed: one-way-door (1)
+
+| id | kind | book id | target says | code does | source | slice |
+|---|---|---|---|---|---|---|
+| rule-differs:obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact.lb-1299 | rule-differs | obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact | the book row obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact: a taken link name refuses the publish and writes no link name; of two people who pick one name at once only one gets it | The Publish dialog publishes first and sends set_link_name only after, so the loser of a link name race is made live with a version and no link name (Atlas LB-1299) | fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))" | slice.lb-1299-link-name-rides-on-publish |
+
+## Confirmed: privacy (12)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
 | bug:chat-link-needs-a-grant | access | chat-thread.r.only-the-starter-may-read-it | chat-thread.r.only-the-starter-may-read-it (decided, dec.2026-10-27.pm-is-the-reference; mechanism dec.2026-10-31.chat-sharing-follows-the-enterprise-chat): only the person who started a conversation may read it, and nobody else has any route to it -- no role, no seat and no membership of the legal team -- unless that person has shared it with them, by a role on the chat's own record or the link. | Any signed-in user who opened a chat link (/chat/c/<caseId>) saw that chat's whole conversation, files included, even when the chat was never shared with them or their access had been removed. `useCaseAccess`'s `denied` trusted only whether the case record carried an owner (`isSuccess && !access.ownerId`); it never checked whether THIS person held any grant on the chat at all. The platform's app-wide 'everyone' role answers VIEW (+CREATE/EDIT/COMMENT) on every service_hub_case record for every signed-in person, shared or not, so `ownerId` was always present and the chat always rendered. Verified on QA 17 Nov as user 518614 (sujal, non-Legal, not Admin): /chat/c/e_6afa3b281108c81509a4c733 (a chat never shared with sujal) showed the full conversation incl. two attached .docx files; /chat/c/e_6afc2fd96e72532f2505b752 (a chat whose share with sujal had been removed) showed the full conversation too, with only the playbook panel beside it saying "You need access". | fe:data/chatShare.ts "return { ...access, loading: isLoading, refused: !!error, denied: isSuccess && !access.ownerId }" | slice.chat-link-needs-a-grant |
 | bug:playbook-link-and-list-skip-admin-and-chat | access | obj-lb-playbook.r.who-may-see-a-playbook | obj-lb-playbook.r.who-may-see-a-playbook (decided): a playbook is shown, in the list, on its page, on its link page and to any direct call, only to a person who may see it (obj-lb-playbook.c.may-see) -- the owner, an editor, anyone the chat is shared with in any role, an Admin on the Legal team, or the published audience. | canSee took chat and admin as OPTIONAL trailing arguments (LB-766, PR #638). Two of its five callers never passed them: linkPageState (the link page, PlaybookDetailsPage.tsx) passed neither, and PlaybooksListScreen.tsx passed admin but not chat. So a Legal Admin opening another person's published, restricted playbook by its link read "You need access to this artifact", and a draft shared through its chat with someone else did not show for them on the list, even though the playbook page and the chat gate already let both in. | fe:data/playbookAccess.ts "export function canSee(row: Access, me: string \| undefined, chat?: PlaybookChatRights, admin?: boolean)" | slice.playbook-visibility-every-surface |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.banner | access | obj-lb-playbook-version.lb-playbook-publish.t.banner | screen text: "Published. Anyone signed in to your workspace can view this artifact. Everything else stays private.". Real effect: the version is live, but today the server shows every playbook to anyone who asks round the screens (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything; decided: obj-lb-playbook.r.who-may-see-a-playbook) | After a Restricted publish the banner says only the owner, or the owner and the people added, can view it, and everything else stays private. The app's role lets every signed-in user read every playbook and clause row, and only the screens hide them, so a direct read gets a restricted playbook. | fe:data/playbookAccess.ts "Only you can view this artifact." | slice.obj-lb-playbook-version-lb-playbook-publish |
+| rule-differs:obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view.lb-1356 | rule-differs | obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view | the book row obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view: only the owner sets who can view a playbook and its link name; a Legal Admin who does not own it is refused the same as anybody else | A Legal Admin publishing someone else's never-linked playbook still sends set_link_name, which the server now refuses, so the Admin sees a refusal toast after a publish that landed (Atlas LB-1356, LB-1294) | fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))" | slice.lb-1299-link-name-rides-on-publish |
 | access:legal-template.r.a-non-legal-person-sees-published-and-shared-drafts.templates-list-not-built | access | legal-template.r.a-non-legal-person-sees-published-and-shared-drafts | The system shall show everyone the Templates page, show a Legal role every template it may see, and show a Non-legal person every Published template plus the drafts shared with them; a draft is seen only by its owner, Legal Admins and the people on its share list. | Nothing decides on the server who may see a template. The list shows every seeded template, drafts included, to everyone who opens it; the stored object legal_template grants View to GLOBAL (every signed-in person, every row), and it has no owner, status or share fields the test could read. A gated read like Intake's (GATED_READS) does not exist for templates. | be:entities/ENTITY_TYPE/legal_template_12.json "principalType" | slice.legal-template-list |
 | rule-differs:legal-request.r.roles-widen-who-may-read | access | legal-request.r.roles-widen-who-may-read | [decided] A level says how far past the requests you are on you read: an Admin reads every request, a Senior adds their reportees', a Junior adds none: The system shall give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see the requests they are on and their reportees' requests, and all the things inside those; a Junior shall see only the requests they are on, and the level adds them nothing; and each of the three levels may raise a request. A Legal Senior and a Legal Junior read no further than this, so neither reads a request they are not on. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate. | The gates read the Senior and Junior level role ids only to check the setting is filled; no read uses the Senior level, so no Senior gets their reportees' requests (no reporting-line store exists). And level is ignored on the Legal side: a Legal Senior or Legal Junior reads every request, because seesAll is true for anyone holding the Legal side role; only a Non-Legal Admin is widened by level. | be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json "SENIOR_LEVEL = roleIds(LEGAL_ACCESS_T" | slice.legal-request-rules |
 | rule-differs:legal-request.r.who-may-read-a-request | access | legal-request.r.who-may-read-a-request | [decided] Everybody reads the requests they are on, legal included; a level adds more on top; everyone else reads nothing: The system shall let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. A person on the legal side shall read a request on the same test and no other, so being a lawyer is not by itself a reason to see a request. The system shall let nobody else read it, and shall tell them nothing, not even whether it exists; what a level role adds on top of this is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen. | Every gated read (List Requests v21, Get Request v23, List Activity v22, List Documents v24, List Comments v22) lets anyone holding the Legal side role read every request, its thread and documents, whether or not they are on it; the base test for everyone else is submitter or deal team only, and never the assignee. | be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json "var seesAll = out.isLegal \|\| (holds(ADMIN_LEVEL)" | slice.legal-request-rules |

@@ -690,6 +690,9 @@ export type PublishPlaybookInput = {
   playbook_key: string
   change_note?: string
   by_member_key?: string
+  /** the owner's first publish: the link name, claimed before any version is written; a taken
+   *  name refuses the whole publish (LB-1299) */
+  link_name?: string
 }
 
 export type DuplicatePlaybookInput = {

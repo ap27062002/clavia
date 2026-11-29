@@ -32,7 +32,11 @@ not yet built) stays. Until LB-765 the write itself was a browser write, checked
 before and again after it (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); nothing
 on the store keeps two rows from holding one name
 (fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"), so the second,
-server-side check is what actually holds the line now.
+server-side check is what actually holds the line now. Since LB-1299 the owner's first publish
+carries the name inside the publish automation itself, which claims it before any version is
+written, so a taken name refuses the whole publish; `set_link_name` is left for an owner whose press
+publishes nothing, and a viewer who is not the owner sends no name at all
+(dec.2026-11-30.the-link-name-rides-on-the-publish).
 
 (from [part-2-playbooks/obj-lb-playbook/set-link-name.md](../part-2-playbooks/obj-lb-playbook/set-link-name.md))
 
@@ -44,7 +48,7 @@ server-side check is what actually holds the line now.
 - Example obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa: Given Ana's draft "Vendor MSA!" has the key playbook-a1b2c3, and no artifact holds vendor-msa. When Ana opens Publish, types "Vendor  MSA!" in the link field, and presses Publish. Then the link name is vendor-msa, with no dash at the end; on her next open of Publish the field is locked; read back: Ben opens `/playbooks/vendor-msa/details` and sees the published "Vendor MSA!".
 
 #### obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact · No two artifacts of any kind share a link name
-**If** the link name is already held by any artifact, a playbook or any other kind, **then the system shall** refuse the publish, write no link name, and say "This URL is already taken. Try another slug"; the server enforces it, so of two people who pick one name at once only one gets it.
+**If** the link name is already held by any artifact, a playbook or any other kind, **then the system shall** refuse the publish, write no link name, and say "This URL is already taken. Try another slug"; the server enforces it, so of two people who pick one name at once only one gets it, and the other's playbook stays a draft with no new version: the first publish carries the name and claims it before it writes a version.
 - Status: decided; answered: q.playbook-link-name-scope.
 - Example obj-lb-playbook.set-link-name.x.a-taken-name: Given a published document artifact already holds the link name nda. When Ana types nda as the link name of her draft "NDA". Then the field says "This URL is already taken. Try another slug", and Publish is held back; nothing is written.
 - Example obj-lb-playbook.set-link-name.x.two-pick-one-name: Given Ana's draft and Ben's draft both offer the free name nda-mutual. When both press Publish in the same second. Then one of them is published with nda-mutual; the other is refused with "This URL is already taken. Try another slug" and stays a draft.
@@ -55,7 +59,7 @@ server-side check is what actually holds the line now.
 - Example obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa: Given Ana's draft "Vendor MSA!" has the key playbook-a1b2c3, and no artifact holds vendor-msa. When Ana opens Publish, types "Vendor  MSA!" in the link field, and presses Publish. Then the link name is vendor-msa, with no dash at the end; on her next open of Publish the field is locked; read back: Ben opens `/playbooks/vendor-msa/details` and sees the published "Vendor MSA!".
 
 #### obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link · A publish that does not happen keeps no link name
-**If** the publish fails or is refused, **then the system shall** not write a link name for it: since LB-765 `set_link_name` is sent after the publish has landed, never before, so the field stays open and the name is never held for a playbook that never went out.
+**If** the publish fails or is refused, **then the system shall** not write a link name for it: since LB-1299 the owner's first publish carries the name inside the publish call, which writes the name and the version together or neither, so the field stays open and the name is never held for a playbook that never went out.
 - Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.set-link-name.x.a-refused-publish-frees-the-name: Given Ana's draft "NDA" has a clause the publish refuses. When Ana picks nda-mutual and presses Publish. Then the publish is refused, and "NDA" holds no link name; read back: Ben can then pick nda-mutual for his own playbook.
 

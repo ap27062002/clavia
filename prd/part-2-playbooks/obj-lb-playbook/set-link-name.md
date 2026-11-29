@@ -36,7 +36,11 @@ not yet built) stays. Until LB-765 the write itself was a browser write, checked
 before and again after it (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); nothing
 on the store keeps two rows from holding one name
 (fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"), so the second,
-server-side check is what actually holds the line now.
+server-side check is what actually holds the line now. Since LB-1299 the owner's first publish
+carries the name inside the publish automation itself, which claims it before any version is
+written, so a taken name refuses the whole publish; `set_link_name` is left for an owner whose press
+publishes nothing, and a viewer who is not the owner sends no name at all
+(dec.2026-11-30.the-link-name-rides-on-the-publish).
 
 ## 2. Rules
 
@@ -56,7 +60,7 @@ examples: [obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))"
+  - fe:data/playbookAccess.ts "if (!args.viewerIsOwner || args.linkSet) return {}"
   - be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "Set at the first publish and never changed after"
 ```
 
@@ -64,7 +68,7 @@ A playbook restored to drafts keeps its link name, and the link is broken until 
 again (obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft).
 
 #### obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact · No two artifacts of any kind share a link name
-**If** the link name is already held by any artifact, a playbook or any other kind, **then the system shall** refuse the publish, write no link name, and say "This URL is already taken. Try another slug"; the server enforces it, so of two people who pick one name at once only one gets it.
+**If** the link name is already held by any artifact, a playbook or any other kind, **then the system shall** refuse the publish, write no link name, and say "This URL is already taken. Try another slug"; the server enforces it, so of two people who pick one name at once only one gets it, and the other's playbook stays a draft with no new version: the first publish carries the name and claims it before it writes a version.
 
 ```rule
 id: obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact
@@ -80,6 +84,7 @@ proofs: []
 sources:
   - pm:answers.md "a link name the owner picks, unique across every kind of artifact, not only playbooks"
   - fe:data/playbookAccess.ts "This URL is already taken. Try another slug"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "await publish({ playbookKey: pb.id, linkName: linkWrites.withPublish })"
 ```
 
 #### obj-lb-playbook.set-link-name.r.the-link-name-shape · A link name is lower case letters, numbers and single dashes, at most 40
@@ -104,7 +109,7 @@ sources:
 ```
 
 #### obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link · A publish that does not happen keeps no link name
-**If** the publish fails or is refused, **then the system shall** not write a link name for it: since LB-765 `set_link_name` is sent after the publish has landed, never before, so the field stays open and the name is never held for a playbook that never went out.
+**If** the publish fails or is refused, **then the system shall** not write a link name for it: since LB-1299 the owner's first publish carries the name inside the publish call, which writes the name and the version together or neither, so the field stays open and the name is never held for a playbook that never went out.
 
 ```rule
 id: obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link
@@ -119,11 +124,12 @@ examples: [obj-lb-playbook.set-link-name.x.a-refused-publish-frees-the-name]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "a playbook that never goes live never claims a"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "publish and the playbook stays a draft (LB-1299)"
 ```
 
 Until LB-765 the link name was written before the publish, and a failed publish took it back
-with a second browser write; the order is now reversed, so there is nothing to take back.
+with a second browser write. From LB-765 to LB-1299 it was written after the publish, so a publish
+whose name was taken in the meantime still went live with no link; now the publish call carries it.
 
 ## 3. Examples
 

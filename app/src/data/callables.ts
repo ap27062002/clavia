@@ -29,11 +29,12 @@ export const PUBLISH_PLAYBOOK = {
   "parameters": {
     "playbook_key": "{{playbook_key}}",
     "change_note": "{{change_note}}",
-    "by_member_key": "{{by_member_key}}"
+    "by_member_key": "{{by_member_key}}",
+    "link_name": "{{link_name}}"
   },
   "synchronous": true
 },
-  overridable: ["playbook_key", "change_note", "by_member_key"],
+  overridable: ["playbook_key", "change_note", "by_member_key", "link_name"],
 } as const
 // <<< callable 6ae185a10b29da15b96fce87
 
