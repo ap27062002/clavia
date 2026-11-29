@@ -1761,6 +1761,17 @@
    instruction being repeated back — carries no warning colour */
 .mp-why-q { color: var(--text-faint); }
 
+/* whose paper, on the row it is about: a word, not a field. Quiet
+   while it is only a reading, firmer once somebody has said so. */
+.mp-paper {
+  appearance: none; cursor: pointer; font: inherit; font-size: 10.5px;
+  margin-left: 8px; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: 0; color: var(--text-soft);
+  white-space: nowrap; vertical-align: 1px;
+}
+.mp-paper:hover { border-color: var(--text-faint); color: var(--text); }
+.mp-paper.soft { border-style: dashed; color: var(--text-faint); }
+
 /* ── one document's section, inside a batch's reading ───────────
    A heading that says which document you are looking at, and which
    ladder it is being read against — because the second is the thing

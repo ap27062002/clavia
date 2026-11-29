@@ -315,6 +315,13 @@ function renderYard(a) {
         + 'down what else we would have taken — so every difference is reported as a '
         + 'difference rather than graded. Turn off anything you do not want held.')));
     const off = a.clauses.length - on;
+    if (a.fromScan) {
+      el.append(h('p', { class: 'mp-flag' },
+        'This came in as a scan, so these positions are only as good as what the scan gave '
+        + 'me. A clause it lost is a position I do not have \u2014 and a draft that drops that '
+        + 'clause will not be reported as having dropped it. Worth reading down this list '
+        + 'for anything missing before you agree it.'));
+    }
     el.append(h('p', { class: 'mp-flag' },
       `${on} of ${a.clauses.length} clauses held as positions. `
       + (off
@@ -370,7 +377,7 @@ function rdYardArtifact(pb, onSettle) {
     id, kind: 'yard', ext: '',
     name: 'What I am measuring against — ' + pb.name,
     sub: `${pb.clauses.length} clauses`,
-    file: pb.file, clauses: pb.clauses, onSettle,
+    file: pb.file, clauses: pb.clauses, fromScan: pb.fromScan, onSettle,
   };
   return id;
 }
@@ -383,7 +390,18 @@ function rdWhichYardstick(ask, then) {
   /* the one that reads as settled goes first, because that is the
      one it usually is \u2014 but it is offered, never taken */
   const dated = (n) => /\b(19|20)\d{2}\b|signed|executed|countersigned/i.test(String(n));
-  const order = [...ask.docs].sort((a, b) => (dated(b) ? 1 : 0) - (dated(a) ? 1 : 0));
+  /* an archive is not a candidate and neither is a file nobody can
+     open: the question has to be asked about things that exist. So
+     the archive is opened first, and a locked file is named rather
+     than offered as a yardstick nobody could read. */
+  const IN = rdIntake(ask.docs);
+  /* and nothing that is not ours to mark up either: an invoice is
+     not a yardstick, and offering it as one is the same confident
+     nonsense as marking it up */
+  const all = [...IN.ready, ...IN.scans].map(x => x.n).filter(n => !rdNotOurs(n));
+  if (all.length < 2) return then(ask);
+  ask = { ...ask, docs: all };
+  const order = [...all].sort((a, b) => (dated(b) ? 1 : 0) - (dated(a) ? 1 : 0));
   const short = (n) => String(n).replace(/\.\w+$/, '');
   rdPick({
     title: ask.docs.length === 2
@@ -391,7 +409,12 @@ function rdWhichYardstick(ask, then) {
       : 'Which of these is the one to measure the others against?',
     body: 'They are all agreements, so I will not guess. The rest are the drafts I mark up, '
       + 'and getting this the wrong way round reports every change they made as if it '
-      + 'were ours.',
+      + 'were ours.'
+      + (IN.locked.length ? ` ${IN.locked.map(x => '\u201c' + x.n + '\u201d').join(' and ')} `
+          + `${IN.locked.length === 1 ? 'is' : 'are'} locked, so ${IN.locked.length === 1
+            ? 'it is not' : 'they are not'} on this list \u2014 unlock and add again.` : '')
+      + (IN.packs.length ? ` I have opened \u201c${IN.packs[0].n}\u201d to get at what is `
+          + 'inside it.' : ''),
     options: order.slice(0, 4).map((n, i) => ({
       label: short(n),
       note: i === 0 && dated(n)
@@ -404,7 +427,47 @@ function rdWhichYardstick(ask, then) {
       const drafts = ask.docs.filter(d => d !== yard);
       const pb = rdLadderFromDoc(yard);
       if (!pb) return then(ask);
+      /* a signed agreement is very often a scan of one, and a ladder
+         read out of a photograph is a ladder with holes in it. Said
+         where the positions are shown, not afterwards. */
+      if (RD_SCAN.test(String(yard))) pb.fromScan = true;
       then({ ...ask, doc: drafts[0], docs: drafts, pb, pbs: [pb], needs: false });
+    },
+  });
+}
+
+/* the words that mean one of these is not a draft. Narrow on
+   purpose: with no hint of it, two documents and a playbook are two
+   drafts and a playbook, and asking would be noise. */
+const RD_YARDWORDS = /\b(we signed|already signed|last (year|time)|previous|existing|the current|precedent|what we agreed|our signed)\b/i;
+
+function rdYardAlso(prompt, ask, then) {
+  const dated = (n) => /\b(19|20)\d{2}\b|signed|executed|countersigned/i.test(String(n));
+  const cand = ask.docs.find(dated) || ask.docs[ask.docs.length - 1];
+  const short = (n) => String(n).replace(/\.\w+$/, '');
+  rdPick({
+    title: `Is \u201c${short(cand)}\u201d a draft to mark up, or the agreement to measure against?`,
+    body: 'You named a playbook and attached more than one agreement, and your message '
+      + 'reads as though one of them is the one we already signed. Those are opposite '
+      + 'jobs: one gets marked up, the other does the marking.',
+    options: [
+      { label: 'The one we signed',
+        note: 'It becomes a second ladder, beside the playbook, and the rest are marked up '
+          + 'against both.' },
+      { label: 'Another draft',
+        note: 'All of them are drafts, read against the playbook you named.' },
+    ],
+    note: (i) => i === 0
+      ? `Measuring against ${short(cand)} as well as the playbook.`
+      : `${short(cand)} marked up like the others.`,
+    onPick: (i) => {
+      if (i !== 0) return then({ ...ask, yardAsked: true });
+      const pb = rdLadderFromDoc(cand);
+      if (!pb) return then({ ...ask, yardAsked: true });
+      if (RD_SCAN.test(String(cand))) pb.fromScan = true;
+      const drafts = ask.docs.filter(d => d !== cand);
+      then({ ...ask, yardAsked: true, doc: drafts[0], docs: drafts,
+        pb: ask.pb, pbs: [...ask.pbs, pb] });
     },
   });
 }
@@ -2268,6 +2331,36 @@ function rdDirection(prompt, docs, pbs) {
   return out;
 }
 
+/* ── whose paper, per document ───────────────────────────────────
+   Asked once for a batch, this is simply wrong. A folder holds
+   their MSA, our NDA template come back marked up, and their DPA,
+   and the answer differs for each of them. It is a fact about the
+   document, not about the negotiation \u2014 which is why it belongs on
+   the row with the document rather than in the questions that are
+   asked once.
+
+   And it is not decoration: on their draft a clause the ladder
+   wants and the document lacks was never offered, and asking for it
+   is an ask. On ours, the same gap is a clause they deleted, and
+   putting it back is a restoration. Same finding, two different
+   sentences, and a lawyer can tell which one you meant.
+------------------------------------------------------------------ */
+const RD_THEIRS = /their paper|their own|their draft|customer redline|counterparty|\(their/i;
+const RD_OURS = /our (template|paper|form|standard)|\(ours\)|our draft|template/i;
+function rdPaperOf(doc) {
+  const n = String(doc || '');
+  if (RD_OURS.test(n)) {
+    return { theirs: false, sure: .9,
+      why: 'the name says it is our template, come back marked up' };
+  }
+  if (RD_THEIRS.test(n)) {
+    return { theirs: true, sure: .9, why: 'the name says it arrived on their paper' };
+  }
+  /* most first drafts that reach legal are theirs, and saying so
+     with its confidence is better than a coin toss worn as a fact */
+  return { theirs: true, sure: .5, why: 'nothing in the name says \u2014 most first drafts are theirs' };
+}
+
 /* The proposal: one row per document, the playbook it reads as, and
    why — in the document's terms and the playbook's own description,
    never in the terms of how the guess was made. */
@@ -2281,12 +2374,12 @@ function rdPairUp(docs, pbs, dir) {
        what a document is beats what it is about */
     const alien = !told && rdNotOurs(doc);
     if (alien) {
-      return { doc, pb: null, sure: 1, alien: true, cands,
+      return { doc, pb: null, sure: 1, alien: true, cands, paper: rdPaperOf(doc),
         why: `Left out: this is ${alien}. Pair it with a playbook here if I have that wrong.` };
     }
     if (told) {
       if (told.out) {
-        return { doc, pb: null, sure: 1, said: true, cands,
+        return { doc, pb: null, sure: 1, said: true, cands, paper: rdPaperOf(doc),
           why: 'You asked me to leave this one out.' };
       }
       /* what it reads as, said only where it differs \u2014 and then done
@@ -2294,7 +2387,7 @@ function rdPairUp(docs, pbs, dir) {
          the reading; the reading is a remark. */
       const reads = cands[0] && !cands.some(c => c.id === idOf(told.pb))
         ? all.find(b => b.id === cands[0].id) : null;
-      return { doc, pb: told.pb, sure: 1, said: true, clash: !!reads, cands,
+      return { doc, pb: told.pb, sure: 1, said: true, clash: !!reads, cands, paper: rdPaperOf(doc),
         why: reads
           ? `You paired it with ${told.pb.name}. It reads as ${reads.name.toLowerCase()}, `
             + 'so the two disagree \u2014 running it the way you asked.'
@@ -2306,7 +2399,7 @@ function rdPairUp(docs, pbs, dir) {
       /* the honest answer is that none of them is for this, not the
          closest of the three */
       const near = all.find(b => cands.some(c => c.id === b.id));
-      return { doc, pb: null, sure: 0, cands,
+      return { doc, pb: null, sure: 0, cands, paper: rdPaperOf(doc),
         why: near
           ? `None of the playbooks you attached is written for this. It reads as `
             + `${near.name.toLowerCase()}, which you have but did not attach.`
@@ -2321,7 +2414,7 @@ function rdPairUp(docs, pbs, dir) {
               + 'from the name what it is.' };
     }
     if (mine.length > 1) {
-      return { doc, pb: mine[0].pb, sure: .5, cands,
+      return { doc, pb: mine[0].pb, sure: .5, cands, paper: rdPaperOf(doc),
         why: `The name reads two ways: ${mine.map(c => c.pb.name.toLowerCase()).join(' and ')}. `
           + 'They produce different redlines, so this one is yours to settle.' };
     }
@@ -2331,7 +2424,7 @@ function rdPairUp(docs, pbs, dir) {
        data processing addendum, and Data processing addendum is the
        ladder for that", which reads as a machine agreeing with
        itself. */
-    return { doc, pb: c.pb, sure: .9, cands,
+    return { doc, pb: c.pb, sure: .9, cands, paper: rdPaperOf(doc),
       why: `Because ${c.why}.` };
   });
 }
@@ -2394,9 +2487,25 @@ function renderPairs(a) {
         r.sure < .7 ? h('span', { class: 'rd-map-two' }, 'unsure') : null,
         h('span', { class: 'caret', 'aria-hidden': 'true' }));
       if (r.pb) rdHover(pick, () => rdPbCard(r.pb));
+      /* whose paper, on the row it is about. Two taps of information:
+         what I read it as, and what it changes. */
+      const paper = h('button', {
+        class: 'mp-paper' + (r.paper.sure < .7 ? ' soft' : ''), type: 'button',
+        onclick: () => { r.paper = { theirs: !r.paper.theirs, sure: 1,
+          why: 'you said so' }; paint(); },
+      }, r.paper.theirs ? 'Their paper' : 'Our paper');
+      rdHover(paper, () => h('div', {},
+        h('p', { class: 'rd-hov-t' }, r.paper.theirs ? 'Their paper' : 'Our paper'),
+        h('p', { class: 'rd-hov-c' },
+          h('span', { class: 'rd-hov-k' }, 'Read that way because'), r.paper.why),
+        h('p', { class: 'rd-hov-x' }, r.paper.theirs
+          ? 'So a clause the ladder wants and this draft lacks was never offered, and '
+            + 'asking for it is an ask.'
+          : 'So a clause the ladder wants and this draft lacks was taken out of our own '
+            + 'template, and putting it back is a restoration.')));
       return h('div', { class: 'rd-map-row mp-wide' + (r.pb ? '' : ' is-none')
           + (r.fixed || r.said ? ' is-fixed' : '') },
-        h('span', { class: 'rd-map-rung mp-sent' }, r.doc,
+        h('span', { class: 'rd-map-rung mp-sent' }, r.doc, paper,
           h('span', { class: 'mp-why' + (r.clash ? '' : ' mp-why-q') }, r.why)),
         h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '→'),
         pick);
@@ -2845,14 +2954,24 @@ function rdBatch(prompt, ask) {
       thread.messages.push(m); renderBot(m); paintThread();
       return;
     }
-    rdPick({
-      title: 'Whose paper are these on?',
-      body: `Asked once for all ${pairs.length}. It changes what a gap means: on their draft `
-        + 'a missing clause was never offered; on ours it was taken out.',
-      options: RD_SETUP.paper.options,
-      note: (i) => `${RD_SETUP.paper.options[i].word} paper, for all of them.`,
-      onPick: (i) => {
-        SET.paper = i;
+    /* whose paper is settled per document, on its own row, so the
+       only thing left to ask the batch is the posture. Where there
+       was no surface \u2014 one ladder over everything \u2014 it is said
+       rather than asked, with what I read and why, and the surface
+       is offered for anyone who disagrees. */
+    const mixed = new Set(pairs.map(p => !!p.paper?.theirs)).size > 1;
+    const unsure = pairs.filter(p => p.paper && p.paper.sure < .7).length;
+    if (mixed || unsure) {
+      const theirs = pairs.filter(p => p.paper?.theirs !== false);
+      say('rdnote', `${theirs.length === pairs.length
+        ? 'All of them read as their paper'
+        : `${theirs.length} of ${pairs.length} read as their paper, the rest as ours`}`
+        + (unsure ? ` \u2014 ${unsure} only because most first drafts are` : '')
+        + '. It is on each row in the pairing if any of that is wrong.');
+      paintThread();
+    }
+    {
+      {
         rdPick({
           title: 'Which position should I draft to?',
           body: 'The same posture across the batch. Different documents can be worth '
@@ -2861,8 +2980,8 @@ function rdBatch(prompt, ask) {
           note: (j) => `Drafting all of them to ${RD_SETUP.push.options[j].label.toLowerCase()}.`,
           onPick: (j) => { SET.push = j; howTo(pairs); },
         });
-      },
-    });
+      }
+    }
   }
 
   /* ── all at once, or one at a time ────────────────────────────
@@ -2898,10 +3017,10 @@ function rdBatch(prompt, ask) {
   /* the reading for each pair, before anything is shown */
   function prep(pairs) {
     const push = RD_SETUP.push.options[SET.push].k;
-    return pairs.map(({ doc, pb }) => {
+    return pairs.map(({ doc, pb, paper }) => {
       const review = rdReviewFor(doc, pb);
       const F = rdFindings(review, push);
-      return { doc, pb, review, F, push };
+      return { doc, pb, review, F, push, paper };
     });
   }
 
@@ -2969,6 +3088,14 @@ function rdBatch(prompt, ask) {
            borrow the redline's sentence. Saying "those are marked up"
            about a document nothing was marked up in is the kind of
            small lie that costs the whole account its credit. */
+        const gap = (F?.noRung || []).length
+          ? ` ${pb.file ? 'That ladder' : 'The playbook'} also asks for `
+            + `${F.noRung.map(t => t.toLowerCase()).join(' and ')}, and this draft says `
+            + `nothing about ${F.noRung.length === 1 ? 'it' : 'them'} — `
+            + (it.paper?.theirs === false
+              ? 'and it is our own template, so it was taken out.'
+              : 'and it is their paper, so it was never offered.')
+          : '';
         const kept = it.skipN ? it.skipN.size : 0;
         const below = (F?.must || []).filter(c => !it.skipN?.has(c.n)).length;
         m.text = (scan
@@ -2976,7 +3103,7 @@ function rdBatch(prompt, ask) {
             + 'starting position. This came from a scan, so they are listed in a memo with '
             + 'what we would ask for, rather than marked up — and anything the scan lost '
             + 'is missing from that list rather than reported as fine.'
-          : rdSay(doc, pb, F, it.skipN))
+          : rdSay(doc, pb, F, it.skipN)) + gap
           + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left `
               + 'where another ladder has it, as you asked.' : '');
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
@@ -3015,17 +3142,30 @@ function rdTurn(prompt, ask) {
   if (!ask.pb && (ask.docs || []).length > 1 && !(ask.pbs || []).length) {
     return rdWhichYardstick(ask, (next) => rdTurn(prompt, next));
   }
+  /* a playbook AND a second agreement: "against our SaaS playbook and
+     the one we signed with them". Without this the signed agreement
+     is read as another draft and marked up, which is the worst
+     available answer — so it is asked, once, and then it is the
+     1 x N case with one ladder of each kind. */
+  if (!ask.yardAsked && (ask.docs || []).length > 1 && (ask.pbs || []).length
+      && RD_YARDWORDS.test(prompt)) {
+    return rdYardAlso(prompt, ask, (next) => rdTurn(prompt, next));
+  }
   if (ask.needs && (!ask.doc || !ask.pb)) return rdGather(prompt, ask);
+  /* however it arrived, a ladder read out of a file is agreed before
+     anything is read against it — and before the batch, which would
+     otherwise run a reading nobody has seen over six documents */
+  if (!ask.pbSeen) {
+    const file = [ask.pb, ...(ask.pbs || [])].find(b => b && b.adhoc);
+    if (file) {
+      const show = file.builtFrom === 'doc' ? rdShowYard : rdShowLadder;
+      return show({ ...ask, pb: file }, () => rdTurn(prompt, { ...ask, pbSeen: true }));
+    }
+  }
   /* more than one of either: the pairing comes first, and it is its
      own journey rather than this one run several times */
   if (!ask.paired && ((ask.docs || []).length > 1 || (ask.pbs || []).length > 1)) {
     return rdBatch(prompt, ask);
-  }
-  /* however it arrived, a ladder read out of a file is agreed before
-     anything is read against it */
-  if (ask.pb?.adhoc && !ask.pbSeen) {
-    const show = ask.pb.builtFrom === 'doc' ? rdShowYard : rdShowLadder;
-    return show(ask, () => rdTurn(prompt, { ...ask, pbSeen: true }));
   }
 
   let pb = ask.pb;
@@ -3305,10 +3445,17 @@ function rdTurn(prompt, ask) {
          open with the same forty-character filename read like a form
          letter, and the reader stops at the second one. */
       const src = pb.kind === 'prose' ? 'The guide' : 'The sheet';
+      /* whose paper changes what an absent clause means, so it
+         changes the sentence that reports one */
+      const theirs = SET.paper !== 1;
       const gapSay = (F?.noRung || []).length
         ? ` ${src} also asks for ${F.noRung.map(t => t.toLowerCase()).join(' and ')}`
           + `, and the agreement says nothing about ${F.noRung.length === 1 ? 'it' : 'them'}. `
-          + 'There is no text to mark up there \u2014 it is a clause to add, if you want it.'
+          + (theirs
+            ? 'On their paper that was never offered, so there is no text to mark up \u2014 '
+              + 'it is an ask, if you want it.'
+            : 'This is our own template, so it was taken out. Putting it back is a '
+              + 'restoration rather than a new ask.')
         : '';
       const kept = skip ? skip.size : 0;
       m.text = rdSay(doc, pb, F, skip) + gapSay
