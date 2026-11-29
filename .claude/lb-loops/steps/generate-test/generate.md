@@ -18,7 +18,7 @@ DO:
 4. Write the note .loop/qa-gen/<feature>.md (counts per category, the n/a cells and why, the book holes, the proof rows covered).
 5. Commit that feature alone: `git add prd-work/qa/cases && git commit -q -m "lb-qa: cases for <feature> (<n> cases)"`.
 6. Time: after 150 minutes in this step, start no new feature; list the rest in notDone with reason "time".
-7. Last: write .loop/qa-gen/done.json as your "done" array (the stamp stage reads it), then answer.
+7. Last: write .loop/qa-gen/done.json as the bare "done" array, e.g. [{"feature":"feat.x","cases":42}] (the stamp stage reads it), then answer.
 
 ANSWER (this shape, your values):
 {"done":[{"feature":"feat.playbooks-list","part":"part-2-playbooks","cases":42,"ui":14,"flow":12,"access":9,"api":7}],"notDone":[{"feature":"feat.x","reason":"time"}],"holes":["feat.playbooks-list: no rule says what the list shows when a read fails"],"stop":false}
