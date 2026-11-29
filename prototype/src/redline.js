@@ -25,7 +25,7 @@
    shown, never hidden.
 ------------------------------------------------------------------ */
 
-const RD_WORDS = /redline|mark ?up|markup|red-?line|against (our|the|this)|check .*(against|versus|vs)|review .*(against|versus|vs)|compare .*(to|with|against)/i;
+const RD_WORDS = /redline|mark ?up|markup|red-?line|against (our|the|this)|check .*(against|versus|vs)|review .*(against|versus|vs)|compare .*(to|with|against)|what (changed|is different|has changed)|diff(erence)?s? between|what did they change/i;
 
 /* the five the app ships with, and what each is a review of */
 const RD_REVIEWS = [
@@ -347,6 +347,195 @@ function rdAskConnect(need, docs, then) {
   m.conn = need.map(c => ({ ...c }));
   m.connThen = then;
   paintThread();
+}
+
+/* ── two versions of one agreement ───────────────────────────────
+   Not every pair of documents is a draft and a yardstick. Often it
+   is the same agreement twice: the version we sent and the version
+   that came back. That is a different job, and most of the
+   apparatus built for the ladder is wrong for it.
+
+   What falls away, and why:
+
+     · The clause mapping. Both documents are the same agreement, so
+       the pairing is the document's own structure. An artifact that
+       asks you to approve "§9 is §9" is a form.
+     · Whose paper. It is one agreement; the question has no answer
+       and no consequence.
+     · The posture. There is no ladder to draft to. Nothing is being
+       pushed — the job is to see what moved.
+
+   What stays is everything before it and everything after: the
+   links and the connectors, the archive and the locked file, the
+   repository lookup, and then — once you can see what changed — the
+   ladder, if you want one, as a second pass over the result.
+
+   The output is not a redline. It is the answer to "what did they
+   change", and the one thing it must never do is report a change it
+   is not sure of, because a diff that misses a deletion is worse
+   than no diff at all.
+------------------------------------------------------------------ */
+const RD_VER = /\b(v\.?\s?\d+|version\s?\d+|rev\.?\s?\d+|draft\s?\d+|markup|marked.?up|redline[d]?|clean|turn\s?\d+|\((19|20)\d{2}[-/ ]?\d{0,2}\))/i;
+
+/* the same agreement twice? The names agree on everything except
+   what marks the version — and if they do not, this is not it */
+function rdVersionPair(docs) {
+  if ((docs || []).length !== 2) return null;
+  const [a, b] = docs;
+  /* every version mark, not the first: "v3 (their markup)" carries
+     two of them, and stripping one leaves two names that disagree */
+  const RD_VER_G = new RegExp(RD_VER.source, 'gi');
+  /* anything in brackets goes too: "(their markup)", "(clean)",
+     "(turn 3)" are all version marks wearing a parenthesis */
+  const bare = (n) => String(n).replace(/\.\w+$/, '').replace(/\([^)]*\)/g, ' ')
+    .replace(RD_VER_G, ' ').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase();
+  if (!bare(a) || bare(a) !== bare(b)) return null;
+  if (!RD_VER.test(String(a)) && !RD_VER.test(String(b))) return null;
+  /* a signed one is not a version of a draft, it is the yardstick.
+     Same two files, a different job, and the names say which. */
+  if (/\b(signed|executed|countersigned)\b/i.test(String(a) + ' ' + String(b))) return null;
+  /* the newer one is the one that came back: a version number, or
+     the word that says somebody has been at it */
+  const marked = (n) => /markup|marked.?up|redline|their/i.test(String(n)) ? 2
+    : (parseInt((String(n).match(/\b(?:v\.?\s?|version\s?|rev\.?\s?|draft\s?|turn\s?)(\d+)/i) || [])[1] || '0', 10));
+  const now = marked(b) >= marked(a) ? b : a;
+  return { was: now === b ? a : b, now };
+}
+
+/* what moved. In the prototype the seeded review already holds the
+   other side's markup as segments, which is exactly a version diff:
+   kept text, struck text, and what they put in its place. */
+function rdDiffOf(pair) {
+  const r = rdReviewFor(pair.now, { id: 'saas' });
+  const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[r.id]) || null;
+  const cl = (A?.clauses || []).filter(c => c.heading);
+  const rows = cl.map((c) => {
+    const segs = c.segments || [];
+    const cut = segs.filter(x => x[0] === 'del').map(x => x[1]).join(' ');
+    const put = segs.filter(x => x[0] === 'ins').map(x => x[1]).join(' ');
+    const kind = cut || put ? (cut && put ? 'changed' : cut ? 'cut' : 'added') : 'same';
+    return { n: c.n, head: c.heading, kind, cut, put, c };
+  });
+  /* a clause that is in the old version and gone from the new one is
+     the change people miss, so it is counted and named rather than
+     being an absence nobody notices */
+  for (const m of (A?.missing || [])) {
+    rows.push({ n: 900 + rows.length, head: m.heading, kind: 'gone',
+      cut: m.need || '', put: '', c: null });
+  }
+  return { rows, A, review: r };
+}
+
+function renderDiff(a) {
+  const el = h('div', { class: 'mp' });
+  const LABEL = { changed: 'Reworded', added: 'Added', cut: 'Deleted',
+    gone: 'Gone from this version', same: 'Untouched' };
+  const paint = () => {
+    el.replaceChildren();
+    const rows = a.rows;
+    const moved = rows.filter(r => r.kind !== 'same');
+    el.append(h('div', { class: 'mp-head' },
+      h('h2', { class: 'mp-t' }, 'What changed between the two'),
+      h('p', { class: 'mp-s' }, `${a.was} \u2192 ${a.now}. `
+        + `${moved.length} of ${rows.length} clauses moved. Nothing here is judged against a `
+        + 'playbook \u2014 this is what is different, and that is a separate question from '
+        + 'whether it is acceptable.')));
+
+    const show = (kind) => {
+      const list = rows.filter(r => r.kind === kind);
+      if (!list.length) return;
+      el.append(h('p', { class: 'mp-sec' }, LABEL[kind]));
+      el.append(h('div', { class: 'mp-list' }, ...list.map(r => {
+        const row = h('div', { class: 'rd-map-row mp-wide'
+            + (r.kind === 'gone' || r.kind === 'cut' ? ' is-none' : '') },
+          h('span', { class: 'rd-map-rung mp-sent' }, r.head,
+            r.cut || r.put ? h('span', { class: 'mp-why mp-why-q' },
+              (r.cut ? 'out: \u201c' + r.cut.slice(0, 70) + '\u201d' : '')
+              + (r.cut && r.put ? ' \u00b7 ' : '')
+              + (r.put ? 'in: \u201c' + r.put.slice(0, 70) + '\u201d' : '')) : null),
+          h('span', { class: 'rd-map-arrow', 'aria-hidden': 'true' }, '\u2192'),
+          h('span', { class: 'mp-con' }, LABEL[r.kind]));
+        if (r.c) rdHover(row, () => rdClauseCard(r.c));
+        return row;
+      })));
+    };
+    ['changed', 'added', 'cut', 'gone', 'same'].forEach(show);
+    el.append(h('p', { class: 'mp-gap' },
+      h('span', { class: 'mp-gap-k' }, 'This is a comparison, not a review'),
+      'Whether any of it is acceptable is a question for a playbook. Ask for one over this '
+      + 'version and I will read the changes against it.'));
+  };
+  paint();
+  return el;
+}
+
+function rdDiffArtifact(pair, rows) {
+  const id = 'rd-diff-' + String(pair.now).slice(0, 40);
+  ARTIFACTS[id] = {
+    id, kind: 'diff', ext: '',
+    name: 'What changed \u2014 ' + String(pair.now).replace(/\.\w+$/, ''),
+    sub: `${rows.filter(r => r.kind !== 'same').length} clauses moved`,
+    was: String(pair.was).replace(/\.\w+$/, ''),
+    now: String(pair.now).replace(/\.\w+$/, ''),
+    rows,
+  };
+  return id;
+}
+
+/* the fork: the same agreement twice, or one of them the position */
+function rdWhichPair(ask, pair, then) {
+  rdPick({
+    title: 'Are these two versions of the same agreement?',
+    body: `\u201c${pair.was}\u201d and \u201c${pair.now}\u201d read as one agreement twice. `
+      + 'Comparing versions and measuring a draft against a settled agreement are '
+      + 'different jobs, and they produce different things.',
+    options: [
+      { label: 'Yes, show me what changed',
+        note: 'A comparison: what moved between the two, and nothing judged. No playbook '
+          + 'and no posture \u2014 there is no ladder in this.' },
+      { label: 'No, the older one is the position',
+        note: 'A redline: the newer one marked up against what the older one says.' },
+    ],
+    note: (i) => i === 0 ? 'Comparing the two versions.'
+      : `Measuring against ${pair.was}.`,
+    onPick: (i) => {
+      if (i === 1) return then(null);
+      then(pair);
+    },
+  });
+}
+
+/* and the comparison itself */
+function rdCompare(pair) {
+  const file = rdFile(pair.now);
+  rdSteps([
+    { source: 'internal', query: `Read both versions of ${String(pair.now)
+        .replace(/\.\w+$/, '').replace(/\([^)]*\)/g, ' ')
+        .replace(new RegExp(RD_VER.source, 'gi'), ' ')
+        .replace(/\s+/g, ' ').trim()}`, count: '2 documents' },
+    file ? { source: 'internal', query: `Looked up what we have with ${file.party}`,
+      count: file.prior.length ? `${file.prior.length} agreement${file.prior.length === 1 ? '' : 's'}`
+        : 'nothing on file' }
+      : { source: 'internal', query: 'Looked in the repository for this counterparty',
+          count: 'nothing to match on' },
+    { source: 'think', query: 'Lined the two up clause by clause', count: 'done' },
+  ], (m) => {
+    const { rows } = rdDiffOf(pair);
+    const moved = rows.filter(r => r.kind !== 'same');
+    const gone = rows.filter(r => r.kind === 'gone' || r.kind === 'cut');
+    m.text = `${moved.length} ${moved.length === 1 ? 'clause has' : 'clauses have'} moved `
+      + `between the two versions`
+      + (gone.length ? `, and ${gone.length === 1 ? 'one is' : gone.length + ' are'} gone `
+          + 'from the newer one \u2014 the change people miss, so it is listed first among them'
+        : '')
+      + '. I have not judged any of it: whether a change is acceptable is a question for a '
+      + 'playbook, and you have not given me one.';
+    m.artifact = rdDiffArtifact(pair, rows);
+    renderBot(m);
+    paintThread();
+    const art = ARTIFACTS[m.artifact];
+    if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+  });
 }
 
 /* ── a document as the yardstick ─────────────────────────────────
@@ -3285,6 +3474,14 @@ function rdTurn(prompt, ask) {
   /* two agreements and no ladder: one of them is the yardstick, and
      which one is a question rather than a guess */
   if (!ask.pb && (ask.docs || []).length > 1 && !(ask.pbs || []).length) {
+    /* the same agreement twice is a comparison, not a redline, and
+       asking which is the yardstick would already have assumed the
+       wrong job */
+    const pair = !ask.verAsked && rdVersionPair(ask.docs);
+    if (pair) {
+      return rdWhichPair(ask, pair, (go) => go ? rdCompare(go)
+        : rdTurn(prompt, { ...ask, verAsked: true }));
+    }
     return rdWhichYardstick(ask, (next) => rdTurn(prompt, next));
   }
   /* a playbook AND a second agreement: "against our SaaS playbook and

@@ -91,6 +91,14 @@ const RD_FLOWS = [
     doc: 'Alpen Bank Master Services Agreement', from: 'repository',
     pbs: ['saas', 'services'],
     note: 'One redline per playbook, and where they collide' },
+  { n: '12 · Two versions of the same agreement',
+    /* not a draft and a precedent: the version we sent and the one
+       that came back. No ladder, no mapping, no whose-paper — just
+       what moved */
+    docs: ['Acme Corporation Master Services Agreement v2.docx',
+           'Acme Corporation Master Services Agreement v3 (their markup).docx'],
+    say: 'What changed between these two',
+    note: 'A comparison, not a redline' },
   { n: '10 · A document out of an email',
     doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
     note: 'Outlook is not connected, so that comes first' },
