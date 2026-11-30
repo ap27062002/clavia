@@ -721,16 +721,15 @@ proofs: []
 sources:
   - fe:clavia/history/chatAge.ts "const UNITS: Record<string, string> = { xSeconds: 's', xMinutes: 'm', xHours: 'h', xDays: 'd', xWeeks: 'w', xMonths: 'mo', xYears: 'y' }"
   - fe:clavia/history/chatAge.ts "return isJustNow(at, now) ? 'Just now' : `${chatAgeDistance(at, now)} ago`"
-  - fe:data/chatCase.ts "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime"
-  - fe:data/chatCase.ts "the last message's time, when the list carries it (it does not today)"
+  - fe:data/chatCase.ts "export const caseMovedAt = (c: ChatCase) => Math.max(c.lastFanMessageTime ?? 0, c.modifiedTime ?? 0) || c.createdTime"
+  - fe:data/chatCase.ts "the last message's time, which the list carries and the order sorts on"
 ```
 
 **The age and the order are taken from two different times.** The list is sorted by each
-conversation's last message, but the list does not carry that time today, so the age is worked out
-from the case's last change, or its creation. A rename or a pin is a change, so a conversation
-renamed this minute reads `Just now` in a list that still puts it where its last message was
-(`f.chat-age-is-not-the-sort-time`). Until 2026-10-31 the rail printed a time today or a date
-before beside each agent row; it prints nothing now.
+conversation's last message, and a row's age is the later of that time and the case's last change, so
+a conversation renamed this minute reads `Just now` in a list that still puts it where its last
+message was (`f.chat-age-is-not-the-sort-time`). Until 2026-10-31 the rail printed a time today or a
+date before beside each agent row; it prints nothing now.
 
 #### chat-thread.r.the-history-page-says-what-it-is-waiting-for · The History page says why it shows no rows
 **While** the History page has no rows to show, **the system shall** say why, in one line: `Loading your chats…` until both lists, and which playbook each row is about, have been read; `Chat history is not available in this workspace.` when the workspace has no case list to read; `Your chats could not be loaded. Try again in a moment.` when both reads failed; and `Your chats will appear here` when the person has no conversation, or the search line of chat-thread.r.the-history-page-search when a search matched none.

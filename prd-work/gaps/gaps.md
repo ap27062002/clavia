@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**737 confirmed, 0 still to check, 569 dropped.**
+**738 confirmed, 0 still to check, 569 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 722 |
+| normal | 723 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 366 |
+| rule-differs | 367 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -79,6 +79,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.chat-thread-improve-an-ask | 1 |
 | slice.chat-thread-pull-an-issues-list | 1 |
 | slice.chat-thread-redline-against-a-playbook | 1 |
+| slice.chat-thread-rename-after-age-and-place | 1 |
 | slice.chat-thread-request-back-link | 1 |
 | slice.chat-thread-summarise-a-contract | 1 |
 | slice.chat-thread-tag-in-an-ask | 1 |
@@ -466,7 +467,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 90 |
+| part-1-chat | 91 |
 | part-2-playbooks | 93 |
 | part-3-templates | 154 |
 | part-4-requests | 213 |
@@ -505,7 +506,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (722)
+## Confirmed: normal (723)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -569,6 +570,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard | rule-differs | chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard | [decided] When a menu or a picker in this feature opens, the system shall open it downward, and shall, where the window is too short, pin it to a place that fits and scroll inside itself rather than flipping upward; step back on Escape before it closes anything. | In the chat thread (an agent answers) the + menu always opens upward above +, and elsewhere it flips up when the window is short. Escape closes whatever is open at once rather than stepping back, and the + menu rows take no arrow keys (only the / list does). | fe:clavia/chat/Composer.tsx "menu always opens above +; ours below unless the window runs out" | slice.chat-thread-attach-context |
 | rule-differs:chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves | rule-differs | chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves | [decided] put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, shall keep Send at the far right, and shall not move any control while the person types. | The thread's chat box still draws the model picker in the bar (ThreadScreen passes no noModel), has no Tag and no Improve Prompt control, and the mic is switched off (DICTATION = false), so the bar is +, pills, model picker, Send rather than the six decided controls. In the agent's chat box Send is drawn only once there is text (or a kept send), so Send appears and disappears as the person types, against Send staying fixed at the far right. | fe:clavia/chat/Composer.tsx "{!noModel && <div className=" | slice.chat-thread-attach-context |
 | rule-differs:chat-thread.playbook-thread.t.edit-with-chat.hint-text | rule-differs | chat-thread.playbook-thread.t.edit-with-chat | Edit with chat shows the text Open the conversation and change this | the Edit with chat button has no title and no hint (Atlas LB-1224, QA run 2026-11-28) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={editWithChat}>" | slice.edit-with-chat-hint |
+| rule-differs:chat-thread.r.a-chats-age-is-said-short.rename-keeps-the-old-age | rule-differs | chat-thread.r.a-chats-age-is-said-short | show how long ago the conversation last moved: Just now under a whole minute, and after that the distance with ago | the History page's age is the last message's time alone (caseAt takes lastFanMessageTime first), and a rename writes properties.subject and moves only modifiedTime, so a renamed chat keeps its old age instead of reading Just now (Atlas LB-1191, QA run 2026-11-29, case qa.flow.chat-threads.rename-after-age-and-place) | fe:data/chatCase.ts "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime" | slice.chat-thread-rename-after-age-and-place |
 | rule-differs:chat-thread.r.a-history-row-opens-where-its-conversation-lives.same-playbook-switch | rule-differs | chat-thread.r.a-history-row-opens-where-its-conversation-lives | a click on a rail History or Pinned row opens that conversation where it lives; a playbook's conversation beside its playbook, on that conversation (/chat/pb-ses-<playbook>?case=<case>) | a click from one playbook conversation to another on the same playbook address (two Build with AI chats, both pb-ses-new) never settled: the copilot still mounted said its own chat again because its report re-ran when onChat changed with the address, sending ?case= back to it; the next copilot sent it forward again, so the screen flipped between the two chats every 1 to 2 seconds with the turns never drawn (Atlas LB-624) | fe:clavia/playbooks/PlaybookAgentThread.tsx "if (params.get('case') !== id) navigate(`${pathname}?case=${id}`, { replace: true, state: null })" | slice.playbook-chat-switch-settles |
 | rule-differs:chat-thread.r.history-shows-no-sample-conversations.lists-sample-chats | rule-differs | chat-thread.r.history-shows-no-sample-conversations | History, in the rail and on the History page, lists only the person's own conversations; the chat store starts empty and no sample conversation is listed | the chat store starts with five written sample conversations from the prototype, and the rail's History lists them under the person's own | fe:clavia/chat/chatStore.ts "threads: SEED_THREADS," | slice.lb-625-no-sample-chats |
 | rule-differs:chat-thread.r.newest-first.word-ask-pane-history | rule-differs | chat-thread.r.newest-first | a conversation just written to is the first row of the History list; the rule names the web rail's History and the History page only, and the book has no page for the Word add-in's Ask pane or its Chat History drawer | the Word Ask pane mounted the SDK's CopilotHistory once, when the pane opened, and only slid the drawer in and out; the list was never read again, so a chat just had in Word was missing from Chat History until the pane was opened again (QA TC23) | fe:word/ask/AskScreen.tsx "const [historyOpen, setHistoryOpen] = useState(false)" | slice.chat-thread-word-pane-history-refetch |

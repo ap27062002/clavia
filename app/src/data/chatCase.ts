@@ -199,8 +199,16 @@ export function historyListParameters(input: { pinned: boolean; sort: HistorySor
  *  A chat started with files alone is named after its invisible stand-in text: none of it shows. */
 export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '').replace(/\u200B/g, '') : s)
 
-/** When a conversation last moved: its last message when the list says, else its last change. */
+/** When a conversation last moved, for the list's order: its last message when the list says, else its last change. */
 export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime
+
+/**
+ * How old a conversation is, for the History page's TIME & DATE cell: the later of its last message
+ * and a change to the case itself, so a chat renamed this minute reads Just now while the list still
+ * puts it where its last message was (chat-thread.r.a-chats-age-is-said-short). The order keeps
+ * `caseAt` (chat-thread.r.newest-first).
+ */
+export const caseMovedAt = (c: ChatCase) => Math.max(c.lastFanMessageTime ?? 0, c.modifiedTime ?? 0) || c.createdTime
 
 /** One row of the case list. */
 export interface ChatCase {
@@ -211,7 +219,7 @@ export interface ChatCase {
   cost?: number
   createdTime?: number
   modifiedTime?: number
-  /** the last message's time, when the list carries it (it does not today) */
+  /** the last message's time, which the list carries and the order sorts on */
   lastFanMessageTime?: number
   isBookMarked?: boolean
   /** what the reader may do to this case, when the list says (the enterprise chat's `Case.userPermissions`) */
@@ -490,7 +498,7 @@ export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinn
     title: unmark(c.summary)?.trim() || 'Untitled',
     to: caseRoute(c.caseId, keys[c.caseId]),
     pinned,
-    at: caseAt(c),
+    at: caseMovedAt(c),
     ...(Array.isArray(c.userPermissions) ? { permissions: c.userPermissions } : {}),
   }))
 }

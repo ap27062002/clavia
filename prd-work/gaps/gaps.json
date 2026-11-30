@@ -3437,6 +3437,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:chat-thread.r.a-chats-age-is-said-short.rename-keeps-the-old-age",
+   "kind": "rule-differs",
+   "book_id": "chat-thread.r.a-chats-age-is-said-short",
+   "part": "part-1-chat",
+   "target_says": "show how long ago the conversation last moved: Just now under a whole minute, and after that the distance with ago",
+   "code_does": "the History page's age is the last message's time alone (caseAt takes lastFanMessageTime first), and a rename writes properties.subject and moves only modifiedTime, so a renamed chat keeps its old age instead of reading Just now (Atlas LB-1191, QA run 2026-11-29, case qa.flow.chat-threads.rename-after-age-and-place)",
+   "source": "fe:data/chatCase.ts \"export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-rename-after-age-and-place",
+   "feature": "feat.chat-threads.scope.age",
+   "level": "",
+   "status": "confirmed",
+   "reason": "read on origin/main 2026-11-29: railRowsOf sets a row's `at` from caseAt, which takes lastFanMessageTime first, and a rename moves only the case's modifiedTime, so the renamed row's TIME & DATE stayed at its last message's age",
+   "found_by": "lb-qa-run 2026-11-29 (qa.flow.chat-threads.rename-after-age-and-place)",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:chat-thread.r.a-history-row-opens-where-its-conversation-lives.same-playbook-switch",
    "kind": "rule-differs",
    "book_id": "chat-thread.r.a-history-row-opens-where-its-conversation-lives",
