@@ -134,6 +134,24 @@
    "keep_near": ""
   },
   {
+   "id": "access:legal-document.download.lb-1289",
+   "kind": "access",
+   "book_id": "legal-document.download",
+   "part": "part-4-requests",
+   "target_says": "the book row legal-document.download",
+   "code_does": "the book lists actor.requester and actor.stakeholder in the who_may of legal-document.download, while the only view those two get is the requester view, whose control list has no Download (Atlas LB-1289, LB-1290)",
+   "source": "fe:clavia/intake/RequestPage.tsx \"navigate(`/intake/${requestKey}/requester`\"",
+   "severity": "privacy",
+   "slice": "slice.lb-1289-requester-and-stakeholder-cannot-download",
+   "feature": "feat.intake-documents.scope.open-in-word",
+   "level": "",
+   "status": "dropped",
+   "reason": "the book was wrong, not the code: legal-document.download named actor.requester and actor.stakeholder in who_may, while the only page those two are shown is the requester view, which lists the document and offers no download (dec.2026-11-23.a-shared-document-posts-no-update, Nishtha Sharma: the requester view lists the document and the requester cannot open it; feat.intake-requester-view.scope.shared-documents). The download control sits on the legal view only, and a non-legal person is sent to the requester view (RequestPage.tsx). Atlas LB-1289 and LB-1290 are book fixes alone: the book drops the two actors through chg.2026-11-30.lb-1289-requester-and-stakeholder-cannot-download and app/ keeps doing what it already does. Was: access on who_may naming two actors their own page never offers the control to",
+   "found_by": "build-loop LB-1289",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-activity.legal-intake-change-deal-team.r.a-member-takes-part-and-does-not-own.lb-1291",
    "kind": "access",
    "book_id": "legal-activity.legal-intake-change-deal-team.r.a-member-takes-part-and-does-not-own",

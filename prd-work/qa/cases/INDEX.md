@@ -1,6 +1,6 @@
 # QA cases
 
-Made by `qa_cases.py index` on 2026-11-30 17:01 UTC. Do not edit by hand.
+Made by `qa_cases.py index` on 2026-11-30 19:33 UTC. Do not edit by hand.
 2476 cases over 40 features.
 
 ## Ask Clavia (`feat.chat-ask`, part-1-chat)
@@ -1692,9 +1692,9 @@ Made by `qa_cases.py index` on 2026-11-30 17:01 UTC. Do not edit by hand.
 | qa.access.intake-documents.who-may-email-assignee-yes-other-lawyer-no | access | who-may | The assignee sees Email with Outlook; a lawyer on the request who is not the assignee does not | actor.lawyer | bug | One-way door | retired |
 | qa.access.intake-documents.who-may-legal-admin-not-assignee-r | access | who-may | A legal admin who is not the assignee is offered Upload a document, Open in Word and Email with Outlook, and Download saves v1 | actor.legal-admin | bug | One-way door | active |
 | qa.access.intake-documents.who-may-requester-adds-their-paper-at-submit-r | access | who-may | The person who asks adds their own paper with Submit Request, and it lands on the request at v1 | actor.requester | bug | One-way door | active |
-| qa.access.intake-documents.who-may-requester-download-has-no-control-r | access | who-may | The book lets requesters Download, but their page may draw no Download control | actor.requester | pm | Privacy | active |
+| qa.access.intake-documents.who-may-requester-download-has-no-control-r | access | who-may | A requester's page lists the document and draws no Download control | actor.requester | bug | Privacy | active |
 | qa.access.intake-documents.who-may-requester-gets-no-document-controls | access | who-may | The requester of the test request is offered no Upload a document and no Open in Word | actor.requester | bug | One-way door | retired |
-| qa.access.intake-documents.who-may-stakeholder-download-has-no-control-r | access | who-may | The book lets stakeholders Download, but their page may draw no Download control | actor.stakeholder | pm | Privacy | active |
+| qa.access.intake-documents.who-may-stakeholder-download-has-no-control-r | access | who-may | A stakeholder's page lists the document and draws no Download control | actor.stakeholder | bug | Privacy | active |
 | qa.api.intake-documents.the-server-refuses-a-pdf-as-a-new-document | api | bad-input | A PDF sent straight to Add as a new document is refused with the .docx words, and writes no document and no line | actor.lawyer | bug | Normal | active |
 | qa.api.intake-documents.the-server-refuses-a-pdf-as-a-new-version | api | bad-input | A PDF sent straight to Add as the next version of a document is refused, and the document keeps its one version | actor.lawyer | bug | Normal | active |
 | qa.api.intake-documents.an-add-naming-no-request-is-refused | api | empty-input | An Add that names neither a request nor a document is refused with 'which request?' | actor.lawyer | bug | Normal | active |
@@ -1721,9 +1721,9 @@ Made by `qa_cases.py index` on 2026-11-30 17:01 UTC. Do not edit by hand.
 | qa.api.intake-documents.a-legal-admin-downloads | api | who-may | A legal admin who is not the assignee may Download a version of the request's document | actor.legal-admin | bug | One-way door | active |
 | qa.api.intake-documents.a-legal-admin-opens-in-word | api | who-may | A legal admin who is not the assignee may open the request's document in Word | actor.legal-admin | bug | One-way door | active |
 | qa.api.intake-documents.a-requester-adds-their-paper-at-submit | api | who-may | The person who asks adds their paper inside Submit Request, and it lands on the request as one document at v1 | actor.requester | bug | One-way door | active |
-| qa.api.intake-documents.a-requester-downloads-their-request-document | api | who-may | The person who asked may Download a version of the request's document | actor.requester | bug | One-way door | active |
-| qa.api.intake-documents.a-requesters-copy-holds-no-legal-thread | api | who-may | A requester's Download carries none of legal's threads, while legal's copy of the same version carries them | actor.requester | bug | Privacy | active |
-| qa.api.intake-documents.a-stakeholder-on-the-deal-team-downloads | api | who-may | A stakeholder on the deal team may Download a version of the request's document | actor.requester-2 | bug | One-way door | active |
+| qa.api.intake-documents.a-requester-downloads-their-request-document | api | who-may | The person who asked may Download a version of the request's document | actor.requester | bug | One-way door | retired |
+| qa.api.intake-documents.a-requesters-copy-holds-no-legal-thread | api | who-may | A requester's Download carries none of legal's threads, while legal's copy of the same version carries them | actor.requester | bug | Privacy | retired |
+| qa.api.intake-documents.a-stakeholder-on-the-deal-team-downloads | api | who-may | A stakeholder on the deal team may Download a version of the request's document | actor.requester-2 | bug | One-way door | retired |
 | qa.flow.intake-documents.bad-input-a-pdf-is-refused | flow | bad-input | A PDF picked in Upload a document is refused before upload, named, with 'Only Word .docx files can be added.' | actor.lawyer | bug | Normal | active |
 | qa.flow.intake-documents.empty-input-nothing-ticked | flow | empty-input | With the only document unticked, Attach reads '0 of 1' and Open in Outlook is off | actor.lawyer | bug | Normal | active |
 | qa.flow.intake-documents.half-way-outlook-handoff-fails | flow | half-way | A handoff that fails part way keeps the modal open with an inline error and writes no email row | actor.lawyer | bug | Normal | active |

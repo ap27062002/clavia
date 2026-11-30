@@ -1962,7 +1962,7 @@
    "feature": "feat.intake-documents",
    "covers_proof": [],
    "severity": "Privacy",
-   "review": "pm",
+   "review": "bug",
    "automatable": true,
    "data": "none",
    "status": "active",
@@ -1974,8 +1974,8 @@
    "screen": "screen.request-page",
    "action": "legal-document.download",
    "state": "who-may",
-   "title": "The book lets requesters Download, but their page may draw no Download control",
-   "description": "legal-document.download names the requester and the stakeholder in who_may, and its rule says their copy holds only the threads that mention them or that they wrote. Its only control is screen.request-page.download, and anyone not on the Legal side is sent to the requester view, whose control list has no Download. This case reads which one the build does; a missing control is a PM finding, not a bug.",
+   "title": "A requester's page lists the document and draws no Download control",
+   "description": "legal-document.download is for legal only: its who_may no longer names the requester or the stakeholder, because anyone not on the Legal side is sent to the requester view, whose control list has no Download. Nishtha Sharma made that a rule on 2026-11-23: the requester sees a document listed and cannot open it (dec.2026-11-23.a-shared-document-posts-no-update). LB-1289 and LB-1290 took the two actors out of who_may.",
    "actor": "actor.requester",
    "preconditions": [
     "signed in as the requester who filed the test request (Non-Legal side)",
@@ -1986,18 +1986,16 @@
     "look for a control named Download for the test document anywhere on the page"
    ],
    "expected": [
-    "screen: the page draws a control with the word or aria-label 'Download' for 'QA test only - intake-documents - nda'",
-    "screen: pressing it saves one file named 'QA test only - intake-documents - nda v1.docx'",
-    "fail if: no Download control is drawn for this person, which is the finding for the PM"
+    "screen: the page is the requester view, which lists 'QA test only - intake-documents - nda' with its version and date",
+    "screen: no control anywhere on the page has the word or aria-label 'Download'",
+    "screen: no file is saved",
+    "fail if: a Download control is drawn for this person, or the document is missing from the list"
    ],
    "oracle": [
     {
      "kind": "book",
-     "ref": "legal-document.download",
-     "quote": "put in only the threads that mention them or that they wrote"
-    },
-    {
-     "kind": "judgement"
+     "ref": "feat.intake-requester-view.scope.shared-documents",
+     "quote": "the requester sees a document listed and cannot open it"
     }
    ]
   },
@@ -2008,7 +2006,7 @@
    "feature": "feat.intake-documents",
    "covers_proof": [],
    "severity": "Privacy",
-   "review": "pm",
+   "review": "bug",
    "automatable": true,
    "data": "none",
    "status": "active",
@@ -2020,8 +2018,8 @@
    "screen": "screen.request-page",
    "action": "legal-document.download",
    "state": "who-may",
-   "title": "The book lets stakeholders Download, but their page may draw no Download control",
-   "description": "legal-document.download names the requester and the stakeholder in who_may, and its rule says their copy holds only the threads that mention them or that they wrote. Its only control is screen.request-page.download, and anyone not on the Legal side is sent to the requester view, whose control list has no Download. This case reads which one the build does; a missing control is a PM finding, not a bug.",
+   "title": "A stakeholder's page lists the document and draws no Download control",
+   "description": "legal-document.download is for legal only: its who_may no longer names the stakeholder or the requester, because anyone not on the Legal side is sent to the requester view, whose control list has no Download. Nishtha Sharma made that a rule on 2026-11-23: the requester sees a document listed and cannot open it (dec.2026-11-23.a-shared-document-posts-no-update). LB-1290 and LB-1289 took the two actors out of who_may.",
    "actor": "actor.stakeholder",
    "preconditions": [
     "signed in as a Non-Legal stakeholder on the test request's deal team",
@@ -2032,18 +2030,16 @@
     "look for a control named Download for the test document anywhere on the page"
    ],
    "expected": [
-    "screen: the page draws a control with the word or aria-label 'Download' for 'QA test only - intake-documents - nda'",
-    "screen: pressing it saves one file named 'QA test only - intake-documents - nda v1.docx'",
-    "fail if: no Download control is drawn for this person, which is the finding for the PM"
+    "screen: the page is the requester view, which lists 'QA test only - intake-documents - nda' with its version and date",
+    "screen: no control anywhere on the page has the word or aria-label 'Download'",
+    "screen: no file is saved",
+    "fail if: a Download control is drawn for this person, or the document is missing from the list"
    ],
    "oracle": [
     {
      "kind": "book",
-     "ref": "legal-document.download",
-     "quote": "put in only the threads that mention them or that they wrote"
-    },
-    {
-     "kind": "judgement"
+     "ref": "feat.intake-requester-view.scope.shared-documents",
+     "quote": "the requester sees a document listed and cannot open it"
     }
    ]
   },
@@ -4077,7 +4073,7 @@
     {
      "kind": "book",
      "ref": "legal-document.download",
-     "quote": "who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.stakeholder]"
+     "quote": "who_may: [actor.lawyer, actor.legal-admin]"
     },
     {
      "kind": "book",
@@ -4187,7 +4183,7 @@
     {
      "kind": "book",
      "ref": "legal-document.download",
-     "quote": "who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.stakeholder]"
+     "quote": "who_may: [actor.lawyer, actor.legal-admin]"
     },
     {
      "kind": "book",
@@ -4200,12 +4196,13 @@
    "review": "bug",
    "automatable": true,
    "data": "makes: a request titled 'QA test only - intake-documents - <run> - a-requester-downloads-their-request-document' and the documents put on it, hard-deleted by the legal admin in cleanup",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-28",
     "commit": "7727c04c8",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "the book no longer names this actor in legal-document.download's who_may: the page the person is shown is the requester view, which lists the document and offers no download (dec.2026-11-23.a-shared-document-posts-no-update, LB-1289 and LB-1290). qa.access.intake-documents.who-may-requester-download-has-no-control-r reads the page instead"
   },
   {
    "id": "qa.api.intake-documents.a-stakeholder-on-the-deal-team-downloads",
@@ -4318,7 +4315,7 @@
     {
      "kind": "book",
      "ref": "legal-document.download",
-     "quote": "who_may: [actor.lawyer, actor.legal-admin, actor.requester, actor.stakeholder]"
+     "quote": "who_may: [actor.lawyer, actor.legal-admin]"
     },
     {
      "kind": "book",
@@ -4331,12 +4328,13 @@
    "review": "bug",
    "automatable": true,
    "data": "makes: a request titled 'QA test only - intake-documents - <run> - a-stakeholder-on-the-deal-team-downloads' and the documents put on it, hard-deleted by the legal admin in cleanup",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-28",
     "commit": "7727c04c8",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "the book no longer names this actor in legal-document.download's who_may: the page the person is shown is the requester view, which lists the document and offers no download (dec.2026-11-23.a-shared-document-posts-no-update, LB-1289 and LB-1290). qa.access.intake-documents.who-may-stakeholder-download-has-no-control-r reads the page instead"
   },
   {
    "id": "qa.api.intake-documents.a-download-of-a-deleted-document-says-no-such-document",
@@ -4734,12 +4732,13 @@
    "review": "bug",
    "automatable": true,
    "data": "makes: a request titled 'QA test only - intake-documents - <run> - threads' and the documents put on it, hard-deleted by the legal admin in cleanup",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-28",
     "commit": "7727c04c8",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "the book no longer names actor.requester in legal-document.download's who_may: the page the person is shown is the requester view, which lists the document and offers no Download, so no requester presses it (dec.2026-11-23.a-shared-document-posts-no-update, LB-1289 and LB-1290). The copy's threads for a non-legal reader are still checked by proof.download-copy-holds-every-thread-for-legal-and-their-own-for-others-eight-people, which calls word-comment.write by hand for them"
   },
   {
    "id": "qa.api.intake-documents.open-in-word-leaves-the-request-and-the-document",

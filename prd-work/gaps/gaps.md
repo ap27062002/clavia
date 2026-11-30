@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**762 confirmed, 0 still to check, 586 dropped.**
+**762 confirmed, 0 still to check, 587 dropped.**
 
 ## Counts
 
@@ -1274,11 +1274,12 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:screen-request-page-tab-comments-the | rule-differs | screen.request-page.tab-comments | The document switcher's list opens below its button, or above it when it does not fit below and there is more room above; it never runs past the edge of the window, and past 320 pixels, or past the room it has, it scrolls inside itself | On origin/main PopMenu flips the list above its button whenever it does not fit below (const flip = innerHeight - r.bottom < m.offsetHeight + 16), whatever the room above, and sets its top to r.top - m.offsetHeight - 6 with no height cap; the .menu style has no max-height and the cmtdoc PopMenu passes none, so a request with many documents pushes the list off the top of the window. | fe:clavia/chat/PopMenu.tsx "const r = anchor.getBoundingClientRect()" | slice.lb-920-chat-boxes-grow |
 | seed:f-2026-11-21-a-deleted | rule-differs | legal-document.delete.k.changed-while-open | n/a: the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab | After Legal Document \| Change answers ok, doDeleteDoc only marks the documents read stale (refresh, a React Query invalidate of the gated Legal Intake \| List Documents read); nothing takes the deleted document out of what the tab shows. The tab draws only the rows of that re-read, so a re-read that still returns the row (as QA saw in R-20) keeps it on screen, and a re-read that fails keeps the old rows, the deleted one included, under an error line (docsView: rows?.length gives kind list with a reason). | fe:clavia/intake/RequestPage.tsx "refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)" | slice.legal-document-delete |
 
-## Dropped (586)
+## Dropped (587)
 
 | id | reason |
 |---|---|
 | rule-differs:chat-thread.r.only-the-starter-may-read-it.an-empty-own-row-outranked-the-link | fixed: PR #777 (2026-11-17). One shared ownOrLinkGrant helper: an own row wins only when it actually grants a role (non-empty roleIds); otherwise the link row is read, exactly as if the person had no row of their own. Combining a weaker own role with a stronger link role is left undone (undecided one-way door). |
+| access:legal-document.download.lb-1289 | the book was wrong, not the code: legal-document.download named actor.requester and actor.stakeholder in who_may, while the only page those two are shown is the requester view, which lists the document and offers no download (dec.2026-11-23.a-shared-document-posts-no-update, Nishtha Sharma: the requester view lists the document and the requester cannot open it; feat.intake-requester-view.scope.shared-documents). The download control sits on the legal view only, and a non-legal person is sent to the requester view (RequestPage.tsx). Atlas LB-1289 and LB-1290 are book fixes alone: the book drops the two actors through chg.2026-11-30.lb-1289-requester-and-stakeholder-cannot-download and app/ keeps doing what it already does. Was: access on who_may naming two actors their own page never offers the control to |
 | rule-differs:legal-activity.legal-intake-change-deal-team.r.a-member-takes-part-and-does-not-own.lb-1291 | fixed: LB-1291 (2026-11-30): List Activity (gated) v32 on QA asks for the requester's rows for a deal-team member too (dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows); runs 6b0c91bc91f33f70ab7dddb1, 6b0c91cb91f33f70ab7de178. |
 | seed:legal-document-the-download-run-gives-legal-document-download | same as seed:legal-document-the-download-run-gives-dec-2026-11 (one finding seeded three times). |
 | seed:legal-document-the-download-run-gives-q-legal-document | same as seed:legal-document-the-download-run-gives-dec-2026-11 (one finding seeded three times). |
