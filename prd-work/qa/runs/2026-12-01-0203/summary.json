@@ -1,0 +1,60 @@
+{
+ "run": "2026-12-01-0203",
+ "made_at": "2026-11-30 22:08 UTC",
+ "app": "http://localhost:5333",
+ "commit": "0b2f7dbb8",
+ "tenant": "local",
+ "runner": "Harshal Kotti",
+ "planned": 113,
+ "by_status": {
+  "fail": 40,
+  "pass": 52,
+  "not-run": 17,
+  "blocked": 4
+ },
+ "by_category": {
+  "flow": {
+   "fail": 11,
+   "pass": 18,
+   "not-run": 8,
+   "blocked": 1
+  },
+  "access": {
+   "pass": 14,
+   "fail": 7,
+   "blocked": 3,
+   "not-run": 3
+  },
+  "ui": {
+   "pass": 19,
+   "not-run": 6,
+   "fail": 20
+  },
+  "api": {
+   "fail": 2,
+   "pass": 1
+  }
+ },
+ "by_feature": {
+  "feat.chat-ask": {
+   "fail": 17,
+   "pass": 26,
+   "not-run": 8,
+   "blocked": 3
+  },
+  "feat.chat-composer": {
+   "fail": 23,
+   "not-run": 9,
+   "pass": 26,
+   "blocked": 1
+  }
+ },
+ "by_status_api": {
+  "fail": 2,
+  "pass": 1
+ },
+ "bugs": 23,
+ "pm_findings": 17,
+ "not_run": 21,
+ "unplanned_results": 0
+}

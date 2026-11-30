@@ -196,3 +196,12 @@ happen instead.
 - **gap** F-2026-11-30-182671 · chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves says the docked box keeps 'the text, the mic and Send', and in the same rule Dictate is drawn on no bar; and it names only Add, Improve Prompt and the prompt library on the docked line, so where Add context (screen.composer.tag) sits once the New Chat box docks is not said.
   - The proof rows check no mic at any reading and do not check where Add context sits on the docked line.
   - Fixed 2026-11-30 (Atlas LB-1562): the rule now says that once docked the Clavia-agent box's line underneath holds Add files, Add context, Improve Prompt and Prompts, with no Save as prompt, and the box keeps the text and Send with no mic (the PM's original sentence stays for other boxes); its example and proof.composer-the-bar-docks-once-the-conversation-starts now name Add context on the docked line.
+- **gap** F-2026-12-01-557615 · The book does not say what name a file chip shows: an upload named 'QA test only - chat-composer - 41.txt' lands as 'QA_test_only_-_chat-composer_-_41.txt' (spaces turned into underscores at upload), and Improve Prompt then quotes the underscored name.
+  - QA run 2026-12-01-0203 (commit 0b2f7dbb8, local on QA backend); cases qa.ui.chat-composer.transition-a-chip-landing-moves-no-control, qa.flow.chat-composer.attach-any-file-type, qa.flow.chat-composer.improve-happy-on-the-docked-line
+  - Book should decide: does chat-thread.attach-context.r.every-attachment-is-the-same-chip show the name the person picked?
+- **gap** F-2026-12-01-619259 · chat-thread.tag-in-an-ask says a kind's own tab lists 'every item of that kind' but does not say whether a Draft playbook the person may open counts; the @ menu and Add context list published playbooks only, so a lawyer cannot tag her own new draft.
+  - QA run 2026-12-01-0203 (commit 0b2f7dbb8, local on QA backend); case qa.flow.chat-ask.after-a-tagged-pill-rides-in-the-sent-words
+  - Book should decide: may a Draft playbook be tagged, and by whom?
+- **gap** F-2026-12-01-376598 · chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts says every reply ends with 2 to 6 follow-ups, but a reply that ends in a question card carries none, and the book is silent on that kind of reply.
+  - QA run 2026-12-01-0203 (commit 0b2f7dbb8, local on QA backend); case qa.flow.chat-ask.too-many-target-follow-up-count
+  - Book should decide: does a question-card reply carry follow-ups?
