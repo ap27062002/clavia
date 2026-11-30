@@ -206,5 +206,504 @@
     "version": 1
    }
   ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Improve Prompt",
+  "id": "6b0d2aea9077941300d37284",
+  "date": "2026-11-30",
+  "ticket": "LB-1562",
+  "version": 2,
+  "deployedVersion": 2,
+  "definitionVersion": 2,
+  "deployedAt": 1796037641160,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f (find_entity_solutions direct)",
+  "bestPracticeScore": "98 (83 of 85), no fix round",
+  "change": "setup + mentions/attachments; result + mentions/attachmentRefs; both code steps; system prompt (token rules)",
+  "dataSource": {
+   "id": "e_6b0d3f8e759b3f1c23f8152c",
+   "state": "NOT UPDATED: still 7 parameters (no mentions/attachments), version 0",
+   "why": "application-builder update_data_sources refused: app-7d0745e1e831 is a code-builder app; code-builder has no tool that edits an existing dataSource's parameters"
+  },
+  "tests": [
+   {
+    "case": "baseline on v1 before save: legacy improve, web source",
+    "input": {
+     "mode": "improve",
+     "text": "review the Acme NDA for risky clauses and tell me what to push back on",
+     "sources": [
+      {
+       "kind": "web",
+       "id": "web",
+       "label": "Web search"
+      }
+     ],
+     "hasAttachments": false,
+     "surface": "new_chat"
+    },
+    "expected": "rewritten (v1 shape, no mentions/attachmentRefs)",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": "",
+     "outcome": "rewritten",
+     "text": "I am reviewing the Acme NDA and would like you to use your web search capability to supplement your analysis with any relevant market standards or recent developments in confidentiality agreements.\n\nPlease review the Acm...",
+     "parts": "5 parts"
+    },
+    "runId": "6b0d5b752f2f2557042845e9",
+    "runType": "workflow_test",
+    "version": 1,
+    "executionTimeMs": 14128
+   },
+   {
+    "case": "(a) improve, text with 2 tokens + 1 attachment + web source; pills repeated in sources",
+    "input": {
+     "mode": "improve",
+     "text": "check @[Acme NDA](artifact:ar_42) against @[NDA playbook](playbook:pb_1) and flag what to push back on",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      }
+     ],
+     "attachments": [
+      {
+       "id": "up_9f2",
+       "name": "Acme MSA v3.docx",
+       "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      }
+     ],
+     "sources": [
+      {
+       "kind": "web",
+       "id": "web",
+       "label": "Web search"
+      },
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      }
+     ],
+     "hasAttachments": true,
+     "surface": "new_chat"
+    },
+    "expected": "rewritten; both tokens kept exactly; attachment named; mentions=[ar_42,pb_1]; attachmentRefs=[up_9f2]",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": "",
+     "outcome": "rewritten",
+     "text": "I am reviewing an NDA received from Acme. The material to work from is @[Acme NDA](artifact:ar_42), the attached Acme MSA v3.docx, and Web search, which you may use to inform your analysis.\n\nPlease check @[Acme NDA](arti...",
+     "parts": "5 parts",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      }
+     ],
+     "attachmentRefs": [
+      "up_9f2"
+     ]
+    },
+    "runId": "6b0d5bb1a7e3a534e6c8c5f3",
+    "runType": "workflow_test",
+    "version": 2,
+    "executionTimeMs": 9241
+   },
+   {
+    "case": "(b) legacy improve: no mentions, no attachments",
+    "input": {
+     "mode": "improve",
+     "text": "review the Acme NDA for risky clauses and tell me what to push back on",
+     "sources": [
+      {
+       "kind": "web",
+       "id": "web",
+       "label": "Web search"
+      }
+     ],
+     "hasAttachments": false,
+     "surface": "new_chat"
+    },
+    "expected": "rewritten; mentions=[]; attachmentRefs=[]",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": "",
+     "outcome": "rewritten",
+     "text": "I need you to review an NDA involving Acme, using web search where relevant to inform your analysis of current market standards and any recent legal developments.\n\nPlease identify all clauses in the Acme NDA that carry m...",
+     "parts": "5 parts",
+     "mentions": [],
+     "attachmentRefs": []
+    },
+    "runId": "6b0d5ba5a7e3a534e6c8bcd9",
+    "runType": "workflow_test",
+    "version": 2,
+    "executionTimeMs": 10355
+   },
+   {
+    "case": "(c) write with one playbook token",
+    "input": {
+     "mode": "write",
+     "text": "a prompt to check indemnity caps in SaaS deals against @[SaaS playbook](playbook:pb_7)",
+     "mentions": [
+      {
+       "kind": "playbook",
+       "id": "pb_7",
+       "label": "SaaS playbook"
+      }
+     ],
+     "surface": "build_with_ai"
+    },
+    "expected": "written with [placeholders]; token kept; mentions=[pb_7]",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": "",
+     "outcome": "written",
+     "text": "I am reviewing a SaaS agreement for [counterparty] and need to assess how the indemnity cap provisions are structured. The relevant contract is [document], and I want to check it against @[SaaS playbook](playbook:pb_7) a...",
+     "parts": "5 parts",
+     "mentions": [
+      {
+       "kind": "playbook",
+       "id": "pb_7",
+       "label": "SaaS playbook"
+      }
+     ],
+     "attachmentRefs": []
+    },
+    "runId": "6b0d5bbfa7e3a534e6c8cc9e",
+    "runType": "workflow_test",
+    "version": 2,
+    "executionTimeMs": 15029
+   },
+   {
+    "case": "(d) edit 'make it shorter', body holding 3 tokens",
+    "input": {
+     "mode": "edit",
+     "text": "make it shorter",
+     "body": "I am reviewing @[Acme NDA](artifact:ar_42) between [our company] and Acme.\n\nPlease review the confidentiality clauses against @[NDA playbook](playbook:pb_1) and identify any that deviate.\n\nThe result is for @[Grace Lee](person:u_7) on the legal team, who will decide whether to negotiate.\n\nCheck the definition of confidential information, the term, the carve-outs, the return or destruction obligations and the remedies. Flag anything that is one-sided or unusual, and note ambiguous drafting.\n\nPresent the findings as a table with the clause, the deviation, a risk level and suggested wording.",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      },
+      {
+       "kind": "person",
+       "id": "u_7",
+       "label": "Grace Lee"
+      }
+     ]
+    },
+    "expected": "written, shorter; all 3 tokens kept; mentions=[ar_42,pb_1,u_7]",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": "",
+     "outcome": "written",
+     "text": "I am reviewing @[Acme NDA](artifact:ar_42) between [our company] and Acme, which should be used as the primary working material alongside @[NDA playbook](playbook:pb_1).\n\nPlease review the confidentiality clauses and ide...",
+     "parts": "5 parts",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      },
+      {
+       "kind": "person",
+       "id": "u_7",
+       "label": "Grace Lee"
+      }
+     ],
+     "attachmentRefs": []
+    },
+    "runId": "6b0d5bcfa7e3a534e6c8d2c0",
+    "runType": "workflow_test",
+    "version": 2,
+    "executionTimeMs": 4588
+   },
+   {
+    "case": "(e) invented token: text holds @[Ghost Doc](artifact:ar_999) and @[Mallory](person:u_666), mentions sends only ar_42",
+    "input": {
+     "mode": "improve",
+     "text": "compare @[Acme NDA](artifact:ar_42) with @[Ghost Doc](artifact:ar_999) and send it to @[Mallory](person:u_666)",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      }
+     ],
+     "surface": "new_chat"
+    },
+    "expected": "model answer (nodes[4].output.llmResponse) contains both unsent tokens; answer turns them into @Ghost Doc and @Mallory; mentions=[ar_42] only",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "reason": "",
+     "message": "",
+     "outcome": "rewritten",
+     "text": "I have two documents to compare: @[Acme NDA](artifact:ar_42) and @Ghost Doc.\n\nPlease compare the two documents, identifying similarities, differences, and any clauses that appear in one but not the other.\n\nThe result is ...",
+     "parts": "5 parts",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      }
+     ],
+     "attachmentRefs": []
+    },
+    "runId": "6b0d5bdba7e3a534e6c8d767",
+    "runType": "workflow_test",
+    "version": 2,
+    "executionTimeMs": 5891
+   },
+   {
+    "case": "all-blank payload {}",
+    "input": {},
+    "expected": "BAD_INPUT 'mode must be improve, write or edit'",
+    "status": "COMPLETED",
+    "result": {
+     "success": false,
+     "reason": "BAD_INPUT",
+     "message": "mode must be improve, write or edit"
+    },
+    "runId": "6b0d5c03a7e3a534e6c8e0dd",
+    "runType": "workflow_test",
+    "version": 2,
+    "executionTimeMs": 27
+   },
+   {
+    "case": "(a) again on the DEPLOYED copy (runType workflow)",
+    "input": {
+     "mode": "improve",
+     "text": "check @[Acme NDA](artifact:ar_42) against @[NDA playbook](playbook:pb_1) and flag what to push back on",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      }
+     ],
+     "attachments": [
+      {
+       "id": "up_9f2",
+       "name": "Acme MSA v3.docx",
+       "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      }
+     ],
+     "sources": [
+      {
+       "kind": "web",
+       "id": "web",
+       "label": "Web search"
+      },
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      }
+     ],
+     "hasAttachments": true,
+     "surface": "new_chat"
+    },
+    "expected": "COMPLETED",
+    "status": "COMPLETED",
+    "result": "inspect_workflow_run status COMPLETED, 8183 ms (inspect returns no output)",
+    "runId": "6b0d5c0fa7e3a534e6c8e42a",
+    "runType": "workflow",
+    "version": 2,
+    "executionTimeMs": 8183
+   },
+   {
+    "case": "(e) unit: check-outcome code step run locally in node with a fake model answer (label changed, unknown kind:id, escaped literal, attachment name in lower case)",
+    "input": "fake parsed answer, see report",
+    "expected": "unknown and relabelled tokens -> @label; escaped literal kept; refs case-insensitive",
+    "status": "PASS",
+    "result": "@[Ghost Doc](artifact:ar_999)->@Ghost Doc; @[Nda Playbook](playbook:pb_1)->@Nda Playbook; unsent @[Grace Lee](person:u_7)->@Grace Lee; \\@[x](person:u_1) kept; attachmentRefs=[up_9f2]",
+    "runId": null,
+    "runType": "local node",
+    "version": 2
+   }
+  ]
+ },
+ {
+  "kind": "automation",
+  "name": "LB | Improve Prompt",
+  "id": "6b0d2aea9077941300d37284",
+  "date": "2026-11-30",
+  "ticket": "LB-1562",
+  "version": 3,
+  "deployedVersion": 3,
+  "definitionVersion": 3,
+  "deployedAt": 1796037903074,
+  "linkedToSolution": true,
+  "solution": "e_6af4bf612d067e7ff85c719f",
+  "bestPracticeScore": "98 (83 of 85), no fix round",
+  "change": "Check the input step only: when mentions is missing or empty, each source with a MENTION_KINDS kind (person, web, playbook, template, review-table, artifact), an id and a label, whose @[label](kind:id) token is in text or body, becomes a mention. A source whose token is not in the text stays a source.",
+  "tests": [
+   {
+    "case": "(a) v3: pills only in sources, no mentions/attachments fields (as data source e_6b0d3f8e passes them)",
+    "input": {
+     "mode": "improve",
+     "text": "check @[Acme NDA](artifact:ar_42) against @[NDA playbook](playbook:pb_1) and flag what to push back on",
+     "sources": [
+      {
+       "kind": "web",
+       "id": "web",
+       "label": "Web search"
+      },
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      }
+     ],
+     "hasAttachments": true,
+     "surface": "new_chat"
+    },
+    "expected": "rewritten; both tokens kept via the sources fallback; mentions=[ar_42,pb_1]; Web search stays a source (no token); attachmentRefs=[] (no attachments field, hasAttachments true -> 'the attached document(s)')",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "outcome": "rewritten",
+     "text": "I have an NDA received from a counterparty, @[Acme NDA](artifact:ar_42), that I need to review before we proceed with negotiations. Please also use @[NDA playbook](playbook:pb_1) as the benchmark for this review, along w...",
+     "parts": "5 parts",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      },
+      {
+       "kind": "playbook",
+       "id": "pb_1",
+       "label": "NDA playbook"
+      }
+     ],
+     "attachmentRefs": []
+    },
+    "runId": "6b0d5ce4f6a15009944198ae",
+    "runType": "workflow_test",
+    "version": 3,
+    "executionTimeMs": 13047
+   },
+   {
+    "case": "(b) v3: legacy request",
+    "input": {
+     "mode": "improve",
+     "text": "review the Acme NDA for risky clauses and tell me what to push back on",
+     "sources": [
+      {
+       "kind": "web",
+       "id": "web",
+       "label": "Web search"
+      }
+     ],
+     "hasAttachments": false,
+     "surface": "new_chat"
+    },
+    "expected": "rewritten; mentions=[]; no tokens; web source still named",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "outcome": "rewritten",
+     "text": "I need you to review an NDA involving Acme, using web search where relevant to inform your analysis of current market standards and any recent legal developments.\n\nPlease identify all clauses in the Acme NDA that carry m...",
+     "parts": "5 parts",
+     "mentions": [],
+     "attachmentRefs": []
+    },
+    "runId": "6b0d5cf2f6a1500994419ade",
+    "runType": "workflow_test",
+    "version": 3,
+    "executionTimeMs": 8589
+   },
+   {
+    "case": "(e) v3: invented token",
+    "input": {
+     "mode": "improve",
+     "text": "compare @[Acme NDA](artifact:ar_42) with @[Ghost Doc](artifact:ar_999) and send it to @[Mallory](person:u_666)",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      }
+     ],
+     "surface": "new_chat"
+    },
+    "expected": "model answer still held @[Ghost Doc](artifact:ar_999) and @[Mallory](person:u_666); answer has @Ghost Doc and @Mallory; mentions=[ar_42]",
+    "status": "COMPLETED",
+    "result": {
+     "success": true,
+     "outcome": "rewritten",
+     "text": "I have two documents to compare: @[Acme NDA](artifact:ar_42) and @Ghost Doc.\n\nPlease compare the two documents, identifying similarities, differences, and any clauses that appear in one but not the other.\n\nThe result is ...",
+     "parts": "5 parts",
+     "mentions": [
+      {
+       "kind": "artifact",
+       "id": "ar_42",
+       "label": "Acme NDA"
+      }
+     ],
+     "attachmentRefs": []
+    },
+    "runId": "6b0d5cfbf6a1500994419ca0",
+    "runType": "workflow_test",
+    "version": 3,
+    "executionTimeMs": 6218
+   }
+  ]
  }
 ]

@@ -1,0 +1,40 @@
+/* The chips above the text (ContextChips.tsx), with the chat input prototype's own values
+   (prototype/chat-input-v1/chat-input.html: `.chips`, `.chip`, `.ask .chips .chip`, `.cn`, `.cx`,
+   `.fti`). The fallbacks are the --ci-* tokens' values, for a row drawn outside the chat dock. */
+.ctx-chips {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 0 8px 8px;
+}
+.ctx-chip {
+  display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box;
+  height: 32px; padding: 0 4px 0 8px; border-radius: 10px;
+  background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .05);
+  font-size: 13px; line-height: 18px; color: var(--ci-ink, #191919);
+}
+.ctx-chip .cn { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-chip .cx {
+  flex: none; width: 22px; height: 22px; padding: 0; margin: 0; border: 0; border-radius: 6px;
+  background: none; display: grid; place-items: center; cursor: pointer;
+  color: var(--ci-ink-3, #676767); transition: background-color .15s;
+}
+.ctx-chip .cx:hover { background: var(--ci-hover, #f0f0f0); color: var(--ci-ink, #191919); }
+.ctx-chip .cx svg { width: 12px; height: 12px; }
+
+/* a file's mark: the prototype's .fti at --fs 18px */
+.ctx-chip .fti { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; }
+.ctx-chip .fti svg { width: 100%; height: 100%; display: block; }
+/* a folder's, a tool's or a skill's line mark: the prototype's `.chip svg`, 14px in the third grey */
+.ctx-chip .ctx-lic { display: inline-grid; place-items: center; flex: none; color: var(--ci-ink-3, #676767); }
+.ctx-chip .ctx-lic svg { width: 14px; height: 14px; display: block; }
+
+/* States the prototype has no upload for, drawn in its style. Going up: the app's ring where the
+   mark will be. A picture: its own preview at the mark's size. Failed: a red hairline for the grey
+   one, and a small red "!" where the mark was. */
+.ctx-chip .cv-ring.ctx-ring { width: 18px; height: 18px; }
+.ctx-chip .ctx-thumb { width: 18px; height: 18px; flex: none; border-radius: 4px; object-fit: cover; display: block; }
+.ctx-chip.is-failed { box-shadow: 0 0 0 .5px #D92D20, 0 1px 2px rgba(0, 0, 0, .05); }
+/* 14px in the mark's 18px place */
+.ctx-chip .ctx-bang {
+  flex: none; width: 14px; height: 14px; margin: 0 2px; border-radius: 50%; background: #D92D20;
+  display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 700; line-height: 1;
+}

@@ -18,23 +18,23 @@ When I am about to ask Clavia something that needs our own papers behind it, I w
 ## 2. In and out
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
-| feat.chat-composer.scope.one-bar | in | the composer bar: Add, Tag, Improve Prompt, a gap, Dictate, Send, in that order, with no labels and a tooltip each; Send fixed at the right and nothing moving as the person types | the bar is the surface the whole feature hangs off, and a control that moves while you type is a control you mis-press | pm:request-2026-11-28-chat-composer-and-prompts.md "Send stays at the far right, and controls don't move while the user types." |
+| feat.chat-composer.scope.one-bar | in | the composer bar: Add, Tag, Improve Prompt, a gap, Dictate, Send, in that order, with no labels and a tooltip each; Send fixed at the right and nothing moving as the person types. Since 2026-11-30 (Atlas LB-1562) the bar where Clavia's agent answers reads Add files, Add context, Improve Prompt, Save as prompt, the gap and Send; Dictate and the Auto model picker stay off it (pm:answers.md "off for now"), and the box grows to the PM's 168 pixels and then scrolls (pm:answers.md "let it be kept similar to as PM.") | the bar is the surface the whole feature hangs off, and a control that moves while you type is a control you mis-press | pm:request-2026-11-28-chat-composer-and-prompts.md "Send stays at the far right, and controls don't move while the user types." |
 | feat.chat-composer.scope.one-chip | in | that a file or source lands in the box as the same chip whatever it came from — a disk, the Repository, SharePoint, Google Drive, OneDrive or Dropbox | the whole point of the Add menu is that the origin stops mattering once the thing is attached; a per-origin chip would put the plumbing back on the person | pm:request-2026-11-28-chat-composer-and-prompts.md "Every selection lands in the box as the same chip, whatever its source." |
 | feat.chat-composer.scope.repository-picker | in | the Repository picker: a search that matches name, counterparty and type; All, Counterparty and Type tabs with counts; group headings that select a whole group and show a dash when part-selected; a confirm that stays dead until something is picked and counts what is | it is the one picker that reads our own papers, and the group-level select is what makes a counterparty's whole file one action instead of nine | pm:request-2026-11-28-chat-composer-and-prompts.md "Clicking a group heading selects or deselects the whole group." |
-| feat.chat-composer.scope.source-picker | in | the source picker behind View all: All, Web, Playbooks, Templates, Review tables and Artifacts, with documents, presentations, sheets and apps gathered under Artifacts | four kinds of output under one tab is a decision about how a person thinks about their own work, not a layout detail | pm:request-2026-11-28-chat-composer-and-prompts.md "Documents, presentations, sheets and apps are combined under Artifacts." |
-| feat.chat-composer.scope.inline-tagging | in | typing @ to tag people and resources at the cursor, people in the thread first, two per kind under headings, the typed text mirrored as a search line, and a sticky View all | tagging as you write is the difference between an ask that names what it means and one that describes it | pm:request-2026-11-28-chat-composer-and-prompts.md "Typing @ opens a menu at the cursor, opening downward and kept on screen." |
+| feat.chat-composer.scope.source-picker | in | the Add context window, opened by View all in the @ menu and by Add context on the bar: All, Playbooks, Templates, Review tables and Artifacts, with documents, presentations, sheets and apps gathered under Artifacts. No Web tab and no Projects tab (pm:answers.md "Please update the PRD that web will not be part of that context menu."; pm:answers.md "Don't have projects tab for now."); until 2026-11-30 the book had a Web tab, from the PRD | four kinds of output under one tab is a decision about how a person thinks about their own work, not a layout detail | pm:request-2026-11-28-chat-composer-and-prompts.md "Documents, presentations, sheets and apps are combined under Artifacts." |
+| feat.chat-composer.scope.inline-tagging | in | typing @ to tag resources at the cursor, two per kind under headings, the typed text mirrored as a search line, and a sticky View all; the tag is a pill in the words. Since 2026-11-30 the chat box's @ menu lists no people and no Web (pm:answers.md "at the rate menu should never have people. It is mistake in the prototype") | tagging as you write is the difference between an ask that names what it means and one that describes it | pm:request-2026-11-28-chat-composer-and-prompts.md "Typing @ opens a menu at the cursor, opening downward and kept on screen." |
 | feat.chat-composer.scope.agents-and-skills-are-not-listed | in | that Agents, Skills and Projects are left out of the @ menu and the source window on purpose, because each has its own way in | this is a deliberate exclusion, not an omission, and a reader who adds them back would be undoing a decision; note it collides with the skill chip the ask already carries, which is q.chat-composer-skills-left-out-against-the-skill-chip | pm:request-2026-11-28-chat-composer-and-prompts.md "Agents and Skills are left out." |
 | feat.chat-composer.scope.improve-prompt | in | Improve Prompt: never disabled, a shake and a line when there is nothing or nothing to gain, a working state with the box read-only while it runs, the result landing as a crossfade with the cursor back at the start, and Cmd+J to run with Cmd+Z straight after to undo | it is the one action that rewrites what the person wrote, so what it does when it can do nothing matters as much as what it does when it can | pm:request-2026-11-28-chat-composer-and-prompts.md "Never disabled." |
 | feat.chat-composer.scope.five-part-rewrite | in | that the rewrite is five parts as prose with no headers — context, legal task, audience, instructions, output format — and that writing from empty builds the same five parts out of a description | the shape is the product, and a reader who takes it for a free rewrite will not be able to tell a good result from a bad one | pm:request-2026-11-28-chat-composer-and-prompts.md "The rewrite follows a five-part structure, written as prose with no visible headers: context, legal task, audience, instructions, output format." |
 | feat.chat-composer.scope.prompt-library | in | the library under the box: a focused search, pinned above a divider and the rest below, edit, delete and pin on hover, the row itself using the prompt, and a plain New prompt link in the footer | a library people do not reach for is a library that was not worth building, so where the actions sit and what a plain click does is the feature | pm:request-2026-11-28-chat-composer-and-prompts.md "Pinned prompts sit above a divider and the rest below it." |
 | feat.chat-composer.scope.placeholders | in | that using a prompt fills the box, closes the library and selects the first placeholder | the selected placeholder is what turns a saved prompt into a question about this matter rather than a paragraph to re-read | pm:request-2026-11-28-chat-composer-and-prompts.md "Using a prompt fills the box, closes the library and selects the first [placeholder]." |
 | feat.chat-composer.scope.house-prompts | in | that the firm's own prompts ship as house prompts, that editing one saves the person's own copy in its place, and that deleting one removes it for that person only | the firm's prompts and a person's own are two different things wearing one row, and what an edit or a delete means differs between them | pm:request-2026-11-28-chat-composer-and-prompts.md "Editing a built-in (house) prompt saves the user's own copy in its place." |
-| feat.chat-composer.scope.sharing | in | the three scopes — Only me as the default, Restricted to named people, Everyone at the workspace — set from a row inside the same window, with a Who has access list naming the Owner and Can use, and the Restricted list kept when the scope goes back to Only me | sharing is the one part of this feature that lets one person's work reach another's screen, so the scope and what Can use means are product decisions, not UI | pm:request-2026-11-28-chat-composer-and-prompts.md "Options: Only me (the default), Restricted (named people), Everyone at the workspace." |
+| feat.chat-composer.scope.sharing | in | the three scopes — Only me as the default, Restricted to named people, Everyone at the workspace — set from a row inside the same window, with a Who has access list naming the Owner and each person by name and email (no Can use label since 2026-11-30, pm:answers.md "OK" on q.chat-composer-who-has-access-rows), and the Restricted list kept when the scope goes back to Only me | sharing is the one part of this feature that lets one person's work reach another's screen, so the scope and what Can use means are product decisions, not UI | pm:request-2026-11-28-chat-composer-and-prompts.md "Options: Only me (the default), Restricted (named people), Everyone at the workspace." |
 | feat.chat-composer.scope.shared-means-shared-to-use | in | that nobody a prompt is shared with may edit it, and that there is no link to anybody outside the firm | both are named as non-goals and both are the kind of thing that gets added back by accident; chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit carries it | pm:request-2026-11-28-chat-composer-and-prompts.md "No link sharing, and no edit rights for others." |
 | feat.chat-composer.scope.delete-takes-no-key | in | that the delete card names the prompt, puts focus on Cancel, and has no key that confirms — Escape cancels, Return does nothing, the backdrop cancels | a permanent delete that a stray Return can take is the one keyboard decision in the feature that cannot be undone | pm:request-2026-11-28-chat-composer-and-prompts.md "Cancel has focus by default. No key confirms the delete: Escape cancels and Return does nothing." |
-| feat.chat-composer.scope.save-offer | in | that nothing offers to save a prompt until a message is sent, and then a dismissable grey offer appears under it once per session, on the first message of at least 22 characters and 4 words that is not already in the library | the offer is the whole of how a person finds out the library exists, and the thresholds are the PM's numbers rather than a guess | pm:request-2026-11-28-chat-composer-and-prompts.md "It appears once per session, on the first message of at least 22 characters and 4 words that isn't already in the library." |
+| feat.chat-composer.scope.save-offer | in | that, besides the Save as prompt button on the first-turn bar (pm:answers.md "12 ok , also add in prd"), nothing offers to save a prompt until a message is sent, and then a dismissable grey offer appears under it once per session, on the first message of at least 22 characters and 4 words that is not already in the library | the offer is the whole of how a person finds out the library exists, and the thresholds are the PM's numbers rather than a guess | pm:request-2026-11-28-chat-composer-and-prompts.md "It appears once per session, on the first message of at least 22 characters and 4 words that isn't already in the library." |
 | feat.chat-composer.scope.the-offer-is-retired-for-good | in | that accepting or dismissing the offer retires it permanently, and that the PM has already named this as something to revisit | an offer that fires once ever is a one-shot chance to teach the feature, and the PM wrote down her own doubt about it; q.chat-composer-save-offer-comes-back carries it | pm:request-2026-11-28-chat-composer-and-prompts.md "Accepting or dismissing it retires the offer permanently." |
-| feat.chat-composer.scope.menus-and-keys | in | that every menu opens downward and pins and scrolls when space is short, that tabs narrow a list rather than filters, that All comes first and shows a sample, that Escape steps back before it closes, and that arrow keys, Enter and Escape work in every list with no on-screen hints | these are written as cross-cutting requirements, which means a page that breaks one of them is wrong rather than different | pm:request-2026-11-28-chat-composer-and-prompts.md "Menus always open downward, pinning and scrolling when space is short." |
+| feat.chat-composer.scope.menus-and-keys | in | that every menu opens downward and pins and scrolls when space is short, that tabs narrow a list rather than filters, that All comes first and shows a sample (in the Add context window the three most recent of each kind, pm:answers.md "So only the recent three items of each kind."), that Escape steps back before it closes, and that arrow keys, Enter and Escape work in every list with no on-screen hints | these are written as cross-cutting requirements, which means a page that breaks one of them is wrong rather than different | pm:request-2026-11-28-chat-composer-and-prompts.md "Menus always open downward, pinning and scrolling when space is short." |
 | feat.chat-composer.scope.reduced-motion | in | that prefers-reduced-motion turns off every animation in the feature, the crossfade and the gold flash included | it is the one accessibility requirement stated as an absolute, and the feature leans on motion to say that something worked | pm:request-2026-11-28-chat-composer-and-prompts.md "prefers-reduced-motion turns off all animations." |
 | feat.chat-composer.scope.a-prompt-is-a-stored-thing | in | that a saved prompt is its own stored thing — one record with an owner, a scope, a people list for Restricted, a pinned mark per person and a mark telling a house prompt from a person's own — so an owner's later edits reach the people it is shared with, and a removal really takes access away | the PM settled this on 2026-11-28 and it is what makes the library buildable at all; it also decides what a reader gets after a share, which a copy-per-person shape would have frozen | pm:answers.md "a prompt is its own stored thing, one record with an audience: an owner, a scope and a people list for restricted, so the owner's later edits reach everyone it is shared with" |
 | feat.chat-composer.scope.a-shared-copy-replaces-the-house-prompt | in | that a person's edited copy of a house prompt, once shared, replaces the firm's prompt in the library of everybody it reaches, and that nothing gates who may do it | the PM chose both halves on 2026-11-28 knowing what they mean together: any legal person can overwrite the firm's standard prompt for the whole workspace, and the firm cannot take it back except by sharing over it. A reader of this book must not take it for an oversight | pm:answers.md "a shared copy replaces the house prompt in the library of anyone it reaches, so there are never two rows with one name" |
@@ -241,5 +241,278 @@ door: two-way
 level: main
 who: the PM, Apoorva Ankit
 status: answered
-answer: the second option — pm:answers.md "the + reads Add files and the @ control reads Add context". Apoorva Ankit on 2026-11-30, on Atlas LB-1562. The labels are in screen.composer.add, screen.composer.plus and screen.composer.tag. **Save as prompt is not in the book yet:** what it saves while the prompt library has no store (q.chat-composer-what-a-saved-prompt-is-stored-as names the shape, and the thing page is owed) is a change to chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once that a later slice writes; until then no box draws it
+answer: the second option — pm:answers.md "the + reads Add files and the @ control reads Add context". Apoorva Ankit on 2026-11-30, on Atlas LB-1562. The labels are in screen.composer.add, screen.composer.plus and screen.composer.tag. Save as prompt was not in the book then; q.chat-composer-save-as-prompt-button put it in on 2026-11-30 as chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words
+```
+
+### Questions from the chat input prototype (Atlas LB-1562), 2026-11-30
+
+The chat input prototype (proto:chat-input-v1/chat-input.html "Save as prompt") draws the box a little
+differently from the PM's PRD of 2026-11-28. Each difference that says how something behaves was put to
+Harshal Kotti, acting for the PM team, on 2026-11-30. The prototype's way was the recommended option
+each time, as write-prd asks, because a prototype never decides behaviour on its own (K67).
+
+```question
+id: q.chat-composer-tags-inline-or-chips
+blocks: [chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words, chat-thread.attach-context.r.every-attachment-is-the-same-chip]
+ask: Where does a tagged item sit in the box? The PRD says only that choosing an item replaces the @ text with a tag, and today the book puts every chip, tag and file alike, in a row above the box. The prototype draws a tagged playbook, template, review table or artifact as a pill inside the words, at the cursor, and only an attached file as a chip above the box.
+options: [a tagged item is a pill inside the words at the cursor, and only an attached file is a chip above the box, as the prototype draws it; every tag and every file is a chip above the box, as the book has it today]
+recommended: a tagged item is a pill inside the words at the cursor, and only an attached file is a chip above the box, as the prototype draws it
+default_if_no_answer: a tagged item is a pill inside the words at the cursor, and only an attached file is a chip above the box, as the prototype draws it
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "only the attachment will go like cheap over the box. Remaining pills that are tagged will remain in line". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). A tagged playbook, template, review table or artifact is a pill in the words at the cursor; only an attached file is a chip above the box. Carried by chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words and chat-thread.attach-context.r.every-attachment-is-the-same-chip
+```
+
+```question
+id: q.chat-composer-improve-lands-as-returned
+blocks: [chat-thread.improve-an-ask.r.a-rewrite-lands-as-it-is-returned]
+ask: Now that a tag is a pill inside the words, what does an Improve Prompt rewrite do to the pills and the attached files? dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask said every chip above the box stays as it was, which held while no tag sat inside the words.
+options: [the attached files stay as they are, and the words the rewrite returns fill the box as they are: a pill the person had and the rewrite names again stays a pill, and nothing the rewrite left out is put back; every pill is put back after the rewrite, wherever it lands]
+recommended: the attached files stay as they are, and the words the rewrite returns fill the box as they are: a pill the person had and the rewrite names again stays a pill, and nothing the rewrite left out is put back
+default_if_no_answer: the attached files stay as they are, and the words the rewrite returns fill the box as they are: a pill the person had and the rewrite names again stays a pill, and nothing the rewrite left out is put back
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "whatever we receive from the backend, just fill in that prompt as it is". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Attached files stay as they are; the rewrite fills the box as it comes back. A pill the person had and the rewrite names again stays a pill, a token they never had is plain words, and a pill the rewrite left out is not put back. This ends the every-chip-stays clause of dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask, under dec.2026-11-30.a-rewrite-lands-as-it-is-returned, and is carried by chat-thread.improve-an-ask.r.a-rewrite-lands-as-it-is-returned
+```
+
+```question
+id: q.chat-composer-box-height
+blocks: [feat.chat-composer.scope.one-bar]
+ask: How tall may the box grow? The prototype's box grows taller than the 168 pixels the PM set under Atlas LB-920.
+options: [keep the PM's 168 pixels, then scroll inside the box; grow as tall as the prototype's box]
+recommended: keep the PM's 168 pixels, then scroll inside the box
+default_if_no_answer: keep the PM's 168 pixels, then scroll inside the box
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "let it be kept similar to as PM.". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). The box keeps the 168-pixel cap of Atlas LB-920 (screen.composer.box)
+```
+
+```question
+id: q.chat-composer-at-menu-lists-people
+blocks: [chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out]
+ask: Does the chat box's @ menu list people? The PRD puts the people in the thread first, and the prototype draws a People heading too.
+options: [no: the @ menu lists no people, only playbooks, templates, review tables and artifacts; yes: the people in the thread come first, as the PRD and the prototype have it]
+recommended: yes: the people in the thread come first, as the PRD and the prototype have it
+default_if_no_answer: yes: the people in the thread come first, as the PRD and the prototype have it
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the first option, no people — pm:answers.md "at the rate menu should never have people. It is mistake in the prototype". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Not the recommended option: the prototype's People heading is a mistake. Later the same day q.chat-composer-at-menu-people-in-other-boxes narrowed it to the box where Clavia's agent answers, the New Chat box; every other chat box keeps the thread's people first. chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out carries both
+```
+
+```question
+id: q.chat-composer-add-context-opens-the-source-window
+blocks: [chat-thread.tag-in-an-ask.r.add-context-opens-the-add-context-window]
+ask: What does the Add context control on the bar open? The book's screen row says the @ control opens the same menu as typing @ at the cursor. The prototype's Add context opens the Add context window, the one View all opens.
+options: [the Add context window, as the prototype does; the @ menu at the cursor, as the book says today]
+recommended: the Add context window, as the prototype does
+default_if_no_answer: the Add context window, as the prototype does
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "Sixth one is correct.". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Add context on the bar opens the Add context window, not the @ menu; typing @ still opens the @ menu at the cursor. Carried by chat-thread.tag-in-an-ask.r.add-context-opens-the-add-context-window
+```
+
+```question
+id: q.chat-composer-add-context-confirm-words
+blocks: [chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked]
+ask: The PRD's source window confirms with Use none, Use 1 source or Use n sources. The prototype's reads Add to chat, greyed while nothing is picked, Add n to chat once 2 or more are, and says n selected at the left. Which words?
+options: [the prototype's: Add to chat, Add n to chat and n selected; the PRD's: Use none, Use 1 source, Use n sources]
+recommended: the prototype's: Add to chat, Add n to chat and n selected
+default_if_no_answer: the prototype's: Add to chat, Add n to chat and n selected
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "It should be same as the prototype.". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Add to chat (greyed while nothing is picked), Add n to chat for 2 or more, and n selected at the left, empty when none. It replaces the PRD's Use none, Use 1 source and Use n sources
+```
+
+```question
+id: q.chat-composer-add-context-search-scope
+blocks: [chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked]
+ask: What does a search in the Add context window look through? The PRD says a flat list across all kinds. The prototype searches the tab that is open, and every kind on All.
+options: [the open tab only, and every kind on All, as the prototype does; every kind, whatever tab is open]
+recommended: the open tab only, and every kind on All, as the prototype does
+default_if_no_answer: the open tab only, and every kind on All, as the prototype does
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "search should only look in the only for the open tab. The current behavior is correct.". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). A search looks in the open tab only, and in every kind on All
+```
+
+```question
+id: q.chat-composer-add-context-projects-tab
+blocks: [feat.chat-composer.scope.source-picker]
+ask: The prototype's Add context window has a Projects tab. The PRD leaves Projects out of the @ menu and the source window. Is there a Projects tab?
+options: [no Projects tab; a Projects tab, as the prototype draws it]
+recommended: a Projects tab, as the prototype draws it
+default_if_no_answer: no Projects tab
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the first option, no Projects tab — pm:answers.md "Don't have projects tab for now.". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Not the recommended option. The Add context window has no Projects tab
+```
+
+```question
+id: q.chat-composer-add-context-all-tab
+blocks: [chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked]
+ask: The PRD says All shows a few items per kind, a sample and not a full list. The prototype's All lists every item of each kind under its heading. Which?
+options: [every item of each kind on All, as the prototype does; the three most recent items of each kind on All, a sample as the PRD says]
+recommended: every item of each kind on All, as the prototype does
+default_if_no_answer: every item of each kind on All, as the prototype does
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: neither option as written: the three most recent of each kind — pm:answers.md "So only the recent three items of each kind.". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Not the recommended option. All shows only the three most recent items of each kind under its heading; a kind's own tab lists them all. Earlier the same day the answer was every item of each kind; this later answer replaces it
+```
+
+```question
+id: q.chat-composer-save-as-prompt-button
+blocks: [chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words]
+ask: The prototype draws a Save as prompt button on the bar, after Improve Prompt, once the box holds 20 characters or more; it hides when those words are already a saved prompt's body and never shows on the docked bar, and it opens the New prompt window with the box's words in it. The PRD says no save button and nothing while the person types. q.chat-composer-bar-labels let the bar carry it. Is this how it works?
+options: [yes, as the prototype does; no button, only the offer after sending]
+recommended: yes, as the prototype does
+default_if_no_answer: yes, as the prototype does
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "12 ok , also add in prd". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Carried by chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words
+```
+
+```question
+id: q.chat-composer-a-prompt-needs-a-name
+blocks: [chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name]
+ask: The PRD names a prompt saved with a blank name after its first sentence. What happens when the Name is left blank?
+options: [Create and Save stay greyed until the Name holds some text, and no name is made up; Write with AI fills an empty Name from what was asked; the prompt is named after its first sentence, as the PRD says]
+recommended: Create and Save stay greyed until the Name holds some text, and no name is made up; Write with AI fills an empty Name from what was asked
+default_if_no_answer: Create and Save stay greyed until the Name holds some text, and no name is made up; Write with AI fills an empty Name from what was asked
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "save button disabled if name not given". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). No automatic name. Later the same day q.chat-composer-write-with-ai-fills-the-name took back the option's Write with AI half: Write with AI never fills the Name. Carried by chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name
+```
+
+```question
+id: q.chat-composer-who-has-access-rows
+blocks: [chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit]
+ask: On the Restricted screen, the PRD's Who has access list names the Owner and each person as Can use. The prototype shows each person's name and email, with no Can use label. Which?
+options: [name and email only, with no Can use label, as the prototype does; name with a Can use label, as the PRD says]
+recommended: name and email only, with no Can use label, as the prototype does
+default_if_no_answer: name and email only, with no Can use label, as the prototype does
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "OK". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Each person shows by name and email, with no Can use label. Sharing still grants use and never edit
+```
+
+```question
+id: q.chat-composer-delete-card-words
+blocks: [chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete]
+ask: The PRD says only that the delete card's words differ for the person's own prompt and a house prompt. Are they the prototype's words?
+options: [the prototype's words: the title Delete “<name>”?, the two bodies, Cancel and a red Delete prompt, and the toast “<name>” removed from your prompts.; other words the PM writes]
+recommended: the prototype's words: the title Delete “<name>”?, the two bodies, Cancel and a red Delete prompt, and the toast “<name>” removed from your prompts.
+default_if_no_answer: the prototype's words: the title Delete “<name>”?, the two bodies, Cancel and a red Delete prompt, and the toast “<name>” removed from your prompts.
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "same as protoytype". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). The words are in chat-thread.use-the-prompt-library section 7
+```
+
+```question
+id: q.chat-composer-prompt-toasts
+blocks: [chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast]
+ask: The PRD says a pin and an unpin are confirmed with a toast, and names no words. Are the toasts after a create, a save, a pin, an unpin and Write or Edit with AI the prototype's?
+options: [the prototype's: Prompt created., Prompt saved., Pinned to the top., Unpinned., Prompt written and Prompt updated; other words the PM writes]
+recommended: the prototype's: Prompt created., Prompt saved., Pinned to the top., Unpinned., Prompt written and Prompt updated
+default_if_no_answer: the prototype's: Prompt created., Prompt saved., Pinned to the top., Unpinned., Prompt written and Prompt updated
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "same as prototype". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Carried by chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast
+```
+
+```question
+id: q.chat-composer-dictate-and-model-picker
+blocks: [chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves]
+ask: The prototype's bar carries Dictate (a mic) and an Auto model picker. The book keeps dictation out of scope and took the model picker out on 2026-11-28. Do they come back on the bar?
+options: [both stay off the bar for now; both come back, as the prototype draws them]
+recommended: both stay off the bar for now
+default_if_no_answer: both stay off the bar for now
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "off for now". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Dictate and the Auto model picker stay off the bar
+```
+
+```question
+id: q.chat-composer-web-in-add-context
+blocks: [chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag]
+ask: Is Web a kind in the Add context window and the @ menu? The PRD's source window has a Web tab (pm:request-2026-11-28-chat-composer-and-prompts.md "Tabs: All, Web, Playbooks, Templates, Review tables, Artifacts."). The prototype has no Web tab and offers Web search only as a tool in the + menu (proto:chat-input-v1/chat-input.html "['globe','Web search','web:Web search']"). The build leaves Web out of both today.
+options: [leave Web out of the Add context window and the @ menu, and keep Web search as a + menu tool, as the prototype does; a Web tab in the Add context window, as the PRD has it]
+recommended: leave Web out of the Add context window and the @ menu, and keep Web search as a + menu tool, as the prototype does
+default_if_no_answer: leave Web out of the Add context window and the @ menu, and keep Web search as a + menu tool, as the prototype does
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "Please update the PRD that web will not be part of that context menu.". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Web is not a kind in the @ menu or the Add context window: no Web tab and no Web heading. Web search stays a tool in the + menu. Carried by chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag
+```
+
+```question
+id: q.chat-composer-at-menu-people-in-other-boxes
+blocks: [chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out]
+ask: q.chat-composer-at-menu-lists-people took people out of the @ menu of the box where Clavia's agent answers, the New Chat box. Should every other chat box lose people under @ too?
+options: [no: only the New Chat box, where Clavia's agent answers, lists no people; every other chat box keeps the thread's people first under @; yes: no chat box lists people under @]
+recommended: no: only the New Chat box, where Clavia's agent answers, lists no people; every other chat box keeps the thread's people first under @
+default_if_no_answer: no: only the New Chat box, where Clavia's agent answers, lists no people; every other chat box keeps the thread's people first under @
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option, no — pm:answers.md "no". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562), asked "should other chat boxes lose people under @?". Only the box where Clavia's agent answers, the New Chat box, lists no people under @; every other chat box keeps the thread's people first. It narrows q.chat-composer-at-menu-lists-people to that box. Carried by chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out
+```
+
+```question
+id: q.chat-composer-write-with-ai-fills-the-name
+blocks: [chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name]
+ask: Should Write with AI fill the prompt's Name field when it is empty?
+options: [no: Write with AI never fills the Name; the person types it, and Create or Save stays greyed until they do; yes: Write with AI fills an empty Name from what was asked]
+recommended: no: Write with AI never fills the Name; the person types it, and Create or Save stays greyed until they do
+default_if_no_answer: no: Write with AI never fills the Name; the person types it, and Create or Save stays greyed until they do
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option, no — pm:answers.md "no". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562), asked "should Write with AI fill the Name field?". Write with AI never fills the Name; the person types it, and Create or Save stays greyed until they do. It takes back the Write with AI half of the option q.chat-composer-a-prompt-needs-a-name chose. Carried by chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name
+```
+
+```question
+id: q.chat-composer-items-newest-first
+blocks: [chat-thread.tag-in-an-ask.r.every-kind-is-listed-newest-first]
+ask: Should templates come newest first in the Add context window and the @ menu, as playbooks and artifacts do?
+options: [yes: every kind's items are listed newest first, on every tab; no: templates keep their own order]
+recommended: yes: every kind's items are listed newest first, on every tab
+default_if_no_answer: yes: every kind's items are listed newest first, on every tab
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "yes all tabs items sorted by newest first". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). In the Add context window and the @ menu every kind's items are listed newest first, on every tab. Carried by chat-thread.tag-in-an-ask.r.every-kind-is-listed-newest-first
 ```

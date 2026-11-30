@@ -1556,11 +1556,13 @@ export const LB_IMPROVE_PROMPT = {
     "sources": "{{sources}}",
     "hasAttachments": "{{hasAttachments}}",
     "surface": "{{surface}}",
-    "aiAgentId": "{{aiAgentId}}"
+    "aiAgentId": "{{aiAgentId}}",
+    "mentions": "{{mentions}}",
+    "attachments": "{{attachments}}"
   },
   "synchronous": true
 },
-  overridable: ["mode", "text", "body", "sources", "hasAttachments", "surface", "aiAgentId"],
+  overridable: ["mode", "text", "body", "sources", "hasAttachments", "surface", "aiAgentId", "mentions", "attachments"],
 } as const
 // <<< callable 6b0d2aea9077941300d37284
 

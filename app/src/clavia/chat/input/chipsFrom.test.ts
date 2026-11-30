@@ -1,0 +1,102 @@
+// The row's chips from the composer's files, tools and skills (chipsFrom.ts).
+import { describe, expect, it } from 'vitest'
+import { chipTarget, chipsFrom, fileChips, skillChips, toolChips, type ChipFile } from './chipsFrom'
+
+const file = (id: string, name: string, type = '', status: ChipFile['status'] = 'success', previewUrl?: string): ChipFile => ({
+  id,
+  name,
+  type,
+  status,
+  ...(previewUrl ? { previewUrl } : {}),
+})
+
+describe('fileChips', () => {
+  it('one chip per file, keyed by its upload id, in the order added', () => {
+    expect(fileChips([file('u1', 'NDA.docx'), file('u2', 'Brief.pdf')])).toEqual([
+      { key: 'u1', kind: 'file', label: 'NDA.docx', title: 'NDA.docx' },
+      { key: 'u2', kind: 'file', label: 'Brief.pdf', title: 'Brief.pdf' },
+    ])
+  })
+
+  it('a file going up is uploading, one that failed is failed, a finished one has no state', () => {
+    const [a, b, c] = fileChips([file('a', 'a.pdf', '', 'uploading'), file('b', 'b.pdf', '', 'error'), file('c', 'c.pdf')])
+    expect(a.state).toBe('uploading')
+    expect(b.state).toBe('failed')
+    expect(c).not.toHaveProperty('state')
+  })
+
+  it('an image is an image chip with its preview', () => {
+    expect(fileChips([file('i', 'scan.png', 'image/png', 'success', 'blob:x')])[0]).toEqual({
+      key: 'i',
+      kind: 'image',
+      label: 'scan.png',
+      title: 'scan.png',
+      thumbUrl: 'blob:x',
+    })
+    expect(fileChips([file('i', 'scan.png', 'image/png')])[0]).not.toHaveProperty('thumbUrl')
+  })
+
+  it("a folder's zip is the folder, by its own name, with what was left out on hover", () => {
+    const notes = { 'Supplier_renewals.zip': { note: '12 files', skipped: 'Left out: .DS_Store' } }
+    expect(fileChips([file('z', 'Supplier_renewals.zip', 'application/zip', 'uploading')], notes)[0]).toEqual({
+      key: 'z',
+      kind: 'folder',
+      label: 'Supplier_renewals',
+      title: 'Left out: .DS_Store',
+      state: 'uploading',
+    })
+    expect(fileChips([file('z', 'a.zip')], { 'a.zip': { note: '3 files' } })[0].title).toBe('3 files')
+  })
+
+  it('a zip that is not a folder stays a file', () => {
+    expect(fileChips([file('z', 'bundle.zip', 'application/zip')])[0]).toMatchObject({ kind: 'file', label: 'bundle.zip' })
+  })
+})
+
+describe('toolChips', () => {
+  it('Deep research by its Add menu name, Web search after when on', () => {
+    expect(toolChips(new Set(['deepResearch'] as const))).toEqual([{ key: 'tool:deep', kind: 'tool', label: 'Deep research' }])
+    expect(toolChips([], true)).toEqual([{ key: 'tool:web', kind: 'tool', label: 'Web search' }])
+    expect(toolChips(['deepResearch'], true).map((c) => c.key)).toEqual(['tool:deep', 'tool:web'])
+  })
+})
+
+describe('skillChips', () => {
+  it('only pills with a skillId, named without the slash, its description on hover', () => {
+    expect(
+      skillChips([
+        { label: '/Contract review', skillId: 's1', description: 'Reviews a contract' },
+        { label: 'Grace Coleman' },
+        { label: '/Clause extraction', skillId: 's2' },
+      ]),
+    ).toEqual([
+      { key: 'skill:s1', kind: 'skill', label: 'Contract review', title: 'Reviews a contract' },
+      { key: 'skill:s2', kind: 'skill', label: 'Clause extraction', title: 'Clause extraction' },
+    ])
+  })
+})
+
+describe('chipsFrom', () => {
+  it('tools, then skills, then files in the order added', () => {
+    const keys = chipsFrom({
+      files: [file('u1', 'a.pdf'), file('u2', 'b.pdf')],
+      skills: [{ label: '/Review', skillId: 's1' }],
+      tools: ['deepResearch'],
+      web: true,
+    }).map((c) => c.key)
+    expect(keys).toEqual(['tool:deep', 'tool:web', 'skill:s1', 'u1', 'u2'])
+  })
+
+  it('nothing in, no chips', () => {
+    expect(chipsFrom({})).toEqual([])
+  })
+})
+
+describe('chipTarget', () => {
+  it('reads each key back to what it removes', () => {
+    expect(chipTarget('tool:deep')).toEqual({ kind: 'tool', tool: 'deepResearch' })
+    expect(chipTarget('tool:web')).toEqual({ kind: 'web' })
+    expect(chipTarget('skill:s1')).toEqual({ kind: 'skill', skillId: 's1' })
+    expect(chipTarget('uppy-a.pdf-123')).toEqual({ kind: 'file', id: 'uppy-a.pdf-123' })
+  })
+})

@@ -51,10 +51,42 @@ index ba386e2c2865678b72b4b9ffb76a81415623d7ca..73d26bffac4b488a7af5a6ef4ab6ef16
      i?.type === Ge.Response && i.messages[0]?.messageType === et.Bot ? i.intermediateThoughts = n : s.push({
        type: Ge.Thought,
 diff --git a/dist/Copilot-DpWzV2Bl.js b/dist/Copilot-DpWzV2Bl.js
-index 97adad5b73a116b09455f31369f3b4cd036b487e..d18bb6b997b0cbb335d6ab763c0ce2d45d0622c9 100644
+index 97adad5b73a116b09455f31369f3b4cd036b487e..fb36807c8ce3aa1dccb45c83e9b24e89eab2948d 100644
 --- a/dist/Copilot-DpWzV2Bl.js
 +++ b/dist/Copilot-DpWzV2Bl.js
-@@ -37916,7 +37916,9 @@ function nee({
+@@ -22444,7 +22444,8 @@ function P6({
+   loggedInUserId: i,
+   inReplyToMessageId: l,
+   userProperties: c,
+-  internalMessageType: u
++  internalMessageType: u,
++  mentions: lbMentions
+ }, d) {
+   const p = B(w6);
+   return {
+@@ -22469,7 +22470,8 @@ function P6({
+       messageContext: s,
+       inReplyToMessageId: l,
+       tempMessageId: p,
+-      internalMessageType: u
++      internalMessageType: u,
++      ...lbMentions ? { mentions: lbMentions } : void 0
+     },
+     blocks: null,
+     [uc]: {
+@@ -23500,7 +23502,10 @@ function nH(e) {
+         internalMessageType: Vt,
+         inReplyToMessageId: c,
+         reference: ts,
+-        messageContext: os
++        messageContext: os,
++        // the tagged items ride on the shown message as the server saves them, so its text draws
++        // each one whole before the server's copy arrives
++        mentions: Ge.referenceMentions?.length ? Ge.referenceMentions : void 0
+       }) : void 0, cn = md ? Oe({
+         // what the user typed, not the outgoing form: this feeds the composer's pending message
+         // and a failed send's draft restore, which must both show text they would recognise
+@@ -37916,7 +37921,9 @@ function nee({
        wE,
        {
          device: h,
@@ -65,6 +97,110 @@ index 97adad5b73a116b09455f31369f3b4cd036b487e..d18bb6b997b0cbb335d6ab763c0ce2d4
          initialIndex: S.initialIndex,
          medias: S.medias ?? E,
          onClose: x,
+diff --git a/dist/Markdown-Cla8E10o.js b/dist/Markdown-Cla8E10o.js
+index b78e6733f1667a2b1804d35aac984f67fced7327..d6c5be604864f20775ab0e65b54b7f4fa33d351e 100644
+--- a/dist/Markdown-Cla8E10o.js
++++ b/dist/Markdown-Cla8E10o.js
+@@ -453,12 +453,38 @@ function Fn(e) {
+   }
+   return o < e.length && n.push(e.slice(o)), n;
+ }
++/* lb-known-mentions: start */
++/**
++ * A sent message that names its tagged items in `additional.mentions` can hold `@<label>` with
++ * spaces in the label, which the `@\S+` token above cuts at the first space. Each known label is
++ * matched whole first, longest first, at an `@` that starts a word and ends at a word's end; the
++ * text between goes to `f`, the usual splitter. With no known labels it is `f(e)` unchanged.
++ */
++function lbKnownMentions(e) {
++  return (Array.isArray(e) ? e : []).map((n) => ({ id: n?.id, label: n?.metadata?.name ?? n?.label ?? n?.name })).filter((n) => typeof n.id == "string" && n.id && typeof n.label == "string" && n.label.trim()).sort((n, o) => o.label.length - n.label.length);
++}
++function lbSplitKnown(e, n, f) {
++  if (!n || !n.length) return f(e);
++  const o = [];
++  let r = 0;
++  for (let t = e.indexOf("@"); t !== -1; t = e.indexOf("@", t + 1)) {
++    if (t < r || t > 0 && /\S/.test(e[t - 1])) continue;
++    const s = n.find((d) => e.startsWith(d.label, t + 1) && !/[\p{L}\p{N}_]/u.test(e[t + 1 + d.label.length] ?? ""));
++    if (!s) continue;
++    t > r && o.push(...f(e.slice(r, t)));
++    const a = `@${s.label}`;
++    o.push({ kind: "mention", id: s.id, label: s.label, whole: !0, raw: a }), r = t + a.length, t = r - 1;
++  }
++  return r < e.length && o.push(...f(e.slice(r))), o;
++}
++/* lb-known-mentions: end */
+ const Vn = (e) => e.split("/").pop() || e, jn = (e) => /^\d+$/.test(e);
+ function Hn({
+   id: e,
+   label: n,
+   raw: o,
+-  referenceType: r
++  referenceType: r,
++  whole: lbWhole
+ }) {
+   const t = Je()?.getItem?.(e), s = t?.label || n || Vn(e), a = t?.icon, l = t?.reference?.type ?? r, c = L($)?.message.additional?.mentions?.find(
+     (d) => d.id === e
+@@ -466,6 +492,17 @@ function Hn({
+     if (a)
+       return ke(a) ? () => /* @__PURE__ */ i(Ue, { alt: s, className: "!size-3", src: a }) : ze(a);
+   }, [a, s]);
++  if (lbWhole && !l)
++    return /* @__PURE__ */ i(
++      Be,
++      {
++        className: "h-[1lh] !inline-flex !rounded-md align-middle",
++        color: "gray",
++        label: n,
++        shape: "square",
++        startDecoratorComponent: u
++      }
++    );
+   if (l)
+     return /* @__PURE__ */ i("span", { className: p("ua-reference-mention", en), children: /* @__PURE__ */ i(
+       Qe,
+@@ -494,9 +531,9 @@ function Hn({
+     }
+   );
+ }
+-function X(e, n = "chip") {
++function X(e, n = "chip", lbKnown) {
+   let o = 0;
+-  return Fn(e).map((r) => {
++  return lbSplitKnown(e, lbKnown, Fn).map((r) => {
+     const t = `${n}-${o}`;
+     return o += typeof r == "string" ? r.length : r.raw.length, typeof r == "string" ? /* @__PURE__ */ i(E, { children: r }, t) : r.kind === "mention" ? /* @__PURE__ */ i(
+       Hn,
+@@ -504,7 +541,8 @@ function X(e, n = "chip") {
+         id: r.id,
+         label: r.label,
+         raw: r.raw,
+-        referenceType: r.referenceType
++        referenceType: r.referenceType,
++        whole: r.whole
+       },
+       t
+     ) : r.kind === "skill" ? /* @__PURE__ */ i(ye, { name: r.name, readOnly: !0 }, t) : null;
+@@ -516,15 +554,17 @@ function Kn(e) {
+   ) : e;
+ }
+ function Yn({ children: e }) {
++  // the message's own tagged items, so a label with spaces draws as one whole chip
++  const lbMentions = L($)?.message?.additional?.mentions, lbKnown = y(() => lbKnownMentions(lbMentions), [lbMentions]);
+   if (!D())
+     return /* @__PURE__ */ i(E, { children: Kn(e) });
+   if (typeof e == "string")
+-    return /* @__PURE__ */ i(w, { children: X(e) });
++    return /* @__PURE__ */ i(w, { children: X(e, "chip", lbKnown) });
+   if (Array.isArray(e)) {
+     let o = 0;
+     return /* @__PURE__ */ i(w, { children: oe.toArray(e).flatMap((r) => {
+       const t = `child-${o}`;
+-      return o += 1, typeof r == "string" ? X(r, t) : r;
++      return o += 1, typeof r == "string" ? X(r, t, lbKnown) : r;
+     }) });
+   }
+   return /* @__PURE__ */ i(E, { children: e });
 diff --git a/dist/Media-C-oQX0Cu.js b/dist/Media-C-oQX0Cu.js
 index ee533875afa4fb9761d0ac1fd0c269fc9543c7a9..63de2dcb3e796abad3db152952a78f198c06b0ee 100644
 --- a/dist/Media-C-oQX0Cu.js

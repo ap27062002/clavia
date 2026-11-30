@@ -4,7 +4,12 @@
 // (dec.2026-11-29.improve-prompt-knows-the-five-part-shape-whoever-wrote-it). The same automation also
 // answers Write with AI (`write`) and Edit with AI (`edit`); this wrapper takes any of the three modes.
 //
-// The answer is `{success, reason, message, outcome, text, parts}`. A blank text or a bad mode is
+// A box with mention pills sends its text with each pill written as `@[label](kind:id)`, every pill in
+// `mentions` and every attached file in `attachments`; a rewrite's text may hold those tokens again
+// (backend/docs/features/chat-input/improve-contract.md). clavia/chat/input/improveWire.ts builds the
+// request from the box and reads the rewrite back; this file only carries it.
+//
+// The answer is `{success, reason, message, outcome, text, parts, mentions?, attachmentRefs?}`. A blank text or a bad mode is
 // `success: false` (thrown by `useCallable`); a model that answers nothing usable is `success: false`
 // with reason FAILED. Everything else is one of the outcomes below, read by `improveVerdict`.
 import { useCallback } from 'react'
@@ -23,14 +28,29 @@ export interface ImproveSource {
   label: string
 }
 
+/** A file on the message, named to the model in plain words; a rewrite never adds or removes one. */
+export interface ImproveAttachment {
+  /** the upload id */
+  id: string
+  name: string
+  mime: string
+}
+
 export interface ImproveInput {
   mode: ImproveMode
+  /** the box's words; with pills, each one is the token `@[label](kind:id)` */
   text: string
   /** the prompt an `edit` changes */
   body?: string
+  /** kept for an automation that predates `mentions`: the source chips, and the pills again */
   sources?: ImproveSource[]
+  /** kept for an automation that predates `attachments` */
   hasAttachments?: boolean
   surface?: ImproveSurface
+  /** every pill in the box, once each; a token not in here is never a pill when it comes back */
+  mentions?: ImproveSource[]
+  /** the files on the message */
+  attachments?: ImproveAttachment[]
 }
 
 type ImproveResult = {
@@ -40,11 +60,17 @@ type ImproveResult = {
   outcome?: string
   text?: string
   parts?: string[]
+  mentions?: ImproveSource[]
+  attachmentRefs?: string[]
 }
 
 /** What one press comes to, for the screen. */
 export type ImproveVerdict =
-  | { kind: 'rewrite'; text: string }
+  /**
+   * `text` may hold pill tokens: read it with improveWire.fromImproveText, never as plain words.
+   * `mentions` and `attachmentRefs` are the automation's own echo, for information only.
+   */
+  | { kind: 'rewrite'; text: string; mentions?: ImproveSource[]; attachmentRefs?: string[] }
   /** the box already reads in the five-part shape */
   | { kind: 'already' }
   /** a rewrite would change nothing: shake, say nothing */
@@ -73,7 +99,13 @@ export function improveVerdict(result: ImproveResult, before: string): ImproveVe
     case 'rewritten':
     case 'written':
       if (!text) throw new Error('The rewrite came back empty.')
-      return text === before.trim() ? { kind: 'same' } : { kind: 'rewrite', text }
+      if (text === before.trim()) return { kind: 'same' }
+      return {
+        kind: 'rewrite',
+        text,
+        ...(Array.isArray(result.mentions) ? { mentions: result.mentions } : {}),
+        ...(Array.isArray(result.attachmentRefs) ? { attachmentRefs: result.attachmentRefs.filter((r) => typeof r === 'string') } : {}),
+      }
     case 'already_clear':
       return { kind: 'already' }
     case 'no_change':
@@ -116,6 +148,9 @@ export function useImprovePrompt() {
           sources: input.sources ?? [],
           hasAttachments: input.hasAttachments === true,
           surface: input.surface ?? 'new_chat',
+          // sent only when the caller has them, so a box without pills sends what it always sent
+          ...(input.mentions !== undefined ? { mentions: input.mentions } : {}),
+          ...(input.attachments !== undefined ? { attachments: input.attachments } : {}),
         }),
         IMPROVE_TIME_LIMIT_MS,
         'Improve Prompt took too long.',

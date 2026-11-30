@@ -14,10 +14,12 @@ import { RingNote } from '@/clavia/shared/Ring'
 import { failureMessage } from '@/data/callable'
 import { promptEvent, refusalOf, markLibraryRefused, usePromptList, usePromptWrites, type Prompt } from '@/data/prompts'
 import { PIcon } from './icons'
+import { GI } from './protoIcons'
 import PromptEditor from './PromptEditor'
 import DeletePromptCard from './DeletePromptCard'
 import { usePromptAccess } from './usePromptAccess'
 import './prompts.css'
+import { TruncatedText } from '@/clavia/shared/TruncatedText'
 
 const SEARCH_WAIT_MS = 250
 
@@ -52,8 +54,10 @@ export default function PromptLibrary({
           setOpen((o) => !o)
         }}
       >
-        <PIcon k="library" />
+        {/* under the box it is the prototype's plain "Prompts ⌄"; on the docked line it keeps its mark */}
+        {docked && <PIcon k="library" />}
         <span className="ask-prompts-t">Prompts</span>
+        {!docked && <span className="ask-prompts-cv"><GI k="cv" /></span>}
       </button>
       {open && (
         <LibraryList
@@ -135,9 +139,9 @@ function LibraryList({
     const r = a.getBoundingClientRect()
     m.style.maxHeight = ''
     const h = m.offsetHeight
-    const below = innerHeight - r.bottom - 8 - 12
+    const below = innerHeight - r.bottom - 6 - 12
     let top: number
-    if (h <= below) top = r.bottom + 8
+    if (h <= below) top = r.bottom + 6
     else if (docked) {
       const room = r.top - 6 - 12
       if (h > room) m.style.maxHeight = `${room}px`
@@ -145,7 +149,7 @@ function LibraryList({
     } else {
       const room = innerHeight - 24
       if (h > room) m.style.maxHeight = `${room}px`
-      top = Math.max(12, Math.min(r.bottom + 8, innerHeight - 12 - Math.min(h, room)))
+      top = Math.max(12, Math.min(r.bottom + 6, innerHeight - 12 - Math.min(h, room)))
     }
     m.style.top = `${Math.round(top)}px`
     m.style.left = `${Math.round(Math.max(12, Math.min(r.left, innerWidth - 12 - m.offsetWidth)))}px`
@@ -174,7 +178,8 @@ function LibraryList({
       .pin(p.id, next)
       .then(() => {
         promptEvent('prompt_pinned', { pinned: next })
-        toast(next ? `Pinned “${p.name}”` : `Unpinned “${p.name}”`)
+        // the prototype's words
+        toast(next ? 'Pinned to the top.' : 'Unpinned.')
       })
       .catch((e) => toast.error(failureMessage(e, next ? 'The prompt could not be pinned.' : 'The prompt could not be unpinned.')))
   }
@@ -244,7 +249,7 @@ function LibraryList({
   return createPortal(
     <div className="prl" ref={el} role="dialog" aria-label="Prompt library" onKeyDown={keys} onClick={(e) => e.stopPropagation()}>
       <div className="prl-find">
-        <PIcon k="find" />
+        <GI k="search" />
         <input
           className="prl-q"
           type="search"
@@ -306,22 +311,21 @@ function PromptRow({
         role="option"
         aria-selected={active}
         className={`prl-row${active ? ' act' : ''}`}
-        title={p.name}
         onMouseMove={() => !active && onHover()}
         onMouseDown={(e) => e.preventDefault()}
         onClick={onUse}
       >
-        <PIcon k="doc" />
-        <span className="prl-name">{p.name || p.body}</span>
+        <PromptMark />
+        <TruncatedText className="prl-name" text={p.name || p.body} side="right" />
         <span className="prl-acts">
           {p.canEdit && (
             <button type="button" className="prl-act" aria-label={`Edit ${p.name}`} title="Edit" onClick={stop(onEdit)}>
-              <PIcon k="edit" />
+              <GI k="edit" />
             </button>
           )}
           {p.canDelete && (
             <button type="button" className="prl-act" aria-label={`Delete ${p.name}`} title="Delete" onClick={stop(onDelete)}>
-              <PIcon k="trash" />
+              <GI k="bin" />
             </button>
           )}
           <button
@@ -332,7 +336,7 @@ function PromptRow({
             title={p.pinned ? 'Unpin' : 'Pin'}
             onClick={stop(onPin)}
           >
-            <PIcon k="pin" />
+            <GI k="pin" />
           </button>
         </span>
       </div>
@@ -351,4 +355,27 @@ function MoreWhenSeen({ onSeen }: { onSeen: () => void }) {
     return () => io.disconnect()
   }, [onSeen])
   return <div ref={ref} className="prl-more" aria-hidden="true" />
+}
+
+/** A prompt's mark in the list: a card with a quote, as the prototype's prompt rows wear it. */
+function PromptMark() {
+  const g = `prl-g${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  return (
+    <svg className="prl-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={g} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="1" stopColor="#f1f1ef" />
+        </linearGradient>
+      </defs>
+      <rect x="3.4" y="3.2" width="17.2" height="17.6" rx="2.6" fill={`url(#${g})`} stroke="rgba(24,24,24,.32)" strokeWidth=".8" />
+      <g transform="translate(-3.6 -3.4) scale(1.55)">
+        <path
+          d="M7.2 11.6c-.9 0-1.5-.6-1.5-1.5 0-1.5 1-2.7 2.5-3.1l.3.7c-.8.3-1.2.8-1.3 1.4.9 0 1.5.6 1.5 1.3 0 .7-.6 1.2-1.5 1.2Zm4 0c-.9 0-1.5-.6-1.5-1.5 0-1.5 1-2.7 2.5-3.1l.3.7c-.8.3-1.2.8-1.3 1.4.9 0 1.5.6 1.5 1.3 0 .7-.6 1.2-1.5 1.2Z"
+          fill="#5d6b80"
+        />
+      </g>
+      <path d="M6.4 16.6h11.2" stroke="#bdbdbd" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  )
 }

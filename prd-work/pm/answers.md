@@ -981,3 +981,22 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-template-suggestion-store | Vinay Khatri | 2026-11-30 | B. A wording suggestion lives only as a tracked change where the wording is edited: Clavia's editor in Edit in Clavia, the Word file in Edit in Word. Its author, date and via Clavia ride on the change itself. Field and detail suggestions go in a list on the template row. The text changed since and no longer fits marks are worked out on read, not saved. Each accept or reject writes an Activity line, and the change is then gone. |
 | q.legal-template-list-what-a-published-only-viewer-sees | Hitansh Chandra | 2026-11-29 | the last published version's values everywhere on the list, in every cell, search, filter, group and count, so no unpublished detail reaches them |
 | q.legal-template-list-use-template-for-non-legal | Hitansh Chandra | 2026-11-29 | no Use Template in the list's row menu for anyone, as the book stands since 2026-11-27: a document is drafted from a template only through Intake |
+| q.chat-composer-tags-inline-or-chips | Harshal Kotti | 2026-11-30 | The tagged item, that is pill, at the cursor. Okay. No, only the attachment will go like cheap over the box. Remaining pills that are tagged will remain in line. |
+| q.chat-composer-improve-lands-as-returned | Harshal Kotti | 2026-11-30 | whenever we click improve prompt, then what let attachments be kept same, at least for now. But for the text prompt, whatever we receive from the backend, just fill in that prompt as it is. |
+| q.chat-composer-box-height | Harshal Kotti | 2026-11-30 | let it be kept similar to as PM. |
+| q.chat-composer-at-menu-lists-people | Harshal Kotti | 2026-11-30 | at the rate menu should never have people. It is mistake in the prototype, and that will be solved. |
+| q.chat-composer-add-context-opens-the-source-window | Harshal Kotti | 2026-11-30 | Sixth one is correct. |
+| q.chat-composer-add-context-confirm-words | Harshal Kotti | 2026-11-30 | please update the PRD. It should be same as the prototype. |
+| q.chat-composer-add-context-search-scope | Harshal Kotti | 2026-11-30 | search should only look in the only for the open tab. The current behavior is correct. All for all the tabs should search according to that. |
+| q.chat-composer-add-context-projects-tab | Harshal Kotti | 2026-11-30 | Don't have projects tab for now. |
+| q.chat-composer-add-context-all-tab | Harshal Kotti | 2026-11-30 | So only the recent three um, in all tabs. So only the recent three items of each kind. |
+| q.chat-composer-save-as-prompt-button | Harshal Kotti | 2026-11-30 | 12 ok , also add in prd |
+| q.chat-composer-a-prompt-needs-a-name | Harshal Kotti | 2026-11-30 | save button disabled if name not given |
+| q.chat-composer-who-has-access-rows | Harshal Kotti | 2026-11-30 | OK |
+| q.chat-composer-delete-card-words | Harshal Kotti | 2026-11-30 | same as protoytype |
+| q.chat-composer-prompt-toasts | Harshal Kotti | 2026-11-30 | same as prototype |
+| q.chat-composer-dictate-and-model-picker | Harshal Kotti | 2026-11-30 | off for now |
+| q.chat-composer-web-in-add-context | Harshal Kotti | 2026-11-30 | Also in the @ tag, there would be no web in the context menu. Means if it is written that web will be part, web will be its part, please remove that. Please update the PRD that web will not be part of that context menu. |
+| q.chat-composer-at-menu-people-in-other-boxes | Harshal Kotti | 2026-11-30 | no |
+| q.chat-composer-write-with-ai-fills-the-name | Harshal Kotti | 2026-11-30 | no |
+| q.chat-composer-items-newest-first | Harshal Kotti | 2026-11-30 | yes all tabs items sorted by newest first |

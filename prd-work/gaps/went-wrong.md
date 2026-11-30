@@ -145,3 +145,4 @@ slice: gaps
 | scan-gaps | Step 1 find.py / join.py after a split | todo.503975 |
 | scan-gaps | join.py to_live_id / rename_ids | todo.417837 |
 | scan-gaps | Time and the skill version: stamp gaps.md | todo.245844 |
+| write-prd | K24 | todo.172086 |

@@ -53,7 +53,7 @@ sources:
 **Remembered where is the open part.** A pin is per person and outlives one sitting, which the prototype cannot do at all, and that is the same door as the rest of the library: q.chat-composer-what-a-saved-prompt-is-stored-as.
 
 #### chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy · Editing one of the firm's prompts saves the person's own copy in its place
-**When** a person edits a house prompt — one the firm ships rather than one they wrote — **the system shall** save their edit as their own copy and show it in that prompt's place for them, leaving the firm's prompt as it is for everybody else. A prompt saved with a blank name **shall** be named after its first sentence.
+**When** a person edits a house prompt — one the firm ships rather than one they wrote — **the system shall** save their edit as their own copy and show it in that prompt's place for them, leaving the firm's prompt as it is for everybody else. A prompt is saved only with a name (chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name).
 
 ```rule
 id: chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy
@@ -69,13 +69,12 @@ examples: [chat-thread.use-the-prompt-library.x.a-house-prompt-is-edited-into-a-
 proofs: []
 sources:
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Editing a built-in (house) prompt saves the user's own copy in its place."
-  - pm:request-2026-11-28-chat-composer-and-prompts.md "If it's left blank, the prompt is named after its first sentence."
 ```
 
 **The copy can end up wearing the firm's name.** Share that copy with everyone and two rows read alike, one of them somebody else's edit of a house prompt. The PRD named this as a known gap in its own words, and the PM settled it on 2026-11-28 under dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches: the copy replaces the firm's prompt for everybody it reaches, which chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers carries.
 
 #### chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit · A prompt is Only me, Restricted or Everyone, and nobody it reaches may edit it or reach it by a link
-**The system shall** give every prompt one of three scopes — Only me, which is the default; Restricted to named people; or Everyone at the workspace — set from a row inside the prompt's own window rather than a window stacked on it. **The system shall** show, for Restricted, a Who has access list naming the Owner and each person as Can use, with a remove beside each, **and shall** keep that list when the scope goes back to Only me. **The system shall not** let anybody a prompt is shared with edit it, and **shall not** offer a link to anybody outside the firm.
+**The system shall** give every prompt one of three scopes — Only me, which is the default; Restricted to named people; or Everyone at the workspace — set from a row inside the prompt's own window rather than a window stacked on it. **The system shall** show, for Restricted, a Who has access list naming the Owner and each person by name and email, with no Can use label and a remove beside each, **and shall** keep that list when the scope goes back to Only me. **The system shall not** let anybody a prompt is shared with edit it, and **shall not** offer a link to anybody outside the firm.
 
 ```rule
 id: chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit
@@ -85,10 +84,11 @@ cases: [who-may]
 states: []
 status: decided
 decision: dec.2026-11-28.a-prompt-is-one-record-with-an-audience
-questions: [q.chat-composer-what-a-shared-prompt-says-about-what-it-links-to, q.chat-composer-what-a-saved-prompt-is-stored-as]
+questions: [q.chat-composer-what-a-shared-prompt-says-about-what-it-links-to, q.chat-composer-what-a-saved-prompt-is-stored-as, q.chat-composer-who-has-access-rows]
 examples: [chat-thread.use-the-prompt-library.x.a-reader-may-use-a-shared-prompt-and-not-change-it]
 proofs: []
 sources:
+  - pm:answers.md "OK"
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Options: Only me (the default), Restricted (named people), Everyone at the workspace."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "No link sharing, and no edit rights for others."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Switching back to Only me keeps the Restricted list."
@@ -97,7 +97,7 @@ sources:
 **Settled on 2026-11-28, and still not built.** A prompt is one record with an audience (dec.2026-11-28.a-prompt-is-one-record-with-an-audience), so there is something for a scope to be written on and a server to check it against. Nothing checks it yet: the prototype keeps no record, and the thing page the record now needs is owed (f.2026-11-28-the-prompt-thing-page-is-owed). One consequence of one record rather than a copy each: the owner's later edits reach everybody it is shared with, so a prompt a reader relies on can change under them. **What a shared prompt does not carry is the trap.** Sharing it shares the words, not the playbooks, matters or documents the words name, so a reader runs it with their own permissions and parts of it quietly do nothing — and the PRD says the UI does not tell them. Whether it should is q.chat-composer-what-a-shared-prompt-says-about-what-it-links-to.
 
 #### chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete · The delete card names the prompt, focuses Cancel, and no key confirms it
-**When** a person asks to delete a prompt, **the system shall** show a card of its own naming that prompt, with focus on Cancel, **and shall** word it differently for the person's own prompt, which goes for good, and for a house prompt, which goes for that person only. **The system shall not** let any key confirm the delete: Escape **shall** cancel, Return **shall** do nothing, and a click on the backdrop **shall** cancel. **When** the delete is taken, **the system shall** confirm it with a toast.
+**When** a person asks to delete a prompt, **the system shall** show a card of its own naming that prompt, with focus on Cancel, **and shall** word it differently for the person's own prompt, which goes for good, and for a house prompt, which goes for that person only. **The system shall not** let any key confirm the delete: Escape **shall** cancel, Return **shall** do nothing, and a click on the backdrop **shall** cancel. **When** the delete is taken, **the system shall** confirm it with a toast. The card's words **shall** be the prototype's: the title Delete “<name>”?, the body It goes off your shelf for good. This cannot be undone. for the person's own prompt and It goes off your shelf. It stays with everyone else. for a house prompt, the buttons Cancel and a red Delete prompt, and the toast “<name>” removed from your prompts. (chat-thread.use-the-prompt-library.t.own-delete, chat-thread.use-the-prompt-library.t.house-delete).
 
 ```rule
 id: chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete
@@ -108,10 +108,12 @@ states: []
 level: main
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.chat-composer-delete-card-words]
 examples: [chat-thread.use-the-prompt-library.x.return-does-not-delete-a-prompt]
 proofs: []
 sources:
+  - pm:answers.md "same as protoytype"
+  - proto:chat-input-v1/chat-input.html "It goes off your shelf. It stays with everyone else."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Cancel has focus by default. No key confirms the delete: Escape cancels and Return does nothing."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Its wording differs for the user's own prompts (permanent) and house prompts (removed only for the user)."
 ```
@@ -119,7 +121,7 @@ sources:
 **This is the one keyboard decision here that cannot be taken back.** Everywhere else in the feature Return commits and Escape steps back; on this card Return is deliberately inert, because the thing behind it is a permanent delete of the person's own writing.
 
 #### chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once · Nothing offers to save a prompt until a message is sent, and then once per session, on a message long enough and new
-**While** the person is writing, **the system shall not** show any way to save a prompt beside Send, and **shall not** signal anything. **When** a message is sent, **the system shall** fade in a small grey offer to keep it as a prompt under that message, with a dismiss beside it, **only** for the first message in the session of at least 22 characters and at least 4 words that is not already in the library. **When** the person accepts, **the system shall** open the create window with that message filled in. **When** the person accepts the offer, **the system shall** retire it for good. **When** the person dismisses it, **the system shall** offer it again after three weeks, on the next message that passes the same two tests, and **shall** go on doing so until it is accepted.
+**While** the person is writing, **the system shall not** put a save control beside Send, and **shall not** signal anything beyond the Save as prompt button after Improve Prompt (chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words). **When** a message is sent, **the system shall** fade in a small grey offer to keep it as a prompt under that message, with a dismiss beside it, **only** for the first message in the session of at least 22 characters and at least 4 words that is not already in the library. **When** the person accepts, **the system shall** open the create window with that message filled in. **When** the person accepts the offer, **the system shall** retire it for good. **When** the person dismisses it, **the system shall** offer it again after three weeks, on the next message that passes the same two tests, and **shall** go on doing so until it is accepted.
 
 ```rule
 id: chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once
@@ -183,7 +185,111 @@ sources:
 
 **Sharing a prompt shares the words and nothing else.** Whatever the words name is still reached as the reader, not as the owner — the PM's ruling of 2026-11-18 that every read uses the signed-in person's own permissions, which this rule leaves exactly as it was. What changes is that the gap is said out loud instead of leaving a thin answer looking like a whole one. The PRD had named the silence as a known gap in its own words.
 
+#### chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words · Save as prompt shows after Improve Prompt once the box holds 20 characters, and opens New prompt with the box's words
+**Where** the box is the one Clavia's agent answers in and its bar is not docked under a conversation, **the system shall** show Save as prompt after Improve Prompt once the box holds 20 characters or more, counted after trimming, **and shall** hide it while the box's words, trimmed, are already the body of a prompt in the person's library. **The system shall not** show it on the docked bar. **When** the person presses it, **the system shall** open the prompt window as New prompt with the box's words as its body.
+
+```rule
+id: chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words
+ears: complex
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-composer-save-as-prompt-button, q.chat-composer-bar-labels]
+examples: [chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt]
+proofs: []
+sources:
+  - pm:answers.md "12 ok , also add in prd"
+  - pm:answers.md "the + reads Add files and the @ control reads Add context"
+  - proto:chat-input-v1/chat-input.html "Save as prompt"
+```
+
+**Twenty is the prototype's number, which the answer took as it stands.** The PM's PRD had said no save button at all while the person types; q.chat-composer-bar-labels and q.chat-composer-save-as-prompt-button changed that on 2026-11-30.
+
+#### chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name · Create and Save stay greyed until the Name holds text, and no name is made up
+**While** the prompt window's Name holds no text but spaces, **the system shall** keep Create (New prompt) or Save (Edit prompt) greyed, **and shall not** make up a name. **When** Write with AI or Edit with AI fills the prompt, **the system shall not** fill or suggest the Name: the person types it.
+
+```rule
+id: chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name
+ears: state
+uses: []
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-composer-a-prompt-needs-a-name, q.chat-composer-write-with-ai-fills-the-name]
+examples: [chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt, chat-thread.use-the-prompt-library.x.a-house-prompt-is-edited-into-a-copy]
+proofs: []
+sources:
+  - pm:answers.md "save button disabled if name not given"
+  - pm:answers.md "no"
+  - fe:clavia/chat/prompts/PromptEditor.tsx "Write with AI never fills it"
+```
+
+**This replaces the PRD's line that a blank name takes the first sentence.** **Write with AI fills no Name either** (q.chat-composer-write-with-ai-fills-the-name, 2026-11-30): for a few hours that day it filled an empty Name from what was asked, and Harshal Kotti, for the PM team, took that back. chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy carried that line until 2026-11-30.
+
+#### chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing · One prompt window creates and edits, its share control turns the same window over, and Escape steps back
+**When** the prompt window opens, **the system shall** title it New prompt or Edit prompt, with a borderless Name, the prompt in a box with Write with AI (empty body) or Edit with AI (body with text) at its foot, and a foot holding the share control (the scope, Only me to begin with, and a chevron), Cancel and Create or Save. **When** the person presses the share control, **the system shall** turn the same window to Who can use this prompt? with Only me, Restricted and Everyone at <the workspace>; **when** they pick Restricted, **the system shall** turn it to the people screen, with Add people by name or email, a Who has access list that starts with the owner's row, and, while nobody is added, Only you can use this prompt for now. Add the people who should have it. **When** the person presses Escape, **the system shall** step back one screen at a time before it closes the window, and Cmd+Return **shall** save from the first screen.
+
+```rule
+id: chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing
+ears: complex
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-composer-who-has-access-rows]
+examples: [chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt]
+proofs: []
+sources:
+  - pm:request-2026-11-28-chat-composer-and-prompts.md "A single row in the prompt window shows the scope and a summary. Opening it changes the same window rather than stacking a new one."
+  - pm:request-2026-11-28-chat-composer-and-prompts.md "Cmd+Return saves. Escape steps back one screen at a time. The button reads Create or Save depending on the mode."
+  - proto:chat-input-v1/chat-input.html "Who can use this prompt?"
+  - proto:chat-input-v1/chat-input.html "Add people by name or email"
+```
+
+**The words are the prototype's; what they do is the PM's PRD.** The screen text is in section 7.
+
+#### chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast · A create, a save, a pin, an unpin and Write or Edit with AI each say so in a toast
+**When** a prompt is created, saved, pinned or unpinned, or Write with AI or Edit with AI finishes, **the system shall** show a toast: Prompt created., Prompt saved., Pinned to the top., Unpinned., Prompt written and Prompt updated, in that order.
+
+```rule
+id: chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-composer-prompt-toasts]
+examples: [chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt]
+proofs: []
+sources:
+  - pm:answers.md "same as prototype"
+  - pm:request-2026-11-28-chat-composer-and-prompts.md "Pin and unpin are remembered and confirmed with a toast."
+  - proto:chat-input-v1/chat-input.html "Pinned to the top."
+```
+
 ## 3. Examples
+
+```example
+id: chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt
+rules: [chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words, chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name, chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing, chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast]
+case: empty-input
+states: []
+given:
+  - Grace is on New Chat with an empty box, and no prompt in her library has the words she is about to type
+when: she types "Check the Acme MSA for termination", presses Save as prompt, presses Only me, picks Restricted, presses Escape twice, types the name Acme termination and presses Create
+then:
+  - Save as prompt was not on the bar until her words reached 20 characters, and then it sat after Improve Prompt
+  - the window was titled New prompt, its body held her words, and Create stayed greyed while the Name was empty
+  - Only me turned the same window to Who can use this prompt?, and Restricted turned it to the people screen, which said Only you can use this prompt for now. Add the people who should have it.
+  - each Escape stepped back one screen, and the window stayed open on New prompt
+  - Create saved it and the toast read Prompt created.; with the same words in the box, Save as prompt is hidden now
+proof: none
+```
 
 ```example
 id: chat-thread.use-the-prompt-library.x.a-prompt-opens-with-its-first-blank-selected
@@ -202,7 +308,7 @@ proof: none
 
 ```example
 id: chat-thread.use-the-prompt-library.x.a-house-prompt-is-edited-into-a-copy
-rules: [chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy]
+rules: [chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy, chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name]
 case: none
 states: []
 given:
@@ -211,7 +317,7 @@ when: Tom edits it, clears its name, and saves
 then:
   - his edit is saved as his own copy and shows in that prompt's place for him
   - the firm's prompt is unchanged for everybody else
-  - his copy is named after its first sentence, because he left the name blank
+  - while the name was blank Save stayed greyed, so he typed a name before saving
 proof: none
 ```
 
@@ -225,7 +331,7 @@ given:
 when: she opens its sharing row, picks Restricted, adds Tom, then switches back to Only me, then opens it again
 then:
   - the sharing screens change the same window rather than stacking new ones, and the draft is never lost
-  - the Who has access list named Grace as Owner and Tom as Can use, each with a remove
+  - the Who has access list named Grace as Owner and showed Tom by his name and email, with a remove and no Can use label
   - switching to Only me kept Tom on the Restricted list, so picking Restricted again still has him
   - Tom may use the prompt and may not edit it, and no link to it exists for anyone outside the firm
 proof: none
@@ -242,8 +348,9 @@ when: Grace asks to delete hers and presses Return, then Escape; and Tom asks to
 then:
   - the card names Acme renewal check, focus is on Cancel, the Return does nothing, and the Escape cancels
   - clicking the backdrop would have cancelled too
-  - Tom's card says the house prompt is removed for him only, in different words from Grace's, whose own prompt would go for good
-  - a toast confirms it once a delete is really taken
+  - Grace's card reads Delete “Acme renewal check”? and It goes off your shelf for good. This cannot be undone., with Cancel and a red Delete prompt
+  - Tom's card reads It goes off your shelf. It stays with everyone else.
+  - once a delete is really taken, the toast reads “Acme renewal check” removed from your prompts.
 proof: none
 ```
 
@@ -256,7 +363,7 @@ given:
   - Grace has just opened Clavia, and nothing in her library matches what she is about to write
 when: she sends thanks, then sends a four-line question about the Acme renewal, then sends another long question
 then:
-  - nothing offered to save a prompt while she typed, and there was no save button beside Send
+  - nothing beside Send offered to save a prompt while she typed; only Save as prompt, after Improve Prompt, showed once her words reached 20 characters
   - thanks got no offer: it is under 22 characters and under 4 words
   - the Acme question got the grey offer under her own message, with a dismiss beside it, and it was drawn while Clavia was still writing its reply — the offer waits for the send, not for the reply to land, and the running reply goes on drawing into its own position untouched
   - she dismissed it, and the second long question got no offer; the offer comes back three weeks later, on the next message that passes the same two tests, and goes on coming back until she accepts it
@@ -316,15 +423,19 @@ exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-sto
 | chat-thread.use-the-prompt-library.k.part-done | part-done | n/a: nothing writes, so nothing can stop half written |
 | chat-thread.use-the-prompt-library.k.outside | outside | n/a: nothing leaves the workspace; a prompt is shared only inside the firm, with no link for anybody outside it |
 | chat-thread.use-the-prompt-library.k.time | time | chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once |
-| chat-thread.use-the-prompt-library.k.empty-input | empty-input | chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy |
+| chat-thread.use-the-prompt-library.k.empty-input | empty-input | chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name |
 | chat-thread.use-the-prompt-library.k.deleted-link | deleted-link | chat-thread.use-the-prompt-library.r.a-shared-prompt-says-what-the-reader-could-not-reach |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.use-the-prompt-library.t.who-has-access | n/a: no screen id yet; the sharing screens are not in the screens inventory | Can use, beside each person on the Who has access list | exactly right, and deliberately so: a person a prompt is shared with may use it and may not edit it, and the row says only the thing they may do. Since dec.2026-11-28.a-prompt-is-one-record-with-an-audience it is one record they are reading, so the owner's later edits reach them while Can use stays true | chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit | yes |
-| chat-thread.use-the-prompt-library.t.nobody-yet | n/a: no screen id yet; the sharing screens are not in the screens inventory | Nobody yet - choose who, when Restricted has no people on it | right: the scope is set and the list is empty, so the prompt reaches nobody but its owner, and the line says to pick somebody rather than claiming it is shared. The list it fills is the one record's audience, per dec.2026-11-28.a-prompt-is-one-record-with-an-audience | chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit | yes |
-| chat-thread.use-the-prompt-library.t.house-delete | n/a: no screen id yet; the delete card is not in the screens inventory | the house-prompt wording, that it is removed for this person only | right, and the reason the card has two wordings: a house prompt is the firm's, so one person's delete cannot take it from everybody | chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete | yes |
+| chat-thread.use-the-prompt-library.t.who-has-access | screen.composer.prompt-people | each person's name and email on the Who has access list, with no Can use label (Can use until 2026-11-30; pm:answers.md "OK") | right: a person a prompt is shared with may use it and may not edit it, which the rule says and the row need not; it is one record they read, per dec.2026-11-28.a-prompt-is-one-record-with-an-audience | chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit | yes |
+| chat-thread.use-the-prompt-library.t.nobody-yet | screen.composer.prompt-people | Only you can use this prompt for now. Add the people who should have it., when Restricted has no people on it (the PRD's Nobody yet - choose who) | right: the scope is set and the list is empty, so the prompt reaches nobody but its owner, and the line says to pick somebody rather than claiming it is shared. The list it fills is the one record's audience, per dec.2026-11-28.a-prompt-is-one-record-with-an-audience | chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit | yes |
+| chat-thread.use-the-prompt-library.t.house-delete | screen.composer.prompt-delete | It goes off your shelf. It stays with everyone else. | right, and the reason the card has two wordings: a house prompt is the firm's, so one person's delete cannot take it from everybody | chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete | yes |
+| chat-thread.use-the-prompt-library.t.own-delete | screen.composer.prompt-delete | Delete “<name>”? over It goes off your shelf for good. This cannot be undone., with Cancel and a red Delete prompt | right: the person's own prompt is deleted for good | chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete | yes |
+| chat-thread.use-the-prompt-library.t.delete-toast | screen.composer.prompt-delete | “<name>” removed from your prompts. | right: shown once the delete is taken | chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete | yes |
+| chat-thread.use-the-prompt-library.t.toasts | screen.composer.prompt-save | Prompt created., Prompt saved., Pinned to the top., Unpinned., Prompt written, Prompt updated | right: each after the change it names | chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast | yes |
+| chat-thread.use-the-prompt-library.t.who-can-use | screen.composer.prompt-share | Who can use this prompt?, over Only me (Nobody else can see it), Restricted (Only the people you choose) and Everyone at <the workspace> (Anyone signed in to your workspace) | right: the three scopes | chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing | yes |
 
 ## 8. Open questions
 The questions this page waits on are on [feature-chat-composer.md](../feature-chat-composer.md): what a saved prompt is stored as, the name clash a shared copy of a house prompt can make, and who may replace a house prompt for everyone.

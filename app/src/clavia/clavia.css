@@ -6966,6 +6966,11 @@ body > .cc-panel {
 .rqp-word-paused-steps { padding-left: 20px; list-style: decimal; }
 .rqp-word-paused-steps li + li { margin-top: 4px; }
 [data-slot="tooltip-content"].cv-tip.cv-tip--lines { max-width: 320px; white-space: pre-line; }
+/* TruncatedText (shared/TruncatedText.tsx): words cut with "…", the whole text in the tooltip only when cut;
+   drawn over menus and windows */
+.cv-trunc { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-trunc-lines { display: -webkit-box; -webkit-box-orient: vertical; min-width: 0; overflow: hidden; }
+[data-slot="tooltip-content"].cv-tip.cv-tip--full { z-index: 300; overflow-wrap: anywhere; }
 /* the signing dialogs: Void and Edit, Change signer */
 .rqg-void { width: min(480px, calc(100vw - 32px)); }
 .rqg-void-lead { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--text-soft); }

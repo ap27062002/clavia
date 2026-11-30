@@ -32,9 +32,14 @@ export interface TagKindList {
   total: number
 }
 
-/** The resource kinds in the PM's tab order, with the heading and the one-word name each wears. */
+/**
+ * The resource kinds @ and Add context list, in tab order, with the heading and the one-word name
+ * each wears. Web is not one of them: the chat input prototype (prototype/chat-input-v1, LB-1562)
+ * offers Web search only as a tool in the Add menu, never in the @ menu or the sources window, so
+ * the PM's "Tabs: All, Web, …" (feat.chat-composer.scope.source-picker) is overruled here on
+ * Harshal's ask to match the prototype.
+ */
 export const TAG_KINDS: readonly { kind: TagKind; label: string; one: string }[] = [
-  { kind: 'web', label: 'Web', one: 'Web' },
   { kind: 'playbook', label: 'Playbooks', one: 'Playbook' },
   { kind: 'template', label: 'Templates', one: 'Template' },
   { kind: 'review-table', label: 'Review tables', one: 'Review table' },
@@ -66,7 +71,7 @@ export interface TagSection {
 
 /** How many of each kind the @ menu shows under its heading. */
 export const MENU_PER_KIND = 2
-/** How many of each kind the Source picker's All tab shows: a sample, not an inventory. */
+/** How many of each kind the Source picker's All tab shows: the three most recent (Harshal, 2026-11-30). */
 export const ALL_PER_KIND = 3
 
 /**
@@ -94,13 +99,14 @@ export type SourceList =
   | { mode: 'flat'; items: TagItem[]; showKind: boolean }
 
 /**
- * The Source picker's list. A search returns one flat list across every kind with the kind on
- * the right, whichever tab is open; with nothing typed, All shows three of each kind under
- * headings and a kind's tab shows all of that kind.
+ * The Source picker's list. A search returns one flat list with the kind on the right, across
+ * every kind on All and within the open tab's kind otherwise, as the prototype's openSources does;
+ * with nothing typed, All shows three of each kind under headings and a kind's tab shows all of it.
  */
 export function sourceList(kinds: readonly TagKindList[], tab: SourceTab, query: string): SourceList {
   if (norm(query)) {
-    return { mode: 'flat', items: kinds.flatMap((k) => k.items.filter((i) => matchesQuery(i, query))), showKind: true }
+    const within = tab === 'all' ? kinds : kinds.filter((k) => k.kind === tab)
+    return { mode: 'flat', items: within.flatMap((k) => k.items.filter((i) => matchesQuery(i, query))), showKind: true }
   }
   if (tab === 'all') {
     return {
@@ -114,10 +120,14 @@ export function sourceList(kinds: readonly TagKindList[], tab: SourceTab, query:
 /** The rows a list draws, in order, for arrow keys to walk. */
 export const listRows = (list: SourceList): TagItem[] => (list.mode === 'flat' ? list.items : list.sections.flatMap((s) => s.items))
 
-/** The picker's confirm button. */
+/** The picker's confirm button, in the prototype's words: disabled at none, and counting from two. */
 export function sourceConfirmLabel(n: number): string {
-  if (n <= 0) return 'Use none'
-  return n === 1 ? 'Use 1 source' : `Use ${n} sources`
+  return n > 1 ? `Add ${n} to chat` : 'Add to chat'
+}
+
+/** The footer's line left of the buttons: how many are picked, and nothing while none is. */
+export function sourceSummary(n: number): string {
+  return n > 0 ? `${n} selected` : ''
 }
 
 /** A person's row: their name, else their email, else nothing (no made-up name). */
@@ -249,7 +259,8 @@ export function useSourceSearch({
   const [pending, setPending] = useState(false)
   const [more, setMore] = useState(false)
   const turn = useRef(0)
-  const kindsKey = kinds?.join(',') ?? ''
+  // no kinds named asks for every listed kind, so the search never reads Web
+  const kindsKey = (kinds ?? TAG_KINDS.map((k) => k.kind)).join(',')
   const q = query.trim()
   const ask = useMemo(
     () => ({ query: q, kinds: kindsKey ? kindsKey.split(',').map((k) => searchKindOf(k as TagKind)) : undefined, perKind, chatId }),

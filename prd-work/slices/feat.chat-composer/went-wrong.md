@@ -11,3 +11,4 @@ slice: feat.chat-composer
 | write-proofs | P28 long-content | todo.536609 |
 | write-proofs | SKILL.md step 3 rounds | todo.961795 |
 | write-proofs | - | none |
+| write-proofs | P24 / prove agreed_hash | todo.483992 |

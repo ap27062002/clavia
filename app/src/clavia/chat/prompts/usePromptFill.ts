@@ -2,9 +2,10 @@
 // next keystroke replaces it; a prompt with none leaves the caret at its end
 // (chat-thread.use-the-prompt-library.r.using-a-prompt-selects-its-first-placeholder).
 import { useCallback, type RefObject } from 'react'
+import type { TextBox } from '@/clavia/chat/input/textBox'
 import { firstPlaceholder } from '@/data/prompts'
 
-export function usePromptFill(box: RefObject<HTMLTextAreaElement | null>, setText: (t: string) => void) {
+export function usePromptFill(box: RefObject<TextBox | null>, setText: (t: string) => void) {
   return useCallback(
     (body: string) => {
       setText(body)

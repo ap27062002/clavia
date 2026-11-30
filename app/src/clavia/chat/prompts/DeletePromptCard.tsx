@@ -1,6 +1,6 @@
 // Deleting a prompt (chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete): a card
-// of its own naming the prompt, worded for the person's own prompt (gone for good) or a house or
-// shared one (gone for them only). Cancel has the focus, and NO key confirms: Escape cancels and
+// of its own naming the prompt, worded and drawn as the chat input prototype's (.dc): for the
+// person's own prompt (gone for good) or a house or shared one (gone from their shelf only). Cancel has the focus, and NO key confirms: Escape cancels and
 // Return does nothing, even on a focused Delete; a click on the backdrop cancels. Only a click on
 // Delete deletes, and a toast confirms it.
 import { useRef, useState } from 'react'
@@ -22,7 +22,7 @@ export default function DeletePromptCard({ prompt, onClose }: { prompt: Prompt; 
     try {
       const removed = await writes.remove(prompt.id)
       promptEvent('prompt_deleted', { removed })
-      toast(removed === 'hidden' ? `Removed “${prompt.name}” from your prompts` : `Deleted “${prompt.name}”`)
+      toast(words.done)
     } catch (e) {
       toast.error(failureMessage(e, 'The prompt could not be deleted.'))
     } finally {
@@ -32,7 +32,7 @@ export default function DeletePromptCard({ prompt, onClose }: { prompt: Prompt; 
   }
 
   return (
-    <ClaviaDialog label={words.title} className="pb-confirm prd-card" role="alertdialog" busy={busy} onClose={onClose}>
+    <ClaviaDialog label={words.title} className="prd-card" dimClassName="prw-dim" role="alertdialog" busy={busy} onClose={onClose}>
       {(close) => (
         <div
           // Return (and Space on a focused button) confirms nothing on this card
@@ -43,16 +43,16 @@ export default function DeletePromptCard({ prompt, onClose }: { prompt: Prompt; 
             }
           }}
         >
-          <h2 className="pb-dlg-t">{words.title}</h2>
-          <p className="pb-confirm-lead">{words.lead}</p>
-          <footer className="pb-confirm-foot">
-            <button className="pb-btn" type="button" autoFocus disabled={busy} onClick={close}>
+          <b className="prd-t">{words.title}</b>
+          <p className="prd-p">{words.lead}</p>
+          <div className="prd-r">
+            <button className="prw-cbtn" type="button" autoFocus disabled={busy} onClick={close}>
               Cancel
             </button>
-            <button className="pb-btn pb-btn--danger" type="button" disabled={busy} onClick={() => void take()}>
-              {busy ? 'Deleting…' : words.action}
+            <button className="prw-cbtn red" type="button" disabled={busy} onClick={() => void take()}>
+              {words.action}
             </button>
-          </footer>
+          </div>
         </div>
       )}
     </ClaviaDialog>

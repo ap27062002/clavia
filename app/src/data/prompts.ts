@@ -119,6 +119,15 @@ export function libraryRows(pages: readonly { pinned: Prompt[]; rest: Prompt[] }
   return { pinned, rest }
 }
 
+/**
+ * What Save answers, as the screen uses it: the saved name (the server names a blank one after its
+ * first sentence, so the name sent is only the fallback) and the saved prompt, or null when the
+ * answer carries no id.
+ */
+export function savedOf(raw: unknown, sentName: string): { name: string; prompt: Prompt | null } {
+  return { name: str((raw as { name?: unknown } | undefined)?.name) || sentName, prompt: toPrompt(raw) }
+}
+
 /** The first `[placeholder]` in a prompt, as the range to select, or null when there is none. */
 export function firstPlaceholder(body: string): { from: number; to: number } | null {
   const m = /\[[^\]\n]+\]/.exec(body)
@@ -155,15 +164,17 @@ export const SCOPE_LABEL: Record<PromptScope, string> = {
   EVERYONE: 'Everyone at the workspace',
 }
 
-/** The delete card's words: an own prompt goes for good, a house or shared one only for this person. */
-export function deleteWording(p: Pick<Prompt, 'name' | 'isOwner'>): { title: string; lead: string; action: string } {
-  return p.isOwner
-    ? { title: 'Delete this prompt?', lead: `“${p.name}” will be deleted for good. This cannot be undone.`, action: 'Delete' }
-    : {
-        title: 'Remove this prompt?',
-        lead: `“${p.name}” will be removed from your library only. Everyone else keeps it.`,
-        action: 'Remove',
-      }
+/**
+ * The delete card's words, as the chat input prototype writes them: an own prompt goes for good, a
+ * house or shared one only from this person's shelf.
+ */
+export function deleteWording(p: Pick<Prompt, 'name' | 'isOwner'>): { title: string; lead: string; action: string; done: string } {
+  return {
+    title: `Delete “${p.name}”?`,
+    lead: p.isOwner ? 'It goes off your shelf for good. This cannot be undone.' : 'It goes off your shelf. It stays with everyone else.',
+    action: 'Delete prompt',
+    done: `“${p.name}” removed from your prompts.`,
+  }
 }
 
 /** The library's search, as the server is sent it: trimmed, and short enough to be a search. */
@@ -283,8 +294,7 @@ export function usePromptWrites() {
     save: async (input: SaveInput) => {
       const a = await save.call(input)
       refresh()
-      // the saved name: the server names a blank one after its first sentence
-      return str((a.prompt as { name?: unknown } | undefined)?.name) || input.name
+      return savedOf(a.prompt, input.name)
     },
     pin: async (id: string, pinned: boolean) => {
       await pin.call({ id, pinned })

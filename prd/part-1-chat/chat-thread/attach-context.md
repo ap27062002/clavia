@@ -31,7 +31,7 @@ It came out of chat-thread.compose-an-ask when that page was split on 2026-11-29
 ## 2. Rules
 
 #### chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves · The bar is Add, Tag, Improve Prompt, a gap, Dictate and Send, and nothing moves as the person types
-**Where** the composer is drawn, **the system shall** put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, **shall** keep Send at the far right, and **shall not** move any control while the person types or while the box grows. Hovering a control tints its background, and the tint **shall** stay while that control's menu is open. **When** a conversation has started, **the system shall** dock the bar: Add, Improve Prompt and the prompt library move to a line underneath, and the box keeps the text, the mic and Send.
+**Where** the composer is drawn, **the system shall** put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, **shall** keep Send at the far right, and **shall not** move any control while the person types or while the box grows. Hovering a control tints its background, and the tint **shall** stay while that control's menu is open. **When** a conversation has started, **the system shall** dock the bar: Add, Improve Prompt and the prompt library move to a line underneath, and the box keeps the text, the mic and Send. **Where** the box is the one Clavia's agent answers in, **the system shall** draw the first-turn bar as Add files (+), Add context, Improve Prompt, Save as prompt (only while chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words lets it), the gap and Send, **and shall not** draw Dictate or the Auto model picker on any bar. **When** a conversation has started in that box, **the system shall** dock it with Add files (+), Add context, Improve Prompt and Prompts on the line underneath, in that order, and no Save as prompt there, **and shall** keep the text and Send in the box, with no mic.
 
 ```rule
 id: chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves
@@ -41,18 +41,22 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-11-28.the-new-composer-replaces-the-old-one
-questions: [q.chat-composer-replaces-the-model-picker-and-apps]
+questions: [q.chat-composer-replaces-the-model-picker-and-apps, q.chat-composer-bar-labels, q.chat-composer-save-as-prompt-button, q.chat-composer-dictate-and-model-picker]
 examples: [chat-thread.attach-context.x.the-bar-docks-once-a-conversation-starts]
 proofs: []
 sources:
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Send stays at the far right, and controls don't move while the user types."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Once a conversation starts, the composer docks: Add, Improve Prompt and the Prompt Library move to a line underneath, and the box keeps the text, the mic and Send."
+  - pm:answers.md "the + reads Add files and the @ control reads Add context"
+  - pm:answers.md "12 ok , also add in prd"
+  - pm:answers.md "off for now"
+  - proto:chat-input-v1/chat-input.html ".chdock #svp{display:none!important}"
 ```
 
-**Settled on 2026-11-28: this bar is the bar.** The PM replaced the old box with it and took the model picker and the Apps menu out (dec.2026-11-28.the-new-composer-replaces-the-old-one), so these six controls are all of it. chat-thread.ask.r.the-model-choice-never-reaches-the-turn and chat-thread.ask.r.the-apps-menu-connects-nothing are removed with them, and q.chat-model-picker-does-nothing is answered by the same ruling. **The order is the whole rule.** A bar whose controls shift as the box grows is a bar whose Send gets mis-pressed, which on this surface sends a half-written question. The model picker and the Apps menu the book already describes beside this box are named nowhere in the PRD, and whether this bar replaces them is q.chat-composer-replaces-the-model-picker-and-apps — a one-way door, because taking the picker out closes q.chat-model-picker-does-nothing with it.
+**Changed on 2026-11-30 (Atlas LB-1562).** Apoorva Ankit let the bar carry the chat input prototype's labels and a Save as prompt control (q.chat-composer-bar-labels), and Harshal Kotti, for the PM team, put Save as prompt after Improve Prompt (q.chat-composer-save-as-prompt-button) and kept Dictate and the Auto model picker off (q.chat-composer-dictate-and-model-picker). **Settled on 2026-11-28: this bar is the bar.** The PM replaced the old box with it and took the model picker and the Apps menu out (dec.2026-11-28.the-new-composer-replaces-the-old-one), so these six controls are all of it. chat-thread.ask.r.the-model-choice-never-reaches-the-turn and chat-thread.ask.r.the-apps-menu-connects-nothing are removed with them, and q.chat-model-picker-does-nothing is answered by the same ruling. **The order is the whole rule.** A bar whose controls shift as the box grows is a bar whose Send gets mis-pressed, which on this surface sends a half-written question. The model picker and the Apps menu the book already describes beside this box are named nowhere in the PRD, and whether this bar replaces them is q.chat-composer-replaces-the-model-picker-and-apps — a one-way door, because taking the picker out closes q.chat-model-picker-does-nothing with it.
 
 #### chat-thread.attach-context.r.every-attachment-is-the-same-chip · A file or source becomes the same chip whatever it came from, and Backspace at the start takes the last one off
-**When** a person attaches anything from the Add menu — a file or folder from their disk, a document from the Repository, or a file from SharePoint, Google Drive, OneDrive or Dropbox — **the system shall** put it in the box as the same chip, with nothing on it naming which origin it came from, **and shall** show a toast with the count when several arrive at once. **When** the person presses Backspace with the cursor at the start of the box, **the system shall** remove the last chip.
+**When** a person attaches anything from the Add menu — a file or folder from their disk, a document from the Repository, or a file from SharePoint, Google Drive, OneDrive or Dropbox — **the system shall** put it in the chip row above the box as the same chip, with nothing on it naming which origin it came from; a tagged playbook, template, review table or artifact is not a chip there but a pill in the words (chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words), **and shall** show a toast with the count when several arrive at once. **When** the person presses Backspace with the cursor at the very start of the box and no text selected, an empty box included, **the system shall** take off the one chip added last above the box, whatever its kind, and leave the words as they are (dec.2026-11-29.backspace-takes-off-the-chip-added-last).
 
 ```rule
 id: chat-thread.attach-context.r.every-attachment-is-the-same-chip
@@ -62,12 +66,14 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.chat-composer-tags-inline-or-chips]
 examples: [chat-thread.attach-context.x.a-drive-file-and-a-repository-paper-look-alike]
 proofs: []
 sources:
+  - pm:answers.md "only the attachment will go like cheap over the box"
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Every selection lands in the box as the same chip, whatever its source."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Pressing Backspace at the start of the box removes the last attached pill."
+  - fe:clavia/chat/Composer.tsx "backspace at the very start takes off the last chip in the row"
 ```
 
 **One chip is the point of the Add menu.** The person picked a place because that is where the paper was, not because they want the box to keep saying so. What the upload will accept is still open and is a cost and safety question as much as a product one: anything goes today, which the PRD names as a gap (q.chat-composer-which-file-types-upload-accepts).
@@ -94,7 +100,7 @@ sources:
 ```
 
 #### chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard · Menus open downward and pin when space is short, Escape steps back before it closes, and every list takes the arrows, Enter and Escape
-**When** a menu or a picker in this feature opens, **the system shall** open it downward, **and shall**, where the window is too short, pin it to a place that fits and scroll inside itself rather than flipping upward. **The system shall** narrow a list with tabs rather than filters, **shall** put All first showing a sample rather than a full inventory, and **shall** right-align a count beside what it counts, with no coloured badges anywhere. In every list **the system shall** move the focus with the arrow keys, keep the focused row scrolled into view, select on Enter, and step back on Escape before it closes anything, showing no key hints on screen. **Where** the person's system asks for reduced motion, **the system shall** turn off every animation in this feature, the crossfade and the gold flash included.
+**When** a menu or a picker in this feature opens, **the system shall** open it downward, **and shall**, where the window is too short, pin it to a place that fits and scroll inside itself rather than flipping upward. **The system shall** narrow a list with tabs rather than filters, **shall** put All first showing a sample rather than a full inventory (in the Add context window, the three most recent of each kind, chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked), and **shall** right-align a count beside what it counts, with no coloured badges anywhere. In every list **the system shall** move the focus with the arrow keys, keep the focused row scrolled into view, select on Enter, and step back on Escape before it closes anything, showing no key hints on screen. **Where** the person's system asks for reduced motion, **the system shall** turn off every animation in this feature, the crossfade and the gold flash included.
 
 ```rule
 id: chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard
@@ -111,6 +117,7 @@ sources:
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Menus always open downward, pinning and scrolling when space is short."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Escape steps back before it closes. Arrow keys, Enter and Escape work in every list, with no on-screen key hints."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "prefers-reduced-motion turns off all animations."
+  - pm:answers.md "So only the recent three items of each kind."
 ```
 
 **Written as cross-cutting, so a page that breaks one of these is wrong rather than different.** The reduced-motion line matters more here than it looks: the feature uses motion to say that something worked — the crossfade after a rewrite, the gold flash after Write with AI — so switching motion off must leave the result visible, not silent.
@@ -126,9 +133,10 @@ given:
   - Grace is on the home screen with an empty box
 when: she types a long question that wraps to three lines, then sends it and looks at the box again
 then:
-  - while she types, Add, Tag and Improve Prompt stay where they were and Send stays at the far right
+  - the bar reads Add files, Add context and Improve Prompt, with no Dictate and no model picker, and Save as prompt appears after Improve Prompt once her words reach 20 characters
+  - while she types, Add files, Add context, Improve Prompt and Save as prompt stay where they were and Send stays at the far right
   - hovering Improve Prompt tints it, and the tint stays while its menu is open
-  - after the send, the box keeps the text area, the mic and Send, and Add, Improve Prompt and Prompts have moved to a line underneath
+  - after the send, the box keeps the text area and Send, with no mic, and Add files, Add context, Improve Prompt and Prompts have moved, in that order, to a line underneath, with no Save as prompt there
 proof: none
 ```
 
@@ -141,9 +149,9 @@ given:
   - Grace has the box open and nothing attached
 when: she adds the Acme MSA from the Repository, then three files from Google Drive, then presses Backspace with the cursor at the start
 then:
-  - the MSA and the three Drive files are four chips of one shape, and none of them says where it came from
+  - the MSA and the three Drive files are four chips of one shape in the row above the box, and none of them says where it came from
   - a toast names the count when the three arrive together
-  - the Backspace takes off the last chip and leaves the other three
+  - the Backspace takes off the chip added last, one of the Drive files, and leaves the other three
 proof: none
 ```
 

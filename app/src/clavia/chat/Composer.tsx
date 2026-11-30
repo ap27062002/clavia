@@ -10,7 +10,7 @@
 // taken off; and Add from SharePoint, on the organization's connection. Each row shows as there: only when the
 // agent offers it, or the tenant has what it needs. Only those four of its rows are wanted here
 // (Harshal Kotti, 2026-10-31).
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { SendArrow } from '@/clavia/icons'
 import { SEED_PROJECTS } from '@/clavia/data/projects'
@@ -61,6 +61,15 @@ import {
 import { useComposerEvent } from '@/data/composerEvents'
 import RepositoryPicker from '@/clavia/chat/RepositoryPicker'
 import SourcePicker, { TagKindIcon } from '@/clavia/chat/SourcePicker'
+import { initialsOf, PickIcon } from '@/clavia/chat/input/kindMarks'
+import RichInput, { type RichInputHandle } from '@/clavia/chat/input/RichInput'
+import SaveAsPrompt from '@/clavia/chat/prompts/SaveAsPrompt'
+import ContextChips from '@/clavia/chat/input/ContextChips'
+import { chipTarget, chipsFrom } from '@/clavia/chat/input/chipsFrom'
+import { atTrigger, editPlain, fromPlain, mentionsOf, plainText, replaceRange, slashTrigger } from '@/clavia/chat/input/richDoc'
+import { fromImproveText, toImproveInput } from '@/clavia/chat/input/improveWire'
+import { textareaBox, type TextBox } from '@/clavia/chat/input/textBox'
+import type { Doc, Mention } from '@/clavia/chat/input/types'
 import { tagMenu, tagMentions, useTagSources, type TagItem } from '@/clavia/chat/tagSources'
 import { useTagWait } from '@/clavia/chat/tagWait'
 import { useRepositoryToChat } from '@/clavia/chat/useRepositoryToChat'
@@ -68,6 +77,7 @@ import PromptLibrary from '@/clavia/chat/prompts/PromptLibrary'
 import { useSaveOffer } from '@/clavia/chat/prompts/SaveOffer'
 import { usePromptFill } from '@/clavia/chat/prompts/usePromptFill'
 import { composerEventsFor, setPromptEventSink } from '@/data/prompts'
+import { TruncatedText } from '@/clavia/shared/TruncatedText'
 
 /* icons in the house style — 24 grid, 1.7 stroke, round caps */
 const PI = {
@@ -269,7 +279,15 @@ export default function Composer({
    *  Projects ask box) sends no metrics, and Improve Prompt counts it a new chat */
   surface?: ImproveSurface
 }) {
-  const [text, setText] = useState('')
+  // what the box holds: words, and where an agent answers the pills inside them (input/richDoc.ts).
+  // The doc is the one truth, so a pill is the item that was put there, wherever its words go; the
+  // plain text (a pill as `@<label>`) is read from it for everything that reads words
+  const [doc, setDoc] = useState<Doc>([])
+  const text = useMemo(() => plainText(doc), [doc])
+  // an edit made on the words alone keeps the pills it did not touch, by place, never by label
+  const setText = useCallback((next: string) => setDoc((d) => editPlain(d, next)), [])
+  // words that replace the box (a prompt from the library) carry no pills
+  const replaceText = useCallback((next: string) => setDoc(fromPlain(next)), [])
   const [pills, setPills] = useState<Pill[]>([])
   const [srcs, setSrcs] = useState({ web: false, deep: false })
   // the order chips arrived in, pills, sources and files alike: Backspace at the start takes off the
@@ -277,6 +295,7 @@ export default function Composer({
   const seq = useRef(0)
   const srcAt = useRef<Partial<Record<'web' | 'deep', number>>>({})
   const fileAt = useRef(new Map<string, number>())
+  const toolAt = useRef(new Map<ComposerTool, number>())
   const [plusOpen, setPlusOpen] = useState(false)
   const [casc, setCasc] = useState<Cascade | null>(null)
   const [cascQuery, setCascQuery] = useState('')
@@ -290,7 +309,7 @@ export default function Composer({
   const [shake, setShake] = useState(0)
   const [landings, setLandings] = useState(0)
   const improvedText = useRef<string | null>(null)
-  const beforeImprove = useRef<string | null>(null)
+  const beforeImprove = useRef<Doc | null>(null)
   // the press whose answer is awaited; a late answer, or one for a box that is gone, is dropped
   const improveRun = useRef(0)
   useEffect(() => () => void (improveRun.current += 1), [])
@@ -302,7 +321,12 @@ export default function Composer({
     if (surface) setPromptEventSink((e, detail) => composerEventsFor(e, detail).forEach((name) => sendEvent(name, detail)))
   }, [surface, sendEvent])
 
-  const box = useRef<HTMLTextAreaElement>(null)
+  // the box: a <textarea>, or, where an agent answers, the prototype's box with its pills inside
+  // the text (prototype/chat-input-v1, LB-1562). Both are a TextBox in plain-text offsets
+  const box = useRef<TextBox | null>(null)
+  const rich = useRef<RichInputHandle>(null)
+  // where the @ was when its menu's View all opened the sources window: the picks go there
+  const pickAt = useRef<number | null>(null)
   const plusWrap = useRef<HTMLSpanElement>(null)
   const plusBtn = useRef<HTMLButtonElement>(null)
   const menuEl = useRef<HTMLDivElement>(null)
@@ -310,7 +334,7 @@ export default function Composer({
   const cascTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   // the prompt library (chat-thread.use-the-prompt-library): using a prompt fills the box; a sent
   // message may be offered as a prompt under it
-  const fillPrompt = usePromptFill(box, setText)
+  const fillPrompt = usePromptFill(box, replaceText)
   const saveOffer = useSaveOffer()
 
   // the enterprise chat's + menu, when an agent answers here
@@ -359,7 +383,7 @@ export default function Composer({
   const putCaret = (at: number) =>
     requestAnimationFrame(() => {
       const b = box.current
-      if (b && document.activeElement === b) b.setSelectionRange(at, at)
+      if (b && document.activeElement === b.el) b.setSelectionRange(at, at)
     })
   const dictation = useDictation({
     onResult: (transcript) => {
@@ -435,7 +459,7 @@ export default function Composer({
   const drafted = dictation.listening ? splitAtDraft(text, draft) : null
   // the copy that draws the draft sits exactly over the text box, scrolled with it
   useLayoutEffect(() => {
-    const b = box.current
+    const b = box.current?.el
     const m = mirror.current
     if (!drafted || !b || !m) return
     const cs = getComputedStyle(b)
@@ -461,7 +485,8 @@ export default function Composer({
   // narrow (a canvas opening beside the thread) is kept once it widens; and when a mode chip
   // comes or goes, as `.hasmode` changes the box's padding
   useLayoutEffect(() => {
-    const el = box.current
+    // the copilot box grows itself, smoothly, as the prototype's does (RichInput)
+    const el = cp ? null : box.current?.el
     if (!el) return
     const fit = () => {
       el.style.height = 'auto'
@@ -610,6 +635,11 @@ export default function Composer({
     // a skill picked with "/" is no word in the line: it rides by its id, and its "/name" leads the
     // words (chat-thread.ask.r.pills-are-flattened-into-the-text, r.a-picked-skill-is-loaded)
     const skillChips = sorted.filter((p) => p.skillId)
+    // the pills inside the text are tags too: their words stay where the person put them; exactly
+    // the pills in the box go, each item once
+    const sentDoc = doc
+    const sentMentions = cp ? mentionsOf(doc) : []
+    const tagged = [...sorted, ...sentMentions.map((m) => ({ tagId: `${m.kind}:${m.id}`, label: m.label }))]
     const skillIds = skillChips.map((p) => p.skillId!)
     const extra: ComposerExtra | undefined = cp
       ? {
@@ -619,7 +649,7 @@ export default function Composer({
           ...(skillIds.length ? { skillIds } : {}),
           // the tagged playbooks, templates and artifacts by type and id, for the agent to read; the
           // words below still name them (chat-thread.tag-in-an-ask)
-          ...(tagMentions(sorted).length ? { mentions: tagMentions(sorted) } : {}),
+          ...(tagMentions(tagged).length ? { mentions: tagMentions(tagged) } : {}),
         }
       : undefined
     const words = [...skillChips.map((p) => p.label), t].filter(Boolean).join(' ')
@@ -628,7 +658,7 @@ export default function Composer({
     const sent = onSend(m ? `${m} — ${words}` : words, extra)
     if (sent === false) return
     // counts only, never the words (data/composerEvents.ts), and only for a send that was taken
-    const counts = { surface, attachments: files.files.length, tags: sorted.filter((p) => p.kind === 'tag').length, sources: sorted.filter((p) => p.kind === 'src').length }
+    const counts = { surface, attachments: files.files.length, tags: sorted.filter((p) => p.kind === 'tag').length + sentMentions.length, sources: sorted.filter((p) => p.kind === 'src').length }
     const taken = () => {
       track('send', counts)
       saveOffer.sent(t)
@@ -636,13 +666,13 @@ export default function Composer({
     // a send that fails after leaving puts the draft back, unless something new was typed
     if (sent instanceof Promise)
       void sent.then((ok) => {
-        if (ok === false) setText((now) => now || t)
+        if (ok === false) setDoc((now) => (now.length ? now : cp ? sentDoc : fromPlain(t)))
         else taken()
       })
     else taken()
     // the files went with it; the tools stay on, as there
     if (cp) files.clear()
-    setText('')
+    setDoc([])
     setPills([])
     setSrcs({ web: false, deep: false })
     setTok(null)
@@ -668,13 +698,21 @@ export default function Composer({
     if (dictation.listening) return say(IMPROVE_DICTATING, 'dictating')
     if (!text.trim()) return say(IMPROVE_EMPTY, 'empty')
     const before = text
+    const beforeDoc = doc
     const run = ++improveRun.current
     setTok(null)
     setImproving(true)
     box.current?.focus({ preventScroll: true })
     let verdict: Awaited<ReturnType<typeof runImprove>> | null = null
     try {
-      verdict = await runImprove({ mode: 'improve', text: before, sources: improveSources(sorted), hasAttachments: files.files.length > 0, surface: surface ?? 'new_chat' })
+      const base = { mode: 'improve' as const, sources: improveSources(sorted), surface: surface ?? 'new_chat' }
+      // where pills sit inside the text they go as tokens, and the files by name, so the rewrite
+      // keeps both (backend/docs/features/chat-input/improve-contract.md)
+      verdict = await runImprove(
+        cp
+          ? toImproveInput(beforeDoc, files.files.map((f) => ({ id: f.id, name: f.name, mime: f.type })), base)
+          : { ...base, text: before, hasAttachments: files.files.length > 0 },
+      )
     } catch {
       verdict = null
     }
@@ -686,9 +724,12 @@ export default function Composer({
     if (verdict.kind === 'already') return say(IMPROVE_ALREADY, 'already_clear')
     if (verdict.kind === 'same') return say(null, 'no_change')
     if (verdict.kind === 'cannot') return say(IMPROVE_CANNOT, 'cannot')
-    beforeImprove.current = before
-    improvedText.current = verdict.text
-    setText(verdict.text)
+    // the rewrite lands as it came back: the person's pills come back as pills, and a token the
+    // model made up reads as words (input/improveWire.ts)
+    const landedDoc = cp ? fromImproveText(verdict.text, mentionsOf(beforeDoc)).doc : fromPlain(verdict.text)
+    beforeImprove.current = beforeDoc
+    improvedText.current = plainText(landedDoc)
+    setDoc(landedDoc)
     tagWait.clear()
     track('improve', { surface, outcome: 'rewritten' })
     // the result lands with the cursor back at the start; with reduced motion it simply lands
@@ -704,17 +745,17 @@ export default function Composer({
     if (!landings || !b) return
     b.focus()
     b.setSelectionRange(0, 0)
-    b.scrollTop = 0
+    b.el.scrollTop = 0
   }, [landings])
   // Cmd+Z straight after a rewrite puts back what the person wrote: setting the text from script
   // empties the browser's own undo, so the one key everyone presses would otherwise do nothing
   const undoImprove = () => {
     if (improving || beforeImprove.current === null || text.trim() !== improvedText.current?.trim()) return false
     const was = beforeImprove.current
-    setText(was)
+    setDoc(was)
     tagWait.clear()
     improvedText.current = beforeImprove.current = null
-    putCaret(was.length)
+    putCaret(plainText(was).length)
     track('improve_undo', { surface })
     return true
   }
@@ -738,6 +779,8 @@ export default function Composer({
     })
   }
 
+  /* the chat box's @ menu lists no people (Harshal, 2026-11-30: "@ menu should never have people";
+     the prototype's PEOPLE section is a mistake there) */
   /* @ to tag a person or a resource, / for a skill: the trigger only counts at the start of a word.
      The @ menu lists the thread's people first, then two of each resource kind, and never Agents,
      Skills or Projects (chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out) */
@@ -745,7 +788,7 @@ export default function Composer({
   const tokItems = (kind: 'tag' | 'skill', q: string): TokItem[] => {
     if (kind === 'tag') {
       return [
-        ...tagMenu(tagReads.people, tagReads.kinds, q).flatMap((k) => k.items.map((t, i) => ({ n: t.label, tag: t, head: i === 0 ? k.label : undefined }))),
+        ...tagMenu(cp ? [] : tagReads.people, tagReads.kinds, q).flatMap((k) => k.items.map((t, i) => ({ n: t.label, tag: t, head: i === 0 ? k.label : undefined }))),
         { n: 'View all', viewAll: true },
       ]
     }
@@ -753,26 +796,59 @@ export default function Composer({
     const s = q.trim().toLowerCase()
     return all.filter((x) => !s || x.n.toLowerCase().includes(s))
   }
-  const scan = (value: string, caret: number) => {
-    const m = /(^|\s)([@/])([^@/\s]{0,24})$/.exec(value.slice(0, caret))
-    if (!m) return setTok(null)
-    const from = caret - m[2]!.length - m[3]!.length
+  const scan = (value: string, caret: number, d?: Doc) => {
+    let hit: { kind: 'tag' | 'skill'; from: number; q: string } | null = null
+    if (d) {
+      // the copilot box reads its doc, where a pill is never an @ and never joins a query
+      const at = atTrigger(d, caret)
+      const sl = at ? null : slashTrigger(d, caret)
+      hit = at ? { kind: 'tag', from: at.from, q: at.query } : sl ? { kind: 'skill', from: sl.from, q: sl.query } : null
+    } else {
+      const m = /(^|\s)([@/])([^@/\s]{0,24})$/.exec(value.slice(0, caret))
+      if (m) hit = { kind: m[2] === '@' ? 'tag' : 'skill', from: caret - m[2]!.length - m[3]!.length, q: m[3]! }
+    }
+    if (!hit) return setTok(null)
     // an @ typed while the box is busy stays plain text
-    if (m[2] === '@' && !tagWait.opens(from)) return setTok(null)
-    setTok({ kind: m[2] === '@' ? 'tag' : 'skill', from, q: m[3]!, act: 0 })
+    if (hit.kind === 'tag' && !tagWait.opens(hit.from)) return setTok(null)
+    setTok({ ...hit, act: 0 })
   }
   const addTag = (t: TagItem) => addPill({ kind: 'tag', icon: t.kind === 'person' ? 'person' : 'at', label: t.label, description: t.sub, tagId: `${t.kind}:${t.id}` })
+  /* where an agent answers a tag is a pill inside the sentence, at the caret, with one space after
+     it, as the prototype's atPick and its sources window put it (prototype/chat-input-v1, LB-1562).
+     The box draws them and puts its caret at once: a caret put on the next frame would land after
+     words typed in between (a whole word inserted at once, as dictation or autocorrect do) and
+     send the next pick in front of them */
+  const placeTags = (items: readonly TagItem[], from?: number, to?: number) => {
+    const b = rich.current
+    if (!b) return
+    const at0 = from ?? b.selectionStart
+    const at1 = to ?? (from ?? b.selectionEnd)
+    b.insertMentions(
+      items.map((t): Mention => ({ kind: t.kind, id: t.id, label: t.label, ...(t.sub ? { sub: t.sub } : {}) })),
+      at0,
+      at1,
+    )
+    b.focus()
+  }
   const tokChoose = (item: TokItem) => {
     if (!tok || !box.current || (tok.kind === 'tag' && tagWait.busy)) return
-    const rest = text.slice(0, tok.from) + text.slice(box.current.selectionStart)
+    const caret = box.current.selectionStart
+    // what was typed from the @ or / to the caret goes; a pill before it stays the item it is
+    const rest = replaceRange(doc, tok.from, caret, [])
     setTok(null)
     if (item.viewAll) {
-      setText(rest)
+      setDoc(rest)
+      // the window's picks go where the @ was, not where the redrawn box puts its caret
+      pickAt.current = tok.from
       setSourcesOpen(true)
       return
     }
+    if (cp && item.tag) {
+      placeTags([item.tag], tok.from, caret)
+      return
+    }
     // choosing replaces what was typed after the @ with the tag, and leaves the rest of the line alone
-    setText(rest)
+    setDoc(rest)
     const name = item.n
     if (item.tag) addTag(item.tag)
     // the agent's skill: one "/name" chip that carries its id (LB-870)
@@ -786,11 +862,12 @@ export default function Composer({
     const b = box.current
     const m = tokEl.current
     if (!tok || !b || !m) return setTokAt(null)
-    const p = caretPoint(b, tok.from)
-    const root = b.offsetParent?.getBoundingClientRect() ?? { top: 0, left: 0, width: innerWidth }
-    const want = b.getBoundingClientRect().top + p.top + p.line + 4
+    const p = b.rectAt(tok.from)
+    if (!p) return setTokAt(null)
+    const root = b.el.offsetParent?.getBoundingClientRect() ?? { top: 0, left: 0, width: innerWidth }
+    const want = p.top + p.height + 4
     const top = placeDown(m, want)
-    const left = Math.max(8, Math.min(b.offsetLeft + p.left - 8, root.width - m.offsetWidth - 8))
+    const left = Math.max(8, Math.min(p.left - root.left - 8, root.width - m.offsetWidth - 8))
     setTokAt({ top: Math.round(top - root.top), left: Math.round(left), maxHeight: m.style.maxHeight ? parseFloat(m.style.maxHeight) : undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tok?.from, tok?.kind, tokList.length])
@@ -907,9 +984,130 @@ export default function Composer({
     )
   }
 
+  // a chip's x: a file, a tool or a skill (input/chipsFrom.ts)
+  const removeChip = (key: string) => {
+    const t = chipTarget(key)
+    if (t.kind === 'file') files.remove(t.id)
+    else if (t.kind === 'tool')
+      setTools((now) => {
+        const next = new Set(now)
+        next.delete(t.tool)
+        return next
+      })
+    else if (t.kind === 'skill') setPills((ps) => ps.filter((p) => p.skillId !== t.skillId))
+    box.current?.focus()
+  }
+  // the box's keys, the same for the textarea and the copilot box
+  const onBoxKey = (e: React.KeyboardEvent<HTMLElement>) => {
+    // while recording, Esc cancels and Enter is Done: nothing is sent
+    if (dictation.listening && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey))) {
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.key === 'Escape') cancelDictation()
+      else acceptDictation()
+      return
+    }
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'j' || e.key === 'J')) {
+      e.preventDefault()
+      void improve()
+      return
+    }
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && undoImprove()) {
+      e.preventDefault()
+      return
+    }
+    if (improving) return
+    if (tok && tokList.length) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const n = tokList.length
+        setTok({ ...tok, act: (tok.act + (e.key === 'ArrowDown' ? 1 : n - 1)) % n })
+        return
+      }
+      const act = tokList[tok.act]!
+      // an @ word with nothing listed under it leaves Enter to send; rows still shown while the
+      // next search is read are what the person sees, so Enter takes the marked one
+      const live = !(tok.kind === 'tag' && act.viewAll && tokList.length === 1)
+      if ((e.key === 'Enter' || e.key === 'Tab') && live) {
+        e.preventDefault()
+        tokChoose(act)
+        return
+      }
+    }
+    if (tok && e.key === 'Escape') {
+      e.stopPropagation()
+      setTok(null)
+      return
+    }
+    /* backspace at the very start takes off the chip added last, a pill or a file */
+    /* where an agent answers, backspace at the very start takes off the last chip in the row
+       above, whatever it is, as the prototype's CMPX.pop() does */
+    const onTools = [...tools].filter((k) => offered.includes(k))
+    if (cp && e.key === 'Backspace' && box.current?.selectionStart === 0 && box.current?.selectionEnd === 0) {
+      const last = [
+        ...onTools.map((k) => ({ key: `tool:${k}`, n: toolAt.current.get(k) ?? 0, go: () => setTools((now) => new Set([...now].filter((x) => x !== k))) })),
+        ...sorted.filter((p) => p.skillId).map((p) => ({ key: p.skillId!, n: p.seq ?? 0, go: () => removePill(p) })),
+        ...files.files.map((f) => ({ key: f.id, n: fileAt.current.get(f.id) ?? 0, go: () => files.remove(f.id) })),
+      ].reduce<{ n: number; go: () => void } | null>((a, c) => (!a || c.n >= a.n ? c : a), null)
+      if (last) {
+        e.preventDefault()
+        last.go()
+        box.current?.focus()
+        return
+      }
+    }
+    if (e.key === 'Backspace' && (sorted.length || (cp && files.files.length)) && box.current?.selectionStart === 0 && box.current?.selectionEnd === 0) {
+      e.preventDefault()
+      const at = (p: Pill) => (p.kind === 'src' && p.key ? (srcAt.current[p.key] ?? 0) : (p.seq ?? 0))
+      const pill = sorted.reduce<Pill | null>((a, p) => (!a || at(p) >= at(a) ? p : a), null)
+      const file = cp
+        ? files.files.reduce<{ id: string; n: number } | null>((a, f) => {
+            const n = fileAt.current.get(f.id) ?? 0
+            return !a || n >= a.n ? { id: f.id, n } : a
+          }, null)
+        : null
+      if (file && (!pill || file.n > at(pill))) {
+        files.remove(file.id)
+        box.current?.focus()
+      } else if (pill) removePill(pill)
+      return
+    }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      submit()
+    }
+  }
+  // what is typed, in plain text with pills as `@<label>`, and the caret after it; the copilot box
+  // also hands its doc, which is taken as it is
+  const onBoxText = (value: string, caret: number, d?: Doc) => {
+    if (dictation.listening && take.current) {
+      const t = typedDuringTake(textNow.current, value, caret, take.current, draftNow.current)
+      take.current = t.take
+      setDraft(t.draft)
+    }
+    if (d) setDoc(d)
+    else setText(value)
+    scan(value, caret, d)
+  }
+  const textareaRef = useCallback((el: HTMLTextAreaElement | null) => {
+    box.current = el ? textareaBox(el, caretPoint) : null
+  }, [])
+  const richRef = useCallback((h: RichInputHandle | null) => {
+    rich.current = h
+    box.current = h
+  }, [])
+
   return (
     <div className={`ask${mini ? ' ask-mini' : ''}${cp && !mini ? ' ci' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
-      <div className="modebar" hidden={!sorted.length}>
+      {/* where an agent answers, the prototype's one row of chips: tools, skills, then files
+          (input/ContextChips.tsx); tags are pills inside the text */}
+      {cp && (
+        <ContextChips
+          chips={chipsFrom({ tools: [...tools].filter((k) => offered.includes(k)), skills: sorted.filter((p) => p.skillId), files: files.files, notes: files.notes })}
+          onRemove={removeChip}
+        />
+      )}
+      <div className="modebar" hidden={cp || !sorted.length}>
         {sorted.map((p) => (
           // the chip keeps a skill's description on hover (chat-thread.ask.r.slash-opens-the-skill-library);
           // its icon is its own Remove button, named for the chip's label alone and reached by Tab
@@ -945,44 +1143,25 @@ export default function Composer({
           </button>
         </div>
       )}
-      {cp && files.files.length > 0 && (
-        <div className="cpa-list" aria-label="Attachments">
-          {imagesFirst(files.files, (f) => f.type.startsWith('image/')).map((f) => {
-            const folder = files.notes[f.name]
-            const image = f.type.startsWith('image/')
-            const loading = f.status === 'uploading'
-            // while it goes up the enterprise chat shows only a spinner where the picture or
-            // icon will be, and the file's type under its name (Spacious/CompactMediaItem)
-            const failed = f.status === 'error'
-            const sub = failed ? 'File upload failed' : folder ? `ZIP · ${folder.note}` : fileTypeName(f.name, f.type)
-            return (
-              <span key={f.id} className={`cpa-item${image ? ' is-img' : ''}${loading ? ' is-loading' : ''}${f.status === 'error' ? ' is-err' : ''}`} title={failed ? 'Something went wrong while uploading this file. Try again.' : (folder?.skipped ?? f.name)}>
-                {image ? (
-                  failed ? (
-                    <svg className="cpa-noimg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="Upload failed"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
-                  ) : loading || !f.previewUrl ? <Ring label="Uploading" className="cpa-ring" /> : <img className="cpa-thumb" src={f.previewUrl} alt={f.name} />
-                ) : (
-                  <>
-                    <span className="cpa-ic">
-                      {loading ? <Ring label="Uploading" className="cpa-ring" /> : <img src={fileGlyph(f.name, f.type)} alt="" />}
-                    </span>
-                    <span className="cpa-txt">
-                      <span className="cpa-name">{f.name}</span>
-                      <span className="cpa-sub">{sub}</span>
-                    </span>
-                  </>
-                )}
-                {failed && <span className="cpa-bang" aria-hidden="true">!</span>}
-                <button type="button" className="cpa-btn cpa-x" aria-label={`Remove ${f.name}`} title="Remove item" onClick={() => files.remove(f.id)}>
-                  <Off />
-                </button>
-              </span>
-            )
-          })}
-        </div>
-      )}
+      {cp ? (
+        <RichInput
+          ref={richRef}
+          value={doc}
+          ariaLabel={ariaLabel}
+          className={[drafted ? 'dict-drafting' : '', landed ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
+          placeholder={dictation.listening ? 'Listening...' : (hinted?.hint ?? placeholder)}
+          readOnly={improving}
+          minHeight={mini ? 26 : 52}
+          onChange={(d) => {
+            const v = plainText(d)
+            onBoxText(v, rich.current?.caret() ?? v.length, d)
+          }}
+          onBlur={() => setTimeout(() => setTok(null), 120)}
+          onKeyDown={onBoxKey}
+        />
+      ) : (
       <textarea
-        ref={box}
+        ref={textareaRef}
         rows={rows ?? 1}
         aria-label={ariaLabel}
         className={[drafted ? 'dict-drafting' : '', landed ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
@@ -993,80 +1172,11 @@ export default function Composer({
         onScroll={(e) => {
           if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop
         }}
-        onChange={(e) => {
-          if (dictation.listening && take.current) {
-            const t = typedDuringTake(textNow.current, e.target.value, e.target.selectionStart, take.current, draftNow.current)
-            take.current = t.take
-            setDraft(t.draft)
-          }
-          setText(e.target.value)
-          scan(e.target.value, e.target.selectionStart)
-        }}
+        onChange={(e) => onBoxText(e.target.value, e.target.selectionStart)}
         onBlur={() => setTimeout(() => setTok(null), 120)}
-        onKeyDown={(e) => {
-          // while recording, Esc cancels and Enter is Done: nothing is sent
-          if (dictation.listening && (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey))) {
-            e.preventDefault()
-            e.stopPropagation()
-            if (e.key === 'Escape') cancelDictation()
-            else acceptDictation()
-            return
-          }
-          if ((e.metaKey || e.ctrlKey) && (e.key === 'j' || e.key === 'J')) {
-            e.preventDefault()
-            void improve()
-            return
-          }
-          if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && undoImprove()) {
-            e.preventDefault()
-            return
-          }
-          if (improving) return
-          if (tok && tokList.length) {
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-              e.preventDefault()
-              const n = tokList.length
-              setTok({ ...tok, act: (tok.act + (e.key === 'ArrowDown' ? 1 : n - 1)) % n })
-              return
-            }
-            const act = tokList[tok.act]!
-            // an @ word with nothing listed under it leaves Enter to send; rows still shown while the
-            // next search is read are what the person sees, so Enter takes the marked one
-            const live = !(tok.kind === 'tag' && act.viewAll && tokList.length === 1)
-            if ((e.key === 'Enter' || e.key === 'Tab') && live) {
-              e.preventDefault()
-              tokChoose(act)
-              return
-            }
-          }
-          if (tok && e.key === 'Escape') {
-            e.stopPropagation()
-            setTok(null)
-            return
-          }
-          /* backspace at the very start takes off the chip added last, a pill or a file */
-          if (e.key === 'Backspace' && (sorted.length || (cp && files.files.length)) && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0) {
-            e.preventDefault()
-            const at = (p: Pill) => (p.kind === 'src' && p.key ? (srcAt.current[p.key] ?? 0) : (p.seq ?? 0))
-            const pill = sorted.reduce<Pill | null>((a, p) => (!a || at(p) >= at(a) ? p : a), null)
-            const file = cp
-              ? files.files.reduce<{ id: string; n: number } | null>((a, f) => {
-                  const n = fileAt.current.get(f.id) ?? 0
-                  return !a || n >= a.n ? { id: f.id, n } : a
-                }, null)
-              : null
-            if (file && (!pill || file.n > at(pill))) {
-              files.remove(file.id)
-              box.current?.focus()
-            } else if (pill) removePill(pill)
-            return
-          }
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault()
-            submit()
-          }
-        }}
+        onKeyDown={onBoxKey}
       />
+      )}
       {drafted && (
         <div className="dict-mirror" ref={mirror} aria-hidden="true">
           {drafted[0]}
@@ -1179,7 +1289,10 @@ export default function Composer({
                       setTools((now) => {
                         const next = new Set(now)
                         if (next.has(k)) next.delete(k)
-                        else next.add(k)
+                        else {
+                          next.add(k)
+                          toolAt.current.set(k, ++seq.current)
+                        }
                         return next
                       })
                     },
@@ -1259,7 +1372,11 @@ export default function Composer({
           onClick={(e) => {
             e.stopPropagation()
             setPlusOpen(false)
-            startTag()
+            // the prototype's Add context opens the sources window; elsewhere Tag starts an @ at the caret
+            if (cp) {
+              pickAt.current = null
+              setSourcesOpen(true)
+            } else startTag()
           }}
         >
           {cp ? <Ic k="context" w={1.6} /> : <Ic k="at" />}
@@ -1281,34 +1398,11 @@ export default function Composer({
         >
           {cp ? <Ic k="improve" w={1.6} /> : <Ic k="pencil" />}
         </button>
+        {/* the prototype's Save as prompt, after Improve Prompt (prototype/chat-input-v1) */}
+        {cp && <SaveAsPrompt text={text} docked={mini} disabled={improving} />}
         <PromptLibrary docked={mini} onUse={takePrompt} />
-        <span className="srcchips">
-          {cp &&
-            [...tools].filter((k) => offered.includes(k)).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className="cpa-pill"
-                aria-label={`Remove ${TOOL_LABEL[k].menu}`}
-                title={TOOL_LABEL[k].menu}
-                // as ToolPill: removing a pill leaves the text box focused
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() =>
-                  setTools((now) => {
-                    const next = new Set(now)
-                    next.delete(k)
-                    return next
-                  })
-                }
-              >
-                <span className="sw">
-                  <Ic k={TOOL_ICON[k]} on />
-                  <Off />
-                </span>
-                {TOOL_LABEL[k].pill}
-              </button>
-            ))}
-        </span>
+        {/* tools sit in the chip row above the text (ContextChips); the span keeps Send at the right */}
+        <span className="srcchips" />
         {generating && onStop ? (
           <button className="send send-stop" type="button" aria-label="Stop" title="Stop" onClick={onStop}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -1359,13 +1453,13 @@ export default function Composer({
       </div>
       <div
         ref={tokEl}
-        className={`tokmenu opening${tok?.kind === 'tag' ? ' tagmenu' : ''}`}
+        className={`tokmenu opening${tok?.kind === 'tag' ? ' tagmenu' : ''}${tok?.kind === 'tag' && cp ? ' atmenu' : ''}`}
         hidden={!tok}
         style={tokAt ? { top: tokAt.top, left: tokAt.left, bottom: 'auto', maxHeight: tokAt.maxHeight } : undefined}
       >
         {tok?.kind === 'skill' && <div className="hd">Skills</div>}
         {/* what is typed after the @ is mirrored as the menu's search line */}
-        {tok?.kind === 'tag' && (
+        {tok?.kind === 'tag' && !cp && (
           <div className="tagq" aria-hidden="true">
             <Find />
             <span>{tok.q || 'Search people and sources'}</span>
@@ -1387,8 +1481,10 @@ export default function Composer({
               {p}
             </div>
           ))}
-          {tok?.kind === 'tag' && !tokList.some((x) => x.tag) && !tagReads.problems.length && <div className="none">Nothing matches.</div>}
-          {tokList.map((x, i) => (
+          {tok?.kind === 'tag' && !tokList.some((x) => x.tag) && !tagReads.problems.length && (
+            <div className="none">{cp && tok.q ? `Nothing matches “${tok.q}”` : 'Nothing matches.'}</div>
+          )}
+          {tokList.map((x, i) => (cp && x.viewAll ? null : (
             <Fragment key={x.tag ? `${x.tag.kind}:${x.tag.id}` : (x.id ?? x.n)}>
             {x.head && <div className="hd">{x.head}</div>}
             <button
@@ -1401,18 +1497,47 @@ export default function Composer({
                 tokChoose(x)
               }}
             >
-              {x.tag && <TagKindIcon kind={x.tag.kind} className="ic" />}
+              {/* the copilot box's menu: a person wears their initials, a source its own mark, as the
+                  prototype's atDraw rows (prototype/chat-input-v1, LB-1562) */}
+              {x.tag && cp && x.tag.kind === 'person' ? (
+                <span className="av" aria-hidden="true">{initialsOf(x.n)}</span>
+              ) : x.tag && cp ? (
+                <PickIcon kind={x.tag.kind} />
+              ) : x.tag ? (
+                <TagKindIcon kind={x.tag.kind} className="ic" />
+              ) : null}
               <span className="lbl">
-                <span className="nmm">{x.n}</span>
+                <TruncatedText className="nmm" text={x.n} side="right" />
               </span>
-              {x.tag?.sub && <span className="cnt">{x.tag.sub}</span>}
+              {x.tag?.sub && !cp && <span className="cnt">{x.tag.sub}</span>}
             </button>
             </Fragment>
-          ))}
+          )))}
           </div>
         ) : (
           <div className="none">Nothing matches.</div>
         )}
+        {/* View all sits under the list, outside its scroll, as the prototype's foot */}
+        {tok?.kind === 'tag' && cp && (() => {
+          const i = tokList.findIndex((x) => x.viewAll)
+          return i < 0 ? null : (
+            <div className="foot">
+              <button
+                type="button"
+                className={`va${i === tok.act ? ' act' : ''}`}
+                onMouseMove={() => tok.act !== i && setTok({ ...tok, act: i })}
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  tokChoose(tokList[i]!)
+                }}
+              >
+                <span className="lbl">
+                  <span className="nmm">View all</span>
+                </span>
+              </button>
+            </div>
+          )
+        })()}
         {tokCard && (
           <div className="tokcard" role="tooltip" style={{ top: tokCard.top }}>
             <span>{tokCard.text}</span>
@@ -1427,11 +1552,15 @@ export default function Composer({
           caseId={caseId}
           onClose={() => {
             setSourcesOpen(false)
+            pickAt.current = null
             box.current?.focus()
           }}
           onConfirm={(items) => {
             setSourcesOpen(false)
-            items.forEach(addTag)
+            const at = pickAt.current ?? undefined
+            pickAt.current = null
+            if (cp) placeTags(items, at)
+            else items.forEach(addTag)
           }}
         />
       )}

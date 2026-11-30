@@ -15,13 +15,13 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Improve Prompt (the tooltip; the control is a pencil with no label), never disabled, and Cmd+J does the same" on The ask box (third in the control row, and on the docked line once a conversation has started).
 - **Where the code starts it:** `screen.composer.improve`.
-- **Its own rules:** 2 (2 decided).
+- **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
-Pressing Improve Prompt, or Cmd+J, to have a half-written question rewritten into the five-part shape, and what the control says when it can do nothing.
+Pressing Improve Prompt, or Cmd+J, to have a half-written question rewritten into the five-part shape, what the control says when it can do nothing, and how the rewrite lands in a box whose tags are pills in the words (since 2026-11-30, Atlas LB-1562).
 
 Moved out of chat-thread.compose-an-ask by the split of 2026-11-29 (chg.2026-11-29.split-compose-an-ask), its two rules, their examples and four case rows unchanged but for their ids. The source is the PM's PRD of 2026-11-28; the prototype's rewrites are rule-based and call no model.
 
@@ -38,6 +38,11 @@ Moved out of chat-thread.compose-an-ask by the split of 2026-11-29 (chg.2026-11-
 **When** Improve Prompt rewrites a prompt, or Write with AI builds one from a description, **the system shall** produce the same five parts in the same order — context, the legal task, the audience, the instructions, the output format — as prose, with none of the five named on screen as a header.
 - Status: decided.
 - Example chat-thread.improve-an-ask.x.a-rough-line-becomes-five-parts: Given Grace has typed: check the acme msa for anything bad about termination. When she runs Improve Prompt. Then the result reads as prose and carries all five parts in order: what the matter is, the legal task, who it is for, how to do it, and what to hand back; none of the five is named on screen as a header.
+
+#### chat-thread.improve-an-ask.r.a-rewrite-lands-as-it-is-returned · A rewrite fills the box as it comes back; attached files stay, and a pill stays only when the person had it
+**When** Improve Prompt's rewrite comes back, **the system shall** fill the box with the words as they were returned, **and shall** leave every attached file in the chip row above the box as it was. A pill the person had in the box that the rewrite names again, with the same kind, id and label, **shall** stay a pill. A token the person never had, or one whose label changed, **shall** be plain words. **The system shall not** put back a pill the rewrite left out.
+- Status: decided; answered: q.chat-composer-improve-lands-as-returned.
+- Example chat-thread.improve-an-ask.x.a-rewrite-drops-a-pill-and-keeps-the-files: Given Grace's box reads "check @Acme NDA playbook and @Beta template for termination", both pills, and the Acme MSA Word file is attached above the box. When she presses Improve Prompt, and the rewrite comes back naming the Acme NDA playbook token, a Gamma playbook token she never tagged, and no Beta template. Then the box holds the returned words as they are; Acme NDA playbook is still a pill; Gamma playbook is plain words; Beta template is gone and is not put back; the Acme MSA file is still above the box, as it was.
 
 ## 3. What happens to linked things
 
@@ -80,5 +85,6 @@ None.
 ## 10. Open questions on the way
 
 - [q.chat-composer-cost-in-numbers](../part-1-chat/feature-chat-composer.md) (one-way door, open): What may one Improve Prompt rewrite cost, what may one Write with AI cost, and is there a ceiling per person or per workspace a day? The prototype's rewrites are rule-based and cost nothing, so there is no figure to carry, and the real ones call a model on text the person can make arbitrarily long. If no answer: wait.
+- [q.chat-composer-improve-lands-as-returned](../part-1-chat/feature-chat-composer.md) (two-way door, answered): Now that a tag is a pill inside the words, what does an Improve Prompt rewrite do to the pills and the attached files? dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask said every chip above the box stays as it was, which held while no tag sat inside the words. If no answer: the attached files stay as they are, and the words the rewrite returns fill the box as they are: a pill the person had and the rewrite names again stays a pill, and nothing the rewrite left out is put back.
 
 See also: [the chat-thread page](../part-1-chat/chat-thread/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

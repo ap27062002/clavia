@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NOBODY_YET, accessSummary, composerEventsFor, deleteWording, firstPlaceholder, libraryRows, offerEligible, toPrompt, type Prompt } from './prompts'
+import { NOBODY_YET, accessSummary, composerEventsFor, deleteWording, firstPlaceholder, libraryRows, offerEligible, savedOf, toPrompt, type Prompt } from './prompts'
 
 const p = (id: string, extra: Partial<Prompt> = {}): Prompt => ({
   id,
@@ -106,14 +106,14 @@ describe('toPrompt', () => {
 })
 
 describe('deleteWording', () => {
-  it('words an own prompt as permanent and any other as for you only', () => {
+  it('words an own prompt as permanent and any other as off your shelf only, as the prototype does', () => {
     const own = deleteWording({ name: 'Acme renewal check', isOwner: true })
     const house = deleteWording({ name: 'NDA first pass', isOwner: false })
-    expect(own.lead).toContain('Acme renewal check')
-    expect(own.lead).toContain('for good')
-    expect(house.lead).toContain('NDA first pass')
-    expect(house.lead).toContain('your library only')
-    expect(own.lead).not.toBe(house.lead)
+    expect(own.title).toBe('Delete “Acme renewal check”?')
+    expect(own.lead).toBe('It goes off your shelf for good. This cannot be undone.')
+    expect(house.lead).toBe('It goes off your shelf. It stays with everyone else.')
+    expect(own.action).toBe('Delete prompt')
+    expect(house.done).toBe('“NDA first pass” removed from your prompts.')
   })
 })
 
@@ -126,5 +126,17 @@ describe('composerEventsFor', () => {
   it('counts a save to anyone but the owner as a share too', () => {
     expect(composerEventsFor('prompt_saved', { scope: 'ME' })).toEqual(['prompt_save'])
     expect(composerEventsFor('prompt_saved', { scope: 'EVERYONE' })).toEqual(['prompt_save', 'prompt_share'])
+  })
+})
+
+describe('savedOf', () => {
+  it('reads the saved name and the saved prompt from Save\'s answer', () => {
+    const a = savedOf({ id: 'p9', name: 'Review an NDA', body: 'Review the NDA', scope: 'RESTRICTED', people: ['u2'], isOwner: true }, '')
+    expect(a.name).toBe('Review an NDA')
+    expect(a.prompt).toMatchObject({ id: 'p9', scope: 'RESTRICTED', people: ['u2'], isOwner: true })
+  })
+  it('falls back to the name sent, and gives no prompt for an answer with no id', () => {
+    expect(savedOf(undefined, 'Mine')).toEqual({ name: 'Mine', prompt: null })
+    expect(savedOf({ name: '' }, 'Mine')).toEqual({ name: 'Mine', prompt: null })
   })
 })

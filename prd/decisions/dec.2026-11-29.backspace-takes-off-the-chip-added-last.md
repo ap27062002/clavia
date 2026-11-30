@@ -54,7 +54,7 @@ Every person who writes in a composer box and uses Backspace to undo an addition
 The PM team is the reference. pm:request-2026-11-28-chat-composer-and-prompts.md "Pressing Backspace at the start of the box removes the last attached pill." And the same request: "Every selection lands in the box as the same chip, whatever its source." Read together, "last attached" is a time word: the newest addition goes, and a file is a chip like a pill. The quotes do not pull apart.
 
 ### 4. What our code does today
-When this was decided, Backspace read only the pills and never the attached files; the change it asked for is now built (fe:clavia/chat/Composer.tsx "const at = (p: Pill) =>"). Before it, the pills are sorted by kind, not by when they were added: fe:clavia/chat/Composer.tsx "(a, b) => ORDER[a.kind] - ORDER[b.kind]". Files are taken off only by their own button: fe:clavia/chat/Composer.tsx "onClick={() => files.remove(f.id)}". So with F1, P1, F2 today Backspace takes off P1, and with only files it does nothing.
+When this was decided, Backspace read only the pills and never the attached files; the change it asked for is now built (fe:clavia/chat/Composer.tsx "const at = (p: Pill) =>"). Before it, the pills are sorted by kind, not by when they were added: fe:clavia/chat/Composer.tsx "(a, b) => ORDER[a.kind] - ORDER[b.kind]". Files are taken off only by their own button: clavia/chat/Composer.tsx as it read then (changed in Atlas LB-1562) "onClick={() => files.remove(f.id)}". So with F1, P1, F2 today Backspace takes off P1, and with only files it does nothing.
 
 ### 5. Options
 - The one added last, whatever its kind (the reference's way): Backspace takes off F2 first, then P1, then F1.

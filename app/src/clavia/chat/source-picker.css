@@ -97,7 +97,7 @@
 /* ---- Add context, as the chat input prototype draws it (prototype/chat-input-v1, LB-1562) ----
    A 680px card in the middle of the screen, a bare search line, underlined tabs, uppercase group
    heads, 38px rows with a 15px tick box and the kind's own mark, and a grey footer whose button
-   counts what is picked (Use n sources, the PM's words). The prototype's greys are chat-input.css's --ci-*. */
+   counts what is picked (Add n to chat, the prototype's words), with "n selected" on its left. The prototype's greys are chat-input.css's --ci-*. */
 .pb-dim.srcp-dim { place-items: center; padding-top: 0; background: rgba(20, 22, 20, .28); }
 .pb-dlg.srcp {
   width: min(680px, calc(100vw - 32px));
@@ -176,3 +176,4 @@
 }
 .srcp .srcp-btn--primary:disabled { opacity: .35; cursor: default; }
 .srcp .srcp-btn:focus-visible { outline: 2px solid rgba(24, 24, 24, .32); outline-offset: 2px; }
+.srcp .srcp-sum { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ci-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

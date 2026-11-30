@@ -57,7 +57,7 @@ Everyone who types @. As built nobody is hurt by the order; a person who wants a
 pm:request-2026-11-28-chat-composer-and-prompts.md "People in the current thread come first, then two items per resource kind under headings." The kinds come from the source picker it opens: "Tabs: All, Web, Playbooks, Templates, Review tables, Artifacts." The PM names two per kind and does not say which two.
 
 ### 4. What our code does today
-fe:clavia/chat/tagSources.ts "{ kind: 'web', label: 'Web', one: 'Web' }," names the kinds in tab order; fe:clavia/chat/tagSources.ts "const items = k.items.filter((i) => matchesQuery(i, query)).slice(0, MENU_PER_KIND)" takes two after the search; the playbook read sorts "field: 'properties.updated_at', order: 'DESC'" and keeps those visiblePlaybooks allows. Only Playbooks have a read.
+clavia/chat/tagSources.ts as it read then (changed in Atlas LB-1562) "{ kind: 'web', label: 'Web', one: 'Web' }," names the kinds in tab order; fe:clavia/chat/tagSources.ts "const items = k.items.filter((i) => matchesQuery(i, query)).slice(0, MENU_PER_KIND)" takes two after the search; the playbook read sorts "field: 'properties.updated_at', order: 'DESC'" and keeps those visiblePlaybooks allows. Only Playbooks have a read.
 
 ### 5. Options
 1. Playbooks only, the two the person opened most lately, other kinds out of the menu until each has a read. 2. Every kind the source picker names, two each, empty headings left out (the reference). 3. Option 2 with the two named: the most lately changed that match what was typed and that the person may see.
@@ -78,3 +78,6 @@ Option 3: the reference's way with the two spelled out as the build already orde
 Given the app's sample template seed is loaded (the app's sample seed in clavia/data/templateStore; fe:clavia/chat/tagSources.ts "never from sample data"), and three live playbooks Grace may see, "Mutual NDA" changed today, "Vendor MSA" yesterday and "DPA" last week, and one live playbook she may not see changed an hour ago
 When Grace types @ in the box with nothing after it
 Then under People the menu shows one Playbooks heading listing Mutual NDA then Vendor MSA, no DPA and not the hidden one, no Web, Templates, Review tables or Artifacts heading (not one of the seed's sample templates is listed), and View all at the bottom
+
+### Changed since, 2026-11-30 (Atlas LB-1562)
+Web is no longer a kind: the @ menu and the Add context window list no Web heading and no Web tab, and Web search stays a tool in the + menu (pm:answers.md "Please update the PRD that web will not be part of that context menu."; chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag). The chat box's @ menu also lists no people (pm:answers.md "at the rate menu should never have people. It is mistake in the prototype"). Where this page names Web or People above, it is the record of what was decided then.

@@ -40,7 +40,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
 | [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
-| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 12 |
+| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 31 |
 | [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
@@ -74,7 +74,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Write an ask with its context, improve it, and keep it as a prompt](part-1-chat/chat-thread/compose-an-ask.md) | chat-thread.compose-an-ask | action | removed | 0 | 0 | 0 |
 | [Edit a document: open it as uploaded, and turn an instruction into proposals](part-1-chat/chat-thread/edit-a-document.md) | chat-thread.edit-a-document | action | draft | 1 | 0 | 6 |
 | [Gather the asks that mention me, wherever they came from](part-1-chat/chat-thread/gather-my-actionables.md) | chat-thread.gather-my-actionables | action | draft | 3 | 1 | 17 |
-| [Improve a half-written ask into the five-part shape](part-1-chat/chat-thread/improve-an-ask.md) | chat-thread.improve-an-ask | action | draft | 2 | 0 | 0 |
+| [Improve a half-written ask into the five-part shape](part-1-chat/chat-thread/improve-an-ask.md) | chat-thread.improve-an-ask | action | draft | 3 | 0 | 0 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 7 | 0 | 0 |
 | [Pull the issues out of a document into a table](part-1-chat/chat-thread/pull-an-issues-list.md) | chat-thread.pull-an-issues-list | action | draft | 2 | 1 | 5 |
 | [Redline a contract against a playbook, and flag what is off-position](part-1-chat/chat-thread/redline-against-a-playbook.md) | chat-thread.redline-against-a-playbook | action | draft | 4 | 0 | 7 |
@@ -84,9 +84,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 3 | 1 |
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | removed | 4 | 0 | 0 |
 | [Summarise a contract in a Word document](part-1-chat/chat-thread/summarise-a-contract.md) | chat-thread.summarise-a-contract | action | draft | 3 | 0 | 5 |
-| [Tag a person or a resource at the cursor in an ask](part-1-chat/chat-thread/tag-in-an-ask.md) | chat-thread.tag-in-an-ask | action | draft | 1 | 0 | 0 |
+| [Tag a person or a resource at the cursor in an ask](part-1-chat/chat-thread/tag-in-an-ask.md) | chat-thread.tag-in-an-ask | action | draft | 7 | 0 | 0 |
 | [Open the conversation a template is changed in](part-1-chat/chat-thread/template-thread.md) | chat-thread.template-thread | action | draft | 5 | 0 | 4 |
-| [Use, keep, share or delete a prompt in the prompt library](part-1-chat/chat-thread/use-the-prompt-library.md) | chat-thread.use-the-prompt-library | action | draft | 7 | 0 | 0 |
+| [Use, keep, share or delete a prompt in the prompt library](part-1-chat/chat-thread/use-the-prompt-library.md) | chat-thread.use-the-prompt-library | action | draft | 11 | 0 | 0 |
 | [Write a memo on a document, in the house format](part-1-chat/chat-thread/write-a-memo-on-a-document.md) | chat-thread.write-a-memo-on-a-document | action | draft | 1 | 0 | 5 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 19 | 4 | 10 |
 | [Build the renewal calendar a chat job asks for, beside the chat](part-1-chat/chat-turn/build-a-calendar.md) | chat-turn.build-a-calendar | action | draft | 7 | 7 | 3 |
@@ -1129,6 +1129,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A person removed from a table, or gone from the company, takes their view and the filter rules naming them](decisions/dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them.md) | dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them | decision | agreed | 0 | 0 | 0 |
 | [A message sent while Clavia works waits in the box, in a review table’s chat as in every chat](decisions/dec.2026-11-30.a-review-table-chat-waits-as-every-chat.md) | dec.2026-11-30.a-review-table-chat-waits-as-every-chat | decision | agreed | 0 | 0 | 0 |
 | [Deleting a review table asks first, and has no Undo](decisions/dec.2026-11-30.a-review-table-delete-is-for-good.md) | dec.2026-11-30.a-review-table-delete-is-for-good | decision | agreed | 0 | 0 | 0 |
+| [An Improve Prompt rewrite fills the box as it is returned, and the attached files stay](decisions/dec.2026-11-30.a-rewrite-lands-as-it-is-returned.md) | dec.2026-11-30.a-rewrite-lands-as-it-is-returned | decision | agreed | 0 | 0 | 0 |
 | [A suggested change lives only as a tracked change where the wording is edited, and is gone once accepted or rejected](decisions/dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change.md) | dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change | decision | agreed | 0 | 0 | 0 |
 | [A Legal team added to a review table tells each of its people not already on it, once](decisions/dec.2026-11-30.a-team-added-tells-each-new-member.md) | dec.2026-11-30.a-team-added-tells-each-new-member | decision | agreed | 0 | 0 | 0 |
 | [An emailed export asks again who may export when the file is made, and sends nothing to a person who lost it](decisions/dec.2026-11-30.an-emailed-export-checks-access-again.md) | dec.2026-11-30.an-emailed-export-checks-access-again | decision | agreed | 0 | 0 | 0 |

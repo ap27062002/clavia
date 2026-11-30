@@ -59,7 +59,7 @@ vi.mock('@/data/composerEvents', () => ({ useComposerEvent: () => () => undefine
 vi.mock('@/clavia/chat/prompts/usePromptAccess', () => ({ usePromptAccess: () => ({ allowed: false, me: {} }) }))
 vi.mock('@/data/prompts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/prompts')>()
-  return { ...actual, useOfferCalls: () => ({ check: async () => false, answer: async () => ({}) }) }
+  return { ...actual, useOfferCalls: () => ({ check: async () => false, answer: async () => ({}) }), usePromptList: () => ({ pinned: [], rest: [] }) }
 })
 
 const { default: Composer } = await import('./Composer')

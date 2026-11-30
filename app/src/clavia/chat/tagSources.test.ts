@@ -10,6 +10,7 @@ import {
   searchItem,
   tagMentions,
   sourceConfirmLabel,
+  sourceSummary,
   sourceList,
   tagMenu,
   type TagItem,
@@ -73,14 +74,12 @@ describe('sourceList', () => {
 
   it('one tab: its full list, flat, with no kind on the right', () => {
     expect(sourceList(kinds, 'playbook', '')).toEqual({ mode: 'flat', items: kinds[0].items, showKind: false })
-    expect(sourceList(kinds, 'web', '')).toEqual({ mode: 'flat', items: [], showKind: false })
+    expect(sourceList(kinds, 'review-table', '')).toEqual({ mode: 'flat', items: [], showKind: false })
   })
 
-  it('a search: one flat list across every kind, the kind on the right, whatever the tab', () => {
-    for (const tab of ['all', 'template'] as const) {
-      const list = sourceList(kinds, tab, ' nda ')
-      expect(list).toEqual({ mode: 'flat', items: [kinds[0].items[0], kinds[1].items[0]], showKind: true })
-    }
+  it('a search: one flat list, the kind on the right, across every kind on All and within the open tab otherwise', () => {
+    expect(sourceList(kinds, 'all', ' nda ')).toEqual({ mode: 'flat', items: [kinds[0].items[0], kinds[1].items[0]], showKind: true })
+    expect(sourceList(kinds, 'template', ' nda ')).toEqual({ mode: 'flat', items: [kinds[1].items[0]], showKind: true })
   })
 
   it('a search matching nothing is an empty flat list', () => {
@@ -93,11 +92,19 @@ describe('sourceList', () => {
 })
 
 describe('sourceConfirmLabel', () => {
-  it('counts what is picked', () => {
-    expect(sourceConfirmLabel(0)).toBe('Use none')
-    expect(sourceConfirmLabel(1)).toBe('Use 1 source')
-    expect(sourceConfirmLabel(2)).toBe('Use 2 sources')
-    expect(sourceConfirmLabel(12)).toBe('Use 12 sources')
+  it("is the prototype's Add to chat, counting from two", () => {
+    expect(sourceConfirmLabel(0)).toBe('Add to chat')
+    expect(sourceConfirmLabel(1)).toBe('Add to chat')
+    expect(sourceConfirmLabel(2)).toBe('Add 2 to chat')
+    expect(sourceConfirmLabel(12)).toBe('Add 12 to chat')
+  })
+})
+
+describe('sourceSummary', () => {
+  it('says how many are picked, and nothing while none is', () => {
+    expect(sourceSummary(0)).toBe('')
+    expect(sourceSummary(1)).toBe('1 selected')
+    expect(sourceSummary(3)).toBe('3 selected')
   })
 })
 
@@ -123,8 +130,8 @@ describe('rows from the reads', () => {
         { kind: 'web', total: 1, items: [{ id: 'web', kind: 'web', name: 'Web search' }] },
       ],
     })
+    // Web is not a listed kind (the prototype offers it only as an Add menu tool), so its group is dropped
     expect(lists.map((l) => [l.kind, l.label, l.total, l.items.length])).toEqual([
-      ['web', 'Web', 1, 1],
       ['template', 'Templates', 6, 1],
       ['review-table', 'Review tables', 0, 0],
     ])

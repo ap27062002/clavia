@@ -1,51 +1,59 @@
-// The one window that creates and edits a prompt (chat-thread.use-the-prompt-library, LB-1439),
-// 560px wide and taller on its sharing screens. A borderless title line (left blank, the server
-// names the prompt after its first sentence), the body, and the AI helper — "Write with AI" while
-// the body is empty, "Edit with AI" once it has words. Cmd+Return saves; Escape steps back one
-// screen at a time; the button reads Create or Save.
+// The one window that creates and edits a prompt (chat-thread.use-the-prompt-library, LB-1439), drawn
+// and worded as the chat input prototype draws it (proto:chat-input-v1/chat-input.html "function
+// openEditor(p,body)"). Save as prompt, the save offer, New prompt and Edit in the library all open it.
 //
-// Sharing changes this same window rather than stacking another (r.a-shared-prompt-is-shared-to-
-// use-and-never-to-edit): main → who can use it → the people screen, and back in that order. The
-// draft lives here, above every screen, so stepping back and forth never loses it, and Only me
-// keeps the Restricted list. One Save writes the words, the scope and the people together.
-import { useEffect, useMemo, useRef, useState } from 'react'
+// Main screen: the title (New prompt / Edit prompt), a borderless Name, and the prompt in a rounded box
+// with "Write with AI" / "Edit with AI" at its foot. That opens an inline pill that writes or changes
+// the body. A grey footer holds the share button (lock, Only me, chevron) at the left, and Cancel and
+// Create / Save at the right.
+//
+// Sharing turns this same window over, rather than stacking another: main → "Who can use this
+// prompt?" → "Restricted" (the people screen), with Back in the header and Done in the footer. Escape
+// steps back one screen at a time, closes the AI pill first, and closes the people list before that.
+// Cmd/Ctrl+Return saves from the main screen. One Save writes the words, the scope and the people
+// together (LB | Prompt Save).
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
-import Ring from '@/clavia/shared/Ring'
+import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { failureMessage, useCallable } from '@/data/callable'
 import { LB_PROMPT_LIST } from '@/data/callables'
-import {
-  NOBODY_YET,
-  SCOPE_LABEL,
-  accessSummary,
-  promptEvent,
-  refusalOf,
-  toPrompt,
-  usePromptWrites,
-  useWriteWithAi,
-  type Prompt,
-  type PromptScope,
-} from '@/data/prompts'
+import { promptEvent, refusalOf, toPrompt, usePromptWrites, useWriteWithAi, type Prompt, type PromptScope } from '@/data/prompts'
 import { usePeoplePicker, useUserNames } from '@/data/users'
 import { usePromptAccess } from './usePromptAccess'
-import { PIcon, type PromptIconKey } from './icons'
+import { GI, type ProtoIconKey } from './protoIcons'
+import {
+  ONLY_YOU_FOR_NOW,
+  SCOPE_HINT,
+  aiWords,
+  initialsOf,
+  restrictedLine,
+  savedToast,
+  scopeName,
+  shareButtonLabel,
+  shareSummary,
+  windowTitle,
+} from './sharing'
+import './prompts.css'
 
-type Screen = 'main' | 'share' | 'people'
+type Screen = 'main' | 'who' | 'ppl'
 
 const BODY_MAX = 20000
-const LAND_MS = 600
-const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const FLASH_MS = 1100
+const SCOPE_ICON: Record<PromptScope, ProtoIconKey> = { ME: 'lock', RESTRICTED: 'two', EVERYONE: 'bldg' }
 
 export default function PromptEditor({
   prompt,
   startBody = '',
   onClose,
+  onSaved,
 }: {
   /** the prompt being edited; none to create one */
   prompt?: Prompt
-  /** words a new prompt opens with (the save offer's message) */
+  /** words a new prompt opens with (Save as prompt, the save offer) */
   startBody?: string
   onClose: () => void
+  /** after a save lands, before the window closes: the saved prompt, or null when the answer had no id */
+  onSaved?: (p: Prompt | null) => void
 }) {
   const { me } = usePromptAccess()
   const writes = usePromptWrites()
@@ -59,50 +67,46 @@ export default function PromptEditor({
   const [scope, setScope] = useState<PromptScope>(prompt?.isOwner ? prompt.scope : 'ME')
   const [people, setPeople] = useState<string[]>(prompt?.isOwner ? (prompt.people ?? []) : [])
   const [picked, setPicked] = useState(new Map<string, string>())
+  const [pill, setPill] = useState(false)
   const [ask, setAsk] = useState('')
-  const [shake, setShake] = useState(0)
-  const [landed, setLanded] = useState(false)
+  const [pillShake, setPillShake] = useState(0)
+  const [bodyShake, setBodyShake] = useState(0)
+  const [flash, setFlash] = useState(false)
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState<{ text: string; conflict?: boolean } | null>(null)
+  const nameEl = useRef<HTMLInputElement>(null)
   const bodyEl = useRef<HTMLTextAreaElement>(null)
-  const askEl = useRef<HTMLInputElement>(null)
 
   const known = useUserNames(people)
   const nameOf = (id: string) => picked.get(id) ?? known.names.get(id) ?? (known.loading ? '…' : 'Unknown user')
-  const shown = people.map((id) => ({ id, name: nameOf(id) }))
-  const summary = accessSummary(scope, shown, me.workspace)
-  const empty = !body.trim()
+  const shown = people.map((id) => ({ id, name: nameOf(id), email: known.emails.get(id) }))
+  const has = !!body.trim()
+  const words = aiWords(has)
 
-  const nudge = () => setShake((n) => n + 1)
-  const land = () => {
-    if (calm()) return
-    setLanded(true)
-    setTimeout(() => setLanded(false), LAND_MS)
-  }
+  // the caret: a new empty prompt starts at its name, anything else in its body; back on main, the body
+  const first = useRef(true)
+  useEffect(() => {
+    if (screen !== 'main') return
+    const at = first.current && creating && !startBody ? nameEl.current : bodyEl.current
+    first.current = false
+    requestAnimationFrame(() => at?.focus())
+  }, [screen, creating, startBody])
 
   const runAi = async () => {
     if (ai.working) return
-    const words = ask.trim()
-    // a request it cannot handle shakes and says nothing
-    if (!words) {
-      nudge()
-      askEl.current?.focus()
-      return
-    }
+    const v = ask.trim()
+    if (!v) return setPillShake((n) => n + 1)
     try {
-      const text = await ai.run(empty ? { mode: 'write', text: words } : { mode: 'edit', text: words, body })
-      if (!text) {
-        nudge()
-        return
-      }
+      const text = await ai.run(has ? { mode: 'edit', text: v, body } : { mode: 'write', text: v })
+      // a request it cannot handle shakes the pill and says nothing
+      if (!text) return setPillShake((n) => n + 1)
       setBody(text.slice(0, BODY_MAX))
+      setFlash(true)
+      setTimeout(() => setFlash(false), FLASH_MS)
+      // the Name stays the person's own to type: Write with AI never fills it (Harshal, 2026-11-30)
+      toast(words.done)
       setAsk('')
-      land()
-      requestAnimationFrame(() => {
-        bodyEl.current?.focus()
-        bodyEl.current?.setSelectionRange(0, 0)
-        if (bodyEl.current) bodyEl.current.scrollTop = 0
-      })
+      setPill(false)
     } catch (e) {
       toast.error(failureMessage(e, 'The prompt could not be written.'))
     }
@@ -110,31 +114,33 @@ export default function PromptEditor({
 
   const save = async () => {
     if (saving || ai.working) return
-    if (empty) {
-      setScreen('main')
-      setProblem({ text: 'A prompt needs some words.' })
-      requestAnimationFrame(() => bodyEl.current?.focus())
+    if (screen !== 'main') return back()
+    // a prompt is saved only with a name (Harshal, 2026-11-30); the button waits for one
+    if (!name.trim()) return
+    const b = body.trim()
+    if (!b) {
+      setBodyShake((n) => n + 1)
+      bodyEl.current?.focus()
       return
     }
     setSaving(true)
     setProblem(null)
     try {
-      const saved = await writes.save({
+      const { prompt: stored } = await writes.save({
         id: base?.id ?? '',
         name: name.trim(),
-        body: body.trim(),
+        body: b,
         scope,
         people,
         // the updatedAt the List gave; a house prompt has no copy of the person's to be stale
         ...(base?.isOwner ? { expectedUpdatedAt: String(base.updatedAt) } : {}),
       })
       promptEvent('prompt_saved', { created: creating, scope })
-      toast(creating ? `Created “${saved}”` : `Saved “${saved}”`)
+      onSaved?.(stored)
+      toast(savedToast(creating))
       onClose()
     } catch (e) {
-      const why = refusalOf(e)
-      setScreen('main')
-      setProblem({ text: failureMessage(e, 'The prompt could not be saved.'), conflict: why === 'CONFLICT' })
+      setProblem({ text: failureMessage(e, 'The prompt could not be saved.'), conflict: refusalOf(e) === 'CONFLICT' })
     } finally {
       setSaving(false)
     }
@@ -170,92 +176,105 @@ export default function PromptEditor({
     }
   }
 
-  const back = () => setScreen((s) => (s === 'people' ? 'share' : 'main'))
+  const back = () => setScreen((s) => (s === 'ppl' ? 'who' : 'main'))
   const keys = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && screen === 'main') {
       e.preventDefault()
       void save()
     }
   }
 
-  const title = creating ? 'New prompt' : 'Edit prompt'
+  const title = windowTitle(screen, creating)
   return (
     <ClaviaDialog
-      label={screen === 'main' ? title : screen === 'share' ? 'Who can use it' : 'Choose who can use it'}
-      className={`prw${screen !== 'main' ? ' is-sharing' : ''}`}
+      label={title}
+      className={`prw${screen === 'ppl' ? ' is-tall' : ''}`}
+      dimClassName="prw-dim"
       busy={saving}
       onClose={onClose}
-      onEscape={(close) => (screen === 'main' ? close() : back())}
+      onEscape={(close) => {
+        if (screen !== 'main') back()
+        else if (pill) setPill(false)
+        else close()
+      }}
     >
       {(close) => (
         <div className="prw-in" onKeyDown={keys}>
-          {screen === 'main' ? (
-            <>
-              <header className="prw-head">
-                <input
-                  className="prw-title"
-                  type="text"
-                  aria-label="Prompt name"
-                  placeholder="Untitled prompt"
-                  maxLength={200}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  // a new prompt starts at its name; an offered one already has its words
-                  // eslint-disable-next-line jsx-a11y/no-autofocus
-                  autoFocus
-                />
-                <CloseX onClick={close} />
-              </header>
-              <textarea
-                ref={bodyEl}
-                className={`prw-body${landed ? ' is-landed' : ''}`}
-                aria-label="Prompt"
-                placeholder="Write the prompt. Put anything to fill in each time in [square brackets]."
-                maxLength={BODY_MAX}
-                value={body}
-                readOnly={ai.working}
-                aria-busy={ai.working || undefined}
-                onChange={(e) => {
-                  setBody(e.target.value)
-                  if (problem && !problem.conflict) setProblem(null)
-                }}
+          <header className="prw-h">
+            {screen !== 'main' && (
+              <button type="button" className="prw-hb prw-bk" aria-label="Back" onClick={back}>
+                <GI k="back" />
+              </button>
+            )}
+            <b className="prw-ttl">{title}</b>
+            <button type="button" className="prw-hb" aria-label="Close" onClick={close}>
+              <GI k="x" />
+            </button>
+          </header>
+
+          {screen === 'main' && (
+            <div className="prw-b">
+              <input
+                ref={nameEl}
+                className="prw-nm"
+                type="text"
+                aria-label="Name"
+                placeholder="Name"
+                maxLength={200}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
               />
-              <div className="prw-ai">
-                <input
-                  ref={askEl}
-                  className="prw-ai-q"
-                  type="text"
-                  aria-label={empty ? 'Describe the prompt to write' : 'Say what to change'}
-                  placeholder={empty ? 'Describe the prompt you want, e.g. check indemnity caps in SaaS deals' : 'Say what to change, e.g. make it shorter'}
-                  value={ask}
-                  disabled={ai.working}
-                  onChange={(e) => setAsk(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
-                      e.preventDefault()
-                      void runAi()
-                    }
+              <div key={`bd-${bodyShake}`} className={`prw-bd${bodyShake ? ' is-nudged' : ''}`}>
+                <textarea
+                  ref={bodyEl}
+                  className={flash ? 'is-flash' : undefined}
+                  aria-label="Prompt"
+                  placeholder="Write the prompt. Use [square brackets] for the parts that change each time."
+                  maxLength={BODY_MAX}
+                  value={body}
+                  readOnly={ai.working}
+                  onChange={(e) => {
+                    setBody(e.target.value)
+                    if (problem && !problem.conflict) setProblem(null)
                   }}
                 />
-                <button
-                  key={`ai-${shake}`}
-                  type="button"
-                  className={`prw-ai-btn${ai.working ? ' is-working' : ''}${shake ? ' is-nudged' : ''}`}
-                  aria-busy={ai.working || undefined}
-                  onClick={() => void runAi()}
-                >
-                  {ai.working ? <Ring label="Writing" /> : <PIcon k="spark" />}
-                  {ai.working ? 'Writing…' : empty ? 'Write with AI' : 'Edit with AI'}
-                </button>
+                <div className="prw-ai">
+                  {ai.working ? (
+                    <span className="prw-run" role="status">
+                      <span className="prw-qs">
+                        <GI k="improve" />
+                      </span>
+                      Rewriting
+                    </span>
+                  ) : pill ? (
+                    <div key={`pill-${pillShake}`} className={`prw-pill${pillShake ? ' is-nudged' : ''}`}>
+                      <input
+                        // the pill opens to be typed in
+                        // eslint-disable-next-line jsx-a11y/no-autofocus
+                        autoFocus
+                        aria-label={words.placeholder}
+                        placeholder={words.placeholder}
+                        value={ask}
+                        onChange={(e) => setAsk(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
+                            e.preventDefault()
+                            void runAi()
+                          }
+                        }}
+                      />
+                      <button type="button" className="prw-go" aria-label="Run" onClick={() => void runAi()}>
+                        <GI k="up" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" className="prw-aib" onClick={() => setPill(true)}>
+                      <GI k="improve" />
+                      {words.button}
+                    </button>
+                  )}
+                </div>
               </div>
-              <button type="button" className="prw-share-row" onClick={() => setScreen('share')}>
-                <PIcon k={SCOPE_ICON[scope]} />
-                <span className="prw-share-main">
-                  <span className="prw-share-scope">{scopeLabel(scope, me.workspace)}</span>
-                  <span className="prw-share-sum">{summary}</span>
-                </span>
-                <PIcon k="chevron" />
-              </button>
               {problem && (
                 <p className="prw-problem" role="alert">
                   <span>{problem.text}</span>
@@ -266,169 +285,188 @@ export default function PromptEditor({
                   )}
                 </p>
               )}
-              <footer className="prw-foot">
-                <button className="pb-btn" type="button" disabled={saving} onClick={close}>
-                  Cancel
+            </div>
+          )}
+
+          {screen === 'who' && (
+            <div className="prw-b prw-who" role="radiogroup" aria-label="Who can use this prompt?">
+              {(['ME', 'RESTRICTED', 'EVERYONE'] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  role="radio"
+                  aria-checked={scope === s}
+                  className={`prw-opt${scope === s ? ' on' : ''}`}
+                  onClick={() => {
+                    setScope(s)
+                    if (s === 'RESTRICTED') setScreen('ppl')
+                  }}
+                >
+                  <GI k={SCOPE_ICON[s]} />
+                  <span className="prw-opt-t">
+                    <b>{scopeName(s, me.workspace)}</b>
+                    <small>{s === 'RESTRICTED' ? restrictedLine(shown) : SCOPE_HINT[s]}</small>
+                  </span>
+                  {s === 'RESTRICTED' ? (
+                    <>
+                      {people.length > 0 && <span className="prw-cnt">{people.length}</span>}
+                      <span className="prw-cr">
+                        <GI k="chevr" />
+                      </span>
+                    </>
+                  ) : (
+                    <span className="prw-rd" />
+                  )}
                 </button>
-                <button className="pb-btn pb-btn--primary" type="button" disabled={saving || ai.working} onClick={() => void save()}>
-                  {saving ? 'Saving…' : creating ? 'Create' : 'Save'}
-                </button>
-              </footer>
-            </>
-          ) : screen === 'share' ? (
-            <>
-              <SubHead title="Who can use it" onBack={back} />
-              <div className="prw-scopes" role="radiogroup" aria-label="Who can use it">
-                {(['ME', 'RESTRICTED', 'EVERYONE'] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    role="radio"
-                    aria-checked={scope === s}
-                    className={`prw-scope${scope === s ? ' on' : ''}`}
-                    onClick={() => {
-                      setScope(s)
-                      if (s === 'RESTRICTED') setScreen('people')
-                    }}
-                  >
-                    <PIcon k={SCOPE_ICON[s]} />
-                    <span className="prw-share-main">
-                      <span className="prw-share-scope">{scopeLabel(s, me.workspace)}</span>
-                      <span className="prw-share-sum">{SCOPE_HINT[s]}</span>
-                    </span>
-                    {s === 'RESTRICTED' && scope === 'RESTRICTED' ? <PIcon k="chevron" /> : <span className="prw-tick">{scope === s && <PIcon k="tick" />}</span>}
-                  </button>
-                ))}
-              </div>
-              <p className="prw-note">Shared prompts are shared to use. Nobody else can change them, and there is no link to them.</p>
-              <SharingFoot summary={summary} onDone={() => setScreen('main')} />
-            </>
-          ) : (
-            <>
-              <SubHead title="Restricted" onBack={back} />
+              ))}
+            </div>
+          )}
+
+          {screen === 'ppl' && (
+            <div className="prw-b prw-ppl">
               <PeoplePicker
                 exclude={[me.userId ?? '', ...people]}
                 onAdd={(u) => {
                   setPicked((m) => new Map(m).set(u.id, u.name))
                   setPeople((ps) => (ps.includes(u.id) ? ps : [...ps, u.id]))
+                  setScope('RESTRICTED')
                 }}
               />
-              <div className="prw-sec">Who has access</div>
-              <div className="prw-access">
-                <div className="prw-person">
-                  <span className="prw-person-name">{me.name || 'You'}</span>
-                  <span className="prw-role">Owner</span>
+              <div className="prw-gh">Who has access</div>
+              <div className="prw-acc">
+                <div className="prw-pr2">
+                  <Who name={me.name ? `${me.name} (you)` : 'You'} initials={initialsOf(me.name || 'You')} email={me.email} />
+                  <em>Owner</em>
                 </div>
                 {shown.map((p) => (
-                  <div className="prw-person" key={p.id}>
-                    <span className="prw-person-name">{p.name}</span>
-                    <span className="prw-role">Can use</span>
+                  <div className="prw-pr2" key={p.id}>
+                    <Who name={p.name} initials={initialsOf(p.name)} email={p.email} />
                     <button
                       type="button"
-                      className="prl-act prw-remove"
+                      className="prw-rm"
                       aria-label={`Remove ${p.name}`}
                       title="Remove"
                       onClick={() => setPeople((ps) => ps.filter((x) => x !== p.id))}
                     >
-                      <PIcon k="x" />
+                      <GI k="x" />
                     </button>
                   </div>
                 ))}
-                {!shown.length && <div className="prw-empty">{NOBODY_YET}</div>}
+                {!shown.length && <p className="prw-only">{ONLY_YOU_FOR_NOW}</p>}
               </div>
-              <SharingFoot summary={summary} onDone={() => setScreen('main')} />
-            </>
+            </div>
           )}
+
+          <footer className="prw-f">
+            {screen === 'main' ? (
+              <>
+                <button type="button" className="prw-shr" title={shareSummary(scope, shown)} onClick={() => setScreen('who')}>
+                  <GI k={SCOPE_ICON[scope]} />
+                  <span>{shareButtonLabel(scope, people.length, me.workspace)}</span>
+                  <GI k="cv" />
+                </button>
+                <button className="prw-cbtn" type="button" disabled={saving} onClick={close}>
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <span className="prw-sum" />
+            )}
+            <button className="prw-cbtn pri" type="button" disabled={saving || ai.working || (screen === 'main' && !name.trim())} onClick={() => void save()}>
+              {screen !== 'main' ? 'Done' : creating ? 'Create' : 'Save'}
+            </button>
+          </footer>
         </div>
       )}
     </ClaviaDialog>
   )
 }
 
-const SCOPE_ICON: Record<PromptScope, PromptIconKey> = { ME: 'lock', RESTRICTED: 'people', EVERYONE: 'globe' }
-const SCOPE_HINT: Record<PromptScope, string> = {
-  ME: 'Only you can see and use it',
-  RESTRICTED: 'The people you choose can use it',
-  EVERYONE: 'Everyone in the workspace can use it',
-}
-const scopeLabel = (s: PromptScope, workspace?: string) => (s === 'EVERYONE' && workspace?.trim() ? `Everyone at ${workspace.trim()}` : SCOPE_LABEL[s])
-
-function SubHead({ title, onBack }: { title: string; onBack: () => void }) {
+/** One person: the initials badge, the name, and the email under it when known. */
+function Who({ name, initials, email }: { name: string; initials: string; email?: string }) {
   return (
-    <header className="prw-head prw-subhead">
-      <button className="pb-icon-btn" type="button" aria-label="Back" title="Back" onClick={onBack}>
-        <PIcon k="back" />
-      </button>
-      <h2 className="pb-dlg-t">{title}</h2>
-    </header>
-  )
-}
-
-function SharingFoot({ summary, onDone }: { summary: string; onDone: () => void }) {
-  return (
-    <footer className="prw-foot prw-foot--sharing">
-      <span className="prw-running" aria-live="polite">
-        {summary}
+    <>
+      <span className="prw-av" aria-hidden="true">
+        {initials}
       </span>
-      <button className="pb-btn" type="button" onClick={onDone}>
-        Done
-      </button>
-    </footer>
+      <span className="prw-n">
+        <b>{name}</b>
+        {email && <small>{email}</small>}
+      </span>
+    </>
   )
 }
 
 /** Add people: the app's users the search finds, the ones already on the list left out. */
 function PeoplePicker({ exclude, onAdd }: { exclude: string[]; onAdd: (u: { id: string; name: string }) => void }) {
+  const owner = useContext(DialogEscapeOwner)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [act, setAct] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
   const ex = useMemo(() => exclude.filter(Boolean), [exclude])
   const found = usePeoplePicker(q, ex, open)
   useEffect(() => setAct(0), [q])
+  useEffect(() => {
+    // the people screen opens to add someone
+    const t = setTimeout(() => input.current?.focus(), 0)
+    return () => clearTimeout(t)
+  }, [])
   const add = (u: { id: string; name: string }) => {
     onAdd(u)
     setQ('')
+    setOpen(false)
+    input.current?.focus()
   }
+  const n = found.people.length
+  // with nothing typed and nobody to suggest, the list stays shut
+  const showList = open && (n > 0 || !!q.trim() || found.loading || !!found.error)
   return (
-    <div className="prw-add">
-      <input
-        className="prw-add-q"
-        type="search"
-        placeholder="Add people by name or email"
-        aria-label="Add people"
-        // the people screen opens to add someone
-        // eslint-disable-next-line jsx-a11y/no-autofocus
-        autoFocus
-        value={q}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 120)}
-        onChange={(e) => {
-          setQ(e.target.value)
-          setOpen(true)
-        }}
-        onKeyDown={(e) => {
-          const n = found.people.length
-          if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) {
-            e.preventDefault()
-            setAct((a) => (a + (e.key === 'ArrowDown' ? 1 : n - 1)) % n)
-          } else if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && found.people[act]) {
-            e.preventDefault()
-            add(found.people[act]!)
-          }
-        }}
-      />
-      {open && (
-        <div className="prw-sugg" role="listbox" aria-label="People">
+    <div className="prw-addw">
+      <label className="prw-add">
+        <GI k="search" />
+        <input
+          ref={input}
+          placeholder="Add people by name or email"
+          aria-label="Add people"
+          role="combobox"
+          aria-expanded={showList}
+          aria-autocomplete="list"
+          value={q}
+          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onChange={(e) => {
+            setQ(e.target.value)
+            setOpen(true)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault()
+              if (!open) return setOpen(true)
+              if (n) setAct((a) => Math.max(0, Math.min(n - 1, a + (e.key === 'ArrowDown' ? 1 : -1))))
+            } else if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && showList && found.people[act]) {
+              e.preventDefault()
+              e.stopPropagation()
+              add(found.people[act]!)
+            } else if (e.key === 'Escape' && showList) {
+              // the list's Escape: the window waits for the next one (data-own-escape below)
+              e.preventDefault()
+              setOpen(false)
+            }
+          }}
+        />
+      </label>
+      {showList && (
+        <div className="prw-dd" role="listbox" aria-label="People" data-own-escape={owner ?? undefined} onMouseDown={(e) => e.preventDefault()}>
           {found.loading ? (
-            <div className="prw-sugg-state">
-              <Ring label="Searching" /> Searching…
-            </div>
+            <p className="prw-none3">Searching…</p>
           ) : found.error ? (
-            <div className="prw-sugg-state" role="alert">
+            <p className="prw-none3" role="alert">
               Couldn’t load people. Try again in a moment.
-            </div>
-          ) : !found.people.length ? (
-            <div className="prw-sugg-state">{q.trim() ? `No one matches “${q.trim()}”.` : 'No one else to add.'}</div>
+            </p>
+          ) : !n ? (
+            <p className="prw-none3">No one matches “{q.trim()}”</p>
           ) : (
             found.people.map((u, i) => (
               <button
@@ -436,13 +474,11 @@ function PeoplePicker({ exclude, onAdd }: { exclude: string[]; onAdd: (u: { id: 
                 type="button"
                 role="option"
                 aria-selected={i === act}
-                className={`prw-sugg-row${i === act ? ' act' : ''}`}
+                className={`prw-pr2${i === act ? ' k' : ''}`}
                 onMouseMove={() => i !== act && setAct(i)}
-                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => add(u)}
               >
-                <span className="prw-person-name">{u.name}</span>
-                {u.subtitle && <span className="prw-sugg-sub">{u.subtitle}</span>}
+                <Who name={u.name} initials={initialsOf(u.name)} email={u.subtitle} />
               </button>
             ))
           )}
