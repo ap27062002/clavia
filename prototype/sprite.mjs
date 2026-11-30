@@ -27,6 +27,7 @@ const LINE = {
   playbooks: { file: 'icon-playbooks.svg' },
   vault:     { file: 'icon-vault.svg' },
   templates: { file: 'icon-templates.svg' },
+  'review-tables': { file: 'icon-review-tables.svg' },
   requests:  { file: 'icon-requests.svg' },
   intake:    { file: 'icon-intake.svg' },
   agents:    { file: 'icon-agents.svg' },
