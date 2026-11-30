@@ -116,8 +116,10 @@ describe('the page opens with Read get, by the key in its address (LB-1544)', ()
     await drawAt('/templates/tpl-6b0c9f')
     expect(host.querySelector('.mx-tpl-no-wording .cv-empty-t')?.textContent).toBe('The wording is not shown here yet')
     const buttons = [...host.querySelectorAll('button')].map((b) => (b.textContent ?? '') + (b.getAttribute('aria-label') ?? ''))
-    // the rights say publish, share and comment, but none of them has a server call yet: not offered
-    for (const word of ['Publish', 'Share', 'Use Template', 'Open in Word', 'Download']) expect(buttons.some((b) => b.includes(word))).toBe(false)
+    // the rights say share and comment, but neither has a server call yet: not offered
+    for (const word of ['Share', 'Use Template', 'Open in Word', 'Download']) expect(buttons.some((b) => b.includes(word))).toBe(false)
+    // LB-1546: Publish is a Manage call now, and the rights say publish
+    expect(buttons.some((b) => b === 'Publish')).toBe(true)
   })
 
   it('a template deleted after it was read never opens from the cache: the refusal wins, and its store row goes', async () => {
@@ -167,5 +169,8 @@ describe('the page opens with Read get, by the key in its address (LB-1544)', ()
     await drawAt('/templates/mutual-nda')
     expect(host.querySelector('.cv-empty-t')).toBeNull()
     expect(host.textContent).toContain('Mutual NDA')
+    // LB-1546: it cannot be published, as the server does not hold it; who would publish it is told so
+    expect([...host.querySelectorAll('button')].some((b) => b.textContent === 'Publish')).toBe(false)
+    expect(host.querySelector('.tpl-pub-note')?.textContent).toBe('This template is not saved yet, so it cannot be published.')
   })
 })

@@ -3,6 +3,9 @@
 // "Viewing v6 · 27 Nov 2026 · saved by Clavia, not published"; Back to latest; and, for the owner and Legal Admins on a
 // template that is not Archived, Restore this version. The restore writes the version's wording and fields into the
 // draft, publishes nothing, and says "vN is restored into the draft." with no Undo.
+// LB-1546: on a template the server read, Restore this version is Manage restore-version, shown by the server's
+// rights (manage, not Archived), and the band's people are named by the users lookup. A refusal shows the
+// server's words. A template only the in-memory store holds has no restore: the server does not know it.
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useTemplateStore, personName } from '@/clavia/data/templateStore'
@@ -11,7 +14,8 @@ import { isTemplateError } from '@/clavia/templates/api/_shared'
 import { restoreAVersion } from '@/clavia/templates/api/publish'
 import { usePage } from '@/clavia/templates/page/context'
 import { fmtDate } from '@/clavia/templates/page/details/dates'
-import { can } from '@/clavia/templates/who'
+import { serverMay } from '@/clavia/templates/page/pageRead'
+import { personLabel, useUserNames } from '@/data/users'
 import '@/clavia/templates/page/publish/publish.css'
 
 /** The band's words after "Viewing". */
@@ -21,12 +25,14 @@ export function bandWords(v: TemplateVersion, nameOf: (id: string) => string): s
 }
 
 export default function VersionBand() {
-  const { t, viewer, viewing, setViewing } = usePage()
+  const { t, viewing, setViewing, serverRead } = usePage()
   const people = useTemplateStore((s) => s.people)
   const [busy, setBusy] = useState(false)
+  const { lookup } = useUserNames(serverRead && viewing?.publishedBy ? [viewing.publishedBy] : [])
   if (!viewing) return null
+  const nameOf = (id: string) => (serverRead ? personLabel(lookup, id) : personName({ people }, id))
   // asked of the template as it is: the older version on show is what is restored (restore-a-version.r.who-may)
-  const mayRestore = can('restore-a-version', t, viewer)
+  const mayRestore = !!serverRead && serverMay('restore-a-version', serverRead.rights, t.status)
   const restore = () => {
     setBusy(true)
     restoreAVersion(t.id, viewing.number)
@@ -40,7 +46,7 @@ export default function VersionBand() {
   return (
     <div className="tpl-band" role="status">
       <span className="tpl-band-t">
-        <b>Viewing</b> {bandWords(viewing, (id) => personName({ people }, id))}
+        <b>Viewing</b> {bandWords(viewing, nameOf)}
       </span>
       <span className="pb-grow" />
       <button className="btn" type="button" onClick={() => setViewing(undefined)}>

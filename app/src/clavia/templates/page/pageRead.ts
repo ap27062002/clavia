@@ -123,15 +123,15 @@ export const hasWording = (answer: GetAnswer) => Array.isArray(answer.published?
 
 /**
  * Who may do what on a template the server read, from its rights alone (legal-template.r.every-control-shows-only-to-who-may).
- * Only the actions W1 wires are offered (archive, restore, delete, clone); every other action has no server call yet,
- * so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
+ * Only the actions wired to a call are offered (W1: archive, restore, delete, clone; LB-1546: publish, restore a
+ * version, set a detail); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
  */
 export function serverMay(action: TemplateAction, rights: PageRights | undefined, status: TemplateStatus): boolean {
   if (!rights) return false
   return rightsSay(action, rights, status) ?? false
 }
 
-/** The W1 actions the server's rights decide on the page; every other control keeps the stand-in's rule. */
+/** The wired actions the server's rights decide on the page; every other control keeps the stand-in's rule. */
 export function rightsSay(action: TemplateAction, rights: PageRights, status: TemplateStatus): boolean | undefined {
   switch (action) {
     case 'archive':
@@ -142,6 +142,15 @@ export function rightsSay(action: TemplateAction, rights: PageRights, status: Te
       return !!rights.manage
     case 'clone':
       return !!rights.clone
+    // LB-1546. publish.r.who-may and r.an-archived-template-is-not-published
+    case 'publish':
+      return !!rights.publish && status !== 'archived'
+    // restore-a-version.r.who-may (c.may-manage) and r.not-on-an-archived-template
+    case 'restore-a-version':
+      return !!rights.manage && status !== 'archived'
+    // set-detail.r.who-may (c.may-change) and r.read-only-details-take-no-change; Word mode does not stop it
+    case 'set-detail':
+      return !!rights.change && status !== 'archived'
     default:
       return undefined
   }
@@ -149,8 +158,9 @@ export function rightsSay(action: TemplateAction, rights: PageRights, status: Te
 
 export type PageRead =
   | { kind: 'loading' }
-  /** `server`: the row is the server's (rights decide, wording waits for the doc unless `wording`); else a store-only template */
-  | { kind: 'ready'; id: string; server: boolean; rights?: PageRights; wording: boolean }
+  /** `server`: the row is the server's (rights decide, wording waits for the doc unless `wording`); else a store-only template.
+   * `answer`: the whole Read get, for the controls that read more than the rights (LB-1546: Publish, Details, Versions). */
+  | { kind: 'ready'; id: string; server: boolean; rights?: PageRights; wording: boolean; answer?: GetAnswer }
   /** legal-template.r.a-deleted-templates-link-says-so */
   | { kind: 'gone' }
   /** legal-template.r.a-draft-you-may-not-see-says-ask-the-owner */
@@ -201,7 +211,7 @@ export function useTemplatePage(asked: string | undefined): PageRead {
   const fromStore = local ? ({ kind: 'ready', id: local.id, server: false, wording: true } as const) : null
   if (refused === 'not-allowed') return { kind: 'no-access' }
   if (refused === 'not-found') return fromStore ?? { kind: 'gone' }
-  if (data) return fromServer ? { kind: 'ready', id: fromServer.id, server: true, rights: data.rights, wording: hasWording(data) } : { kind: 'loading' }
+  if (data) return fromServer ? { kind: 'ready', id: fromServer.id, server: true, rights: data.rights, wording: hasWording(data), answer: data } : { kind: 'loading' }
   if (q.isPending) return { kind: 'loading' }
   // the call did not land (or no screen bound the caller): a store-only template still opens
   return fromStore ?? { kind: 'failed', retry: () => void q.refetch() }

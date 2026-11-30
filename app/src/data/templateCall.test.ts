@@ -8,6 +8,7 @@ import {
   backendCodeOf,
   bindTemplateCalls,
   callTemplate,
+  isNoAnswer,
   templateOutcome,
   templateRetry,
   type TemplateSendOptions,
@@ -78,5 +79,15 @@ describe('the bound caller (LB-1544)', () => {
     expect(templateRetry(0, new TemplateError('failed', NOT_CONNECTED))).toBe(false)
     expect(templateRetry(0, new Error('network'))).toBe(true)
     expect(templateRetry(1, new Error('network'))).toBe(false)
+  })
+
+  it('isNoAnswer: an empty envelope or a call that never landed is no answer; a refusal is an answer, and its code is unchanged', () => {
+    const empty = (() => { try { return templateOutcome('') } catch (e) { return e } })()
+    expect(empty).toMatchObject({ code: 'failed', message: NO_ANSWER })
+    expect(isNoAnswer(empty)).toBe(true)
+    const refused = (() => { try { return templateOutcome({ response: { ok: false, code: 'conflict', error: 'Taken.' } }) } catch (e) { return e } })()
+    expect(isNoAnswer(refused)).toBe(false)
+    expect(isNoAnswer(new Error('[UAFetchError] 504'))).toBe(true)
+    expect(isNoAnswer(new TemplateError('failed', NOT_CONNECTED))).toBe(false)
   })
 })

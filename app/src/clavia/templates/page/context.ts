@@ -2,6 +2,7 @@
 // A feature component reads it with `usePage()`; it never loads the template itself.
 import { createContext, useContext, type MutableRefObject } from 'react'
 import type { Template, TemplateVersion } from '@/clavia/data/templates'
+import type { GetAnswer } from '@/clavia/templates/page/pageRead'
 import type { TemplateAction, Viewer } from '@/clavia/templates/who'
 
 export type SideTab = 'fields' | 'details' | 'activity'
@@ -21,6 +22,8 @@ export interface PageCtx {
   wordMode: boolean
   /** who_may for this template, older version on show taken into account */
   can: (action: TemplateAction) => boolean
+  /** the template's Read get, when the server knows it; undefined for one only the in-memory store holds */
+  serverRead?: GetAnswer
   /** what the wording shows: the older version's blocks/fields when one is on show, else the draft */
   shown: Pick<Template, 'blocks' | 'fields' | 'name' | 'placeholderStyle'>
 

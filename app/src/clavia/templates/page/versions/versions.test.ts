@@ -3,17 +3,14 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useTemplateStore, personName } from '@/clavia/data/templateStore'
 import type { TemplateActivity } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
-import { publish, restoreAVersion, versionDetail } from '@/clavia/templates/api/publish'
 import { activityWords } from '@/clavia/templates/page/details/ActivityTab'
 import { fmtDate } from '@/clavia/templates/page/details/dates'
 import { landed, lookAgain } from '@/clavia/templates/page/publish/lookAgain'
 import { bandWords } from '@/clavia/templates/page/versions/VersionBand'
 import { versionRowWords, versionsFor } from '@/clavia/templates/page/versions/versionsEntries'
+import { serverHasVersions, serverRowWords } from '@/clavia/templates/page/versions/versionsEntries'
+import type { GetAnswer } from '@/clavia/templates/page/pageRead'
 import { viewerNow } from '@/clavia/templates/who'
-// LB-1544: the list's actions call the server now; these tests set up the store the way they did
-import { setStatusInStore } from '@/clavia/templates/api/__fixtures__/storeList'
-const archiveTemplate = async (id: string) => setStatusInStore(id, 'archived')
-const restoreTemplate = async (id: string) => setStatusInStore(id, 'draft')
 
 const s = () => useTemplateStore.getState()
 const tpl = (id: string) => s().templates.find((t) => t.id === id)!
@@ -62,24 +59,18 @@ describe('Versions ▸ and the band (feat.template-page.scope.versions)', () => 
   })
 })
 
-describe('Details › Version (legal-template.r.the-version-detail)', () => {
-  it('v4 published with Clavia’s v5 after it reads "v5 · v4 published"; after Publish, "v5"', async () => {
-    expect(versionDetail(tpl('mutual-nda'), true)).toBe('v5 · v4 published')
-    expect(versionDetail(tpl('mutual-nda'), false)).toBe('v4')
-    await publish('mutual-nda')
-    expect(versionDetail(tpl('mutual-nda'), true)).toBe('v5')
+describe('Versions ▸ on a template the server read (LB-1546)', () => {
+  it('the rows read as the page’s own: "v2 · 5 Nov 2026 · in use", a Clavia one "· by Clavia"', () => {
+    expect(serverRowWords({ n: 2, madeBy: 'publish', madeOn: Date.parse('2026-11-05T10:00:00Z'), publishedOn: Date.parse('2026-11-05T10:00:00Z') }, 2)).toBe('v2 · 5 Nov 2026 · in use')
+    expect(serverRowWords({ n: 3, madeBy: 'clavia', madeOn: Date.parse('2026-11-27T10:00:00Z') }, 2)).toBe('v3 · 27 Nov 2026 · by Clavia')
   })
 
-  it('proof.tp-restore-this-version-writes-it-into-the-draft-and-publishes-nothing: after a restore, "v4 · v3 published"', async () => {
-    await restoreAVersion('msa-short', 2)
-    expect(versionDetail(tpl('msa-short'), true)).toBe('v4 · v3 published')
-  })
-
-  it('never published reads v1; a Draft brought back from the archive reads the number its Publish makes', async () => {
-    expect(versionDetail(tpl('reseller'), true)).toBe('v1')
-    await archiveTemplate('msa-short')
-    await restoreTemplate('msa-short')
-    expect(versionDetail(tpl('msa-short'), true)).toBe('v4')
+  it('the menu has Versions when the server says there is one this person may open (rights.seeDraft, never the stand-in viewer)', () => {
+    const a = (rights: GetAnswer['rights'], latestVersion?: number, publishedVersion?: number): GetAnswer => ({ rights, template: { id: 'e_1', key: 'k', status: 'draft', latestVersion, publishedVersion } })
+    expect(serverHasVersions(a({ seeDraft: true }, 1, 0))).toBe(true)
+    expect(serverHasVersions(a({ seeDraft: false }, 1, 0))).toBe(false)
+    expect(serverHasVersions(a({ seeDraft: false }, 3, 2))).toBe(true)
+    expect(serverHasVersions(a({ seeDraft: true }, 0, 0))).toBe(false)
   })
 })
 
@@ -97,24 +88,31 @@ describe('Activity lines (kinds-legal-template-activity.md)', () => {
 })
 
 describe('a lost answer looks again (legal-template-version.publish.r.a-lost-answer-looks-again)', () => {
+  const answer = (status: 'draft' | 'published', publishedVersion: number): GetAnswer => ({ template: { id: 'e_1', key: 'k', status, publishedVersion } })
   it('proof.publish-a-lost-answer-looks-again-and-makes-one-version: the write lands 4 seconds later and the page says published', async () => {
-    const pressedAt = new Date().toISOString()
     let clock = 0
-    const ok = await lookAgain('reseller', 1, pressedAt, {
-      wait: async (ms) => {
-        clock += ms
-        if (clock === 4000) await publish('reseller')
-      },
+    const ok = await lookAgain('e_1', 1, {
+      read: async () => (clock >= 4000 ? answer('published', 1) : answer('draft', 0)),
+      wait: async (ms) => void (clock += ms),
     })
     expect(ok).toBe(true)
-    expect(landed(tpl('reseller'), 1, pressedAt)).toBe(true)
+    expect(clock).toBe(4000)
+    expect(landed(answer('published', 1), 1)).toBe(true)
   })
 
-  it('when it never lands, it gives up after 30 seconds and says it did not go through', async () => {
+  it('when it never lands, it gives up after 30 seconds and says it did not go through; a read that fails is looked at again', async () => {
     let clock = 0
-    const ok = await lookAgain('reseller', 1, new Date().toISOString(), { wait: async (ms) => void (clock += ms) })
+    let reads = 0
+    const ok = await lookAgain('e_1', 1, {
+      read: async () => {
+        reads++
+        if (reads === 2) throw new Error('504')
+        return answer('draft', 0)
+      },
+      wait: async (ms) => void (clock += ms),
+    })
     expect(ok).toBe(false)
     expect(clock).toBe(30_000)
-    expect(tpl('reseller').status).toBe('draft')
+    expect(reads).toBe(31)
   })
 })

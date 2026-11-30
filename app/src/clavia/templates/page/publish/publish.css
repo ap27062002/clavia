@@ -2,6 +2,7 @@
    older version on show (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). */
 .tpl-pub-btn.is-done { color: var(--text-soft); }
 .tpl-pub-btn.is-done svg { width: 14px; height: 14px; color: #2F6A47; }
+.tpl-pub-note { font-size: 12px; color: var(--text-soft); align-self: center; }
 
 .tpl-pub {
   position: fixed; z-index: 180; width: 340px; padding: 16px 16px 14px; border-radius: 12px; background: var(--surface);

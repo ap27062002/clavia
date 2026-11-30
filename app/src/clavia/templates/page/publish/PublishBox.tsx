@@ -1,43 +1,52 @@
 // Area B — the small publish box under Publish (legal-template-version.open-publish-box): first time, replacing,
 // a Draft brought back from the archive, already published, and the line for suggestions still waiting.
-// Opening it makes no call: it is drawn from what the page has read (publishBoxOf). Publish vN in it is
-// legal-template-version.publish; Cancel closes it and changes nothing.
+// LB-1546: opening it makes no call (the book): its words are drawn from the page's Read get, which says what Publish
+// would do (publishBoxOf). Publish vN in it is Manage publish (legal-template-version.publish); Cancel closes it and
+// changes nothing. A refusal shows the server's own words in the box, which stays open: a taken name, an archived
+// template, or a publish whose second write failed and which the server put back
+// (dec.2026-11-29.a-half-done-publish-is-undone).
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { useTemplateStore } from '@/clavia/data/templateStore'
 import type { Template } from '@/clavia/data/templates'
 import { Popover } from '@/clavia/shared/Menus'
 import { RingWords } from '@/clavia/shared/Ring'
-import { isTemplateError, nowIso } from '@/clavia/templates/api/_shared'
+import { isTemplateError } from '@/clavia/templates/api/_shared'
 import { publish, publishBoxOf } from '@/clavia/templates/api/publish'
+import type { GetAnswer } from '@/clavia/templates/page/pageRead'
 import { lookAgain } from '@/clavia/templates/page/publish/lookAgain'
+import { isNoAnswer, templateWritten } from '@/data/templateCall'
 import './publish.css'
 
 type Phase = { kind: 'idle' } | { kind: 'publishing' } | { kind: 'looking' } | { kind: 'refused'; words: string }
 
-export default function PublishBox({ t, anchor, onClose }: { t: Template; anchor: HTMLElement; onClose: () => void }) {
-  const suggestions = useTemplateStore((s) => s.suggestions)
+/** legal-template-version.publish.r.a-lost-answer-looks-again: still not there after 30 seconds. */
+const DID_NOT_GO_THROUGH = 'The publish did not go through. Try again.'
+
+export default function PublishBox({ t, server, anchor, onClose }: { t: Template; server: GetAnswer; anchor: HTMLElement; onClose: () => void }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
-  // worked out again on every read, so the number and the count are those at the press (r.the-draft-as-it-stands-at-the-press)
-  const box = publishBoxOf(t, suggestions)
+  // drawn again on every read of the page (every write re-reads it), so the number and the count are those of now
+  const box = publishBoxOf(server)
   const busy = phase.kind === 'publishing' || phase.kind === 'looking'
 
   const press = async () => {
     const number = box.number
-    const pressedAt = nowIso()
     setPhase({ kind: 'publishing' })
     try {
       const v = await publish(t.id)
-      toast(`v${v.number} is published.`)
+      toast(`v${v.number || number} is published.`)
       onClose()
     } catch (e) {
-      if (isTemplateError(e)) return setPhase({ kind: 'refused', words: e.message })
-      // the answer was lost: read again before saying nothing was made (r.a-lost-answer-looks-again)
+      if (!isNoAnswer(e)) return setPhase({ kind: 'refused', words: isTemplateError(e) ? e.message : DID_NOT_GO_THROUGH })
+      // the answer was lost (the call never landed, or came back empty): read again before saying nothing was made
+      // (r.a-lost-answer-looks-again)
       setPhase({ kind: 'looking' })
-      if (await lookAgain(t.id, number, pressedAt)) {
+      const made = await lookAgain(t.id, number)
+      // either way the page reads again: the header, Details and the list show the template as the server has it
+      templateWritten()
+      if (made) {
         toast(`v${number} is published.`)
         onClose()
-      } else setPhase({ kind: 'refused', words: 'The publish did not go through. Try again.' })
+      } else setPhase({ kind: 'refused', words: DID_NOT_GO_THROUGH })
     }
   }
 

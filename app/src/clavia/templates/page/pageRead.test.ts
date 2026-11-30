@@ -99,17 +99,21 @@ describe('the page controls the server rights decide (legal-template.r.every-con
     expect(rightsSay('delete', manage, 'draft')).toBe(true)
     expect(rightsSay('clone', manage, 'draft')).toBe(false)
     expect(rightsSay('delete', {}, 'draft')).toBe(false)
-    expect(rightsSay('publish', manage, 'draft')).toBeUndefined()
+    // LB-1546: publish, restore a version and set a detail follow rights too
+    expect(rightsSay('publish', manage, 'draft')).toBe(false)
+    expect(rightsSay('restore-a-version', manage, 'draft')).toBe(true)
     expect(rightsSay('update', manage, 'draft')).toBeUndefined()
   })
 })
 
 describe('a server template: its rights alone, and only what W1 wires (legal-template.r.every-control-shows-only-to-who-may)', () => {
   const all = DRAFT_READER.rights
-  it('archive, restore, delete and clone follow rights; publish, edit, share, comment, rename, word and use are offered to no one yet', () => {
+  it('archive, restore, delete, clone, publish, restore a version and set a detail follow rights; edit, share, comment, rename, word and use are offered to no one yet', () => {
     expect(serverMay('archive', all, 'published')).toBe(true)
     expect(serverMay('clone', all, 'published')).toBe(true)
-    for (const a of ['publish', 'update', 'rename', 'field-add', 'share', 'comment', 'open-in-editor', 'download', 'use', 'edit-with-chat', 'set-detail'] as const)
+    // LB-1546
+    for (const a of ['publish', 'restore-a-version', 'set-detail'] as const) expect(serverMay(a, all, 'draft')).toBe(true)
+    for (const a of ['update', 'rename', 'field-add', 'share', 'comment', 'open-in-editor', 'download', 'use', 'edit-with-chat'] as const)
       expect(serverMay(a, all, 'draft')).toBe(false)
   })
   it('no rights in the answer offers nothing, never the stand-in rule', () => {

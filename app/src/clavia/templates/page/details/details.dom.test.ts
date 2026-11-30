@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
 // Area B on screen: Details read only for a Commenter, an archived template and an older version on show;
 // changeable for the owner; Settings › Templates greyed for a non Legal Admin and saving at once for one.
+// LB-1546: on a template the server read, who may change a detail is its rights and a pick is Change set-detail;
+// the server is faked here. A template only the in-memory store holds shows its details read only.
 import { act, createElement, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import type { TemplateVersion } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
@@ -11,18 +14,34 @@ import { PageContext, type PageCtx } from '@/clavia/templates/page/context'
 import DetailsTab from '@/clavia/templates/page/details/DetailsTab'
 import ActivityTab from '@/clavia/templates/page/details/ActivityTab'
 import TemplateEditModeSection from '@/clavia/templates/settings/TemplateEditModeSection'
+import { serverMay, type GetAnswer, type PageRights } from '@/clavia/templates/page/pageRead'
 import { can, isReadOnly, isWordMode, mayChangeRole, viewerNow } from '@/clavia/templates/who'
+import { bindTemplateCalls } from '@/data/templateCall'
+
+// the users lookup: a server template's owner is a user id
+vi.mock('@/data/users', async (real) => ({
+  ...(await real<object>()),
+  useUserNames: () => ({ lookup: { names: new Map([['u-roger', 'Roger Bennett']]), loading: false } }),
+}))
 
 const s = () => useTemplateStore.getState()
 let root: Root
 let host: HTMLElement
 
-function ctxFor(id: string, viewing?: TemplateVersion): PageCtx {
+/** Read get for a template, with these rights: the server's say on the page (W1's PageShell does the same). */
+const serverOf = (id: string, rights: PageRights): GetAnswer => {
+  const t = s().templates.find((x) => x.id === id)!
+  return { rights, template: { id, key: id, status: t.status, latestVersion: 5, publishedVersion: 4 }, hasUnpublishedChanges: true, publish: { nothing: false, next: 5 } }
+}
+const OWNER: PageRights = { owner: true, seeDraft: true, change: true, manage: true, publish: true }
+
+function ctxFor(id: string, viewing?: TemplateVersion, serverRead?: GetAnswer): PageCtx {
   const t = s().templates.find((x) => x.id === id)!
   const viewer = viewerNow()
   const older = !!viewing
   const noop = () => {}
   return {
+    serverRead,
     t,
     viewer,
     viewing,
@@ -30,7 +49,7 @@ function ctxFor(id: string, viewing?: TemplateVersion): PageCtx {
     readOnly: isReadOnly(t, older),
     readOnlyForMe: !mayChangeRole(t, viewer.person) || isReadOnly(t, older),
     wordMode: isWordMode(viewer.settings),
-    can: (a) => can(a, t, viewer, older),
+    can: (a) => (serverRead ? !older && serverMay(a, serverRead.rights, t.status) : can(a, t, viewer, older)),
     shown: t,
     sideTab: 'details',
     setSideTab: noop,
@@ -45,13 +64,26 @@ function ctxFor(id: string, viewing?: TemplateVersion): PageCtx {
   }
 }
 
-const render = (node: ReactNode) => act(() => root.render(node))
-const page = (id: string, child: () => ReactNode, viewing?: TemplateVersion) => render(createElement(PageContext.Provider, { value: ctxFor(id, viewing) }, child()))
+let client: QueryClient
+const render = (node: ReactNode) => act(() => root.render(createElement(QueryClientProvider, { client }, node)))
+const page = (id: string, child: () => ReactNode, viewing?: TemplateVersion, server?: GetAnswer) =>
+  render(createElement(PageContext.Provider, { value: ctxFor(id, viewing, server) }, child()))
+let sent: Record<string, unknown>[]
 const picks = () => [...host.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="listbox"]')].map((b) => b.getAttribute('aria-label'))
 
 beforeEach(() => {
   setLatency(0)
   s().reset()
+  client = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } })
+  sent = []
+  bindTemplateCalls({
+    send: async (request) => {
+      const { __internals__, ...p } = request.inputs.parameters as Record<string, unknown>
+      void __internals__
+      sent.push(p)
+      return { response: { ok: true, data: {} } }
+    },
+  })
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -59,39 +91,44 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   host.remove()
+  bindTemplateCalls(null)
 })
 
 describe('Details (LB-1460, LB-1461)', () => {
-  it('the owner changes Type, Jurisdiction and Language; Owner and the worked-out rows read only', async () => {
-    await page('mutual-nda', () => createElement(DetailsTab))
+  it('the owner changes Type, Jurisdiction and Language; Owner and the worked-out rows read only; Version from Read get', async () => {
+    await page('mutual-nda', () => createElement(DetailsTab), undefined, serverOf('mutual-nda', OWNER))
     expect(picks()).toEqual(['Change type', 'Change jurisdiction', 'Change language'])
     expect(host.textContent).toContain('Roger Bennett')
     expect(host.textContent).toContain('v5 · v4 published')
   })
 
-  it('legal-template.set-detail.x.lena-reads-details: a Commenter opens no list', async () => {
-    s().signInAs('u-sana')
-    await page('mutual-nda', () => createElement(DetailsTab))
+  it('legal-template.set-detail.x.lena-reads-details: a Commenter (no rights.change) opens no list', async () => {
+    await page('mutual-nda', () => createElement(DetailsTab), undefined, serverOf('mutual-nda', { seeDraft: true, comment: true }))
     expect(picks()).toEqual([])
     expect(host.textContent).toContain('United Kingdom — England and Wales')
   })
 
   it('legal-template.set-detail.x.old-msa-details-are-read-only: an archived template opens no list', async () => {
-    await page('supplier-nda-2024', () => createElement(DetailsTab))
+    await page('supplier-nda-2024', () => createElement(DetailsTab), undefined, serverOf('supplier-nda-2024', OWNER))
     expect(picks()).toEqual([])
   })
 
   it('proof.tp-an-older-version-on-show-is-read-only-and-back-to-latest-takes-typing-again: the version’s details, read only', async () => {
     s().update('mutual-nda', { jurisdiction: 'Germany' })
     const v3 = s().templates.find((x) => x.id === 'mutual-nda')!.versions[2]!
-    await page('mutual-nda', () => createElement(DetailsTab), v3)
+    await page('mutual-nda', () => createElement(DetailsTab), v3, serverOf('mutual-nda', OWNER))
     expect(picks()).toEqual([])
     expect(host.textContent).toContain('England and Wales')
     expect(host.textContent).not.toContain('Germany')
   })
 
-  it('picking a jurisdiction from the list saves at once', async () => {
-    await page('msa-short', () => createElement(DetailsTab))
+  it('a template only the in-memory store holds shows its details read only: no call can save them', async () => {
+    await page('mutual-nda', () => createElement(DetailsTab))
+    expect(picks()).toEqual([])
+  })
+
+  it('proof.tp-jurisdiction-is-picked-from-a-searchable-list-with-flags-and-saves-at-once: one Change set-detail, shown at once', async () => {
+    await page('msa-short', () => createElement(DetailsTab), undefined, serverOf('msa-short', OWNER))
     const btn = host.querySelector<HTMLButtonElement>('button[aria-label="Change jurisdiction"]')!
     await act(async () => btn.click())
     const q = document.querySelector<HTMLInputElement>('.mx-tpk-q')!
@@ -99,6 +136,7 @@ describe('Details (LB-1460, LB-1461)', () => {
     const germany = [...document.querySelectorAll<HTMLButtonElement>('.mx-tpk-row')].find((b) => b.textContent?.includes('Germany') && !b.textContent.includes('—'))!
     await act(async () => germany.click())
     await act(async () => {})
+    expect(sent).toEqual([{ op: 'set-detail', templateId: 'msa-short', detail: 'jurisdiction', value: 'Germany' }])
     expect(s().templates.find((x) => x.id === 'msa-short')!.jurisdiction).toBe('Germany')
   })
 })

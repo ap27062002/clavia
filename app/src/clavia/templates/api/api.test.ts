@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { publishedVersion, versionNumber } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
-import { publish } from '@/clavia/templates/api/publish'
 import { addField, deleteField, renameTemplate } from '@/clavia/templates/api/editor'
 import { addComment, acceptSuggestion } from '@/clavia/templates/api/review'
 import { answerTemplateCard, resetChatRuns, sendInTemplateChat, startDescribing, startEditingWithChat } from '@/clavia/templates/api/chat'
@@ -50,17 +49,7 @@ describe('who may', () => {
 
 // the list's actions (clone, archive, restore, delete, Undo) are Legal Template | Manage calls since LB-1544: list.test.ts
 
-describe('publish', () => {
-  it('refuses a name another published template has', async () => {
-    await renameTemplate('reseller', 'mutual nda ')
-    await expect(publish('reseller')).rejects.toMatchObject({ code: 'name-taken' })
-  })
-  it('puts Clavia’s latest version in use without a new number', async () => {
-    const v = await publish('mutual-nda')
-    expect(v.number).toBe(5)
-    expect(publishedVersion(tpl('mutual-nda'))?.number).toBe(5)
-  })
-})
+// Publish, Restore this version and the details are Legal Template calls since LB-1546: publish.test.ts
 
 describe('review and chat', () => {
   it('an empty comment is not sent; a Legal Admin accepts a suggestion into the draft', async () => {

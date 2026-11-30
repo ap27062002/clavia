@@ -35,12 +35,21 @@ export default function PageShell(props: { templateId?: string } = {}) {
   const rights = read.kind === 'ready' ? read.rights : undefined
   const server = read.kind === 'ready' && read.server
   const wording = read.kind === 'ready' ? read.wording : true
+  const serverRead = read.kind === 'ready' ? read.answer : undefined
   const storeViewer = useViewer()
   // a template the server read is decided by its rights alone: the in-memory viewer (a seeded Legal Admin) is no one
   // here, so every test in who.ts that a piece of the page runs on its own (maySeeDraft, mayManage, can) says no
   const viewer = useMemo(() => (server ? { person: undefined, settings: storeViewer.settings } : storeViewer), [server, storeViewer])
   const navigate = useNavigate()
-  const [viewingNumber, setViewingNumber] = useState<number | undefined>()
+  // the version itself, not only its number: a server template's versions come from Read version, not from the row
+  const [viewingPicked, setViewingPicked] = useState<TemplateVersion | undefined>()
+  // a Publish puts a new version in use: the band over an older one closes, so it never names a stale "in use"
+  const inUseKey = `${t?.id}:${serverRead?.template?.publishedVersion ?? ''}`
+  const [pickedFor, setPickedFor] = useState(inUseKey)
+  if (pickedFor !== inUseKey) {
+    setPickedFor(inUseKey)
+    setViewingPicked(undefined)
+  }
   const [sideTab, setSideTabState] = useState<SideTab | null>('fields')
   const [commentsOpen, setCommentsOpenState] = useState(false)
   const [lit, setLit] = useState<string | null>(null)
@@ -50,13 +59,13 @@ export default function PageShell(props: { templateId?: string } = {}) {
 
   const ctx = useMemo<PageCtx | null>(() => {
     if (!t) return null
-    const viewing: TemplateVersion | undefined = viewingNumber == null ? undefined : t.versions.find((v) => v.number === viewingNumber)
+    const viewing: TemplateVersion | undefined = viewingPicked && (t.versions.find((v) => v.number === viewingPicked.number) ?? viewingPicked)
     const older = !!viewing
     return {
       t,
       viewer,
       viewing,
-      setViewing: (v) => setViewingNumber(v?.number),
+      setViewing: setViewingPicked,
       readOnly: isReadOnly(t, older),
       readOnlyForMe: !mayChangeRole(t, viewer.person) || isReadOnly(t, older),
       wordMode: isWordMode(viewer.settings),
@@ -67,6 +76,7 @@ export default function PageShell(props: { templateId?: string } = {}) {
       // the latest draft for who may see it, the published version for everyone else; an older version on show wins
       // (canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version)
       shown: shownFor(t, viewing, viewer.person),
+      serverRead,
       sideTab,
       // one side open at a time (legal-template.r.one-side-open-at-a-time) — TODO(shell): confirm which sides the rule pairs
       setSideTab: setSideTabState,
@@ -79,7 +89,7 @@ export default function PageShell(props: { templateId?: string } = {}) {
       selection,
       setSelection,
     }
-  }, [t, server, rights, viewer, viewingNumber, sideTab, commentsOpen, lit, selection])
+  }, [t, server, rights, serverRead, viewer, viewingPicked, sideTab, commentsOpen, lit, selection])
 
   // a gone template's page says so, with the way back to the list (legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends,
   // legal-template.r.a-deleted-templates-link-says-so)
@@ -110,7 +120,8 @@ export default function PageShell(props: { templateId?: string } = {}) {
           <PageHeader />
           <VersionBand />
           <WordModeBanner />
-          {wording ? (
+          {/* an older version on show draws its own wording, which Read version brought (LB-1546) */}
+          {wording || ctx.viewing ? (
             <WordingEditor />
           ) : (
             // the draft's wording is in the template's doc, which this page does not read yet (LB-1544 W1): say so,

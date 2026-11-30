@@ -41,7 +41,7 @@ export const TEMPLATE_CODE: Readonly<Record<string, TemplateErrorCode>> = {
 export const NO_ANSWER = 'The template service did not answer.'
 
 /** A refusal from a Legal Template automation: the screens' code, the words, and the backend's own code. */
-export type TemplateRefusal = TemplateError & { backendCode?: string }
+export type TemplateRefusal = TemplateError & { backendCode?: string; noAnswer?: boolean }
 
 /**
  * Decide one Legal Template automation's outcome.
@@ -50,13 +50,23 @@ export type TemplateRefusal = TemplateError & { backendCode?: string }
  * success either — a gateway page or an empty body would otherwise pass as one.
  */
 export function templateOutcome<T>(envelope: unknown): T {
-  const r = ((envelope as { response?: TemplateAnswer<T> } | null)?.response ?? {}) as TemplateAnswer<T>
+  const response = (envelope as { response?: unknown } | null)?.response
+  const r = (response && typeof response === 'object' ? response : {}) as TemplateAnswer<T>
   if (r.ok !== true) {
     const code = r.code ?? ''
-    throw Object.assign(new TemplateError(TEMPLATE_CODE[code] ?? 'failed', r.error || NO_ANSWER), { backendCode: r.code })
+    // no answer at all (an empty or 204 body, which the SDK reads as '' or {}): nothing says the call did not land
+    const noAnswer = r.ok === undefined && !r.code && !r.error
+    throw Object.assign(new TemplateError(TEMPLATE_CODE[code] ?? 'failed', r.error || NO_ANSWER), { backendCode: r.code, ...(noAnswer ? { noAnswer: true } : {}) })
   }
   return r.data as T
 }
+
+/**
+ * Did the call end with no answer, so the write may or may not have landed? True for a call that never landed (the
+ * network layer's error: a 502, a 504, a dropped connection) and for an envelope with no answer in it. False for a
+ * refusal, which is the server's own answer. Kept apart from the code so every screen that reads `failed` still works.
+ */
+export const isNoAnswer = (failure: unknown): boolean => !(failure instanceof TemplateError) || !!(failure as { noAnswer?: boolean }).noAnswer
 
 /** The backend's own code on a refusal, for a screen that must tell two conflicts apart. */
 export const backendCodeOf = (failure: unknown): string | undefined => (failure as TemplateRefusal | null)?.backendCode

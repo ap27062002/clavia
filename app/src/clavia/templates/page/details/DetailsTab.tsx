@@ -4,6 +4,9 @@
 // version is on show (then the version's own details show). Owner is read only for everyone; Status offers the
 // allowed changes to the owner and Legal Admins (legal-template.r.only-the-allowed-status-changes-are-offered);
 // Version, Created and Last updated are worked out (r.the-version-detail, r.dates-on-the-template-page).
+// LB-1546: a detail is Change set-detail. On a template the server read, who may change a detail or the status is its
+// rights (through the page's `can`), and the Version row is read off Read get. A template only the in-memory store
+// holds shows its details read only: the server does not know it, so nothing can be saved.
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useTemplateStore, personName } from '@/clavia/data/templateStore'
@@ -18,7 +21,7 @@ import { usePage } from '@/clavia/templates/page/context'
 import { fmtDate } from '@/clavia/templates/page/details/dates'
 import { JURISDICTIONS, LANGUAGES, flagOf } from '@/clavia/templates/page/details/lists'
 import SearchPick, { type PickOption } from '@/clavia/templates/page/details/SearchPick'
-import { maySeeDraft } from '@/clavia/templates/who'
+import { personLabel, useUserNames } from '@/data/users'
 import './details.css'
 
 const CHEV = (
@@ -68,7 +71,7 @@ function DetailRow({ t, k, value, mayChange }: { t: Template; k: TemplateDetailK
   const label = k === 'type' ? 'Type' : k === 'jurisdiction' ? 'Jurisdiction' : 'Language'
   const shown = k === 'type' ? typeLabel(value as Template['type']) : value
   const pick = (v: string) =>
-    void setDetail(t.id, k, v).catch((e) => toast(isTemplateError(e) ? e.message : `${label} was not saved. Try again.`))
+    void setDetail(t.id, k, v, value).catch((e) => toast(isTemplateError(e) ? e.message : `${label} was not saved. Try again.`))
   return (
     <Row label={label}>
       <Pick disabled={!mayChange} label={`Change ${label.toLowerCase()}`} onClick={setAt}>
@@ -118,12 +121,16 @@ function StatusRow({ t }: { t: Template }) {
 }
 
 export default function DetailsTab() {
-  const { t, viewer, viewing, can } = usePage()
+  const { t, viewing, can, serverRead } = usePage()
   const people = useTemplateStore((s) => s.people)
-  const name = (id: string) => personName({ people }, id)
+  // a server template's owner is a user id: named by the users lookup, never the stand-in's people
+  const { lookup } = useUserNames(serverRead ? [t.owner] : [])
+  const name = (id: string) => (serverRead ? personLabel(lookup, id) : personName({ people }, id))
   // the older version on show is read only, and shows its own details (legal-template.set-detail.r.read-only-details-take-no-change)
   const d = viewing ? viewing.details : t
-  const mayChange = can('set-detail')
+  // the page's `can` is the server's rights, and says no while an older version is on show; a store-only template is
+  // read only, as no call can save it
+  const mayChange = !!serverRead && can('set-detail')
   const owner = name(t.owner)
   return (
     <div className="rqv tpl-det">
@@ -138,7 +145,7 @@ export default function DetailsTab() {
           </span>
         </Row>
         {viewing ? <Row label="Status">{<DocStatus st={docSt(t.status)} />}</Row> : <StatusRow t={t} />}
-        <Row label="Version">{versionDetail(t, maySeeDraft(t, viewer.person))}</Row>
+        <Row label="Version">{serverRead ? versionDetail(serverRead) : `v${t.versions[t.versions.length - 1]?.number ?? 1}`}</Row>
         <Row label="Created">{fmtDate(t.createdOn)}</Row>
         <Row label="Last updated">{fmtDate(t.lastUpdated)}</Row>
       </div>

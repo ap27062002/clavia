@@ -1,332 +1,273 @@
-// Area B: Publish box, Publish, Restore this version, Details and the edit-mode setting.
-// Each test is named after the proof row (prd/proofs.md) or the book rule it checks.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+// Area B — Publish, Restore this version, Details and the Versions menu as calls to the Legal Template automations
+// (LB-1546): what the screen reads off Read get, what each call sends, and how a refusal reaches the screen. The
+// server is faked here and only here, with the wiring guide's reply shapes. Which version Publish makes, the name
+// check, a half-done publish put back and who may are the server's rules now, proved by its own test rows.
+// The edit-mode setting is not built on the server, so it is still tested on the stand-in (the end of this file).
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useTemplateStore } from '@/clavia/data/templateStore'
-import { publishedVersion, versionNumber } from '@/clavia/data/templates'
-import { setLatency } from '@/clavia/templates/api/_shared'
-import { draftIsAhead, numberToPublish, publish, publishBoxOf, publishButtonState, publishHover, restoreAVersion, setDetail, setTemplateEditMode } from '@/clavia/templates/api/publish'
+import { isTemplateError, setLatency } from '@/clavia/templates/api/_shared'
+import {
+  openVersion,
+  publish,
+  publishBoxOf,
+  publishButtonState,
+  publishHover,
+  readVersions,
+  restoreAVersion,
+  setDetail,
+  setTemplateEditMode,
+  versionDetail,
+  waitingLine,
+} from '@/clavia/templates/api/publish'
+import { serverMay, type GetAnswer } from '@/clavia/templates/page/pageRead'
 import { can, isWordMode, viewerNow } from '@/clavia/templates/who'
-// LB-1544: the list's actions call the server now; these tests set up the store the way they did
-import { cloneInStore, setStatusInStore } from '@/clavia/templates/api/__fixtures__/storeList'
-const cloneTemplate = async (id: string, name: string) => cloneInStore(id, name)
-const archiveTemplate = async (id: string) => setStatusInStore(id, 'archived')
-const restoreTemplate = async (id: string) => setStatusInStore(id, 'draft')
+import { LEGAL_TEMPLATE_CHANGE, LEGAL_TEMPLATE_MANAGE, LEGAL_TEMPLATE_READ } from '@/data/callables'
+import { bindTemplateCalls, isNoAnswer, type TemplateSend } from '@/data/templateCall'
+
+type Sent = Parameters<TemplateSend>[0]
+let sent: Sent[]
+let written: number
+/** The fake server: answers each request with what `reply` gives for its parameters. */
+const serve = (reply: (p: Record<string, unknown>) => unknown) =>
+  bindTemplateCalls({
+    send: async (request) => {
+      sent.push(request)
+      return { response: reply(request.inputs.parameters as Record<string, unknown>) }
+    },
+    written: () => void written++,
+  })
+const ok = (data: unknown) => ({ ok: true, data })
+const params = (i = 0) => {
+  const { __internals__, ...rest } = sent[i]!.inputs.parameters as Record<string, unknown>
+  void __internals__
+  return rest
+}
+
+/** Read get as the guide gives it (someone who sees the draft), with `more` laid over it. */
+const get = (more: { template?: Partial<NonNullable<GetAnswer['template']>> } & Omit<Partial<GetAnswer>, 'template'> = {}): GetAnswer => ({
+  rights: { owner: true, seeDraft: true, change: true, editContent: true, manage: true, comment: true, readOnly: false, clone: true, share: true, publish: true },
+  mode: 'clavia',
+  hasUnpublishedChanges: true,
+  waitingSuggestions: 0,
+  publish: { nothing: false, next: 3, makesNew: true, firstTime: false },
+  ...more,
+  template: { id: 'e_1', key: 'tpl-1', name: 'Mutual NDA', status: 'published', version: 2, latestVersion: 3, publishedVersion: 2, ...more.template },
+})
+const NEVER = get({ template: { status: 'draft', latestVersion: 1, publishedVersion: 0 }, hasUnpublishedChanges: false, publish: { nothing: false, next: 1, makesNew: false, firstTime: true } })
+const PUBLISHED = get({ template: { latestVersion: 3, publishedVersion: 3 }, hasUnpublishedChanges: false, publish: { nothing: true, next: 3, makesNew: false, firstTime: false } })
+const CHANGES = get()
+/** brought back from the archive: a Draft, with v3 published before it was archived */
+const RESTORED = get({ template: { status: 'draft', latestVersion: 3, publishedVersion: 3 }, hasUnpublishedChanges: true, publish: { nothing: false, next: 4, makesNew: true, firstTime: false } })
 
 const s = () => useTemplateStore.getState()
-const tpl = (id: string) => s().templates.find((t) => t.id === id)!
-const as = (id: string) => s().signInAs(id)
-const typeInto = (id: string, words: string) =>
-  s().edit(id, (x) => {
-    const b = x.blocks.find((b) => 'p' in b) as { p: string }
-    b.p += words
-    x.lastUpdated = new Date(Date.now() + 1000).toISOString()
-  })
-const lines = (id: string) => s().activity.filter((a) => a.templateId === id)
-const box = (id: string) => publishBoxOf(tpl(id), s().suggestions)
 
 beforeEach(() => {
+  sent = []
+  written = 0
   setLatency(0)
   s().reset()
 })
+afterEach(() => bindTemplateCalls(null))
 
-describe('open the Publish box (LB-1452, LB-1453)', () => {
+describe('the button and the Version row, read off Read get (no call)', () => {
   it('proof.publish-the-button-reads-each-state-and-a-press-only-opens-the-box', () => {
-    // never published
-    expect(publishButtonState(tpl('reseller'))).toBe('never')
-    expect(publishHover(tpl('reseller'))).toBe('Publish this template so people can create documents from it')
-    // published, nothing changed since
-    expect(publishButtonState(tpl('msa-short'))).toBe('published')
-    expect(publishHover(tpl('msa-short'))).toBe('New documents are created from v3')
-    expect(box('msa-short')).toMatchObject({ case: 'already-published', title: 'v3 is published', lines: ['New documents are created from this version. Change it here and publish again when it is ready.'] })
-    // published with changes since
-    typeInto('msa-short', ' or by courier')
-    expect(publishButtonState(tpl('msa-short'))).toBe('changes')
-    expect(publishHover(tpl('msa-short'))).toBe('v4 has changes. New documents are still created from v3')
-    // drawing the box writes nothing
-    expect(tpl('msa-short').versions).toHaveLength(3)
+    expect(publishButtonState(NEVER)).toBe('never')
+    expect(publishHover(NEVER)).toBe('Publish this template so people can create documents from it')
+    expect(publishButtonState(PUBLISHED)).toBe('published')
+    expect(publishHover(PUBLISHED)).toBe('New documents are created from v3')
+    expect(publishButtonState(CHANGES)).toBe('changes')
+    expect(publishHover(CHANGES)).toBe('v3 has changes. New documents are still created from v2')
+    expect(sent).toEqual([])
   })
 
-  it('a newer version Clavia saved counts as a change: Mutual NDA reads Publish v5 over v4', () => {
-    expect(publishButtonState(tpl('mutual-nda'))).toBe('changes')
-    expect(box('mutual-nda')).toMatchObject({
-      case: 'replacing',
-      title: 'Publish v5',
-      lines: ['New documents are created from v4 today. v5 replaces it; v4 stays in the history.', '1 suggested change is still waiting. It won’t be in the published version.'],
-    })
+  it('open-publish-box.r.a-restored-draft-is-published-with-publish: a Draft brought back from the archive reads Publish, never published', () => {
+    expect(publishButtonState(RESTORED)).toBe('never')
   })
 
-  it('proof.publish-typing-saves-no-version-and-cancel-changes-nothing: typing after a publish reads Publish v(N+1)', () => {
-    typeInto('one-way-nda', ' A new sentence.')
-    expect(box('one-way-nda')).toMatchObject({ case: 'replacing', title: 'Publish v3' })
-    expect(tpl('one-way-nda').versions).toHaveLength(2)
+  it('legal-template.r.the-version-detail: "v3 · v2 published" with changes since, "v3" with none, "v1" never published', () => {
+    expect(versionDetail(CHANGES)).toBe('v3 · v2 published')
+    expect(versionDetail(PUBLISHED)).toBe('v3')
+    expect(versionDetail(NEVER)).toBe('v1')
+    // PM: a Draft brought back from the archive reads the number its Publish would make
+    expect(versionDetail(RESTORED)).toBe('v4')
   })
 
-  it('a clone holds no version and reads Publish v1 with the first-time words', async () => {
-    const c = await cloneTemplate('dpa', 'DPA (UK)')
-    expect(box(c.id)).toMatchObject({ case: 'first', number: 1, title: 'Publish v1', lines: ['Once v1 is published, everyone can use it in Intake and Use Template.'] })
-  })
-
-  it('proof.publish-one-suggestion-waiting-says-one, and the plural for more', () => {
-    expect(box('mutual-nda').lines[1]).toBe('1 suggested change is still waiting. It won’t be in the published version.')
-    useTemplateStore.setState((x) => ({
-      suggestions: [...x.suggestions, { ...x.suggestions[0]!, id: 's2' }, { ...x.suggestions[0]!, id: 's3' }],
-    }))
-    expect(box('mutual-nda').lines[1]).toBe('3 suggested changes are still waiting. They won’t be in the published version.')
-  })
-
-  it('open-publish-box.r.the-words-for-a-restored-draft: a Draft brought back from the archive reads Publish v4 with the first-time words', async () => {
-    await archiveTemplate('msa-short')
-    await restoreTemplate('msa-short')
-    const t = tpl('msa-short')
-    expect(t.status).toBe('draft')
-    expect(publishButtonState(t)).toBe('never')
-    expect(publishHover(t)).toBe('Publish this template so people can create documents from it')
-    expect(box('msa-short')).toMatchObject({ case: 'first', title: 'Publish v4', lines: ['Once v4 is published, everyone can use it in Intake and Use Template.'] })
+  it('someone who sees only the published version reads only it, from the server’s rights', () => {
+    const reader = get({ rights: { seeDraft: false }, template: { latestVersion: undefined, publishedVersion: undefined }, published: { n: 2 } })
+    expect(versionDetail(reader)).toBe('v2')
   })
 })
 
-describe('publish (LB-1454, LB-1455)', () => {
-  it('proof.publish-puts-clavias-v3-in-use-with-no-new-number: Clavia’s v5 goes in use as it stands', async () => {
-    const v = await publish('mutual-nda')
-    expect(v).toMatchObject({ number: 5, madeBy: 'clavia', publishedBy: 'u-roger' })
-    expect(tpl('mutual-nda').versions).toHaveLength(5)
-    expect(publishedVersion(tpl('mutual-nda'))?.number).toBe(5)
-    expect(lines('mutual-nda')[0]).toMatchObject({ kind: 'published', version: 5 })
-    expect(publishButtonState(tpl('mutual-nda'))).toBe('published')
-    expect(versionNumber(tpl('mutual-nda'))).toBe(5)
+describe('the Publish box, drawn from Read get (open-publish-box.r.the-box-says-what-publishing-does)', () => {
+  it('nothing to publish: "v3 is published" and no button', () => {
+    expect(publishBoxOf(PUBLISHED)).toMatchObject({ case: 'already-published', title: 'v3 is published', lines: ['New documents are created from this version. Change it here and publish again when it is ready.'] })
   })
 
-  it('proof.publish-typing-after-a-clavia-version-makes-the-next-number', async () => {
-    typeInto('mutual-nda', ' One more sentence.')
-    expect(numberToPublish(tpl('mutual-nda'))).toBe(6)
-    const v = await publish('mutual-nda')
-    expect(v).toMatchObject({ number: 6, madeBy: 'publish' })
-    expect(tpl('mutual-nda').versions[4]).toMatchObject({ number: 5, madeBy: 'clavia' })
-    expect(tpl('mutual-nda').versions[4]!.publishedOn).toBeUndefined()
+  it('replacing: names the version it replaces', () => {
+    expect(publishBoxOf(CHANGES)).toMatchObject({ case: 'replacing', number: 3, inUse: 2, title: 'Publish v3', lines: ['New documents are created from v2 today. v3 replaces it; v2 stays in the history.'] })
   })
 
-  it('proof.publish-v2-takes-accepted-wording-and-leaves-three-suggestions-waiting: waiting suggestions stay out and waiting', async () => {
-    typeInto('mutual-nda', ' Liability is capped at fees paid.')
-    const v = await publish('mutual-nda')
-    expect(JSON.stringify(v.blocks)).toContain('Liability is capped')
-    expect(JSON.stringify(v.blocks)).not.toContain('non-exclusive')
-    expect(s().suggestions.find((x) => x.id === 's-nda-1')?.state).toBe('waiting')
+  it('first time, and a Draft brought back from the archive, take the first-time words', () => {
+    expect(publishBoxOf(NEVER)).toMatchObject({ case: 'first', title: 'Publish v1', lines: ['Once v1 is published, everyone can use it in Intake and Use Template.'] })
+    expect(publishBoxOf(RESTORED)).toMatchObject({ case: 'first', title: 'Publish v4', lines: ['Once v4 is published, everyone can use it in Intake and Use Template.'] })
   })
 
-  it('a first publish sets the template Published and writes one line; the status and version land together', async () => {
-    const v = await publish('reseller')
-    expect(v.number).toBe(1)
-    expect(tpl('reseller')).toMatchObject({ status: 'published' })
-    expect(tpl('reseller').lastUpdated).toBe(v.publishedOn)
-    expect(lines('reseller').filter((a) => a.kind === 'published')).toHaveLength(1)
-  })
-
-  it('proof.publish-a-taken-name-is-refused-and-an-archived-name-does-not-count', async () => {
-    s().update('reseller', { name: ' mutual nda ' })
-    await expect(publish('reseller')).rejects.toMatchObject({ code: 'name-taken', message: 'Another published template is called Mutual NDA. Rename this one before publishing.' })
-    expect(tpl('reseller')).toMatchObject({ status: 'draft', versions: [] })
-    expect(lines('reseller').some((a) => a.kind === 'published')).toBe(false)
-    // the archived template's name does not count
-    s().update('reseller', { name: 'Supplier NDA (2024)' })
-    await expect(publish('reseller')).resolves.toMatchObject({ number: 1 })
-  })
-
-  it('proof.publish-two-same-name-publishes-at-once-only-the-first-lands', async () => {
-    const a = await cloneTemplate('dpa', 'Same name')
-    const b = await cloneTemplate('dpa', 'Same name')
-    const [ra, rb] = await Promise.allSettled([publish(a.id), publish(b.id)])
-    expect(ra.status).toBe('fulfilled')
-    expect(rb).toMatchObject({ status: 'rejected', reason: { code: 'name-taken' } })
-    expect(tpl(b.id)).toMatchObject({ status: 'draft', versions: [] })
-  })
-
-  it('proof.publish-two-presses-at-once-make-one-version', async () => {
-    typeInto('msa-short', ' A change.')
-    const [x, y] = await Promise.all([publish('msa-short'), publish('msa-short')])
-    expect(x.number).toBe(4)
-    expect(y.number).toBe(4)
-    expect(tpl('msa-short').versions).toHaveLength(4)
-    expect(lines('msa-short').filter((a) => a.kind === 'published' && a.version === 4)).toHaveLength(1)
-  })
-
-  it('proof.publish-takes-the-draft-as-it-stands-at-the-press', async () => {
-    const opened = box('msa-short')
-    expect(opened.case).toBe('already-published')
-    typeInto('msa-short', ' Typed while the box was open.')
-    const v = await publish('msa-short')
-    expect(JSON.stringify(v.blocks)).toContain('Typed while the box was open.')
-  })
-
-  it('proof.publish-an-archived-template-has-no-publish-then-restored-publishes-as-v4', async () => {
-    await archiveTemplate('msa-short')
-    expect(can('publish', tpl('msa-short'), viewerNow())).toBe(false)
-    await expect(publish('msa-short')).rejects.toMatchObject({ code: 'read-only' })
-    expect(tpl('msa-short').versions).toHaveLength(3)
-    await restoreTemplate('msa-short')
-    const v = await publish('msa-short')
-    expect(v.number).toBe(4)
-    expect(tpl('msa-short')).toMatchObject({ status: 'published' })
-    expect(tpl('msa-short').versions.map((x) => x.number)).toEqual([1, 2, 3, 4])
-  })
-
-  it('proof.publish-is-stopped-while-someone-is-in-word', async () => {
-    typeInto('msa-short', ' by courier')
-    s().update('msa-short', { editorFile: { provider: 'sharepoint', fileId: 'f', openedBy: ['u-matt'], live: true } })
-    await expect(publish('msa-short')).rejects.toMatchObject({ code: 'busy', message: expect.stringContaining('Word editing is still going on') })
-    expect(tpl('msa-short').versions).toHaveLength(3)
-    s().update('msa-short', { editorFile: { provider: 'sharepoint', fileId: 'f', openedBy: [], live: true } })
-    await expect(publish('msa-short')).resolves.toMatchObject({ number: 4 })
-  })
-
-  it('proof.publish-the-owner-and-a-legal-admin-only-an-editor-sees-no-publish', async () => {
-    as('u-grace') // Editor of Mutual NDA, owned by Roger
-    expect(can('publish', tpl('mutual-nda'), viewerNow())).toBe(false)
-    await expect(publish('mutual-nda')).rejects.toMatchObject({ code: 'not-allowed' })
-    expect(publishedVersion(tpl('mutual-nda'))?.number).toBe(4)
-  })
-
-  it('publish.r.the-version-and-the-status-land-together: a failed write leaves no version and the old status', async () => {
-    const st = s()
-    const spy = vi.spyOn(st, 'log').mockImplementation(() => {
-      throw new Error('store down')
-    })
-    await expect(publish('reseller')).rejects.toMatchObject({ code: 'busy', message: 'The publish did not go through. Try again.' })
-    spy.mockRestore()
-    expect(tpl('reseller')).toMatchObject({ status: 'draft', versions: [] })
+  it('proof.publish-one-suggestion-waiting-says-one, and the plural for more, from the server’s count', () => {
+    expect(publishBoxOf({ ...CHANGES, waitingSuggestions: 1 }).lines[1]).toBe('1 suggested change is still waiting. It won’t be in the published version.')
+    expect(publishBoxOf({ ...CHANGES, waitingSuggestions: 3 }).lines[1]).toBe(waitingLine(3))
+    expect(waitingLine(3)).toBe('3 suggested changes are still waiting. They won’t be in the published version.')
   })
 })
 
-describe('restore this version (LB-1472, LB-1473)', () => {
-  const withV3Different = () => {
-    // make v4 and the draft hold a clause v3 lacks
-    s().edit('mutual-nda', (x) => {
-      x.blocks.push({ id: 'b99', p: 'Non-solicitation: neither party hires the other’s staff.' })
-      x.fields.push({ key: 'notice_address', name: 'Notice address', example: '' })
-      x.versions[3]!.blocks = structuredClone(x.blocks)
-      x.versions[3]!.fields = structuredClone(x.fields)
-    })
-  }
-
-  it('proof.tp-restore-this-version-writes-it-into-the-draft-and-publishes-nothing', async () => {
-    withV3Different()
-    const before = tpl('mutual-nda')
-    await restoreAVersion('mutual-nda', 3)
-    const t = tpl('mutual-nda')
-    expect(JSON.stringify(t.blocks)).not.toContain('Non-solicitation')
-    expect(t.fields.some((f) => f.key === 'notice_address')).toBe(false)
-    expect(t.versions).toEqual(before.versions)
-    expect(publishedVersion(t)?.number).toBe(4)
-    expect(t).toMatchObject({ status: 'published', owner: before.owner, sharedWith: before.sharedWith, chatId: before.chatId, name: before.name })
-    expect(lines('mutual-nda')[0]).toMatchObject({ kind: 'version-restored', version: 3, who: 'u-roger' })
-    expect(t.lastUpdated > before.lastUpdated).toBe(true)
-    // the next Publish makes the next number after the newest, Clavia's v5 counting
-    expect(numberToPublish(t)).toBe(6)
+describe('who may, from the server’s rights (never the stand-in viewer)', () => {
+  it('publish: rights.publish, never on an Archived template', () => {
+    expect(serverMay('publish', { publish: true }, 'draft')).toBe(true)
+    expect(serverMay('publish', { publish: false, change: true }, 'draft')).toBe(false)
+    expect(serverMay('publish', { publish: true }, 'archived')).toBe(false)
+    expect(serverMay('publish', undefined, 'draft')).toBe(false)
   })
-
-  it('restore-a-version.r.writes-the-version-into-the-draft: the details are not written back', async () => {
-    s().update('mutual-nda', { jurisdiction: 'Germany' })
-    await restoreAVersion('mutual-nda', 3)
-    expect(tpl('mutual-nda').jurisdiction).toBe('Germany')
+  it('restore a version: rights.manage, never on an Archived template', () => {
+    expect(serverMay('restore-a-version', { manage: true }, 'published')).toBe(true)
+    expect(serverMay('restore-a-version', { manage: false, change: true }, 'published')).toBe(false)
+    expect(serverMay('restore-a-version', { manage: true }, 'archived')).toBe(false)
   })
-
-  it('a waiting suggestion whose paragraph the restore changes is marked as changed since', async () => {
-    s().edit('mutual-nda', (x) => {
-      const b = x.blocks.find((b) => b.id === 'b14') as { p: string }
-      b.p += ' Changed.'
-    })
-    await restoreAVersion('mutual-nda', 3)
-    expect(s().suggestions.find((x) => x.id === 's-nda-1')?.textChangedSince).toBe(true)
-  })
-
-  it('proof.tp-an-editor-sees-no-restore-this-version-and-the-server-refuses', async () => {
-    as('u-grace')
-    expect(can('restore-a-version', tpl('mutual-nda'), viewerNow(), true)).toBe(false)
-    await expect(restoreAVersion('mutual-nda', 3)).rejects.toMatchObject({ code: 'not-allowed' })
-  })
-
-  it('restore-a-version.r.not-on-an-archived-template', async () => {
-    await expect(restoreAVersion('supplier-nda-2024', 1)).rejects.toMatchObject({ code: 'read-only' })
-  })
-
-  it('proof.tp-a-restore-while-someone-is-in-word-syncs-into-the-open-file: a restore is not stopped', async () => {
-    s().update('mutual-nda', { editorFile: { provider: 'sharepoint', fileId: 'f', openedBy: ['u-grace'], live: true } })
-    await restoreAVersion('mutual-nda', 3)
-    expect(tpl('mutual-nda').blocks).toEqual(tpl('mutual-nda').versions[2]!.blocks)
-    expect(tpl('mutual-nda').editorFile?.lastSynced).toBe(tpl('mutual-nda').lastUpdated)
-  })
-
-  it('proof.tp-a-restore-that-fails-leaves-everything-as-it-was', async () => {
-    withV3Different()
-    const before = structuredClone({ t: tpl('mutual-nda'), g: s().suggestions, a: s().activity })
-    const spy = vi.spyOn(s(), 'log').mockImplementation(() => {
-      throw new Error('activity write failed')
-    })
-    await expect(restoreAVersion('mutual-nda', 3)).rejects.toMatchObject({ message: 'v3 was not restored. Try again.' })
-    spy.mockRestore()
-    expect(tpl('mutual-nda')).toEqual(before.t)
-    expect(s().suggestions).toEqual(before.g)
-    expect(s().activity).toEqual(before.a)
+  it('set a detail: rights.change (an Editor too), never on an Archived template', () => {
+    expect(serverMay('set-detail', { change: true }, 'draft')).toBe(true)
+    expect(serverMay('set-detail', { comment: true }, 'draft')).toBe(false)
+    expect(serverMay('set-detail', { change: true }, 'archived')).toBe(false)
   })
 })
 
-describe('set a detail (LB-1460, LB-1461)', () => {
-  it('proof.tp-jurisdiction-is-picked-from-a-searchable-list-with-flags-and-saves-at-once', async () => {
-    const before = tpl('msa-short')
-    await setDetail('msa-short', 'jurisdiction', 'Germany')
-    const t = tpl('msa-short')
-    expect(t.jurisdiction).toBe('Germany')
-    expect(t).toMatchObject({ owner: before.owner, status: before.status })
-    expect(lines('msa-short')[0]).toMatchObject({ kind: 'detail-changed', detail: 'Jurisdiction', value: 'Germany' })
-    // a detail on a Published template waits in the draft for the next Publish
-    expect(draftIsAhead(t)).toBe(true)
+describe('Publish is one Manage call (legal-template-version.publish)', () => {
+  it('sends op publish with the template, answers the version in use, and re-reads every Templates read', async () => {
+    serve(() => ok({ version: 3, made: true }))
+    expect(await publish('e_1')).toEqual({ number: 3, made: true })
+    expect(sent[0]).toMatchObject({ id: LEGAL_TEMPLATE_MANAGE.id, inputs: { automationId: LEGAL_TEMPLATE_MANAGE.automationId } })
+    expect(params()).toEqual({ op: 'publish', templateId: 'e_1' })
+    expect(written).toBe(1)
   })
 
-  it('proof.tp-type-offers-the-contract-types-and-language-the-languages-searchable', async () => {
-    await setDetail('reseller', 'type', 'dpa')
-    expect(tpl('reseller').type).toBe('dpa')
-    expect(lines('reseller')[0]).toMatchObject({ detail: 'Type', value: 'DPA' })
-    await setDetail('reseller', 'language', 'German')
-    expect(tpl('reseller').language).toBe('German')
-    await expect(setDetail('reseller', 'language', 'Klingon')).rejects.toMatchObject({ code: 'not-found' })
+  it('proof.publish-two-presses-at-once-make-one-version: the later press finds nothing changed and makes none', async () => {
+    serve(() => ok({ nothing: true, version: 3 }))
+    expect(await publish('e_1')).toEqual({ number: 3, made: false })
   })
 
-  it('proof.tp-two-detail-changes-at-once-keep-the-later-a-cleared-jurisdiction-is-blank-and-type-cannot-be-cleared', async () => {
-    await Promise.all([setDetail('dpa', 'jurisdiction', 'United States — California'), setDetail('dpa', 'jurisdiction', 'United States — Delaware')])
-    expect(tpl('dpa').jurisdiction).toBe('United States — Delaware')
-    expect(lines('dpa').filter((a) => a.kind === 'detail-changed')).toHaveLength(2)
-    await setDetail('dpa', 'jurisdiction', '')
-    expect(tpl('dpa').jurisdiction).toBe('')
-    expect(lines('dpa')[0]).toMatchObject({ detail: 'Jurisdiction', value: '' })
-    await expect(setDetail('dpa', 'type', '')).rejects.toMatchObject({ code: 'empty' })
+  it('proof.publish-a-taken-name-is-refused-and-an-archived-name-does-not-count: the server’s words, and the page reads again', async () => {
+    serve(() => ({ ok: false, code: 'conflict', error: 'Another published template is called Mutual NDA. Rename this one before publishing.' }))
+    const e = await publish('e_1').catch((x: unknown) => x)
+    expect(isTemplateError(e)).toBe(true)
+    expect(e).toMatchObject({ message: 'Another published template is called Mutual NDA. Rename this one before publishing.', backendCode: 'conflict' })
+    // conflict may also mean someone changed it first: the page reads again before a retry
+    expect(written).toBe(1)
   })
 
-  it('proof.tp-an-editor-changes-the-draft-directly-everywhere-with-no-suggestion', async () => {
-    as('u-priya') // Editor of Reseller
-    const n = s().suggestions.length
-    await setDetail('reseller', 'language', 'French')
-    expect(tpl('reseller').language).toBe('French')
-    expect(s().suggestions).toHaveLength(n)
+  it('publish.r.an-archived-template-is-not-published: read_only comes back as read-only, nothing re-read', async () => {
+    serve(() => ({ ok: false, code: 'read_only', error: 'An archived template is not published. Restore it first.' }))
+    await expect(publish('e_1')).rejects.toMatchObject({ code: 'read-only', message: 'An archived template is not published. Restore it first.' })
+    expect(written).toBe(0)
+  })
+
+  it('a call with no answer (it never landed, or came back empty) is not a refusal: the page reads again', async () => {
+    bindTemplateCalls({ send: async () => '', written: () => void written++ })
+    const empty = await publish('e_1').catch((x: unknown) => x)
+    expect(isNoAnswer(empty)).toBe(true)
+    expect(written).toBe(1)
+    bindTemplateCalls({ send: async () => Promise.reject(new Error('[UAFetchError] Failed to fetch')), written: () => void written++ })
+    const lost = await publish('e_1').catch((x: unknown) => x)
+    expect(isNoAnswer(lost)).toBe(true)
+    expect(written).toBe(2)
+  })
+
+  it('dec.2026-11-29.a-half-done-publish-is-undone: the server put it back and says so; the screen gets its words as they are', async () => {
+    serve(() => ({ ok: false, code: 'failed', error: 'The publish did not go through. Try again.' }))
+    await expect(publish('e_1')).rejects.toMatchObject({ code: 'failed', message: 'The publish did not go through. Try again.' })
+  })
+})
+
+describe('Restore this version is one Manage call (legal-template.restore-a-version)', () => {
+  it('sends op restore-version with n as a number, and re-reads', async () => {
+    serve(() => ok({ artifactId: 'doc-2', version: 3 }))
+    expect(await restoreAVersion('e_1', 2)).toEqual({ artifactId: 'doc-2' })
+    expect(params()).toEqual({ op: 'restore-version', templateId: 'e_1', n: 2 })
+    expect(written).toBe(1)
+  })
+
+  it('proof.tp-a-restore-that-fails-leaves-everything-as-it-was: the server’s words reach the screen', async () => {
+    serve(() => ({ ok: false, code: 'failed', error: 'v2 was not restored. Try again.' }))
+    await expect(restoreAVersion('e_1', 2)).rejects.toMatchObject({ message: 'v2 was not restored. Try again.' })
+    expect(written).toBe(0)
+  })
+})
+
+describe('a detail is one Change call (legal-template.set-detail)', () => {
+  it('proof.tp-jurisdiction-is-picked-from-a-searchable-list-with-flags-and-saves-at-once: set-detail with detail and value, shown at once', async () => {
+    serve(() => ok({}))
+    await setDetail('msa-short', 'jurisdiction', 'Germany', 'England and Wales')
+    expect(sent[0]!.id).toBe(LEGAL_TEMPLATE_CHANGE.id)
+    expect(params()).toEqual({ op: 'set-detail', templateId: 'msa-short', detail: 'jurisdiction', value: 'Germany' })
+    expect(written).toBe(1)
+    expect(s().templates.find((t) => t.id === 'msa-short')!.jurisdiction).toBe('Germany')
+  })
+
+  it('a cleared jurisdiction is sent blank; the type cannot be cleared and nothing is sent', async () => {
+    serve(() => ok({}))
+    await setDetail('e_1', 'jurisdiction', '', 'Germany')
+    expect(params()).toEqual({ op: 'set-detail', templateId: 'e_1', detail: 'jurisdiction', value: '' })
+    await expect(setDetail('e_1', 'type', '', 'mutual_nda')).rejects.toMatchObject({ code: 'empty', message: 'A template always has a type.' })
+    expect(sent).toHaveLength(1)
+  })
+
+  it('a value off the book’s lists is refused before any call; the value already set sends nothing', async () => {
+    serve(() => ok({}))
+    await expect(setDetail('e_1', 'language', 'Klingon', 'English')).rejects.toMatchObject({ code: 'not-found', message: 'Klingon is not on the list.' })
+    await setDetail('e_1', 'language', 'English', 'English')
+    expect(sent).toEqual([])
   })
 
   it('proof.tp-a-commenter-and-someone-with-no-share-change-nothing-and-the-server-refuses', async () => {
-    as('u-sana') // Commenter on Mutual NDA
-    await expect(setDetail('mutual-nda', 'language', 'French')).rejects.toMatchObject({ code: 'not-allowed' })
-    expect(tpl('mutual-nda').language).toBe('English')
-  })
-
-  it('proof.tp-in-word-mode-the-content-is-read-only-in-clavia-but-details-and-rename-work', async () => {
-    useTemplateStore.setState((x) => ({ settings: { ...x.settings, templateEditMode: 'word' } }))
-    await setDetail('reseller', 'jurisdiction', 'Ireland')
-    expect(tpl('reseller').jurisdiction).toBe('Ireland')
-  })
-
-  it('set-detail.r.read-only-details-take-no-change: archived, and an older version on show', async () => {
-    await expect(setDetail('supplier-nda-2024', 'type', 'msa')).rejects.toMatchObject({ code: 'read-only' })
-    expect(can('set-detail', tpl('dpa'), viewerNow(), true)).toBe(false)
+    serve(() => ({ ok: false, code: 'forbidden', error: 'You do not have permission to do this.' }))
+    await expect(setDetail('msa-short', 'jurisdiction', 'Germany', 'England and Wales')).rejects.toMatchObject({ code: 'not-allowed' })
+    expect(s().templates.find((t) => t.id === 'msa-short')!.jurisdiction).not.toBe('Germany')
   })
 })
 
-describe('Settings › Templates edit mode (LB-1450, LB-1451)', () => {
+describe('the Versions menu: Read versions and Read version', () => {
+  const ROWS = [
+    { n: 1, madeBy: 'publish', madeOn: 1793000000000, publishedBy: '518514', publishedOn: 1793000000000, inUse: false },
+    { n: 3, madeBy: 'clavia', askedBy: '518515', madeOn: 1796000000000 },
+    { n: 2, madeBy: 'publish', madeOn: 1795000000000, publishedBy: '518514', publishedOn: 1795000000000, inUse: true },
+  ]
+  it('reads the rows oldest first; someone who sees only the published version gets no Clavia version', async () => {
+    serve(() => ok({ rows: ROWS }))
+    expect((await readVersions('e_1', true)).map((r) => r.n)).toEqual([1, 2, 3])
+    expect(sent[0]!.id).toBe(LEGAL_TEMPLATE_READ.id)
+    expect(params()).toEqual({ op: 'versions', templateId: 'e_1' })
+    expect((await readVersions('e_1', false)).map((r) => r.n)).toEqual([1, 2])
+  })
+
+  it('opens one version by n: its wording ({t, v} blocks), fields and details, times as ISO', async () => {
+    serve(() =>
+      ok({ n: 2, madeBy: 'publish', madeOn: 1795000000000, publishedBy: '518514', publishedOn: 1795000000000, blocks: [{ id: 'b1', t: 'h1', v: 'NDA' }, { id: 'b2', t: 'p', v: 'Keep it secret.' }], fields: [{ key: 'party', name: 'Party' }], details: { jurisdiction: 'Germany' } }),
+    )
+    const t = s().templates.find((x) => x.id === 'msa-short')!
+    const v = await openVersion('e_1', 2, t)
+    expect(params()).toEqual({ op: 'version', templateId: 'e_1', n: 2 })
+    expect(v).toMatchObject({
+      number: 2,
+      madeBy: 'publish',
+      publishedBy: '518514',
+      publishedOn: new Date(1795000000000).toISOString(),
+      blocks: [{ id: 'b1', h: 'NDA' }, { id: 'b2', p: 'Keep it secret.' }],
+      fields: [{ key: 'party', name: 'Party', example: '' }],
+      details: { name: t.name, type: t.type, jurisdiction: 'Germany' },
+    })
+    // the page keeps the version on show itself; the stored row is not changed
+    expect(s().templates.find((x) => x.id === 'msa-short')!.versions).toBe(t.versions)
+  })
+})
+
+describe('Settings › Templates edit mode (LB-1450, LB-1451) — not built on the server, still the stand-in', () => {
+  const tpl = (id: string) => s().templates.find((t) => t.id === id)!
   it('proof.settings-a-legal-admin-picks-word-and-every-template-follows', async () => {
     await setTemplateEditMode('word')
     expect(s().settings.templateEditMode).toBe('word')
@@ -335,7 +276,7 @@ describe('Settings › Templates edit mode (LB-1450, LB-1451)', () => {
   })
 
   it('proof.settings-only-a-legal-admin-sets-the-mode', async () => {
-    as('u-grace')
+    s().signInAs('u-grace')
     await expect(setTemplateEditMode('word')).rejects.toMatchObject({ code: 'not-allowed' })
     expect(s().settings.templateEditMode).toBe('clavia')
   })
