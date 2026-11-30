@@ -2,243 +2,104 @@
 // Book: legal-template/clone.md, archive.md, restore.md, delete.md; feat.templates-list, feat.templates-library;
 // legal-template/00-about.md (what-undo-takes-back, what-an-undo-writes, a-status-change-and-last-updated).
 //
-// This is the in-memory "server": each function is the one call its book action names, so the real
-// automation replaces it one for one. Messages, Undo timers and highlights are the screen's (list/statusActions.tsx).
-import { useTemplateStore } from '@/clavia/data/templateStore'
-import type { Template, TemplateStatus } from '@/clavia/data/templates'
-import { publishedVersion } from '@/clavia/data/templates'
-import { TemplateError, allow, latency, logActivity, need, nowIso, sameName, store, touch, uid } from '@/clavia/templates/api/_shared'
-import { reclaimIntoTheDraft } from '@/clavia/templates/api/word'
-import { isOwner, mayManage, viewerNow } from '@/clavia/templates/who'
+// LB-1544: each function is now one call to Legal Template | Manage, through the caller the Templates screen binds
+// (data/templateCall.ts). The server decides who may, what is copied, the owner, the Activity lines and the final
+// erase; a refusal comes back as a TemplateError with the server's own words. Messages, Undo timers and highlights
+// stay the screen's (list/statusActions.tsx). After each write every Templates read is read again.
+//
+// Gone with the stand-in, because the server does them itself (the wiring guide's "no call" rows):
+//   finishArchive — the server writes the "archived" line about 12 s on, unless Undo came first;
+//   finishDelete, takeDeleteNotices, setDeleteFault — the server erases about 15 s on, retries, and when the erase
+//   fails 3 times brings the template back with the Activity line "could not be fully deleted, so it is back".
+import type { TemplateStatus } from '@/clavia/data/templates'
+import { TemplateError, sameName } from '@/clavia/templates/api/_shared'
+import type { LegalTemplateManageInput } from '@/data/automationTypes'
+import { LEGAL_TEMPLATE_MANAGE } from '@/data/callables'
+import { callTemplate, templateRemoved, templateWritten } from '@/data/templateCall'
 
 /** legal-template.r.undo-messages-stay-ten-seconds */
 export const UNDO_MS = 10_000
 
-/** The name the Clone dialog starts with: "<name> (copy)", then "(copy 2)", "(copy 3)" when taken (legal-template.clone.r.the-name-starts-as-a-copy). */
-export function cloneNameFor(id: string): string {
-  const t = need(id)
-  const taken = (name: string) => store().templates.some((x) => !x.deleted && sameName(x.name, name))
-  let name = `${t.name} (copy)`
-  for (let k = 2; taken(name); k++) name = `${t.name} (copy ${k})`
-  return name
+/**
+ * One Manage call; every Templates read is read again once it lands (a refusal changes nothing, so it re-reads
+ * nothing). An `ok: true` answer with no `data` still landed: it reads as an empty answer, never as a failure, so
+ * a screen never retries a write that went through (a second clone).
+ */
+async function manage<T extends object>(input: LegalTemplateManageInput, after: () => void = templateWritten): Promise<Partial<T>> {
+  const data = await callTemplate<Partial<T> | null | undefined>(LEGAL_TEMPLATE_MANAGE, input)
+  after()
+  return data && typeof data === 'object' ? data : {}
 }
 
 /**
- * legal-template.clone: a new Draft at v1 owned by the cloner, with the wording, fields, details and
- * placeholder style, and no comments, activity, versions, sharing, conversation or Word file.
- * The owner copies the draft; anyone else copies the published version. The server sets the owner and
- * what is copied whatever the call says (proof.clone-the-server-sets-the-owner-and-the-version-copied-whatever-the-call-says):
- * the call carries only the template and the name. A name is never refused for being taken: a draft may hold
- * any name (legal-template.clone.r.two-clones-at-once-make-two-copies).
+ * The name the Clone dialog starts with: "<name> (copy)", then "(copy 2)", "(copy 3)" when taken
+ * (legal-template.clone.r.the-copy-sits-under-the-original-highlighted). Kept in the UI: the server keeps the
+ * copy's name exactly as sent. `taken` is the names the list has loaded.
  */
-export async function cloneTemplate(id: string, name: string): Promise<Template> {
-  const t = need(id)
-  allow('clone', t)
+export function cloneNameFor(name: string, taken: readonly string[]): string {
+  const base = name || 'Untitled template'
+  const isTaken = (n: string) => taken.some((x) => sameName(x, n))
+  let out = `${base} (copy)`
+  for (let k = 2; isTaken(out); k++) out = `${base} (copy ${k})`
+  return out
+}
+
+/** The copy Manage clone made: open it by its key. */
+export type ClonedTemplate = { key: string; name: string; artifactId?: string }
+
+/**
+ * legal-template.clone: a new Draft at v1 owned by the cloner. The call carries only the template and the name;
+ * the server sets the owner and what is copied (the owner gets the draft as it stands, anyone else the last
+ * published version). An empty name is refused here, before any call, as the dialog's Clone is off for it.
+ */
+export async function cloneTemplate(id: string, name: string): Promise<ClonedTemplate> {
   if (!name.trim()) throw new TemplateError('empty', 'Give the copy a name.', 'legal-template.clone.r.the-name-starts-as-a-copy')
-  const me = viewerNow().person!
-  const pub = publishedVersion(t)
-  const from = isOwner(t, me) || !pub ? { blocks: t.blocks, fields: t.fields, d: t } : { blocks: pub.blocks, fields: pub.fields, d: pub.details }
-  const at = nowIso()
-  const copy: Template = {
-    id: uid('tpl'),
-    name: name.trim(),
-    status: 'draft',
-    type: from.d.type,
-    language: from.d.language,
-    jurisdiction: from.d.jurisdiction,
-    placeholderStyle: from.d.placeholderStyle,
-    fields: structuredClone(from.fields),
-    blocks: structuredClone(from.blocks),
-    description: t.description,
-    owner: me.id,
-    createdOn: at,
-    lastUpdated: at,
-    sharedWith: [],
-    versions: [],
-  }
-  store().add(copy)
-  logActivity(copy.id, 'cloned', { from: t.name })
-  await latency()
-  return copy
+  const data = await manage<ClonedTemplate>({ op: 'clone', templateId: id, name: name.trim() })
+  return { key: data.key ?? '', name: data.name ?? name.trim(), artifactId: data.artifactId }
 }
 
+/** What Undo of an archive sends back, unchanged: the server keeps the status the template had. */
+export type ArchiveUndo = Record<string, unknown>
+
 /**
- * legal-template.archive: no dialog, set at once, with Undo. Returns the status to give back on Undo.
- * The Activity line is NOT written here: it is written by `finishArchive` once the message goes without
- * Undo (legal-template.r.what-an-undo-writes: "the line is never written first and removed after").
- * A Word session open at the archive comes into the draft first
- * (legal-template.archive.r.an-open-word-session-goes-into-the-draft-first).
+ * legal-template.archive: no dialog, set at once, with Undo. Returns the undo token for the Undo message, or null
+ * when the server sent none: then there is nothing to send back, and the message offers no Undo.
  */
-export async function archiveTemplate(id: string): Promise<{ statusBefore: TemplateStatus }> {
-  const t = need(id)
-  allow('archive', t)
-  if (t.editorFile?.openedBy.length) await reclaimIntoTheDraft(id)
-  const statusBefore = t.status
-  store().update(id, { status: 'archived' })
-  touch(id)
-  pendingArchives.add(id)
-  await latency()
-  return { statusBefore }
+export async function archiveTemplate(id: string): Promise<{ undo: ArchiveUndo | null }> {
+  const data = await manage<{ undo?: ArchiveUndo }>({ op: 'archive', templateId: id })
+  return { undo: data.undo && typeof data.undo === 'object' ? data.undo : null }
 }
 
-/** Archives whose message still shows: their Activity line waits for it to go. */
-const pendingArchives = new Set<string>()
-
-/** Undo of Archive: puts back the status it had, logs nothing, moves Last updated again (legal-template.r.what-an-undo-writes). */
-export async function undoArchive(id: string, statusBefore: TemplateStatus): Promise<void> {
-  const t = need(id)
-  if (!mayManage(t, viewerNow().person)) throw new TemplateError('not-allowed', 'You do not have permission to do this.', 'legal-template.r.the-server-checks-every-action')
-  if (t.status !== 'archived') throw new TemplateError('bad-status', 'This template is no longer archived.', 'legal-template.r.what-undo-takes-back')
-  pendingArchives.delete(id)
-  store().update(id, { status: statusBefore })
-  touch(id)
-  await latency()
-}
-
-/** The archive's message went without Undo: write its one "archived" line (legal-template.archive.r.archive-with-no-dialog-and-undo). */
-export async function finishArchive(id: string): Promise<void> {
-  if (!pendingArchives.delete(id)) return
-  const t = store().templates.find((x) => x.id === id && !x.deleted)
-  if (!t || t.status !== 'archived') return
-  logActivity(id, 'archived')
-  await latency()
+/** Undo of Archive: the status it had comes back; the server logs nothing (legal-template.r.what-an-undo-writes). */
+export async function undoArchive(id: string, undo: ArchiveUndo): Promise<{ status?: TemplateStatus }> {
+  const data = await manage<{ status?: TemplateStatus }>({ op: 'archive-undo', templateId: id, undo })
+  return { status: data.status }
 }
 
 /**
- * legal-template.restore: only an Archived template; always back as a Draft, with its "restored" line.
- * A restore that arrives for a template that is not Archived (two people at once, a page that still showed
- * it Archived) changes nothing, writes no line, and is not an error: `false` back, and the page shows the
- * template as it is now (legal-template.restore.r.only-an-archived-template-is-restored).
+ * legal-template.restore: always back as a Draft. A restore of a template that is no longer Archived changes
+ * nothing and is no error: `false` back (`data.nothing`), and the list shows the template as it is now
+ * (legal-template.restore.r.only-an-archived-template-is-restored).
  */
 export async function restoreTemplate(id: string): Promise<boolean> {
-  const t = need(id)
-  // who may comes first: an Archived template is read only, but restore is how it stops being so
-  if (!mayManage(t, viewerNow().person)) throw new TemplateError('not-allowed', 'You do not have permission to do this.', 'legal-template.r.the-server-checks-every-action')
-  if (t.status !== 'archived') {
-    await latency()
-    return false
-  }
-  allow('restore', t)
-  pendingArchives.delete(id)
-  store().update(id, { status: 'draft' })
-  touch(id)
-  logActivity(id, 'restored')
-  await latency()
-  return true
+  const data = await manage<{ nothing?: boolean; status?: TemplateStatus }>({ op: 'restore', templateId: id })
+  return !data.nothing
 }
 
 /**
- * legal-template.delete: after the dialog, the template leaves Templates for everyone at once and comes back
- * on Undo while the message shows. It writes no Activity line: the template's own Activity goes with it.
- * A second delete of a template already deleted is refused as gone (need).
+ * legal-template.delete: after the dialog, the template leaves every list at once and comes back on Undo while the
+ * message shows (UNDO_MS from when this returns). A page read of it held in the cache is dropped, so an open link
+ * reads it again and says it is gone.
  */
 export async function deleteTemplate(id: string): Promise<void> {
-  const t = need(id)
-  allow('delete', t)
-  store().update(id, { deleted: { at: nowIso(), by: store().me, statusBefore: t.status } })
-  await latency()
+  await manage({ op: 'delete', templateId: id }, templateRemoved)
 }
 
-/** Undo of Delete: the template back where it was, as it was before; Last updated does not move (legal-template.r.what-undo-takes-back). */
+/**
+ * Undo of Delete: the template back where it was, as it was before (legal-template.r.what-undo-takes-back). A
+ * `restored` of 0 or false says it could not come back; an answer with no `restored` at all landed as asked.
+ */
 export async function undoDelete(id: string): Promise<void> {
-  const t = store().templates.find((x) => x.id === id)
-  if (!t?.deleted || finishing.has(id)) throw new TemplateError('not-found', 'This template can no longer be brought back.', 'legal-template.r.what-undo-takes-back')
-  store().update(id, { deleted: undefined })
-  await latency()
-}
-
-/* ------------------------------------------------------------------ the final delete and its retries */
-
-/** What a final delete erases, in order: the Word file first (the step that reaches outside), the row last. */
-export type DeleteStep = 'word-file' | 'suggestions' | 'comments' | 'activity' | 'template'
-const STEPS: DeleteStep[] = ['word-file', 'suggestions', 'comments', 'activity', 'template']
-
-/**
- * legal-template.delete.r.a-delete-that-stops-part-way: retried by itself up to 3 times over 10 minutes
- * (q.legal-template-delete-retries-and-who-is-told, recommended): after 1, 3 and 6 more minutes.
- */
-export const DELETE_RETRY_MS = [60_000, 180_000, 360_000]
-
-/** A test seam: return true to make a step fail, as SharePoint not answering would. */
-let fault: (step: DeleteStep, templateId: string) => boolean = () => false
-export const setDeleteFault = (f: ((step: DeleteStep, templateId: string) => boolean) | null) => void (fault = f ?? (() => false))
-
-/** Deletes being finished now (Undo is too late for them). */
-const finishing = new Set<string>()
-
-/** A delete that could not finish: the template came back, and the person who deleted it is told on the list. */
-export interface DeleteNotice {
-  templateId: string
-  name: string
-  userId: string
-}
-let notices: DeleteNotice[] = []
-
-/** The notices for the signed-in person, taken (each shows once), for the Templates list to say when it opens. */
-export function takeDeleteNotices(): DeleteNotice[] {
-  const me = store().me
-  const mine = notices.filter((n) => n.userId === me)
-  notices = notices.filter((n) => n.userId !== me)
-  return mine
-}
-
-/** Runs the steps not yet done; true when every step is done. */
-function runSteps(id: string, done: Set<DeleteStep>): boolean {
-  for (const step of STEPS) {
-    if (done.has(step)) continue
-    if (fault(step, id)) return false
-    if (step === 'suggestions') useTemplateStore.setState((s) => ({ suggestions: s.suggestions.filter((x) => x.templateId !== id) }))
-    if (step === 'comments') useTemplateStore.setState((s) => ({ comments: s.comments.filter((x) => x.templateId !== id) }))
-    if (step === 'activity') useTemplateStore.setState((s) => ({ activity: s.activity.filter((x) => x.templateId !== id) }))
-    if (step === 'template') store().remove(id)
-    // word-file: the file in the library folder goes, and any open session with it (no Word in memory)
-    done.add(step)
-  }
-  return true
-}
-
-/**
- * Once the "<name> deleted." message has gone: the template is gone for good with its versions, fields,
- * suggestions, threads, Activity and Word file (legal-template.delete.r.what-a-delete-takes). Its conversation
- * stays in History: nothing here touches the chat. A step that fails is retried by itself; while it retries the
- * template stays off every list and reads as deleted. When it still cannot finish, the template comes back, and
- * the person who deleted it gets a notice on the Templates list.
- *
- * Resolves with 'done', 'retrying' (a step failed and a retry is set), or 'gone' (nothing to do: undone or never deleted).
- * `onSettled` hears the end of the retries: 'done' or 'came-back'.
- */
-export async function finishDelete(
-  id: string,
-  opts: { retryMs?: number[]; onSettled?: (end: 'done' | 'came-back') => void } = {},
-): Promise<'done' | 'retrying' | 'gone'> {
-  const t = store().templates.find((x) => x.id === id)
-  if (!t?.deleted || finishing.has(id)) return 'gone'
-  finishing.add(id)
-  const retryMs = opts.retryMs ?? DELETE_RETRY_MS
-  const done = new Set<DeleteStep>()
-  const deleter = t.deleted.by
-  const name = t.name
-  await latency()
-  if (runSteps(id, done)) {
-    finishing.delete(id)
-    opts.onSettled?.('done')
-    return 'done'
-  }
-  let tries = 0
-  const retry = () => {
-    tries++
-    if (runSteps(id, done)) {
-      finishing.delete(id)
-      opts.onSettled?.('done')
-      return
-    }
-    if (tries < retryMs.length) return void setTimeout(retry, retryMs[tries])
-    // could not finish: it comes back, so Delete can be pressed again
-    finishing.delete(id)
-    store().update(id, { deleted: undefined })
-    notices.push({ templateId: id, name, userId: deleter })
-    opts.onSettled?.('came-back')
-  }
-  setTimeout(retry, retryMs[0])
-  return 'retrying'
+  const data = await manage<{ restored?: boolean | number }>({ op: 'delete-undo', templateId: id })
+  if ('restored' in data && !data.restored) throw new TemplateError('not-found', 'This template can no longer be brought back.', 'legal-template.r.what-undo-takes-back')
 }

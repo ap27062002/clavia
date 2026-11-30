@@ -1,0 +1,126 @@
+// SHELL — opening a template page with Read get (LB-1544): the answer as the template the page draws, and the
+// server rights for the controls W1 wires. The replies are the wiring guide's shapes.
+import { describe, expect, it } from 'vitest'
+import type { Template } from '@/clavia/data/templates'
+import { blockOf, hasWording, rightsSay, serverMay, templateOf, type GetAnswer } from '@/clavia/templates/page/pageRead'
+
+const DRAFT_READER: GetAnswer = {
+  template: {
+    id: 'e_6b0c1',
+    key: 'tpl-6b0c9f',
+    name: 'Mutual NDA',
+    publishedName: 'Mutual NDA',
+    status: 'published',
+    version: 2,
+    latestVersion: 3,
+    publishedVersion: 2,
+    owner: '518514',
+    type: 'mutual_nda',
+    language: 'English',
+    jurisdiction: 'England and Wales',
+    placeholderStyle: 'square',
+    description: '',
+    fields: [{ key: 'counterparty', name: 'Counterparty', example: 'e.g. Northwind Ltd', from: '', places: 3 }],
+    suggestedFields: [],
+    artifactId: '6b0c-doc',
+    chatId: '6b0c-chat',
+    clonedFrom: '',
+    lastUpdated: 1796000000000,
+    createdOn: 1795000000000,
+    rev: 12,
+    revision: 41,
+  },
+  rights: { owner: true, admin: false, legal: true, role: 'editor', seeDraft: true, change: true, editContent: true, manage: true, comment: true, readOnly: false, wordMode: false, clone: true, share: true, publish: true },
+  mode: 'clavia',
+  hasUnpublishedChanges: true,
+  waitingSuggestions: 2,
+  publish: { nothing: false, next: 3, makesNew: true, firstTime: false },
+}
+
+describe('the template the page draws (Read get)', () => {
+  it('someone who sees the draft: the row, its fields, times from epoch ms; the wording waits for the doc read', () => {
+    const t = templateOf(DRAFT_READER, 'tpl-6b0c9f')
+    expect(t).toMatchObject({
+      id: 'e_6b0c1',
+      name: 'Mutual NDA',
+      status: 'published',
+      type: 'mutual_nda',
+      language: 'English',
+      jurisdiction: 'England and Wales',
+      placeholderStyle: 'square',
+      owner: '518514',
+      chatId: '6b0c-chat',
+      fields: [{ key: 'counterparty', name: 'Counterparty', example: 'e.g. Northwind Ltd' }],
+      blocks: [],
+      versions: [],
+      sharedWith: [],
+      createdOn: new Date(1795000000000).toISOString(),
+      lastUpdated: new Date(1796000000000).toISOString(),
+    })
+  })
+
+  it('a re-read keeps what the answer does not carry (wording, versions, share list) and takes the rest from the server', () => {
+    const before = { ...templateOf(DRAFT_READER, 'x'), blocks: [{ p: 'Kept.' }], versions: [{ number: 1 }], sharedWith: [{ userId: 'u', role: 'editor' }] } as unknown as Template
+    const t = templateOf({ ...DRAFT_READER, template: { ...DRAFT_READER.template!, status: 'archived', name: 'Renamed' } }, 'x', before)
+    expect(t).toMatchObject({ status: 'archived', name: 'Renamed', blocks: [{ p: 'Kept.' }], versions: [{ number: 1 }], sharedWith: [{ userId: 'u', role: 'editor' }] })
+  })
+
+  it('a published-only viewer gets the published version, never the draft: its name, details, fields and wording', () => {
+    const answer: GetAnswer = {
+      template: { ...DRAFT_READER.template!, name: 'Mutual NDA (draft name)', language: 'German' },
+      rights: { seeDraft: false, clone: true },
+      published: {
+        n: 2,
+        blocks: [
+          { id: 'b1', t: 'h1', v: 'Mutual NDA' },
+          { id: 'b2', t: 'p', v: 'The parties agree.' },
+        ],
+        fields: [{ key: 'counterparty', name: 'Counterparty', example: '' }],
+        details: { name: 'Mutual NDA', type: 'mutual_nda', language: 'English', jurisdiction: 'England and Wales', placeholderStyle: 'curly' },
+      },
+    }
+    const t = templateOf(answer, 'tpl-6b0c9f')
+    expect(t).toMatchObject({ name: 'Mutual NDA', language: 'English', placeholderStyle: 'curly', blocks: [{ id: 'b1', h: 'Mutual NDA' }, { id: 'b2', p: 'The parties agree.' }] })
+  })
+
+  it('a version block: p is a paragraph, h1–h6 a heading', () => {
+    expect(blockOf({ id: 'a', t: 'p', v: 'x' })).toEqual({ id: 'a', p: 'x' })
+    expect(blockOf({ t: 'h3', v: 'y' })).toEqual({ h: 'y' })
+    expect(blockOf({})).toEqual({ p: '' })
+  })
+})
+
+describe('the page controls the server rights decide (legal-template.r.every-control-shows-only-to-who-may)', () => {
+  it('archive, restore, delete and clone follow rights; every other action is left to its own area', () => {
+    const manage = { manage: true, clone: false }
+    expect(rightsSay('archive', manage, 'published')).toBe(true)
+    expect(rightsSay('archive', manage, 'archived')).toBe(false)
+    expect(rightsSay('restore', manage, 'archived')).toBe(true)
+    expect(rightsSay('delete', manage, 'draft')).toBe(true)
+    expect(rightsSay('clone', manage, 'draft')).toBe(false)
+    expect(rightsSay('delete', {}, 'draft')).toBe(false)
+    expect(rightsSay('publish', manage, 'draft')).toBeUndefined()
+    expect(rightsSay('update', manage, 'draft')).toBeUndefined()
+  })
+})
+
+describe('a server template: its rights alone, and only what W1 wires (legal-template.r.every-control-shows-only-to-who-may)', () => {
+  const all = DRAFT_READER.rights
+  it('archive, restore, delete and clone follow rights; publish, edit, share, comment, rename, word and use are offered to no one yet', () => {
+    expect(serverMay('archive', all, 'published')).toBe(true)
+    expect(serverMay('clone', all, 'published')).toBe(true)
+    for (const a of ['publish', 'update', 'rename', 'field-add', 'share', 'comment', 'open-in-editor', 'download', 'use', 'edit-with-chat', 'set-detail'] as const)
+      expect(serverMay(a, all, 'draft')).toBe(false)
+  })
+  it('no rights in the answer offers nothing, never the stand-in rule', () => {
+    expect(serverMay('archive', undefined, 'published')).toBe(false)
+    expect(serverMay('delete', undefined, 'draft')).toBe(false)
+  })
+  it('the page has wording to draw only from a published-only answer; the draft is in the doc', () => {
+    expect(hasWording(DRAFT_READER)).toBe(false)
+    expect(hasWording({ published: { blocks: [] } })).toBe(true)
+  })
+  it('the row a server read wrote carries the key it was read by', () => {
+    expect(templateOf(DRAFT_READER, 'asked').serverKey).toBe('tpl-6b0c9f')
+  })
+})

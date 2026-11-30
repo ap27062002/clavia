@@ -3,7 +3,7 @@
 // marks a value shows (feat.templates-list.scope.status-view/filters/add-filter/group/columns/row-menu).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import PopMenu from '@/clavia/chat/PopMenu'
-import type { Template, TemplateStatus } from '@/clavia/data/templates'
+import type { TemplateStatus } from '@/clavia/data/templates'
 import { StatusGlyph, type StatusMark } from '@/clavia/icons'
 import { Face } from '@/clavia/shared/Face'
 import { Popover, TICK } from '@/clavia/shared/Menus'
@@ -18,6 +18,7 @@ import {
   type Choice,
   type ColumnKey,
   type GroupKey,
+  type StatusTarget,
 } from '@/clavia/templates/list/listModel'
 import RangeCalendar from '@/clavia/templates/list/RangeCalendar'
 import { pickStatus } from '@/clavia/templates/list/statusActions'
@@ -217,7 +218,7 @@ export function FilterMenu({
                 {shown.map((c, i) => (
                   <button
                     key={c.value || '∅'}
-                    className={`mx-fpop-opt${c.on ? ' is-on' : ''}${!c.count && !c.on ? ' is-zero' : ''}${i === at ? ' is-at' : ''}`}
+                    className={`mx-fpop-opt${c.on ? ' is-on' : ''}${c.count === 0 && !c.on ? ' is-zero' : ''}${i === at ? ' is-at' : ''}`}
                     type="button"
                     role={one ? 'menuitemradio' : 'menuitemcheckbox'}
                     aria-checked={c.on}
@@ -228,7 +229,7 @@ export function FilterMenu({
                     <span className="mx-fpop-t" title={c.label}>
                       {c.label}
                     </span>
-                    <span className="mx-fpop-n">{c.count}</span>
+                    {c.count != null && <span className="mx-fpop-n">{c.count}</span>}
                   </button>
                 ))}
               </div>
@@ -404,7 +405,7 @@ export function AddFilterMenu({ anchor, left, onPick, onClose }: { anchor: HTMLE
  * archives, restores, or says why not (legal-template.r.only-the-allowed-status-changes-are-offered). A click on it
  * never opens the row.
  */
-export function StatusButton({ t }: { t: Template }) {
+export function StatusButton({ t }: { t: StatusTarget }) {
   const [at, setAt] = useState<HTMLElement | null>(null)
   return (
     <>

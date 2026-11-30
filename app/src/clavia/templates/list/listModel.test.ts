@@ -1,42 +1,37 @@
-// Area A — the list's pure logic: counts, filters, search, grouping, sort, dates, empty states and the address.
-// Each test is named after the proof row it stands for (prd/proofs.md), where one exists.
+// Area A — how the list lays out the server's answer: filter choices from facets, grouping under the server's
+// headings, the Last updated ticks as the read's one range, dates, empty states and the address.
+// Since LB-1544 the server narrows, searches, sorts and counts (listRead.test.ts sends and reads it); nothing here
+// counts a row. Each test is named after the proof row it stands for (prd/proofs.md), where one exists.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useTemplateStore } from '@/clavia/data/templateStore'
-import type { Template } from '@/clavia/data/templates'
 import {
   type ListState,
   type Row,
   EMPTY_STATE,
-  choicesFor,
+  choicesFrom,
   emptyFor,
   filterButtonLabel,
   fromSearch,
   groupRows,
   listDate,
-  narrow,
   nextSort,
   placeUnder,
   rangeValue,
-  rowsFor,
-  sortRows,
+  tickSpan,
   toSearch,
-  viewCounts,
-  whenWindow,
+  updatedRange,
 } from './listModel'
 
 const NOW = new Date('2026-11-29T12:00:00').getTime()
-const people = [
-  { id: 'u-me', name: 'Roger Hale' },
-  { id: 'u-a', name: 'Ana Ruiz' },
-  { id: 'u-z', name: 'Zoe Lin' },
-] as never[]
+const DAY = 86_400_000
+const NAMES: Record<string, string> = { 'u-me': 'Roger Hale', 'u-a': 'Ana Ruiz', 'u-z': 'Zoe Lin' }
+const nameOf = (id: string) => NAMES[id] ?? 'Unknown user'
 
 let n = 0
 const row = (p: Partial<Row>): Row => {
   n += 1
   return {
     id: `t${n}`,
-    t: {} as Template,
+    key: `k${n}`,
     name: `Template ${n}`,
     status: 'published',
     type: 'mutual_nda' as never,
@@ -46,9 +41,9 @@ const row = (p: Partial<Row>): Row => {
     fields: 3,
     ownerId: 'u-a',
     ownerName: 'Ana Ruiz',
-    description: '',
     version: 1,
     lastUpdated: '2026-11-28T10:00:00',
+    rights: { seeDraft: true, change: true, manage: true, comment: true, readOnly: false, clone: true, share: true },
     ...p,
   }
 }
@@ -58,83 +53,85 @@ let rows: Row[]
 beforeEach(() => {
   n = 0
   rows = [
-    row({ name: 'Mutual NDA', status: 'published', typeName: 'Mutual NDA', ownerId: 'u-me', ownerName: 'Roger Hale', lastUpdated: '2026-11-29T09:00:00' }),
-    row({ name: 'Vendor MSA', status: 'draft', type: 'msa' as never, typeName: 'MSA', language: 'German', ownerId: 'u-z', ownerName: 'Zoe Lin', lastUpdated: '2026-11-20T09:00:00' }),
-    row({ name: 'Order Form', status: 'draft', type: 'order_form' as never, typeName: 'Order Form', language: 'French', description: 'for hosting deals', lastUpdated: '2026-10-01T09:00:00' }),
-    row({ name: 'Old NDA', status: 'archived', typeName: 'Mutual NDA', jurisdiction: '', lastUpdated: '2025-03-02T09:00:00' }),
+    row({ name: 'Mutual NDA', status: 'published', ownerId: 'u-me', ownerName: 'Roger Hale' }),
+    row({ name: 'Vendor MSA', status: 'draft', type: 'msa' as never, typeName: 'MSA', language: 'German', ownerId: 'u-z' }),
+    row({ name: 'Order Form', status: 'draft', type: 'order_form' as never, language: 'French' }),
+    row({ name: 'Old NDA', status: 'archived', jurisdiction: '' }),
   ]
 })
 
-describe('the list (feat.templates-list)', () => {
-  it('proof.list-status-view-counts-and-all-status', () => {
-    expect(viewCounts(rows, st({}), NOW)).toEqual({ all: 4, draft: 2, published: 1, archived: 1 })
-    // counts follow the search and the filters
-    expect(viewCounts(rows, st({ search: 'nda' }), NOW)).toEqual({ all: 2, draft: 0, published: 1, archived: 1 })
-    expect(narrow(rows, st({ view: 'draft' }), NOW).map((r) => r.name)).toEqual(['Vendor MSA', 'Order Form'])
-  })
-
-  it('proof.list-filters-tick-at-once-and-join-with-and', () => {
-    const s = st({ filters: { type: ['mutual_nda', 'msa'], language: ['English'] } })
-    expect(narrow(rows, s, NOW).map((r) => r.name)).toEqual(['Mutual NDA', 'Old NDA'])
-    expect(filterButtonLabel('type', ['mutual_nda', 'msa'], 'u-me', people)).toBe('Type: Mutual NDA +1')
-    expect(filterButtonLabel('type', undefined, 'u-me', people)).toBe('Type')
-  })
-
-  it('proof.list-a-filter-offers-only-values-in-use-in-order', () => {
-    const owners = choicesFor('owner', rows, st({}), 'u-me', people, NOW)
-    expect(owners.map((c) => [c.label, c.count])).toEqual([
+describe('the list lays out what the server counted (feat.templates-list)', () => {
+  it('proof.list-a-filter-offers-only-values-in-use-in-order: the facet values with the server counts, (You) first, English first', () => {
+    const facets = {
+      owner: [
+        { value: 'u-z', count: 1 },
+        { value: 'u-a', count: 2 },
+        { value: 'u-me', count: 1 },
+      ],
+      language: [
+        { value: 'German', count: 1 },
+        { value: 'French', count: 1 },
+        { value: 'English', count: 2 },
+      ],
+    }
+    expect(choicesFrom('owner', facets, st({}), 'u-me', nameOf).map((c) => [c.label, c.count])).toEqual([
       ['Roger Hale (You)', 1],
       ['Ana Ruiz', 2],
       ['Zoe Lin', 1],
     ])
-    const langs = choicesFor('language', rows, st({}), 'u-me', people, NOW).map((c) => c.label)
-    expect(langs).toEqual(['English', 'French', 'German'])
-    // a ticked value no template has now stays, at 0, so it can be unticked
-    const ticked = choicesFor('language', rows, st({ filters: { language: ['Spanish'] } }), 'u-me', people, NOW)
+    expect(choicesFrom('language', facets, st({}), 'u-me', nameOf).map((c) => c.label)).toEqual(['English', 'French', 'German'])
+    // a ticked value the facet no longer has stays, at 0, so it can be unticked
+    const ticked = choicesFrom('language', facets, st({ filters: { language: ['Spanish'] } }), 'u-me', nameOf)
     expect(ticked.find((c) => c.value === 'Spanish')).toMatchObject({ count: 0, on: true })
+    // a blank is no value: no None among the choices (6.1 F.11)
+    expect(choicesFrom('language', { language: [{ value: '', count: 3 }] }, st({}), 'u-me', nameOf)).toEqual([])
+    // no facets yet: nothing offered
+    expect(choicesFrom('type', undefined, st({}), 'u-me', nameOf)).toEqual([])
   })
 
-  it('Last updated filters by window and by a custom range', () => {
-    expect(whenWindow('2026-11-27T09:00:00', NOW)).toBe('This week')
-    expect(whenWindow('2026-11-10T09:00:00', NOW)).toBe('This month')
-    expect(whenWindow('2026-10-01T09:00:00', NOW)).toBe('Past 3 months')
-    expect(whenWindow('2025-03-02T09:00:00', NOW)).toBe('Older')
-    const s = st({ filters: { updated: [rangeValue('2026-11-15', '2026-11-29')] } })
-    expect(narrow(rows, s, NOW).map((r) => r.name)).toEqual(['Mutual NDA', 'Vendor MSA'])
+  it('an owner the users lookup gives no name reads Unknown user, never the id', () => {
+    const c = choicesFrom('owner', { owner: [{ value: '518514', count: 1 }] }, st({}), 'u-me', nameOf)
+    expect(c[0]).toMatchObject({ value: '518514', label: 'Unknown user' })
   })
 
-  it('proof.list-search-matches-name-type-owner-and-description', () => {
-    const names = (q: string) => narrow(rows, st({ search: q }), NOW).map((r) => r.name)
-    expect(names('vendor')).toEqual(['Vendor MSA'])
-    expect(names('msa')).toEqual(['Vendor MSA'])
-    expect(names('zoe')).toEqual(['Vendor MSA'])
-    expect(names('hosting')).toEqual(['Order Form'])
-    expect(names('  ')).toHaveLength(4)
+  it('proof.list-filters-tick-at-once-and-join-with-and: the filter reads its ticks', () => {
+    expect(filterButtonLabel('type', ['mutual_nda', 'msa'], 'u-me', nameOf)).toBe('Type: Mutual NDA +1')
+    expect(filterButtonLabel('owner', ['u-me'], 'u-me', nameOf)).toBe('Owner: Roger Hale (You)')
+    expect(filterButtonLabel('type', undefined, 'u-me', nameOf)).toBe('Type')
   })
 
-  it('proof.list-empty-states-say-why-and-offer-the-way-out', () => {
-    expect(emptyFor([], [], st({}), NOW)).toEqual({ kind: 'none-yet' })
-    expect(emptyFor(rows, [], st({ search: 'zzz' }), NOW)).toEqual({ kind: 'no-match-search', text: 'zzz' })
-    expect(emptyFor(rows, [], st({ filters: { language: ['Spanish'] } }), NOW)).toEqual({ kind: 'no-match-filters' })
-    expect(emptyFor(rows, [], st({ view: 'archived' }), NOW)).toEqual({ kind: 'nothing-under', label: 'Archived' })
-    expect(emptyFor(rows, rows, st({}), NOW)).toBeNull()
-  })
-
-  it('proof.list-grouping-headings-in-order', () => {
-    expect(groupRows(rows, 'status', 'u-me', people).map((g) => [g.label, g.rows.length])).toEqual([
-      ['Draft', 2],
-      ['Published', 1],
-      ['Archived', 1],
+  it('Last updated offers its four windows and a set range, with no count: the server does not count them', () => {
+    const c = choicesFrom('updated', undefined, st({ filters: { updated: ['This week', rangeValue('2026-11-03', '2026-11-17')] } }), 'u-me', nameOf)
+    expect(c.map((x) => [x.label, x.on, x.count])).toEqual([
+      ['This week', true, undefined],
+      ['This month', false, undefined],
+      ['Past 3 months', false, undefined],
+      ['Older', false, undefined],
+      ['3–17 Nov', true, undefined],
     ])
-    expect(groupRows(rows, 'language', 'u-me', people).map((g) => g.label)).toEqual(['English', 'French', 'German'])
-    expect(groupRows(rows, 'jurisdiction', 'u-me', people).map((g) => g.label)).toEqual(['England and Wales', 'None'])
+  })
+
+  it('proof.list-grouping-headings-in-order: the headings carry the server counts, not the loaded rows', () => {
+    const counted = [
+      { value: 'archived', count: 7 },
+      { value: 'published', count: 30 },
+      { value: 'draft', count: 12 },
+    ]
+    expect(groupRows(rows, 'status', counted, 'u-me', nameOf).map((g) => [g.label, g.count, g.rows.length])).toEqual([
+      ['Draft', 12, 2],
+      ['Published', 30, 1],
+      ['Archived', 7, 1],
+    ])
+    expect(groupRows(rows, 'language', undefined, 'u-me', nameOf).map((g) => g.label)).toEqual(['English', 'French', 'German'])
+    expect(groupRows(rows, 'jurisdiction', undefined, 'u-me', nameOf).map((g) => g.label)).toEqual(['England and Wales', 'None'])
+    // a heading the server counts with no row loaded under it yet still shows
+    expect(groupRows([], 'status', [{ value: 'draft', count: 4 }], 'u-me', nameOf)).toEqual([{ value: 'draft', label: 'Draft', count: 4, rows: [] }])
   })
 
   it('proof.list-sorts-newest-updated-first-and-a-header-click-turns-it', () => {
-    expect(sortRows(rows, EMPTY_STATE.sort).map((r) => r.name)).toEqual(['Mutual NDA', 'Vendor MSA', 'Order Form', 'Old NDA'])
+    expect(EMPTY_STATE.sort).toEqual({ key: 'updated', dir: -1 })
     const byName = nextSort(EMPTY_STATE.sort, 'name')
     expect(byName).toEqual({ key: 'name', dir: 1 })
-    expect(sortRows(rows, byName).map((r) => r.name)).toEqual(['Mutual NDA', 'Old NDA', 'Order Form', 'Vendor MSA'])
     expect(nextSort(byName, 'name')).toEqual({ key: 'name', dir: -1 })
     // dates and numbers start newest or biggest first
     expect(nextSort(byName, 'fields')).toEqual({ key: 'fields', dir: -1 })
@@ -148,6 +145,15 @@ describe('the list (feat.templates-list)', () => {
     expect(listDate('2025-03-02T09:00:00', now)).toBe('2 Mar 2025')
   })
 
+  it('proof.list-empty-states-say-why-and-offer-the-way-out, from the server counts', () => {
+    expect(emptyFor(0, { all: 0 }, st({}))).toEqual({ kind: 'none-yet' })
+    expect(emptyFor(0, { all: 0 }, st({ search: 'zzz' }))).toEqual({ kind: 'no-match-search', text: 'zzz' })
+    expect(emptyFor(0, { all: 0 }, st({ filters: { language: ['Spanish'] } }))).toEqual({ kind: 'no-match-filters' })
+    // counts.all counts every status: something is left once the view is All Status
+    expect(emptyFor(0, { all: 5 }, st({ view: 'archived' }))).toEqual({ kind: 'nothing-under', label: 'Archived' })
+    expect(emptyFor(3, { all: 3 }, st({}))).toBeNull()
+  })
+
   it('the address keeps the view, filters, search, grouping and sort, and reads them back', () => {
     const s = st({
       view: 'draft',
@@ -157,40 +163,32 @@ describe('the list (feat.templates-list)', () => {
       group: 'owner',
       sort: { key: 'name', dir: 1 },
     })
-    const q = toSearch(s)
-    expect(fromSearch(q)).toEqual(s)
+    expect(fromSearch(toSearch(s))).toEqual(s)
     expect(toSearch(EMPTY_STATE)).toBe('')
     expect(fromSearch('')).toEqual(EMPTY_STATE)
   })
 
-  it('a new copy shows right under the template it came from', () => {
-    const copy = row({ name: 'Old NDA (copy)', lastUpdated: '2026-11-29T11:00:00' })
-    const sorted = sortRows([...rows, copy], EMPTY_STATE.sort)
-    expect(sorted[0]!.id).toBe(copy.id)
-    const placed = placeUnder(sorted, { [copy.id]: rows[3]!.id })
+  it('a new copy shows right under the template it came from, matched by key', () => {
+    const copy = row({ name: 'Old NDA (copy)' })
+    const placed = placeUnder([copy, ...rows], { [copy.key]: rows[3]!.key })
     expect(placed.map((r) => r.name).slice(-2)).toEqual(['Old NDA', 'Old NDA (copy)'])
   })
 })
 
-describe('rows a person sees (legal-template.c.may-see)', () => {
-  beforeEach(() => useTemplateStore.getState().reset())
-
-  it('proof.list-version-cell-shows-the-published-version-and-no-deleted-row', () => {
-    const { templates, people: ps, me } = useTemplateStore.getState()
-    const out = rowsFor(templates, ps, ps.find((p) => p.id === me))
-    const nda = out.find((r) => r.id === 'mutual-nda')!
-    expect(nda.version).toBe(4) // the published v4, not Clavia's newer v5
-    useTemplateStore.getState().update('mutual-nda', { deleted: { at: new Date().toISOString(), by: me, statusBefore: 'published' } })
-    const after = useTemplateStore.getState()
-    expect(rowsFor(after.templates, ps, ps.find((p) => p.id === me)).some((r) => r.id === 'mutual-nda')).toBe(false)
+describe('Last updated as the one range the read takes (legal-template.r.the-custom-range-calendar)', () => {
+  it('a window counts back from now; a custom range takes both end days whole, in local time', () => {
+    expect(tickSpan('This week', NOW)).toEqual({ from: NOW - 7 * DAY, to: NOW })
+    expect(tickSpan('Older', NOW)).toEqual({ from: 0, to: NOW - 92 * DAY })
+    expect(tickSpan(rangeValue('2026-11-03', '2026-11-17'), NOW)).toEqual({
+      from: new Date(2026, 10, 3, 0, 0, 0, 0).getTime(),
+      to: new Date(2026, 10, 17, 23, 59, 59, 999).getTime(),
+    })
+    expect(tickSpan('Someday', NOW)).toBeNull()
   })
 
-  it('a non-legal person sees Published templates and what is shared with her only', () => {
-    useTemplateStore.getState().signInAs('u-priya')
-    const { templates, people: ps, me } = useTemplateStore.getState()
-    const out = rowsFor(templates, ps, ps.find((p) => p.id === me))
-    expect(out.length).toBeGreaterThan(0)
-    // Published ones, plus only what is shared with her (Reseller Agreement, as an Editor)
-    expect(out.filter((r) => r.status !== 'published').map((r) => r.id)).toEqual(['reseller'])
+  it('ticks that touch make one exact range; ticks with a gap make the range that holds them, marked not exact', () => {
+    expect(updatedRange(undefined, NOW)).toBeUndefined()
+    expect(updatedRange(['This week', 'This month'], NOW)).toEqual({ from: NOW - 31 * DAY, to: NOW, exact: true })
+    expect(updatedRange(['This week', 'Older'], NOW)).toEqual({ from: 0, to: NOW, exact: false })
   })
 })

@@ -18,7 +18,7 @@ import { usePage } from '@/clavia/templates/page/context'
 import { fmtDate } from '@/clavia/templates/page/details/dates'
 import { JURISDICTIONS, LANGUAGES, flagOf } from '@/clavia/templates/page/details/lists'
 import SearchPick, { type PickOption } from '@/clavia/templates/page/details/SearchPick'
-import { mayManage, maySeeDraft } from '@/clavia/templates/who'
+import { maySeeDraft } from '@/clavia/templates/who'
 import './details.css'
 
 const CHEV = (
@@ -87,9 +87,10 @@ function DetailRow({ t, k, value, mayChange }: { t: Template; k: TemplateDetailK
 }
 
 function StatusRow({ t }: { t: Template }) {
-  const { viewer } = usePage()
+  const { can } = usePage()
   const [at, setAt] = useState<HTMLElement | null>(null)
-  const manage = mayManage(t, viewer.person)
+  // the page's own test: the server's rights for a server template, the stand-in's for one only the store holds
+  const manage = can('archive') || can('restore')
   const pick = (to: TemplateStatus) => {
     if (to === t.status) return
     const refusal = STATUS_REFUSAL[`${t.status}>${to}`]

@@ -1,17 +1,19 @@
 // Area A — the Templates list (feat.templates-list): the header with New Template for Legal roles; the toolbar, as
 // the Intake list's (the status view, the Type, Owner and Language filters, + Add, Clear filters; Group By, Columns
 // and Search on the right); and the table, sorted newest updated first, with each row's Status cell and ⋯.
-// What it shows is worked out in listModel.ts; it changes templates only through api/* (statusActions, the dialogs).
+// What it shows is the server's (Legal Template | Read, op list: listRead.ts), laid out by listModel.ts; it changes
+// templates only through api/* (statusActions, the dialogs). The server counts and says who may do what (LB-1544).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
-import { useTemplateStore } from '@/clavia/data/templateStore'
 import { MoreDots, NavIcon, SortArrow } from '@/clavia/icons'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { useFitColumns } from '@/clavia/shared/ListPage'
+import { RingWords } from '@/clavia/shared/Ring'
+import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { OwnerCell, Tile } from '@/clavia/shared/cells'
-import { takeDeleteNotices } from '@/clavia/templates/api/list'
+import { personLabel, useUserNames } from '@/data/users'
+import { useSignedInUser } from '@/data/signedInUser'
 import ExtractDialog from '@/clavia/templates/chat/ExtractDialog'
 import UploadTemplatesDialog from '@/clavia/templates/chat/UploadTemplatesDialog'
 import CloneDialog from '@/clavia/templates/list/CloneDialog'
@@ -25,7 +27,7 @@ import {
   NUM_COLUMNS,
   STATUS_LABEL,
   STATUS_ORDER,
-  choicesFor,
+  choicesFrom,
   cleanColumns,
   emptyFor,
   filterButtonLabel,
@@ -34,14 +36,10 @@ import {
   groupRows,
   isRange,
   listDate,
-  narrow,
   nextSort,
   placeUnder,
   rangeValue,
-  rowsFor,
-  sortRows,
   toSearch,
-  viewCounts,
   viewLabel,
   type ColumnKey,
   type FilterKey,
@@ -49,8 +47,9 @@ import {
   type Row,
   type StatusView,
 } from '@/clavia/templates/list/listModel'
+import { rowMay, rowOf, useTemplateList } from '@/clavia/templates/list/listRead'
 import { readColumns, rememberListSearch, rememberedListSearch, useListUi, writeColumns } from '@/clavia/templates/list/listUi'
-import { archive, askDelete, mayChangeStatus, restore } from '@/clavia/templates/list/statusActions'
+import { archive, askDelete, restore } from '@/clavia/templates/list/statusActions'
 import {
   AddFilterMenu,
   COLUMNS_IC,
@@ -67,9 +66,6 @@ import {
   flagOf,
   type MenuChoice,
 } from '@/clavia/templates/list/toolbar'
-import ShareDialog from '@/clavia/templates/page/review/ShareDialog'
-import { downloadAndSay } from '@/clavia/templates/page/word/downloadEntry'
-import { can, useViewer } from '@/clavia/templates/who'
 import './templatesList.css'
 
 type Pop = { key: string; anchor: HTMLElement } | null
@@ -81,10 +77,8 @@ const GROUP_CHEV = (
 )
 
 export default function TemplatesListScreen() {
-  const all = useTemplateStore((s) => s.templates)
-  const people = useTemplateStore((s) => s.people)
-  const viewer = useViewer()
-  const me = viewer.person
+  const signedIn = useSignedInUser()
+  const meId = signedIn.userId
   const navigate = useNavigate()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
@@ -105,27 +99,26 @@ export default function TemplatesListScreen() {
     [setParams],
   )
 
-  // ── a delete that could not finish brought its template back: say so to the person who deleted it ──
-  useEffect(() => {
-    for (const n of takeDeleteNotices()) toast(`${n.name} could not be fully deleted, so it is back. Delete it again.`)
-  }, [])
-
   // ── the columns, kept for the person ──
-  const [columns, setColumnsState] = useState<ColumnKey[]>(() => readColumns(viewer.person?.id ?? ''))
-  useEffect(() => setColumnsState(readColumns(viewer.person?.id ?? '')), [viewer.person?.id])
+  const [columns, setColumnsState] = useState<ColumnKey[]>(() => readColumns(meId ?? ''))
+  useEffect(() => setColumnsState(readColumns(meId ?? '')), [meId])
   const setColumns = (keys: ColumnKey[] | null) => {
     const next = cleanColumns(keys)
     setColumnsState(next)
-    writeColumns(viewer.person?.id ?? '', keys ? next : null)
+    writeColumns(meId ?? '', keys ? next : null)
   }
 
-  // ── rows ──
-  const rows = useMemo(() => rowsFor(all, people, me), [all, people, me])
-  const now = Date.now()
-  const shown = useMemo(() => placeUnder(sortRows(narrow(rows, state), state.sort), under), [rows, state, under])
-  const counts = useMemo(() => viewCounts(rows, state), [rows, state])
-  const groups = useMemo(() => (state.group ? groupRows(shown, state.group, me?.id, people) : null), [shown, state.group, me?.id, people])
-  const empty = emptyFor(rows, shown, state, now)
+  // ── rows: the server's, in its order, its counts and its rights (legal-template.r.the-list-counts-follow-the-other-narrowing) ──
+  const list = useTemplateList(state)
+  const ownerIds = useMemo(() => [...list.rows.map((r) => r.owner), ...(list.facets?.owner ?? []).map((f) => f.value)], [list.rows, list.facets])
+  const { lookup } = useUserNames(ownerIds)
+  // an owner the users lookup gives no name reads "Unknown user", never the raw id
+  const nameOf = useCallback((id: string) => personLabel(lookup, id), [lookup])
+  const rows = useMemo(() => list.rows.map((r) => rowOf(r, nameOf)), [list.rows, nameOf])
+  const shown = useMemo(() => placeUnder(rows, under), [rows, under])
+  const counts = list.counts
+  const groups = useMemo(() => (state.group ? groupRows(shown, state.group, list.groups, meId, nameOf) : null), [shown, state.group, list.groups, meId, nameOf])
+  const empty = list.loading || list.failed ? null : emptyFor(shown.length, counts, state)
   const [folded, setFolded] = useState<Record<string, true>>({})
 
   // ── menus and dialogs ──
@@ -136,11 +129,11 @@ export default function TemplatesListScreen() {
     const el = e.currentTarget
     setPop((p) => (p?.key === key ? null : { key, anchor: el }))
   }
-  const [cloneOf, setCloneOf] = useState<string | null>(null)
-  const [shareOf, setShareOf] = useState<string | null>(null)
+  const [cloneOf, setCloneOf] = useState<Row | null>(null)
   const [upload, setUpload] = useState<File[] | null>(null)
   const [extract, setExtract] = useState(false)
-  const mayCreate = can('create', undefined, viewer)
+  // New Template is for Legal roles, as the server says (legal-template.c.may-create)
+  const mayCreate = !!list.me?.canCreate
 
   // ── filters ──
   const toggle = (key: FilterKey, v: string) =>
@@ -169,7 +162,7 @@ export default function TemplatesListScreen() {
     })
   }
   const markFor = (key: FilterKey, value: string) => {
-    if (key === 'owner') return <OwnerFace name={people.find((p) => p.id === value)?.name ?? 'Someone'} />
+    if (key === 'owner') return <OwnerFace name={nameOf(value)} />
     if (key === 'jurisdiction' && value) return <span className="tl-flag" aria-hidden="true">{flagOf(value)}</span>
     return undefined
   }
@@ -199,20 +192,20 @@ export default function TemplatesListScreen() {
       }
     : {}
 
-  // ── the row ⋯: Open, Share, Clone, Download, then Archive or Restore and Delete, each for who may ──
-  const openRow = (r: Row) => navigate(`/templates/${r.id}`)
+  // ── the row ⋯: Open, Clone, then Archive or Restore and Delete, each for who may. Share and Download have no
+  // server call yet (Manage share and Read words are not wired in LB-1544): an item whose action has no built call is
+  // not drawn (slice.legal-template-list tasks.md 6.1 F.9, task:ui-list-row-controls); they come back with their calls ──
+  // the page is opened by the template's key (legal-template.r.the-template-page-has-its-own-address)
+  const openRow = (r: Row) => navigate(`/templates/${encodeURIComponent(r.key)}`)
+  // each item only for who may, as the row's rights say (legal-template.r.every-control-shows-only-to-who-may)
   const rowMenu = (r: Row): MenuEntry[] => {
-    const t = r.t
+    const t = r
     const out: MenuEntry[] = [{ label: 'Open', icon: 'open', run: () => openRow(r) }]
-    if (can('share', t, viewer)) out.push({ label: 'Share', icon: 'share', run: () => setShareOf(t.id) })
-    if (can('clone', t, viewer)) out.push({ label: 'Clone', icon: 'copy', run: () => setCloneOf(t.id) })
-    if (can('download', t, viewer))
-      // "Downloading <name>.docx" in the message area (legal-template.download.r.a-docx-with-placeholders-in-the-style)
-      out.push({ label: 'Download', icon: 'download', run: () => void downloadAndSay(t.id) })
+    if (rowMay.clone(r)) out.push({ label: 'Clone', icon: 'copy', run: () => setCloneOf(r) })
     const manage: MenuEntry[] = []
-    if (can('archive', t, viewer)) manage.push({ label: 'Archive', icon: 'archive', run: () => void archive(t) })
-    if (can('restore', t, viewer)) manage.push({ label: 'Restore', icon: 'archive', run: () => void restore(t) })
-    if (can('delete', t, viewer)) manage.push({ label: 'Delete', icon: 'trash', danger: true, run: () => askDelete(t) })
+    if (rowMay.archive(r)) manage.push({ label: 'Archive', icon: 'archive', run: () => void archive(t) })
+    if (rowMay.restore(r)) manage.push({ label: 'Restore', icon: 'archive', run: () => void restore(t) })
+    if (rowMay.delete(r)) manage.push({ label: 'Delete', icon: 'trash', danger: true, run: () => askDelete(t) })
     return manage.length ? [...out, { rule: true }, ...manage] : out
   }
 
@@ -229,7 +222,7 @@ export default function TemplatesListScreen() {
           </>
         )
       case 'status':
-        return mayChangeStatus(r.t, viewer) ? <StatusButton t={r.t} /> : <StatusWord status={r.status} />
+        return rowMay.changeStatus(r) ? <StatusButton t={r} /> : <StatusWord status={r.status} />
       case 'version':
         return `v${r.version}`
       case 'owner':
@@ -269,7 +262,7 @@ export default function TemplatesListScreen() {
   const rowEl = (r: Row) => (
     <div
       key={r.id}
-      className={`pb-tr pb-row${flash.includes(r.id) ? ' is-new' : ''}`}
+      className={`pb-tr pb-row${flash.includes(r.id) || flash.includes(r.key) ? ' is-new' : ''}`}
       role="row"
       tabIndex={0}
       data-id={r.id}
@@ -283,7 +276,7 @@ export default function TemplatesListScreen() {
           key={k}
           className={`pb-td${k === 'name' ? ' pb-td-name' : ''}${NUM_COLUMNS.has(k) ? ' pb-td-num' : ''}${k === 'owner' ? ' pb-td-owner' : ''}${k === 'updated' ? ' pb-td-when' : ''}`}
           role="cell"
-          onClick={k === 'status' && mayChangeStatus(r.t, viewer) ? (e) => e.stopPropagation() : undefined}
+          onClick={k === 'status' && rowMay.changeStatus(r) ? (e) => e.stopPropagation() : undefined}
         >
           {cell(r, k)}
         </span>
@@ -313,10 +306,10 @@ export default function TemplatesListScreen() {
             type="button"
             aria-haspopup="true"
             aria-expanded={pop?.key === `filter:${k}`}
-            title={filterButtonLabel(k, state.filters[k], me?.id, people)}
+            title={filterButtonLabel(k, state.filters[k], meId, nameOf)}
             onClick={open(`filter:${k}`)}
           >
-            <span className="tl-cut">{filterButtonLabel(k, state.filters[k], me?.id, people)}</span>
+            <span className="tl-cut">{filterButtonLabel(k, state.filters[k], meId, nameOf)}</span>
             <span className="mx-dd-c">
               <Chev />
             </span>
@@ -429,7 +422,7 @@ export default function TemplatesListScreen() {
     if (pop.key === 'columns') return <ColumnsMenu anchor={pop.anchor} shown={columns} onChange={setColumns} onReset={() => setColumns(null)} onClose={closePop} />
     if (pop.key.startsWith('filter:')) {
       const key = pop.key.slice(7) as FilterKey
-      const choices: MenuChoice[] = choicesFor(key, rows, state, me?.id, people).map((c) => ({ ...c, mark: markFor(key, c.value) }))
+      const choices: MenuChoice[] = choicesFrom(key, list.facets, state, meId, nameOf).map((c) => ({ ...c, mark: markFor(key, c.value) }))
       const range = (state.filters.updated ?? []).find(isRange)?.split(':')
       return (
         <FilterMenu
@@ -457,6 +450,11 @@ export default function TemplatesListScreen() {
 
   // ── the body ──
   const body = (() => {
+    if (list.loading) return <RingWords label="Loading templates…" />
+    // the first piece failed (screen.templates-list.k.piece-fails → screen.intake-list.k.piece-fails); the Templates
+    // words are not in the book yet (6.1 F.13), so these follow Intake's
+    if (list.failed)
+      return <EmptyState size="page" icon="doc" title="Templates could not be loaded." actions={[{ label: 'Try again', onClick: list.retry }]} className="mx-alt" />
     if (!empty) return null
     switch (empty.kind) {
       case 'none-yet':
@@ -547,14 +545,14 @@ export default function TemplatesListScreen() {
                       {state.group === 'status' ? (
                         <StatusMarkIcon status={g.value as keyof typeof STATUS_LABEL} />
                       ) : state.group === 'owner' ? (
-                        <OwnerFace name={people.find((p) => p.id === g.value)?.name ?? 'Someone'} />
+                        <OwnerFace name={nameOf(g.value)} />
                       ) : state.group === 'jurisdiction' && g.value ? (
                         <span className="tl-flag" aria-hidden="true">
                           {flagOf(g.value)}
                         </span>
                       ) : null}
                       <span className="pb-grp-t">{g.label}</span>
-                      <span className="pb-grp-n">{g.rows.length}</span>
+                      <span className="pb-grp-n">{g.count}</span>
                     </button>,
                     ...(shut ? [] : g.rows.map(rowEl)),
                   ]
@@ -562,6 +560,7 @@ export default function TemplatesListScreen() {
               : shown.map(rowEl)}
           </div>
         </div>
+        {!!shown.length && <ScrollMore hasMore={list.hasMore} loadingMore={list.loadingMore} failed={list.moreFailed} onMore={list.loadMore} onRetry={list.loadMore} count={shown.length} />}
         {body}
       </div>
       {menu}
@@ -570,8 +569,7 @@ export default function TemplatesListScreen() {
         onClose={closePop}
         onPick={(way) => (way === 'upload' ? setUpload([]) : setExtract(true))}
       />
-      {cloneOf && <CloneDialog templateId={cloneOf} onClose={() => setCloneOf(null)} />}
-      {shareOf && <ShareDialog templateId={shareOf} onClose={() => setShareOf(null)} />}
+      {cloneOf && <CloneDialog of={cloneOf} taken={rows.map((r) => r.name)} onClose={() => setCloneOf(null)} />}
       {upload && <UploadTemplatesDialog files={upload.length ? upload : undefined} onClose={() => setUpload(null)} />}
       {extract && <ExtractDialog onClose={() => setExtract(false)} />}
     </div>

@@ -9,14 +9,9 @@ import { cloneNameFor, cloneTemplate } from '@/clavia/templates/api/list'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
 import { flashTemplate, placeCopyUnder } from '@/clavia/templates/list/listUi'
 
-export default function CloneDialog({ templateId, onClose }: { templateId: string; onClose: () => void }) {
-  const [name, setName] = useState(() => {
-    try {
-      return cloneNameFor(templateId)
-    } catch {
-      return ''
-    }
-  })
+/** `of`: the row cloned; `taken`: the names the list has loaded, for "(copy 2)". */
+export default function CloneDialog({ of, taken, onClose }: { of: { id: string; key: string; name: string }; taken: readonly string[]; onClose: () => void }) {
+  const [name, setName] = useState(() => cloneNameFor(of.name, taken))
   const [busy, setBusy] = useState(false)
   const [refused, setRefused] = useState<string | null>(null)
   const sent = useRef(false)
@@ -31,12 +26,15 @@ export default function CloneDialog({ templateId, onClose }: { templateId: strin
     setBusy(true)
     setRefused(null)
     try {
-      const copy = await cloneTemplate(templateId, typed)
+      const copy = await cloneTemplate(of.id, typed)
       setBusy(false)
       close()
       // under the original, highlighted once; the page stays on the list
-      placeCopyUnder(copy.id, templateId)
-      flashTemplate(copy.id)
+      // a copy the server named no key for still landed: the list's re-read shows it, unplaced
+      if (copy.key) {
+        placeCopyUnder(copy.key, of.key)
+        flashTemplate(copy.key)
+      }
       toast(`Cloned as “${copy.name}”`)
     } catch (e) {
       sent.current = false

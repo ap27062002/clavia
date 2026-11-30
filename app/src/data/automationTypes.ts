@@ -27,6 +27,9 @@
 //   [described]      named only in the contract's human-readable `description`. Weakest
 //                    evidence: enforcement unverified. Two automations are
 //                    `not-round-trippable`, so their bodies cannot be read at all.
+//   [guide]          named only in the backend team's wiring guide (the Legal Template
+//                    automations, LB-1544). Neither the input schema nor the body was read
+//                    back: the set is the guide's word, not checked against the contract.
 //
 // ── WHAT IS DELIBERATELY ABSENT ──
 //
@@ -1020,4 +1023,152 @@ export type SyncDocumentNowResult = {
   /** another sync of this document is running, or one ran under 1.5 s ago: nothing was done */
   busy?: boolean
   comments?: Record<string, unknown>
+}
+
+/* ─────────────────────── Legal Template | Read · Change · Manage · Doc · Comments (LB-1544) ───────────────────────
+ * Read 6b0c847ea101da58106e0558 · Change 6b0c847ea101da58106e0862 · Manage 6b0c848091f33f70ab72bdf1
+ * Doc 6b0c847da101da58106e01ba · Comments 6b0c848091f33f70ab72c337 · data sources LEGAL_TEMPLATE_*
+ *
+ * Every closed set here is [guide]: the backend team's wiring guide names it, and nothing in
+ * this repo read the input schema or the body back. Each one answers `{ok, code, error, data}`
+ * (Doc: `{ok, body, status, error}`) and goes through `./templateCall`, never `useCallable`.
+ * Name a template by `templateId` or `key`; send only what an op takes.
+ */
+
+/** [guide] The Read ops. */
+export type LegalTemplateReadOp = 'list' | 'get' | 'versions' | 'version' | 'activity' | 'words'
+
+/** [guide] The list's status view. */
+export type LegalTemplateView = 'all' | 'draft' | 'published' | 'archived'
+
+/** [guide] What Read list sorts by. With no sort, newest updated first. */
+export type LegalTemplateSortField =
+  | 'name'
+  | 'status'
+  | 'type'
+  | 'owner'
+  | 'language'
+  | 'jurisdiction'
+  | 'version'
+  | 'fields'
+  | 'lastUpdated'
+  | 'createdOn'
+
+/** [guide] One level of grouping. */
+export type LegalTemplateGroupBy = 'status' | 'type' | 'owner' | 'language' | 'jurisdiction'
+
+/** [guide] The list's filters. Ticks in one filter are OR; filters AND. Times are epoch ms. */
+export type LegalTemplateListFilters = {
+  type?: string[]
+  /** owner user ids */
+  owner?: string[]
+  language?: string[]
+  jurisdiction?: string[]
+  /** one range, both ends epoch ms */
+  lastUpdated?: { from?: number; to?: number }
+}
+
+export type LegalTemplateReadInput = {
+  op: LegalTemplateReadOp
+  templateId?: string
+  key?: string
+  /** version op: the version's number */
+  n?: number
+  draft?: boolean
+  view?: LegalTemplateView
+  filters?: LegalTemplateListFilters
+  search?: string
+  sort?: { field: LegalTemplateSortField; order: 'asc' | 'desc' }
+  groupBy?: LegalTemplateGroupBy
+  offset?: number
+  /** [guide] at most 500 */
+  limit?: number
+}
+
+/** [guide] The Change ops the guide names (Clavia's tools send more). */
+export type LegalTemplateChangeOp =
+  | 'rename'
+  | 'field-add'
+  | 'field-rename'
+  | 'field-delete'
+  | 'field-delete-undo'
+  | 'placeholder-delete'
+  | 'placeholder-delete-undo'
+  | 'set-style'
+  | 'set-detail'
+  | 'apply-placeholders'
+  | 'save-chat-id'
+
+export type LegalTemplateChangeInput = {
+  op: LegalTemplateChangeOp
+  templateId?: string
+  key?: string
+  name?: string
+  detail?: string
+  value?: string
+  style?: string
+  example?: string
+  suggested?: boolean
+  blockId?: string
+  nth?: number
+  /** sent back exactly as an earlier answer gave it */
+  undo?: Record<string, unknown>
+  chatId?: string
+  artifactId?: string
+  rows?: unknown[]
+  target?: Record<string, unknown>
+  replace?: boolean
+}
+
+/** [guide] The Manage ops. */
+export type LegalTemplateManageOp =
+  | 'clone'
+  | 'archive'
+  | 'archive-undo'
+  | 'restore'
+  | 'delete'
+  | 'delete-undo'
+  | 'publish-box'
+  | 'publish'
+  | 'restore-version'
+  | 'accept'
+  | 'reject'
+  | 'share'
+
+export type LegalTemplateManageInput = {
+  op: LegalTemplateManageOp
+  templateId?: string
+  key?: string
+  n?: number
+  name?: string
+  /** archive-undo: `data.undo` of the archive, sent back unchanged */
+  undo?: Record<string, unknown>
+  /** accept / reject: the suggestion's author (`data-by`) */
+  by?: string
+  at?: string
+  blockId?: string
+  userId?: string
+  role?: string
+}
+
+/** [guide] The same three as LEGAL_DOCUMENT_DOC_API. */
+export type LegalTemplateDocInput = {
+  method: 'GET' | 'POST'
+  path: string
+  body?: Record<string, unknown>
+}
+
+/** [guide] The Comments ops. */
+export type LegalTemplateCommentsOp = 'list' | 'add' | 'reply' | 'resolve' | 'reopen' | 'delete' | 'delete-undo'
+
+export type LegalTemplateCommentsInput = {
+  op: LegalTemplateCommentsOp
+  templateId?: string
+  key?: string
+  commentId?: string
+  text?: string
+  quote?: string
+  blockId?: string
+  undo?: boolean
+  logName?: string
 }

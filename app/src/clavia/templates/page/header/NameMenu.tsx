@@ -13,7 +13,7 @@ export default function NameMenu() {
   const ctx = usePage()
   const navigate = useNavigate()
   const [at, setAt] = useState<HTMLElement | null>(null)
-  const items: MenuEntry[] = [...renameEntries(ctx), ...versionsEntries(ctx), ...statusEntries(ctx.t, ctx.viewer, () => navigate('/templates'))]
+  const items: MenuEntry[] = [...renameEntries(ctx), ...versionsEntries(ctx), ...statusEntries(ctx.t, (action) => ctx.can(action), () => navigate('/templates'))]
   if (!items.length) return null
   return (
     <>

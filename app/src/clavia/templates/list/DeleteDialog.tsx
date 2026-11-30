@@ -2,17 +2,16 @@
 // legal-template.delete.r.asks-first, legal-template.r.a-dialog-while-its-call-runs).
 // Opened from the row ⋯ and from Name ▾ (statusActions.askDelete); `DeleteDialogHost` draws it wherever Templates is.
 import { useEffect, useRef, useState } from 'react'
-import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import Ring from '@/clavia/shared/Ring'
 import { deleteTemplate } from '@/clavia/templates/api/list'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
+import type { StatusTarget } from '@/clavia/templates/list/listModel'
 import { afterDelete, closeDeleteAsk, nameOf, useDeleteAsk } from '@/clavia/templates/list/statusActions'
 
-export default function DeleteDialog({ templateId, onClose, onDeleted }: { templateId: string; onClose: () => void; onDeleted?: () => void }) {
-  const t = useTemplateStore((s) => s.templates.find((x) => x.id === templateId))
+export default function DeleteDialog({ t, onClose, onDeleted }: { t: StatusTarget; onClose: () => void; onDeleted?: () => void }) {
   // the name as it was when the dialog opened, so the title does not change under the person
-  const [name] = useState(() => (t ? nameOf(t) : 'this template'))
+  const [name] = useState(() => nameOf(t))
   const [busy, setBusy] = useState(false)
   const [refused, setRefused] = useState<string | null>(null)
   const sent = useRef(false)
@@ -21,12 +20,12 @@ export default function DeleteDialog({ templateId, onClose, onDeleted }: { templ
   useEffect(() => () => void (opener?.isConnected && opener.focus()), [opener])
 
   const run = async (close: () => void) => {
-    if (sent.current || !t) return
+    if (sent.current) return
     sent.current = true
     setBusy(true)
     setRefused(null)
     try {
-      await deleteTemplate(templateId)
+      await deleteTemplate(t.id)
       setBusy(false)
       close()
       onDeleted?.()
@@ -55,7 +54,7 @@ export default function DeleteDialog({ templateId, onClose, onDeleted }: { templ
               Cancel
             </button>
             {/* Enter presses the main button (legal-template.r.the-keys-follow-the-intake-list); Escape cancels */}
-            <button className="pb-btn pb-btn--danger" type="button" autoFocus disabled={busy || !t} aria-busy={busy} onClick={() => void run(close)}>
+            <button className="pb-btn pb-btn--danger" type="button" autoFocus disabled={busy} aria-busy={busy} onClick={() => void run(close)}>
               {busy && <Ring label="Deleting…" />}
               Delete
             </button>
@@ -70,5 +69,5 @@ export default function DeleteDialog({ templateId, onClose, onDeleted }: { templ
 export function DeleteDialogHost() {
   const ask = useDeleteAsk()
   if (!ask.t) return null
-  return <DeleteDialog key={ask.t.id} templateId={ask.t.id} onClose={closeDeleteAsk} onDeleted={ask.after} />
+  return <DeleteDialog key={ask.t.id} t={ask.t} onClose={closeDeleteAsk} onDeleted={ask.after} />
 }

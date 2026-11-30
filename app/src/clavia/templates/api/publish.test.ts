@@ -5,8 +5,12 @@ import { useTemplateStore } from '@/clavia/data/templateStore'
 import { publishedVersion, versionNumber } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
 import { draftIsAhead, numberToPublish, publish, publishBoxOf, publishButtonState, publishHover, restoreAVersion, setDetail, setTemplateEditMode } from '@/clavia/templates/api/publish'
-import { cloneTemplate, archiveTemplate, restoreTemplate } from '@/clavia/templates/api/list'
 import { can, isWordMode, viewerNow } from '@/clavia/templates/who'
+// LB-1544: the list's actions call the server now; these tests set up the store the way they did
+import { cloneInStore, setStatusInStore } from '@/clavia/templates/api/__fixtures__/storeList'
+const cloneTemplate = async (id: string, name: string) => cloneInStore(id, name)
+const archiveTemplate = async (id: string) => setStatusInStore(id, 'archived')
+const restoreTemplate = async (id: string) => setStatusInStore(id, 'draft')
 
 const s = () => useTemplateStore.getState()
 const tpl = (id: string) => s().templates.find((t) => t.id === id)!

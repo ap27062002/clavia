@@ -4,13 +4,16 @@ import { useTemplateStore, personName } from '@/clavia/data/templateStore'
 import type { TemplateActivity } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
 import { publish, restoreAVersion, versionDetail } from '@/clavia/templates/api/publish'
-import { archiveTemplate, restoreTemplate } from '@/clavia/templates/api/list'
 import { activityWords } from '@/clavia/templates/page/details/ActivityTab'
 import { fmtDate } from '@/clavia/templates/page/details/dates'
 import { landed, lookAgain } from '@/clavia/templates/page/publish/lookAgain'
 import { bandWords } from '@/clavia/templates/page/versions/VersionBand'
 import { versionRowWords, versionsFor } from '@/clavia/templates/page/versions/versionsEntries'
 import { viewerNow } from '@/clavia/templates/who'
+// LB-1544: the list's actions call the server now; these tests set up the store the way they did
+import { setStatusInStore } from '@/clavia/templates/api/__fixtures__/storeList'
+const archiveTemplate = async (id: string) => setStatusInStore(id, 'archived')
+const restoreTemplate = async (id: string) => setStatusInStore(id, 'draft')
 
 const s = () => useTemplateStore.getState()
 const tpl = (id: string) => s().templates.find((t) => t.id === id)!

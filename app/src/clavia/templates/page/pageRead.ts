@@ -1,0 +1,208 @@
+// SHELL — opening a template page (LB-1544): Legal Template | Read, op get, by the key in the page address.
+// The answer becomes the template the page draws (the store row the unwired areas still work on), and the
+// server's rights decide the controls W1 wires (archive, restore, delete, clone).
+// Book: legal-template.r.the-template-page-has-its-own-address, legal-template.r.a-deleted-templates-link-says-so,
+// legal-template.r.a-draft-you-may-not-see-says-ask-the-owner, legal-template.r.the-server-checks-every-action.
+import { useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useTemplateStore, type TemplateStore } from '@/clavia/data/templateStore'
+import type { ContractType, PlaceholderStyle, Template, TemplateBlock, TemplateField, TemplateStatus } from '@/clavia/data/templates'
+import { isTemplateError } from '@/clavia/templates/api/_shared'
+import type { TemplateAction } from '@/clavia/templates/who'
+import { LEGAL_TEMPLATE_READ } from '@/data/callables'
+import { TEMPLATE_READS, callTemplate, templateRetry } from '@/data/templateCall'
+
+/** The template as Read get sends it to someone who sees the draft. Times are epoch ms. */
+export interface ServerTemplate {
+  id: string
+  key: string
+  name?: string
+  publishedName?: string
+  status: TemplateStatus
+  version?: number
+  latestVersion?: number
+  publishedVersion?: number
+  owner?: string
+  type?: string
+  language?: string
+  jurisdiction?: string
+  placeholderStyle?: string
+  description?: string
+  fields?: { key: string; name: string; example?: string; from?: string; places?: number }[]
+  suggestedFields?: unknown[]
+  /** the draft's wording is an editable doc, read through the Doc data source (not wired in W1) */
+  artifactId?: string
+  chatId?: string
+  clonedFrom?: string
+  lastUpdated?: number
+  createdOn?: number
+  rev?: number
+  revision?: number
+}
+
+/** What this person may do on this template, as the server says. */
+export interface PageRights {
+  owner?: boolean
+  admin?: boolean
+  legal?: boolean
+  role?: string
+  seeDraft?: boolean
+  change?: boolean
+  editContent?: boolean
+  manage?: boolean
+  comment?: boolean
+  readOnly?: boolean
+  wordMode?: boolean
+  clone?: boolean
+  share?: boolean
+  publish?: boolean
+}
+
+/** A version's wording as the server keeps it: `t` is p or h1–h6. */
+export type ServerBlock = { id?: string; t?: string; v?: string }
+
+export interface GetAnswer {
+  template?: ServerTemplate
+  rights?: PageRights
+  mode?: string
+  hasUnpublishedChanges?: boolean
+  waitingSuggestions?: number
+  legacy?: boolean
+  publish?: { nothing?: boolean; next?: number; makesNew?: boolean; firstTime?: boolean }
+  /** for a viewer who sees only the published version, in place of the draft */
+  published?: {
+    n?: number
+    blocks?: ServerBlock[]
+    fields?: ServerTemplate['fields']
+    details?: { name?: string; type?: string; language?: string; jurisdiction?: string; placeholderStyle?: string }
+  }
+}
+
+const iso = (ms: number | undefined, or: string) => (typeof ms === 'number' && Number.isFinite(ms) ? new Date(ms).toISOString() : or)
+
+/** `t: 'p'` becomes {p: v}, and a heading becomes {h: v} (the guide's model table). */
+export const blockOf = (b: ServerBlock): TemplateBlock => ({ ...(b.t && /^h[1-6]$/.test(b.t) ? { h: b.v ?? '' } : { p: b.v ?? '' }), ...(b.id ? { id: b.id } : {}) })
+
+const fieldOf = (f: NonNullable<ServerTemplate['fields']>[number]): TemplateField => ({ key: f.key, name: f.name, example: f.example ?? '', ...(f.from ? { from: f.from } : {}) })
+
+/**
+ * The template the page draws from one Read get. What the answer does not carry stays as the page last had it
+ * (the draft's wording lives in the template's doc, its versions and share list in reads W1 does not wire), so a
+ * re-read after a write never wipes them. A published-only viewer gets the published version's wording, fields
+ * and details, never the draft's.
+ */
+export function templateOf(answer: GetAnswer, asked: string, before?: Template): Template {
+  const s = answer.template
+  const pub = answer.published
+  const d = pub?.details
+  const now = new Date().toISOString()
+  return {
+    id: s?.id || before?.id || asked,
+    name: (s && !pub ? s.name : d?.name ?? s?.publishedName ?? s?.name) || before?.name || '',
+    status: s?.status ?? before?.status ?? 'published',
+    type: ((pub ? d?.type : s?.type) ?? before?.type ?? 'other') as ContractType,
+    language: (pub ? d?.language : s?.language) ?? before?.language ?? '',
+    jurisdiction: (pub ? d?.jurisdiction : s?.jurisdiction) ?? before?.jurisdiction ?? '',
+    placeholderStyle: ((pub ? d?.placeholderStyle : s?.placeholderStyle) ?? before?.placeholderStyle ?? 'square') as PlaceholderStyle,
+    fields: (pub?.fields ?? s?.fields)?.map(fieldOf) ?? before?.fields ?? [],
+    blocks: pub?.blocks ? pub.blocks.map(blockOf) : (before?.blocks ?? []),
+    description: s?.description ?? before?.description ?? '',
+    owner: s?.owner ?? before?.owner ?? '',
+    createdOn: iso(s?.createdOn, before?.createdOn ?? now),
+    lastUpdated: iso(s?.lastUpdated, before?.lastUpdated ?? now),
+    ...(s?.chatId || before?.chatId ? { chatId: s?.chatId || before?.chatId } : {}),
+    sharedWith: before?.sharedWith ?? [],
+    versions: before?.versions ?? [],
+    ...(before?.editorFile ? { editorFile: before.editorFile } : {}),
+    serverKey: s?.key || before?.serverKey || asked,
+  }
+}
+
+/** Does this answer carry wording the page can draw? Only a published-only viewer's `published.blocks` does: the draft's is in the doc. */
+export const hasWording = (answer: GetAnswer) => Array.isArray(answer.published?.blocks)
+
+/**
+ * Who may do what on a template the server read, from its rights alone (legal-template.r.every-control-shows-only-to-who-may).
+ * Only the actions W1 wires are offered (archive, restore, delete, clone); every other action has no server call yet,
+ * so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
+ */
+export function serverMay(action: TemplateAction, rights: PageRights | undefined, status: TemplateStatus): boolean {
+  if (!rights) return false
+  return rightsSay(action, rights, status) ?? false
+}
+
+/** The W1 actions the server's rights decide on the page; every other control keeps the stand-in's rule. */
+export function rightsSay(action: TemplateAction, rights: PageRights, status: TemplateStatus): boolean | undefined {
+  switch (action) {
+    case 'archive':
+      return !!rights.manage && status !== 'archived'
+    case 'restore':
+      return !!rights.manage && status === 'archived'
+    case 'delete':
+      return !!rights.manage
+    case 'clone':
+      return !!rights.clone
+    default:
+      return undefined
+  }
+}
+
+export type PageRead =
+  | { kind: 'loading' }
+  /** `server`: the row is the server's (rights decide, wording waits for the doc unless `wording`); else a store-only template */
+  | { kind: 'ready'; id: string; server: boolean; rights?: PageRights; wording: boolean }
+  /** legal-template.r.a-deleted-templates-link-says-so */
+  | { kind: 'gone' }
+  /** legal-template.r.a-draft-you-may-not-see-says-ask-the-owner */
+  | { kind: 'no-access' }
+  | { kind: 'failed'; retry: () => void }
+
+/** A template only the store holds (one an unwired area, a Clavia flow, made in this session), by its id, which is its key. */
+const storeOnly = (s: Pick<TemplateStore, 'templates'>, asked: string | undefined) => s.templates.find((t) => !t.deleted && !t.serverKey && t.id === asked)
+/** The row a server read wrote for this address: by the record id it answered, or by the key in the address. */
+const serverRow = (s: Pick<TemplateStore, 'templates'>, asked: string | undefined, id: string | undefined) =>
+  s.templates.find((t) => !t.deleted && !!t.serverKey && ((!!id && t.id === id) || t.serverKey === asked))
+
+const refusal = (e: unknown) => (isTemplateError(e) && (e.code === 'not-found' || e.code === 'not-allowed') ? e.code : null)
+
+/**
+ * Opens a template page: Read get by the address's key, the answer put where the page draws from. A refusal wins
+ * over what the cache still holds, so a template deleted or taken away never opens from cache; its row goes from the
+ * store too. A template the server does not know or cannot be asked about, but that the store alone holds, opens from
+ * the store as before.
+ */
+export function useTemplatePage(asked: string | undefined): PageRead {
+  const q = useQuery({
+    queryKey: [TEMPLATE_READS, 'get', asked],
+    // `meta` is the provider's: passed on as the SDK's own query does (data/templateCall.ts)
+    queryFn: ({ signal, meta }) => callTemplate<GetAnswer>(LEGAL_TEMPLATE_READ, { op: 'get', key: asked }, { signal, meta }),
+    enabled: !!asked,
+    retry: templateRetry,
+  })
+  const data = q.data
+  const refused = q.isError ? refusal(q.error) : null
+  useEffect(() => {
+    if (!data || !asked || refused) return
+    const s = useTemplateStore.getState()
+    const before = serverRow(s, asked, data.template?.id)
+    const next = templateOf(data, asked, before)
+    if (before) s.update(before.id, next)
+    else s.add(next)
+  }, [data, asked, refused])
+  useEffect(() => {
+    if (!refused || !asked) return
+    const s = useTemplateStore.getState()
+    const gone = serverRow(s, asked, data?.template?.id)
+    if (gone) s.remove(gone.id)
+  }, [refused, asked, data])
+  const local = useTemplateStore((s) => storeOnly(s, asked))
+  const fromServer = useTemplateStore((s) => (data && !refused ? serverRow(s, asked, data.template?.id) : undefined))
+  if (!asked) return { kind: 'gone' }
+  const fromStore = local ? ({ kind: 'ready', id: local.id, server: false, wording: true } as const) : null
+  if (refused === 'not-allowed') return { kind: 'no-access' }
+  if (refused === 'not-found') return fromStore ?? { kind: 'gone' }
+  if (data) return fromServer ? { kind: 'ready', id: fromServer.id, server: true, rights: data.rights, wording: hasWording(data) } : { kind: 'loading' }
+  if (q.isPending) return { kind: 'loading' }
+  // the call did not land (or no screen bound the caller): a store-only template still opens
+  return fromStore ?? { kind: 'failed', retry: () => void q.refetch() }
+}

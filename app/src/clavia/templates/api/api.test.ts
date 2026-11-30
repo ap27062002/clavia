@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { publishedVersion, versionNumber } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
-import { archiveTemplate, cloneNameFor, cloneTemplate, deleteTemplate, restoreTemplate, undoDelete } from '@/clavia/templates/api/list'
 import { publish } from '@/clavia/templates/api/publish'
 import { addField, deleteField, renameTemplate } from '@/clavia/templates/api/editor'
 import { addComment, acceptSuggestion } from '@/clavia/templates/api/review'
@@ -31,10 +30,6 @@ describe('seed', () => {
 })
 
 describe('who may', () => {
-  it('a Non-legal person may not clone, and the API refuses', async () => {
-    as('u-priya')
-    await expect(cloneTemplate('mutual-nda', 'x')).rejects.toMatchObject({ code: 'not-allowed' })
-  })
   it('a Non-legal person does not see a draft not shared with them', async () => {
     as('u-sana')
     await expect(renameTemplate('reseller', 'x')).rejects.toMatchObject({ code: 'not-found' })
@@ -53,25 +48,7 @@ describe('who may', () => {
   })
 })
 
-describe('list', () => {
-  it('clone makes a Draft owned by the cloner, named (copy) then (copy 2)', async () => {
-    as('u-ben')
-    expect(cloneNameFor('mutual-nda')).toBe('Mutual NDA (copy)')
-    const c = await cloneTemplate('mutual-nda', cloneNameFor('mutual-nda'))
-    expect(c).toMatchObject({ status: 'draft', owner: 'u-ben', versions: [], sharedWith: [] })
-    expect(cloneNameFor('mutual-nda')).toBe('Mutual NDA (copy 2)')
-  })
-  it('archive, restore as a draft, delete and undo', async () => {
-    await archiveTemplate('dpa')
-    expect(tpl('dpa').status).toBe('archived')
-    await restoreTemplate('dpa')
-    expect(tpl('dpa').status).toBe('draft')
-    await deleteTemplate('dpa')
-    expect(tpl('dpa').deleted).toBeTruthy()
-    await undoDelete('dpa')
-    expect(tpl('dpa').deleted).toBeUndefined()
-  })
-})
+// the list's actions (clone, archive, restore, delete, Undo) are Legal Template | Manage calls since LB-1544: list.test.ts
 
 describe('publish', () => {
   it('refuses a name another published template has', async () => {

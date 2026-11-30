@@ -172,6 +172,8 @@ export interface Template {
   /** newest LAST here (v1 first); screens show newest first */
   versions: TemplateVersion[]
   editorFile?: TemplateEditorFile
+  /** set only on a row a server read wrote (LB-1544): the key Read get named it by. Such a row never opens from the store alone */
+  serverKey?: string
   /** soft delete while the Undo message shows (legal-template.r.undo-messages-stay-ten-seconds); a deleted row is hidden everywhere */
   deleted?: { at: string; by: string; statusBefore: TemplateStatus }
 }

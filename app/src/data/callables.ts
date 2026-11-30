@@ -1349,3 +1349,155 @@ export const LEGAL_REPOSITORY_FILING = {
   overridable: ["envelopeId"],
 } as const
 // <<< callable 6afb456e3f798f3a6f5f5042
+
+// >>> callable 6b0c847ea101da58106e0558
+export const LEGAL_TEMPLATE_READ = {
+  id: "e_6b0d23110fcbed3d16f6e26d",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c847ea101da58106e0558",
+  storedInputs: {
+  "automationId": "6b0c847ea101da58106e0558",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}",
+    "n": "{{n}}",
+    "draft": "{{draft}}",
+    "view": "{{view}}",
+    "filters": "{{filters}}",
+    "search": "{{search}}",
+    "sort": "{{sort}}",
+    "groupBy": "{{groupBy}}",
+    "offset": "{{offset}}",
+    "limit": "{{limit}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key", "n", "draft", "view", "filters", "search", "sort", "groupBy", "offset", "limit"],
+} as const
+// <<< callable 6b0c847ea101da58106e0558
+
+// >>> callable 6b0c847ea101da58106e0862
+export const LEGAL_TEMPLATE_CHANGE = {
+  id: "e_6b0d23120fcbed3d16f6e270",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c847ea101da58106e0862",
+  storedInputs: {
+  "automationId": "6b0c847ea101da58106e0862",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}",
+    "caseId": "{{caseId}}",
+    "draftName": "{{draftName}}",
+    "type": "{{type}}",
+    "language": "{{language}}",
+    "jurisdiction": "{{jurisdiction}}",
+    "placeholderStyle": "{{placeholderStyle}}",
+    "description": "{{description}}",
+    "markdown": "{{markdown}}",
+    "fields": "{{fields}}",
+    "removeFields": "{{removeFields}}",
+    "rows": "{{rows}}",
+    "target": "{{target}}",
+    "artifactId": "{{artifactId}}",
+    "replace": "{{replace}}",
+    "name": "{{name}}",
+    "detail": "{{detail}}",
+    "value": "{{value}}",
+    "style": "{{style}}",
+    "example": "{{example}}",
+    "suggested": "{{suggested}}",
+    "blockId": "{{blockId}}",
+    "nth": "{{nth}}",
+    "undo": "{{undo}}",
+    "chatId": "{{chatId}}",
+    "changes": "{{changes}}",
+    "rev": "{{rev}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key", "caseId", "draftName", "type", "language", "jurisdiction", "placeholderStyle", "description", "markdown", "fields", "removeFields", "rows", "target", "artifactId", "replace", "name", "detail", "value", "style", "example", "suggested", "blockId", "nth", "undo", "chatId", "changes", "rev"],
+} as const
+// <<< callable 6b0c847ea101da58106e0862
+
+// >>> callable 6b0c848091f33f70ab72bdf1
+export const LEGAL_TEMPLATE_MANAGE = {
+  id: "e_6b0d23120fcbed3d16f6e313",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c848091f33f70ab72bdf1",
+  storedInputs: {
+  "automationId": "6b0c848091f33f70ab72bdf1",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}",
+    "n": "{{n}}",
+    "name": "{{name}}",
+    "undo": "{{undo}}",
+    "blockId": "{{blockId}}",
+    "by": "{{by}}",
+    "at": "{{at}}",
+    "tag": "{{tag}}",
+    "userId": "{{userId}}",
+    "role": "{{role}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key", "n", "name", "undo", "blockId", "by", "at", "tag", "userId", "role"],
+} as const
+// <<< callable 6b0c848091f33f70ab72bdf1
+
+// >>> callable 6b0c847da101da58106e01ba
+export const LEGAL_TEMPLATE_DOC = {
+  id: "e_6b0d23130fcbed3d16f6e316",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c847da101da58106e01ba",
+  storedInputs: {
+  "automationId": "6b0c847da101da58106e01ba",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "method": "{{method}}",
+    "path": "{{path}}",
+    "body": "{{body}}"
+  },
+  "synchronous": true
+},
+  overridable: ["method", "path", "body"],
+} as const
+// <<< callable 6b0c847da101da58106e01ba
+
+// >>> callable 6b0c848091f33f70ab72c337
+export const LEGAL_TEMPLATE_COMMENTS = {
+  id: "e_6b0d23130fcbed3d16f6e323",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10322},
+  automationId: "6b0c848091f33f70ab72c337",
+  storedInputs: {
+  "automationId": "6b0c848091f33f70ab72c337",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}",
+    "commentId": "{{commentId}}",
+    "text": "{{text}}",
+    "quote": "{{quote}}",
+    "blockId": "{{blockId}}",
+    "undo": "{{undo}}",
+    "logName": "{{logName}}",
+    "clientId": "{{clientId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key", "commentId", "text", "quote", "blockId", "undo", "logName", "clientId"],
+} as const
+// <<< callable 6b0c848091f33f70ab72c337
+

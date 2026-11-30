@@ -5,9 +5,9 @@ import { create } from 'zustand'
 import { cleanColumns, type ColumnKey } from '@/clavia/templates/list/listModel'
 
 interface ListUi {
-  /** rows to highlight once (legal-template.r.a-new-template-is-highlighted-once) */
+  /** rows to highlight once, by id or key (legal-template.r.a-new-template-is-highlighted-once) */
   flash: string[]
-  /** a copy's id → its original's, until the list is reloaded (legal-template.clone.r.the-copy-sits-under-the-original-highlighted) */
+  /** a copy's key → its original's, until the list is reloaded (legal-template.clone.r.the-copy-sits-under-the-original-highlighted) */
   under: Record<string, string>
 }
 
@@ -20,8 +20,8 @@ export function flashTemplate(id: string) {
   setTimeout(() => useListUi.setState((s) => ({ flash: s.flash.filter((x) => x !== id) })), 2000)
 }
 
-export function placeCopyUnder(copyId: string, originalId: string) {
-  useListUi.setState((s) => ({ under: { ...s.under, [copyId]: originalId } }))
+export function placeCopyUnder(copyKey: string, originalKey: string) {
+  useListUi.setState((s) => ({ under: { ...s.under, [copyKey]: originalKey } }))
 }
 
 /**
