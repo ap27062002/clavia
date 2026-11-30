@@ -72,7 +72,6 @@ import {
   LEGAL_ADD_NOTE,
   LEGAL_CHANGE_COMMENT,
   LEGAL_CHANGE_DEAL_TEAM,
-  LEGAL_CHECK_DETAILS,
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
   LEGAL_DOCUMENT_DOC_API,
@@ -89,6 +88,7 @@ import {
   LEGAL_SHAREPOINT,
   LEGAL_WORD_COMMENTS,
   LEGAL_INTAKE_UPDATE_DRAFT,
+  LEGAL_LIFT_OUT_JOINED_ASK,
 } from './callables'
 import { type AutomationOutcome, type CallableBinding, failureMessage, internals, useCallable } from './callable'
 import { cardEditFields, cardEditRefusal, type UpdateDraftResult } from './draftCardEdit'
@@ -1501,6 +1501,17 @@ export interface LiftOutJoinedAskResult {
 }
 
 /**
+ * The app data source that calls Legal Intake | Lift Out Joined Ask (6b0177b24116f0432c094bd6),
+ * made by Code Builder on QA's app (e_6b07f6e812e2ef3120200ce9, LB-1034). The automation is on QA
+ * only, so this binding is QA's, unlike the UAT ones above it. On UAT no line is ever joined from a
+ * channel, so the page never offers Lift out there.
+ */
+export const LIFT_OUT_JOINED_ASK: CallableBinding | null = LEGAL_LIFT_OUT_JOINED_ASK
+
+/** Whether the app can lift an ask out: its data source is bound. */
+export const liftOutReady = LIFT_OUT_JOINED_ASK !== null
+
+/**
  * Lift a second ask Clavia joined to a request out into a request of its own
  * (legal-request.lift-out-joined-ask). The automation makes the new request through the one
  * create run, writes the split line on both requests and tells the asker in their thread. It
@@ -1508,17 +1519,6 @@ export interface LiftOutJoinedAskResult {
  * one lifted out already, always on an HTTP 200 with `ok: false` and a reason for a person, so
  * the answer is returned whole and read by `liftOutOutcome`.
  */
-/**
- * The app data source that calls Legal Intake | Lift Out Joined Ask (6b0177b24116f0432c094bd6).
- * NOT MADE YET: the automation is live on QA only, and no data source on the app calls it. Until
- * one is made (and its generated binding pasted into callables.ts and named here) this stays
- * null, and the page offers no Lift out: `liftOutReady` is false.
- */
-export const LIFT_OUT_JOINED_ASK: CallableBinding | null = null
-
-/** Whether the app can lift an ask out: its data source is bound. */
-export const liftOutReady = LIFT_OUT_JOINED_ASK !== null
-
 export function useLiftOutJoinedAsk() {
   const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
   const liftOut = useCallback(

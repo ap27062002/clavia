@@ -1,0 +1,49 @@
+---
+id: proof-review.intake-channels-lift-out-asks-first.round-2
+kind: proof-review
+slice: feat.intake-channels
+reviewed_by: proof-reviewer-lb1034-asks-first-r2
+round: 2
+status: done
+---
+
+# Proof review: feat.intake-channels (slice.legal-request-lift-out-joined-ask, the new asks-first rule), round 2
+
+Scope: the 6 lift-out rows `agree --slice prd-work/slices/slice.legal-request-lift-out-joined-ask` agrees, all `draft` now. The 5 older rows changed since their 2026-11-26 agreement only by "and presses Lift out in the dialog" after each press of screen.request-page.lift-out-joined-ask, "from that press" in the Slack row, "of Lift out in the dialog" on the reads around Mia's and Sam's presses, and "the two calls that Lift out in the dialog sends" in the race row (`git diff HEAD --word-diff -- prd/proofs.md`). `feature_proofs.py check prd --feature feat.intake-channels --slice <slice>`: P20 to P30 all block 0.
+
+Round 1 re-checked:
+- pr1.01 fixed: the second and third presses must open the same dialog, and fail if names a press that lifts out with no dialog.
+- pr1.02 fixed: both of Priya's threads are read from the first press until Lift out in the dialog, for any message from the app.
+- pr1.03 fixed: "two buttons with words, Cancel and Lift out ... a close icon with no words is not counted".
+- pr1.04 to pr1.08 fixed: each press in the 5 older rows is followed by "presses Lift out in the dialog", and the reads, the refusal, the 'Already moved' answer and the held race calls hang off that press.
+- pr1.09 still open, not blocking.
+- pr1.10 taken up with an Escape step, but its expected "after Escape the dialog is gone" goes past the book (pr2.01).
+- pr1.11 filed as F-2026-11-30-979250 in prd-work/findings/part-4-requests.md.
+
+## 1. Counts
+| measure | count |
+|---|---|
+| proofs read | 6 |
+| proofs with a wrong build tried | 6 |
+| rules and journey steps checked against their row | 7 |
+| findings, blocking | 1 |
+| findings, not blocking | 4 |
+
+## 2. Every proof
+| proof | wrong build tried | how the setup forces it | does it still pass? | verdict |
+|---|---|---|---|---|
+| proof.lb1034-lift-out-asks-first-and-cancel-changes-nothing | (a) the press lifts out at once under a drawn dialog; (b) Cancel and Lift out swapped; (c) Cancel hides Lift out; (d) Lift out in the dialog does nothing; (e) an "asked" flag set on the first open survives Cancel, so the second press skips the dialog; (f) a heads-up mail or Slack reply sent when the dialog opens; (g) the press makes the request and Cancel deletes it; (h) Escape counts as Lift out; and a right build whose dialog ignores Escape | the setup row gives RQ-<n> exactly one joined Outlook line and Omar's same-words request, so 2 requests for Acme-<run> before and 3 after one lift-out; A0 is read just before the first press, so the assign lines are out of the count; the 30-second waits with the dialog open after each of the 3 presses catch (a) and (g); the thread reads run from the first press until Lift out in the dialog, catching (f); the second and third presses must open the same dialog (e); the end press of Lift out must make the 3rd request (b, d); after Cancel the line still offers Lift out (c); after Escape rows equal A0 and no 3rd request (h) | (a)-(h): no, each caught. The right build whose dialog stays open on Escape fails "after Escape the dialog is gone", and Sam cannot press the control a third time under the open dialog (pr2.01). A build that asks only the assignee and not a legal admin passes this row (only Sam presses); the older rows' "presses Lift out in the dialog" step catches it for Mia (pr2.02) | fix |
+| proof.a-joined-line-is-lifted-out-into-its-own-request | a build that writes the split line only on RQ-<p>; a build with no dialog for a legal admin, so Mia's first press lifts out at once | Mia assigns RQ-<n> to herself, so she may lift out; one joined Outlook line and Omar's same-words request make "3 requests for Acme-<run>" mean exactly one new one; Mia now presses the control and then Lift out in the dialog, so a right build under r.asks-first reaches the lift-out | one-sided split: no, caught by the split line on both Activity tabs. No dialog for Mia: the step "presses Lift out in the dialog" cannot be done, so the row fails, though no expected part names the dialog (pr2.02, not blocking). "after the press" in the mail and Slack reads now covers both presses, which only makes it stricter, and nothing is sent between them in a right build | pass |
+| proof.lb1034-a-slack-joined-line-is-lifted-out-routed-as-a-channel-ask-and-its-thread-told | a build that makes the request as Sam (no routing, Sam as submitter); a build whose 'Moved to' reply goes to T1 | the 'QA <tag> Acme NDAs' rule is first and names Grace, so a routed channel ask goes to Grace and a "legal raised" one stays with Sam; T2 is read every 10 seconds "from that press", which is now the press of Lift out in the dialog; R0 is put back at the end | no: submitter, assignee and the ev clavia routing row catch the first; T1 gets no 'Moved to' and T2 exactly 1 catch the second. "between Sam's press" and "within 1 minute of the press" in expected do not say which press; read from the first press it only adds the seconds the test spends in the dialog (pr2.03, wording) | pass |
+| proof.lb1034-a-lifted-out-line-pressed-again-on-a-page-opened-before-says-where-it-went | a build that makes a second request on Mia's stale press; a build whose second call writes a 'tried again' activity row as Mia | Sam's lift-out finishes (split line and 'Moved to' mail seen) before Mia presses on the page she opened before, with no reload, then she presses Lift out in the dialog, so her call is the second call the rule names; if her page lost the control, her browser calls with the line id instead; the rows and last activity time are read around her press of Lift out in the dialog | no: "exactly 3 requests", "exactly 1 run" and no Mia row at or after her press catch both; 'Already moved to RQ-<p>' is read after her press of Lift out in the dialog | pass |
+| proof.lb1034-two-lift-outs-of-one-line-at-once-make-one-request | a build with no lock that makes two requests when both calls land together | for each of 10 K, Sam and Mia each press the control and Lift out in the dialog; the test holds the two calls Lift out in the dialog sends and releases them in the same instant, so both reads come before either write | no: "exactly one of the two presses makes a request" and exactly 1 request with Priya as submitter, for every K | pass |
+| proof.lb1034-only-the-assignee-or-a-legal-admin-may-lift-out | a build that trusts the caller's user key; a build that checks the owner only on screen, so Sam's stale page still lifts out after the reassign | Ben's call names Sam's user key (the caller's wrong value); Mia reassigns to Ben while Sam's page stays open, so Sam's press of Lift out in the dialog reaches the server with a stale screen; Mia, a legal admin and not the owner, then presses and Lift out in the dialog must make 1 request | no: the api refusal, 0 lift-out runs, rows equal A0 plus the one assign line, and the refusal next to the control catch both | pass |
+
+## 3. Findings
+| id | proof | kind | what is wrong | what to change | blocking |
+|---|---|---|---|---|---|
+| pr2.01 | proof.lb1034-lift-out-asks-first-and-cancel-changes-nothing | wrong-answer | the book says only "only Lift out in that dialog lifts the line out" and "Cancel shall close it"; it says nothing of Escape for this dialog (no convention in prd/ says a dialog closes on Escape). The expected "after Escape the dialog is gone" fails a right build whose confirm dialog ignores Escape, and the action's third press of the control cannot be made under a dialog still open | either drop the Escape step, or keep it and change the expected to `after Escape, whether the dialog closes or stays open, nothing is lifted out` and the action to `if the dialog is still open after Escape, Sam presses Cancel` before the third press | yes |
+| pr2.02 | proof.a-joined-line-is-lifted-out-into-its-own-request | weak-expected | the asks-first row has only Sam (actor.lawyer) press, so a build that asks the assignee but lifts out at once for a legal admin passes it; the older rows where Mia presses catch it only because their step "presses Lift out in the dialog" cannot be done, with no expected part that names the dialog | optional: in this row add `screen: Mia's press opens the dialog 'Lift this ask out into its own request?', and nothing is lifted out until she presses Lift out in it` | no |
+| pr2.03 | proof.lb1034-a-slack-joined-line-is-lifted-out-routed-as-a-channel-ask-and-its-thread-told | weak-expected | "between Sam's press and Priya's 'redline v2' reply" and "within 1 minute of the press" do not say which press, now that there are two; the action says "from that press" (Lift out in the dialog). The gap is the seconds the test spends in the dialog, so no build turns on it | optional: say "Sam's press of Lift out in the dialog" in both places | no |
+| pr2.04 | proof.lb1034-lift-out-asks-first-and-cancel-changes-nothing | weak-expected | carried from pr1.09: "nothing changed" reads RQ-<n>'s legal-activity rows, last activity time, assignee and status only; another field written on the press passes. The action's writes_fields name only last-activity-at on the request | optional: `stored: after Cancel, RQ-<n>'s record equals its copy read at A0 in every field` | no |
+| pr2.05 | proof.lb1034-lift-out-asks-first-and-cancel-changes-nothing | weak-expected | fail if says "the dialog's words or buttons differ", which a close icon with no words could be read to trip, while the expected allows one | optional: "the dialog's words differ" and keep "it has a button with words other than Cancel and Lift out" | no |

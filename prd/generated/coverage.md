@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 351. Rules: 3269 (conflict 6, decided 2564, removed 227, today 215, unknown 257). Ripple rows: 395. Part-way rows: 72. Questions: 1565.
+Things: 42. Actions: 351. Rules: 3270 (conflict 6, decided 2565, removed 227, today 215, unknown 257). Ripple rows: 395. Part-way rows: 72. Questions: 1566.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 42. Actions: 351. Rules: 3269 (conflict 6, decided 2564, removed 227, to
 | part-1-chat | 281 | 57 | 194 |
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 510 | 1 | 135 |
-| part-4-requests | 830 | 62 | 620 |
+| part-4-requests | 831 | 62 | 621 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
 | part-9-settings | 110 | 28 | 70 |
@@ -234,7 +234,7 @@ Things: 42. Actions: 351. Rules: 3269 (conflict 6, decided 2564, removed 227, to
 | part-4-requests/legal-request/delete.md | 7 | 0 | 3 |
 | part-4-requests/legal-request/join-channel-ask.md | 6 | 1 | 5 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 19 | 0 | 8 |
-| part-4-requests/legal-request/lift-out-joined-ask.md | 5 | 0 | 2 |
+| part-4-requests/legal-request/lift-out-joined-ask.md | 6 | 0 | 3 |
 | part-4-requests/legal-request/listen-to-gmail.md | 3 | 3 | 0 |
 | part-4-requests/legal-request/listen-to-outlook.md | 3 | 3 | 2 |
 | part-4-requests/legal-request/listen-to-slack.md | 4 | 3 | 1 |

@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Lift out into its own request" on Request page (**not built**: on a line of the Activity tab that Clavia joined from a second channel ask (legal-request.join-channel-ask), for the lawyer the request is assigned to and a legal admin (dec.2026-11-21.the-assignee-or-a-legal-admin-lifts-out); gone from a line once it is lifted out).
+- **Started from:** "Lift out into its own request" on Request page (**not built**: on a line of the Activity tab that Clavia joined from a second channel ask (legal-request.join-channel-ask), for the lawyer the request is assigned to and a legal admin (dec.2026-11-21.the-assignee-or-a-legal-admin-lifts-out); gone from a line once it is lifted out; a press first asks "Lift this ask out into its own request?" with "This makes it its own request and tells the asker in their thread.", Cancel and Lift out, and Cancel changes nothing (legal-request.lift-out-joined-ask.r.asks-first)).
 - **Where the code starts it:** `screen.request-page.lift-out-joined-ask`.
-- **Its own rules:** 5 (5 decided).
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-activity.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -56,6 +56,11 @@ ask's words, sender and thread. Both threads say it was joined and then split.
 - Status: decided; answered: q.legal-request-channel-what-a-lifted-out-request-gets.
 - Example legal-request.lift-out-joined-ask.x.sam-lifts-out-the-globex-ask: Given RQ-2140 (Acme NDA) is assigned to Sam; Priya's later ask "Globex SOW" was joined to it by mistake. When Sam presses Lift out on the joined line. Then RQ-2145 is made from the Globex line, with Priya as the submitter and her second thread; RQ-2140 and RQ-2145 each get a line "Joined, then split"; Priya's second thread gets "Moved to RQ-2145" with its link; read back: the Intake list shows RQ-2145, and RQ-2140's Activity shows the split line.
 
+#### legal-request.lift-out-joined-ask.r.asks-first · Lift out asks first, and Cancel changes nothing
+**When** somebody presses Lift out on a joined line, **the system shall** first ask "Lift this ask out into its own request?", with "This makes it its own request and tells the asker in their thread." and the buttons Cancel and Lift out; only Lift out in that dialog lifts the line out, and Cancel **shall** close it with nothing changed.
+- Status: decided; answered: q.legal-request-lift-out-confirm-first.
+- Example legal-request.lift-out-joined-ask.x.sam-cancels-the-lift-out: Given RQ-2140 (Acme NDA) is assigned to Sam; Priya's later ask "Globex SOW" was joined to it by mistake. When Sam presses Lift out on the joined line, reads the dialog, and presses Cancel. Then the dialog read "Lift this ask out into its own request?" and "This makes it its own request and tells the asker in their thread.", with Cancel and Lift out; the dialog closes; no request is made and Priya's second thread gets nothing; read back: RQ-2140 still holds the joined line with Lift out on it, and the Intake list shows no new request.
+
 ## 3. What happens to linked things
 
 ### Links this action changes
@@ -82,7 +87,7 @@ History types it writes, and the triggers that listen to them:
 
 - **call-fails**: [legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind](../part-9-settings/legal-intake-settings/legal-intake-create-request.md) · A submission that cannot finish is undone and the person is told it failed (decided).
 - **changed-while-open**: [legal-request.lift-out-joined-ask.r.a-line-is-lifted-out-once](../part-4-requests/legal-request/lift-out-joined-ask.md) · A line already lifted out cannot be lifted out again (decided; answered: q.legal-request-channel-what-kind-a-joined-line-is).
-- **confirm-first**: n/a, it deletes nothing; the line stays and the split can be read on both requests.
+- **confirm-first**: [legal-request.lift-out-joined-ask.r.asks-first](../part-4-requests/legal-request/lift-out-joined-ask.md) · Lift out asks first, and Cancel changes nothing (decided; answered: q.legal-request-lift-out-confirm-first).
 - **copy**: n/a, the line's words are carried to the new request once; nothing else is copied.
 - **deleted-link**: [legal-request.join-channel-ask.r.what-the-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md) · The second ask is written as the asker's line, and the join as one event line (decided; answered: q.legal-request-channel-what-kind-a-joined-line-is).
 - **empty-input**: n/a, it takes no input; it acts on the joined line pressed.
@@ -114,5 +119,6 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-request-channel-what-kind-a-joined-line-is](../part-4-requests/legal-request/join-channel-ask.md) (one-way door, answered): Which kind of thread line holds a joined ask, and the join itself? A new kind would change the stored list. If no answer: wait.
 - [q.legal-request-channel-who-may-lift-out](../part-4-requests/legal-request/lift-out-joined-ask.md) (one-way door, answered): Who may lift a joined line out into its own request? If no answer: wait.
 - [q.legal-request-channel-what-a-lifted-out-request-gets](../part-4-requests/legal-request/lift-out-joined-ask.md) (two-way door, answered): Sam lifts a line out. The create run gives a request somebody in legal raises to that person and skips routing, and refuses filing for somebody else from a browser. Who is the new request's submitter, and is it routed? If no answer: the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask.
+- [q.legal-request-lift-out-confirm-first](../part-4-requests/legal-request/lift-out-joined-ask.md) (two-way door, answered): Should Lift out ask 'Lift this ask out into its own request?' before it runs? A lift-out cannot be undone and writes to the asker's channel thread. Asked on Atlas LB-1034 by Vinay Khatri on 2026-11-26 (finding F-2026-11-26-763667). If no answer: keep the confirm: Lift out first asks 'Lift this ask out into its own request?' with 'This makes it its own request and tells the asker in their thread.', and Cancel and Lift out, and Cancel changes nothing.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

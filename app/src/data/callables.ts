@@ -1350,6 +1350,25 @@ export const LEGAL_REPOSITORY_FILING = {
 } as const
 // <<< callable 6afb456e3f798f3a6f5f5042
 
+// >>> callable 6b0177b24116f0432c094bd6
+export const LEGAL_LIFT_OUT_JOINED_ASK = {
+  id: "e_6b07f6e812e2ef3120200ce9",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10276},
+  automationId: "6b0177b24116f0432c094bd6",
+  storedInputs: {
+  "automationId": "6b0177b24116f0432c094bd6",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "lineId": "{{lineId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "lineId"],
+} as const
+// <<< callable 6b0177b24116f0432c094bd6
+
 // >>> callable 6b0c847ea101da58106e0558
 export const LEGAL_TEMPLATE_READ = {
   id: "e_6b0d23110fcbed3d16f6e26d",

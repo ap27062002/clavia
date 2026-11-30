@@ -132,6 +132,27 @@ sources:
   - pm:answers.md "the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask"
 ```
 
+#### legal-request.lift-out-joined-ask.r.asks-first · Lift out asks first, and Cancel changes nothing
+**When** somebody presses Lift out on a joined line, **the system shall** first ask "Lift this ask out into its own request?", with "This makes it its own request and tells the asker in their thread." and the buttons Cancel and Lift out; only Lift out in that dialog lifts the line out, and Cancel **shall** close it with nothing changed.
+
+```rule
+id: legal-request.lift-out-joined-ask.r.asks-first
+ears: event
+uses: [screen.request-page.lift-out-joined-ask]
+cases: [confirm-first]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-lift-out-confirm-first]
+level: edge
+examples: [legal-request.lift-out-joined-ask.x.sam-cancels-the-lift-out]
+proofs: []
+sources:
+  - pm:answers.md "keep the confirm: Lift out first asks 'Lift this ask out into its own request?' with 'This makes it its own request and tells the asker in their thread.', and Cancel and Lift out, and Cancel changes nothing"
+```
+
+A lift-out cannot be undone and writes to the asker's channel thread, so it asks first (F-2026-11-26-763667, answered on Atlas LB-1034 on 2026-11-30).
+
 ## 3. Examples
 
 ```example
@@ -178,6 +199,21 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.lift-out-joined-ask.x.sam-cancels-the-lift-out
+rules: [legal-request.lift-out-joined-ask.r.asks-first]
+case: confirm-first
+states: []
+given:
+  - RQ-2140 (Acme NDA) is assigned to Sam; Priya's later ask "Globex SOW" was joined to it by mistake
+when: Sam presses Lift out on the joined line, reads the dialog, and presses Cancel
+then:
+  - the dialog read "Lift this ask out into its own request?" and "This makes it its own request and tells the asker in their thread.", with Cancel and Lift out
+  - the dialog closes; no request is made and Priya's second thread gets nothing
+  - read back: RQ-2140 still holds the joined line with Lift out on it, and the Intake list shows no new request
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -204,12 +240,13 @@ None: the first request keeps its status and its owner; the new request starts f
 | legal-request.lift-out-joined-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
 | legal-request.lift-out-joined-ask.k.part-done | part-done | legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind |
 | legal-request.lift-out-joined-ask.k.call-fails | call-fails | legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind |
-| legal-request.lift-out-joined-ask.k.confirm-first | confirm-first | n/a: it deletes nothing; the line stays and the split can be read on both requests |
+| legal-request.lift-out-joined-ask.k.confirm-first | confirm-first | legal-request.lift-out-joined-ask.r.asks-first |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-request.lift-out-joined-ask.t.lift-out | screen.request-page.lift-out-joined-ask | Lift out into its own request | a new request is made, both threads say it was joined and then split, and the asker is told | legal-request.lift-out-joined-ask.r.a-joined-line-becomes-its-own-request | yes |
+| legal-request.lift-out-joined-ask.t.confirm | screen.request-page.lift-out-joined-ask | Lift this ask out into its own request? This makes it its own request and tells the asker in their thread. (Cancel · Lift out) | nothing happens until Lift out is pressed in the dialog; Cancel closes it with nothing changed | legal-request.lift-out-joined-ask.r.asks-first | yes |
 
 ## 8. Open questions
 
@@ -241,3 +278,17 @@ status: answered
 answer: the first option, Nishtha Sharma on 2026-11-21 - pm:answers.md "the asker of the line is the submitter, the call is made as actor.channel, and it is routed like any channel ask"
 ```
 
+
+```question
+id: q.legal-request-lift-out-confirm-first
+blocks: [legal-request.lift-out-joined-ask.k.confirm-first]
+ask: Should Lift out ask 'Lift this ask out into its own request?' before it runs? A lift-out cannot be undone and writes to the asker's channel thread. Asked on Atlas LB-1034 by Vinay Khatri on 2026-11-26 (finding F-2026-11-26-763667).
+options: [keep the confirm: Lift out first asks 'Lift this ask out into its own request?' with 'This makes it its own request and tells the asker in their thread.', and Cancel and Lift out, and Cancel changes nothing; drop it: one press lifts the line out at once]
+recommended: keep the confirm: Lift out first asks 'Lift this ask out into its own request?' with 'This makes it its own request and tells the asker in their thread.', and Cancel and Lift out, and Cancel changes nothing
+default_if_no_answer: keep the confirm: Lift out first asks 'Lift this ask out into its own request?' with 'This makes it its own request and tells the asker in their thread.', and Cancel and Lift out, and Cancel changes nothing
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option, Apoorva Ankit on 2026-11-30 (Atlas LB-1034 reply "1") - pm:answers.md "keep the confirm". Carried by legal-request.lift-out-joined-ask.r.asks-first
+```
