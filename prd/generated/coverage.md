@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 351. Rules: 3265 (conflict 6, decided 2546, removed 227, today 215, unknown 271). Ripple rows: 393. Part-way rows: 72. Questions: 1562.
+Things: 42. Actions: 351. Rules: 3266 (conflict 6, decided 2546, removed 227, today 215, unknown 272). Ripple rows: 393. Part-way rows: 72. Questions: 1563.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 42. Actions: 351. Rules: 3265 (conflict 6, decided 2546, removed 227, to
 | part-1-chat | 281 | 57 | 194 |
 | part-2-playbooks | 195 | 7 | 96 |
 | part-3-templates | 510 | 1 | 135 |
-| part-4-requests | 829 | 61 | 619 |
+| part-4-requests | 830 | 62 | 620 |
 | part-6-vault | 236 | 16 | 144 |
 | part-7-contracts | 57 | 15 | 45 |
 | part-9-settings | 110 | 28 | 70 |
@@ -243,7 +243,7 @@ Things: 42. Actions: 351. Rules: 3265 (conflict 6, decided 2546, removed 227, to
 | part-4-requests/legal-request/notice-channel-ask.md | 10 | 2 | 7 |
 | part-4-requests/legal-request/offer-two-ways-to-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/open-slack-form.md | 8 | 1 | 4 |
-| part-4-requests/legal-request/open-teams-form.md | 3 | 0 | 1 |
+| part-4-requests/legal-request/open-teams-form.md | 4 | 1 | 2 |
 | part-4-requests/legal-request/post-request-created-message.md | 18 | 1 | 6 |
 | part-4-requests/legal-request/raise-from-channel.md | 16 | 4 | 7 |
 | part-4-requests/legal-request/raise-from-mail.md | 15 | 4 | 5 |

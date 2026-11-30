@@ -31,4 +31,5 @@ Nishtha Sharma said it in chat on 2026-11-28 (pm:request-2026-11-28-slack-messag
 and that Clavia should talk "like a human talking in the back with hyperlink". The request-created
 message, the assignment message, the daily digest and the status forms keep their boxes. In Teams
 the ask for missing details follows Slack, as one rule holds both; the Teams two ways and the Teams
-confirm card have rules of their own and are not changed.
+confirm card were not changed here, and became plain on 2026-11-30
+(dec.2026-11-30.teams-boxes-only-what-slack-boxes, dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no).

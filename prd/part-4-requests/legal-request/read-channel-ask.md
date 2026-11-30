@@ -227,8 +227,8 @@ On 2026-11-28 Nishtha Sharma named a Slack doc, "Clavia in Slack: which replies 
 own list of the same day puts the format rules in her words (items 11 to 13). The rule below is that
 format; every message keeps the words its own page gives.
 
-#### legal-request.read-channel-ask.r.which-replies-go-in-a-box · In Slack, a reply goes in a box only when it has something to act on or scan
-**When** Clavia posts a message in Slack, **the system shall** put it in a box only when it has buttons, fields listed one per line as Field: value, a table, a header or an input, and **shall** post every other message, sentences only, as a plain message with no box, even with a bold first line or a source line; and **shall** post as plain messages, with no box, title, fields or buttons, the ask for missing details and its follow-up, the confirm before raising, for a request and for a question it cannot answer, the reply offering the two ways to ask, and the pinned Need legal? message, each with the request form, where it offers one, as a link in its sentence.
+#### legal-request.read-channel-ask.r.which-replies-go-in-a-box · In Slack and Teams, a reply goes in a box only when it has something to act on or scan
+**When** Clavia posts a message in Slack or Teams, **the system shall** put it in a box, in Teams a card, only when it has buttons, fields listed one per line as Field: value, a table, a header or an input, and **shall** post every other message, sentences only, as a plain message with no box, even with a bold first line or a source line; and **shall** post as plain messages, with no box, title, fields or buttons, the ask for missing details and its follow-up, the confirm before raising, for a request and for a question it cannot answer, the reply offering the two ways to ask, and, in Slack only, the pinned Need legal? message, each with the request form, where it offers one, as a link in its sentence.
 
 ```rule
 id: legal-request.read-channel-ask.r.which-replies-go-in-a-box
@@ -250,6 +250,7 @@ sources:
   - proto:slack-v3/message-formats.md "Give every box a short title of 2–4 words."
   - pm:request-2026-11-28-slack-message-formats.md "I want to remove boxes for following messages,"
   - pm:request-2026-11-28-slack-message-formats.md "just keep in mind that this mind that form hyperlink thing is for the boxes lsited."
+  - pm:request-2026-11-30-teams-message-boxes.md "apply that box thing to teams too. We only want to the box for the messages like be defined in slack"
 ```
 
 How it looks: the box is a light grey border with rounded corners and no colour bar. Its title is a
@@ -259,7 +260,9 @@ Field: value, never in two columns. Grey context lines sit at its foot. A plain 
 message, short, in sentence case, with no emoji and no leading icon; it may bold a request number.
 A status change is one plain line with no bold
 (proto:slack-v3/message-formats.md "Status changes are one plain line, with no bold.").
-In a box today: request created, the assignment message, the daily digest and the status forms
+It holds in Teams since 2026-11-30 (dec.2026-11-30.teams-boxes-only-what-slack-boxes): a Teams card only for the
+messages Slack boxes, and every other Teams message plain; Teams has no pinned Need legal? message
+(dec.2026-11-28.teams-keeps-no-pinned-need-legal). In a box today: request created, the assignment message, the daily digest and the status forms
 below; each page's How it looks says which. Plain since 2026-11-28, though they ask something or
 offer the form: the ask for missing details and its follow-up, the confirm before raising, the two
 ways to ask, and the pinned Need legal? message (dec.2026-11-28.four-slack-messages-are-plain). They

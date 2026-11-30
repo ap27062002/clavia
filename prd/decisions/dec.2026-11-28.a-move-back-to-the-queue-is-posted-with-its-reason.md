@@ -31,4 +31,5 @@ She gave this in her list of changes, whose words she put into the book
 (pm:request-2026-11-28-slack-message-formats.md "This is new; B1 doesn't cover moving back."). Her
 2026-11-21 rule posts what the requester view shows. The book does not say the requester view shows
 a move back to New or Intake, or a reason given with a move; this decision posts both in Slack
-anyway. Whether the requester view should show them too is not said. Teams and mail are not changed.
+anyway. Whether the requester view should show them too is not said. Mail is not changed; Teams
+follows since 2026-11-30 (dec.2026-11-30.teams-follows-every-slack-change).

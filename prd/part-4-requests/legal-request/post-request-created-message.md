@@ -141,7 +141,7 @@ fields (counterparty, address, paper, template, the ask's words) are not shown, 
 label is not used.
 
 #### legal-request.post-request-created-message.r.the-only-message-with-an-action · It is the only message in the thread with an action on it
-**When** the request-created message is posted, **the system shall** put the one action of the thread on it, the link to the requester view, and **shall** put no action on any message Clavia posts in that thread after it; the two options and the confirm before it keep their own buttons in Teams, and in Slack have none since 2026-11-28, offering the form as a link and asking for a typed yes or no (dec.2026-11-28.four-slack-messages-are-plain).
+**When** the request-created message is posted, **the system shall** put the one action of the thread on it, the link to the requester view, and **shall** put no action on any message Clavia posts in that thread after it; the two options and the confirm before it have no buttons, in Slack since 2026-11-28 and in Teams since 2026-11-30, offering the form as a link and asking for a typed yes or no (dec.2026-11-28.four-slack-messages-are-plain, dec.2026-11-30.teams-boxes-only-what-slack-boxes).
 
 ```rule
 id: legal-request.post-request-created-message.r.the-only-message-with-an-action
@@ -434,7 +434,7 @@ uses: [legal-request.f.thread, legal-request.f.title, legal-request.f.type]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.teams-follows-every-slack-change
 questions: []
 feature: feat.intake-channels.scope.teams-request-created-card
 examples: [legal-request.post-request-created-message.x.rq-2301-in-teams]
@@ -443,17 +443,18 @@ sources:
   - pm:request-2026-11-25-teams-intake.md "The card shows the request number and its key details, and links to the request's requester view in Clavia."
   - pm:request-2026-11-25-teams-intake.md "It's the only card in the conversation with an action on it."
   - proto:teams-v1/teams.html "View in Clavia"
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
 ```
 
 How it looks: a card whose first line is the number and created, "RQ-2301 created", in bold; then
-labelled fields, Request (the title), Type, Status and Assigned to, which reads Not assigned yet until
-a lawyer has it (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
-one button, View, opening the requester view; and a last small line, "Updates will follow in
-this thread. Reply here to add anything." in a channel, or "Updates will follow in this chat. Use Reply
-on this card to add anything." in a 1:1 chat
-(proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything.";
-proto:teams-v1/teams.html "Updates will follow in this chat. Use Reply on this card to add anything.").
-The two options and the confirm card before it keep their own buttons, as in Slack. The prototype
+fields one per line, Request (the title), Type, Status and Assigned to, which reads Not assigned yet
+until a lawyer has it (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
+and one button, View, opening the requester view. Since 2026-11-30 it has no small line at
+its foot, as in Slack (dec.2026-11-30.teams-follows-every-slack-change); the Teams prototype's
+Updates will follow in this thread. Reply here to add anything. and its 1:1 chat form are gone
+(proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything."). Teams'
+Reply on the card still works (legal-request.route-teams-chat-reply). Since 2026-11-30 the two ways
+to ask and the confirm before it are plain messages with no buttons, as in Slack. The prototype
 redraws the card as the request moves; that is not taken.
 
 ## 3. Examples

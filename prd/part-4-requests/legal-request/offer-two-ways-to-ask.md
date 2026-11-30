@@ -67,7 +67,7 @@ counterparty and any document, or fill in the form, and the words for the form a
 (dec.2026-11-28.four-slack-messages-are-plain). Typing needs nothing: the person just replies. An
 example only: What do you need? Tell me here, with the counterparty and any document, or fill in
 the request form if that's easier, with only the word "form" as the link. Until then the form
-was a button under the sentence, Fill in the request form. Teams keeps its own options
+was a button under the sentence, Fill in the request form. Teams does the same since 2026-11-30
 (legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams).
 
 #### legal-request.offer-two-ways-to-ask.r.typed-details-are-the-ask · Details typed after the options are taken as the ask
@@ -226,7 +226,7 @@ sources:
 ### Added on 2026-11-25: the same two ways in Teams
 
 #### legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams · In Teams, an ask to create a request with no subject gets the same two options
-**When** somebody asks Clavia in Teams, in a channel or a chat, to create a request without saying what it is for, **the system shall** reply with two options, type the details in the conversation or open the request form; **shall** take their next message as the ask when they type; **shall** open the Teams request form (legal-request.open-teams-form) when they pick the form, carrying the post or chat the options were offered in, so the request it makes answers there and stays joined to it; and **shall** go straight to the reading when the first message already says what they need.
+**When** somebody asks Clavia in Teams, in a channel or a chat, to create a request without saying what it is for, **the system shall** reply with one plain message, with no card and no button, offering the two ways, type the details in the conversation or open the request form, with the word form as the link that opens it; **shall** take their next message as the ask when they type; **shall** open the Teams request form (legal-request.open-teams-form) when they pick the form, carrying the post or chat the options were offered in, so the request it makes answers there and stays joined to it; and **shall** go straight to the reading when the first message already says what they need.
 
 ```rule
 id: legal-request.offer-two-ways-to-ask.r.the-same-two-ways-in-teams
@@ -235,11 +235,11 @@ uses: [legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-25.a-form-started-in-a-channel-stays-in-that-thread
+decision: dec.2026-11-30.teams-boxes-only-what-slack-boxes
 questions: []
 feature: feat.intake-channels.scope.teams-two-ways
 examples: [legal-request.offer-two-ways-to-ask.x.omar-asks-in-teams]
-proofs: []
+proofs: [proof.the-teams-two-ways-are-plain-with-a-form-link]
 sources:
   - pm:request-2026-11-25-teams-intake.md "type the details in the conversation;"
   - pm:request-2026-11-25-teams-intake.md "open the request form."
@@ -248,12 +248,16 @@ sources:
   - proto:teams-v1/teams.html "Sure. What do you need from legal? Tell me here, or use the request form."
   - pm:request-2026-11-25-form-from-a-channel.md "If a request is started in a channel and the person then fills in the form"
   - pm:request-2026-11-25-form-from-a-channel.md "Channel thread too"
+  - pm:request-2026-11-30-teams-message-boxes.md "apply that box thing to teams too. We only want to the box for the messages like be defined in slack"
 ```
 
-How it looks: one reply, "Sure. What do you need from legal? Tell me here, or use the request
-form.", with one button, Open the request form, her words and the prototype's alike
-(proto:teams-v1/teams.html "Open the request form"). In a channel it is a reply to the post; in a
-1:1 chat it is in the chat. The rules above for who picks, a bare tag and options nobody picks hold
+How it looks since 2026-11-30: one plain reply, with no card and no button, in Clavia's own words,
+naming both ways, with only the word form as the link that opens the Teams form
+(dec.2026-11-30.teams-boxes-only-what-slack-boxes, legal-request.read-channel-ask.r.plain-messages-read-like-a-person); for example:
+What do you need from legal? Tell me here, or use the request form. Until then it had one button,
+Open the request form (proto:teams-v1/teams.html "Open the request form"). In a channel it is a
+reply to the post; in a 1:1 chat it is in the chat. How the link opens the Teams form is
+legal-request.open-teams-form.r.how-a-form-link-opens-the-teams-form. The rules above for who picks, a bare tag and options nobody picks hold
 in Teams as in Slack.
 
 ## 3. Examples
@@ -381,9 +385,9 @@ given:
   - Teams is connected, and Omar is in the channel Partnerships
 when: Omar writes "@Clavia can you create a request for me?" in Partnerships, and then replies "Review the Halcyon NDA, it is theirs, no due date"
 then:
-  - Clavia replies to his post with the two options and the Open the request form button
-  - his reply is taken as the ask and goes to the reading, which shows its confirm card
-  - read back: the Intake list shows no new request until Omar presses Raise request
+  - Clavia replies to his post with one plain message naming the two ways, with the word form as the link and no button
+  - his reply is taken as the ask and goes to the reading, which shows its plain confirm
+  - read back: the Intake list shows no new request until Omar replies yes
 proof: none
 ```
 

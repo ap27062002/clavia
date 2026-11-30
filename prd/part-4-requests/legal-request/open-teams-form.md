@@ -25,8 +25,8 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Not built yet (`ours: no-code-yet`). A person in Teams opens Clavia's request form from the open the
-request form option Clavia offers (legal-request.offer-two-ways-to-ask). There is no Request legal
+Not built yet (`ours: no-code-yet`). A person in Teams opens Clavia's request form from the form link in
+Clavia's sentence (legal-request.offer-two-ways-to-ask), a button until 2026-11-30. There is no Request legal
 tab and no pinned post: Nishtha Sharma took them out on 2026-11-25 (dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab). The form opens inside
 Teams and is drawn by Teams. Its questions are the Slack form's, kind by kind, and its contract
 fields are New Request's. Opening it writes
@@ -36,7 +36,7 @@ nothing. Submitting it is legal-request.submit-slack-form, whose rules hold for 
 ## 2. Rules
 
 #### legal-request.open-teams-form.r.opens-from-the-tab-the-post-or-the-option · The form opens inside Teams from Clavia's option, and from no tab or pinned post
-**When** a person presses open the request form under Clavia's two options, **the system shall** open Clavia's request form for that person inside Teams; there is no Request legal tab and no pinned post to open it from.
+**When** a person follows the form link in Clavia's two ways to ask, or in its ask for what is missing, **the system shall** open Clavia's request form for that person inside Teams; there is no Request legal tab and no pinned post to open it from.
 
 ```rule
 id: legal-request.open-teams-form.r.opens-from-the-tab-the-post-or-the-option
@@ -58,6 +58,29 @@ sources:
 How it looks: the form opens as a Teams pop-up titled Create request, with Cancel and Submit at its
 foot (proto:teams-v1/teams.html "Create request"). The prototype also draws a Request legal tab and a
 post pinned in a channel; both are out (dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab).
+
+#### legal-request.open-teams-form.r.how-a-form-link-opens-the-teams-form · How the form link in Clavia's sentence opens the Teams form
+**When** a person follows the form link in one of Clavia's plain Teams messages, **the system shall** open the Teams request form for them, carrying the post or chat the message is in, as the open question decides.
+
+```rule
+id: legal-request.open-teams-form.r.how-a-form-link-opens-the-teams-form
+ears: event
+uses: [legal-request.f.source]
+cases: [outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-teams-how-a-form-link-opens-the-form]
+level: edge
+feature: feat.intake-channels.scope.teams-form
+examples: [legal-request.open-teams-form.x.omar-follows-the-form-link]
+proofs: []
+sources:
+  - pm:request-2026-11-30-teams-message-boxes.md "apply that box thing to teams too. We only want to the box for the messages like be defined in slack"
+```
+
+Teams opens a pop-up form from a card button, not from a link in a message's text, so the link needs
+a way in that engineering names, as Slack's does (legal-request.open-slack-form.r.how-a-form-link-opens-the-form).
 
 #### legal-request.open-teams-form.r.the-same-fields-as-the-slack-form · The Teams form asks what the Slack form asks
 **When** the Teams form opens, **the system shall** ask exactly what the Slack form asks, the kind before anything else and then the fields of the kind picked, as these Slack rules say: legal-request.open-slack-form.r.the-question-kind-asks-three-things, legal-request.open-slack-form.r.the-contract-kind-asks-the-new-request-fields, legal-request.open-slack-form.r.what-the-contract-kind-requires and legal-request.open-slack-form.r.which-templates-are-offered, so its Our template list too holds every Published template, from its last published version.
@@ -146,6 +169,20 @@ then:
 proof: none
 ```
 
+```example
+id: legal-request.open-teams-form.x.omar-follows-the-form-link
+rules: [legal-request.open-teams-form.r.how-a-form-link-opens-the-teams-form]
+case: outside
+states: []
+given:
+  - Clavia offered Omar the two ways in the Teams channel Partnerships, with the word form as a link
+when: Omar follows the link
+then:
+  - the Teams request form opens for Omar, and the request it makes answers as a reply to his post
+  - read back: the request-created card is in the replies to Omar's post
+proof: none
+```
+
 ## 4. Ripple
 None: opening the form changes no link.
 
@@ -187,4 +224,18 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, Nishtha Sharma on 2026-11-25 - pm:answers.md "anybody in the connected Teams organisation, as for the Slack form". Carried by dec.2026-11-25.anybody-in-the-teams-organisation-may-use-the-form
+```
+
+```question
+id: q.legal-request-teams-how-a-form-link-opens-the-form
+blocks: [legal-request.open-teams-form.r.how-a-form-link-opens-the-teams-form]
+ask: Since 2026-11-30 Clavia offers the Teams form as a link on the word form in a plain message, not a card button. Teams opens its pop-up forms (dialogs) from a card or a deep link. How does the link open the form?
+options: [a Teams deep link that opens Clavia's request form dialog in that conversation, carrying the post or chat | a link to Clavia's New Request page in the browser, for a person who can sign in | a link that makes Clavia post a one-off card with an Open form button]
+recommended: a Teams deep link that opens Clavia's request form dialog in that conversation, carrying the post or chat
+default_if_no_answer: a Teams deep link that opens Clavia's request form dialog in that conversation, carrying the post or chat
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
 ```

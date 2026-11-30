@@ -33,8 +33,9 @@ chose on 2026-11-27 that mail asks as Slack and Teams do
 it in the thread before it shows the confirm: the counterparty's name, our template or their paper,
 and whether there is a due date. Once it has them, it shows the confirm with what it was told filled
 in (legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details), and the request is
-raised only on the person's yes, as before: in Slack a typed yes since 2026-11-28
-(dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no), in Teams Raise request. Nothing is raised or
+raised only on the person's yes, as before: a typed yes, in Slack since 2026-11-28
+(dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no) and in Teams since 2026-11-30
+(dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no). Nothing is raised or
 written in the app here. In Slack and Teams the ask is one plain message, with the form as a link in
 its sentence (dec.2026-11-28.four-slack-messages-are-plain).
 
@@ -127,7 +128,7 @@ wrote from what it read (legal-request.raise-from-channel.r.the-confirm-shows-ti
 so the title is never asked.
 
 #### legal-request.ask-for-missing-details.r.the-confirm-follows-with-what-it-was-told · Once it has what is needed, Clavia shows the confirm with what it was told
-**When** the thread holds every item of legal-request.ask-for-missing-details.r.what-a-contract-request-needs, in the first ask or in the replies to Clavia's ask, **the system shall** show the confirm with what it was told filled in, as legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes, and **shall** raise the request only when the person who asked says yes, by typing it in Slack or by Raise request on the Teams card; an ask that holds every item from the start goes straight to the confirm with no ask.
+**When** the thread holds every item of legal-request.ask-for-missing-details.r.what-a-contract-request-needs, in the first ask or in the replies to Clavia's ask, **the system shall** show the confirm with what it was told filled in, as legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details describes, and **shall** raise the request only when the person who asked says yes, typed in Slack or Teams; an ask that holds every item from the start goes straight to the confirm with no ask.
 
 ```rule
 id: legal-request.ask-for-missing-details.r.the-confirm-follows-with-what-it-was-told
@@ -432,8 +433,8 @@ given:
 when: Omar tags Clavia with "Review the Globex MSA, it is their paper, no due date" and Globex-MSA.docx attached, and answers yes when Clavia asks whether to add Globex-MSA.docx to the request
 then:
   - Clavia asks only whether he wants to add Globex-MSA.docx to the request; it asks nothing about the paper, as his words say it
-  - after his yes the confirm card shows with Request Globex MSA review, Type Contract review, Counterparty Globex, Their paper and no due date
-  - read back: when Omar presses Raise request, the Intake list shows the new request with Globex-MSA.docx as its document and no due date; had he said no, the request would hold no document
+  - after his yes Clavia's plain confirm says it will raise a Globex MSA review, a contract review, with Globex, on their paper and with no due date, and asks yes or no
+  - read back: when Omar replies yes, the Intake list shows the new request with Globex-MSA.docx as its document and no due date; had he said no, the request would hold no document
 proof: none
 ```
 

@@ -146,7 +146,7 @@ sources:
 ```
 
 #### legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered · Anybody who asks in the request's thread gets the same status line
-**When** an ask for an update in a joined thread comes from anybody but its requester, **the system shall** give them the same one status line as the requester gets, on the deal team or not; no pop-up offers them to the deal team any more (legal-activity.take-channel-reply.r.someone-else-is-always-added).
+**When** an ask for an update in a joined Slack thread, or in the replies to a request's Teams post, comes from anybody but its requester, **the system shall** give them the same one status line as the requester gets, on the deal team or not; no pop-up offers them to the deal team any more (legal-activity.take-channel-reply.r.someone-else-is-always-added).
 
 ```rule
 id: legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered
@@ -164,6 +164,7 @@ sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status."
   - pm:answers.md "the reply is added to the request as coming from them, and they get the note only they see"
   - pm:answers.md "yes: anybody who asks in the request's thread gets the same one status line, as the Slack doc shows"
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
 ```
 
 Until 2026-11-28 somebody off the deal team was offered to it and not answered. Nishtha Sharma
@@ -405,7 +406,10 @@ How it looks, since 2026-11-28: the same plain sentence as in Slack
 request, it starts with the request number, such as RQ-2302: Sam has it, and it's in progress. Until
 then it was "RQ-2302 · With Sam · In progress" (proto:teams-v1/teams.html "Not assigned yet"). An ask for what the requester view does not show
 gets the message to view it in Clavia, as in Slack
-(legal-request.answer-update-ask.r.the-same-in-teams-and-mail).
+(legal-request.answer-update-ask.r.the-same-in-teams-and-mail). Anybody who asks in the replies to the
+request's post gets the same line as the requester
+(legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered); a 1:1 chat has only
+the requester in it.
 
 ## 3. Examples
 

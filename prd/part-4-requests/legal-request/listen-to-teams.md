@@ -67,8 +67,8 @@ sources:
   - pm:answers.md "Clavia says what it read and waits, everywhere, before anything is made"
 ```
 
-#### legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need · It also hears the 1:1 chat, presses on Clavia's card, the Teams form, a Reply in a 1:1 chat, and an edit of a post
-**When** a person writes in their 1:1 chat with Clavia, presses Raise request or Not now, submits the Teams form, uses Teams' Reply on one of Clavia's messages in a 1:1 chat, or edits a post or message, **the system shall** hand the message to legal-request.notice-channel-ask, the press to legal-request.raise-from-channel, the form to legal-request.submit-slack-form, the Reply to legal-request.route-teams-chat-reply, and the edit of a post that raised a request to legal-request.answer-an-edited-post.
+#### legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need · It also hears the 1:1 chat, a typed yes or no to Clavia's confirm, the Teams form, a Reply in a 1:1 chat, and an edit of a post
+**When** a person writes in their 1:1 chat with Clavia, answers Clavia's confirm with a typed yes or no, submits the Teams form, uses Teams' Reply on one of Clavia's messages in a 1:1 chat, or edits a post or message, **the system shall** hand the message to legal-request.notice-channel-ask, the yes or no to legal-request.raise-from-channel, the form to legal-request.submit-slack-form, the Reply to legal-request.route-teams-chat-reply, and the edit of a post that raised a request to legal-request.answer-an-edited-post.
 
 ```rule
 id: legal-request.listen-to-teams.r.hears-what-the-other-ways-in-need

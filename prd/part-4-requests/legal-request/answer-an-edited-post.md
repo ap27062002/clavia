@@ -140,8 +140,8 @@ sources:
   - pm:answers.md "in the thread of the edited message, as a message only they see"
 ```
 
-#### legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised · An edit of a message still waiting on the confirm card
-**When** the person edits a message whose confirm card has not been pressed yet, **the system shall** leave the card as Clavia read the first words, and the person may press Not now and ask again; nothing is raised until Raise request is pressed.
+#### legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised · An edit of a message still waiting on the confirm
+**When** the person edits a message whose confirm has not been answered yet, **the system shall** leave the confirm as Clavia read the first words, and the person may reply no and ask again; nothing is raised until they reply yes.
 
 ```rule
 id: legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised
@@ -150,7 +150,7 @@ uses: [legal-request.f.detail]
 cases: [changed-while-open]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.teams-boxes-only-what-slack-boxes
 questions: [q.legal-request-teams-an-edit-before-the-request-is-raised]
 level: edge
 examples: [legal-request.answer-an-edited-post.x.omar-edits-before-he-confirms]
@@ -159,11 +159,13 @@ sources:
   - pm:request-2026-11-25-teams-intake.md "only when the person gives the details in a message, in a channel or a chat."
   - pm:answers.md "the card stays as Clavia read the first words, and the person can press Not now and ask again"
   - pm:request-2026-11-27-slack-edited-message.md "Same as Teams (Recommended)"
+  - pm:request-2026-11-30-teams-message-boxes.md "apply that box thing to teams too. We only want to the box for the messages like be defined in slack"
 ```
 
-In Slack, since 2026-11-28, the confirm is a plain message answered by a typed yes or no
-(dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no): the confirm stays as Clavia read the first
-words, and the person may reply no and ask again; nothing is raised until they reply yes.
+The confirm is a plain message answered by a typed yes or no, in Slack since 2026-11-28
+(dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no) and in Teams since 2026-11-30
+(dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no). Her answer of 2026-11-25 spoke of a card and
+Not now; its meaning, that the first reading stands and the person may say no, holds.
 
 #### legal-request.answer-an-edited-post.r.a-gone-request-gets-no-note · An edit of a post whose request is gone gets nothing
 **If** the request the post raised has been deleted, **then the system shall** send no note and do nothing.
@@ -243,12 +245,12 @@ rules: [legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised]
 case: changed-while-open
 states: []
 given:
-  - Omar tagged Clavia in Partnerships with "Review the Halcyon NDA"; Clavia's confirm card shows that title, and nobody has pressed it
+  - Omar tagged Clavia in Partnerships with "Review the Halcyon NDA"; Clavia's plain confirm names that title, and nobody has answered it
 when: Omar edits his message to "Review the Halcyon MSA"
 then:
   - nothing is raised by the edit
-  - the card stays as Clavia read the first words, Review the Halcyon NDA, and Omar can press Not now and ask again
-  - read back: the Intake list shows no new request until Raise request is pressed
+  - the confirm stays as Clavia read the first words, Review the Halcyon NDA, and Omar can reply no and ask again
+  - read back: the Intake list shows no new request until Omar replies yes
 proof: none
 ```
 

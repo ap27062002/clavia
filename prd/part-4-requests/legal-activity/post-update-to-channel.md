@@ -100,7 +100,7 @@ sources:
 ```
 
 #### legal-activity.post-update-to-channel.r.one-line-and-one-sentence · Each update is one plain line, with no bold
-**When** a step of the request is to reach the requester's Slack thread, **the system shall** post one plain line for it, bold-free, one sentence long and naming no request number in that thread, whose words Clavia picks: a lawyer taking it on reads as that lawyer, by first name, having picked it up; any working stage as them working on it; Signed, Answered, Sent or Notice Sent as the request being done; and a cancel as it being cancelled. For example: Grace has picked this up.; Grace is working on it now.; Good news, this is done.; This has been cancelled.
+**When** a step of the request is to reach the requester's Slack thread or Teams conversation, **the system shall** post one plain line for it, bold-free, one sentence long and naming no request number in that thread, whose words Clavia picks: a lawyer taking it on reads as that lawyer, by first name, having picked it up; any working stage as them working on it; Signed, Answered, Sent or Notice Sent as the request being done; and a cancel as it being cancelled. For example: Grace has picked this up.; Grace is working on it now.; Good news, this is done.; This has been cancelled.
 
 ```rule
 id: legal-activity.post-update-to-channel.r.one-line-and-one-sentence
@@ -124,18 +124,20 @@ sources:
   - pm:answers.md "every update the requester view shows is posted in the thread, as one line and at most one sentence, with no confirm"
   - proto:slack-v3/message-formats.md "Status changes are one plain line, with no bold."
   - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
 ```
 
-How it looks in Slack: a plain message, with no box and no button. Her list and her rewrite of
+How it looks in Slack and Teams: a plain message, with no box and no button. Her list and her rewrite of
 2026-11-28 (dec.2026-11-28.plain-chat-messages-read-like-a-person) replace, in turn, the bold line
 and sentence of her 2026-11-21 words and then lines naming the request number, such as RQ-2140 is now
 with Sam. A move back to New or Intake is
-legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason. Teams takes the same
-words (legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams); mail keeps
+legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason. Teams follows it since
+2026-11-30 (dec.2026-11-30.teams-follows-every-slack-change), sent where
+legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams says; mail keeps
 its own (legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence).
 
 #### legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason · A move back to New or Intake posts its line, and a reason given with any move goes on the same line
-**When** a request joined to a Slack thread is moved back to New or Intake, **the system shall** post one short line in the thread saying it has gone back to the legal queue, with the reason on the same line when one is given; and **when** a reason is given with any other move, **shall** put the reason on the same line. For example: This has gone back to the legal queue, as it needs a senior lawyer.
+**When** a request joined to a Slack thread or a Teams conversation is moved back to New or Intake, **the system shall** post one short line in the thread saying it has gone back to the legal queue, with the reason on the same line when one is given; and **when** a reason is given with any other move, **shall** put the reason on the same line. For example: This has gone back to the legal queue, as it needs a senior lawyer.
 
 ```rule
 id: legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason
@@ -154,6 +156,7 @@ sources:
   - pm:request-2026-11-28-slack-message-formats.md "This has gone back to the legal queue, as <reason>."
   - pm:request-2026-11-28-slack-message-formats.md "A reason given with the move goes on the same line. This is new."
   - pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
 ```
 
 Both are new on 2026-11-28 (dec.2026-11-28.a-move-back-to-the-queue-is-posted-with-its-reason). The
@@ -410,7 +413,7 @@ mail, and then said she will confirm it later, so the question stays open.
 ### Added on 2026-11-25: updates in Teams
 
 #### legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams · In Teams, every requester-view update is sent as a reply to the request's post, or in the 1:1 chat naming the request
-**When** an update appears on the requester view of a request raised from Teams, **the system shall** send it to the requester in Teams, as a reply to the request's post in a channel, or in the 1:1 chat itself, naming the request; as one line saying what happened plus at most one plain sentence; with nothing that is not on the requester view; and, as in Slack, with no update and no file for a document legal shares (legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
+**When** an update appears on the requester view of a request raised from Teams, **the system shall** send it to the requester in Teams, as a reply to the request's post in a channel, or in the 1:1 chat itself, naming the request; as one plain line with no bold, as legal-activity.post-update-to-channel.r.one-line-and-one-sentence says since 2026-11-30, with a move back to the queue and its reason as legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason says; with nothing that is not on the requester view; and, as in Slack, with no update and no file for a document legal shares (legal-activity.post-update-to-channel.r.no-file-in-a-direct-message-either).
 
 ```rule
 id: legal-activity.post-update-to-channel.r.every-requester-view-update-goes-to-teams
@@ -419,7 +422,7 @@ uses: [legal-request.f.thread, legal-request.f.source]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.teams-follows-every-slack-change
 questions: []
 feature: feat.intake-channels.scope.teams-updates-to-the-requester
 examples: [legal-activity.post-update-to-channel.x.sam-picks-up-two-teams-requests]
@@ -431,6 +434,7 @@ sources:
   - pm:request-2026-11-25-teams-intake.md "Nothing that isn't on the requester view is sent."
   - pm:request-2026-11-25-teams-intake.md "Each update is one line saying what happened, plus at most one plain sentence."
   - proto:teams-v1/teams.html "is working on it."
+  - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
 ```
 
 Since 2026-11-28 Teams posts the Slack lines, in a person's words

@@ -63,10 +63,10 @@ the book has no action that posts a line for a change the requester makes to the
 - Status: decided; answered: q.legal-request-slack-where-the-edit-note-goes.
 - Example legal-request.answer-an-edited-post.x.dev-edits-his-slack-message: Given RQ-2310 was raised in Slack from Dev's message in #sales-deals, "@Clavia review the Brightline order form, due Friday". When Dev edits the message to say "due Thursday", then edits it again to add "and the DPA". Then RQ-2310 still says due Friday, and its details are the words he first wrote; after each edit, Dev, and nobody else, gets Clavia's note "Just so you know, editing this won't change the request, as it's already with legal. If anything's changed, reply here and I'll pass it on.", marked Only visible to you (in the thread of his message); read back: RQ-2310's Activity holds no new line, and the channel's other members see no note.
 
-#### legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised · An edit of a message still waiting on the confirm card
-**When** the person edits a message whose confirm card has not been pressed yet, **the system shall** leave the card as Clavia read the first words, and the person may press Not now and ask again; nothing is raised until Raise request is pressed.
+#### legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised · An edit of a message still waiting on the confirm
+**When** the person edits a message whose confirm has not been answered yet, **the system shall** leave the confirm as Clavia read the first words, and the person may reply no and ask again; nothing is raised until they reply yes.
 - Status: decided; answered: q.legal-request-teams-an-edit-before-the-request-is-raised.
-- Example legal-request.answer-an-edited-post.x.omar-edits-before-he-confirms: Given Omar tagged Clavia in Partnerships with "Review the Halcyon NDA"; Clavia's confirm card shows that title, and nobody has pressed it. When Omar edits his message to "Review the Halcyon MSA". Then nothing is raised by the edit; the card stays as Clavia read the first words, Review the Halcyon NDA, and Omar can press Not now and ask again; read back: the Intake list shows no new request until Raise request is pressed.
+- Example legal-request.answer-an-edited-post.x.omar-edits-before-he-confirms: Given Omar tagged Clavia in Partnerships with "Review the Halcyon NDA"; Clavia's plain confirm names that title, and nobody has answered it. When Omar edits his message to "Review the Halcyon MSA". Then nothing is raised by the edit; the confirm stays as Clavia read the first words, Review the Halcyon NDA, and Omar can reply no and ask again; read back: the Intake list shows no new request until Omar replies yes.
 
 #### legal-request.answer-an-edited-post.r.a-gone-request-gets-no-note · An edit of a post whose request is gone gets nothing
 **If** the request the post raised has been deleted, **then the system shall** send no note and do nothing.
@@ -101,7 +101,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: n/a, it writes nothing; a note Teams or Slack refuses is not sent, and the request is unchanged either way.
-- **changed-while-open**: [legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised](../part-4-requests/legal-request/answer-an-edited-post.md) · An edit of a message still waiting on the confirm card (decided; answered: q.legal-request-teams-an-edit-before-the-request-is-raised).
+- **changed-while-open**: [legal-request.answer-an-edited-post.r.an-edit-before-it-is-raised](../part-4-requests/legal-request/answer-an-edited-post.md) · An edit of a message still waiting on the confirm (decided; answered: q.legal-request-teams-an-edit-before-the-request-is-raised).
 - **copy**: n/a, nothing is stored, so nothing can be copied.
 - **deleted-link**: [legal-request.answer-an-edited-post.r.a-gone-request-gets-no-note](../part-4-requests/legal-request/answer-an-edited-post.md) · An edit of a post whose request is gone gets nothing (decided).
 - **empty-input**: [legal-request.answer-an-edited-post.r.an-edit-changes-nothing](../part-4-requests/legal-request/answer-an-edited-post.md) · Editing the original post changes nothing on the request (decided).

@@ -30,6 +30,6 @@ may_change_if: the PM wants confirm buttons back
 Nishtha Sharma said it in chat on 2026-11-28, with the confirm among the messages that lose their box
 (dec.2026-11-28.four-slack-messages-are-plain). It replaces, in Slack, the Raise request and Not now
 buttons the book took from the prototype. Who may confirm is unchanged: only the person who asked
-(legal-request.raise-from-channel.r.who-may-let-it-stand). The Teams confirm card keeps its buttons,
-and mail was already a typed yes. A reply that is neither a clear yes nor a clear no is asked as
+(legal-request.raise-from-channel.r.who-may-let-it-stand). The Teams confirm card kept its buttons here,
+and lost them on 2026-11-30 (dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no); mail was already a typed yes. A reply that is neither a clear yes nor a clear no is asked as
 q.legal-request-channel-a-reply-that-is-neither-yes-nor-no.

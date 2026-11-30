@@ -100,7 +100,7 @@ sources:
 How it looks: the reply reads I don’t have an answer to that in what I know. Want me to raise it with
 legal?, saying in the same plain words what it would raise from the question, and the person replies
 yes or no (legal-request.raise-from-channel.r.an-unanswerable-question-waits-on-a-confirm,
-legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no). In Slack it is one plain
+legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no). In Slack and Teams it is one plain
 message, with no box and no button (dec.2026-11-28.four-slack-messages-are-plain).
 
 #### legal-request.answer-channel-ask.r.a-paper-that-is-gone-is-never-a-source · An archived playbook or a deleted contract is never a source

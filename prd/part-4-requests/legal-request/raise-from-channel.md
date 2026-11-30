@@ -264,15 +264,15 @@ sources:
   - pm:request-2026-11-28-slack-message-formats.md "Confirm before raising a request and a question both"
 ```
 
-How it looks in Slack, since 2026-11-28: one plain message in the thread, with no box, no title, no
+How it looks in Slack since 2026-11-28, and in Teams since 2026-11-30: one plain message in the thread or chat, with no box, no title, no
 fields and no buttons, written like a person replying. It says in its sentences what Clavia will
 raise, the title, the type and the details, and for an agreement the counterparty, our template or
 their paper and the due date when there is one, and asks the person to reply yes or no
 (dec.2026-11-28.four-slack-messages-are-plain, legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no).
 An example only: I'll raise an NDA with Acme for legal, on their paper, needed by Friday. Shall I
 send it? Reply yes or no. Until then it was a message with labelled fields and the Raise request and
-Not now buttons, from the prototype; those are gone in Slack. The Teams card keeps them
-(legal-request.raise-from-channel.r.the-teams-confirm-card).
+Not now buttons, from the prototype; those are gone in Slack and, since 2026-11-30, in Teams
+(legal-request.raise-from-channel.r.the-teams-confirm-card, dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no).
 
 #### legal-request.raise-from-channel.r.a-no-raises-nothing · A person who declines raises nothing
 **If** the person who asked declines the confirm, **then the system shall** raise nothing.
@@ -294,14 +294,14 @@ sources:
   - pm:request-2026-11-28-slack-message-formats.md "No problem, I won't raise it. Just say so here if you change your mind."
 ```
 
-How it looks: in Slack Clavia answers a no with one plain line, No problem, I won't raise it. Just
+How it looks: in Slack and Teams Clavia answers a no with one plain line, No problem, I won't raise it. Just
 say so here if you change your mind. (dec.2026-11-28.plain-chat-messages-read-like-a-person); until
 2026-11-28 it read Okay, I haven’t raised it. Ask again here any time.
-(proto:slack-v2/slack.html "Okay, I haven’t raised it. Ask again here any time."). The Teams card,
-a boxed card, keeps its own words after Not now (legal-request.raise-from-channel.r.the-teams-confirm-card).
+(proto:slack-v2/slack.html "Okay, I haven’t raised it. Ask again here any time."). Teams,
+whose confirm card had Not now until 2026-11-30, does the same (dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no).
 
-#### legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no · In Slack, the person confirms by typing yes or no in the thread
-**When** Clavia asks the person who asked to confirm in Slack, **the system shall** ask for a yes or a no that the person types in the thread, with no button; **shall** raise the request on a yes from the person who asked, and raise nothing on their no, with the replies the book gives for each.
+#### legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no · In Slack and Teams, the person confirms by typing yes or no
+**When** Clavia asks the person who asked to confirm in Slack or Teams, **the system shall** ask for a yes or a no that the person types in the thread, the post's replies or the 1:1 chat, with no button; **shall** raise the request on a yes from the person who asked, and raise nothing on their no, with the replies the book gives for each.
 
 ```rule
 id: legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no
@@ -313,11 +313,12 @@ status: decided
 decision: dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no
 questions: []
 feature: feat.intake-channels.scope.the-confirm-shows-what-will-be-raised
-examples: [legal-request.raise-from-channel.x.the-confirm-shows-what-will-be-raised, legal-request.raise-from-channel.x.priya-declines]
-proofs: [proof.the-slack-confirm-is-a-plain-typed-yes-or-no]
+examples: [legal-request.raise-from-channel.x.the-confirm-shows-what-will-be-raised, legal-request.raise-from-channel.x.priya-declines, legal-request.raise-from-channel.x.omar-presses-not-now-in-teams, legal-request.raise-from-channel.x.priya-raises-in-teams]
+proofs: [proof.the-slack-confirm-is-a-plain-typed-yes-or-no, proof.the-teams-confirm-is-a-plain-typed-yes-or-no]
 sources:
   - pm:request-2026-11-28-slack-message-formats.md "For other things like confirmation just ask for yes or no which a user can type."
   - pm:request-2026-11-21-slack-form-and-updates.md "Only the person who asked can confirm."
+  - pm:request-2026-11-30-teams-message-boxes.md "We only want to the box for the messages like be defined in slack"
 ```
 
 Who may say yes is legal-request.raise-from-channel.r.who-may-let-it-stand; a second yes raises
@@ -325,7 +326,7 @@ nothing more (legal-request.raise-from-channel.r.a-second-yes-raises-nothing-mor
 neither is legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no.
 
 #### legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no · A reply to the confirm that is neither a clear yes nor a clear no
-**When** the person who asked replies to Clavia's confirm in Slack with something that is neither a clear yes nor a clear no, such as a change to the details or an unrelated line, **the system shall** take a change to the details into what it will raise and ask yes or no again, and **shall** ask once more for a yes or a no on anything else, raising nothing until a yes.
+**When** the person who asked replies to Clavia's confirm in Slack or Teams with something that is neither a clear yes nor a clear no, such as a change to the details or an unrelated line, **the system shall** take a change to the details into what it will raise and ask yes or no again, and **shall** ask once more for a yes or a no on anything else, raising nothing until a yes.
 
 ```rule
 id: legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no
@@ -343,6 +344,7 @@ proofs: [proof.a-reply-that-is-neither-yes-nor-no-is-asked-again]
 sources:
   - pm:request-2026-11-28-slack-message-formats.md "For other things like confirmation just ask for yes or no which a user can type."
   - pm:answers.md "a change to the details is taken into what Clavia will raise, and it asks yes or no again; anything else gets one more ask for a yes or a no; nothing is raised until a yes"
+  - pm:request-2026-11-30-teams-message-boxes.md "We only want to the box for the messages like be defined in slack"
 ```
 
 Nishtha Sharma settled it on 2026-11-28 (dec.2026-11-28.a-reply-that-is-neither-yes-nor-no-is-asked-again).
@@ -371,8 +373,8 @@ The message posted once the request is made is legal-request.post-request-create
 
 ### Added on 2026-11-25: the confirm card in Teams
 
-#### legal-request.raise-from-channel.r.the-teams-confirm-card · In Teams, a message ask is confirmed on a card with Raise request and Not now
-**When** a person gives the details of an ask in a Teams message, in a channel or a chat, **the system shall** show a confirm card with what it will raise, the title, the type and the details it read, and two actions, Raise request and Not now; Raise request raises it as legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details says, and Not now raises nothing. A request from the Teams form gets no card (legal-request.submit-slack-form.r.the-teams-form-submits-the-same-way).
+#### legal-request.raise-from-channel.r.the-teams-confirm-card · In Teams, a message ask is confirmed by one plain message the person answers with a typed yes or no
+**When** a person gives the details of an ask in a Teams message, in a channel or a chat, **the system shall** answer, as a reply to the post or in the 1:1 chat, with one plain message, with no card, title, fields or buttons, saying in Clavia's own words what it will raise, the title, the type and the details it read, and asking for a typed yes or no, as legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no says; a yes from the person who asked raises it as legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details says, and a no raises nothing. A request from the Teams form gets no confirm (legal-request.submit-slack-form.r.the-teams-form-submits-the-same-way).
 
 ```rule
 id: legal-request.raise-from-channel.r.the-teams-confirm-card
@@ -381,29 +383,26 @@ uses: [legal-request.f.title, legal-request.f.type, legal-request.f.detail, lega
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no
 questions: []
 feature: feat.intake-channels.scope.teams-confirm-card
 examples: [legal-request.raise-from-channel.x.omar-presses-not-now-in-teams, legal-request.raise-from-channel.x.priya-raises-in-teams]
-proofs: []
+proofs: [proof.the-teams-confirm-is-a-plain-typed-yes-or-no]
 sources:
   - pm:request-2026-11-25-teams-intake.md "only when the person gives the details in a message, in a channel or a chat."
   - pm:request-2026-11-25-teams-intake.md "what it will raise: the title, the type and the details it read;"
-  - pm:request-2026-11-25-teams-intake.md "Raise request"
   - pm:request-2026-11-25-teams-intake.md "nothing is raised."
   - pm:request-2026-11-25-teams-intake.md "A question Clavia can't answer is also raised only after the person confirms."
-  - proto:teams-v1/teams.html "Here’s what I’ll raise with legal. Shall I send it?"
+  - pm:request-2026-11-30-teams-message-boxes.md "apply that box thing to teams too. We only want to the box for the messages like be defined in slack"
 ```
 
-How it looks: one card, in the post's replies or in the 1:1 chat. Its lead line reads "Here's what
-I'll raise with legal. Shall I send it?", or, for a question Clavia cannot answer, the prototype's line that it has no answer and asks
-whether to raise it (proto:teams-v1/teams.html "I don’t have an answer to that in what I know. Want me to raise it with legal?");
-under it, as labelled fields, Request (the title), Type and the details read; then Raise request as
-the main button, and Not now. Only the person who asked may press them
-(legal-request.raise-from-channel.r.who-may-let-it-stand), and the others see who can
-(proto:teams-v1/teams.html "Raise request and Not now are the requester's: everyone else sees who can confirm it.").
-After Not now the card reads "Okay, I haven't raised it. Ask again here any time."
-(proto:teams-v1/teams.html "Okay, I haven’t raised it. Ask again here any time.").
+How it looks since 2026-11-30: the same plain confirm as in Slack
+(legal-request.raise-from-channel.r.the-confirm-shows-title-type-and-details), for a request and for
+a question Clavia cannot answer. The id keeps its old word, card. Until then it was a card with
+labelled fields and two buttons, Raise request and Not now, from her Teams request and the Teams
+prototype (proto:teams-v1/teams.html "Raise request and Not now are the requester's: everyone else sees who can confirm it.");
+those are gone (dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no). The rules on who may answer,
+on a second yes, on a reply that is not a clear yes or no, and on the reply to a no are Slack's too.
 
 ## 3. Examples
 
@@ -552,28 +551,28 @@ proof: none
 
 ```example
 id: legal-request.raise-from-channel.x.omar-presses-not-now-in-teams
-rules: [legal-request.raise-from-channel.r.the-teams-confirm-card]
+rules: [legal-request.raise-from-channel.r.the-teams-confirm-card, legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no]
 case: outside
 states: []
 given:
   - Omar tagged Clavia in the Teams channel Partnerships with "Review the Halcyon NDA, it is theirs, no due date"
-when: Clavia shows the confirm card, titled Halcyon NDA review, and Omar presses Not now
+when: Clavia replies to his post with its plain confirm, saying what it will raise and asking yes or no, and Omar replies no
 then:
-  - nothing is raised, and the card says it was not raised
+  - nothing is raised, and Clavia says in one plain line that it won't raise it and he can ask again
   - read back: the Intake list shows no Halcyon request
 proof: none
 ```
 
 ```example
 id: legal-request.raise-from-channel.x.priya-raises-in-teams
-rules: [legal-request.raise-from-channel.r.the-teams-confirm-card]
+rules: [legal-request.raise-from-channel.r.the-teams-confirm-card, legal-request.raise-from-channel.r.the-confirm-is-a-typed-yes-or-no]
 case: outside
 states: []
 given:
   - Priya wrote "Can legal look at the Northwind order form? It is their paper, need it by Friday" in her 1:1 chat with Clavia, with the order form attached
-when: Clavia shows the confirm card and Priya presses Raise request
+when: Clavia answers in the chat with its plain confirm, with no card and no button, and Priya replies yes
 then:
-  - RQ-2302 is raised with the card's title, type and details, Source Teams
+  - RQ-2302 is raised with the title, type and details the confirm named, Source Teams
   - read back: the Intake list shows RQ-2302 with Source Teams, and Priya's chat holds its request-created card
 proof: none
 ```
