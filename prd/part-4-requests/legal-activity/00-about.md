@@ -192,22 +192,24 @@ not one updates a row and not one deletes a row. The two quoted above are the wr
 `Legal Intake | Add Note` and `Legal Intake | Change Comment`.
 
 #### legal-activity.r.the-routing-line-is-kept-and-not-shown · The routing step's line is kept on the record and left off the timeline
-**While** Part 1 ships with the routing rules switched off, **the system shall** keep the line the routing step writes at submit (routed this request, or could not route this request) on the request's record and **shall not** show it on the request page's Activity tab; a line a person's own Assign writes is still shown.
+**While** Part 1 ships with the routing rules switched off, **the system shall** keep the line the routing step writes at submit (routed this request, or could not route this request) on the request's record and **shall not** show it on the request page's Activity tab; a line a person's own Assign writes is still shown. **The system shall not** send that line, which is marked internal, to any reader outside legal — the person who asked included, though the line is saved with them as its writer or as the person Clavia wrote it for — so it never leaves the server for them.
 
 ```rule
 id: legal-activity.r.the-routing-line-is-kept-and-not-shown
 ears: state
-uses: [legal-activity.f.ev, legal-activity.f.what]
-cases: []
+uses: [legal-activity.f.ev, legal-activity.f.what, legal-activity.f.internal, legal-activity.f.who]
+cases: [not-allowed]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-activity-the-routing-line-and-the-settings-button-go]
-examples: [legal-activity.x.the-routing-line-is-kept-and-not-shown]
+examples: [legal-activity.x.the-routing-line-is-kept-and-not-shown, legal-activity.x.the-routing-line-never-reaches-the-person-who-asked]
 proofs: []
 sources:
   - pm:answers.md "In the activity we still see routing rules running, remove that"
+  - pm:answers.md "the read for the requester view asks the server for marked rows only"
   - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "what: matched ? 'routed this request' : 'could not route this request'"
+  - be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "never leaves the server (legal-activity.r.the-routing-line-is-kept-and-not-shown)"
   - fe:data/intakeRecords.ts "const ROUTING_TRACE = new Set(['routed this request', 'could not route this request'])"
 ```
 
@@ -215,6 +217,23 @@ The line is hidden by the app, not left unwritten: `Legal Intake | Route Request
 because the thread only grows (legal-activity.r.written-once) and the record keeps why a request is
 unassigned. When routing is switched on in a later part, whether the line comes back is that
 part's question.
+
+**Outside legal it is held back on the server, not only on the screen (LB-1324).** The PM decided
+that the requester view's read asks the server for the rows marked for the requester only, so an
+unmarked row never leaves the server
+(`pm:answers.md "the read for the requester view asks the server for marked rows only"`, on
+q.obj-lb-request-activity-portal-is-the-only-boundary). The routing line is marked internal and
+is marked for nobody outside legal, yet `Legal Intake | List Activity (gated)` sent it to the
+person who asked: for a reader outside legal it also returned every line that reader wrote, and
+the routing line is saved with the person who asked as its writer (before LB-1325) or as the
+person Clavia wrote it for (since). Version 35, deployed on QA on 2026-12-01, keeps the lines a
+reader outside legal wrote only when they are not marked internal or are that reader's reply
+under a line (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names keeps a
+reply for its writer), so the routing line stays on the server for that read. Legal's own read is
+unchanged and still gets every line. **Two other reads still send it and do not meet this rule yet:**
+`Legal Intake | Get Request` (its activity list copies the old test) and `Legal Intake | Before Turn`
+(which puts the latest lines a reader may see into Clavia's hidden brief, so Clavia may repeat the
+routing line to the person who asked). Both are gap rows of slice.lb-1324-routing-line-brothers.
 
 ```example
 id: legal-activity.x.the-routing-line-is-kept-and-not-shown
@@ -227,6 +246,22 @@ when: Grace opens RQ-1949 and its Activity tab
 then:
   - the tab lists Submitted the request and nothing about routing
   - an Assign Grace makes afterwards shows on the tab as it always has
+proof: none
+```
+
+```example
+id: legal-activity.x.the-routing-line-never-reaches-the-person-who-asked
+rules: [legal-activity.r.the-routing-line-is-kept-and-not-shown]
+case: not-allowed
+states: []
+given:
+  - Priya, who holds no Legal access role, submitted RQ-1950 with no routing rule switched on, and its record holds the routing line "could not route this request", marked internal, written by Clavia for Priya
+  - Grace, a lawyer, wrote an internal note on RQ-1950 that names Priya, and Priya replied under it
+when: Priya opens RQ-1950 in the requester view, and Grace opens it on the request page
+then:
+  - the read Priya's page makes returns her submitted line, her reply and Grace's note that names her, and no routing line
+  - read back: the stored thread of RQ-1950 still holds the routing line
+  - the read Grace's page makes returns every line of RQ-1950, the routing line included, and her Activity tab still does not show it
 proof: none
 ```
 

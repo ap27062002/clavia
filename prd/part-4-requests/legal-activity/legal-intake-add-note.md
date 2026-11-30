@@ -444,7 +444,7 @@ sources:
 
 **Built (LB-318, on the backend of LB-326).** The read is `Legal Intake | List Activity (gated)`,
 deployed at version 5: to the person who asked or a member of the deal team it sends every line that names them,
-internal notes included, and the lines they wrote, and no other internal line; legal still gets
+internal notes included, and the lines they wrote (since version 35, an internal line they wrote only when it is their reply under a line), and no other internal line; legal still gets
 every line. The requester view keeps, under Messages, only the lines that reach the person reading
 (`fe:data/intakeRecords.ts "export function reachesViewer("`): a reply marked for the requester, a
 note or reply whose mentions hold their user id, and their own answer to one of those. That test
@@ -454,15 +454,27 @@ asked would see, the way it does for the doc comments drawn in the same Messages
 
 **Version 6 is deployed** (LB-325, 2026-11-05). For a
 reader outside legal it finds a line that names them by the typed column `properties_mentions_userId`
-(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_32.json "properties_mentions_userId"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "properties_mentions_userId"`),
 where version 5 looked for their id inside the mention's JSON text. And it finds a Clavia note written
 on their behalf by the real column
-(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_32.json "properties_who_onBehalfOf_userId"`);
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "properties_who_onBehalfOf_userId"`);
 version 5 named a path that is not a column, so that clause most likely never matched
 (f.2026-11-05-list-activity-on-behalf-names-no-column in `prd-work/findings.md`). Checked on RQ-2007 on
 2026-11-05: the requester's read now carries the note that names them and the Clavia note written for
 them, and not an internal note that names nobody. The Messages list still draws only the first
 (f.2026-11-05-requester-page-drops-a-clavia-note-written-for-them).
+
+**Version 35 narrows "the lines they wrote"** (LB-1324, deployed on QA 2026-12-01). A line a reader
+outside legal wrote, or Clavia wrote for them, now comes back only when it is not marked internal or
+it is their reply under a line. So their own reply to a note that names them still reaches them, as
+this rule says, while an internal line they did not reply with stays on the server: the routing
+line first of all (legal-activity.r.the-routing-line-is-kept-and-not-shown), and also an internal
+Clavia note written for them that names nobody, which the Messages list never drew. This follows the
+PM's answer that an unmarked row never leaves the server
+(`pm:answers.md "the read for the requester view asks the server for marked rows only"`). Checked
+on QA with test runs as a person outside legal: the person who asked and a deal-team member each got
+the submitted line, legal's marked reply, the note naming them, their reply under it and their own
+unmarked lines, and no routing line, no internal note naming nobody and no Clavia note naming nobody.
 
 A line that names the person reading has a Reply under it. It calls `Legal Intake | Add Note` v7 with
 the request, the words and `replyTo`, the id of the line being answered

@@ -7,14 +7,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**766 confirmed, 0 still to check, 587 dropped.**
+**769 confirmed, 0 still to check, 587 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | one-way-door | 3 |
-| privacy | 12 |
+| privacy | 15 |
 | part-way | 2 |
 | normal | 749 |
 
@@ -23,7 +23,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action | 246 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 394 |
+| rule-differs | 397 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -148,6 +148,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1303-skills-search-no-match-on-empty-list | 1 |
 | slice.lb-1311-name-kept-as-given | 1 |
 | slice.lb-1316-upload-md-no-description | 1 |
+| slice.lb-1324-routing-line-brothers | 2 |
+| slice.lb-1324-routing-line-stays-on-the-server | 1 |
 | slice.lb-1329-name-menu-second-press | 2 |
 | slice.lb-1348-cancelled-request-hides-tracker | 1 |
 | slice.lb-1349-second-tab-note-shows | 1 |
@@ -487,7 +489,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 98 |
 | part-2-playbooks | 103 |
 | part-3-templates | 154 |
-| part-4-requests | 222 |
+| part-4-requests | 225 |
 | part-6-vault | 101 |
 | part-9-settings | 33 |
 | screens | 54 |
@@ -501,7 +503,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | marked-not-built:legal-document.delete.r.a-delete-erases-every-versions-editable-doc.lb-1322 | marked-not-built | legal-document.delete.r.a-delete-erases-every-versions-editable-doc | a delete erases every version's own editable doc in the same run, before the document row goes | before Legal Document \| Change v34 a deleted document's version copies stayed readable by their handle (Atlas LB-1322, RQ-2477); v34 on QA erases each version's e_artifact_doc record | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1322: this version's editable doc" | slice.lb-1178-document-delete-and-run-races |
 | rule-differs:legal-document.run-playbook.r.where-a-run-is-kept.lb-1178 | rule-differs | legal-document.run-playbook.r.where-a-run-is-kept | when the document is deleted, its runs' contracts and their review clause rows shall be deleted with it | before Legal Document \| Change v34 a document's delete left its runs' OBJ_lb_contract and review clause rows, so the request could then not be deleted (Atlas LB-1178); v34 on QA deletes them | be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1178: then the runs' contracts" | slice.lb-1178-document-delete-and-run-races |
 
-## Confirmed: privacy (12)
+## Confirmed: privacy (15)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -515,6 +517,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-request-no-read-of-a | access | legal-request.r.a-read-asks-who-is-reading | legal-request.r.a-read-asks-who-is-reading (decided, dec.2026-11-01.reads-go-through-gated-automations): a read of a legal object asks who is reading, and a crafted read gets nothing. | The app still ships the five general storage data sources (FETCH, FETCH_ONE, CREATE, UPDATE, DELETE). Each lets the caller name the object type and the whole filter or payload, with includeCurrentUserPermissions false. So any signed-in user can send the call by hand and read or write every legal_request, legal_activity (internal notes too) and legal_document row, around the gated automations. | fe:data/bindings.ts "export const FETCH = {" | slice.legal-request-read-gate |
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | rule-differs:legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room | rule-differs | legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room | [decided] Before a reply goes out to a channel, legal is shown who else is in it: When somebody in legal is about to post a reply to the asker on a request joined to a channel thread, the system shall show, above Post it to the request, how many other people are in that channel and their names, and shall ask for a confirm press when anybody in the room is outside the request's deal team. | The Message composer shows a title, a line saying nothing is sent, the text box and a status hint, then Post it to the request with one press. It shows no count or names of the people in the channel, and asks for no confirm when someone is outside the deal team. Add Note itself reads no channel members. | fe:clavia/intake/RequestPage.tsx "Nothing is sent: no email, and no message" | slice.legal-activity-send-reply-to-channel |
+| rule-differs:legal-activity.r.the-routing-line-is-kept-and-not-shown.lb-1324 | rule-differs | legal-activity.r.the-routing-line-is-kept-and-not-shown | The routing step's line is kept on the record and left off the timeline: While Part 1 ships with the routing rules switched off, the system shall keep the line the routing step writes at submit (routed this request, or could not route this request) on the request's record and shall not show it on the request page's Activity tab; a line a person's own Assign writes is still shown. The system shall not send that line, which is marked internal, to any reader outside legal - the person who asked included, though the line is saved with them as its writer or as the person Clavia wrote it for - so it never leaves the server for them. | Legal Intake \| List Activity (gated) v34 (deployed 18) returned to a reader outside legal every line that reader wrote or Clavia wrote for them, internal or not, so the person who asked got the routing line marked internal (Atlas LB-1324; QA runs 6b0de8ea3f3b26613f91b8cf and 6b0de8ec3f3b26613f91b918) | be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "never leaves the server (legal-activity.r.the-routing-line-is-kept-and-not-shown)" | slice.lb-1324-routing-line-stays-on-the-server |
+| rule-differs:legal-activity.r.the-routing-line-is-kept-and-not-shown.lb-1324-before-turn | rule-differs | legal-activity.r.the-routing-line-is-kept-and-not-shown | The routing step's line is kept on the record and left off the timeline: While Part 1 ships with the routing rules switched off, the system shall keep the line the routing step writes at submit (routed this request, or could not route this request) on the request's record and shall not show it on the request page's Activity tab; a line a person's own Assign writes is still shown. The system shall not send that line, which is marked internal, to any reader outside legal - the person who asked included, though the line is saved with them as its writer or as the person Clavia wrote it for - so it never leaves the server for them. | Legal Intake \| Before Turn's lineSeen keeps for a reader outside legal every line they wrote or Clavia wrote for them, internal or not, and puts the latest five into Clavia's hidden brief, so Clavia may repeat the routing line to the person who asked | be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_128.json "List EV_OPEN = ['submit', 'status', 'team', 'version', 'field', 'assign']" | slice.lb-1324-routing-line-brothers |
+| rule-differs:legal-activity.r.the-routing-line-is-kept-and-not-shown.lb-1324-get-request | rule-differs | legal-activity.r.the-routing-line-is-kept-and-not-shown | The routing step's line is kept on the record and left off the timeline: While Part 1 ships with the routing rules switched off, the system shall keep the line the routing step writes at submit (routed this request, or could not route this request) on the request's record and shall not show it on the request page's Activity tab; a line a person's own Assign writes is still shown. The system shall not send that line, which is marked internal, to any reader outside legal - the person who asked included, though the line is saved with them as its writer or as the person Clavia wrote it for - so it never leaves the server for them. | Legal Intake \| Get Request keeps for a reader outside legal every activity line whose who.userId or who.onBehalfOf.userId is the reader, with no test of internal, so the routing line goes to the person who asked through this read too | be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_40.json "who reads which line (as Legal Intake \| List Activity (gated))" | slice.lb-1324-routing-line-brothers |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 

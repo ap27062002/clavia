@@ -105,7 +105,7 @@ examples: [legal-activity.legal-intake-change-deal-team.x.raj-reads-but-does-not
 proofs: []
 sources:
   - pm:answers.md "read and post on the requester-visible layer only, as freely as the person who asked, and never see a comment or an internal note"
-  - be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_32.json "askerRequestId: (submitter || dealTeam) ? wanted : 'none'"
+  - be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "askerRequestId: (submitter || dealTeam) ? wanted : 'none'"
 ```
 
 **The read half is built on the server since 2026-11-30 (LB-1291).** `Legal Intake | List Activity (gated)` already let a deal-team member in, but asked for the rows marked for the requester only when the caller was the person who asked, so a deal-team member got back only the notes that named them and never legal's reply. Engineering decided on 2026-11-30 (Harshal Kotti, Atlas LB-1291) to ask for the requester's rows for a deal-team member too: dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows. Built and deployed on QA in version 32: a deal-team member now gets the rows marked for the requester and still no internal note. The rule stays `decided` because this note does not check the posting half.
