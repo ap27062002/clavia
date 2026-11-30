@@ -86,6 +86,12 @@ export function googleDocsBridge(docs: DocsTransport | undefined): PlaybookBridg
         const model = await read();
         const hit = findText(model, text, options);
         if (typeof hit === 'string') return { ok: false, error: `that clause was not found in the document (${hit})`, data: { status: hit } };
+        // the add-on selects in a tab's body only (Code.gs claviaSelect): a header's or a footer's
+        // indexes count from its own start, so its words would select body words at those indexes.
+        // Refused, never moved to the body paragraph that matches next best
+        if (model.paragraphs[hit.first].place !== 'body') {
+          return { ok: false, error: `that clause is in the document's ${model.paragraphs[hit.first].place}, which Go to cannot select`, data: { status: 'not-in-body' } };
+        }
         await (docs as DocsTransport).select(rangeOf(model.paragraphs[hit.first], model.paragraphs[hit.last]));
         return ok({ status: 'located', ...hit });
       })(),

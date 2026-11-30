@@ -20,8 +20,9 @@ it is marked *not confirmed*.
 | Scope | Class | Needed because |
 |---|---|---|
 | `auth/documents` | **sensitive** (not restricted) | the Advanced Docs service (suggestions, comments, accept) does not work with `documents.currentonly`, which "does not include Apps Script Advanced Services" |
-| `auth/drive.file` | non-sensitive | Docs API calls on files the app opened |
-| `auth/documents.currentonly`, `auth/script.container.ui` | not labelled on Google's pages | menu, sidebar, the open Doc |
+| `auth/script.container.ui` | not labelled on Google's pages | the menu and the sidebar |
+
+The manifest asks for these two only, as decided. `documents` also covers DocumentApp on the open Doc (the selection), so `documents.currentonly` and `drive.file` are not asked for.
 
 - Sensitive means a one-time **OAuth verification** for an External app. **No CASA security assessment**: that applies only to restricted scopes (such as full Drive).
 - An app that isn't yet verified shows users an **"unverified app" warning** and is capped at **100 new users** for the life of the project. Testing mode allows 100 test users whose sign-ins expire after 7 days.
@@ -32,14 +33,14 @@ it is marked *not confirmed*.
 
 1. **Standalone script.** script.google.com › New project (or `clasp create --type standalone`, then `clasp push`). Add `appsscript.json`, `Code.gs` and `Sidebar` (`Sidebar.html`). Set `APP_URLS` to the **deployed** app's `/gdocs` (QA or production), never localhost.
 2. **Standard Cloud project.** Project Settings › Google Cloud Platform project › Change project, then the project number. This is one-way, and users must authorize again. In that Cloud project, turn on the **Google Docs API** and the **Google Workspace Marketplace SDK**.
-3. **Consent screen** (Google Auth Platform): app name **Clavia** (it must match the listing), logo, support email, audience **Internal**, and the four scopes.
+3. **Consent screen** (Google Auth Platform): app name **Clavia** (it must match the listing), logo, support email, audience **Internal**, and the two scopes.
 4. **Deployment.** Apps Script › Deploy › New deployment › type **Add-on** (Editor add-on). Note the version.
 5. **Marketplace SDK › App configuration:**
    - visibility **Private**;
    - installation settings: individual and admin install;
    - app integration **Google Workspace add-on › Editor add-on › Docs**;
    - the script ID and deployment version;
-   - the same four scopes;
+   - the same two scopes;
    - developer name, website and email.
 6. **Marketplace SDK › Store listing:**
 
@@ -104,7 +105,7 @@ Steps 1–2 and 4–7 as above, in a **separate Cloud project and listing**, wit
 
 - Whether Unlisted gets exactly the same review as Public.
 - Whether customer admins can find an Unlisted app by search.
-- The sensitivity of `documents.currentonly` and `script.container.ui`.
+- The sensitivity of `script.container.ui`.
 - Whether the audience can be switched between Internal and External later.
 - The maximum dialog size.
 - Whether a billing account is ever needed.

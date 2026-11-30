@@ -93,6 +93,9 @@ const GOOGLE_MESSAGES: Record<string, string> = {
   'suggest-not-allowed':
     'Google Docs takes no suggestion here, so nothing was changed. Apply it without tracking instead.',
   'edited-meanwhile': 'The document was being edited at the same moment, so nothing was changed. Try again.',
+  // the add-on takes at most 200 requests in one write (gdocs/engine/docsApi.ts MAX_BATCH_REQUESTS),
+  // and the apply is never split, so it stays all or nothing
+  'too-large': 'This change is too large for one Google Docs edit. Shorten the wording, or apply it in parts.',
   // Word breaks the tie by where the cursor is; Google tells an add-on nothing about the cursor
   // (gdocs/engine/locate.ts), so "go to the clause and apply it there" would be refused again
   ambiguous:

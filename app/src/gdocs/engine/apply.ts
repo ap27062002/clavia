@@ -6,7 +6,7 @@ import { isNullish, squash } from '@/word/engine/text/normalize';
 import type { ApplyMode, EngineClause, EngineOutcome } from '@/word/engine/types';
 
 import type { DocsTransport } from '../bridge/transport';
-import type { BatchUpdateResponse, DocsRequest } from './docsApi';
+import { type BatchUpdateResponse, type DocsRequest, fitsOneWrite, tooLargeReason } from './docsApi';
 import { classifyFailure, errorText, REVISION_RETRIES } from './errors';
 import { GDOCS_FLAGS } from './flags';
 import { isLocated, type LocatedClause, locateClause } from './locate';
@@ -233,6 +233,12 @@ async function writeClause(run: Run, model: DocModel, located: LocatedClause): P
       trace.add('suggest', 'REFUSED');
       return { status: 'preflight-failed', code: 'suggest-not-allowed', paragraphIndex: located.region[0].index, reason: refusal };
     }
+  }
+  // the add-on refuses a batch this large; refused here, so the card says why, not "something went
+  // wrong". Never split into two batches: the clause would be half written if the second failed
+  if (!fitsOneWrite(requests)) {
+    trace.add('requests', `TOO-MANY:${String(requests.length)}`);
+    return { status: 'preflight-failed', code: 'too-large', paragraphIndex: located.region[0].index, reason: tooLargeReason(requests.length) };
   }
   let reply: BatchUpdateResponse;
   try {

@@ -4,7 +4,9 @@ import { applyClause } from '../../engine/apply';
 import { undoApply } from '../../engine/undo';
 import { suggestRefusal } from '../../engine/requests/build';
 import { DocsError, type DocsTransport } from '../../bridge/transport';
-import { LAW, sampleDoc, TERM, TERM_NEW } from '../fakeDocs';
+import { applyOutcomeMessage } from '@/word/unapplied/unapplied';
+
+import { LAW, sampleDoc, sampleSpec, TERM, TERM_NEW } from '../fakeDocs';
 import { card, looksOf, open, term } from './helpers';
 
 // Every way an apply or an undo refuses, writing nothing: the clause changed since the run, the
@@ -158,5 +160,49 @@ describe('Google refuses or does not answer', () => {
     expect(undone.code).toBe('read-only');
     expect(undone.records).toBe(forged);
     expect(doc.paragraphs()).toContain(TERM_NEW);
+  });
+});
+
+describe('a change too large for one Google Docs write', () => {
+  // 101 words changed, each three words from the next: two requests apiece, just over the add-on's 200
+  const words = (changed: boolean) =>
+    Array.from({ length: 101 }, (_, n) => `${changed ? 'later' : 'early'}${String(n)} keeps the same`).join(' ') + '.';
+  const LONG = words(false);
+
+  it('answers too-large before sending anything, and never splits the write', async () => {
+    const spec = sampleSpec();
+    spec.tabs[0].blocks.push(LONG);
+    const { doc, docs } = open(sampleDoc(spec));
+    const before = looksOf(doc);
+    const outcome = await applyClause({ clause: card('long', 'Long', LONG, words(true)), records: {}, mode: 'tracked', docs });
+    expect(outcome.code).toBe('too-large');
+    expect(outcome.level).toBe('error');
+    expect(doc.sent).toEqual([]);
+    expect(looksOf(doc)).toEqual(before);
+  }, 20_000);
+
+  it('an undo too large for one write deletes nothing, and the row stays applied', async () => {
+    // 201 suggestions of Ana's own in one paragraph, all claimed by the record: one delete apiece
+    const ids = Array.from({ length: 201 }, (_, n) => `ours.${String(n)}`);
+    const spec = sampleSpec();
+    spec.tabs[0].blocks.push({ runs: ids.map((id) => ({ text: `w${id.slice(5)} `, insertedBy: id })) });
+    spec.suggestionAuthors = { ...spec.suggestionAuthors, ...Object.fromEntries(ids.map((id) => [id, 'Ana Lawyer'])) };
+    const { doc, docs } = open(sampleDoc(spec));
+    const applied = await applyClause({ clause: term(), records: {}, mode: 'tracked', docs });
+    const claimed = { ...applied.records, term: { ...applied.records.term, suggestionIds: [...(applied.records.term as { suggestionIds: string[] }).suggestionIds, ...ids] } };
+    const sent = doc.sent.length;
+    const before = looksOf(doc);
+    const undone = await undoApply({ clause: term(), records: claimed, docs });
+    expect(undone.code).toBe('error');
+    expect(undone.reason).toContain('at most 200');
+    expect(undone.records).toBe(claimed);
+    expect(doc.sent.length).toBe(sent);
+    expect(looksOf(doc)).toEqual(before);
+  }, 20_000);
+
+  it('the sidebar words it for Google Docs', () => {
+    expect(applyOutcomeMessage('too-large', 'google')).toBe(
+      'This change is too large for one Google Docs edit. Shorten the wording, or apply it in parts.',
+    );
   });
 });

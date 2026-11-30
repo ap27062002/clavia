@@ -222,4 +222,18 @@ export const SUGGEST_REFUSED_REQUESTS = new Set([
   'updateTableColumnProperties',
 ]);
 
+/**
+ * The most requests one batchUpdate may hold: gdocs-addon/Code.gs (MAX_REQUESTS) refuses more.
+ * Keep the two in step. A larger write is refused here before it is sent, never split: a batch is
+ * all or nothing, and two batches are not.
+ */
+export const MAX_BATCH_REQUESTS = 200;
+
+/** Whether every one of these batches fits one write: checked before the first is sent. */
+export const fitsOneWrite = (...batches: { length: number }[]) => batches.every((batch) => batch.length <= MAX_BATCH_REQUESTS);
+
+/** The reason an engine gives for a write it did not send because it was too large. */
+export const tooLargeReason = (count: number) =>
+  `${String(count)} requests; one Google Docs write holds at most ${String(MAX_BATCH_REQUESTS)}, so nothing was written`;
+
 export const requestKind = (request: DocsRequest): string => Object.keys(request)[0] ?? '';

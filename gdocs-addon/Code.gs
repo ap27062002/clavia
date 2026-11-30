@@ -41,6 +41,8 @@ var REQUEST_KINDS = [
   'deleteSuggestion',
 ];
 var MAX_REQUESTS = 200;
+// how many paragraphs from its API place a paragraph found by squashed or other-reading words may be
+var LOOSE_REACH = 3;
 var GET_OPTIONS = ['includeTabsContent', 'suggestionsViewMode', 'commentsViewMode'];
 
 function onOpen(e) {
@@ -97,12 +99,15 @@ function claviaBatchUpdate(requests, writeControl) {
  * Puts Google Docs' selection on an API range { startIndex, endIndex, tabId } and brings it into
  * view. DocumentApp has no API indexes, so each API paragraph in the range is found among the
  * DocumentApp paragraphs by its words, the one nearest its place in the document. A paragraph
- * whose words are not found is an error, never a guess.
+ * whose words are not found, or are found twice as near, is an error, never a guess. Only a tab's
+ * body: a header's or a footer's range (segmentId) is refused, since its indexes count from the
+ * header's own start and would select body words.
  */
 function claviaSelect(range) {
   var start = Number(range && range.startIndex);
   var end = Number(range && range.endIndex);
   if (!(start >= 0) || !(end > start)) refuse_(400, 'Not a range');
+  if (range.segmentId) refuse_(400, 'Only the body of a tab can be selected');
   var tabId = (range && range.tabId) || null;
   var paragraphs = apiParagraphs_(tabId);
   var doc = DocumentApp.getActiveDocument();
@@ -116,16 +121,22 @@ function claviaSelect(range) {
     }
   }
   var appParagraphs = body.getParagraphs();
+  var appTexts = appParagraphs.map(function (para) {
+    return para.getText();
+  });
   var builder = doc.newRange();
   var hit = 0;
   paragraphs.forEach(function (p, i) {
     if (p.end <= start || p.start >= end) return;
-    var para = nearestWithText_(appParagraphs, p.text, i);
-    if (!para) refuse_(404, 'That paragraph is not where it was: ' + p.text.slice(0, 40));
+    var found = matchParagraph_(appTexts, p.variants, i);
+    if (found === 'ambiguous') refuse_(409, 'That paragraph reads the same in two places: ' + p.text.slice(0, 40));
+    if (!found) refuse_(404, 'That paragraph is not where it was: ' + p.text.slice(0, 40));
+    var para = appParagraphs[found.index];
     var from = Math.max(0, start - p.start);
     var to = Math.min(p.text.length, end - p.start) - 1; // inclusive
-    // a paragraph holding more than its words (an image, a footnote) is selected whole
-    var whole = !p.plain || !p.text.length || from > to || (from === 0 && to >= p.text.length - 1);
+    // a paragraph holding more than its words (an image, a footnote), or found only by other words
+    // than the API's (so the API's offsets may not be DocumentApp's), is selected whole
+    var whole = !found.exact || !p.plain || !p.text.length || from > to || (from === 0 && to >= p.text.length - 1);
     if (whole) builder.addElement(para);
     else builder.addElement(para.editAsText(), from, to);
     hit++;
@@ -195,19 +206,77 @@ function docs_(call) {
   }
 }
 
-/** The DocumentApp paragraph with these words, nearest to position `near`; null when none. */
-function nearestWithText_(appParagraphs, text, near) {
-  var best = null;
-  var bestDistance = Infinity;
-  for (var i = 0; i < appParagraphs.length; i++) {
-    if (appParagraphs[i].getText() !== text) continue;
-    var distance = Math.abs(i - near);
-    if (distance < bestDistance) {
-      best = appParagraphs[i];
-      bestDistance = distance;
+/** Words with every run of spaces, tabs, soft breaks and no-break spaces as one space, trimmed. */
+function squash_(text) {
+  return String(text).replace(/[\s\u000b ]+/g, ' ').trim();
+}
+
+/**
+ * One API paragraph's words three ways. Which of them DocumentApp's getText() gives for a paragraph
+ * holding someone's suggestion is not documented: `inline` holds suggested insertions and
+ * deletions both (the API's SUGGESTIONS_INLINE view, whose indexes the range counts in),
+ * `original` leaves out suggested insertions, `accepted` leaves out suggested deletions.
+ */
+function paragraphVariants_(runs) {
+  var inline = '';
+  var original = '';
+  var accepted = '';
+  (runs || []).forEach(function (run) {
+    if (!run.textRun) return;
+    var content = run.textRun.content || '';
+    inline += content;
+    if (!(run.textRun.suggestedInsertionIds || []).length) original += content;
+    if (!(run.textRun.suggestedDeletionIds || []).length) accepted += content;
+  });
+  var end = /\n$/;
+  return { inline: inline.replace(end, ''), original: original.replace(end, ''), accepted: accepted.replace(end, '') };
+}
+
+/**
+ * The DocumentApp paragraph (by its text, `appTexts[i]`) an API paragraph is, nearest to position
+ * `near`: its inline words exactly first (`exact`: the API's offsets hold), then any of its three
+ * readings with spaces squashed, within LOOSE_REACH paragraphs of `near`. Null when none reads
+ * so (or the loose one is further off); 'ambiguous' when two read so at the same
+ * distance, as no guess is made between them (an empty paragraph has no words to tell apart, and
+ * takes the first).
+ */
+function matchParagraph_(appTexts, variants, near) {
+  var hasWords = squash_(variants.inline).length > 0;
+  function nearest(same) {
+    var best = null;
+    var bestDistance = Infinity;
+    var tie = false;
+    for (var i = 0; i < appTexts.length; i++) {
+      if (!same(appTexts[i])) continue;
+      var distance = Math.abs(i - near);
+      if (distance < bestDistance) {
+        best = i;
+        bestDistance = distance;
+        tie = false;
+      } else if (distance === bestDistance) {
+        tie = true;
+      }
     }
+    if (tie && hasWords) return 'ambiguous';
+    return best === null ? null : best;
   }
-  return best;
+  var exact = nearest(function (text) {
+    return text === variants.inline;
+  });
+  if (exact === 'ambiguous') return exact;
+  if (exact !== null) return { index: exact, exact: true };
+  var wanted = [variants.inline, variants.original, variants.accepted].map(squash_).filter(function (text) {
+    return text.length > 0;
+  });
+  if (!wanted.length) return null;
+  var loose = nearest(function (text) {
+    return wanted.indexOf(squash_(text)) >= 0;
+  });
+  if (loose === 'ambiguous') return loose;
+  // words found only by another reading are trusted only near where the API has the paragraph:
+  // one further off is some other paragraph that happens to read so, and is not highlighted
+  if (loose === null || Math.abs(loose - near) > LOOSE_REACH) return null;
+  return { index: loose, exact: false };
 }
 
 /**
@@ -240,16 +309,11 @@ function apiParagraphs_(tabId) {
       }
       if (!element.paragraph) return;
       var runs = element.paragraph.elements || [];
-      var text = runs
-        .map(function (run) {
-          return run.textRun ? run.textRun.content : '';
-        })
-        .join('')
-        .replace(/\n$/, '');
+      var variants = paragraphVariants_(runs);
       var plain = runs.every(function (run) {
         return Boolean(run.textRun);
       });
-      out.push({ start: element.startIndex, end: element.endIndex, text: text, plain: plain });
+      out.push({ start: element.startIndex, end: element.endIndex, text: variants.inline, variants: variants, plain: plain });
     });
   })(tab.documentTab.body.content);
   return out;

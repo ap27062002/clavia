@@ -64,6 +64,20 @@ describe('the Google Docs document host', () => {
     expect(gone.ok).toBe(false);
   });
 
+  it('refuses Go to on a clause in a header, and never selects the body words at the header’s indexes', async () => {
+    const { doc, host } = hostOn();
+    const before = doc.selection;
+    const went = await host.goto('Mutual Non-Disclosure Agreement – Confidential');
+    expect(went.ok).toBe(false);
+    expect(went.data).toEqual({ status: 'not-in-body' });
+    expect(went.error).toContain('header');
+    expect(doc.selection).toEqual(before);
+    // the body's own title is still gone to
+    expect((await host.goto('Mutual Non-Disclosure Agreement')).ok).toBe(true);
+    expect(doc.selection).toEqual(expect.objectContaining({ tabId: 't.main' }));
+    expect(doc.selection).not.toHaveProperty('segmentId');
+  });
+
   it('numbers each clause from Google’s lists, and finds and marks where a missing clause goes', async () => {
     const { doc, host } = hostOn();
     expect(await host.sectionNumbers?.([USE, TERM])).toEqual(['2.1', '3.1']);

@@ -11,6 +11,7 @@ import { squash } from '@/word/engine/text/normalize';
 import { acceptRecordKey, type ClauseRecords, type EngineClause } from '@/word/engine/types';
 
 import { INLINE } from './apply';
+import { fitsOneWrite, MAX_BATCH_REQUESTS, tooLargeReason } from './docsApi';
 import { classifyFailure, errorText, REVISION_RETRIES } from './errors';
 import { isLocated, locateClause, ownSuggestionIds } from './locate';
 import { type DocModel, type GParagraph, readModel, suggestionIdsIn } from './model/readModel';
@@ -110,6 +111,11 @@ async function runSettle(args: {
   traceStep(trace, 'theirs', { acted: acted.length, outsideKept });
   if (!acted.length) {
     return { status: 'skipped', code: 'nothing', reason: 'no suggestion of the other side in this clause', outsideKept, paragraphIndex: first.index };
+  }
+  // one request per suggestion, in one batch the add-on caps: refused before it is sent
+  if (!fitsOneWrite(acted)) {
+    traceStep(trace, 'requests', 'TOO-LARGE');
+    return { status: 'error', code: 'error', reason: tooLargeReason(acted.length) };
   }
   const actedSet = new Set(acted);
   const beforeAct = joined(region, (paragraph) => paragraph.current.text);
@@ -223,7 +229,10 @@ async function rewriteOnce(docs: EngineArgs['docs'], copy: SettleCopy, from: str
   if (!ops.length) return true;
   const mapped = mapOps(ops, before, region);
   if (!mapped) return false;
-  await docs.batchUpdate(editRequests(mapped.edits, copy.where), writeControl(suggest, model.revisionId));
+  const requests = editRequests(mapped.edits, copy.where);
+  // more than the add-on takes in one write: nothing sent
+  if (!fitsOneWrite(requests)) return false;
+  await docs.batchUpdate(requests, writeControl(suggest, model.revisionId));
   return true;
 }
 
@@ -235,6 +244,15 @@ async function runUndoSettle(docs: EngineArgs['docs'], copy: SettleCopy, trace: 
   if (!region.length || squash(now) !== squash(copy.afterAct)) {
     traceStep(trace, 'still', 'CHANGED');
     return { status: 'skipped', code: 'changed', reason: 'the clause changed since Accept changes' };
+  }
+  // Undo is two writes: both are sized before the first, so the first never goes in alone because
+  // the second is over the add-on's limit. An edit is an insert and a delete at most, unless a
+  // delete is split around an image; rewriteOnce still checks the exact count before each write
+  const steps = copy.mode === 'accept' ? [[copy.afterAct, copy.original], [copy.original, copy.beforeAct]] : [[copy.original, copy.beforeAct]];
+  const largest = Math.max(...steps.map(([from, to]) => 2 * diffOps({ before: from, after: to, originalText: '' }).ops.length));
+  if (largest > MAX_BATCH_REQUESTS) {
+    traceStep(trace, 'requests', 'TOO-LARGE');
+    return { status: 'error', code: 'failed', reason: tooLargeReason(largest) };
   }
   // an accept left their words as plain text: those go back to what the clause read before them
   if (copy.mode === 'accept' && !(await rewrite(docs, copy, copy.afterAct, copy.original, false))) {

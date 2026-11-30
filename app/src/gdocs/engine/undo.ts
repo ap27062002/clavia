@@ -4,6 +4,7 @@ import { squash } from '@/word/engine/text/normalize';
 import type { ClauseRecord, ClauseRecords, EngineClause } from '@/word/engine/types';
 
 import { INLINE } from './apply';
+import { fitsOneWrite, tooLargeReason } from './docsApi';
 import { classifyFailure, errorText, REVISION_RETRIES } from './errors';
 import { GDOCS_FLAGS } from './flags';
 import { suggestionHash } from './model/docText';
@@ -108,6 +109,12 @@ async function restoreFromCopy(args: {
   try {
     const rewrite = restoreRequests(where, restore, restore.runs, suggest);
     const removals = comments.flatMap((id) => undoOwnRequests([], id));
+    // the add-on refuses a batch over its limit: refused here, before the first write, so the
+    // words are never put back without their comments' removal or the other way round
+    if (suggest ? !fitsOneWrite(rewrite, removals) : !fitsOneWrite([...rewrite, ...removals])) {
+      traceStep(trace, 'restore', 'TOO-LARGE');
+      return { code: 'error', reason: tooLargeReason(rewrite.length + removals.length) };
+    }
     if (suggest) {
       // a comment is never part of a suggest-mode batch: the words first, the comments after
       await docs.batchUpdate(rewrite, writeControl(true, model.revisionId));
@@ -156,6 +163,12 @@ async function undoTracked(args: {
   }
   if (!ours.length && !comments.length) {
     return { code: 'nothing', reason: 'none of the apply’s suggestions or comments are in the document' };
+  }
+  // the add-on refuses a batch over its limit: refused before any write, so an undo never deletes
+  // some of the apply's suggestions or comments and leaves the rest (the row stays applied)
+  if (!fitsOneWrite(ours, comments)) {
+    traceStep(trace, 'requests', 'TOO-LARGE');
+    return { code: 'error', reason: tooLargeReason(Math.max(ours.length, comments.length)) };
   }
   if (!ours.length) {
     // only comments are left: their delete is the whole undo, so its failure is the undo's

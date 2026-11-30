@@ -40,9 +40,10 @@ JavaScript, so keep the two in step.
 3. **Scopes.** Vinay Khatri decided on 2026-11-27 that the add-on asks for the `documents` scope
    with `script.container.ui` (dec.2026-11-27.the-google-docs-add-on-asks-for-the-documents-scope):
    with only `documents.currentonly`, `script.container.ui` and `drive.file`, the Docs API's
-   `documents.get` on the open Doc answered 404 (finding F-2026-11-27-923492). The manifest still
-   also lists `documents.currentonly` and `drive.file`, which the decision does not ask for; taking
-   them out is a task of slice.google-docs-add-on-sidebar.
+   `documents.get` on the open Doc answered 404 (finding F-2026-11-27-923492). The manifest asks
+   for those two and nothing else: `documents` covers DocumentApp's open Doc and the Docs service,
+   `script.container.ui` the menu and the sidebar, and the user properties that keep the token need
+   no scope. `documents.currentonly` and `drive.file` are out: nothing in `Code.gs` needs them.
 
 ## Try it in a Google Doc (no deployment)
 
