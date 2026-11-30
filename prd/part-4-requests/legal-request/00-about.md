@@ -944,7 +944,7 @@ proof: none
 ```
 
 #### legal-request.r.the-request-form-counts-the-templates-it-holds · The request form counts the templates it can offer and the ones chosen
-**The system shall** say on the new request form how many templates it can offer, until one is chosen, and then how many are chosen, counting every Published template of the one stored library (legal-template.c.is-offered), each offered from its last published version, and never a Draft, an Archived or a deleted one.
+**The system shall** say on the new request form how many templates it can offer, until one is chosen, and then how many are chosen, counting every Published template of the one stored library (legal-template.c.is-offered), each offered from its last published version, and never a Draft, an Archived or a deleted one, and, until the form's picker moves to the status in slice.intake-template-readers-read-status, also each of the six templates stored before the library whose live switch is on, offered as stored.
 
 ```rule
 id: legal-request.r.the-request-form-counts-the-templates-it-holds
@@ -954,7 +954,7 @@ uses: [legal-request.f.template-ids, legal-template.c.is-offered, legal-template
 cases: []
 states: [legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty
 questions: []
 examples: [legal-request.x.three-approved-then-one-chosen]
 proofs: []
@@ -962,6 +962,7 @@ sources:
   - pm:request-2026-11-26-templates.md "is offered in Intake: the New Request form's"
   - pm:request-2026-11-26-templates.md "Intake always uses the published version."
   - fe:clavia/intake/requestFormTemplates.ts "approved, ready to fill"
+  - pm:answers.md "the old readers keep offering the ones whose live is on"
 ```
 
 **What runs today (LB-1580).** The form reads the Published templates of the stored library as it opens, through
@@ -969,6 +970,11 @@ Legal Template | Read, op list, view published, every piece until the total is i
 (`fe:clavia/intake/requestFormTemplates.ts "view: 'published',"`), and holds each by its key, which is what
 Create Request's papers find a template by. The words on the row stay as before. What the form shows before that
 read answers is legal-request.r.the-request-form-before-its-templates-are-read.
+
+Not built yet: under dec.2026-11-30.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty the picker
+also offers the six templates stored before the library whose live switch is on, until it moves to the status in
+slice.intake-template-readers-read-status. LB-1580 moved it to the list's read, which never shows the six, so today it
+offers none of them (finding F-2026-11-30-766675).
 
 ```example
 id: legal-request.x.three-approved-then-one-chosen

@@ -2815,7 +2815,7 @@ proof: none
 ### Intake, messages and Undo
 
 #### legal-template.r.every-published-template-is-offered-in-intake · Every published template is offered in Intake
-**The system shall** offer every Published template in Intake, in the New Request form's "Our templates", the Slack and Teams forms and Submit with AI, always from its last published version, and shall no longer offer an Archived or deleted one.
+**The system shall** offer every Published template in Intake, in the New Request form's "Our templates", the Slack and Teams forms and Submit with AI, always from its last published version, and shall no longer offer an Archived or deleted one; until each of these readers moves to the status in slice.intake-template-readers-read-status, it also offers, as stored, each of the six templates stored before the library whose live switch is on, which the Templates list never shows.
 
 ```rule
 id: legal-template.r.every-published-template-is-offered-in-intake
@@ -2824,13 +2824,14 @@ uses: [legal-template.c.is-offered]
 cases: []
 states: [legal-template.s.published, legal-template.s.archived]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty
 questions: []
 examples: [legal-template.x.archived-leaves-the-slack-form]
 sources:
   - pm:request-2026-11-26-templates.md "is offered in Intake: the New Request form's"
   - pm:request-2026-11-26-templates.md "the Slack and Teams forms, and Submit with AI. Intake always uses the published version."
   - pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered; a form where one was picked says it is no longer available (Intake's rule)."
+  - pm:answers.md "the old readers keep offering the ones whose live is on"
 ```
 
 ```example

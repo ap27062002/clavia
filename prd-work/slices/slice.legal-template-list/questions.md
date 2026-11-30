@@ -614,8 +614,8 @@ door_tests:
 blocks: [legal-template-version.publish.k.old-stored-rows, legal-template-version.publish.k.offered-readers-follow-status, legal-template-version.publish.k.standard-pick-keys]
 who: Hitansh Chandra
 batch: 3
-status: open
-answer: none
+status: answered
+answer: the six stored rows stay stored as they are, outside the library, with live left as it is today: the list never shows them, but the old readers keep offering the ones whose live is on, and Create Request and Update Draft keep drafting from them by their fixed keys, until each reader moves to the status in slice.intake-template-readers-read-status; later the six are removed as well (not now) (dec.2026-11-30.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty)
 ```
 
 ### 1. Restate the case
