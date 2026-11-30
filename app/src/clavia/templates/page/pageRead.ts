@@ -126,7 +126,7 @@ export const hasWording = (answer: GetAnswer) => Array.isArray(answer.published?
 /**
  * Who may do what on a template the server read, from its rights alone (legal-template.r.every-control-shows-only-to-who-may).
  * Only the actions wired to a call are offered (W1: archive, restore, delete, clone; LB-1546: publish, restore a
- * version, set a detail; LB-1550: the editor's; LB-1552: download); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
+ * version, set a detail; LB-1550: the editor's; LB-1552: download; LB-1548: comments, and accepting or rejecting a suggestion); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
  */
 export function serverMay(action: TemplateAction, rights: PageRights | undefined, status: TemplateStatus): boolean {
   if (!rights) return false
@@ -169,9 +169,33 @@ export function rightsSay(action: TemplateAction, rights: PageRights, status: Te
     // set-detail.r.who-may (c.may-change) and r.read-only-details-take-no-change; Word mode does not stop it
     case 'set-detail':
       return !!rights.change && status !== 'archived'
+    // LB-1548. Threads are seen only by who sees the draft (legal-template-comment.r.who-sees-the-threads-on-the-draft),
+    // and an Archived template's take no change (r.an-archived-templates-threads-are-read-only). Word mode does not
+    // stop them: comments are made in Clavia.
+    // add.r.only-those-who-may-comment: the owner, Legal Admins, Editors and Commenters (the server's `comment`)
+    case 'comment':
+      return !!rights.comment && !!rights.seeDraft && !rights.readOnly && status !== 'archived'
+    // resolve.r.who-may-resolve-and-reopen and delete.r.who-may: the owner, a Legal Admin or the thread's author;
+    // the author half is the thread's own (serverMayOnThread)
+    case 'comment-resolve':
+    case 'comment-delete':
+      return !!rights.seeDraft && !rights.readOnly && status !== 'archived'
+    // legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle (c.may-manage), r.how-a-suggestion-is-accepted
+    // (none in Clavia in Word mode) and r.nothing-is-settled-while-read-only
+    case 'suggestion-settle':
+      return !!rights.manage && !!rights.seeDraft && !rights.readOnly && !rights.wordMode && status !== 'archived'
     default:
       return undefined
   }
+}
+
+/**
+ * Resolve, reopen or delete one thread on a server template: the page allows it (serverMay, with an older version
+ * on show taken into account by the caller's `can`) and the person is the owner or a Legal Admin (`manage`) or the
+ * thread's author (legal-template-comment.resolve.r.who-may-resolve-and-reopen, legal-template-comment.delete.r.who-may).
+ */
+export function serverMayOnThread(allowed: boolean, rights: PageRights | undefined, authorId: string, me: string | undefined): boolean {
+  return allowed && (!!rights?.manage || (!!me && !!authorId && authorId === me))
 }
 
 export type PageRead =

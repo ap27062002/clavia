@@ -697,6 +697,23 @@ export function writeAllBlocks(id: string, next: TemplateBlock[]): Promise<void>
   })
 }
 
+/* ------------------------------------------------------------------ what the review area reads (LB-1548) */
+
+/** The draft's paragraphs as the doc was last read or written: the page's id, the doc's id and the markdown. */
+export function docBlocksOf(id: string): { pageId: string; docId: string; md: string }[] {
+  const d = docs.get(id)
+  return d ? [...d.blocks].map(([pageId, b]) => ({ pageId, docId: b.docId, md: b.md })) : []
+}
+
+/** The doc's own id for a paragraph of the page (a comment's blockId); the page's id when the doc has not been read. */
+export const docIdOf = (id: string, pageId: string) => docs.get(id)?.blocks.get(pageId)?.docId ?? pageId
+
+/** The page's id for a block of the doc (a thread's blockId as the server keeps it); the doc's id when no paragraph has it. */
+export function pageIdOfDoc(id: string, docId: string): string {
+  for (const [pageId, b] of docs.get(id)?.blocks ?? []) if (b.docId === docId) return pageId
+  return docId
+}
+
 /**
  * Where a placeholder is, as Change placeholder-delete names it: the doc's own block id, and its place among that
  * field's placeholders in the block's markdown. `occurrence` counts the ones the page shows (struck words are not

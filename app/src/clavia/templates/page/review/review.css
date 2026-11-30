@@ -34,6 +34,8 @@
 /* a waiting suggestion, the way Word shows a tracked change: the words it deletes struck in the wording,
    and a mark in the margin with the words it inserts */
 ::highlight(tpl-sugg-del) { color: #B42318; text-decoration: line-through; text-decoration-color: #B42318; }
+/* a server template: the words a change put in (its struck words are not among the words the page shows) */
+::highlight(tpl-sugg-ins) { color: #1F6B45; text-decoration: underline; text-decoration-color: #1F6B45; }
 .tpl-sg-mark {
   position: fixed; z-index: 30; display: inline-flex; align-items: center; gap: 6px; max-width: 220px; height: 26px; padding: 0 9px;
   border: 1px solid #E8D9F7; border-radius: 13px; background: #FBF7FF; color: var(--text); font: inherit; font-size: 12px; cursor: pointer;

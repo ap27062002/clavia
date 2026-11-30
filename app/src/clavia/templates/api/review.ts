@@ -89,6 +89,8 @@ export const setCommentFault = (f: ((call: CommentCall) => LostAnswer) | null) =
 /** "look for the thread again once after a few seconds". PM: the book gives no number; 3 seconds here. Tests set 0. */
 let LOOK_AGAIN_MS = 3_000
 export const setLookAgainMs = (ms: number) => void (LOOK_AGAIN_MS = ms)
+/** How long a lost answer waits before it looks again (the server's comments too: reviewServer.ts). */
+export const lookAgainMs = () => LOOK_AGAIN_MS
 
 /** The server's record of each client id it saved, so a call sent twice makes no copy. */
 const savedThreads = new Map<string, string>() // client id -> thread id

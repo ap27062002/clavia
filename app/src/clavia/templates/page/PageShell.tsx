@@ -21,8 +21,11 @@ import WordModeBanner from '@/clavia/templates/page/word/WordModeBanner'
 import { serverMay, useTemplatePage } from '@/clavia/templates/page/pageRead'
 import { shownFor } from '@/clavia/templates/page/shown'
 import { DELETED_WORDS } from '@/clavia/templates/api/_shared'
-import { can as canDo, isReadOnly, isWordMode, mayChangeRole, useViewer } from '@/clavia/templates/who'
+import { can as canDo, isReadOnly, isWordMode, mayChangeRole, useViewer, type TemplateAction } from '@/clavia/templates/who'
 import { useTemplateCalls } from '@/data/templateCall'
+
+/** What an older version on show leaves as on the latest draft: the threads (legal-template-comment.add.r.comments-on-an-older-version). */
+const ON_THE_LATEST: ReadonlySet<TemplateAction> = new Set(['comment', 'comment-resolve', 'comment-delete'])
 
 /** `templateId`: the template to show when it is not the route's (beside a chat, area F's canvas viewer). */
 export default function PageShell(props: { templateId?: string } = {}) {
@@ -72,7 +75,9 @@ export default function PageShell(props: { templateId?: string } = {}) {
       // restore a version, set a detail; LB-1550: the
       // wording, the name, fields, placeholders, the style); nothing else is offered (legal-template.r.every-control-shows-only-to-who-may).
       // A template only the store holds keeps the stand-in's rule.
-      can: (action) => (server ? !older && serverMay(action, rights, t.status) : canDo(action, t, viewer, older)),
+      // An older version on show keeps + Comment, replies and the thread ⋯ as on the latest (LB-1548,
+      // legal-template-comment.add.r.comments-on-an-older-version); its own words take no Comment (the pane's check).
+      can: (action) => (server ? (!older || ON_THE_LATEST.has(action)) && serverMay(action, rights, t.status) : canDo(action, t, viewer, older)),
       // the latest draft for who may see it, the published version for everyone else; an older version on show wins
       // (canvas.open-template.r.it-opens-on-the-latest-draft-or-the-published-version)
       shown: shownFor(t, viewing, viewer.person),

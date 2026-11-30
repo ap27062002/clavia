@@ -2,7 +2,7 @@
 // server rights for the controls W1 wires. The replies are the wiring guide's shapes.
 import { describe, expect, it } from 'vitest'
 import type { Template } from '@/clavia/data/templates'
-import { blockOf, hasWording, rightsSay, serverMay, templateOf, type GetAnswer } from '@/clavia/templates/page/pageRead'
+import { blockOf, hasWording, rightsSay, serverMay, serverMayOnThread, templateOf, type GetAnswer } from '@/clavia/templates/page/pageRead'
 import { headerMay, wordButtonKind } from '@/clavia/templates/page/word/wordLines'
 
 const DRAFT_READER: GetAnswer = {
@@ -103,7 +103,47 @@ describe('the page controls the server rights decide (legal-template.r.every-con
     // LB-1546: publish, restore a version and set a detail follow rights too
     expect(rightsSay('publish', manage, 'draft')).toBe(false)
     expect(rightsSay('restore-a-version', manage, 'draft')).toBe(true)
-    expect(rightsSay('comment', manage, 'draft')).toBeUndefined()
+    expect(rightsSay('share', manage, 'draft')).toBeUndefined()
+  })
+
+  it('LB-1548 legal-template-comment.add.r.only-those-who-may-comment, r.who-sees-the-threads-on-the-draft, r.an-archived-templates-threads-are-read-only', () => {
+    const commenter = { seeDraft: true, comment: true }
+    expect(rightsSay('comment', commenter, 'draft')).toBe(true)
+    // Word mode does not stop a comment: comments are made in Clavia
+    expect(rightsSay('comment', { ...commenter, wordMode: true }, 'published')).toBe(true)
+    expect(rightsSay('comment', { seeDraft: true }, 'draft')).toBe(false)
+    expect(rightsSay('comment', { comment: true, seeDraft: false }, 'published')).toBe(false)
+    expect(rightsSay('comment', commenter, 'archived')).toBe(false)
+    expect(rightsSay('comment', { ...commenter, readOnly: true }, 'draft')).toBe(false)
+    for (const a of ['comment-resolve', 'comment-delete'] as const) {
+      expect(rightsSay(a, { seeDraft: true }, 'draft')).toBe(true)
+      expect(rightsSay(a, { seeDraft: false, manage: true }, 'draft')).toBe(false)
+      expect(rightsSay(a, { seeDraft: true, manage: true }, 'archived')).toBe(false)
+    }
+  })
+
+  it('LB-1548 resolve.r.who-may-resolve-and-reopen and delete.r.who-may: the owner, a Legal Admin (manage) or the thread\'s author', () => {
+    expect(serverMayOnThread(true, { manage: true }, 'u2', 'u1')).toBe(true)
+    expect(serverMayOnThread(true, { comment: true }, 'u1', 'u1')).toBe(true)
+    // an Editor or a Commenter on someone else's thread
+    expect(serverMayOnThread(true, { comment: true, change: true }, 'u2', 'u1')).toBe(false)
+    // no one signed in, or a thread with no author, is never "the author"
+    expect(serverMayOnThread(true, { comment: true }, '', '')).toBe(false)
+    expect(serverMayOnThread(true, { comment: true }, 'u1', undefined)).toBe(false)
+    // the page says no (archived, an older version on show): never, whoever it is
+    expect(serverMayOnThread(false, { manage: true }, 'u1', 'u1')).toBe(false)
+  })
+
+  it('LB-1548 legal-template-suggestion.accept.r.only-the-owner-and-legal-admins-settle, r.how-a-suggestion-is-accepted, r.nothing-is-settled-while-read-only', () => {
+    const owner = { seeDraft: true, manage: true }
+    expect(rightsSay('suggestion-settle', owner, 'draft')).toBe(true)
+    expect(rightsSay('suggestion-settle', owner, 'published')).toBe(true)
+    // an Editor, on her own suggestion too
+    expect(rightsSay('suggestion-settle', { seeDraft: true, change: true, editContent: true }, 'draft')).toBe(false)
+    // Word mode: accepted in Word, never in Clavia
+    expect(rightsSay('suggestion-settle', { ...owner, wordMode: true }, 'draft')).toBe(false)
+    expect(rightsSay('suggestion-settle', owner, 'archived')).toBe(false)
+    expect(rightsSay('suggestion-settle', { ...owner, readOnly: true }, 'draft')).toBe(false)
   })
 
   it('LB-1550: the wording, fields, placeholders and style need editContent, never read only or in Word mode; the name needs change, Word mode or not', () => {
@@ -123,7 +163,7 @@ describe('the page controls the server rights decide (legal-template.r.every-con
 
 describe('a server template: its rights alone, and only what W1 wires (legal-template.r.every-control-shows-only-to-who-may)', () => {
   const all = DRAFT_READER.rights
-  it('archive, restore, delete, clone, publish, restore a version, set a detail and the editor follow rights; share, comment, Open in Word and use are offered to no one yet', () => {
+  it('archive, restore, delete, clone, publish, restore a version, set a detail, the editor and comments follow rights; share, Open in Word and use are offered to no one yet', () => {
     expect(serverMay('archive', all, 'published')).toBe(true)
     expect(serverMay('clone', all, 'published')).toBe(true)
     // LB-1546
@@ -133,7 +173,7 @@ describe('a server template: its rights alone, and only what W1 wires (legal-tem
     expect(serverMay('rename', all, 'draft')).toBe(!!all?.change)
     // Track changes is a suggestion: not wired yet
     expect(serverMay('suggestion-create', all, 'draft')).toBe(false)
-    for (const a of ['share', 'comment', 'open-in-editor', 'use', 'edit-with-chat'] as const)
+    for (const a of ['share', 'open-in-editor', 'use', 'edit-with-chat'] as const)
       expect(serverMay(a, all, 'draft')).toBe(false)
   })
   it('LB-1552 legal-template.download.r.who-may: everyone the server answered rights to may download, in any status; Open in Word stays hidden', () => {

@@ -1,33 +1,21 @@
 // Area D — the Comments pane on the right: + Comment, the Comment button on selected words, All / Open /
 // Resolved tabs with counts, threads with replies, Resolve / Reopen / Delete thread (feat.template-review.scope.comments).
-// Book: legal-template-comment/ (00-about, add, reply, resolve, reopen, delete). API: api/review.ts.
+// Book: legal-template-comment/ (00-about, add, reply, resolve, reopen, delete). API: api/review.ts for a template only
+// the store holds, api/reviewServer.ts (Legal Template | Comments) for one the server read (LB-1548): threadSource.ts.
 // The words selected in the wording come from area C's editor through usePage().selection.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
-import { personName, useTemplateStore } from '@/clavia/data/templateStore'
 import type { TemplateCommentThread } from '@/clavia/data/templates'
 import { MoreDots } from '@/clavia/icons'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { Face } from '@/clavia/shared/Face'
-import {
-  addComment,
-  deleteCommentThread,
-  mayDeleteThread,
-  mayReadThreads,
-  mayResolveThread,
-  newClientId,
-  orderThreads,
-  reopenComment,
-  replyToComment,
-  resolveComment,
-  THREAD_CHANGED_WORDS,
-  undoDeleteThread,
-  undoStateChange,
-} from '@/clavia/templates/api/review'
+import { RingWords } from '@/clavia/shared/Ring'
+import { newClientId, orderThreads, THREAD_CHANGED_WORDS } from '@/clavia/templates/api/review'
 import { usePage } from '@/clavia/templates/page/context'
 import { COMMENT_IC } from '@/clavia/templates/page/review/CommentsButton'
 import { blockEl, light, rangeIn, sayError, undoToast, useCommentsToggle, whenFull, whenShort } from '@/clavia/templates/page/review/reviewUi'
+import { useServerThreads, useStoreThreads, type ThreadSource } from '@/clavia/templates/page/review/threadSource'
 import '@/clavia/templates/page/review/review.css'
 
 type Filter = 'all' | 'open' | 'resolved'
@@ -104,11 +92,11 @@ function Composer({
 }
 
 /** The Comment button over words selected in the wording (legal-template-comment.add.r.a-comment-on-selected-words). */
-function SelectionComment({ onComment }: { onComment: (q: Quote) => void }) {
-  const { selection, can, viewer, t, viewing } = usePage()
+function SelectionComment({ onComment, reads }: { onComment: (q: Quote) => void; reads: boolean }) {
+  const { selection, can, viewing } = usePage()
   const [at, setAt] = useState<{ top: number; left: number } | null>(null)
   // no Comment on an older version's words (legal-template-comment.add.r.comments-on-an-older-version)
-  const offered = !!selection?.text.trim() && can('comment') && mayReadThreads(t, viewer) && !viewing
+  const offered = !!selection?.text.trim() && can('comment') && reads && !viewing
   useLayoutEffect(() => {
     if (!offered) return setAt(null)
     const s = getSelection()
@@ -134,31 +122,31 @@ function SelectionComment({ onComment }: { onComment: (q: Quote) => void }) {
   )
 }
 
+/** The pane on the template's threads: the server's for a template it read (LB-1548), else the store's. */
 export default function CommentsPane() {
-  const { t, viewer, can, commentsOpen, sheet } = usePage()
+  const { serverRead } = usePage()
+  return serverRead ? <ServerCommentsPane /> : <StoreCommentsPane />
+}
+function ServerCommentsPane() {
+  return <Pane source={useServerThreads({ readOnOpen: true })} />
+}
+function StoreCommentsPane() {
+  return <Pane source={useStoreThreads()} />
+}
+
+function Pane({ source }: { source: ThreadSource }) {
+  const { t, can, commentsOpen, sheet } = usePage()
   const toggle = useCommentsToggle()
-  const all = useTemplateStore((s) => s.comments)
-  const people = useTemplateStore((s) => s.people)
-  const me = useTemplateStore((s) => s.me)
-  const reads = mayReadThreads(t, viewer)
+  const { reads, me, nameOf } = source
   const mayWrite = reads && can('comment')
-  const threads = useMemo(
-    () =>
-      reads
-        ? orderThreads(
-            all.filter((c) => c.templateId === t.id),
-            t.blocks,
-          )
-        : [],
-    [all, t.id, t.blocks, reads],
-  )
+  const threads = useMemo(() => orderThreads(source.threads, t.blocks), [source.threads, t.blocks])
   const [filter, setFilter] = useState<Filter>('all')
   const [focus, setFocus] = useState<string | null>(null)
   const [draft, setDraft] = useState<{ quote?: Quote; text: string } | null>(null)
   const [replies, setReplies] = useState<Record<string, string>>({})
   const [menu, setMenu] = useState<{ anchor: HTMLElement; c: TemplateCommentThread } | null>(null)
   const [deleting, setDeleting] = useState<TemplateCommentThread | null>(null)
-  const name = (id: string) => (id === me ? 'You' : personName({ people }, id))
+  const name = (id: string) => (id && id === me ? 'You' : nameOf(id))
 
   /* the focused thread's words are lit and brought into view (r.a-thread-highlights-its-words);
      words changed away light nothing (r.a-thread-outlives-its-words) */
@@ -216,10 +204,10 @@ export default function CommentsPane() {
   }
   const send = async (text: string) => {
     try {
-      const c = await addComment(t.id, text, draft?.quote, clientIdFor('new', text))
+      const id = await source.add(text, draft?.quote, clientIdFor('new', text))
       pendingIds.current.delete('new')
       setDraft(null)
-      setFocus(c.id)
+      if (id) setFocus(id)
       toast('Comment added')
       return true
     } catch (e) {
@@ -229,7 +217,7 @@ export default function CommentsPane() {
   }
   const reply = async (c: TemplateCommentThread, text: string) => {
     try {
-      await replyToComment(c.id, text, clientIdFor(c.id, text))
+      await source.reply(c, text, clientIdFor(c.id, text))
       pendingIds.current.delete(c.id)
       return true
     } catch (e) {
@@ -237,32 +225,50 @@ export default function CommentsPane() {
       return false
     }
   }
-  const setStatus = async (c: TemplateCommentThread, to: 'open' | 'resolved') => {
+  /* one change at a time per thread: a second press while the first is going sends nothing */
+  const going = useRef(new Set<string>())
+  const once = async (id: string, run: () => Promise<void>) => {
+    if (going.current.has(id)) return
+    going.current.add(id)
     try {
-      const ch = to === 'resolved' ? await resolveComment(c.id) : await reopenComment(c.id)
-      // PM: the words for "someone changed this thread a moment before" (legal-template-comment.reply.r.two-people-on-one-thread)
-      if (!ch.changed) return void toast(THREAD_CHANGED_WORDS)
-      if (to === 'resolved' && focus === c.id) setFocus(null)
-      undoToast(to === 'resolved' ? 'Thread resolved' : 'Thread reopened', () => undoStateChange(c.id, c.status, ch))
-    } catch (e) {
-      sayError(e)
+      await run()
+    } finally {
+      going.current.delete(id)
     }
   }
-  const remove = async (c: TemplateCommentThread) => {
-    try {
-      await deleteCommentThread(c.id)
-      if (focus === c.id) setFocus(null)
-      undoToast('Thread deleted', () => undoDeleteThread(c.id))
-    } catch (e) {
-      sayError(e)
-    }
+  /** an Undo pressed twice sends once */
+  const undoOnce = (undo: () => Promise<void>) => {
+    let sent = false
+    return () => (sent ? Promise.resolve() : ((sent = true), undo()))
   }
+  const setStatus = (c: TemplateCommentThread, to: 'open' | 'resolved') =>
+    once(c.id, async () => {
+      try {
+        const ch = await source.setStatus(c, to)
+        // PM: the words for "someone changed this thread a moment before" (legal-template-comment.reply.r.two-people-on-one-thread)
+        if (!ch.changed || !ch.undo) return void toast(THREAD_CHANGED_WORDS)
+        if (to === 'resolved' && focus === c.id) setFocus(null)
+        undoToast(to === 'resolved' ? 'Thread resolved' : 'Thread reopened', undoOnce(ch.undo))
+      } catch (e) {
+        sayError(e)
+      }
+    })
+  const remove = (c: TemplateCommentThread) =>
+    once(c.id, async () => {
+      try {
+        const undo = await source.remove(c)
+        if (focus === c.id) setFocus(null)
+        undoToast('Thread deleted', undoOnce(undo))
+      } catch (e) {
+        sayError(e)
+      }
+    })
 
   const menuItems = (c: TemplateCommentThread): MenuEntry[] => {
     const items: MenuEntry[] = []
-    if (mayResolveThread(t, c.authorId, viewer))
+    if (source.mayResolve(c))
       items.push(c.status === 'resolved' ? { label: 'Reopen thread', icon: 'retry', run: () => void setStatus(c, 'open') } : { label: 'Resolve thread', icon: 'use', run: () => void setStatus(c, 'resolved') })
-    if (mayDeleteThread(t, c.authorId, viewer)) items.push({ label: 'Delete thread', icon: 'trash', danger: true, run: () => setDeleting(c) })
+    if (source.mayDelete(c)) items.push({ label: 'Delete thread', icon: 'trash', danger: true, run: () => setDeleting(c) })
     return items
   }
 
@@ -281,7 +287,7 @@ export default function CommentsPane() {
     const items = menuItems(c)
     const head = (
       <div className="wd-top">
-        <Face name={personName({ people }, c.authorId)} className="pb-av wd-av" />
+        <Face name={nameOf(c.authorId)} className="pb-av wd-av" />
         <div className="wd-mh">
           <b>{name(c.authorId)}</b>
           <span className="wd-when" title={whenFull(c.at)}>
@@ -334,7 +340,7 @@ export default function CommentsPane() {
         <div className="wd-thread">
           {c.replies.map((r) => (
             <div key={r.id} className="wd-msg is-reply">
-              <Face name={personName({ people }, r.authorId)} className="pb-av wd-av" />
+              <Face name={nameOf(r.authorId)} className="pb-av wd-av" />
               <div className="wd-mb">
                 <div className="wd-mh">
                   <b>{name(r.authorId)}</b>
@@ -348,7 +354,7 @@ export default function CommentsPane() {
           ))}
           {mayReply ? (
             <div className="wd-msg is-reply wd-reply">
-              <Face name={personName({ people }, me)} className="pb-av wd-av" />
+              <Face name={nameOf(me)} className="pb-av wd-av" />
               <div className="wd-reply-col">
                 <Composer
                   label="Reply"
@@ -369,7 +375,7 @@ export default function CommentsPane() {
   const draftCard = draft ? (
     <div className="wd-card is-on is-draft">
       <div className="wd-top">
-        <Face name={personName({ people }, me)} className="pb-av wd-av" />
+        <Face name={nameOf(me)} className="pb-av wd-av" />
         <div className="wd-mh">
           <b>You</b>
         </div>
@@ -395,7 +401,7 @@ export default function CommentsPane() {
 
   return (
     <>
-      {mayWrite && <SelectionComment onComment={startComment} />}
+      {mayWrite && <SelectionComment onComment={startComment} reads={reads} />}
       {commentsOpen && (
         <aside className="rqp-cpanel mx-tpl-comments" aria-label="Comments">
           <div className="rqp-cp-head">
@@ -427,7 +433,17 @@ export default function CommentsPane() {
             {draft?.quote ? draftCard : null}
             {shown.map(card)}
             {draft && !draft.quote ? draftCard : null}
-            {!threads.length && !draft ? (
+            {source.loading && !threads.length ? <RingWords label="Loading…" /> : null}
+            {/* PM: the book gives the pane no error words; the server's own, else these (as Versions does) */}
+            {source.failed && !threads.length ? (
+              <div className="rqp-cp-empty">
+                <p>{source.failed.why}</p>
+                <button className="btn" type="button" onClick={source.failed.retry}>
+                  Try again
+                </button>
+              </div>
+            ) : null}
+            {!threads.length && !draft && !source.loading && !source.failed ? (
               <div className="rqp-cp-empty">
                 <span className="rqp-cp-empty-ic">{COMMENT_IC}</span>
                 <b>No comments yet</b>
