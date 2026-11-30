@@ -1,0 +1,21 @@
+---
+slice: slice.lb-1282-playbooks-empty-view-lines
+bug: bug.playbooks-empty-view-second-lines
+kind_of_miss: "a list screen's empty state says a title the book holds and a line under it the book never wrote"
+finders: [finder-book-empty-state-lb1282, finder-code-empty-state-lb1282, finder-rule-empty-state-lb1282]
+judge: build-similar-judge-lb1282
+---
+
+# Similar misses for bug.playbooks-empty-view-second-lines
+
+<!-- Made by bugs.py merge from the finder files. The judge fills result and evidence.
+     result: confirmed, or rejected: <why>. status: open, fixed, question or rejected.
+     becomes (confirmed): chg.<id> or q.<id>; gap: <gap id> or gap: none: <why>; proof.<id> or todo.<n>. -->
+
+| id | place | found by | why | result | evidence | becomes | status |
+|---|---|---|---|---|---|---|---|
+| sm.01 | legal-repository-document.r.nothing-matches-says-why | finder-rule-empty-state-lb1282 | the Repository list's filter and search views carry their lines, and its own no-document view draws No documents yet. with a line the rule never writes | rejected: the list's own view draws no second line | fe:clavia/repository/RepositoryListScreen.tsx's `none-yet` branch passes no `line`, and the rule's two lines are both drawn elsewhere on the same list. | gap: none: no line is drawn, so none is owed | rejected |
+| sm.02 | legal-template.r.empty-no-templates-yet | finder-rule-empty-state-lb1282 | the Templates list's empty view draws No templates yet. with no line under it and the rule says the title alone, but the same list's filter and search views do carry a line the rule holds word for word, so the same screen writes one empty view fully and another one not at all | rejected: there is no second line to write | fe:clavia/templates/list/TemplatesListScreen.tsx's `none-yet` branch has no `line`, so the rule's words (the title and New Template) are the whole of what the screen draws. | gap: none: no line is drawn, so none is owed | rejected |
+| sm.03 | screen.repository-list | finder-book-empty-state-lb1282 | the Repository list draws No documents yet. with its own line, and the book holds only the filter-empty and search-empty wording on legal-repository-document.r.nothing-matches-says-why | rejected: the code draws no second line there | fe:clavia/repository/RepositoryListScreen.tsx draws `<EmptyState size="page" icon="doc" title="No documents yet."` with no `line`, while its filter view's line is held by legal-repository-document.r.nothing-matches-says-why. Nothing is unwritten. | gap: none: the code draws no line under that title | rejected |
+| sm.04 | screen.request-page | finder-code-empty-state-lb1282 | fe:clavia/intake/RequestPage.tsx draws three empty states with a line under the title — No activity yet with Nothing has happened on this request yet.…, Nothing here yet with Documents and activity on this request will show here as they come in., and No documents yet with Upload the first one below.… — and no book row holds any of those lines | confirmed | fe:clavia/intake/RequestPage.tsx draws "No activity yet" over "Nothing has happened on this request yet. Replies, notes and changes will show here.", "Nothing here yet" over "Documents and activity on this request will show here as they come in.", and "No documents yet" over "Upload the first one below. Drafts, their …"; `grep -rn "No activity yet" prd/` returns no book line, so the page's own empty wording is unwritten as the Playbooks list's was. | gap: none: the request page's rows belong to feat.intake-list, whose own slice owns them | open |
+| sm.05 | screen.templates-list | finder-book-empty-state-lb1282 | the Templates list draws an EmptyState with the title No templates yet. and its own line under it, and the book's row for the list names the title only | rejected: the code draws no second line there | fe:clavia/templates/list/TemplatesListScreen.tsx draws `<EmptyState size="page" icon="doc" title="No templates yet."` with no `line`, and its filter and search views do carry their lines, which legal-template.r.empty-no-templates-match-these-filters and legal-template.r.empty-nothing-matches-the-search hold word for word. There is no unwritten line, so nothing is owed. | gap: none: the code draws no line under that title | rejected |

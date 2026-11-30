@@ -460,9 +460,13 @@ kept), and 8 **not built**.
   every state, draft, published and archived: obj-lb-playbook.r.who-may-see-a-playbook), newest change first, with Name, Status,
   Clauses, Version, Owner and Last updated (obj-lb-playbook.r.who-may-see-a-playbook,
   obj-lb-playbook.r.the-list-figures).
-- **Empty:** with no status chosen, "Create a Playbook" and New Playbook; under a status, "Nothing
-  published", "No drafts" or "Nothing archived"; a search that finds nothing says "No playbook
-  matches that search." (fe:clavia/playbooks/PlaybooksListScreen.tsx "noMatchLine=").
+- **Empty:** with no status chosen, "Create a Playbook" with the second line "Define playbooks with
+  baselines, fallbacks, and negotiation guidelines for contract reviews", and New Playbook; under a
+  status, "Nothing published" with "Nothing is published yet. Publish a draft and reviews will start
+  using it.", "No drafts" with "No drafts. New Playbook starts one.", or "Nothing archived" with
+  "Nothing is archived."; a search that finds nothing says "No playbook matches that search."
+  (obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it ·
+  fe:clavia/playbooks/PlaybooksListScreen.tsx "noMatchLine=").
 - **Error:** a refused read shows "These playbooks could not be loaded." and its own reason; any
   other failure "These playbooks could not be loaded. Check your connection and try again." A
   failed or cut clause count shows a dash in every Clauses cell, never 0, and a line under the

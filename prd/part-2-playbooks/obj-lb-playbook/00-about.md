@@ -833,6 +833,47 @@ then:
 proof: none
 ```
 
+#### obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it · An empty view of the Playbooks list says, under its title, what would fill it
+**While** no playbook is drawn, **the system shall** show, under the view's title, "Define playbooks with baselines, fallbacks, and negotiation guidelines for contract reviews" when no status is chosen, "Nothing is published yet. Publish a draft and reviews will start using it." under Published, "No drafts. New Playbook starts one." under Draft, and "Nothing is archived." under Archived.
+
+```rule
+id: obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it
+ears: state
+uses: [obj-lb-playbook.c.may-see]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-30.playbooks-list-empty-state-second-lines
+questions: []
+examples: [obj-lb-playbook.x.an-archived-view-with-nothing-in-it]
+proofs: []
+sources:
+  - pm:request-2026-10-31-composer-plus-menu.md "Define playbooks with baselines, fallbacks, and negotiation guidelines"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "Define playbooks with baselines, fallbacks, and negotiation guidelines for contract reviews"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "Nothing is published yet. Publish a draft and reviews will start using it."
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "No drafts. New Playbook starts one."
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "Nothing is archived."
+```
+
+The enterprise chat's Playbooks page says the first line when it has none, and the status views are
+this app's own; engineering decided on Atlas LB-1282 (2026-11-30) that the four stand word for word
+(dec.2026-11-30.playbooks-list-empty-state-second-lines). The titles are in the Playbooks list's own
+Empty bullet on screens/part-2-playbooks.md.
+
+```example
+id: obj-lb-playbook.x.an-archived-view-with-nothing-in-it
+rules: [obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana may see 4 playbooks, none of them archived
+when: Ana opens the Playbooks list and picks Archived
+then:
+  - it reads "Nothing archived" with "Nothing is archived." under it
+  - it does not read the line it shows with no status chosen
+proof: none
+```
+
 #### obj-lb-playbook.r.live-names-are-unique · Two published playbooks may not share a name
 **The system shall** refuse to publish or rename a playbook when another published playbook already has the same name, so the agent's lookup by name always finds the right one.
 

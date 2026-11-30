@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**748 confirmed, 0 still to check, 582 dropped.**
+**750 confirmed, 0 still to check, 582 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 733 |
+| normal | 735 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 377 |
+| rule-differs | 379 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -136,6 +136,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1277-read-only-playbook-shows-its-version | 3 |
 | slice.lb-1278-sort-by-the-shown-name | 1 |
 | slice.lb-1279-a-refused-publish-says-why | 3 |
+| slice.lb-1282-playbooks-empty-view-lines | 2 |
 | slice.lb-1283-playbooks-tabs-fill-and-start-at-top | 3 |
 | slice.lb-1299-link-name-rides-on-publish | 2 |
 | slice.lb-1303-skills-search-no-match-on-empty-list | 1 |
@@ -474,9 +475,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 93 |
-| part-2-playbooks | 97 |
+| part-2-playbooks | 98 |
 | part-3-templates | 154 |
-| part-4-requests | 215 |
+| part-4-requests | 216 |
 | part-6-vault | 101 |
 | part-9-settings | 33 |
 | screens | 54 |
@@ -512,7 +513,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (733)
+## Confirmed: normal (735)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -659,6 +660,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.gone-waits-for-the-reads | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | This playbook no longer exists. shows when the reads have answered with no row | it also shows for the render between the reads answering and the draft being seeded | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (loading) {" | slice.playbook-details-page-loading |
 | rule-differs:obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published.extra-query | rule-differs | obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published | the playbook's link page (`/playbooks/<link name>/details`) when it is published and has a link name | Copy Link on a live row copies /playbooks/<link name>/details?isArtifactPreview=true, copying the enterprise chat's Playbooks page; the title menu and Share copy the link page with nothing after it (Atlas LB-1275, QA run 2026-11-28) | fe:data/playbookAccess.ts "export const listDetailsUrl = (uniqueName: string) => `${detailsUrl(uniqueName)}?isArtifactPreview=true`" | slice.lb-1275-row-copy-link-plain |
 | rule-differs:obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version.lb-1276 | rule-differs | obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version | A row's Download gives the owner the current draft and anyone else the published version: The system shall build, for Download on a Playbooks list row, a Word file of the playbook as it reads now when the person is its owner, and of its published version for anyone else; when there is no published version to give, it says "Couldn't download this playbook. Try again." and saves nothing. | the Playbooks row Download builds an HTML string, names the file .doc and saves it as application/msword, not a Word .docx (Atlas LB-1276) | fe:clavia/playbooks/downloadPlaybook.tsx "'application/msword'" | slice.lb-1276-playbook-download-docx |
+| rule-differs:obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it.lb-1282 | rule-differs | obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it | An empty view of the Playbooks list says, under its title, what would fill it: While no playbook is drawn, the system shall show, under the view's title, "Define playbooks with baselines, fallbacks, and negotiation guidelines for contract reviews" when no status is chosen, "Nothing is published yet. Publish a draft and reviews will start using it." under Published, "No drafts. New Playbook starts one." under Draft, and "Nothing is archived." under Archived. | the four empty views of the Playbooks list drew a second line the book did not hold, and the Intake list's own empty titles and lines were not in the book either (Atlas LB-1282) | fe:clavia/playbooks/PlaybooksListScreen.tsx "const emptyLabel =" | slice.lb-1282-playbooks-empty-view-lines |
 | rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers.commenter-cannot-comment-on-a-draft | rule-differs | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits | the playbook's Comments panel says "The comments could not be loaded: Workflow execution failed" for a person the playbook's chat is shared with while the playbook is a draft: Legal Playbook \| Comments lets in only the owner or anyone who can see a live playbook (LB-621) | be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_3.json "if (!callerOwns && !visible) throw new IllegalArgumentException(notFound)" | slice.lb-621-commenter-chat |
 | rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers.commenter-gets-a-composer | rule-differs | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits | a Commenter on a shared chat gets the composer and the agent answers their prompts: the chat's controls follow the case record's merged rights, which add the app-wide role every user holds (CREATE and EDIT on chats) (LB-621, Nishtha Sharma on QA, 13 Nov) | fe:data/chatShare.ts "return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }" | slice.lb-621-commenter-chat |
 | rule-differs:obj-lb-playbook.r.live-names-are-unique | rule-differs | obj-lb-playbook.r.live-names-are-unique | [decided] Two published playbooks may not share a name: The system shall refuse to publish or rename a playbook when another published playbook already has the same name, so the agent's lookup by name always finds the right one. | Publish refuses a name another live playbook has, but rename does not: LB \| playbook.edit checks only that the new name is not blank, so a published playbook can be renamed to another published one's name. | be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "if (!name) return 'A playbook needs a name; the old name was kept. Nothing was written.'" | slice.obj-lb-playbook-publish-rules |
@@ -1018,6 +1020,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.send-shows-late | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the app keeps the envelope's id so it can follow what happens to it afterwards; nothing is out until the person presses send in DocuSign, and the status moves when DocuSign reports it sent | the page read DocuSign the first time its tab was visible again, often before Send, which held the real read for DocuSign's 15 minutes; the tab DocuSign's send page returns to with event=Send read nothing; the toast reused DocuSign's one-time link for ever; an open page showed signatures only after a reload | fe:clavia/intake/RequestPage.tsx "syncEnvelope(handedOff.requestId, handedOff.envelopeId)" | slice.legal-request-docusign-send-page-returns |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.sends-itself | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the send hands the picked documents to DocuSign as a draft envelope and takes the person to DocuSign's prepare page to name the signers and send | the dialog called Legal Intake \| DocuSign with op send and the signers, and DocuSign emailed them at once; nobody was taken to DocuSign | fe:clavia/intake/RequestPage.tsx "order: signing?.order === 'parallel' ? 'parallel' : 'sequential'," | slice.legal-request-send-hands-off-to-docusign |
 | rule-differs:obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card | rule-differs | obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card | Submit on the card beside a Submit with AI chat shows the working card in the card's place, red with Try again on a failure | Submit went disabled with no word of what was happening, and a failure was the toast The request was not submitted. Try again. | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "onRetry={() => void submit(submitting)}" | slice.legal-request-working-card-every-wait |
+| rule-differs:screen.intake-list.lb-1282 | rule-differs | screen.intake-list | the book row screen.intake-list | the four empty views of the Playbooks list drew a second line the book did not hold, and the Intake list's own empty titles and lines were not in the book either (Atlas LB-1282) | fe:clavia/playbooks/PlaybooksListScreen.tsx "const emptyLabel =" | slice.lb-1282-playbooks-empty-view-lines |
 | rule-differs:screen.request-doc-ask.send.box-hint | rule-differs | screen.request-doc-ask.send | the Ask Clavia box reads Ask, or type / for skills | the Ask Clavia box on a request's document reads Ask, or tell Clavia what to do (the Word pane's hint, shared through AskScreen) (Atlas LB-1285, QA run 2026-11-28) | fe:ask/AskScreen.tsx "placeholder={WORD_ASK_TEXT.placeholder}" | slice.request-doc-ask-hint |
 | rule-differs:screen.request-form.add-more.once-a-document-is-listed | rule-differs | screen.request-form.add-more | once a template or a file is listed, a small Add under the list stands in place of the two tiles, and the Documents label has no line beside it | the two tiles stay under the list however many documents are listed, and a line beside Documents says whose paper it starts from | fe:clavia/intake/RequestForm.tsx "{tpls.length ? 'Add a template' : 'Our templates'}" | slice.request-form-documents-row |
 | rule-differs:screen.request-form.pick-templates.stays-on-screen | rule-differs | screen.request-form.pick-templates | the template picker opens under its control, above it when there is no room below, and stays where it opened while the list under it grows | the picker is placed under its control on every render with no flip, so it moves down with each tick and can run off the bottom of the window | fe:clavia/intake/RequestForm.tsx "left: box.left, top: r.bottom + 6, zIndex: 300" | slice.request-form-documents-row |

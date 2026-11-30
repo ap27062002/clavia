@@ -120,7 +120,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
-| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 27 | 1 | 33 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 28 | 1 | 33 |
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
@@ -1149,6 +1149,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The server lets only the assignee, or a requester on the legal side, take somebody off a deal team](decisions/dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes.md) | dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes | decision | agreed | 0 | 0 | 0 |
 | [Only the owner, Edit and Legal Admins share by mention; View and Review are not shown Legal people without access](decisions/dec.2026-11-30.only-those-who-may-share-share-by-mention.md) | dec.2026-11-30.only-those-who-may-share-share-by-mention | decision | agreed | 0 | 0 | 0 |
 | [Playbook history rows are kept in their own object, OBJ_lb_playbook_history, with ids only](decisions/dec.2026-11-30.playbook-history-rows-live-in-their-own-object.md) | dec.2026-11-30.playbook-history-rows-live-in-their-own-object | decision | agreed | 0 | 0 | 0 |
+| [Each empty view of the Playbooks list says, under its title, what would fill it](decisions/dec.2026-11-30.playbooks-list-empty-state-second-lines.md) | dec.2026-11-30.playbooks-list-empty-state-second-lines | decision | agreed | 0 | 0 | 0 |
 | [Taking the assignee off the deal team clears the stored name as well as the key](decisions/dec.2026-11-30.removing-the-assignee-clears-the-stored-name.md) | dec.2026-11-30.removing-the-assignee-clears-the-stored-name | decision | agreed | 0 | 0 | 0 |
 | [Clavia’s review-table chat replies live in part-10, on a thing of their own](decisions/dec.2026-11-30.review-table-chat-lives-in-part-10.md) | dec.2026-11-30.review-table-chat-lives-in-part-10 | decision | agreed | 0 | 0 | 0 |
 | [Review tables tell people of a mention, an assignment, a share and an emailed export, in the app and by email](decisions/dec.2026-11-30.review-table-notices.md) | dec.2026-11-30.review-table-notices | decision | agreed | 0 | 0 | 0 |
