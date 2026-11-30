@@ -3326,8 +3326,11 @@ body[data-bare] .br-pane { display: none; }
 .rqp-old + .rqp-live-wrap > .rqp-tb { margin-top: 0; }
 /* On the narrow page the document lies over the request, and the request's Ask box (z-index 6)
    floats over its foot. With the changes open that foot is the changes column, so the Ask box
-   steps aside; and the column takes the share of the height the comments take there. */
-.rqp.show-doc:has(.rqp-tc-pane) .rqp-dock { display: none; }
+   steps aside; and the column takes the share of the height the comments take there. The side
+   pane (Comments, Playbook, Ask Clavia) has its tab strip and its own Ask box at that foot, so the
+   Ask box steps aside for it too (LB-1420: at 768 it lay over the tabs and took their presses). */
+.rqp.show-doc:has(.rqp-tc-pane) .rqp-dock,
+.rqp.show-doc:has(.rqp-right.has-cmts) .rqp-dock { display: none; }
 .rqp.show-doc .rqp-right .rqp-tc-pane { flex: 0 0 45%; min-height: 0; }
 .rqp-live .tc.is-active { background: rgba(61,95,168,.16); border-radius: 2px; }
 .rqp-live .tc.is-active[data-kind="clavia"] { background: rgba(31,110,70,.16); }

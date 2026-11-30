@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**746 confirmed, 0 still to check, 571 dropped.**
+**747 confirmed, 0 still to check, 571 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 731 |
+| normal | 732 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 375 |
+| rule-differs | 376 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -445,6 +445,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.request-doc-playbook-ask-apply-control-places | 1 |
 | slice.request-doc-playbook-ask-ask-tab-control-places | 2 |
 | slice.request-doc-playbook-ask-playbook-tab-control-places | 4 |
+| slice.request-doc-side-tabs-at-768 | 1 |
 | slice.request-docs-long-title-ellipsis | 1 |
 | slice.request-document-title-narrow | 1 |
 | slice.request-form-documents-row | 3 |
@@ -474,7 +475,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 93 |
 | part-2-playbooks | 97 |
 | part-3-templates | 154 |
-| part-4-requests | 214 |
+| part-4-requests | 215 |
 | part-6-vault | 101 |
 | part-9-settings | 32 |
 | screens | 54 |
@@ -510,7 +511,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (731)
+## Confirmed: normal (732)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -941,6 +942,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.no-case-for-a-split-clause | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a click on the chip shall select that clause in the document; a chip whose clause is no longer in the document shall say so when clicked and select nothing (cases: [not-found]) — only two cases, with no case for a clause split into more than one place | the chip's click handler (the same goToClause mechanism this slice's fix changed for the review card) has no named behaviour for a clause chip whose clause sits in more than one place; which place (or whether all) gets selected is unwritten | prd:part-4-requests/legal-document/ask-in-pane.md "a click on the chip shall select that clause in the document" | slice.ask-chip-split-clause |
 | rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.stale-chip-matches-an-unrelated-paragraph | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a chip whose clause is no longer in the document shall say so when clicked and select nothing | on the Tyson copy, with 16.1 Jurisdiction deleted in Word, Clavia's earlier "Jurisdiction" chip selected the unrelated 22.1 General Provisions clause (161 words) instead of saying the clause was gone; the Word locator (word/bridge/locatorBody.ts) counted a paragraph holding about a third of the clause's words as found, and a chip's click used the same loose floor as the review card's own looser "Go to" (Sujal Aggarwal, QA pass in real Word on the web, 16 Nov 2026; no Atlas ticket) | fe:word/bridge/locatorBody.ts "var needed = Math.max(Math.min(5, Math.ceil(C.length * 0.3)), needle.minShare" | slice.ask-stale-chip-and-stalled-tool |
 | rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.web-host-goto-ignores-strict | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a chip whose clause is no longer in the document shall say so when clicked and select nothing, on no particular document host | the Word host's goto now reads a strict option (fixed by commit 4c642d99, slice.ask-stale-chip-and-stalled-tool), but the web document host's own goto (documentHost/web/goto.ts's webGoto) takes only text, no options parameter at all; a chip click on the request document's own Ask Clavia tab (DocAsk.tsx) silently drops { strict: true } before it reaches locateClause. documentHost/web/locate.ts's own loose-match share (0.6) happens to equal the new strict share by coincidence, not because the web host reads the flag | fe:documentHost/web/goto.ts "return async (text: string): Promise<HostResult> =>" | slice.ask-web-host-goto-ignores-strict |
+| rule-differs:legal-document.ask-in-pane.r.slash-opens-the-skill-library.side-tabs-under-ask-bar-at-768 | rule-differs | legal-document.ask-in-pane.r.slash-opens-the-skill-library | inside the pane and over the menu, never under it | on a request page at 768x900 with a document and its side pane open, the request's Ask about bar floats over the pane's tab strip, so a press on Ask Clavia lands on the bar's text box and the tab cannot be opened (Atlas LB-1420, QA run 2026-11-28) | fe:clavia/clavia.css ".rqp-dock { z-index: 6; }" | slice.request-doc-side-tabs-at-768 |
 | rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect | rule-differs | legal-document.ask-in-pane.r.the-selection-rides-as-a-chip | the selected-text chip in the Ask Clavia composer goes once nothing in the document is selected, and stays only while the person types in the composer | the chip stayed after a click outside the page that was not the composer (the grey margin, the pane), because the web host read any selection outside the page as the composer's and kept the chip (LB-541) | fe:documentHost/web/webHost.ts "outside the document (the chat's composer): the reader's selection there stands" | slice.legal-document-ask-selection-chip |
 | rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did, and stay folded until opened | WORD_COPILOT_SETTINGS turned on full thought detail (enableThoughtDetails: true) and the Word system prompt told the model to narrate its own steps in the reply text itself, so routing and tool-selection reasoning ("closest fit playbook is... but let me check...") showed in the visible answer and under the opened fold, not a plain step list | fe:ask/copilotSettings.ts "enableThoughtDetails: true" | slice.lb-820-824-ask-chat |
 | rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in.header-says-thoughts | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did ("Thought for 59s, ran a tool"), counting "Thinking… 5s" while it works, as the UnifyApps Word add-in shows it | the copilot of @unifyapps/app-builder-sdk 0.9.0 heads the steps with a plain "Thoughts" header, with no time and no count; the add-in's line ships in the SDK from 0.10.x | fe:ask/copilotSettings.ts "thoughtsVariant: 'inline'," | slice.ask-clavia-thoughts-summary |
