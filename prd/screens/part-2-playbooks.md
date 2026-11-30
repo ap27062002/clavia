@@ -131,6 +131,7 @@ repeated under each one (LB-291).
 | screen.playbook-artifact.restore-version | Restore version, and Restoring… while it runs | [answers/obj-lb-playbook-lb-playbook-restore-version.md](../answers/obj-lb-playbook-lb-playbook-restore-version.md) |
 | screen.playbook-artifact.versions | Versions, opening the list of versions, newest first | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.playbook-chat-gate.clone | Clone, then Cloning… | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
+| screen.playbook-chat-gate.close-canvas | Close (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
 | screen.playbook-chat.first-turn | Autosave: the first turn | [answers/obj-lb-playbook-save-chat-id.md](../answers/obj-lb-playbook-save-chat-id.md) |
 | screen.playbook-chat.open-playbook | Open \<the playbook's name\> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.playbook-chat.reply-card | the playbook's card under a reply | [answers/obj-lb-playbook-lb-playbook-import-from-eb.md](../answers/obj-lb-playbook-lb-playbook-import-from-eb.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
@@ -632,6 +633,7 @@ Delete Clause opens screen.confirm-delete-clause first, as the PM decided
 | screen.playbook-chat.first-turn | Autosave: the first turn | **not built**: `event: auto`, when the first turn of a playbook's chat is sent | obj-lb-playbook.save-chat-id | actor.lawyer, actor.legal-admin | pm:answers.md "store it: the playbook keeps the id of its chat, so any editor on any device opens the same chat" |
 | screen.playbook-chat.open-playbook | Open \<the playbook's name\> (the aria-label) | the chat's header, beside the title and its other controls, while the chat has a playbook of ours (Build with AI's chat reads Clavia's playbook) | canvas.open-playbook | actor.lawyer, actor.legal-admin, as the chat's own sharing already lets them read it | fe:clavia/playbooks/PlaybookAgentThread.tsx "quickLink={{" |
 | screen.playbook-chat-gate.clone | Clone, then Cloning… | the page that says This chat is the owner's. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. It copies the published version | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookChatGate.tsx "{mayClonePlaybook(row, me) && (" |
+| screen.playbook-chat-gate.close-canvas | Close (the aria-label and the title) | beside Clone on the page that says This chat is the owner's, drawn only while a playbook is docked beside this chat | canvas.close | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookChatGate.tsx "onClick={closeDock}" |
 
 The gate's normal state says "This chat is the owner's" and "Only the owner of this artifact can
 start a chat on it. Clone it first." **Screen text that does not match (match: no):** the gate is to
@@ -639,6 +641,13 @@ stop only someone who may not edit (obj-lb-playbook.r.editors-are-the-owner-and-
 words are to say that, not "the owner's". Since Atlas LB-637 the gate lets in the owner, an Admin or a
 Contributor on the playbook's own chat, and a Commenter on it, who reads and comments only
 (fe:clavia/playbooks/PlaybookChatGate.tsx "const chat = usePlaybookChatAccess(row, playbookKey, me.userId)"). Its other states are screen.artifact-blocked's.
+
+On a window 1000 pixels wide or less the gate keeps the whole main area and the playbook docked beside
+the chat steps aside, so the gate's heading, its sentence and Clone are on screen and Clone can be
+pressed; the gate then draws Close beside Clone, which closes the docked playbook so the conversation
+has the main area back without widening the window
+(canvas.r.on-a-narrow-window-it-covers-the-conversation, dec.2026-11-30.the-narrow-gate-keeps-the-main-area,
+Atlas LB-1418).
 
 **Who may clone.** Only a person on the Legal side may clone, because a clone is a kind of create
 (pm:answers.md "only Legal may clone: a clone is a kind of create, so a Non-Legal person cannot clone a playbook").

@@ -48,6 +48,7 @@ import ImportAgentPlaybook from '@/clavia/playbooks/ImportAgentPlaybook'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
 import { CURRENT_PLAYBOOK_NOTE, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
 import PageLoader from '@/clavia/shared/PageLoader'
+import { useGateHoldsMainArea } from '@/clavia/playbooks/gateMainArea'
 import type { ChatCapabilities } from '@/data/chatShare'
 
 /** what a Legal Admin may do in someone else's playbook chat: work in it, never delete, rename or share it (LB-997) */
@@ -236,6 +237,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // the chat area spin indefinitely).
   const rawStillResolving = chatId === undefined && !live.current && latest === undefined
   const stillResolving = useGiveUpAfter(rawStillResolving)
+  // the loader drawn in the conversation's place, while the chat is looked up (LB-1418)
+  useGateHoldsMainArea(stillResolving)
 
   // the conversation the copilot reports it is on: its first message has made it, or it was
   // opened on one. Kept on the playbook once, by its owner, while the playbook keeps none
@@ -356,6 +359,9 @@ function PlaybookCopilot({
   const checkTimedOut = useAccessCheckTimedOut(rawHiding, GUARD_TIMEOUT_MS, retryTick)
   const hiding = rawHiding
   const accessCheckFailed = rawHiding && checkTimedOut
+  // the loader, and the page that says the chat could not be checked, are drawn in the
+  // conversation's place: on a narrow window they keep the main area (LB-1418)
+  useGateHoldsMainArea(hiding)
   const retryAccessCheck = () => {
     setHiding(true)
     setRetryTick((n) => n + 1)

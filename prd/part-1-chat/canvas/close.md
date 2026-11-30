@@ -6,7 +6,7 @@ verb: domain
 title: Close the canvas
 feature: feat.chat-canvas.scope.the-frame
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.canvas.close, screen.canvas.back, screen.canvas.route-change, screen.canvas.escape]
+started_from: [screen.canvas.close, screen.canvas.back, screen.canvas.route-change, screen.canvas.escape, screen.playbook-chat-gate.close-canvas]
 started_by: []
 touches: [canvas.l.playbook, canvas.l.request-draft]
 writes_fields: [canvas.f.kind, canvas.f.id, canvas.f.vi, canvas.f.route, canvas.f.from-list, canvas.f.expanded]
@@ -25,8 +25,11 @@ old_ids: []
 ## 1. What it does
 Takes whatever is in the canvas out of it and puts full screen back off, so the conversation has the
 whole of the main area again. It is done by the Close control on either kind, by the back arrow on a
-playbook that was opened from a list, by Escape while a playbook is open, and — with nobody clicking
-anything at all — by a move to any other page.
+playbook that was opened from a list, by Escape while a playbook is open, by the Close a playbook's
+chat gate carries while a playbook is docked beside it (screen.playbook-chat-gate.close-canvas, on a
+window 1000 pixels wide or less, where the gate keeps the main area and the side view steps aside —
+canvas.r.on-a-narrow-window-it-covers-the-conversation), and — with nobody clicking anything at all —
+by a move to any other page.
 
 Nothing is asked and nothing is recorded. The one thing closing does **not** lose is a clause edit
 that had not yet been saved: the live playbook editor flushes what is pending when it comes off the

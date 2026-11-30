@@ -1649,6 +1649,11 @@
 @media (max-width: 1000px) {
   /* three tracks, as above: the split and the panel keep their columns 2 and 3 (LB-1170) */
   .main[data-artifact="open"] { grid-template-columns: 0 0 minmax(0, 1fr); }
+  /* the conversation's column holds a page of its own instead of the conversation — the chat gate,
+     the no-access page, the loader, "This chat could not be checked." — so the page keeps the main
+     area and the docked side view steps aside, or the page a person is reading is the thing pushed
+     off screen (LB-1418, dec.2026-11-30.the-narrow-gate-keeps-the-main-area) */
+  .main[data-artifact="open"][data-gate="on"] { grid-template-columns: minmax(0, 1fr) 0 0; }
 }
 .deck-top-actions .icon-btn { position: relative; }
 .artifact-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
@@ -6191,6 +6196,9 @@ button.pbp-scope:hover { background: var(--cv-hover); }
 .pb-blocked-ic svg { width: 22px; height: 22px; }
 .pb-blocked-t { margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--text); }
 .pb-blocked-p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--text-soft); }
+/* the gate's own controls in a row: Clone, and the Close that steps the docked side view aside
+   (LB-1418) — the two sit centred under the sentence, and neither takes the other's room */
+.pb-blocked-acts { display: flex; align-items: center; justify-content: center; gap: 8px; }
 
 /* ── An archived playbook's chat, in the composer's place (LB-1359) ──
    The chat takes no message, so the box's own shape is drawn shut and says so, the way the

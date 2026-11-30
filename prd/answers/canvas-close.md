@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Back to Playbooks (the aria-label and the title)" on The canvas (top left of a playbook canvas, and only one opened from a list); "Close (the aria-label and the title)" on The canvas (the canvas header, on both kinds); "Escape" on The canvas (`event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything); "no words: nobody presses it" on The canvas (`event: auto`. It runs when the page the canvas was opened for is left); "Home, or Back when the list opened it" on Playbook link page (top left of the link page); "Close (the aria-label and the title)" on A request's document beside a chat (the panel's header; it opens again only when Clavia proposes or adds again or the chat is reopened).
-- **Where the code starts it:** `screen.canvas.close`, `screen.canvas.back`, `screen.canvas.route-change`, `screen.canvas.escape`.
+- **Started from:** "Back to Playbooks (the aria-label and the title)" on The canvas (top left of a playbook canvas, and only one opened from a list); "Close (the aria-label and the title)" on The canvas (the canvas header, on both kinds); "Escape" on The canvas (`event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything); "no words: nobody presses it" on The canvas (`event: auto`. It runs when the page the canvas was opened for is left); "Close (the aria-label and the title)" on This chat is the owner's (beside Clone on the page that says This chat is the owner's, drawn only while a playbook is docked beside this chat); "Home, or Back when the list opened it" on Playbook link page (top left of the link page); "Close (the aria-label and the title)" on A request's document beside a chat (the panel's header; it opens again only when Clavia proposes or adds again or the chat is reopened).
+- **Where the code starts it:** `screen.canvas.close`, `screen.canvas.back`, `screen.canvas.route-change`, `screen.canvas.escape`, `screen.playbook-chat-gate.close-canvas`.
 - **Its own rules:** 5 (1 decided, 1 removed, 3 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → clear; canvas.l.request-draft → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
@@ -23,8 +23,11 @@ Each line names where its words come from. The action's own page is [part-1-chat
 
 Takes whatever is in the canvas out of it and puts full screen back off, so the conversation has the
 whole of the main area again. It is done by the Close control on either kind, by the back arrow on a
-playbook that was opened from a list, by Escape while a playbook is open, and — with nobody clicking
-anything at all — by a move to any other page.
+playbook that was opened from a list, by Escape while a playbook is open, by the Close a playbook's
+chat gate carries while a playbook is docked beside it (screen.playbook-chat-gate.close-canvas, on a
+window 1000 pixels wide or less, where the gate keeps the main area and the side view steps aside —
+canvas.r.on-a-narrow-window-it-covers-the-conversation), and — with nobody clicking anything at all —
+by a move to any other page.
 
 Nothing is asked and nothing is recorded. The one thing closing does **not** lose is a clause edit
 that had not yet been saved: the live playbook editor flushes what is pending when it comes off the

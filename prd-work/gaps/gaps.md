@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**754 confirmed, 0 still to check, 582 dropped.**
+**755 confirmed, 0 still to check, 582 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 739 |
+| normal | 740 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 383 |
+| rule-differs | 384 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -154,6 +154,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1398-the-zip-says-how-many | 1 |
 | slice.lb-1403-group-menu-keys | 1 |
 | slice.lb-1406-search-box-focus-ring | 1 |
+| slice.lb-1418-gate-side-view-steps-aside | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-621-commenter-chat | 2 |
@@ -477,7 +478,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 95 |
+| part-1-chat | 96 |
 | part-2-playbooks | 100 |
 | part-3-templates | 154 |
 | part-4-requests | 216 |
@@ -516,7 +517,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (739)
+## Confirmed: normal (740)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -571,6 +572,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:canvas.open-request.building-card-centred-no-read | rule-differs | canvas.open-request.r.building-the-request-shows-the-working-card | Building your request sits in the centre of the request panel, and Working out the request type shows no word before a type is known (Atlas LB-610, Hitansh Chandra) | the card sat 10vh from the top of the panel, and the type step showed read until a type was known, as the prototype and the book said | fe:clavia/shared/waitCards.ts "{ label: 'Working out the request type', meta: type \|\| undefined }," | slice.canvas-building-card-layout |
 | rule-differs:canvas.open-request.r.building-the-request-shows-the-working-card | rule-differs | canvas.open-request.r.building-the-request-shows-the-working-card | while Clavia reads the first message and the draft has no type, the canvas shows Building your request | the canvas showed Your request takes shape here throughout the first answer | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "if ((!view \|\| view.state === 'empty') && building) return <BuildCard />" | slice.legal-request-working-card-every-wait |
 | rule-differs:canvas.open-request.t.card | rule-differs | canvas.open-request.t.card | the card under a Submit with AI reply shows the request's name, under Request (screen.bot-turn.artifact-card), drawn as the screens source draws a request artifact card: proto:src/artifacts.css .artifact and proto:src/intake-ai.js KIND_ICON.request | RequestChatCard drew the generic chat artifact card: 60px tall, 11px padding, a 1px #F2F0EE border, a 13px 500 title, a 12px #6A6662 Request label and a 24px document glyph in a grey box, not the prototype's 70px card with 13px 14px padding, a --line border, a 14px 550 --text title, a 12.4px --text-faint label and a 30px request tray with no box (LB-497) | fe:clavia/clavia.css ".lb-rq-chat { margin-top: 12px; }" | slice.canvas-open-request-card |
+| rule-differs:canvas.r.on-a-narrow-window-it-covers-the-conversation.lb-1418 | rule-differs | canvas.r.on-a-narrow-window-it-covers-the-conversation | Below 1000 pixels the canvas takes the whole view: While the window is 1000 pixels wide or less, the system shall give the canvas the whole main area and the conversation no width at all, whether or not anybody asked for full screen, so on a narrow window opening a canvas hides the conversation that is driving it. | at 768 and 1024 px, while the playbook chat gate shows, the max-width 1000px rule gives the side view the whole main area and the conversation no width, so the gate is squeezed to about 67px and Clone sits under the side view (Atlas LB-1418, QA run 2026-11-28) | fe:clavia/clavia.css "grid-template-columns: 0 0 minmax(0, 1fr);" | slice.lb-1418-gate-side-view-steps-aside |
 | rule-differs:canvas.r.on-a-narrow-window-it-covers-the-conversation.two-tracks-for-three-columns | rule-differs | canvas.r.on-a-narrow-window-it-covers-the-conversation | give the canvas the whole main area and the conversation no width at all | at 768 the grid gets two tracks while the panel sits in column 3, so an empty 227px implicit column shows and the panel is 485px (Atlas LB-1170, QA run 2026-11-28) | fe:clavia/clavia.css ".main > .artifact-panel { grid-column: 3; }" | slice.chat-canvas-narrow-widths |
 | rule-differs:canvas.set-version.r.an-older-version-is-read-only.lb-1277 | rule-differs | canvas.set-version.r.an-older-version-is-read-only | Reading a version that is not the owner's latest makes the canvas read-only, and nothing more: When a person picks a version of the open playbook — from the version switcher in the header, or, for the owner on the full page, from the name menu's Versions — the system shall record it as the version being read, except that the owner's pick of the newest records the latest instead; and while the canvas reads anything other than the owner's latest, the system shall mark what the canvas draws read-only and shall show no banner, no way back and no restore beside it. | A playbook opened read-only shows no version mark in its header, and the Playbooks list's Clauses figure counts every clause row of the playbook rather than the published version's clauses, so it can differ from the version the person is shown (Atlas LB-1277) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const switcher = versions.length >= 2 && !open.published && (!full \|\| !owner)" | slice.lb-1277-read-only-playbook-shows-its-version |
 | rule-differs:canvas.set-version.r.an-older-version-is-read-only.no-banner-no-way-back | rule-differs | canvas.set-version.r.an-older-version-is-read-only | an older version is read-only and shows no banner, no way back and no restore beside it | an older version shows a 'Viewing vN · read-only' band with a Back to latest button under the canvas header (Atlas LB-1223, QA run 2026-11-28) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Back to latest" | slice.canvas-older-version-no-banner |

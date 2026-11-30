@@ -3252,6 +3252,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:canvas.r.on-a-narrow-window-it-covers-the-conversation.lb-1418",
+   "kind": "rule-differs",
+   "book_id": "canvas.r.on-a-narrow-window-it-covers-the-conversation",
+   "part": "part-1-chat",
+   "target_says": "Below 1000 pixels the canvas takes the whole view: While the window is 1000 pixels wide or less, the system shall give the canvas the whole main area and the conversation no width at all, whether or not anybody asked for full screen, so on a narrow window opening a canvas hides the conversation that is driving it.",
+   "code_does": "at 768 and 1024 px, while the playbook chat gate shows, the max-width 1000px rule gives the side view the whole main area and the conversation no width, so the gate is squeezed to about 67px and Clone sits under the side view (Atlas LB-1418, QA run 2026-11-28)",
+   "source": "fe:clavia/clavia.css \"grid-template-columns: 0 0 minmax(0, 1fr);\"",
+   "severity": "normal",
+   "slice": "slice.lb-1418-gate-side-view-steps-aside",
+   "feature": "feat.chat-canvas.scope.the-frame",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1418: read on origin/main 010d8f8d2; a code error found by the build loop from the ticket. Severity normal.",
+   "found_by": "build-loop LB-1418",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:canvas.r.on-a-narrow-window-it-covers-the-conversation.two-tracks-for-three-columns",
    "kind": "rule-differs",
    "book_id": "canvas.r.on-a-narrow-window-it-covers-the-conversation",

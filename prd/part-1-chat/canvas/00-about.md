@@ -842,8 +842,8 @@ not opened yet, with no control in sight until the show control is found again. 
 part-2-playbooks' to decide, which is why there is no question here; what is part-1's, and what this
 rule says, is that closing the canvas does not put it back.
 
-#### canvas.r.on-a-narrow-window-it-covers-the-conversation · Below 1000 pixels the canvas takes the whole view
-**While** the window is 1000 pixels wide or less, **the system shall** give the canvas the whole main area and the conversation no width at all, whether or not anybody asked for full screen, so on a narrow window opening a canvas hides the conversation that is driving it.
+#### canvas.r.on-a-narrow-window-it-covers-the-conversation · Below 1000 pixels the canvas takes the whole view, and a page drawn in the conversation's place keeps it
+**While** the window is 1000 pixels wide or less, **the system shall** give the canvas the whole main area and the conversation no width at all, whether or not anybody asked for full screen, so on a narrow window opening a canvas hides the conversation that is driving it; **and while** the window is that wide and the conversation's own column holds a page of the chat instead of the chat — the playbook chat gate, the no-access page, the loader that says it is opening the chat, or the page that says the chat could not be checked — **the system shall** give that page the whole main area and the docked side view no width at all, so the page a person is reading is never the thing pushed off screen, and the gate **shall** carry its own control that closes the docked side view, so the conversation can have the main area back without widening the window (dec.2026-11-30.the-narrow-gate-keeps-the-main-area).
 
 ```rule
 id: canvas.r.on-a-narrow-window-it-covers-the-conversation
@@ -851,15 +851,18 @@ ears: state
 uses: [canvas.f.width, canvas.f.expanded]
 cases: []
 states: [canvas.s.beside]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-30.the-narrow-gate-keeps-the-main-area
 questions: []
-examples: [canvas.x.on-a-narrow-window-it-covers-the-conversation]
-proofs: []
+examples: [canvas.x.on-a-narrow-window-it-covers-the-conversation, canvas.x.the-narrow-gate-keeps-the-main-area]
+proofs: [proof.canvas-a-narrow-window-keeps-a-page-of-the-chat-on-screen]
 sources:
   - fe:clavia/clavia.css "@media (max-width: 1000px) {"
   - fe:clavia/clavia.css "grid-template-columns: 0 minmax(0, 1fr)"
   - fe:clavia/clavia.css "grid-template-columns: minmax(0, 1fr) 7px var(--artifact-w)"
+  - fe:clavia/clavia.css "minmax(0, 1fr) 0 0"
+  - fe:clavia/playbooks/gateMainArea.ts "main.dataset.gate = 'on'"
+  - fe:clavia/playbooks/PlaybookChatGate.tsx "onClick={closeDock}"
 ```
 
 **What the narrow window changes and what it leaves alone.** The media rule replaces the three-column
@@ -872,6 +875,20 @@ pointer off it name the closed state and the full-screen state, and this is neit
 across the two lines).
 What a drag cannot do here is give the conversation its width back, because the layout at this width
 does not read the dragged width at all.
+**A page drawn in the conversation's place is the exception, and it is the point of the second half.**
+The gate, the no-access page, the loader and the page that says the chat could not be checked are drawn
+in the conversation's own column — there is no other room for them — so the rule above would have given
+them no width at all while the side view held the main area, and the gate's own Clone ended up under the
+side view with no way to press it. Each of them marks `.main` while it is showing
+(`fe:clavia/playbooks/gateMainArea.ts "main.dataset.gate = 'on'"`), and the same media rule gives that
+mark the conversation the whole main area and the docked side view no width
+(`fe:clavia/clavia.css "grid-template-columns: minmax(0, 1fr) 0 0"`, the rule
+`.main[data-artifact="open"][data-gate="on"]`). The gate also carries Close
+(`fe:clavia/playbooks/PlaybookChatGate.tsx "onClick={closeDock}"`), which closes the docked side view,
+so the conversation can have the main area back on the same narrow
+window (dec.2026-11-30.the-narrow-gate-keeps-the-main-area, engineering's decision on Atlas LB-1418).
+The mark lands with a layout effect, before the browser paints, so the gate is never drawn squeezed for
+a frame and then moved.
 
 ```example
 id: canvas.x.one-at-a-time
@@ -1056,6 +1073,24 @@ then:
   - the separator still takes a pointer and a drag can still be started, because neither rule that takes the pointer off it applies while the canvas is open and not full screen
   - the drag changes nothing that can be seen: the layout at this width does not read the dragged width, so the conversation stays at no width however far the separator is dragged
   - so the two cannot be shown together at this width, and nothing on screen says why
+proof: none
+```
+
+```example
+id: canvas.x.the-narrow-gate-keeps-the-main-area
+rules: [canvas.r.on-a-narrow-window-it-covers-the-conversation]
+case: n/a: an always-true rule, not a case
+states: [canvas.s.beside]
+given:
+  - the window is 768 pixels wide
+  - Ana may see playbook PB-1 but may not edit it, so its chat address shows her the page that says This chat is the owner's
+  - the playbook is docked beside that chat, as opening the chat docks it
+when: Ana opens /chat/pb-ses-<PB-1's key>
+then:
+  - the gate takes the whole main area, with its heading, its sentence and Clone on screen, and Clone can be pressed
+  - the docked side view is given no width at all, so the gate is not the thing pushed off screen
+  - the gate draws Close, and pressing it leaves nothing docked beside the chat: the conversation has the whole main area again
+  - the address does not change, and nothing anywhere records that the side view was closed
 proof: none
 ```
 
