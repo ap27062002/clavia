@@ -1119,6 +1119,43 @@ then:
 proof: none
 ```
 
+#### legal-request.r.the-page-reads-again-when-it-comes-back-into-view · The request page reads the request, its thread and its documents again whenever the window comes back into view
+**When** the browser window gets focus again, or the browser tab comes back into view, **the system shall** read the request, its thread and its documents again, at most once a second, whether or not an envelope on the request is out, so a note or any other change made in another tab shows as soon as the person looks at this one.
+
+```rule
+id: legal-request.r.the-page-reads-again-when-it-comes-back-into-view
+ears: event
+feature: feat.intake-work.scope.activity
+uses: [legal-request.f.envelopes, legal-activity.f.request-id, legal-document.f.versions]
+cases: [changed-while-open]
+states: [legal-request.s.new, legal-request.s.drafting, legal-request.s.negotiation, legal-request.s.waiting, legal-request.s.signature]
+status: decided
+decision: dec.2026-11-29.the-request-page-reads-again-when-it-comes-back-into-view
+questions: [q.legal-request-what-a-failed-re-read-on-return-shows, q.legal-request-unsaved-words-when-the-page-reads-again]
+examples: [legal-request.x.a-note-posted-in-another-tab-shows]
+proofs: [proof.the-page-reads-again-on-return]
+sources:
+  - pm:answers.md "yes: the page re-reads when the window gets focus again, and once a minute"
+  - fe:clavia/intake/readOnReturn.ts "window.addEventListener('focus', read)"
+  - fe:clavia/intake/RequestPage.tsx "readOnReturn(readEnvelopesAgain)"
+  - fe:clavia/intake/RequestPage.tsx "refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)"
+```
+
+```example
+id: legal-request.x.a-note-posted-in-another-tab-shows
+rules: [legal-request.r.the-page-reads-again-when-it-comes-back-into-view]
+case: changed-while-open
+states: []
+given:
+  - Grace has RQ-1973 open on its Activity tab in one tab of her browser, with no envelope on the request out
+  - Matt posts a note on RQ-1973 from a second tab
+when: Grace brings the first tab back to the front
+then:
+  - the first tab reads the request, its thread and its documents again and shows Matt's note, with no reload
+  - a bring-to-front inside a second of the last read starts no second read
+proof: proof.the-page-reads-again-on-return
+```
+
 #### legal-request.r.the-requester-view-waits-for-who-is-looking · The requester view waits for the request and for who is looking, and then draws everything at once
 **The system shall** show Loading your request… on the requester view until both the request and the signed-in session have answered, and then draw the page with its messages and shared documents filled as their reads answer, showing No messages yet and Nothing shared yet until they do; the only number it shows is the version number of each shared document's newest version.
 
@@ -4044,4 +4081,32 @@ level: edge
 who: [product]
 status: answered
 answer: the recommended option, written as legal-request.r.the-request-form-before-its-templates-are-read, Hitansh Chandra on 2026-11-27 - pm:answers.md "the form draws at once; the Our templates tile reads Loading templates… until the read answers, and its picker opens once it has; a failed read says The templates could not be loaded, with Try again, and Their paper still works"
+```
+
+```question
+id: q.legal-request-what-a-failed-re-read-on-return-shows
+blocks: [legal-request.r.the-page-reads-again-when-it-comes-back-into-view]
+ask: When the page reads the request, its thread and its documents again on returning to the tab, and that read fails while the page already shows the request, what does the page show? Nothing in the book says. The request read is the one piece that swaps the whole page instead of saying why beside what it already has, so a failure there can throw away a page the person is reading. Raised as a book gap in the PR that built the re-read (PR #1009 on Atlas LB-1349); the rule has no words for it and the build shows the request's own error state.
+options: [the page stays as it is and says the update could not be read, with Try again (recommended); the whole page is swapped for This request could not be loaded, with Back to Intake]
+recommended: the page stays as it is and says the update could not be read, with Try again
+default_if_no_answer: the page stays as it is and says the update could not be read, with Try again
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-unsaved-words-when-the-page-reads-again
+blocks: [legal-request.r.the-page-reads-again-when-it-comes-back-into-view]
+ask: When the page reads its documents again on returning to the tab while a person has unsaved words in the open document, whose words stay? The re-read brings the stored document back, and the book says nothing about a read landing under typing that has not been saved yet. Raised as a book gap in the PR that built the re-read (PR #1009 on Atlas LB-1349).
+options: [the typed words stay and their save goes ahead as usual (recommended); the read waits until nothing typed is unsaved]
+recommended: the typed words stay and their save goes ahead as usual
+default_if_no_answer: the typed words stay and their save goes ahead as usual
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```

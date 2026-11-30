@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.the-page-reads-again-when-it-comes-back-into-view.lb-1349",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.the-page-reads-again-when-it-comes-back-into-view",
+  "part": "part-4-requests",
+  "target_says": "The request page reads the request, its thread and its documents again whenever the window comes back into view: When the browser window gets focus again, or the browser tab comes back into view, the system shall read the request, its thread and its documents again, at most once a second, whether or not an envelope on the request is out, so a note or any other change made in another tab shows as soon as the person looks at this one.",
+  "code_does": "The request page mounts its window-focus and visibilitychange re-read only while an envelope is a pending draft or out, and calls it only when a read was skipped, so on a request with no pending envelope a note posted in another tab never shows (Atlas LB-1349)",
+  "source": "fe:clavia/intake/RequestPage.tsx \"if (!envelopePending) return\"",
+  "severity": "normal",
+  "slice": "slice.lb-1349-second-tab-note-shows",
+  "feature": "feat.intake-work.scope.activity",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1349: read on origin/main 9f4621e8a; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1349",
+  "hint": "",
+  "keep_near": ""
+ }
+]

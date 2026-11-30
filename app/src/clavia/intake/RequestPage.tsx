@@ -38,6 +38,7 @@ import { anchorableFor, makesOwnDocOnOpen, viewPane, wantsWords } from '@/clavia
 import { DOCUMENT_EDITING } from '@/clavia/intake/documentEditing'
 import { useDismissedWordTags } from '@/clavia/intake/wordTagPrompt'
 import { COMMENTS_POLL_MS, SIDE_PANE, pollReads, pollsComments, rowCommentsOpen, rowCommentsTab, selectionStartsComment } from '@/clavia/intake/commentWriting'
+import { readOnReturn } from '@/clavia/intake/readOnReturn'
 import { marksToAsk, restartQuestion, shouldAskRestart, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
 import { docsView } from '@/clavia/intake/docsView'
 import { wordVersionOf } from '@/clavia/intake/commentWays'
@@ -140,7 +141,6 @@ import {
   REQUEST_STAGE_LABEL,
   REQUEST_STATUS_LABEL,
   REQUEST_TYPE_LABEL,
-  SOURCE_LABEL,
   isManualSource,
   sourceLabel,
   statusLabel,
@@ -966,7 +966,7 @@ export default function RequestPage() {
   // own says what a user does, so the automation's default (`business`) stands.
   const { changeDealTeam, isPending: teamPending } = useChangeDealTeam()
   const addTeam = useMenuAnchor()
-  const { assign, isPending: assigning } = useAssign()
+  const { isPending: assigning } = useAssign()
 
   // One call at a time per control (LB-127, dec.2026-10-29.one-call-at-a-time-per-control, and
   // for the composer dec.2026-10-29.one-send-is-one-row): each control keeps its own busy state,
@@ -1576,31 +1576,27 @@ export default function RequestPage() {
     })
   }, [params, r?.id, r?.envelopes, requestKey, setParams, syncEnvelope, handToDocuSign, refresh, wayBack])
   // LB-620: signatures, declines and the signed copy reach our records from DocuSign's events with
-  // nobody on the page. While an envelope here is a draft or out, a visible page re-reads our
-  // records every 45 seconds and when it comes back into view; never DocuSign itself.
+  // nobody on the page. While an envelope here is a draft or out, a visible page also re-reads our
+  // records every 45 seconds; never DocuSign itself.
+  // LB-1349: whenever the window gets focus again or the tab comes back into view, the request,
+  // its activity and its documents are read again — envelope or not, once a second at most — so a
+  // note or a change made in another tab shows as soon as the person looks.
   const envelopePending = (r?.envelopes ?? []).some((e) => e.state === 'draft' || e.state === 'out')
   const lastEnvelopeRead = useRef(0)
-  // a read skipped while the tab was hidden, made when it comes back into view (LB-839)
-  const envelopeReadMissed = useRef(false)
   const readEnvelopesAgain = useCallback(() => {
-    if (document.visibilityState !== 'visible') {
-      envelopeReadMissed.current = true
-      return
-    }
+    // the 45-second timer and DocuSign's hint both land while the tab may be hidden; a hidden tab is
+    // not a read, and readOnReturn's listener reads once for the two when it is back in view
+    if (document.visibilityState !== 'visible') return
     if (Date.now() - lastEnvelopeRead.current < 1000) return
-    envelopeReadMissed.current = false
     lastEnvelopeRead.current = Date.now()
     refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
   }, [refresh])
   useEffect(() => {
-    if (!envelopePending) return
-    const timer = setInterval(readEnvelopesAgain, 45_000)
-    window.addEventListener('focus', readEnvelopesAgain)
-    document.addEventListener('visibilitychange', readEnvelopesAgain)
+    const timer = envelopePending ? setInterval(readEnvelopesAgain, 45_000) : undefined
+    const stop = readOnReturn(readEnvelopesAgain)
     return () => {
       clearInterval(timer)
-      window.removeEventListener('focus', readEnvelopesAgain)
-      document.removeEventListener('visibilitychange', readEnvelopesAgain)
+      stop()
     }
   }, [envelopePending, readEnvelopesAgain])
   // LB-839: once it has recorded a DocuSign change, DocuSign Event Apply sends
@@ -1613,17 +1609,6 @@ export default function RequestPage() {
   const changedTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const changedSince = useRef(0)
   useEffect(() => () => clearTimeout(changedTimer.current), [])
-  useEffect(() => {
-    const back = () => {
-      if (envelopeReadMissed.current) readEnvelopesAgain()
-    }
-    window.addEventListener('focus', back)
-    document.addEventListener('visibilitychange', back)
-    return () => {
-      window.removeEventListener('focus', back)
-      document.removeEventListener('visibilitychange', back)
-    }
-  }, [readEnvelopesAgain])
   useMqttSubscribe(r?.id ? `legal_request_changed_${r.id}` : undefined, () => {
     const now = Date.now()
     if (!changedSince.current) changedSince.current = now
@@ -2044,6 +2029,9 @@ export default function RequestPage() {
   // The version's rendered text, which is what a quote is searched in. Read back from the page
   // itself after it is drawn, so it matches what the reader sees whichever way it was drawn.
   const [verText, setVerText] = useState('')
+  // read after every render: the page's words change with no prop or state to name (a version drawn
+  // into the pane, an edit applied), so there is no dependency list that would not go stale
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const t = pageRef.current ? pageText(pageRef.current) : ''
     setVerText((prev) => (prev === t ? prev : t))

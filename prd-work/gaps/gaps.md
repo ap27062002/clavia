@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**742 confirmed, 0 still to check, 571 dropped.**
+**743 confirmed, 0 still to check, 571 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 727 |
+| normal | 728 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 371 |
+| rule-differs | 372 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -140,6 +140,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1311-name-kept-as-given | 1 |
 | slice.lb-1316-upload-md-no-description | 1 |
 | slice.lb-1348-cancelled-request-hides-tracker | 1 |
+| slice.lb-1349-second-tab-note-shows | 1 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
 | slice.lb-1367-view-count-keeps-its-room | 1 |
 | slice.lb-1368-submit-stays-off-until-closed | 1 |
@@ -472,7 +473,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 93 |
 | part-2-playbooks | 94 |
 | part-3-templates | 154 |
-| part-4-requests | 213 |
+| part-4-requests | 214 |
 | part-6-vault | 101 |
 | part-9-settings | 32 |
 | screens | 54 |
@@ -508,7 +509,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (727)
+## Confirmed: normal (728)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -1003,6 +1004,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.the-intake-list-counts-what-the-server-counts.count-moves-the-bar | rule-differs | legal-request.r.the-intake-list-counts-what-the-server-counts | while a view's first count read is still out its place beside the view's name says 0, and the number answers in that place | the count beside the view's name took only the width of its digits, so when 452 replaced the faint 0 the Status, Assigned to, Submitted by, Source and Due buttons moved right by about 17 px (Atlas LB-1367, QA run 2026-11-28) | fe:clavia/intake/IntakeListScreen.tsx "{n ?? last.current ?? 0}" | slice.lb-1367-view-count-keeps-its-room |
 | rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.back-drops-the-address | rule-differs | legal-request.r.the-intake-list-loads-in-three-reads | the Intake list keeps the view, the filters and the search in the address, so a link opens the same list | a row opens the request with no state and every way back (← Intake, Back to Intake, after a delete) goes to plain /intake, so the view, filters and search are lost | fe:clavia/intake/RequestPage.tsx "onClick={() => navigate('/intake')}" | slice.lb-898-intake-back-keeps-filters |
 | rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.clear-filters-keeps-the-scroll | rule-differs | legal-request.r.the-intake-list-loads-in-three-reads | It shall start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had | Clear filters (the toolbar button and the empty state's action) only takes the filters out of the address; the page's scroller keeps where the filtered list was scrolled, so the list does not start again at the top (Atlas LB-1205, QA run 2026-11-28) | fe:clavia/intake/IntakeListScreen.tsx "label: 'Clear filters'" | slice.lb-1205-clear-filters-goes-to-the-top |
+| rule-differs:legal-request.r.the-page-reads-again-when-it-comes-back-into-view.lb-1349 | rule-differs | legal-request.r.the-page-reads-again-when-it-comes-back-into-view | The request page reads the request, its thread and its documents again whenever the window comes back into view: When the browser window gets focus again, or the browser tab comes back into view, the system shall read the request, its thread and its documents again, at most once a second, whether or not an envelope on the request is out, so a note or any other change made in another tab shows as soon as the person looks at this one. | The request page mounts its window-focus and visibilitychange re-read only while an envelope is a pending draft or out, and calls it only when a read was skipped, so on a request with no pending envelope a note posted in another tab never shows (Atlas LB-1349) | fe:clavia/intake/RequestPage.tsx "if (!envelopePending) return" | slice.lb-1349-second-tab-note-shows |
 | rule-differs:legal-request.r.the-send-dialog-picks-documents-alone.collects-signers | rule-differs | legal-request.r.the-send-dialog-picks-documents-alone | the Send for signature dialog offers the documents and their versions and asks for no signer of any kind | the dialog drew a signer block, the other side editable and our side from Settings › Signing, and refused the send until every signer had a name and an email | fe:clavia/intake/SendForSignatureDialog.tsx "Nobody is set to sign for {company} yet." | slice.legal-request-send-hands-off-to-docusign |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.failure-buttons-left | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the system shall hand those documents to DocuSign, which makes a draft envelope for them, and shall take the person to DocuSign's own prepare-and-send page | when the handoff is refused (a picked version still has tracked changes), the dialog's working card shows the reason with Try again and Close at its bottom left, under the steps, not at the bottom right where the dialog's own Cancel and Open in DocuSign sit (Atlas LB-631); DocuSign is not opened before the check: since LB-616 the tab opens only once the draft exists | fe:clavia/clavia.css ".wc-actions { display: flex; gap: 8px; padding-left: 34px; }" | slice.send-signature-failure-buttons |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.opens-a-tab-before-the-draft | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the send hands the picked documents to DocuSign, which makes a draft envelope, and then takes the person to DocuSign's prepare page for that envelope | the press opened a blank tab at once, before any draft existed, and closed it again when the handoff failed, so the person was moved to an empty page and back to the request page before the error showed | fe:clavia/intake/SendForSignatureDialog.tsx "const tab = tabForDocuSign()" | slice.legal-request-docusign-opens-after-the-draft |

@@ -296,7 +296,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 66 | 1 | 84 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 67 | 1 | 86 |
 | [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](part-4-requests/legal-request/answer-an-edited-post.md) | legal-request.answer-an-edited-post | action | draft | 7 | 1 | 3 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 9 | 0 | 4 |
 | [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 14 | 0 | 8 |
@@ -1110,6 +1110,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The decided bar reaches New Chat, a conversation and Build with AI, with no Dictate yet](decisions/dec.2026-11-29.the-decided-bar-reaches-every-box.md) | dec.2026-11-29.the-decided-bar-reaches-every-box | decision | agreed | 0 | 0 | 0 |
 | [The model is given only what the person may open, for the run, and keeps nothing after it](decisions/dec.2026-11-29.the-model-sees-only-what-the-person-may-open.md) | dec.2026-11-29.the-model-sees-only-what-the-person-may-open | decision | agreed | 0 | 0 | 0 |
 | [A playbook chat's header carries an Open shortcut to the playbook beside it](decisions/dec.2026-11-29.the-playbook-chats-header-opens-its-playbook.md) | dec.2026-11-29.the-playbook-chats-header-opens-its-playbook | decision | agreed | 0 | 0 | 0 |
+| [The request page reads the request, its activity and its documents again whenever the window comes back into view](decisions/dec.2026-11-29.the-request-page-reads-again-when-it-comes-back-into-view.md) | dec.2026-11-29.the-request-page-reads-again-when-it-comes-back-into-view | decision | agreed | 0 | 0 | 0 |
 | [A skill's name and description boxes show how much they hold as the text nears the limit, and the three limits stand](decisions/dec.2026-11-29.the-skill-boxes-show-their-length.md) | dec.2026-11-29.the-skill-boxes-show-their-length | decision | agreed | 0 | 0 | 0 |
 | [A template's one share list is its conversation's chat share](decisions/dec.2026-11-29.the-template-share-list-is-the-chat-share.md) | dec.2026-11-29.the-template-share-list-is-the-chat-share | decision | agreed | 0 | 0 | 0 |
 | [A copy that cannot reach the clipboard says so, in the Publish dialog's URL row as in the Share dialog](decisions/dec.2026-11-29.the-url-copy-says-when-it-cannot-reach-the-clipboard.md) | dec.2026-11-29.the-url-copy-says-when-it-cannot-reach-the-clipboard | decision | agreed | 0 | 0 | 0 |
