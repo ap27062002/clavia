@@ -76,7 +76,7 @@ address — the comment above the test says in its own words that opening for an
 has not reached yet does not count as a move.
 
 #### canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list · Closing a playbook opened from a list goes back to the Playbooks list
-**When** a playbook that was opened full screen from a list or from its link is closed, by the Close control or by the back arrow, **the system shall** close the canvas and then navigate to the Playbooks list, so the way out of a canvas that took the window over is back to where it was opened from rather than to whatever is behind it.
+**When** a playbook that was opened full screen from a list is closed, by the Close control or by the back arrow, **the system shall** close the canvas and then navigate to the Playbooks list, so the way out of a canvas that took the window over is back to where it was opened from rather than to whatever is behind it.
 
 ```rule
 id: canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list
@@ -85,7 +85,7 @@ uses: [canvas.f.from-list]
 cases: []
 states: [canvas.s.full-screen, canvas.s.closed]
 status: decided
-decision: dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list
+decision: dec.2026-11-29.b-the-playbook-link-page-is-its-own-page
 questions: []
 examples: [canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list]
 proofs: []
@@ -290,7 +290,7 @@ canvas closed, which is said in the ripple row above and not repeated as a rule.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| canvas.close.t.close | screen.canvas.close | Close | on a playbook opened from a list or from its link it closes the canvas **and** goes to the Playbooks list, which the label does not say; on every other canvas it closes and goes nowhere. One label, two outcomes | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | no |
+| canvas.close.t.close | screen.canvas.close | Close | on a playbook opened from a list it closes the canvas **and** goes to the Playbooks list, which the label does not say; on every other canvas it closes and goes nowhere. One label, two outcomes | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | no |
 | canvas.close.t.back | screen.canvas.back | Back to Playbooks | true, and it does exactly what the Close control beside it does on the same canvas | canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list | yes |
 | canvas.close.t.route-change | screen.canvas.route-change | nothing: no label, no message and no warning — the canvas is simply not there any more | the canvas closes on every move to another page, including the one a card in the conversation starts. Nothing says it is about to happen and nothing says it has | canvas.close.r.any-route-change-closes-it | no |
 | canvas.close.t.escape | screen.canvas.escape | nothing: the key has no label anywhere on screen | Escape leaves full screen and then closes, on a playbook canvas only. A request canvas does not answer the key, and nothing says which of the two the person has. Under canvas.r.escape-answers-nothing the key is to do nothing on either, so there will be nothing to say and this row's mismatch goes by the behaviour going rather than by any words changing | canvas.r.escape-answers-nothing | no |

@@ -1,6 +1,6 @@
 # QA cases
 
-Made by `qa_cases.py index` on 2026-11-30 16:50 UTC. Do not edit by hand.
+Made by `qa_cases.py index` on 2026-11-30 17:01 UTC. Do not edit by hand.
 2476 cases over 40 features.
 
 ## Ask Clavia (`feat.chat-ask`, part-1-chat)
@@ -79,7 +79,7 @@ Made by `qa_cases.py index` on 2026-11-30 16:50 UTC. Do not edit by hand.
 | id | category | state | title | actor | review | severity | status |
 |---|---|---|---|---|---|---|---|
 | qa.access.chat-canvas.browser-back-from-the-conversation-reopens-over-the-list | access | back | Browser Back from the playbook's conversation goes to /playbooks/<key> and opens the playbook full screen over the list again | actor.lawyer | bug | Normal | active |
-| qa.access.chat-canvas.details-link-closes-to-the-list | access | deep-link | A playbook opened from its link /playbooks/<name>/details closes back to the Playbooks list | actor.lawyer | bug | Normal | active |
+| qa.access.chat-canvas.details-link-closes-to-the-list | access | deep-link | A playbook opened from its link /playbooks/<name>/details is a page of its own with Home, and Home goes to the Playbooks list | actor.lawyer | bug | Normal | active |
 | qa.access.chat-canvas.wide-window-limits-hold | access | large-input | On a 2560-pixel window the drag still stops at 380 for the canvas and 360 for the conversation | actor.lawyer | bug | Normal | active |
 | qa.access.chat-canvas.frame-moves-work-offline | access | offline | Offline, the line still drags, full screen still flips and Close still closes, because none of them call anything | actor.lawyer | bug | Normal | active |
 | qa.access.chat-canvas.reload-drops-full-screen | access | reload | A reload of the playbook's conversation while full screen brings the playbook back beside the conversation, not full screen, at the default width | actor.lawyer | bug | Normal | active |
@@ -420,7 +420,7 @@ Made by `qa_cases.py index` on 2026-11-30 16:50 UTC. Do not edit by hand.
 | qa.ui.part-2-playbooks-screens.create-sharepoint-unavailable | ui | error | With the organization's SharePoint giving no token, the + menu greys its row as SharePoint isn’t available | actor.lawyer | pm | Normal | active |
 | qa.ui.part-2-playbooks-screens.blocked-keyboard | ui | keyboard | Tab reaches Back to artifacts and Enter on it opens the Playbooks list | actor.lawyer | bug | Normal | active |
 | qa.ui.part-2-playbooks-screens.create-keyboard-back | ui | keyboard | Tab reaches the Playbooks button and Enter on it goes back to the list | actor.lawyer | bug | Normal | active |
-| qa.ui.part-2-playbooks-screens.details-home-goes-where | ui | keyboard | Home on a link page opened by its address, pressed by keyboard, goes to the Playbooks list as canvas.close says | actor.lawyer | bug | Normal | active |
+| qa.ui.part-2-playbooks-screens.details-home-goes-where | ui | keyboard | Home on a link page opened by its address, pressed by keyboard, goes to the Playbooks list | actor.lawyer | bug | Normal | active |
 | qa.ui.part-2-playbooks-screens.blocked-not-before-read | ui | loading | While the link page's read is held, the no-access page is not drawn yet and no playbook text shows | actor.requester | bug | Privacy | active |
 | qa.ui.part-2-playbooks-screens.comments-loading | ui | loading | While the first comments read is held the panel says Loading the comments… | actor.lawyer | bug | Normal | active |
 | qa.ui.part-2-playbooks-screens.blocked-narrow | ui | narrow | The blocked page fits at 1024 and 768 wide with its button whole | actor.lawyer | pm | Normal | active |

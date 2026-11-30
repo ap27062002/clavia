@@ -24,8 +24,8 @@ old_ids: []
 
 ## 1. What it does
 Puts a playbook in the canvas: beside a conversation when it is opened from a turn's card or the
-thread header's shortcut, or full screen over a list when it is opened from the Playbooks address,
-from the playbook's link or from a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
+thread header's shortcut, or full screen over a list when it is opened from the Playbooks address
+or from a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
 from a list, and it always starts at the latest version. What the panel then draws is the live
 playbook editor, which is part-2-playbooks and not written.
 
@@ -83,7 +83,7 @@ their own newest sees no mark at all, since the newest is what they edit. A play
 been published is read as the live draft by anyone let in, so its mark is the draft's own number.
 
 #### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
-**When** a playbook is opened from the Playbooks address, from its link `/playbooks/<name>/details`, or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted from this list, and the list still hides it, **then the system shall** not open it and shall go to the Playbooks list instead. A delete has had no Undo since 2026-11-14 (feat.playbooks-archive-and-delete.scope.undo).
+**When** a playbook is opened from the Playbooks address or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted from this list, and the list still hides it, **then the system shall** not open it and shall go to the Playbooks list instead. A delete has had no Undo since 2026-11-14 (feat.playbooks-archive-and-delete.scope.undo).
 
 ```rule
 id: canvas.open-playbook.r.a-list-opens-it-full-screen
@@ -92,7 +92,7 @@ uses: [canvas.f.from-list, canvas.f.expanded]
 cases: []
 states: [canvas.s.full-screen]
 status: today
-decision: none
+decision: dec.2026-11-29.b-the-playbook-link-page-is-its-own-page
 questions: []
 examples: [canvas.open-playbook.x.a-list-opens-it-full-screen]
 proofs: []

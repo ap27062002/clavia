@@ -2020,8 +2020,8 @@
    "feature": "feat.chat-canvas",
    "action": "canvas.close",
    "state": "deep-link",
-   "title": "A playbook opened from its link /playbooks/<name>/details closes back to the Playbooks list",
-   "description": "The book says a playbook opened from its link closes to the list like one opened from it. The code draws the link page with no Close and Home as the way out; a mismatch is a book-or-code finding. Reviewer: the old code oracle (app/src/clavia/artifact/artifactStore.ts \"no close or full-screen buttons; Home is the way out\") said what the code does against the book; replaced by canvas.open-playbook.r.a-list-opens-it-full-screen. Note screen.playbook-details-page (part-2) calls the link page 'a page of its own with no rail', which may disagree with the canvas rules.",
+   "title": "A playbook opened from its link /playbooks/<name>/details is a page of its own with Home, and Home goes to the Playbooks list",
+   "description": "The book settled on 2026-11-29 (dec.2026-11-29.b-the-playbook-link-page-is-its-own-page, Atlas LB-1168) that a playbook's link page is a page of its own with Home, not a canvas a list opened: the canvas rules that speak of a playbook opened from a list no longer name it, so no Close and no Full screen control is drawn there. Home itself goes to the Playbooks list, which dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list settles and the code does. Reviewer: the old code oracle (app/src/clavia/artifact/artifactStore.ts \"no close or full-screen buttons; Home is the way out\") said what the code does; the book's own words now say the same.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as a lawyer (actor.lawyer) through the driver's login command",
@@ -2031,23 +2031,23 @@
    "steps": [
     "publish the playbook with the link name 'qa-test-only-chat-canvas-pb-1'",
     "in a new tab open /playbooks/qa-test-only-chat-canvas-pb-1/details",
-    "read the header's controls (aria-label and title), then press the control whose aria-label is 'Close'"
+    "read the header's controls (aria-label and title), then press the control whose aria-label is 'Home'"
    ],
    "expected": [
-    "screen: the playbook fills the main area (full screen) and its header holds a control whose aria-label reads exactly 'Close' and no control reading 'Full screen' or 'Exit full screen'",
-    "screen: after the press on Close the address is /playbooks, the Playbooks list shows, and no canvas is open",
-    "fail if: there is no Close, the header draws Full screen, or Close lands anywhere but /playbooks"
+    "screen: the link page shows the published playbook and its header holds a control whose aria-label reads exactly 'Home', with no control reading 'Close', 'Full screen' or 'Exit full screen'",
+    "screen: after the press on Home the address is /playbooks, the Playbooks list shows, and no canvas is open",
+    "fail if: the header draws Close, Full screen or Exit full screen, there is no Home, or Home lands anywhere but /playbooks"
    ],
    "oracle": [
     {
      "kind": "book",
-     "ref": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
-     "quote": "opened full screen from a list or from its link"
+     "ref": "canvas.open-playbook.r.a-list-opens-it-full-screen",
+     "quote": "opened from the Playbooks address or from a project page's own item"
     },
     {
      "kind": "book",
-     "ref": "canvas.open-playbook.r.a-list-opens-it-full-screen",
-     "quote": "open it full screen over the list and mark it as having come from a list"
+     "ref": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+     "quote": "a playbook that was opened full screen from a list is closed"
     }
    ],
    "covers_proof": [],

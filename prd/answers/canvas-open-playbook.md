@@ -22,8 +22,8 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## 1. What it does
 
 Puts a playbook in the canvas: beside a conversation when it is opened from a turn's card or the
-thread header's shortcut, or full screen over a list when it is opened from the Playbooks address,
-from the playbook's link or from a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
+thread header's shortcut, or full screen over a list when it is opened from the Playbooks address
+or from a project page's own item. It writes the kind, the handle, the page it belongs to and whether it came
 from a list, and it always starts at the latest version. What the panel then draws is the live
 playbook editor, which is part-2-playbooks and not written.
 
@@ -42,7 +42,7 @@ playbook editor, which is part-2-playbooks and not written.
 - Example canvas.open-playbook.x.always-starts-at-the-latest-version: Given playbook PB-1 is in the canvas and Priya has picked version 3 of its five from the version menu; the same conversation has a later turn carding playbook PB-2. When Priya clicks the card for PB-2. Then PB-2 opens at its own latest version; the read-only mark that version 3 of PB-1 put on the canvas is gone; nothing remembers that PB-1 was being read at version 3; read back: the version tag on PB-2's header reads PB-2's newest version number.
 
 #### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
-**When** a playbook is opened from the Playbooks address, from its link `/playbooks/<name>/details`, or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted from this list, and the list still hides it, **then the system shall** not open it and shall go to the Playbooks list instead. A delete has had no Undo since 2026-11-14 (feat.playbooks-archive-and-delete.scope.undo).
+**When** a playbook is opened from the Playbooks address or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted from this list, and the list still hides it, **then the system shall** not open it and shall go to the Playbooks list instead. A delete has had no Undo since 2026-11-14 (feat.playbooks-archive-and-delete.scope.undo).
 - Status: today.
 - Example canvas.open-playbook.x.a-list-opens-it-full-screen: Given Priya is on the Playbooks list. When Priya opens playbook PB-1, so the address becomes `/playbooks/PB-1`. Then PB-1 fills the view, with the list behind it; the header shows a back arrow rather than the playbook mark, and Close goes back to the Playbooks list; the full-screen control is not on the header at all, because the canvas is already full screen and came from a list; Priya owns PB-1, so Edit with Chat is there instead; read back: reloading `/playbooks/PB-1` opens PB-1 full screen over the list again.
 

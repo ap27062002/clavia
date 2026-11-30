@@ -1282,8 +1282,8 @@
    "screen": "screen.playbook-details-page",
    "action": "canvas.close",
    "state": "keyboard",
-   "title": "Home on a link page opened by its address, pressed by keyboard, goes to the Playbooks list as canvas.close says",
-   "description": "The book points Home at canvas.close, whose rule sends a playbook opened from its link back to the Playbooks list; the code sends Home to the start page. One of the two must change. Old code oracle kept for the trail: app/src/clavia/artifact/viewers/PlaybookArtifact.tsx \"the link page's Back returns to the list that opened it; its Home to the start\" says what the code does today, not what is right; the book's canvas.close rule decides it.",
+   "title": "Home on a link page opened by its address, pressed by keyboard, goes to the Playbooks list",
+   "description": "The book points the link page's Home at the Playbooks list (dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list, Atlas LB-1335), and since 2026-11-29 the link page is a page of its own with Home rather than a canvas a list opened (dec.2026-11-29.b-the-playbook-link-page-is-its-own-page, Atlas LB-1168). Old code oracle kept for the trail: app/src/clavia/artifact/viewers/PlaybookArtifact.tsx \"the link page's Back returns to the list that opened it; its Home to the start\" says what the code did then; both decisions now decide it.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as actor.lawyer through the driver's login command",
@@ -1302,8 +1302,8 @@
    "oracle": [
     {
      "kind": "book",
-     "ref": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
-     "quote": "opened full screen from a list or from its link is closed"
+     "ref": "dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list",
+     "quote": "the Playbooks list, as one opened from a list does, so a full-screen canvas always leaves to the list"
     }
    ],
    "covers_proof": [],

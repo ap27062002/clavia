@@ -1,0 +1,191 @@
+{
+ "slice": "slice.lb-1168-link-page-is-its-own-page",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-30T14:43:39Z",
+ "seeds": [
+  "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+  "canvas.close.t.close",
+  "canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen",
+  "canvas.open-playbook.r.a-list-opens-it-full-screen",
+  "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+  "canvas.close.t.close",
+  "canvas.open-playbook.r.a-list-opens-it-full-screen",
+  "canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+    "thing of canvas.close.t.close",
+    "thing of canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen",
+    "thing of canvas.open-playbook.r.a-list-opens-it-full-screen"
+   ]
+  },
+  {
+   "id": "canvas.close",
+   "kind": "action",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "action of canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+    "action of canvas.close.t.close"
+   ]
+  },
+  {
+   "id": "canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.close.t.back",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "names canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.close.t.close",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "names canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list",
+   "kind": "example",
+   "page": "part-1-chat/canvas/close.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.f.expanded",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen",
+    "named by canvas.open-playbook.r.a-list-opens-it-full-screen"
+   ]
+  },
+  {
+   "id": "canvas.f.from-list",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+    "named by canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen",
+    "named by canvas.open-playbook.r.a-list-opens-it-full-screen"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook",
+   "kind": "action",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "action of canvas.open-playbook.r.a-list-opens-it-full-screen"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook.r.a-list-opens-it-full-screen",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook.x.a-list-opens-it-full-screen",
+   "kind": "example",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "named by canvas.open-playbook.r.a-list-opens-it-full-screen"
+   ]
+  },
+  {
+   "id": "canvas.s.closed",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "canvas.s.full-screen",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list",
+    "named by canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen",
+    "named by canvas.open-playbook.r.a-list-opens-it-full-screen"
+   ]
+  },
+  {
+   "id": "canvas.set-expanded",
+   "kind": "action",
+   "page": "part-1-chat/canvas/set-expanded.md",
+   "why": [
+    "action of canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen"
+   ]
+  },
+  {
+   "id": "canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-expanded.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.set-expanded.t.missing-on-a-list-canvas",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/set-expanded.md",
+   "why": [
+    "names canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen"
+   ]
+  },
+  {
+   "id": "canvas.set-expanded.x.a-playbook-opened-from-a-list-can-never-leave-full-screen",
+   "kind": "example",
+   "page": "part-1-chat/canvas/set-expanded.md",
+   "why": [
+    "named by canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen"
+   ]
+  },
+  {
+   "id": "dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list.md",
+   "why": [
+    "named by canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list"
+   ]
+  },
+  {
+   "id": "dec.2026-11-29.b-the-playbook-link-page-is-its-own-page",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-29.b-the-playbook-link-page-is-its-own-page.md",
+   "why": [
+    "named by canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen",
+    "named by canvas.open-playbook.r.a-list-opens-it-full-screen"
+   ]
+  },
+  {
+   "id": "q.canvas-a-list-canvas-can-never-leave-full-screen",
+   "kind": "question",
+   "page": "part-1-chat/canvas/set-expanded.md",
+   "why": [
+    "named by canvas.set-expanded.r.a-playbook-opened-from-a-list-can-never-leave-full-screen"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
