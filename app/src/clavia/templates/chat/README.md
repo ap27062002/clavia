@@ -21,7 +21,23 @@ pages (on branch `worktree-templates-next-step`). Prototype screens: `prototype/
   how a pending set is found (`pendingClarifications`) and rendered.
 - **Copilot (agent) cards** drawn by the platform are restyled after render by DOM matching:
   `chat/PlaybookCards.tsx` (subtitle `Playbook · vN`) portals Clavia's own mark and click into the card. A
-  template card from a real agent will need the same (`Template · vN`) — not built.
+  template card from a real agent will need the same (`Template · Version N`) — not built.
+
+## How the template chat is drawn (matched to the prototype, Dec 2026)
+
+- **Cards rise above the ask box.** `TemplateChatThread` hands `ThreadView` one dock: the waiting card
+  (`QuestionCard`, `GroupingCard`, `BlanksCard`) on top, `TemplateAskBox` under it. What is typed while a card
+  waits goes to the card's flow in `api/chat.ts` (typed answer, "skip", "Go with your recommendations").
+- **A question opens on its Recommended option, else its first** (prototype `def ?? 0`).
+- **Answers read back as the person's message**, one line each, `"<Short>: <answer>"` (`answerLines`); the
+  short name comes from the question id (`governing-law` → "Governing law").
+- **Files in an ask box** are the composer's `.modechip` pills (`marks.tsx` `FileChip`); in the dialogs each file
+  is a paper tile with a doc/pdf badge (`FileTile`) and the source's mark at its corner.
+- **Menus** come from `sourceMenu` in `marks.tsx`: Upload files / From Computer, the Repository (rail mark), and
+  each connected app with its logo (SharePoint only today).
+- **The template card** in a reply reads `Template · Version N`.
+- **Beside the chat** (`EditWithChatPanel`) the panel header carries the template mark; `BesideChat` (`beside.ts`)
+  tells the page it is beside its conversation, so Edit with Chat hides there.
 - **Beside the chat** (the template as an artifact, the Playbook way): the canvas column is
   `clavia/artifact/ArtifactPanel.tsx` + `artifactStore.ts`; a viewer is one member of `ArtifactState`
   (`artifact/types.ts`) + one case in `getArtifactState.ts` + one viewer. Templates has **no canvas type yet**:
@@ -31,12 +47,14 @@ pages (on branch `worktree-templates-next-step`). Prototype screens: `prototype/
 
 | file | what | status |
 |---|---|---|
-| `CreateNewTemplatePage.tsx` | Describe = the Create New Template page (route `/templates/new`) | stub |
-| `UploadTemplatesDialog.tsx` | Upload Templates dialog (also files dropped on the list) | stub |
-| `ExtractDialog.tsx` | Extract from Signed Contracts dialog | stub |
-| `EditWithChatButton.tsx` | Edit with Chat in the template page header | stub (shows when `can('edit-with-chat')`) |
-| `EditWithChatPanel.tsx` | the conversation beside a template | stub |
+| `CreateNewTemplatePage.tsx` | Describe = the Create New Template page (route `/templates/new`) | built |
+| `UploadTemplatesDialog.tsx` | Upload Templates dialog (also files dropped on the list) | built |
+| `ExtractDialog.tsx` | Extract from Signed Contracts dialog | built |
+| `EditWithChatButton.tsx` | Edit with Chat in the template page header | built (shows when `can('edit-with-chat')`, or the server's rights say change) |
+| `EditWithChatPanel.tsx` | the conversation beside a template | built |
 | `TemplateAskBox.tsx` | the ask box under a template chat: words, and Add (+) to attach a file whose wording is used | built |
-| `BlanksCard.tsx` | the blanks / placeholders card (Upload, Extract, Describe with a filled file) | stub |
+| `BlanksCard.tsx` | the blanks / placeholders card (Upload, Extract, Describe with a filled file) | built |
+
+`marks.tsx` holds the shared glyphs, chips, tiles and source menus; `beside.ts` the beside-chat context.
 
 API: `templates/api/chat.ts` (canned results that create or change a Draft).

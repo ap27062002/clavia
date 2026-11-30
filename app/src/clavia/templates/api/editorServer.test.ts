@@ -750,3 +750,19 @@ describe('fourth review of #1045 (LB-1557 to LB-1560)', () => {
     expect(server.doc.blocks[2]!.md).toBe('Each party keeps it secret for {{term}} and a day.')
   })
 })
+
+describe('a refused save says what was typed in words a person reads (legal-template.update.r.a-save-and-its-suggestion-marks-land-together)', () => {
+  it('a placeholder in the words said back is the field’s name in the template’s style, never its {{key}}', async () => {
+    server.docRefusal = { ok: false, status: 502, error: 'The document service did not answer.' }
+    await expect(updateBlock(ID, 1, 'Made with {{counterparty}} today.')).rejects.toMatchObject({
+      message: 'The document service did not answer. What you typed: “Made with [Counterparty] today.”',
+    })
+    expect(clashSaid('With {{counterparty}}.', undefined, ID)).toBe(`${CHANGED_FIRST} What you typed: “With [Counterparty].”`)
+  })
+
+  it('a call that never reached the server (the browser’s “Failed to fetch”) says the service did not answer', async () => {
+    bindTemplateDoc(() => Promise.reject(new TypeError('Failed to fetch')))
+    const e = await updateBlock(ID, 2, 'My words.').catch((x: Error) => x)
+    expect((e as Error).message).toBe('The template wording service did not answer. What you typed: “My words.”')
+  })
+})

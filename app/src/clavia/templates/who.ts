@@ -63,7 +63,9 @@ export const mayManage = (t: Template, p: TemplatePerson | undefined) => isOwner
 export const isReadOnly = (t: Template, viewingOlder = false) => t.status === 'archived' || viewingOlder
 /** legal-template.c.wording-is-edited-in-word (an empty setting counts as Clavia; Word counts as Clavia while the
  *  SharePoint connection is down: legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint) */
-export const isWordMode = (settings: TemplateStore['settings']) => settings.templateEditMode === 'word' && settings.sharePointConnected !== false
+/** legal-template.c.wording-is-edited-in-word: the mode follows the setting, even while SharePoint is down
+ * (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint) */
+export const isWordMode = (settings: TemplateStore['settings']) => settings.templateEditMode === 'word'
 /** legal-template.c.may-change, without the read-only half */
 export const mayChangeRole = (t: Template, p: TemplatePerson | undefined) => isOwner(t, p) || isLegalAdmin(p) || shareRoleOf(t, p) === 'editor'
 /** legal-template.c.may-comment */

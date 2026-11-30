@@ -397,7 +397,6 @@ function countLine(qs: CardQuestion[], verb = 'draft it'): string {
   return `${head} ${lead}; skip the rest and they stay as fields.`
 }
 
-const optionFor = (q: CardQuestion, answer: string | null | undefined) => (answer == null ? undefined : q.options.find((o) => o.label === answer))
 const recommendedOf = (q: CardQuestion) => q.options.find((o) => o.recommended)?.label ?? null
 
 /* ================================================================== Describe */
@@ -1485,6 +1484,19 @@ export async function sendInTemplateChat(chatId: string, text: string, besideId?
 
 /* ================================================================== Edit with Chat */
 
+/**
+ * Who may send in a template's conversation, as the server's rights say for a template the server read (the page's
+ * rightsSay 'edit-with-chat'), set by the chat screen that read them; a template only the store holds keeps who.ts
+ * (legal-template.start-editing-with-chat.r.who-may-send).
+ */
+const serverSends = new Map<string, boolean>()
+export function setServerMaySend(templateId: string, may: boolean | undefined) {
+  if (may === undefined) serverSends.delete(templateId)
+  else serverSends.set(templateId, may)
+}
+const maySend = (t: Template) => serverSends.get(t.id) ?? can('edit-with-chat', t, viewerNow())
+
+
 const sectionOf = (blocks: TemplateBlock[], i: number): string => {
   for (let k = i; k >= 0; k--) if ('h' in blocks[k]!) return (blocks[k] as { h: string }).h
   return 'the opening'
@@ -1548,7 +1560,7 @@ export async function startEditingWithChat(id: string, askText: string, chatId?:
   const t = need(id)
   if (t.status === 'archived') throw new TemplateError('read-only', 'This template is archived. Restore it to a draft to change it.', 'legal-template.edit-with-chat-land-the-change.r.an-archived-template-takes-no-change')
   // Word mode does not stop the chat: it is how content changes in Clavia (edit-with-chat-land-the-change.r.works-in-both-edit-modes)
-  if (!can('edit-with-chat', t, viewerNow())) throw new TemplateError('not-allowed', 'You can comment on this template but not change it.', 'legal-template.start-editing-with-chat.r.who-may-send')
+  if (!maySend(t)) throw new TemplateError('not-allowed', 'You can comment on this template but not change it.', 'legal-template.start-editing-with-chat.r.who-may-send')
   const said = askText.trim()
   if (!said && !files.length) throw new TemplateError('empty', 'Say what to change.', 'legal-template.edit-with-chat-answer-other-asks.r.ask-not-understood')
   for (const f of files) if (!fileKindOf(f.name)) throw new TemplateError('empty', 'Only PDF, DOC or DOCX files can be added', 'legal-template.describe-name-and-use-files.r.only-pdf-doc-docx')
@@ -1975,7 +1987,7 @@ function editAnswer(r: Run, answers: Record<string, string | null>): ChatTurn {
 export async function startReworkingWithChat(id: string, askText: string, chatId?: string): Promise<ChatTurn> {
   const t = need(id)
   if (t.status === 'archived') throw new TemplateError('read-only', 'This template is archived. Restore it to a draft to change it.', 'legal-template.edit-with-chat-land-the-change.r.an-archived-template-takes-no-change')
-  if (!can('edit-with-chat', t, viewerNow())) throw new TemplateError('not-allowed', 'You can comment on this template but not change it.', 'legal-template.start-editing-with-chat.r.who-may-send')
+  if (!maySend(t)) throw new TemplateError('not-allowed', 'You can comment on this template but not change it.', 'legal-template.start-editing-with-chat.r.who-may-send')
   const r = editRun(chatId, t)
   if (chatId && !t.chatId) store().update(id, { chatId })
   const turn = reworkTurn(r, t, askText.trim())

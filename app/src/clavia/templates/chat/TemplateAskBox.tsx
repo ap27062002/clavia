@@ -9,25 +9,10 @@ import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
 import { askSendOn } from '@/clavia/templates/chat/chatKeys'
+import { FileChip, PLUS_19, SEND_16 } from '@/clavia/templates/chat/marks'
 import '@/clavia/templates/chat/chat.css'
 
-const PLUS = (
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-)
-const SEND = (
-  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" />
-  </svg>
-)
-const X = (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-    <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-  </svg>
-)
-
-export default function TemplateAskBox({ busy, onSend }: { busy: boolean; onSend: (text: string, files: ChatFile[]) => boolean | void }) {
+export default function TemplateAskBox({ busy, onSend, placeholder }: { busy: boolean; onSend: (text: string, files: ChatFile[]) => boolean | void; placeholder?: string }) {
   const [text, setText] = useState('')
   const [files, setFiles] = useState<ChatFile[]>([])
   const input = useRef<HTMLInputElement>(null)
@@ -40,6 +25,8 @@ export default function TemplateAskBox({ busy, onSend }: { busy: boolean; onSend
       return [...have, ...r.kept]
     })
   const send = () => {
+    // while Clavia is still working nothing is sent: the words stay, and Send comes back on when the reply ends
+    // (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box; askSendOn holds busy)
     if (!ready) return
     if (onSend(text.trim(), files) === false) return
     setText('')
@@ -47,25 +34,17 @@ export default function TemplateAskBox({ busy, onSend }: { busy: boolean; onSend
   }
 
   return (
-    <div className="ask ask-mini tc-ask tc-ask-chat">
+    <div className={`ask ask-mini tc-ask-chat${files.length ? ' hasmode' : ''}`}>
       {files.length > 0 && (
-        <div className="tc-chips">
+        <div className="modebar">
           {files.map((f) => (
-            <span key={f.name} className="tc-chip" title={f.name}>
-              <span className={`tc-tile is-${/\.pdf$/i.test(f.name) ? 'pdf' : 'doc'}`} aria-hidden="true">
-                {/\.pdf$/i.test(f.name) ? 'PDF' : 'DOC'}
-              </span>
-              <span className="tc-chip-n">{f.name}</span>
-              <button className="tc-chip-x" type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((all) => all.filter((x) => x.name !== f.name))}>
-                {X}
-              </button>
-            </span>
+            <FileChip key={f.name} name={f.name} onRemove={() => setFiles((all) => all.filter((x) => x.name !== f.name))} />
           ))}
         </div>
       )}
       <textarea
         aria-label="Write a message"
-        placeholder="Write a message…"
+        placeholder={placeholder ?? 'Write a message…'}
         rows={1}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -80,12 +59,11 @@ export default function TemplateAskBox({ busy, onSend }: { busy: boolean; onSend
         <span className="plus">
           {/* Add: the + with no label, its tooltip "Add" (screen.composer.add) */}
           <button className="iconbtn" type="button" aria-label="Add" title="Add" onClick={() => input.current?.click()}>
-            {PLUS}
+            {PLUS_19}
           </button>
         </span>
-        <span className="pb-grow" />
-        <button className="tc-send" type="button" aria-label="Send" title="Send" disabled={!ready} onClick={send}>
-          {SEND}
+        <button className="send" type="button" aria-label="Send message" title="Send message" disabled={!ready} onClick={send}>
+          {SEND_16}
         </button>
       </div>
       <input

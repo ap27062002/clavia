@@ -51,30 +51,30 @@ export default function CloneDialog({ of, taken, onClose }: { of: { id: string; 
   }, [])
 
   return (
-    <ClaviaDialog label="Clone template" className="pb-confirm pb-rename" onClose={onClose} busy={busy}>
+    <ClaviaDialog label="Clone template" className="pb-confirm tpl-clone" onClose={onClose} busy={busy}>
       {(close) => (
         <>
           <h2 className="pb-dlg-t">Clone template</h2>
-          <label className="pb-confirm-lead" htmlFor="tl-clone-name">
-            Name
+          {/* the prototype's tplCloneDialog: one field under the title, its label above it */}
+          <label className="tpl-clone-l">
+            <span>Name</span>
+            <input
+              ref={selectOnOpen}
+              className="tpl-clone-in"
+              type="text"
+              value={name}
+              aria-label="Name of the clone"
+              spellCheck={false}
+              disabled={busy}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  void run(close)
+                }
+              }}
+            />
           </label>
-          <input
-            id="tl-clone-name"
-            ref={selectOnOpen}
-            className="pb-rename-in"
-            type="text"
-            value={name}
-            aria-label="Name"
-            spellCheck={false}
-            disabled={busy}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                void run(close)
-              }
-            }}
-          />
           {refused && (
             <p className="pb-confirm-lead" role="alert" style={{ color: 'var(--danger, #B4472F)' }}>
               {refused}

@@ -1,9 +1,9 @@
 /* The Templates list's own pieces the shared clavia.css does not have yet, ported from the prototype's
    modules.css (the Templates list of 19-20 Nov): + Add, the right-hand tools (Group By, Columns), grouped
    headings, the Columns card, the Group By card and the custom range calendar. Area A (feat.templates-list). */
-.mx-dd-add { gap: 5px; padding: 0 10px 0 8px; color: var(--text-faint); }
-.mx-dd-add svg { width: 14px; height: 14px; }
-.mx-dd-add:hover, .mx-dd-add[aria-expanded="true"] { color: var(--text); }
+.tl-list .mx-drops .mx-dd.mx-dd-add { gap: 5px; padding: 0 10px 0 8px; color: var(--text-faint); }
+.tl-list .mx-drops .mx-dd-add svg { width: 14px; height: 14px; }
+.tl-list .mx-drops .mx-dd.mx-dd-add:hover, .tl-list .mx-drops .mx-dd.mx-dd-add[aria-expanded="true"] { color: var(--text); }
 .mx-dd.is-new { animation: mxDdIn 220ms cubic-bezier(.2,0,0,1) backwards; }
 @keyframes mxDdIn { from { opacity: 0; transform: translateX(-6px); } }
 
@@ -11,7 +11,9 @@
    search opens into a field when clicked and folds back when left empty */
 .pb-bar-list.has-cols .mx-bartools { order: 3; display: flex; align-items: center; gap: 2px; margin-left: 2px; }
 .pb-card .pb-bar-list.has-cols .pb-find.pb-list-find { order: 2; margin: 0 0 0 auto; width: 32px; height: 32px; border-color: transparent; background: none; }
-.pb-card .pb-bar-list.has-cols .pb-find.pb-list-find.is-open { width: 240px; border-color: var(--line); background: var(--surface); }
+.pb-card .pb-bar-list.has-cols .pb-find.pb-list-find.is-open { width: 240px; height: 32px; border-color: var(--line); background: var(--surface); }
+/* open and focused, the box keeps its quiet border and draws no ring (modules.css 3624 wins over the focus rule) */
+.pb-card .pb-bar-list.has-cols .pb-find.pb-list-find.is-open:focus-within { border-color: var(--line); outline: 0; }
 .pb-card .pb-bar-list.has-cols .pb-find.pb-list-find:not(.is-open) input { opacity: 0; pointer-events: none; }
 .mx-barbtn {
   appearance: none; flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
@@ -143,11 +145,11 @@
 /* port: the bar's right end, the highlight, the drop target and the Status cell's button */
 .tl-bar-r { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .tl-bar-r .pb-find.pb-list-find { margin: 0; }
-.pb-card .pb-bar-list.has-cols .tl-bar-r .pb-find.pb-list-find { width: 32px; }
+/* Search, then Group By and Columns: the bar's 8px gap and the tools' own 2px before Group By (modules.css .mx-bartools) */
+.tl-bar-r .mx-grpbtn { margin-left: 8px; }
+.pb-card .pb-bar-list.has-cols .tl-bar-r .pb-find.pb-list-find { order: 0; margin: 0; width: 32px; }
 .pb-card .pb-bar-list.has-cols .tl-bar-r .pb-find.pb-list-find.is-open { width: 240px; }
 .tl-drop .pb-card { box-shadow: 0 0 0 2px var(--cv-primary); border-radius: 12px; }
-.tl-st-btn { appearance: none; border: 0; padding: 2px 6px; margin: -2px -6px; border-radius: 7px; background: none; font: inherit; color: inherit; cursor: pointer; }
-.tl-st-btn:hover, .tl-st-btn[aria-expanded="true"] { background: #F1EEE9; }
 .tl-cut { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mx-fpop-opt:focus-visible { background: var(--tint); outline: 0; }
 .mx-cal-d:focus-visible span { box-shadow: inset 0 0 0 1.5px var(--text); }
@@ -159,7 +161,56 @@
 .mx-way-tile { position: relative; display: grid; place-items: center; width: 28px; height: 32px; }
 .mx-way-tile .mx-tile { width: 22px; height: 27px; }
 .mx-way-badge { position: absolute; right: -1px; bottom: 0; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--line); color: var(--text); }
-.mx-way-badge svg { width: 8px; height: 8px; display: block; }
-.mx-way-badge .pb-way-quill, .pb-way-ic .mx-way-badge .pb-way-quill svg { width: 9px; height: 9px; }
+.pb-ways.tl-new .pb-way-ic .mx-way-badge svg { width: 8px; height: 8px; display: block; }
+.pb-ways.tl-new .pb-way-ic .mx-way-badge .pb-way-quill, .pb-ways.tl-new .pb-way-ic .mx-way-badge .pb-way-quill svg { width: 9px; height: 9px; }
+.mx-way-tile .mx-tile--vault { width: 20px; height: 25px; margin: 2px 2px 0 0; }
 .pb-way:hover .mx-way-tile .mx-tile, .pb-way:focus-visible .mx-way-tile .mx-tile { border-color: var(--line-strong); transform: translateY(-1px); }
 .pb-way:hover .mx-way-badge { box-shadow: 0 0 0 1px var(--line-strong); }
+
+/* the prototype's paper tiles that clavia.css draws otherwise or not at all (modules.css 16-45):
+   a template is two lines of text, then two fields — a short label and a longer, darker rule to write on;
+   a vault is a second sheet behind the first */
+.pb-tbody .mx-tile--tpl::after, .pb-ways.tl-new .mx-tile--tpl::after {
+  right: 5px; top: 16px; height: 5px; border: 0; border-radius: 0; --mx-blank: #C2BBB1; background:
+    linear-gradient(var(--line), var(--line)) 0 0 / 4px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 4px / 4px 1px no-repeat,
+    linear-gradient(var(--mx-blank), var(--mx-blank)) 6px 0 / 6px 1px no-repeat,
+    linear-gradient(var(--mx-blank), var(--mx-blank)) 6px 4px / 6px 1px no-repeat;
+}
+.mx-tile--vault { width: 22px; height: 27px; margin: 2px 2px 0 0; box-shadow: 2.5px -2.5px 0 -1px #FCFCFB, 2.5px -2.5px 0 0 var(--line); }
+.mx-tile--vault::after {
+  content: ''; position: absolute; left: 5px; right: 5px; top: 7px; height: 10px;
+  background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 4px);
+}
+
+/* the Status cell's button (modules.css .mx-st-btn): its own box, the mark centred on the word */
+.tl-list .pb-td .mx-st.mx-st-btn { display: flex; align-items: center; }
+.tl-list .pb-td .mx-st.mx-st-btn:not(:disabled):hover, .tl-list .pb-td .mx-st.mx-st-btn[aria-expanded="true"] { background: var(--line-soft); }
+
+/* the status view and filter menus open under the button's left edge, as mxViewPop and mxFilterPop place them
+   (the shared Popover sits 4px further left) */
+.mx-fpop.tl-fpop { margin-left: 4px; }
+
+/* a language is a code in the same small tile the fields use (template-chat.css .tpl-lang) */
+.tpl-lang { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 22px; height: 18px; padding: 0 3px; flex: none;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--surface); font-size: 9.5px; font-weight: 600; letter-spacing: .04em; color: var(--text-soft); }
+
+/* the empty line under the headings (mxTable .pb-empty), with the book's second line and button */
+.tl-empty-t, .tl-empty-l { margin: 0; }
+.tl-empty-l { margin-top: 2px; color: var(--text-faint); }
+.tl-empty-btn { margin-top: 12px; }
+
+/* the Clone dialog (template-chat.css): one field under the title, the house confirm's footer */
+.tpl-clone-l { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; font-size: 12.5px; color: var(--text-soft); }
+.tpl-clone-in { box-sizing: border-box; width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+  font: inherit; font-size: 14px; color: var(--text); outline: 0; transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
+.tpl-clone-in:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(20, 20, 19, .05); }
+
+/* Custom range…: a row of its own under a hairline, its chevron at the end (modules.css 2789) */
+.mx-fpop.tl-fpop .mx-fpop-cal-go { border-top: 1px solid var(--line-soft); border-radius: 0; margin-top: 4px; }
+/* the quiet underlined link the menus use for Clear, Back and Reset to default (modules.css .mx-fclear) */
+:is(.mx-fpop.tl-fpop, .mx-cols) .mx-fclear { margin-left: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--text-soft); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+:is(.mx-fpop.tl-fpop, .mx-cols) .mx-fclear:hover { color: var(--text); text-decoration-color: currentColor; }
+:is(.tl-fpop .mx-fpop-foot, .mx-cols-foot) .mx-fclear { margin: 0; }
+

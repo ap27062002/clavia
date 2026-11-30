@@ -2,10 +2,12 @@
 // composer's place, its options with the recommended one marked, "Something else" unless the choice is fixed,
 // Skip only on a question that may be skipped, and the last button's word ("Draft It" in Describe, "Next" in
 // Upload and Extract: conv.template-drafting.r.the-last-button-says-draft-it-or-next). Keys 1–4 pick, up and down
-// move the mark, Enter is the main button, none of them while the person types (chat-turn.r.question-card-keys).
-import { useEffect, useRef, useState } from 'react'
+// move the mark, Enter is the main button, none of them while the person types (chat-turn.r.question-card-keys);
+// words typed in the chat box answer the question on show (`handle`).
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { Markdown } from '@/clavia/chat/Markdown'
 import type { QuestionsCard } from '@/clavia/templates/api/chat'
+import { answersOf, firstPicks, isAnswered, typedOnCard, type Pick } from '@/clavia/templates/chat/cardLogic'
 import { questionCardKey } from '@/clavia/templates/chat/chatKeys'
 
 const RADIO = (
@@ -20,28 +22,42 @@ const BACK = (
   </svg>
 )
 
-/** One answer: an option's label, typed words, or null (skipped). */
-type Pick = { option: number | null; typed: string }
+/** What the chat box hands the card: words typed while it is up. Returns what Clavia says back, if anything. */
+export interface CardHandle {
+  typed: (words: string) => string | undefined
+}
 
-export default function QuestionCard({ card, onSubmit, busy }: { card: QuestionsCard; onSubmit: (answers: Record<string, string | null>) => void; busy?: boolean }) {
+export default function QuestionCard({ card, onSubmit, busy, handle }: { card: QuestionsCard; onSubmit: (answers: Record<string, string | null>) => void; busy?: boolean; handle?: Ref<CardHandle> }) {
   const [at, setAt] = useState(0)
-  const [picks, setPicks] = useState<Pick[]>(() => card.questions.map((q) => ({ option: q.options.findIndex((o) => o.recommended) >= 0 ? q.options.findIndex((o) => o.recommended) : null, typed: '' })))
+  // the recommended option starts selected; a question with none starts with none (chat-turn.r.question-card-option-rows)
+  const [picks, setPicks] = useState<Pick[]>(() => firstPicks(card))
   const box = useRef<HTMLDivElement>(null)
   const q = card.questions[at]!
   const p = picks[at]!
   const last = at === card.questions.length - 1
-  const answered = p.option != null || !!p.typed.trim()
-
-  useEffect(() => box.current?.focus(), [at])
+  const answered = isAnswered(p)
 
   const set = (next: Pick) => setPicks((all) => all.map((x, i) => (i === at ? next : x)))
-  const answersOf = (all: Pick[]) =>
-    Object.fromEntries(card.questions.map((x, i) => [x.id, all[i]!.typed.trim() ? all[i]!.typed.trim() : all[i]!.option == null ? null : x.options[all[i]!.option!]!.label]))
   const next = (all = picks) => {
     if (busy) return
-    if (last) onSubmit(answersOf(all))
+    if (last) onSubmit(answersOf(card, all))
     else setAt(at + 1)
   }
+
+  // words typed in the chat box answer the question on show (chat-turn.r.question-card-typing-answers-the-current-question)
+  useImperativeHandle(handle, () => ({
+    typed: (words) => {
+      const r = typedOnCard(card, at, picks, words)
+      setPicks(r.picks)
+      if (r.kind === 'submit') onSubmit(answersOf(card, r.picks))
+      else setAt(r.at)
+      return r.kind === 'say' ? r.text : undefined
+    },
+  }))
+
+  // the card takes the focus on each question, so its keys work at once and never reach the page beside the chat
+  useEffect(() => box.current?.focus(), [at])
+
   const skip = () => {
     const all = picks.map((x, i) => (i === at ? { option: null, typed: '' } : x))
     setPicks(all)
@@ -124,7 +140,13 @@ export default function QuestionCard({ card, onSubmit, busy }: { card: Questions
   )
 }
 
-/** The answers as the person's turn reads them: each question above what was said to it. */
-export function pairsOf(card: QuestionsCard, answers: Record<string, string | null>) {
-  return card.questions.map((q) => ({ question: q.question, answer: answers[q.id] ?? 'Skipped' }))
+/** A question's short name, from its id: "governing-law" reads "Governing law", "kind" reads "Kind". */
+export const shortOf = (q: { id: string }) => {
+  const w = q.id.replace(/[-_]+/g, ' ').trim()
+  return w.charAt(0).toUpperCase() + w.slice(1)
+}
+
+/** The answers as the person's message: one line each, "<Short>: <answer>", Skipped where none was given. */
+export function answerLines(card: QuestionsCard, answers: Record<string, string | null>) {
+  return card.questions.map((q) => `${shortOf(q)}: ${answers[q.id] ?? 'Skipped'}`).join('\n')
 }

@@ -13,7 +13,6 @@ import { Face } from '@/clavia/shared/Face'
 import { RingWords } from '@/clavia/shared/Ring'
 import { newClientId, orderThreads, THREAD_CHANGED_WORDS } from '@/clavia/templates/api/review'
 import { usePage } from '@/clavia/templates/page/context'
-import { COMMENT_IC } from '@/clavia/templates/page/review/CommentsButton'
 import { blockEl, light, rangeIn, sayError, undoToast, useCommentsToggle, whenFull, whenShort } from '@/clavia/templates/page/review/reviewUi'
 import { useServerThreads, useStoreThreads, type ThreadSource } from '@/clavia/templates/page/review/threadSource'
 import '@/clavia/templates/page/review/review.css'
@@ -28,7 +27,20 @@ const ICO = (d: string, w = 14) => (
 )
 const SEND_IC = ICO('M12 19V5M5.5 11.5 12 5l6.5 6.5')
 const X_IC = ICO('M6 6l12 12M18 6 6 18', 13)
+const SELC_IC = ICO('M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-6.5L8 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z')
+const EMPTY_IC = ICO('M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z', 18)
 const PLUS_IC = ICO('M12 6v12M6 12h12', 13)
+const CLOSE_IC = ICO('M6 6l12 12M18 6 6 18', 14)
+/* a resolved thread's mark, the green tick of the prototype's comments (modules-work.js MX_ST_MARK.closed) */
+const RESOLVED_MARK = (
+  <span className="wd-st wd-tag wd-tag--ic is-closed" title="Resolved" aria-label="Resolved" role="img">
+    <span className="rqp-st-ic is-closed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m6 12.5 4 4 8-9" />
+      </svg>
+    </span>
+  </span>
+)
 
 /**
  * A box that sends on Enter and starts a line on Shift+Enter; its send is off while it holds only spaces
@@ -57,6 +69,15 @@ function Composer({
   useEffect(() => {
     if (autoFocus) box.current?.focus()
   }, [autoFocus])
+  // the box grows with what is typed, up to 160px, as the prototype's composer does
+  useLayoutEffect(() => {
+    const ta = box.current
+    if (!ta) return
+    ta.style.height = ''
+    if (!value) return
+    ta.style.height = 'auto'
+    if (ta.scrollHeight) ta.style.height = `${Math.min(ta.scrollHeight + 2, 160)}px`
+  }, [value])
   const send = async () => {
     if (!value.trim() || busy) return
     setBusy(true)
@@ -93,7 +114,7 @@ function Composer({
 
 /** The Comment button over words selected in the wording (legal-template-comment.add.r.a-comment-on-selected-words). */
 function SelectionComment({ onComment, reads }: { onComment: (q: Quote) => void; reads: boolean }) {
-  const { selection, can, viewing } = usePage()
+  const { selection, setSelection, can, viewing } = usePage()
   const [at, setAt] = useState<{ top: number; left: number } | null>(null)
   // no Comment on an older version's words (legal-template-comment.add.r.comments-on-an-older-version)
   const offered = !!selection?.text.trim() && can('comment') && reads && !viewing
@@ -114,9 +135,10 @@ function SelectionComment({ onComment, reads }: { onComment: (q: Quote) => void;
       onClick={() => {
         onComment({ blockId: selection.blockId, text: selection.text.replace(/\s+/g, ' ').trim(), start: selection.start })
         getSelection()?.removeAllRanges()
+        setSelection(null)
       }}
     >
-      <span>{COMMENT_IC}</span>
+      <span>{SELC_IC}</span>
       Comment
     </button>
   )
@@ -154,12 +176,12 @@ function Pane({ source }: { source: ThreadSource }) {
   const lastScrolled = useRef<string | null>(null)
   useEffect(() => {
     if (!commentsOpen || !focused?.quote) {
-      light('rqp-wc', [])
+      light('tpl-wc', [])
       return
     }
     const el = blockEl(sheet.current, focused.quote.blockId)
     const r = el ? rangeIn(el, focused.quote.text, focused.quote.start) : null
-    light('rqp-wc', r ? [r] : [])
+    light('tpl-wc', r ? [r] : [])
     if (r && lastScrolled.current !== focused.id) {
       lastScrolled.current = focused.id
       ;(el as HTMLElement).scrollIntoView({ block: 'center', behavior: 'smooth' })
@@ -167,17 +189,17 @@ function Pane({ source }: { source: ThreadSource }) {
   })
   useEffect(() => {
     if (!commentsOpen || !draft?.quote) {
-      light('rqp-draft', [])
+      light('tpl-draft', [])
       return
     }
     const el = blockEl(sheet.current, draft.quote.blockId)
     const r = el ? rangeIn(el, draft.quote.text, draft.quote.start) : null
-    light('rqp-draft', r ? [r] : [])
+    light('tpl-draft', r ? [r] : [])
   })
   useEffect(
     () => () => {
-      light('rqp-wc', [])
-      light('rqp-draft', [])
+      light('tpl-wc', [])
+      light('tpl-draft', [])
     },
     [],
   )
@@ -217,8 +239,10 @@ function Pane({ source }: { source: ThreadSource }) {
   }
   const reply = async (c: TemplateCommentThread, text: string) => {
     try {
-      await source.reply(c, text, clientIdFor(c.id, text))
+      const done = await source.reply(c, text, clientIdFor(c.id, text))
       pendingIds.current.delete(c.id)
+      // r.two-people-on-one-thread: resolved a moment before, the reply still joined it; say the thread changed
+      if (done.changed) toast(THREAD_CHANGED_WORDS)
       return true
     } catch (e) {
       sayError(e, 'The reply was not sent. Try again.')
@@ -282,11 +306,13 @@ function Pane({ source }: { source: ThreadSource }) {
     )
   }
 
+  const onCard = useThreadLines(focused?.replies.length ?? 0, focused?.status)
+
   const card = (c: TemplateCommentThread) => {
     const on = c.id === focus
     const items = menuItems(c)
     const head = (
-      <div className="wd-top">
+      <div className={`wd-top${c.authorId === me ? ' is-own' : ''}`}>
         <Face name={nameOf(c.authorId)} className="pb-av wd-av" />
         <div className="wd-mh">
           <b>{name(c.authorId)}</b>
@@ -295,7 +321,6 @@ function Pane({ source }: { source: ThreadSource }) {
           </span>
         </div>
         <span className="pb-grow" />
-        {c.status === 'resolved' ? <span className="wd-st">Resolved</span> : null}
         {items.length ? (
           <button
             className="wd-dots"
@@ -311,6 +336,7 @@ function Pane({ source }: { source: ThreadSource }) {
             <MoreDots />
           </button>
         ) : null}
+        {c.status === 'resolved' ? RESOLVED_MARK : null}
       </div>
     )
     if (!on)
@@ -333,13 +359,19 @@ function Pane({ source }: { source: ThreadSource }) {
     // r.a-resolved-thread-takes-no-reply: no Reply box until it is reopened
     const mayReply = mayWrite && c.status === 'open'
     return (
-      <div key={c.id} className={`wd-card is-on is-${c.status === 'resolved' ? 'closed' : 'open'}`} data-cid={c.id} onClick={(e) => e.target === e.currentTarget && open(c.id)}>
+      <div
+        key={c.id}
+        ref={onCard}
+        className={`wd-card is-on is-${c.status === 'resolved' ? 'closed' : 'open'}`}
+        data-cid={c.id}
+        onClick={(e) => e.target === e.currentTarget && open(c.id)}
+      >
         {head}
         {quoteLine(c.quote)}
         <div className="wd-t">{c.text}</div>
         <div className="wd-thread">
           {c.replies.map((r) => (
-            <div key={r.id} className="wd-msg is-reply">
+            <div key={r.id} className={`wd-msg is-reply${r.authorId === me ? ' is-own' : ''}`}>
               <Face name={nameOf(r.authorId)} className="pb-av wd-av" />
               <div className="wd-mb">
                 <div className="wd-mh">
@@ -403,7 +435,8 @@ function Pane({ source }: { source: ThreadSource }) {
     <>
       {mayWrite && <SelectionComment onComment={startComment} reads={reads} />}
       {commentsOpen && (
-        <aside className="rqp-cpanel mx-tpl-comments" aria-label="Comments">
+        <aside className="rqp-cpanel tpl-cpanel mx-tpl-comments" aria-label="Comments">
+          <div className="tpl-cp-in">
           <div className="rqp-cp-head">
             <b>Comments</b>
             <span className="pb-grow" />
@@ -414,18 +447,20 @@ function Pane({ source }: { source: ThreadSource }) {
               </button>
             )}
             <button className="pbv-icon tpl-cp-x" type="button" aria-label="Close Comments" title="Close" onClick={() => toggle(false)}>
-              {X_IC}
+              {CLOSE_IC}
             </button>
           </div>
           {threads.length ? (
             <div className="rqp-cp-tools">
-              <div className="pb-tabs rqp-cp-stabs" role="tablist">
-                {TABS.map(([k, label]) => (
-                  <button key={k} className="pb-tab" type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>
-                    {label}
-                    <span className="pb-tab-n">{counts[k]}</span>
-                  </button>
-                ))}
+              <div className="rqp-cp-row rqp-cp-row2">
+                <div className="pb-tabs rqp-cp-stabs" role="tablist">
+                  {TABS.map(([k, label]) => (
+                    <button key={k} className="pb-tab" type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>
+                      {label}
+                      <span className="pb-tab-n">{counts[k]}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           ) : null}
@@ -445,13 +480,14 @@ function Pane({ source }: { source: ThreadSource }) {
             ) : null}
             {!threads.length && !draft && !source.loading && !source.failed ? (
               <div className="rqp-cp-empty">
-                <span className="rqp-cp-empty-ic">{COMMENT_IC}</span>
+                <span className="rqp-cp-empty-ic">{EMPTY_IC}</span>
                 <b>No comments yet</b>
                 {/* PM: what someone who may not comment sees in the empty pane (the hint asks them to comment) */}
                 {mayWrite ? <p>Select any words in the template and choose Comment.</p> : null}
               </div>
             ) : null}
             {threads.length && !shown.length ? <p className="rqp-cp-none">{filter === 'open' ? 'No open threads.' : 'No resolved threads.'}</p> : null}
+          </div>
           </div>
         </aside>
       )}
@@ -471,4 +507,40 @@ function Pane({ source }: { source: ThreadSource }) {
       )}
     </>
   )
+}
+
+/**
+ * The line that joins an open thread's comment to its replies, as on a contract's comments
+ * (prototype template-chat.js `threadLines`): one trunk from the comment's face down to the last reply,
+ * the last reply curving off it into its own face. Measured from the laid-out faces, again as the thread grows.
+ */
+function useThreadLines(replies: number, status: string | undefined): (el: HTMLDivElement | null) => void {
+  const [card, setCard] = useState<HTMLDivElement | null>(null)
+  useLayoutEffect(() => {
+    const th = card?.querySelector<HTMLElement>(':scope > .wd-thread')
+    if (!card || !th) return
+    const draw = () => {
+      const av = card.querySelector('.wd-top .wd-av')
+      const rows = [...th.querySelectorAll<HTMLElement>(':scope > .wd-msg.is-reply')]
+      if (!av || !rows.length) return
+      const t = th.getBoundingClientRect()
+      const a = av.getBoundingClientRect()
+      rows.forEach((rw, i) => {
+        const f = rw.querySelector('.wd-av')?.getBoundingClientRect()
+        if (f) rw.style.setProperty('--c', `${f.top + f.height / 2 - rw.getBoundingClientRect().top}px`)
+        rw.classList.toggle('no-hook', i < rows.length - 1)
+      })
+      const lf = rows[rows.length - 1]!.querySelector('.wd-av')?.getBoundingClientRect()
+      if (!lf) return
+      th.style.setProperty('--t-top', `${a.bottom + 4 - t.top}px`)
+      th.style.setProperty('--t-h', `${Math.max(0, lf.top + lf.height / 2 - 10 - (a.bottom + 4))}px`)
+      th.style.setProperty('--t-x', `${a.left + a.width / 2 - t.left - 0.75}px`)
+    }
+    draw()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(draw)
+    ro.observe(th)
+    return () => ro.disconnect()
+  }, [card, replies, status])
+  return setCard
 }

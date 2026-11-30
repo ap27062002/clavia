@@ -8,6 +8,7 @@ import {
   type Row,
   EMPTY_STATE,
   choicesFrom,
+  dropEmptyAdded,
   emptyFor,
   filterButtonLabel,
   fromSearch,
@@ -190,5 +191,38 @@ describe('Last updated as the one range the read takes (legal-template.r.the-cus
     expect(updatedRange(undefined, NOW)).toBeUndefined()
     expect(updatedRange(['This week', 'This month'], NOW)).toEqual({ from: NOW - 31 * DAY, to: NOW, exact: true })
     expect(updatedRange(['This week', 'Older'], NOW)).toEqual({ from: 0, to: NOW, exact: false })
+  })
+})
+
+describe('an added filter whose menu closes empty comes off the bar (legal-template.r.an-added-filter-left-empty-goes)', () => {
+  const withDate: ListState = { ...EMPTY_STATE, extra: ['updated'] }
+
+  it('goes when its menu closes with nothing ticked: outside click or Escape (now null)', () => {
+    expect(dropEmptyAdded(withDate, 'filter:updated', null).extra).toEqual([])
+  })
+
+  it('goes when another menu opens over it, or its own button is pressed again', () => {
+    expect(dropEmptyAdded(withDate, 'filter:updated', 'filter:type').extra).toEqual([])
+    expect(dropEmptyAdded(withDate, 'filter:updated', 'columns').extra).toEqual([])
+  })
+
+  it('stays while its menu is still the open one', () => {
+    expect(dropEmptyAdded(withDate, 'filter:updated', 'filter:updated')).toBe(withDate)
+  })
+
+  it('stays when something is ticked in it', () => {
+    const ticked: ListState = { ...withDate, filters: { updated: ['last-7'] } }
+    expect(dropEmptyAdded(ticked, 'filter:updated', null)).toBe(ticked)
+  })
+
+  it('never takes a fixed filter (Type, Owner, Language) or a non-filter menu off', () => {
+    expect(dropEmptyAdded(withDate, 'filter:type', null)).toBe(withDate)
+    expect(dropEmptyAdded(withDate, 'columns', null)).toBe(withDate)
+    expect(dropEmptyAdded(withDate, null, null)).toBe(withDate)
+  })
+
+  it('leaves the other added filter where it is', () => {
+    const both: ListState = { ...EMPTY_STATE, extra: ['jurisdiction', 'updated'] }
+    expect(dropEmptyAdded(both, 'filter:jurisdiction', null).extra).toEqual(['updated'])
   })
 })

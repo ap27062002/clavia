@@ -1,22 +1,63 @@
-/* Area B — the Details and Activity tabs of the side panel (feat.template-page.scope.details/activity). The rows
-   use the request page's detail rows (.rqv, .rqd-c, .rqv-pick); these lines fit them to the narrow side panel. */
-.tpl-det .rqd-c { grid-template-columns: 96px 1fr; gap: 10px; }
-.tpl-det .rqd-v { display: flex; min-width: 0; }
-.tpl-det-ro { display: inline-flex; min-width: 0; }
-.tpl-det-val { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Area B — the Details and Activity tabs of the side panel (feat.template-page.scope.details/activity), as the
+   prototype draws them (template-chat.js tplDetails / tplActivity, their rules in the prototype's template-chat.css). */
+
+/* ── Details: a label and its value per row; a rule between what it is, who answers for it, and the record ── */
+.tpl-props { display: flex; flex-direction: column; }
+.tpl-prop { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 34px; }
+.tpl-prop-l { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 12.5px; color: var(--text-soft); white-space: nowrap; }
+.tpl-prop-v {
+  appearance: none; position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0 -6px; padding: 4px 6px;
+  border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; color: var(--text); text-align: left;
+}
+.tpl-prop-v.is-act { cursor: pointer; transition: background var(--fast) var(--ease); }
+.tpl-prop-v.is-act:hover, .tpl-prop-v.is-act:focus-visible, .tpl-prop-v.is-act[aria-expanded="true"] { background: #F1EFEB; outline: 0; }
+.tpl-prop-chev {
+  position: absolute; right: 5px; top: 50%; display: grid; padding-left: 6px; color: var(--text-faint); background: #F1EFEB;
+  opacity: 0; transform: translateY(-50%); transition: opacity var(--fast) var(--ease);
+}
+.tpl-prop-chev svg { width: 12px; height: 12px; display: block; }
+.tpl-prop-v.is-act:hover .tpl-prop-chev, .tpl-prop-v.is-act:focus-visible .tpl-prop-chev { opacity: 1; }
+.tpl-prop-who { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.tpl-prop-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpl-prop-none { color: var(--text-faint); }
+.tpl-prop-av { flex: none; width: 18px !important; height: 18px !important; font-size: 8px !important; }
+.tpl-prop.is-ro .tpl-prop-v { color: var(--text-soft); }
+.tpl-prop-rule { height: 1px; margin: 9px 0; background: var(--line-soft, #F0EDE7); }
+.tpl-prop .pb-st { font-size: 13px; }
+.tpl-flag { display: inline-grid; place-items: center; width: 16px; font-size: 14px; line-height: 1; flex: none; }
+.tpl-lang {
+  display: inline-grid; place-items: center; box-sizing: border-box; min-width: 22px; height: 18px; padding: 0 3px; flex: none;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--surface); font-size: 9.5px; font-weight: 600; letter-spacing: .04em; color: var(--text-soft);
+}
+
+/* the searchable list a value opens */
 .tpl-pick { width: 300px; }
 .tpl-pick-lead { flex: none; width: 18px; text-align: center; }
 .tpl-pick-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
 .tpl-pick-clear { color: var(--text-soft); border-top: 1px solid var(--cv-line-soft); border-radius: 0 0 9px 9px; }
 
-.tpl-act { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.tpl-act-i { display: flex; align-items: flex-start; gap: 10px; padding: 8px 2px; font-size: 13px; line-height: 1.45; color: var(--text); }
-.tpl-act-i + .tpl-act-i { border-top: 1px solid #F3F1ED; }
-.tpl-act-av { width: 22px !important; height: 22px !important; flex: none; margin-top: 1px; }
-.tpl-act-av.mx-ini { font-size: 9px; }
-.tpl-act-b { min-width: 0; flex: 1; }
-.tpl-act-who { font-weight: 600; }
-.tpl-act-when { display: block; font-size: 12px; color: var(--text-faint); }
-.tpl-act-tag { display: inline-block; margin: 0 2px; padding: 0 6px; border-radius: 999px; background: #F1EEE8; font-size: 11.5px; font-weight: 600; line-height: 18px; color: var(--text-soft); vertical-align: 1px; }
+/* ── Activity: one thread down the side, a node per line whose mark says what happened, then who and what ── */
+.tpl-tl { position: relative; list-style: none; margin: 0; padding: 2px 0 0; display: flex; flex-direction: column; }
+.tpl-tl::before { content: ""; position: absolute; left: 11.5px; top: 16px; bottom: 30px; width: 1px; background: #E9E5DE; }
+.tpl-ev { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 11px; padding: 7px 0 9px; }
+.tpl-ev-node {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: #FCFCFB; box-shadow: inset 0 0 0 1px #E3DFD8; color: var(--text-soft);
+}
+.tpl-ev-node svg { display: block; }
+.tpl-ev-node.is-publish { color: #3A8457; }
+.tpl-ev-node.is-field, .tpl-ev-node.is-detail, .tpl-ev-node.is-export, .tpl-ev-node.is-archive { color: var(--text-faint); }
+.tpl-ev-b { display: block; min-width: 0; padding-top: 2px; }
+.tpl-ev-line { display: block; font-size: 13px; line-height: 20px; color: var(--text-soft); overflow-wrap: anywhere; }
+.tpl-ev-who { font-weight: 500; color: var(--text); }
+.tpl-ev-face { display: inline-grid; place-items: center; margin-right: 6px; vertical-align: -3px; width: 16px !important; height: 16px !important; font-size: 7px !important; line-height: 16px !important; }
+.tpl-ev-v {
+  display: inline-block; margin: 0 1px; padding: 0 4px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface);
+  font-size: 11px; line-height: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; vertical-align: 1px;
+}
+.tpl-ev-meta { display: block; margin-top: 1px; font-size: 12px; line-height: 18px; color: var(--text-faint); }
 .tpl-act-del { margin-left: 6px; font-size: 12px; color: var(--text-faint); font-style: italic; }
-.tpl-act-none { padding: 18px 2px; font-size: 13px; color: var(--text-faint); }
+.tpl-act-none { padding: 8px 0; margin: 0; font-size: 13px; color: var(--text-faint); }
+/* the lit row of the Details picker (the prototype's `.mx-ap-row.is-at`): the keys and the pointer move one mark */
+.tpl-pick .mx-tpk-row:hover, .tpl-pick .mx-tpk-row.is-on:hover { background: none; }
+.tpl-pick .mx-tpk-row.is-at, .tpl-pick .mx-tpk-row.is-on.is-at { background: var(--tint, #F6F5F2); }

@@ -7,8 +7,8 @@
 //
 // A field is made by typing its name in brackets in the wording (legal-template-field.add); the book has no
 // Add Field button, so there is none here.
-import { useMemo, useRef, useState } from 'react'
-import PopMenu, { MI } from '@/clavia/chat/PopMenu'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import PopMenu from '@/clavia/chat/PopMenu'
 import { MoreDots } from '@/clavia/icons'
 import type { TemplateField } from '@/clavia/data/templates'
 import { deleteField, renameField } from '@/clavia/templates/api/editor'
@@ -19,6 +19,13 @@ import { say, undoToast } from '@/clavia/templates/page/editor/notify'
 import { countOf, fieldsInOrder, marksOf, usedLabel } from '@/clavia/templates/page/placeholders/chips'
 import PlaceholderStylePicker from '@/clavia/templates/page/placeholders/PlaceholderStylePicker'
 
+/* the playbook view's pencil (prototype playbook-view.js PBV_PENCIL) */
+const PENCIL = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10.6 2.9l2.5 2.5L6 12.5 3 13l.5-3z" />
+  </svg>
+)
+
 function FieldRow({ f, n }: { f: TemplateField; n: number }) {
   const { t, shown, can, lit, setLit, sheet } = usePage()
   const mayRename = can('field-rename')
@@ -28,6 +35,20 @@ function FieldRow({ f, n }: { f: TemplateField; n: number }) {
   const marks = marksOf(shown.placeholderStyle)
   const on = lit === f.key
   const ended = useRef(false)
+  const row = useRef<HTMLDivElement>(null)
+  // a placeholder just typed, picked or pasted for this field: its row flashes and comes into view (the prototype's is-flash)
+  const flash = useEditorUi((s) => (s.flash?.key === f.key ? s.flash : null))
+  useEffect(() => {
+    const el = row.current
+    // a row that mounts later (a tab opened again) does not flash for an old placeholder
+    if (!flash || !el || Date.now() - flash.at > 3000) return
+    el.classList.remove('is-flash')
+    void el.offsetWidth
+    el.classList.add('is-flash')
+    el.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    const t = setTimeout(() => el.classList.remove('is-flash'), 1700)
+    return () => clearTimeout(t)
+  }, [flash])
 
   const startRename = () => {
     if (!mayRename) return
@@ -59,6 +80,7 @@ function FieldRow({ f, n }: { f: TemplateField; n: number }) {
 
   return (
     <div
+      ref={row}
       className={`mx-fi${on ? ' is-on' : ''}${menuAt ? ' is-menu' : ''}`}
       data-key={f.key}
       role="button"
@@ -111,7 +133,7 @@ function FieldRow({ f, n }: { f: TemplateField; n: number }) {
         <span className="mx-fi-acts">
           {mayRename && (
             <button className="pbv-icon" type="button" aria-label={`Rename ${f.name}`} title="Rename Field" onClick={startRename}>
-              <MI g="rename" />
+              {PENCIL}
             </button>
           )}
           <button className="pbv-icon" type="button" aria-label="Field options" title="More" aria-haspopup="menu" onClick={(e) => setMenuAt(menuAt ? null : e.currentTarget)}>
@@ -124,13 +146,12 @@ function FieldRow({ f, n }: { f: TemplateField; n: number }) {
           anchor={menuAt}
           onClose={() => setMenuAt(null)}
           items={[
-            ...(mayRename ? [{ label: 'Rename', icon: 'rename' as const, run: startRename }] : []),
+            ...(mayRename ? [{ label: 'Rename', run: startRename }] : []),
             ...(mayRename && mayDelete ? [{ rule: true as const }] : []),
             ...(mayDelete
               ? [
                   {
                     label: 'Delete',
-                    icon: 'trash' as const,
                     danger: true,
                     run: () => {
                       if (on) setLit(null)
@@ -150,27 +171,15 @@ function FieldRow({ f, n }: { f: TemplateField; n: number }) {
 }
 
 export default function FieldsTab() {
-  const { shown, can } = usePage()
+  const { shown } = usePage()
   const rows = useMemo(() => fieldsInOrder(shown.blocks, shown.fields).map((f) => ({ f, n: countOf(shown.blocks, f.key) })), [shown.blocks, shown.fields])
-  const marks = marksOf(shown.placeholderStyle)
   return (
     <>
+      {/* no fields: an empty list, as the prototype keeps it; the hint over the sheet says how to add one */}
       <div className="mx-fs">
         {rows.map(({ f, n }) => (
           <FieldRow key={f.key} f={f} n={n} />
         ))}
-        {!rows.length && (
-          // PM: the book gives no words for an empty Fields tab; these repeat the hint's
-          <p className="mx-fs-none">
-            No fields yet.
-            {can('field-add') && (
-              <>
-                {' '}
-                Type <b>{`${marks.open}Field name${marks.close}`}</b> in the wording to add one.
-              </>
-            )}
-          </p>
-        )}
       </div>
       <PlaceholderStylePicker />
     </>

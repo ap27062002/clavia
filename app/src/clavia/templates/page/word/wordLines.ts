@@ -14,6 +14,16 @@ export function wordButtonKind(live: boolean, can: (a: 'open-in-editor' | 'downl
 }
 
 /**
+ * The header's button with the company's SharePoint connection maybe down (`down`): still Open in Word in Word mode,
+ * for who may change the template now (`readOnlyForMe` false: the owner, a Legal Admin or an Editor, not read only);
+ * pressing it asks to sign in
+ * (legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in). Never Download in Word mode.
+ */
+export function headerWordKind(live: boolean, down: boolean, readOnlyForMe: boolean, may: (a: 'open-in-editor' | 'download') => boolean) {
+  return wordButtonKind(live, (a) => (a === 'open-in-editor' && down ? !readOnlyForMe : may(a)))
+}
+
+/**
  * What the header asks before it draws that button: the page's `can`, except Download on a template the server read,
  * which the server's rights alone decide, as the row's Download does (legal-template.download.r.who-may). So an older
  * version on show does not take the header's Download away: the file is still the draft or the published version
@@ -26,6 +36,10 @@ export function headerMay(
 ): (a: 'open-in-editor' | 'download') => boolean {
   return (a) => (a === 'download' && serverRead ? serverMay('download', serverRead.rights, status) : can(a))
 }
+
+/** Word mode with SharePoint down: the content stays read only, never moved to Clavia's editor, until it is back
+ *  (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). */
+export const SHAREPOINT_DOWN_LINE = 'Templates are edited in Word, and SharePoint is not connected. The wording stays read only here until it is connected again.'
 
 /** "You have it open in Word" / "Grace Coleman has it open in Word" / "You and Grace Coleman have it open in Word". */
 export function openInWordLine(openedBy: string[], me: string, nameOf: (id: string) => string): string {

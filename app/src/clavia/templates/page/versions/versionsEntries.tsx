@@ -20,13 +20,23 @@ import { fmtDate } from '@/clavia/templates/page/details/dates'
 import { maySeeDraft } from '@/clavia/templates/who'
 import '@/clavia/templates/page/publish/publish.css'
 
-const Tick = () => (
-  <span className="tpl-vers-tick" aria-hidden="true">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 8.5l3 3 6-7" />
-    </svg>
-  </span>
-)
+/** One row of Versions ▸, as the prototype's cascade draws it (artifacts.js titleMenu `ver-row`): the number as a small
+ * tag, then the rest of the book's words ("5 Sep 2026 · in use"); the one on show is marked. The " · " after the tag is
+ * kept for screen readers and the words, and hidden. */
+function VerRow({ words, on, disabled, onPick }: { words: string; on: boolean; disabled?: boolean; onPick: () => void }) {
+  const cut = words.indexOf(' · ')
+  const tag = cut < 0 ? '' : words.slice(0, cut)
+  const rest = cut < 0 ? words : words.slice(cut + 3)
+  return (
+    <button className={`ver-row${on ? ' is-on' : ''}${tag ? '' : ' is-draft'}`} type="button" role="menuitemradio" aria-checked={on} disabled={disabled} onClick={onPick}>
+      {tag && <span className="ver-row-tag">{tag}</span>}
+      {tag && <span className="tpl-vers-sep"> · </span>}
+      <span className="ver-row-main">
+        <span className="ver-row-when">{rest}</span>
+      </span>
+    </button>
+  )
+}
 
 /** The row's words: "v3 · 5 Sep 2026", "v6 · 27 Nov 2026 · by Clavia", with "in use" after the version in use. */
 export function versionRowWords(v: TemplateVersion, inUse: number | undefined): string {
@@ -65,59 +75,52 @@ function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswe
       .finally(() => setOpening(null))
   }
   return (
-    <div className="pb-menu tpl-vers" role="menu" aria-label="Versions">
-      {seeDraft && (
-        <button className="pb-mi" type="button" role="menuitemradio" aria-checked={!viewing} onClick={() => (setViewing(undefined), close())}>
-          Draft
-          {!viewing && <Tick />}
-        </button>
+    <div className="tpl-vers" role="group" aria-label="Versions">
+      {seeDraft && <VerRow words="Draft" on={!viewing} onPick={() => (setViewing(undefined), close())} />}
+      {q.isPending && (
+        <div className="tpl-vers-note">
+          <RingWords label="Loading…" />
+        </div>
       )}
-      {q.isPending && <RingWords label="Loading…" />}
+      {/* a failed read says so in its own place, with Try again; the Draft row and the page stay
+          (legal-template.r.the-template-page-loads-in-pieces) */}
       {q.isError && (
-        <p className="pb-mi" role="alert">
-          {isTemplateError(q.error) ? q.error.message : 'The versions did not load. Try again.'}
-        </p>
+        <div className="tpl-vers-note tpl-vers-err" role="alert">
+          <span>Couldn't load</span>
+          <button className="btn btn-quiet" type="button" disabled={q.isFetching} onClick={() => void q.refetch()}>
+            Try again
+          </button>
+        </div>
       )}
       {rows.map((r) => (
-        <button key={r.n} className="pb-mi" type="button" role="menuitemradio" aria-checked={viewing?.number === r.n} disabled={opening != null} onClick={() => pick(r.n)}>
-          <span>{serverRowWords(r, inUse)}</span>
-          {viewing?.number === r.n && <Tick />}
-        </button>
+        <VerRow key={r.n} words={serverRowWords(r, inUse)} on={viewing?.number === r.n} disabled={opening != null} onPick={() => pick(r.n)} />
+      ))}
+    </div>
+  )
+}
+
+/** Has this template a version the person may open? (Versions ▸ and the beside-chat picker show only then.) */
+export function hasVersions(ctx: PageCtx): boolean {
+  return ctx.serverRead ? serverHasVersions(ctx.serverRead) : versionsFor(ctx).versions.length > 0
+}
+
+/** The versions, newest first, the draft on top for who sees it: Versions ▸ and the beside-chat picker both list these. */
+export function VersionsList({ ctx, close }: { ctx: PageCtx; close: () => void }) {
+  const { t, viewing, setViewing, serverRead } = ctx
+  if (serverRead) return <ServerVersions ctx={ctx} server={serverRead} close={close} />
+  const { draft, versions } = versionsFor(ctx)
+  const inUse = publishedVersion(t)?.number
+  return (
+    <div className="tpl-vers" role="group" aria-label="Versions">
+      {draft && <VerRow words="Draft" on={!viewing} onPick={() => (setViewing(undefined), close())} />}
+      {versions.map((v) => (
+        <VerRow key={v.number} words={versionRowWords(v, inUse)} on={viewing?.number === v.number} onPick={() => (setViewing(v), close())} />
       ))}
     </div>
   )
 }
 
 export function versionsEntries(ctx: PageCtx): MenuEntry[] {
-  const { t, viewing, setViewing, serverRead } = ctx
-  if (serverRead) {
-    if (!serverHasVersions(serverRead)) return []
-    return [{ label: 'Versions', more: true, run: () => {}, sub: (close) => <ServerVersions ctx={ctx} server={serverRead} close={close} /> }]
-  }
-  const { draft, versions } = versionsFor(ctx)
-  if (!versions.length) return []
-  const inUse = publishedVersion(t)?.number
-  return [
-    {
-      label: 'Versions',
-      more: true,
-      run: () => {},
-      sub: (close) => (
-        <div className="pb-menu tpl-vers" role="menu" aria-label="Versions">
-          {draft && (
-            <button className="pb-mi" type="button" role="menuitemradio" aria-checked={!viewing} onClick={() => (setViewing(undefined), close())}>
-              Draft
-              {!viewing && <Tick />}
-            </button>
-          )}
-          {versions.map((v) => (
-            <button key={v.number} className="pb-mi" type="button" role="menuitemradio" aria-checked={viewing?.number === v.number} onClick={() => (setViewing(v), close())}>
-              <span>{versionRowWords(v, inUse)}</span>
-              {viewing?.number === v.number && <Tick />}
-            </button>
-          ))}
-        </div>
-      ),
-    },
-  ]
+  if (!hasVersions(ctx)) return []
+  return [{ label: 'Versions', icon: 'files', more: true, run: () => {}, sub: (close) => <VersionsList ctx={ctx} close={close} /> }]
 }

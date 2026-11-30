@@ -22,7 +22,10 @@ export default function ExtractDialog({ files, onClose }: { files?: File[]; onCl
         const text = note || (picked.length === 1 ? 'Build a template from this signed contract.' : `Build templates from these ${picked.length} signed contracts.`)
         seedTemplateChat(id, 'Extract templates', { role: 'user', text, files: picked.map((f) => ({ name: f.name })) })
         navigate(`/chat/${id}`)
-        void runTurn(id, async () => (await startExtracting(picked, note, { chatId: id })).turn)
+        // a name changed in the dialog stays there: the templates are named from the contracts
+        // (legal-template.start-extracting.r.renaming-a-file-changes-nothing)
+        const contracts = picked.map(({ label: _shown, ...f }) => f)
+        void runTurn(id, async () => (await startExtracting(contracts, note, { chatId: id })).turn)
       }}
     />
   )

@@ -17,9 +17,10 @@ import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState }
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { useTemplateStore } from '@/clavia/data/templateStore'
+import { useSignedInUser } from '@/data/signedInUser'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { RingWords } from '@/clavia/shared/Ring'
-import { drawPlaceholder, textOf, type TemplateBlock } from '@/clavia/data/templates'
+import { drawPlaceholder, textOf, type TemplateBlock, type TemplateField } from '@/clavia/data/templates'
 import { addField, fieldKeyFor, insertBlockAfter, renameTemplate, updateBlock } from '@/clavia/templates/api/editor'
 import { clashSaid, FIXED_PART, fixedBlock, isClash, noteTyping, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
 import { TemplateError } from '@/clavia/templates/api/_shared'
@@ -27,8 +28,9 @@ import { createSuggestion, trackedChange } from '@/clavia/templates/api/review'
 import { usePage } from '@/clavia/templates/page/context'
 import { SAVE_AFTER_MS, flushAll, hideHint, hintHidden, savers, useEditorUi } from '@/clavia/templates/page/editor/editorUi'
 import { say } from '@/clavia/templates/page/editor/notify'
+import { paginate } from '@/clavia/templates/page/editor/paginate'
 import { RenameBox } from '@/clavia/templates/page/editor/renameEntries'
-import { EDITABLE, closedBracket, countOf, fieldNamed, listRows, makeChip, marksOf, openBracket, paint, read, type ListRow } from '@/clavia/templates/page/placeholders/chips'
+import { EDITABLE, closedBracket, countOf, fieldNamed, listRows, makeChip, marksOf, openBracket, paint, pastedParts, read, type ListRow } from '@/clavia/templates/page/placeholders/chips'
 import PlaceholderBox, { type BoxAt } from '@/clavia/templates/page/placeholders/PlaceholderBox'
 
 type Placed = { key: string; name: string; made: boolean }
@@ -85,13 +87,19 @@ function caretText(within: HTMLElement | null) {
 
 interface BlockProps {
   b: TemplateBlock
+  /** the template it is part of (a refusal names the words typed, placeholders drawn in its style) */
+  templateId: string
   index: number
   rkey: string
   editable: boolean
+  /** a closed bracket makes a placeholder (who may add a field, legal-template-field.add.r.who-may) */
+  places: boolean
   /** Track changes is on: what is typed is kept apart as a suggestion, and the paragraph shows the draft again */
   tracking: boolean
   label: (key: string) => string
   resolve: (name: string) => Placed
+  /** the template's fields as they are now */
+  fieldsOf: () => TemplateField[]
   save: (b: TemplateBlock, text: string, placed?: Placed) => Promise<void>
   commits: Map<number, Commit>
   onEnter: (b: TemplateBlock) => void
@@ -105,15 +113,24 @@ interface BlockProps {
 }
 
 /** One heading or paragraph, typed into where it is read. React does not own its children: the typing does. */
-function Block({ b, index, rkey, editable, tracking, label, resolve, save, commits, onEnter, onKey, onCheck, onCaret, typing, note }: BlockProps) {
+function Block({ b, templateId, index, rkey, editable, places, tracking, label, resolve, fieldsOf, save, commits, onEnter, onKey, onCheck, onCaret, typing, note }: BlockProps) {
   const ref = useRef<HTMLElement>(null)
   const isH = 'h' in b
   const shown = useRef<string | null>(null)
   const pending = useRef<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [, redraw] = useReducer((x: number) => x + 1, 0)
-  const latest = useRef({ b, save, tracking, label, typing })
-  latest.current = { b, save, tracking, label, typing }
+  const latest = useRef({ b, save, tracking, label, typing, templateId })
+  latest.current = { b, save, tracking, label, typing, templateId }
+  /** typed words wait a moment, then save (legal-template.update.r.typing-saves-a-moment-after-it-stops) */
+  const typed = () => {
+    const text = read(ref.current!)
+    shown.current = text
+    pending.current = text
+    latest.current.typing(latest.current.b, true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => void flush(), SAVE_AFTER_MS)
+  }
 
   const revert = useCallback((e: unknown) => {
     if (isClash(e) && pending.current != null) {
@@ -124,7 +141,7 @@ function Block({ b, index, rkey, editable, tracking, label, resolve, save, commi
       const lost = pending.current
       pending.current = null
       shown.current = null
-      say(new TemplateError('failed', clashSaid(e.typed, lost)))
+      say(new TemplateError('failed', clashSaid(e.typed, lost, latest.current.templateId)))
       latest.current.typing(latest.current.b, false)
       redraw()
       return
@@ -222,21 +239,51 @@ function Block({ b, index, rkey, editable, tracking, label, resolve, save, commi
     onInput: () => {
       const el = ref.current!
       // legal-template-field.add.r.a-closing-bracket-makes-the-placeholder
-      const at = caretText(el)
+      const at = places ? caretText(el) : null
       const hit = at && closedBracket(at.before)
       if (at && hit) {
         const placed = resolve(hit.name)
         insertChip(at.node, hit.start, at.offset, placed.key, label(placed.key))
         commit(read(el), placed)
+        useEditorUi.getState().setFlash(placed.key)
         onCheck()
         return
       }
-      const text = read(el)
-      shown.current = text
-      pending.current = text
-      latest.current.typing(latest.current.b, true)
-      clearTimeout(timer.current)
-      timer.current = setTimeout(() => void flush(), SAVE_AFTER_MS)
+      typed()
+      onCheck()
+    },
+    // pasted words come in as plain words in this paragraph; a bracketed name a field already has is placed as that
+    // field (pastedParts); nothing is pasted where nothing may be typed (legal-template.update.r.read-only-takes-no-typing)
+    onPaste: (e: React.ClipboardEvent) => {
+      const el = ref.current!
+      e.preventDefault()
+      const text = e.clipboardData.getData('text/plain')
+      const sel = getSelection()
+      if (!text || !sel?.rangeCount) return
+      const r = sel.getRangeAt(0)
+      if (!el.contains(r.commonAncestorContainer)) return
+      const parts = pastedParts(text, places ? fieldsOf() : [])
+      r.deleteContents()
+      const frag = document.createDocumentFragment()
+      for (const part of parts) {
+        if (typeof part === 'string') frag.append(part)
+        else {
+          const c = makeChip(part.key)
+          c.textContent = label(part.key)
+          frag.append(c)
+        }
+      }
+      const end = frag.lastChild
+      r.insertNode(frag)
+      if (end?.isConnected) {
+        const at = document.createRange()
+        at.setStartAfter(end)
+        at.collapse(true)
+        sel.removeAllRanges()
+        sel.addRange(at)
+      }
+      typed()
+      for (const part of parts) if (typeof part !== 'string') useEditorUi.getState().setFlash(part.key)
       onCheck()
     },
     onKeyDown: (e: React.KeyboardEvent) => {
@@ -270,8 +317,14 @@ function Block({ b, index, rkey, editable, tracking, label, resolve, save, commi
 type Ac = { node: Text; start: number; end: number; query: string; rows: ListRow[]; at: number; host: HTMLElement; index: number }
 
 /** The field list at the cursor (legal-template-field.add.r.the-field-list-opens-on-a-bracket). */
-function FieldList({ ac, style, onPick, onHover }: { ac: Ac; style: ReturnType<typeof marksOf>; onPick: (i: number) => void; onHover: (i: number) => void }) {
+function FieldList({ ac, style, onPick, onHover, scroller }: { ac: Ac; style: ReturnType<typeof marksOf>; onPick: (i: number) => void; onHover: (i: number) => void; scroller: HTMLElement | null }) {
   const el = useRef<HTMLDivElement>(null)
+  // it rides with the bracket while the wording scrolls under it
+  const [, moved] = useReducer((x: number) => x + 1, 0)
+  useEffect(() => {
+    scroller?.addEventListener('scroll', moved, { passive: true })
+    return () => scroller?.removeEventListener('scroll', moved)
+  }, [scroller])
   useLayoutEffect(() => {
     const m = el.current
     if (!m || !ac.node.isConnected) return
@@ -279,6 +332,7 @@ function FieldList({ ac, style, onPick, onHover }: { ac: Ac; style: ReturnType<t
     r.setStart(ac.node, Math.min(ac.start, ac.node.length))
     r.setEnd(ac.node, Math.min(ac.node.length, ac.start + 1))
     const box = r.getBoundingClientRect()
+    m.style.visibility = box.height ? '' : 'hidden'
     m.style.left = `${Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, box.left - 6))}px`
     const below = box.bottom + 6
     m.style.top = `${below + m.offsetHeight > innerHeight - 8 ? Math.max(8, box.top - m.offsetHeight - 6) : below}px`
@@ -325,25 +379,29 @@ function FieldList({ ac, style, onPick, onHover }: { ac: Ac; style: ReturnType<t
 }
 
 const X = (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-    <path d="M4 4l8 8M12 4l-8 8" />
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
   </svg>
 )
 
 /** The strip above the sheet: the tip (feat.template-page.scope.placeholders), or the chosen field's places (legal-template-field.r.a-selected-field-lights-every-place). */
-function HintStrip({ editable }: { editable: boolean }) {
+function HintStrip({ editable, stuck }: { editable: boolean; stuck: boolean }) {
   const { shown, lit, setLit, viewer } = usePage()
   const at = useEditorUi((s) => s.at)
   const setAt = useEditorUi((s) => s.setAt)
-  const [off, setOff] = useState(() => hintHidden(viewer.person?.id))
+  // hidden for good, for that person (feat.template-page.scope.placeholders): the signed-in person, on a template the
+  // server read too (where the page's viewer is no one)
+  const me = useSignedInUser().userId ?? viewer.person?.id
+  const [offNow, setOff] = useState(false)
+  const off = offNow || hintHidden(me)
   const marks = marksOf(shown.placeholderStyle)
   const f = lit ? shown.fields.find((x) => x.key === lit) : undefined
   if (f) {
     const n = countOf(shown.blocks, f.key)
     const step = (d: number) => n && setAt((at + d + n) % n)
     return (
-      <div className="mx-doc-hint is-nav" aria-live="polite">
-        <span className="mx-hint-chip">{drawPlaceholder(shown.placeholderStyle, f.name)}</span>
+      <div className={`mx-doc-hint is-nav${stuck ? ' is-stuck' : ''}`} aria-live="polite">
+        <span className="mx-hint-chip is-field">{drawPlaceholder(shown.placeholderStyle, f.name)}</span>
         <span>{n === 0 ? 'is not in the document yet' : n === 1 ? 'is used once' : `is used in ${n} places`}</span>
         <span className="mx-nav-r">
           {n > 1 && <span className="mx-nav-n">{`${Math.min(at, n - 1) + 1} of ${n}`}</span>}
@@ -378,7 +436,7 @@ function HintStrip({ editable }: { editable: boolean }) {
         aria-label="Hide this tip"
         title="Hide Tip"
         onClick={() => {
-          hideHint(viewer.person?.id)
+          hideHint(me)
           setOff(true)
         }}
       >
@@ -463,6 +521,24 @@ export default function WordingEditor() {
   acRef.current = ac
   const dismissed = useRef<{ node: Node; start: number } | null>(null)
   const [box, setBox] = useState<BoxAt | null>(null)
+  const rail = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
+  const ready = !draft || draft.kind === 'ready'
+  // the wording page by page, as its Word file lays it out (paginate.ts)
+  useEffect(() => {
+    const el = sheet.current
+    if (!ready || !el || !body.current) return
+    return paginate(el, body.current, docScroll.current)
+  }, [ready, sheet])
+  // the strip over the sheet knows when it is pinned to the canvas's top
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    const sc = docScroll.current
+    if (!sc) return
+    const on = () => setStuck(sc.scrollTop > 0)
+    sc.addEventListener('scroll', on, { passive: true })
+    return () => sc.removeEventListener('scroll', on)
+  }, [ready])
 
   const label = (key: string) => drawPlaceholder(style, shown.fields.find((f) => f.key === key)?.name ?? key)
 
@@ -522,6 +598,7 @@ export default function WordingEditor() {
     const placed: Placed = 'field' in row ? { key: row.field.key, name: row.field.name, made: false } : resolve(row.create)
     insertChip(a.node, a.start, a.end, placed.key, label(placed.key))
     commits.get(a.index)?.(read(a.host), placed)
+    useEditorUi.getState().setFlash(placed.key)
   }
   const onKey = (e: React.KeyboardEvent) => {
     const a = acRef.current
@@ -558,6 +635,28 @@ export default function WordingEditor() {
     const cur = all[Math.min(at, all.length - 1)]
     cur?.classList.add('is-cur')
     const scroller = docScroll.current
+    // the canvas's right edge: a mark for each place, at its height in the whole wording, the current one in ink
+    // (drawn here, as the places are measured; the prototype's paintRail)
+    const r = rail.current
+    if (r) {
+      const tops = scroller && all.length ? all.map((c) => ((c.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop) / Math.max(1, scroller.scrollHeight)) * 100) : []
+      const curAt = Math.min(at, tops.length - 1)
+      const sig = `${curAt}:${tops.map((x) => x.toFixed(2)).join(',')}`
+      if (r.dataset.sig !== sig) {
+        r.dataset.sig = sig
+        r.replaceChildren(
+          ...tops.map((y, i) => {
+            const b = document.createElement('button')
+            b.type = 'button'
+            b.tabIndex = -1
+            b.className = `mx-tpl-tick${i === curAt ? ' is-cur' : ''}`
+            b.style.top = `${y.toFixed(2)}%`
+            b.onclick = () => useEditorUi.getState().setAt(i)
+            return b
+          }),
+        )
+      }
+    }
     if (cur && scroller) {
       const r = cur.getBoundingClientRect()
       const b = scroller.getBoundingClientRect()
@@ -565,6 +664,15 @@ export default function WordingEditor() {
     }
   })
   useEffect(() => setAt(0), [lit, setAt])
+  // the marks follow the wording's height as it changes (typing, a resize, pages)
+  const [, remeasure] = useReducer((x: number) => x + 1, 0)
+  useEffect(() => {
+    const el = sheet.current
+    if (!lit || !el || typeof ResizeObserver !== 'function') return
+    const ro = new ResizeObserver(remeasure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [lit, sheet, ready])
   // ↑/↓ walk the places while a field is chosen and nothing is being typed; Escape lets go
   useEffect(() => {
     if (!lit) return
@@ -701,8 +809,9 @@ export default function WordingEditor() {
 
   if (draft && draft.kind !== 'ready')
     return (
+      <div className="mx-tpl-canvas">
       <div className="mx-tpl-doc" ref={docScroll}>
-        <article className="mx-doc">
+        <article className="mx-doc is-paged">
           {titleBox}
           {draft.kind === 'loading' ? (
             <RingWords label="Loading wording…" />
@@ -720,14 +829,16 @@ export default function WordingEditor() {
         </article>
         <RenameBox />
       </div>
+      </div>
     )
 
   return (
+    <div className="mx-tpl-canvas">
     <div className="mx-tpl-doc" ref={docScroll}>
       <EditorTools />
-      <HintStrip editable={mayAdd} />
+      <HintStrip editable={mayAdd} stuck={stuck} />
       <article
-        className="mx-doc"
+        className={`mx-doc is-paged${editable ? '' : ' is-use'}`}
         ref={sheet}
         onMouseDown={(e) => {
           // pressing a placeholder must not drop the caret beside it first
@@ -741,7 +852,7 @@ export default function WordingEditor() {
         }
       >
         {titleBox}
-        <div className="mx-doc-body">
+        <div className="mx-doc-body" ref={body}>
           {shown.blocks
             .map((b, i) => ({ b, i }))
             .filter(({ b }) => editable || textOf(b).trim())
@@ -752,6 +863,7 @@ export default function WordingEditor() {
                   key={rkey}
                   rkey={rkey}
                   b={b}
+                  templateId={t.id}
                   index={i}
                   editable={editable && !fixedBlock(t.id, b.id)}
                   note={fixedBlock(t.id, b.id) ? FIXED_PART : undefined}
@@ -759,6 +871,8 @@ export default function WordingEditor() {
                   tracking={tracking}
                   label={label}
                   resolve={resolve}
+                  fieldsOf={() => (useTemplateStore.getState().templates.find((x) => x.id === t.id) ?? t).fields}
+                  places={mayAdd && !fixedBlock(t.id, b.id)}
                   save={save}
                   commits={commits}
                   onEnter={(blk) => {
@@ -777,9 +891,11 @@ export default function WordingEditor() {
             })}
         </div>
       </article>
-      {ac && <FieldList ac={ac} style={marksOf(style)} onPick={pick} onHover={(i) => setAc({ ...ac, at: i })} />}
+      {ac && <FieldList ac={ac} style={marksOf(style)} onPick={pick} onHover={(i) => setAc({ ...ac, at: i })} scroller={docScroll.current} />}
       {box && <PlaceholderBox at={box} onClose={closeBox} scroller={docScroll.current} />}
       <RenameBox />
+    </div>
+      <div className="mx-tpl-rail" aria-hidden="true" ref={rail} />
     </div>
   )
 }

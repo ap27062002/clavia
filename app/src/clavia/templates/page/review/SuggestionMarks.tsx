@@ -24,7 +24,7 @@ import {
 import { docBlocksOf, useServerDrafts } from '@/clavia/templates/api/editorDoc'
 import { settleSuggestion, suggestionsInDoc } from '@/clavia/templates/api/reviewServer'
 import { usePage } from '@/clavia/templates/page/context'
-import { blockEl, light, rangeIn, sayError, whenFull } from '@/clavia/templates/page/review/reviewUi'
+import { blockEl, light, rangeIn, sayError, whenFull, whenShort } from '@/clavia/templates/page/review/reviewUi'
 import { maySeeDraft } from '@/clavia/templates/who'
 import '@/clavia/templates/page/review/review.css'
 
@@ -260,7 +260,7 @@ function Marks({ marks: waiting, litAs = 'del' }: { marks: Mark[]; litAs?: 'del'
                 <div className="tpl-sg-who">
                   <Face name={name} className="pb-av wd-av" />
                   <b>{authorLabel(name, open.viaClavia)}</b>
-                  {open.when ? <span>{whenFull(open.when)}</span> : null}
+                  {open.when ? <span title={whenFull(open.when)}>{whenShort(open.when)}</span> : null}
                 </div>
                 <div className="tpl-sg-chg">
                   {open.delete ? <del>{open.delete}</del> : null}

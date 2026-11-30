@@ -24,18 +24,28 @@ import SearchPick, { type PickOption } from '@/clavia/templates/page/details/Sea
 import { personLabel, useUserNames } from '@/data/users'
 import './details.css'
 
+// the prototype's Details (template-chat.js tplDetails): a label and its value per row, the chevron shown on hover
 const CHEV = (
-  <span className="rqv-chev">
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+  <span className="tpl-prop-chev" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4.5 6.5 8 10l3.5-3.5" />
     </svg>
   </span>
 )
 
+/** A language's short code beside its name, as the prototype's `.tpl-lang` (EN, FR, ZH…). */
+const LANG_CODE: Record<string, string> = {
+  Arabic: 'AR', Chinese: 'ZH', Czech: 'CS', Danish: 'DA', Dutch: 'NL', English: 'EN', Finnish: 'FI', French: 'FR', German: 'DE', Greek: 'EL',
+  Hebrew: 'HE', Hindi: 'HI', Hungarian: 'HU', Italian: 'IT', Japanese: 'JA', Korean: 'KO', Norwegian: 'NO', Polish: 'PL', Portuguese: 'PT',
+  Romanian: 'RO', Russian: 'RU', Spanish: 'ES', Swedish: 'SV', Turkish: 'TR', Ukrainian: 'UK',
+}
+const langCode = (name: string) => LANG_CODE[name] ?? name.slice(0, 2).toUpperCase()
+
 const OPTIONS: Record<TemplateDetailKey, PickOption[]> = {
   type: CONTRACT_TYPES.map((c) => ({ value: c.value, label: c.label })),
   jurisdiction: JURISDICTIONS.map((j) => ({ value: j.name, label: j.name, lead: j.flag })),
-  language: LANGUAGES.map((l) => ({ value: l.name, label: l.name })),
+  // found by its code too (EN, FR), as the prototype's picker finds a choice by its short form
+  language: LANGUAGES.map((l) => ({ value: l.name, label: l.name, keys: langCode(l.name) })),
 }
 
 /** legal-template.r.only-the-allowed-status-changes-are-offered: the refusals, in the book's words. */
@@ -47,24 +57,37 @@ export const STATUS_REFUSAL: Partial<Record<`${TemplateStatus}>${TemplateStatus}
 const STATUS_WORD: Record<TemplateStatus, string> = { draft: 'Draft', published: 'Published', archived: 'Archived' }
 const docSt = (s: TemplateStatus) => (s === 'published' ? 'live' : s)
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({ label, ro, children }: { label: string; ro?: boolean; children: ReactNode }) {
   return (
-    <div className="rqd-c">
-      <span className="rqd-l">{label}</span>
-      <span className="rqd-v">{children}</span>
+    <div className={`tpl-prop${ro ? ' is-ro' : ''}`}>
+      <span className="tpl-prop-l">{label}</span>
+      {children}
     </div>
   )
 }
 
+/** A value: a button that opens its list for who may change it, else plain words. */
 function Pick({ disabled, label, onClick, children }: { disabled: boolean; label: string; onClick: (el: HTMLElement) => void; children: ReactNode }) {
-  if (disabled) return <span className="tpl-det-ro">{children}</span>
+  if (disabled)
+    return (
+      <span className="tpl-prop-v">
+        <span className="tpl-prop-who">{children}</span>
+      </span>
+    )
   return (
-    <button className="rqv-pick" type="button" aria-haspopup="listbox" aria-label={label} onClick={(e) => onClick(e.currentTarget)}>
-      {children}
+    <button className="tpl-prop-v is-act" type="button" aria-haspopup="listbox" aria-label={label} onClick={(e) => onClick(e.currentTarget)}>
+      <span className="tpl-prop-who">{children}</span>
       {CHEV}
     </button>
   )
 }
+
+/** A worked-out value nobody changes (Owner, Version, Created, Last updated). */
+const Plain = ({ children }: { children: ReactNode }) => (
+  <span className="tpl-prop-v">
+    <span className="tpl-prop-who">{children}</span>
+  </span>
+)
 
 function DetailRow({ t, k, value, mayChange }: { t: Template; k: TemplateDetailKey; value: string; mayChange: boolean }) {
   const [at, setAt] = useState<HTMLElement | null>(null)
@@ -76,12 +99,21 @@ function DetailRow({ t, k, value, mayChange }: { t: Template; k: TemplateDetailK
     <Row label={label}>
       <Pick disabled={!mayChange} label={`Change ${label.toLowerCase()}`} onClick={setAt}>
         {shown ? (
-          <span className="tpl-det-val">
-            {k === 'jurisdiction' && flagOf(shown) && <span aria-hidden="true">{flagOf(shown)}</span>}
-            {shown}
-          </span>
+          <>
+            {k === 'jurisdiction' && flagOf(shown) && (
+              <span className="tpl-flag" aria-hidden="true">
+                {flagOf(shown)}
+              </span>
+            )}
+            {k === 'language' && (
+              <span className="tpl-lang" aria-hidden="true">
+                {langCode(shown)}
+              </span>
+            )}
+            <span className="tpl-prop-n">{shown}</span>
+          </>
         ) : (
-          <span className="rqv-none">—</span>
+          <span className="tpl-prop-n tpl-prop-none">—</span>
         )}
       </Pick>
       {at && <SearchPick anchor={at} label={label} options={OPTIONS[k]} current={value} clear={k === 'type' ? undefined : 'Leave blank'} onPick={pick} onClose={() => setAt(null)} />}
@@ -101,11 +133,20 @@ function StatusRow({ t }: { t: Template }) {
     if (to === 'archived') return void archive(t)
     if (to === 'draft') return void restore(t)
   }
-  if (!manage) return <Row label="Status">{<DocStatus st={docSt(t.status)} />}</Row>
+  if (!manage)
+    return (
+      <Row label="Status">
+        <Plain>
+          <DocStatus st={docSt(t.status)} />
+        </Plain>
+      </Row>
+    )
   return (
     <Row label="Status">
-      <button className="rqv-pick" type="button" aria-haspopup="menu" aria-label="Change status" onClick={(e) => setAt(at ? null : e.currentTarget)}>
-        <DocStatus st={docSt(t.status)} />
+      <button className="tpl-prop-v is-act" type="button" aria-haspopup="menu" aria-label="Change status" onClick={(e) => setAt(at ? null : e.currentTarget)}>
+        <span className="tpl-prop-who">
+          <DocStatus st={docSt(t.status)} />
+        </span>
         {CHEV}
       </button>
       {at && (
@@ -133,22 +174,37 @@ export default function DetailsTab() {
   const mayChange = !!serverRead && can('set-detail')
   const owner = name(t.owner)
   return (
-    <div className="rqv tpl-det">
-      <div className="rqv-rows">
-        <DetailRow t={t} k="type" value={d.type} mayChange={mayChange} />
-        <DetailRow t={t} k="jurisdiction" value={d.jurisdiction} mayChange={mayChange} />
-        <DetailRow t={t} k="language" value={d.language} mayChange={mayChange} />
-        <Row label="Owner">
-          <span className="rqv-who">
-            <Face name={owner} className="rqv-av" />
-            <span>{owner}</span>
-          </span>
+    // what it is, where it applies; who answers for it; the record, read only (the prototype's order and rules)
+    <div className="tpl-props tpl-det">
+      <DetailRow t={t} k="type" value={d.type} mayChange={mayChange} />
+      <DetailRow t={t} k="jurisdiction" value={d.jurisdiction} mayChange={mayChange} />
+      <DetailRow t={t} k="language" value={d.language} mayChange={mayChange} />
+      <div className="tpl-prop-rule" />
+      <Row label="Owner">
+        <Plain>
+          <Face name={owner} className="tpl-prop-av" />
+          <span className="tpl-prop-n">{owner}</span>
+        </Plain>
+      </Row>
+      {viewing ? (
+        <Row label="Status">
+          <Plain>
+            <DocStatus st={docSt(t.status)} />
+          </Plain>
         </Row>
-        {viewing ? <Row label="Status">{<DocStatus st={docSt(t.status)} />}</Row> : <StatusRow t={t} />}
-        <Row label="Version">{serverRead ? versionDetail(serverRead) : `v${t.versions[t.versions.length - 1]?.number ?? 1}`}</Row>
-        <Row label="Created">{fmtDate(t.createdOn)}</Row>
-        <Row label="Last updated">{fmtDate(t.lastUpdated)}</Row>
-      </div>
+      ) : (
+        <StatusRow t={t} />
+      )}
+      <div className="tpl-prop-rule" />
+      <Row label="Version" ro>
+        <Plain>{serverRead ? versionDetail(serverRead) : `v${t.versions[t.versions.length - 1]?.number ?? 1}`}</Plain>
+      </Row>
+      <Row label="Created" ro>
+        <Plain>{fmtDate(t.createdOn)}</Plain>
+      </Row>
+      <Row label="Last updated" ro>
+        <Plain>{fmtDate(t.lastUpdated)}</Plain>
+      </Row>
     </div>
   )
 }

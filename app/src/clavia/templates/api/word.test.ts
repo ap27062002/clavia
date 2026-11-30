@@ -6,11 +6,22 @@ import { useTemplateStore } from '@/clavia/data/templateStore'
 import { placesOf, publishedVersion, textOf, type Template } from '@/clavia/data/templates'
 import { TemplateError, setLatency } from '@/clavia/templates/api/_shared'
 import { shareTemplate } from '@/clavia/templates/api/review'
-import { NO_LONGER_MAY_CHANGE, downloadTemplate, fileNameFor, openInWord, reclaimIntoTheDraft, refusalWords, wordModeLive, wordParasOf } from '@/clavia/templates/api/word'
+import {
+  NO_LONGER_MAY_CHANGE,
+  SIGN_IN_TO_SHAREPOINT,
+  downloadTemplate,
+  fileNameFor,
+  openInWord,
+  reclaimIntoTheDraft,
+  refusalWords,
+  sharePointDown,
+  wordModeLive,
+  wordParasOf,
+} from '@/clavia/templates/api/word'
 import { readDocxText } from '@/clavia/templates/page/word/docxFile'
 import type { WordSettings } from '@/clavia/templates/page/word/types-word'
-import { openInWordLine, parasToText, textToParas, wordButtonKind } from '@/clavia/templates/page/word/wordLines'
-import { can, viewerNow } from '@/clavia/templates/who'
+import { headerWordKind, openInWordLine, parasToText, textToParas, wordButtonKind } from '@/clavia/templates/page/word/wordLines'
+import { can, isReadOnly, mayChangeRole, viewerNow } from '@/clavia/templates/who'
 
 const s = () => useTemplateStore.getState()
 const tpl = (id: string) => s().templates.find((t) => t.id === id)!
@@ -186,18 +197,58 @@ describe('Open in Word (legal-template.open-in-editor)', () => {
     expect(s().suggestions.filter((x) => x.templateId === 'mutual-nda' && x.state === 'waiting')).toHaveLength(waiting)
   })
 
-  it('proof.template-open-in-word-with-no-sharepoint-downloads-and-writes-nothing', async () => {
+  // legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in (replaces the removed fallback rule
+  // that proof.template-open-in-word-with-no-sharepoint-downloads-and-writes-nothing stood for; that proof row is stale)
+  it('legal-template.open-in-editor.x.no-sharepoint-asks-to-sign-in: Word mode stays, Open in Word asks to sign in, nothing downloads', async () => {
     setMode('word', false)
-    as('u-roger')
-    // the mode counts as Clavia: the header reads Download
-    expect(wordButtonKind(wordModeLive(), (a) => can(a, tpl('one-way-nda'), viewerNow()))).toBe('download')
-    const acts = activityOf('one-way-nda').length
-    const r = await openInWord('one-way-nda')
-    expect(r.kind).toBe('download')
-    expect(r.fileName).toBe('One-way NDA.docx')
+    as('u-grace') // owner of "Mutual NDA" in the example; here an Editor of it
+    // the mode follows the setting: still Word mode, so no Download in the header
+    expect(wordModeLive()).toBe(true)
+    expect(sharePointDown()).toBe(true)
+    const acts = activityOf('mutual-nda').length
+    const fileBefore = structuredClone(tpl('mutual-nda').editorFile)
+    const e = await refusal(openInWord('mutual-nda'))
+    expect(e.code).toBe('not-connected')
+    expect(e.message).toBe(SIGN_IN_TO_SHAREPOINT)
     expect(folder()).toBeUndefined()
-    expect(tpl('one-way-nda').editorFile).toBeUndefined()
-    expect(activityOf('one-way-nda')).toHaveLength(acts)
+    expect(tpl('mutual-nda').editorFile).toEqual(fileBefore) // nobody joins a Word session
+    expect(activityOf('mutual-nda')).toHaveLength(acts)
+    // a Commenter, or someone who sees the published version only, is refused as before, never nudged
+    as('u-sana')
+    expect((await refusal(openInWord('mutual-nda'))).code).toBe('not-allowed')
+    as('u-priya')
+    expect((await refusal(openInWord('mutual-nda'))).code).toBe('not-allowed')
+    // an Archived template is read only, SharePoint or not
+    as('u-roger')
+    expect((await refusal(openInWord('supplier-nda-2024'))).code).toBe('read-only')
+  })
+
+  it('legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in: the header keeps Open in Word for who may, and no Download', () => {
+    setMode('word', false)
+    const kindFor = (who: string, id = 'mutual-nda', older = false) => {
+      as(who)
+      const t = tpl(id)
+      const readOnlyForMe = !mayChangeRole(t, viewerNow().person) || isReadOnly(t, older)
+      return headerWordKind(wordModeLive(), sharePointDown(), readOnlyForMe, (a) => can(a, t, viewerNow(), older))
+    }
+    expect(kindFor('u-roger')).toBe('open')
+    expect(kindFor('u-grace')).toBe('open') // Editor
+    expect(kindFor('u-sana')).toBeNull() // Commenter: hidden, not greyed, and no Download in its place
+    expect(kindFor('u-priya')).toBeNull()
+    expect(kindFor('u-roger', 'supplier-nda-2024')).toBeNull() // Archived
+    expect(kindFor('u-roger', 'mutual-nda', true)).toBeNull() // an older version on show
+    // back up: the same people, the same button
+    setMode('word', true)
+    expect(kindFor('u-roger')).toBe('open')
+    expect(kindFor('u-sana')).toBeNull()
+  })
+
+  it('an empty setting is Clavia mode: Download in the header, and Open in Word refused', async () => {
+    useTemplateStore.setState((x) => ({ settings: { ...x.settings, templateEditMode: '' } }))
+    as('u-roger')
+    expect(wordModeLive()).toBe(false)
+    expect(wordButtonKind(wordModeLive(), (a) => can(a, tpl('mutual-nda'), viewerNow()))).toBe('download')
+    expect((await refusal(openInWord('mutual-nda'))).code).toBe('not-allowed')
   })
 
   it('proof.template-no-open-in-word-on-an-archived-template-or-an-older-version', async () => {

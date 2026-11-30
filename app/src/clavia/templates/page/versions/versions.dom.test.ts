@@ -48,6 +48,8 @@ const VERSIONS = {
 const V1 = { ok: true, data: { n: 1, madeBy: 'publish', madeOn: Date.parse('2026-09-05T10:00:00Z'), publishedBy: '518514', publishedOn: Date.parse('2026-09-05T10:00:00Z'), blocks: [{ id: 'b1', t: 'p', v: 'The first wording of the NDA.' }], fields: [] } }
 
 let rights: Record<string, boolean>
+/** Read versions fails while this is set */
+let versionsFail: boolean
 let sent: Record<string, unknown>[]
 let host: HTMLDivElement
 let root: Root
@@ -61,6 +63,7 @@ beforeEach(async () => {
   sent = []
   publishEnds = 'answer'
   v3Out = false
+  versionsFail = false
   vi.mocked(toast).mockReset()
   host = document.createElement('div')
   document.body.append(host)
@@ -77,7 +80,7 @@ beforeEach(async () => {
       if (publishEnds === 'empty') return '' as never
       return { response: { ok: true, data: { version: 3, made: true } } } as never
     }
-    const answer = p.op === 'get' ? GET(rights) : p.op === 'versions' ? VERSIONS : p.op === 'version' ? V1 : p.op === 'restore-version' ? { ok: true, data: { artifactId: 'doc-2', version: 3 } } : { ok: false, code: 'not_found' }
+    const answer = p.op === 'get' ? GET(rights) : p.op === 'versions' ? (versionsFail ? { ok: false, code: 'internal', error: 'Down.' } : VERSIONS) : p.op === 'version' ? V1 : p.op === 'restore-version' ? { ok: true, data: { artifactId: 'doc-2', version: 3 } } : { ok: false, code: 'not_found' }
     return { response: answer } as never
   })
 })
@@ -176,4 +179,19 @@ describe('a lost answer to Publish (legal-template-version.publish.r.a-lost-answ
       expect(document.querySelector('.tpl-pub')).toBeNull()
       expect([...host.querySelectorAll('button')].some((b) => b.textContent === 'Published')).toBe(true)
     })
+
+  it('legal-template.r.the-template-page-loads-in-pieces: a Versions read that fails says Couldn\'t load in its own place, and Try again reads it again', async () => {
+    versionsFail = true
+    await draw()
+    await openVersions()
+    const err = document.querySelector('.tpl-vers-err')
+    expect(err?.textContent).toContain("Couldn't load")
+    // the Draft row stays
+    expect(byText('.tpl-vers [role="menuitemradio"]', 'Draft')).toBeTruthy()
+    versionsFail = false
+    await click(byText('.tpl-vers-err button', 'Try again'))
+    await settle()
+    expect(document.querySelector('.tpl-vers-err')).toBeNull()
+    expect([...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)).toContain('v2 · 5 Oct 2026 · in use')
+  })
 })

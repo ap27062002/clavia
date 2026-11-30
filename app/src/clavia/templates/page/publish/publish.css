@@ -1,27 +1,29 @@
 /* Area B — the Publish button and its small box (legal-template-version.open-publish-box), and the band over an
    older version on show (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). */
-.tpl-pub-btn.is-done { color: var(--text-soft); }
-.tpl-pub-btn.is-done svg { width: 14px; height: 14px; color: #2F6A47; }
 .tpl-pub-note { font-size: 12px; color: var(--text-soft); align-self: center; }
 
+/* the prototype's publish box (template-chat.js tplPublishPop: .menu.pb-pub) */
 .tpl-pub {
-  position: fixed; z-index: 180; width: 340px; padding: 16px 16px 14px; border-radius: 12px; background: var(--surface);
-  box-shadow: 0 0 0 1px var(--line), 0 18px 44px -16px rgba(20,20,19,.3); animation: pbDlgIn 180ms var(--pb-open) backwards;
+  position: fixed; z-index: 180; width: 300px; padding: 14px 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32); animation: menuIn .16s var(--ease) backwards;
 }
 .tpl-pub-t { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text); }
 .tpl-pub-l { margin: 0 0 6px; font-size: 13px; line-height: 1.5; color: var(--text-soft); }
+.tpl-pub-l:last-child { margin-bottom: 2px; }
 .tpl-pub-l.is-warn { padding: 8px 10px; border-radius: 8px; background: #FBF4E6; color: #7A5A1E; }
 .tpl-pub-err { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--cv-danger); }
-.tpl-pub-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.tpl-pub-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 14px; }
 .tpl-pub-foot .btn { padding: 6px 12px; }
 
-.tpl-band { flex: none; display: flex; align-items: center; gap: 10px; margin: 0 26px 8px 30px; padding: 8px 10px 8px 14px; border-radius: 10px; background: #EFEBE4; font-size: 13px; color: var(--text); }
-.tpl-band-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tpl-band-t b { font-weight: 600; }
-.tpl-band .btn { padding: 5px 11px; flex: none; }
+/* the band is clavia.css's .ver-banner under the header; its buttons as the prototype's */
+.tpl-band .ver-banner-a .btn { font-size: 12.2px; padding: 5px 11px; }
 
-.tpl-vers { min-width: 240px; }
-.tpl-vers .pb-mi { display: flex; align-items: center; gap: 8px; width: 100%; }
-.tpl-vers-faint { color: var(--text-faint); }
-.tpl-vers-tick { margin-left: auto; display: grid; color: var(--text); }
-.tpl-vers-tick svg { width: 14px; height: 14px; }
+/* Versions ▸: the prototype's cascade rows (clavia.css .ver-row: the number as a tag, then the date) */
+.tpl-vers { display: flex; flex-direction: column; min-width: 222px; }
+.tpl-vers .ver-row { position: relative; align-items: center; padding: 9px; }
+.tpl-vers .ver-row:disabled { cursor: default; opacity: .6; }
+.tpl-vers .ver-row-tag { margin-top: 0; }
+.tpl-vers .ver-row.is-draft { padding-left: 9px; }
+.tpl-vers-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tpl-vers-note { margin: 0; padding: 9px; font-size: 13px; color: var(--text-soft); }
+.tpl-vers-err { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

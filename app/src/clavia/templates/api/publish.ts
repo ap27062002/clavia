@@ -22,7 +22,8 @@ import { blockOf, type GetAnswer, type ServerBlock, type ServerTemplate } from '
 import type { LegalTemplateChangeInput, LegalTemplateManageInput, LegalTemplateReadInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_CHANGE, LEGAL_TEMPLATE_MANAGE, LEGAL_TEMPLATE_READ } from '@/data/callables'
 import { backendCodeOf, callTemplate, isNoAnswer, templateWritten, type TemplateSendOptions } from '@/data/templateCall'
-import { rereadWording } from '@/clavia/templates/api/editorDoc'
+import { queued, rereadWording } from '@/clavia/templates/api/editorDoc'
+import { flushAll } from '@/clavia/templates/page/editor/editorUi'
 
 /* ------------------------------------------------------------------ read off Read get (no call) */
 
@@ -138,13 +139,23 @@ export interface Published {
   made: boolean
 }
 
+/** The longest Publish waits for the saves before it. */
+export const PUBLISH_WAIT_MS = 20_000
+const capped = (p: Promise<unknown>) =>
+  Promise.race([p.catch(() => undefined), new Promise<void>((done) => setTimeout(done, PUBLISH_WAIT_MS))])
+
 /**
  * legal-template-version.publish: the server puts the latest version in use, making the next number only when the
  * draft holds changes no version has, and refuses an archived template (read_only) and a taken name (conflict). A
  * second press with nothing changed since makes nothing and answers the version in use. When one of its two writes
  * fails, the server undoes the other and says the publish did not go through.
  */
-export async function publish(templateId: string): Promise<Published> {
+export async function publish(templateId: string, { flush = flushAll }: { flush?: () => Promise<void> } = {}): Promise<Published> {
+  // r.the-draft-as-it-stands-at-the-press: words typed a moment ago and not yet saved are sent first, and the publish
+  // waits behind every save to this template still going, so it takes the draft with them in it. Each wait is capped,
+  // so a save that never answers cannot leave the Publish box stuck on "Publishing…"
+  await capped(flush())
+  await capped(queued(templateId, async () => undefined))
   const data = await write<{ version?: number; made?: boolean; nothing?: boolean }>(LEGAL_TEMPLATE_MANAGE, { op: 'publish', templateId })
   // the editor reads the draft's wording again, as the server has it now (LB-1550)
   void rereadWording(templateId).catch(() => undefined)

@@ -10,7 +10,7 @@ import { setCommentFault, setLookAgainMs } from '@/clavia/templates/api/review'
 import { PageContext, type PageCtx, type SideTab } from '@/clavia/templates/page/context'
 import CommentsButton from '@/clavia/templates/page/review/CommentsButton'
 import CommentsPane from '@/clavia/templates/page/review/CommentsPane'
-import ShareDialog from '@/clavia/templates/page/review/ShareDialog'
+import ShareDialog, { sharedChatWarning } from '@/clavia/templates/page/review/ShareDialog'
 import SuggestionMarks from '@/clavia/templates/page/review/SuggestionMarks'
 import { can, isReadOnly, isWordMode, mayChangeRole, useViewer } from '@/clavia/templates/who'
 
@@ -21,7 +21,7 @@ let host: HTMLDivElement
 let root: Root
 
 /** The shell's context for one template, with the wording drawn as plain paragraphs carrying data-block-id. */
-function Page({ id, open = true, children }: { id: string; open?: boolean; children: React.ReactNode }) {
+function Page({ id, open = true, children }: { id: string; open?: boolean; children?: React.ReactNode }) {
   const t = useTemplateStore((st) => st.templates.find((x) => x.id === id))!
   const viewer = useViewer()
   const [commentsOpen, setCommentsOpen] = useState(open)
@@ -63,7 +63,7 @@ function Page({ id, open = true, children }: { id: string; open?: boolean; child
 }
 
 const draw = async (id: string, child: React.ReactNode, open = true) => {
-  await act(async () => root.render(createElement(Page, { id, open, children: child })))
+  await act(async () => root.render(createElement(Page, { id, open }, child)))
 }
 const text = () => document.body.textContent ?? ''
 const q = (sel: string) => document.body.querySelector<HTMLElement>(sel)
@@ -102,6 +102,9 @@ describe('Comments pane', () => {
     expect(qa('.pb-tab').map((b) => b.textContent)).toEqual(['All2', 'Open1', 'Resolved1'])
     expect(q('.tpl-cmt-n')?.textContent).toBe('1')
     expect(qa('.wd-card .wd-t').map((e) => e.textContent)).toEqual(['Should this be eighteen months for longer talks?', 'Sales would like a plainer title.'])
+    // a resolved thread wears the green tick after its ⋯, as the prototype's do
+    expect(byText('.wd-card', 'plainer title')!.querySelector('.wd-tag.is-closed[aria-label="Resolved"]')).toBeTruthy()
+    expect(byText('.wd-card', 'eighteen months')!.querySelector('.wd-tag')).toBeNull()
   })
 
   it('proof.template-comment-plus-comment-on-the-whole-template: + Comment, Send, and the thread is listed with Comment added', async () => {
@@ -160,7 +163,7 @@ describe('Comments pane', () => {
     expect(q('.wd-card.is-on textarea[aria-label="Reply"]')).toBeTruthy()
   })
 
-  it('proof.template-comment-two-people-on-one-thread: a reply to a thread resolved a moment before says it changed, and the typed reply is kept', async () => {
+  it('proof.template-comment-two-people-on-one-thread order 2: a reply to a thread resolved a moment before is added, the thread stays Resolved, and the pane says it changed', async () => {
     const { toast } = await import('sonner')
     // the author resolves the thread while Roger's reply is on its way
     setCommentFault((call) => {
@@ -173,19 +176,18 @@ describe('Comments pane', () => {
       const box = q('.wd-card.is-on textarea[aria-label="Reply"]') as HTMLTextAreaElement
       await act(async () => {
         const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
-        set.call(box, 'Late reply')
+        set.call(box, 'After resolve')
         box.dispatchEvent(new Event('input', { bubbles: true }))
       })
       await click(q('.wd-card.is-on .wd-send'))
       await act(async () => new Promise((r) => setTimeout(r, 20)))
       expect(vi.mocked(toast)).toHaveBeenCalledWith('This thread was changed a moment ago.')
-      expect(s().comments.find((c) => c.id === 'c-nda-1')!.replies.some((r) => r.text === 'Late reply')).toBe(false)
-      // the pane shows the thread as it now stands (Resolved, no Reply box) and keeps the words for after a reopen
+      const th = s().comments.find((c) => c.id === 'c-nda-1')!
+      expect(th.status).toBe('resolved')
+      expect(th.replies.at(-1)!.text).toBe('After resolve')
+      // the pane shows the thread as it now stands: Resolved, with the reply last and no Reply box
       expect(q('.wd-card.is-on textarea')).toBeNull()
-      await act(async () => useTemplateStore.setState((st) => ({ comments: st.comments.map((c) => (c.id === 'c-nda-1' ? { ...c, status: 'open' } : c)) })))
-      await click(byText('.wd-card', 'eighteen months'))
-      if (!q('.wd-card.is-on textarea')) await click(byText('.wd-card', 'eighteen months'))
-      expect((q('.wd-card.is-on textarea[aria-label="Reply"]') as HTMLTextAreaElement).value).toBe('Late reply')
+      expect(q('.wd-card.is-on')!.textContent).toContain('After resolve')
     } finally {
       setCommentFault(null)
     }
@@ -252,7 +254,7 @@ describe('Share dialog', () => {
     expect(rows[0]).toContain('Owner')
     expect(rows.slice(1).join('|')).toMatch(/Grace Coleman.*Editor.*Sana Malik.*Commenter/)
     expect(text()).toContain('People with access (3)')
-    expect(text()).toContain('Copy Link')
+    expect(text()).toContain('Copy link')
   })
 
   it('anyone in the company is invited as the role picked, at once', async () => {
@@ -260,10 +262,44 @@ describe('Share dialog', () => {
     const input = q('.sh-search') as HTMLInputElement
     await act(async () => input.focus())
     await act(async () => input.dispatchEvent(new FocusEvent('focusin', { bubbles: true })))
-    const priya = byText('.tpl-sh-pick button', 'Priya Nair')
+    const priya = byText('.tpl-sh-pick .sh-pick', 'Priya Nair')
     await click(priya)
+    // the picked person waits in the second screen, with the role for all of them, until Invite
+    expect(q('.sh-back')).toBeTruthy()
+    expect(q('.sh-compose-role .sh-role')?.textContent).toBe('Commenter')
     await click(byText('.btn--primary', 'Invite'))
     expect(s().templates.find((t) => t.id === 'mutual-nda')!.sharedWith).toContainEqual({ userId: 'u-priya', role: 'commenter' })
+  })
+})
+
+describe('Share dialog: logic', () => {
+  it('legal-template.share.t.shared-chat-warning: the warning reads as the book gives it, names bare', () => {
+    expect(sharedChatWarning('add', 'Vendor MSA', ['DPA (EU)'])).toBe('Sharing Vendor MSA also shares DPA (EU), made in the same chat.')
+    expect(sharedChatWarning('change', 'Vendor MSA', ['DPA (EU)', 'NDA'])).toBe('This also changes access to DPA (EU), NDA, made in the same chat.')
+  })
+
+  it('legal-template.share.r.a-share-changes-only-the-list (part-done): a failed invite lists who was saved and keeps the rest picked', async () => {
+    const { toast } = await import('sonner')
+    await draw('mutual-nda', createElement(ShareDialog, { templateId: 'mutual-nda', onClose: () => {} }))
+    const input = q('.sh-search') as HTMLInputElement
+    await act(async () => input.focus())
+    await act(async () => input.dispatchEvent(new FocusEvent('focusin', { bubbles: true })))
+    await click(byText('.tpl-sh-pick .sh-pick', 'Priya Nair'))
+    const second = qa('.tpl-sh-pick .sh-pick').find((b) => !b.textContent!.includes('Priya'))!
+    const secondName = second.querySelector('.sh-name')!.textContent!
+    await click(second)
+    const secondId = s().people.find((p) => p.name === secondName)!.id
+    // the second person leaves the company before Invite, so their share is refused
+    await act(async () => useTemplateStore.setState((st) => ({ people: st.people.filter((p) => p.id !== secondId) })))
+    await click(byText('.btn--primary', 'Invite'))
+    await act(async () => new Promise((r) => setTimeout(r, 20)))
+    const list = s().templates.find((t) => t.id === 'mutual-nda')!.sharedWith
+    expect(list).toContainEqual({ userId: 'u-priya', role: 'commenter' })
+    expect(list.some((x) => x.userId === secondId)).toBe(false)
+    expect(vi.mocked(toast)).toHaveBeenCalledWith('That person is not in the company.')
+    // still on the second screen, with only the one not saved left picked
+    expect(q('.sh-back')).toBeTruthy()
+    expect(qa('.sh-person').length).toBe(1)
   })
 })
 

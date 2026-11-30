@@ -14,7 +14,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { create } from 'zustand'
 import { executeWorkflowNode } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import { useTemplateStore } from '@/clavia/data/templateStore'
-import type { TemplateBlock } from '@/clavia/data/templates'
+import { drawPlaceholder, type TemplateBlock } from '@/clavia/data/templates'
 import { TemplateError, uid } from '@/clavia/templates/api/_shared'
 import type { LegalTemplateDocInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_DOC } from '@/data/callables'
@@ -207,18 +207,29 @@ const bumpEpoch = (id: string, pageId: string) => {
   epochs.set(id, m)
 }
 
+/** Words as the person reads them: a placeholder as its field's name in the template's style, never its `{{key}}`. */
+function readable(id: string | undefined, text: string): string {
+  const t = id ? useTemplateStore.getState().templates.find((x) => x.id === id) : undefined
+  return text.replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k: string) => drawPlaceholder(t?.placeholderStyle ?? 'square', t?.fields.find((f) => f.key === k)?.name ?? k))
+}
 /** What the person typed, said back in a refusal, so no words go silently. */
-const withTyped = (words: string, typed: string | undefined) => (typed?.trim() ? `${words} What you typed: “${typed.trim()}”` : words)
+const withTyped = (words: string, typed: string | undefined, id?: string) => (typed?.trim() ? `${words} What you typed: “${readable(id, typed.trim())}”` : words)
+/**
+ * A refusal's reason: the server's words, or, for a call that never reached it (the browser's own "Failed to fetch"),
+ * that the service did not answer (legal-template.update.r.a-save-and-its-suggestion-marks-land-together: say the
+ * change was not saved, in words a person reads).
+ */
+const reasonOf = (e: unknown) => (e instanceof TemplateError && e.message ? e.message : DOC_NO_ANSWER)
 
 /**
  * The words of a clash the page shows (LB-1557): what the refused save held and, when it is not the same, the newer
  * words still waiting on the page, which are let go too. Empty words are never quoted.
  */
-export function clashSaid(refused: string | undefined, waiting: string | undefined): string {
+export function clashSaid(refused: string | undefined, waiting: string | undefined, id?: string): string {
   const a = refused?.trim() ?? ''
   const b = waiting?.trim() ?? ''
-  if (a && b && a !== b) return `${withTyped(CHANGED_FIRST, a)}, and then: “${b}”`
-  return withTyped(CHANGED_FIRST, a || b)
+  if (a && b && a !== b) return `${withTyped(CHANGED_FIRST, a, id)}, and then: “${readable(id, b)}”`
+  return withTyped(CHANGED_FIRST, a || b, id)
 }
 
 /** The editor says a paragraph holds words typed and not yet sent (on), or that they went (off). */
@@ -305,7 +316,7 @@ export async function readWording(id: string, opts: { stale?: boolean; force?: S
     useTemplateStore.getState().update(id, { blocks: page })
     setWording(id, { kind: 'ready' })
   } catch (e) {
-    setWording(id, { kind: 'failed', why: e instanceof Error && e.message ? e.message : DOC_NO_ANSWER })
+    setWording(id, { kind: 'failed', why: reasonOf(e) })
     throw e
   }
 }
@@ -524,7 +535,7 @@ async function send(id: string, planned: Planned[], typed?: string): Promise<voi
         if (typing.get(id)?.has(pageId)) afterClash.set(id, (afterClash.get(id) ?? new Set<string>()).add(pageId))
       }
       await readWording(id, { force: new Set(clashed) }).catch(() => undefined)
-      throw Object.assign(new TemplateError('failed', withTyped(CHANGED_FIRST, typed)), { clash: true as const, typed })
+      throw Object.assign(new TemplateError('failed', withTyped(CHANGED_FIRST, typed, id)), { clash: true as const, typed })
     }
     throw new TemplateError('failed', `The wording was not saved: the service refused it (${bad[0]!.reason}).`)
   }
@@ -583,15 +594,15 @@ export const pageIdAt = (id: string, index: number) => storeBlock(id, index).id
  */
 export function writeBlockById(id: string, pageId: string, text: string): Promise<void> {
   const before = textNow(id, pageId)
-  if (before === undefined) return Promise.reject(new TemplateError('not-found', withTyped('That paragraph is not there any more, so this was not saved.', text)))
-  if (afterClash.get(id)?.delete(pageId)) return Promise.reject(Object.assign(new TemplateError('failed', withTyped(CHANGED_FIRST, text)), { clash: true as const, typed: text }))
+  if (before === undefined) return Promise.reject(new TemplateError('not-found', withTyped('That paragraph is not there any more, so this was not saved.', text, id)))
+  if (afterClash.get(id)?.delete(pageId)) return Promise.reject(Object.assign(new TemplateError('failed', withTyped(CHANGED_FIRST, text, id)), { clash: true as const, typed: text }))
   setBlockText(id, pageId, text)
   hold(id, pageId, 1)
   const epoch = epochOf(id, pageId)
   return queued(id, async () => {
     try {
       // a write of this paragraph waiting behind one refused as a clash was typed on the old words: never sent
-      if (epochOf(id, pageId) !== epoch) throw Object.assign(new TemplateError('failed', withTyped(CHANGED_FIRST, text)), { clash: true as const, typed: text })
+      if (epochOf(id, pageId) !== epoch) throw Object.assign(new TemplateError('failed', withTyped(CHANGED_FIRST, text, id)), { clash: true as const, typed: text })
       const doc = await guarded(id, pageId)
       const md = mdForWords(doc, text)
       if (md == null) return
@@ -602,7 +613,7 @@ export function writeBlockById(id: string, pageId: string, text: string): Promis
       const doc = docs.get(id)?.blocks.get(pageId)
       if (holding(id, pageId) === 1) setBlockText(id, pageId, doc ? wordsOf(doc.md).text : before)
       // every other refusal says its reason and what was typed
-      throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', withTyped(e instanceof Error && e.message ? e.message : DOC_NO_ANSWER, text))
+      throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', withTyped(reasonOf(e), text, id))
     } finally {
       hold(id, pageId, -1)
     }
@@ -656,8 +667,7 @@ export function writeBlockAfter(id: string, index: number, block: TemplateBlock)
     } catch (e) {
       const typedThere = textNow(id, tempId)
       useTemplateStore.getState().edit(id, (x) => void (x.blocks = x.blocks.filter((y) => y.id !== tempId)))
-      const why = e instanceof Error && e.message ? e.message : DOC_NO_ANSWER
-      throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', withTyped(`The new paragraph was not added. ${why}`, typedThere))
+      throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', withTyped(`The new paragraph was not added. ${reasonOf(e)}`, typedThere, id))
     } finally {
       hold(id, tempId, -1)
     }
