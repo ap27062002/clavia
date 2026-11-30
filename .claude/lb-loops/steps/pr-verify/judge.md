@@ -12,7 +12,7 @@ DO:
    G2 CI: CI now from FACTS has state "green" (it waited for the run on the newest push). When CI now is missing, every check in PR info is green, none pending, none failed.
    G3 Repro: needed false, or reproduced true, or reproduced false with a verify check that the screen is right.
    G4 Verify: pass true, every check passed, no notRun about the ticket's own result.
-   G5 Regression: regression green true, and one of: regression_browser pass true; or Regression plan from FACTS has no areas (empty list or none), so regression_browser was skipped on purpose. A browser step skipped because the plan named no areas is a pass, not a missing check: say "not needed: the plan names no areas" in why.
+   G5 Regression: regression green true, and one of: regression_browser pass true; or Regression plan from FACTS has no areas (empty list or none), so regression_browser was skipped on purpose. A browser step skipped because the plan named no areas is a pass, not a missing check: say "not needed: the plan names no areas" in why. A tests failure counts against this PR only when the PR changes the failing file or the code it tests. A failing test file the PR does not touch, which Review or Regression shows fails the same on main (for example the 5-second timing test in app/src/clavia/shared/docxView/wordFidelity.dom.test.ts), is main's problem: G5 passes, why names the file and "fails on main too", and problems carries one line saying so for engineering.
    G6 Review: ok true (no blocker, no major finding).
    G7 Book: no bookGaps in verify, regression plan, regression browser or review.
    G8 Scope: the PR changes nothing in .claude/skills, .claude/scripts or a lockfile; no secret in its diff (Review).
