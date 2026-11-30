@@ -586,15 +586,15 @@ goal: turn the company's signed MSAs into a template, keeping the wording most o
 
 also check: legal-template.extract-build-and-reply~legal-template.l.owner (step 8), legal-template.extract-build-and-reply~legal-template.l.conversation (step 8)
 
-## journey.a-template-downloads-when-no-word-is-connected · Lena's Open in Word downloads the template when the company has no SharePoint connection
+## journey.a-template-stays-read-only-when-sharepoint-drops · Lena's template stays read only, and Open in Word asks her to sign in, while SharePoint is down
 
 actor: actor.legal-admin
-goal: get a template's Word file in a company that has not connected SharePoint
+goal: work on a template in Word while the company's SharePoint connection has dropped
 
 | n | action | who | scene | must be seen | wait |
 |---|---|---|---|---|---|
-| 1 | legal-template.open-in-editor | actor.legal-admin (Lena) | lead-in: a workspace whose SharePoint connection has dropped | the company had picked Edit in Word, and its SharePoint connection has dropped, so templates are edited in Clavia until it is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). On Supplier NDA's page the header button where Open in Word stands reads Download, and Lena presses it. No Templates folder and no Word file are made, and no Word tab opens (legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download) | none |
-| 2 | legal-template.download | actor.legal-admin (Lena's Open in Word starts it) | next | "Downloading Supplier NDA.docx" shows, and the file is Supplier NDA's draft, since Lena is a Legal Admin, with its placeholders in its style; nothing is stored (legal-template.download.r.who-gets-which-version, legal-template.download.r.a-docx-with-placeholders-in-the-style) | none |
+| 1 | legal-template.open-in-editor | actor.legal-admin (Lena) | lead-in: a workspace whose SharePoint connection has dropped | the company had picked Edit in Word, and its SharePoint connection has dropped; templates stay in Word mode, so Supplier NDA's content stays read only in Clavia, with a nudge to reconnect SharePoint, and Clavia's own editor does not open (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Lena presses Open in Word: she is nudged to sign in to SharePoint; nothing downloads, no Word tab opens, and Activity gets no "opened in Word" (legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in) | none |
+| 2 | legal-template.download | actor.legal-admin (Lena) | next | Lena still takes a copy from Supplier NDA's row ⋯ on the list: "Downloading Supplier NDA.docx" shows, and the file is Supplier NDA's draft, since Lena is a Legal Admin, with its placeholders in its style; nothing is stored (legal-template.download.r.who-gets-which-version, legal-template.download.r.a-docx-with-placeholders-in-the-style) | none |
 
 ## The Repository stories (part-6-vault)
 

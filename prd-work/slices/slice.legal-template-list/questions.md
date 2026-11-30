@@ -8,7 +8,7 @@ skill_version: git:37cdd11a5 files:882d9a07
 
 # Questions for the person: slice.legal-template-list
 
-Nine one-way doors. Batch 1 holds the five that block most rows: the six templates stored today and what becomes of them, their owner, the old columns and the nine automations that read them, the screens still on the browser list, and the template object's open view. Batch 2 holds the list's server read, what a person who sees only the published version is shown, Use Template in the row menu, and where a person's column choice is stored. While nobody answers, none of these is built: each waits for its answer, and nothing runs on a default.
+Ten one-way doors. Batch 1 holds the five that block most rows: the six templates stored today and what becomes of them, their owner, the old columns and the nine automations that read them, the screens still on the browser list, and the template object's open view. Batch 2 holds the list's server read, what a person who sees only the published version is shown, Use Template in the row menu, and where a person's column choice is stored. While nobody answers, none of these is built: each waits for its answer, and nothing runs on a default.
 
 | batch | question | blocks | recommended | default if no answer |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@ Nine one-way doors. Batch 1 holds the five that block most rows: the six templat
 | 2 | q.legal-template-list-what-a-published-only-viewer-sees | legal-template.share.k.published-only-viewer-sees-the-version | the last published version's values everywhere on the list | wait |
 | 2 | q.legal-template-list-use-template-for-non-legal | legal-template.make-a-draft.k.use-template-in-the-row-menu-for-non-legal | no Use Template in the list's row menu for anyone, as the book stands since 2026-11-27 | wait |
 | 2 | q.legal-template-list-column-choice-record | legal-template.update.k.the-column-choice-record | one row per person per list in a new per-person list settings object | wait |
+| 3 | q.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty | 3 rows | the six stay stored with live turned off, outside the library; every old reader offers no template until Legal publishes one | wait |
 
 ## q.legal-template-list-old-columns-and-their-readers
 
@@ -89,7 +90,7 @@ Then all three offer mutual-nda and not the Draft one, live is true exactly on t
 ```question
 id: q.legal-template-list-owner-of-old-rows
 slice: slice.legal-template-list
-cases: [legal-template.clone~legal-template.l.owner, legal-template.describe~legal-template.l.owner, legal-template.extract~legal-template.l.owner, legal-template.upload~legal-template.l.owner, legal-template-version.publish.k.old-stored-rows, legal-template-version.publish~legal-template-version.l.template, hp.old-stored-rows-have-none-of-the-new-columns]
+cases: [legal-template.clone~legal-template.l.owner, legal-template.start-describing~legal-template.l.owner, legal-template.extract-build-and-reply~legal-template.l.owner, legal-template.upload-build-and-reply~legal-template.l.owner, legal-template-version.publish.k.old-stored-rows, legal-template-version.publish~legal-template-version.l.template, hp.old-stored-rows-have-none-of-the-new-columns]
 ask: The six templates stored today have no owner, and the owner never changes once set. Who owns each of them when the owner column is added?
 options: [the person the platform records as having made the row, when that person is on the Legal side of the app today (a Legal Admin, Senior or Junior); otherwise a Legal Admin you name, once; before the move writes an owner, it lists the six rows with the maker found and the owner each would get, and writes nothing until you, the person who answers this question, confirm that list | the person the platform records as having made the row, when that person is still a user of the tenant (S2's words), whatever side of the app they are on; otherwise a Legal Admin you name, once; the move lists the six rows and the owner each would get, and writes nothing until you confirm that list | one Legal Admin you name owns all six, with published by left empty | the stored templates are deleted and made again, so each gets the person who makes it]
 recommended: the person the platform records as having made the row, when that person is on the Legal side of the app today (a Legal Admin, Senior or Junior); otherwise a Legal Admin you name, once; before the move writes an owner, it lists the six rows with the maker found and the owner each would get, and writes nothing until you, the person who answers this question, confirm that list
@@ -105,11 +106,11 @@ door_tests:
 - money: no, nothing is charged
 - law or privacy: yes, the owner is marked personal (legal-template.f.owner) and is written once for good on six stored rows
 - permissions: yes, the owner may do on the template everything a Legal Admin may, so naming an owner gives that person rights
-blocks: [legal-template.clone~legal-template.l.owner, legal-template.describe~legal-template.l.owner, legal-template.extract~legal-template.l.owner, legal-template.upload~legal-template.l.owner, legal-template-version.publish.k.old-stored-rows, legal-template-version.publish~legal-template-version.l.template]
+blocks: [legal-template.clone~legal-template.l.owner, legal-template.start-describing~legal-template.l.owner, legal-template.extract-build-and-reply~legal-template.l.owner, legal-template.upload-build-and-reply~legal-template.l.owner, legal-template-version.publish.k.old-stored-rows, legal-template-version.publish~legal-template-version.l.template]
 who: Hitansh Chandra
 batch: 1
-status: open
-answer: none
+status: answered
+answer: none of them: no template should go live, and the list should be empty; none of the six templates stored today is moved into the new library or shown on the Templates list, so no owner is chosen for any of them, and no version row is made for them; every template on the list is one a person makes, who then owns it (dec.2026-11-29.legal-template-list-owner-of-old-rows)
 ```
 
 ### 1. Restate the case
@@ -421,8 +422,8 @@ door_tests:
 blocks: [legal-template.share.k.published-only-viewer-sees-the-version]
 who: Hitansh Chandra
 batch: 2
-status: open
-answer: none
+status: answered
+answer: the last published version's values everywhere on the list, in every cell, search, filter, group and count, so no unpublished detail reaches them (dec.2026-11-29.legal-template-list-what-a-published-only-viewer-sees)
 ```
 
 ### 1. Restate the case
@@ -483,8 +484,8 @@ door_tests:
 blocks: [legal-template.make-a-draft.k.use-template-in-the-row-menu-for-non-legal]
 who: Hitansh Chandra
 batch: 2
-status: open
-answer: none
+status: answered
+answer: no Use Template in the list's row menu for anyone, as the book stands since 2026-11-27: a document is drafted from a template only through Intake (dec.2026-11-29.legal-template-list-use-template-for-non-legal)
 ```
 
 ### 1. Restate the case
@@ -588,3 +589,65 @@ Recommended: the new per-person list settings object, since Legal Brain owns it,
 Given actor.lawyer has no stored column choice for Templates
 When she hides Version and adds Language on Templates in one browser, then opens Templates in a second, fresh browser signed in as herself, and then presses Reset to default
 Then the second browser shows Name, Status, Owner, Last updated, Language in that order, actor.legal-admin still sees the default columns, and after Reset both browsers show Name, Status, Version, Owner, Last updated
+
+## q.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty
+
+```question
+id: q.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty
+slice: slice.legal-template-list
+cases: [legal-template-version.publish.k.old-stored-rows, legal-template-version.publish.k.offered-readers-follow-status, legal-template-version.publish.k.standard-pick-keys, hp.old-stored-rows-have-none-of-the-new-columns, hp.standard-pick-by-fixed-keys, hp.old-columns-and-their-readers]
+ask: You decided that no template goes live and the Templates list starts empty, so none of the six templates stored today is moved into the new library. Today Legal Intake / List Templates, the New Request picker, the Slack form, Clavia's list_templates, and Create Request and Update Draft's standard first draft all read those six through their live switch. What becomes of the six stored rows, and what do those readers offer until Legal publishes a template?
+options: [the six stored rows stay stored as they are, outside the library: the Templates list and its gated read never show them, their live switch is turned off once, and nothing else on them changes; so, until Legal publishes a template, Legal Intake / List Templates, the New Request picker, the Slack form and Clavia's list_templates offer no template, and Create Request and Update Draft find no standard template by its fixed key and make no first draft from one | the six stored rows stay stored as they are, outside the library, with live left as it is today: the list never shows them, but the old readers keep offering the ones whose live is on, and Create Request and Update Draft keep drafting from them by their fixed keys, until each reader moves to the status in slice.intake-template-readers-read-status | the six stored rows are deleted; requests already drafted from them keep their documents and the template key they name; until Legal publishes a template, every old reader offers no template and no first draft is made from one]
+recommended: the six stored rows stay stored as they are, outside the library: the Templates list and its gated read never show them, their live switch is turned off once, and nothing else on them changes; so, until Legal publishes a template, Legal Intake / List Templates, the New Request picker, the Slack form and Clavia's list_templates offer no template, and Create Request and Update Draft find no standard template by its fixed key and make no first draft from one
+default_if_no_answer: wait
+reference: pm:answers.md "No template should go live, the list should be empty."
+reference_option: the six stored rows stay stored as they are, outside the library: the Templates list and its gated read never show them, their live switch is turned off once, and nothing else on them changes; so, until Legal publishes a template, Legal Intake / List Templates, the New Request picker, the Slack form and Clavia's list_templates offer no template, and Create Request and Update Draft find no standard template by its fixed key and make no first draft from one
+door: one-way
+door_tests:
+- stored data: yes, the first option writes live off on six stored rows, and the third deletes them
+- people part way: yes, a person part way through a New Request form or the Slack form when it lands stops being offered the template they were about to pick under the first and third options
+- deletes data: yes, the third option deletes the six stored templates, and their keys cannot come back
+- sends to real people: no, nothing is sent; the Slack form shows its list only when a person opens it
+- money: no, nothing is charged
+- law or privacy: no, the six rows hold no personal data; no owner was ever written on them
+- permissions: no, the same people may submit a request under every option
+blocks: [legal-template-version.publish.k.old-stored-rows, legal-template-version.publish.k.offered-readers-follow-status, legal-template-version.publish.k.standard-pick-keys]
+who: Hitansh Chandra
+batch: 3
+status: open
+answer: none
+```
+
+### 1. Restate the case
+Trigger: the new library lands empty, as you decided (dec.2026-11-29.legal-template-list-owner-of-old-rows, pm:answers.md "No template should go live, the list should be empty."). Actor: the release, and then every requester. Result: what the six stored rows become, and what the old readers offer. Example: Priya opens New Request the day after release and picks the type NDA; today the picker offers mutual-nda because its live switch is on. Rows: legal-template-version.publish.k.old-stored-rows, legal-template-version.publish.k.offered-readers-follow-status, legal-template-version.publish.k.standard-pick-keys. Hard parts: hp.old-stored-rows-have-none-of-the-new-columns, hp.standard-pick-by-fixed-keys.
+
+### 2. Who is hurt, and how many
+Every requester who opens New Request or the Slack form, and every request Create Request or Update Draft drafts, from release until Legal publishes its first template: all signed-in people, count on the tenant. The six stored templates, of which the Published ones are offered today.
+
+### 3. What the reference product does
+The PM team is the reference: pm:answers.md "No template should go live, the list should be empty." Engineering decided the old readers offer what the list shows as Published, by keeping live in step with the status (dec.2026-11-29.legal-template-list-old-columns-and-their-readers, pm:answers.md "so every reader works unchanged and offers what the list shows as Published"). Read together, nothing is Published, so nothing is offered: the first option. Neither line says whether the six rows are kept or deleted, so this goes to you.
+
+### 4. What our code does today
+The readers fetch only rows whose live is on: be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json "properties_live", and the standard first draft picks by a fixed key only while it is live: be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "if (pick && live.contains(pick))". The six rows are on the stored object (today.md t.07, t.08).
+
+### 5. Options
+1. Keep the six stored, outside the library, live turned off once: every old reader offers nothing, and no standard first draft is made, until Legal publishes a template.
+2. Keep the six stored, live as it is: the list shows none, but the old readers keep offering the live ones until each reader moves in its own slice.
+3. Delete the six: requests already drafted keep their documents; the readers offer nothing until Legal publishes a template.
+
+### 6. Cost to people part way through
+A requester part way through a New Request form or the Slack form at release stops seeing the template they were about to pick under options 1 and 3; their request is still filed, with no template. Under option 2 nothing changes for them.
+
+### 7. Data shape and undo
+Option 1 writes one value (live off) on six rows; turning it back on undoes it. Option 2 writes nothing. Option 3 deletes six rows and their keys, which cannot come back.
+
+### 8. Law and privacy
+n/a: the six rows hold no personal data (no owner was ever written on them, dec.2026-11-29.legal-template-list-owner-of-old-rows); GDPR Art. 5 is not engaged by turning a switch off or deleting a template's wording.
+
+### 9. Pick and why
+Option 1. It is your words read with engineering's: no template goes live, and every old reader offers what the list shows as Published, which is nothing. It keeps the six rows, so nothing is lost if Legal wants one back, made again by a person. Pre-mortem: it is a week after release and requesters complain that New Request offers no template; guard: Legal publishes its first templates before release, and the release note says so.
+
+### 10. Proof that it works
+Given the six stored templates, mutual-nda among them with live on today, and no template on the Templates list
+When the release lands and actor.requester opens New Request, picks the type NDA, and files the request
+Then the Templates list is empty, the New Request picker and the Slack form offer no template, mutual-nda's live switch reads off, the request is filed with no template and no first draft from one, and the six rows are still stored with their keys

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3274 (conflict 6, decided 2567, removed 227, today 214, unknown 260). Ripple rows: 400. Part-way rows: 73. Questions: 1571.
+Things: 42. Actions: 358. Rules: 3274 (conflict 6, decided 2565, removed 228, today 214, unknown 261). Ripple rows: 400. Part-way rows: 73. Questions: 1572.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 42. Actions: 358. Rules: 3274 (conflict 6, decided 2567, removed 227, to
 | part-0-front | 0 | 0 | 32 |
 | part-1-chat | 281 | 57 | 195 |
 | part-2-playbooks | 195 | 7 | 96 |
-| part-3-templates | 510 | 1 | 135 |
+| part-3-templates | 510 | 2 | 136 |
 | part-4-requests | 831 | 62 | 621 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
@@ -140,7 +140,7 @@ Things: 42. Actions: 358. Rules: 3274 (conflict 6, decided 2567, removed 227, to
 | part-3-templates/legal-template/describe-run-the-steps.md | 7 | 0 | 1 |
 | part-3-templates/legal-template/describe-use-the-question-sets.md | 7 | 0 | 0 |
 | part-3-templates/legal-template/download-filled.md | 3 | 0 | 1 |
-| part-3-templates/legal-template/download.md | 6 | 0 | 1 |
+| part-3-templates/legal-template/download.md | 6 | 1 | 2 |
 | part-3-templates/legal-template/edit-with-chat-answer-other-asks.md | 10 | 0 | 1 |
 | part-3-templates/legal-template/edit-with-chat-change-wording-and-fields.md | 10 | 0 | 0 |
 | part-3-templates/legal-template/edit-with-chat-land-the-change.md | 11 | 0 | 3 |

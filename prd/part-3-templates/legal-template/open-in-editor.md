@@ -15,7 +15,7 @@ edits_kinds: [kind.legal-template-editor]
 reads: [legal-intake-settings]
 ours: no-code-yet
 status: draft
-old_ids: [legal-template.open-in-editor.x.matt-cannot-accept-in-word -> legal-template.open-in-editor.x.matt-accepts-in-word, legal-template.open-in-editor.x.a-suggestion-made-in-clavia-reaches-the-open-file -> legal-template.open-in-editor.x.a-tracked-change-reaches-clavia-live]
+old_ids: [legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download -> legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in, legal-template.open-in-editor.x.no-sharepoint-downloads -> legal-template.open-in-editor.x.no-sharepoint-asks-to-sign-in, legal-template.open-in-editor.x.clavia-mode-offers-download -> legal-template.open-in-editor.x.clavia-mode-has-no-open-in-word, legal-template.open-in-editor.x.matt-cannot-accept-in-word -> legal-template.open-in-editor.x.matt-accepts-in-word, legal-template.open-in-editor.x.a-suggestion-made-in-clavia-reaches-the-open-file -> legal-template.open-in-editor.x.a-tracked-change-reaches-clavia-live]
 ---
 
 # Open a template in Word
@@ -26,8 +26,8 @@ old_ids: [legal-template.open-in-editor.x.matt-cannot-accept-in-word -> legal-te
 
 ## 1. What it does
 **Open in Word** is offered only while the company edits templates in Word
-(legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode); in Clavia mode the header offers
-Download in its place. In Word mode it works as in Intake: through the company's one SharePoint
+(legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode); in Clavia mode there is no Open in
+Word button at all (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). In Word mode it works as in Intake: through the company's one SharePoint
 connection, the template's Word file is made once, in the one shared library folder, and reused; it
 opens in Word in a new tab. The owner, Legal Admins and Editors open it, and each changes the draft
 directly (dec.2026-11-27.editors-edit-the-draft-directly); Clavia sets no Editing or Reviewing mode for
@@ -37,7 +37,7 @@ A Commenter sees the template in Clavia only: Open in Word is hidden from them
 (dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only). While it is open in Word the template
 page follows the changes, and when the Word session closes its changes come back into the **draft**,
 with no version (legal-template.reclaim-into-the-draft). With no
-editor connected, it falls back to a download. Each open in Word writes "opened in Word" in Activity; a fallback to a download writes none (legal-template.open-in-editor.r.the-fallback-writes-no-activity-line).
+SharePoint connected, Open in Word never falls back to a download: it nudges the person to sign in to SharePoint (legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in). Each open in Word writes "opened in Word" in Activity. The template's Word file is kept in Clavia with or without SharePoint (legal-template.f.blocks).
 
 The Word half is under dec.2026-11-26.word-edits-go-into-the-draft: Word sessions no longer make
 versions, the way Intake has worked since 5 Nov
@@ -47,7 +47,7 @@ templates: the one connection is SharePoint's (kind.legal-template-editor). Noth
 (`ours: no-code-yet`): today the button downloads a file in the browser
 (legal-template.conflict.open-in-word-is-a-download).
 
-**Word follows Intake.** Every Word case of a template, this page's open and fallback first, follows Intake's Word rules ([legal-document.open-in-editor](../../part-4-requests/legal-document/open-in-editor.md), [legal-document.reclaim-as-version](../../part-4-requests/legal-document/reclaim-as-version.md)) and will follow Intake's update to them, expected in 2-3 days, as Hitansh Chandra said on 2026-11-27: pm:request-2026-11-26-templates.md "For all wrod related cases, we shiuld follow the way things are bing done in Intake".
+**Word follows Intake.** Every Word case of a template, this page's open first, follows Intake's Word rules ([legal-document.open-in-editor](../../part-4-requests/legal-document/open-in-editor.md), [legal-document.reclaim-as-version](../../part-4-requests/legal-document/reclaim-as-version.md)) and will follow Intake's update to them, expected in 2-3 days, as Hitansh Chandra said on 2026-11-27: pm:request-2026-11-26-templates.md "For all wrod related cases, we shiuld follow the way things are bing done in Intake".
 
 ## 2. Rules
 
@@ -94,37 +94,37 @@ sources:
 ```
 
 Hidden is this book's pick of the PM's two ways (dec.2026-11-27.a-commenter-sees-the-template-in-clavia-only).
-In Clavia mode the header's Download, in Open in Word's place, shows to everyone who may download, a
-Commenter included (legal-template.download).
+Nobody, Commenter or not, sees the button in Clavia mode
+(legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode).
 
-#### legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode · Open in Word in Word mode, Download in Clavia mode
-**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** offer Open in Word as legal-template.open-in-editor.r.who-may-and-in-which-mode and legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word say; **while** it edits them in Clavia, **the system shall** offer Download in its place, which runs the template's download (legal-template.download), open no Word session, and refuse on the server an open in Word that arrives anyway.
+#### legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode · Open in Word in Word mode, no Open in Word button at all in Clavia mode
+**While** the company edits templates in Word (legal-template.c.wording-is-edited-in-word), **the system shall** offer Open in Word as legal-template.open-in-editor.r.who-may-and-in-which-mode and legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word say; **while** it edits them in Clavia, **the system shall** show no Open in Word button at all, for anyone, open no Word session, and refuse on the server an open in Word that arrives anyway.
 
 ```rule
 id: legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode
 ears: state
-uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-edit-mode, legal-template.download]
+uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-edit-mode]
 cases: [locked, server-check]
 states: []
 status: decided
-decision: dec.2026-11-27.templates-are-edited-in-word-or-in-clavia
+decision: dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle
 questions: []
-examples: [legal-template.open-in-editor.x.clavia-mode-offers-download, legal-template.open-in-editor.x.three-people-press-open-in-word]
+examples: [legal-template.open-in-editor.x.clavia-mode-has-no-open-in-word, legal-template.open-in-editor.x.three-people-press-open-in-word]
 sources:
   - pm:request-2026-11-26-templates.md "in settings we would have the option to either edit in word or in Clavia. Both can never be done, so that solves a few problem."
-  - pm:request-2026-11-26-templates.md "Clavia mode: typed in Clavia, and Open in Word becomes Download."
+  - pm:answers.md "Edit in Clavia: edited in Clavia's own Word editor, and there is no Open in Word button at all."
 ```
 
 ```example
-id: legal-template.open-in-editor.x.clavia-mode-offers-download
+id: legal-template.open-in-editor.x.clavia-mode-has-no-open-in-word
 rules: [legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode]
 case: locked
 states: [legal-template.s.published]
 given:
   - the company edits templates in Clavia; Roger owns "Mutual NDA (UK)"
-when: Roger opens its page and presses the header button where Open in Word stands in Word mode
+when: Roger opens its page, and then sends an open in Word straight to the server
 then:
-  - the button reads Download, and the template's .docx is downloaded; no Word session opens and Activity has no "opened in Word"
+  - the header shows no Open in Word button; the open sent to the server is refused, no Word session opens and Activity has no "opened in Word"
   - read back: Roger reloads; the template is not open in Word for anyone
 proof: none
 ```
@@ -208,38 +208,44 @@ A change made in Word with Track changes on shows on the page as its author's su
 who can see the draft (legal-template-suggestion.r.who-sees-the-marks); every other change shows in the
 draft as it is made.
 
-#### legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download · With no editor connected, Open in Word falls back to a download
-**When** the company has no SharePoint connection, **the system shall** run the template's download in place of Open in Word (legal-template.download), and make no library folder and no Word file.
+#### legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in · With no SharePoint connected, Open in Word asks the person to sign in to SharePoint
+**When** a person who may presses Open in Word while the company edits templates in Word and SharePoint is not connected, **the system shall** nudge the person to sign in to SharePoint, never download the template in its place nor open it in Clavia's own editor, make no library folder, and write no "opened in Word" line, since nothing opened in Word; the template's Word file stays kept in Clavia (legal-template.f.blocks).
 
 ```rule
-id: legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download
+id: legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in
 ears: event
-uses: [legal-template.download, legal-intake-settings.f.template-library-folder]
+uses: [legal-template.c.wording-is-edited-in-word, legal-intake-settings.f.template-library-folder, legal-template.f.blocks]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle
 questions: []
-examples: [legal-template.open-in-editor.x.no-sharepoint-downloads]
+examples: [legal-template.open-in-editor.x.no-sharepoint-asks-to-sign-in]
 sources:
-  - pm:request-2026-11-26-templates.md "With no editor connected, it falls back to a download."
-  - pm:request-2026-11-26-templates.md "From the row ⋯ (and Open in Word's fallback). A **.docx** with placeholders in the template's style."
+  - pm:answers.md "Edit in Word: edited in Word; Open in Word always opens Word, and if SharePoint is not connected the person is nudged to sign in to SharePoint."
+  - pm:answers.md "The Word file is always kept in Clavia: every template starts from a Word file imported into Clavia, so Clavia always has its own copy, with or without SharePoint."
 ```
+
+Until 30 Nov this rule was legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download: with no
+editor connected, Open in Word downloaded the template (pm:request-2026-11-26-templates.md "With no editor connected, it falls back to a download.").
+The fallback went with the PM's card of 30 Nov (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle).
 
 #### legal-template.open-in-editor.r.the-fallback-writes-no-activity-line · A fallback to a download writes no "opened in Word"
 **When** Open in Word falls back to a download because no editor is connected, **the system shall** write no "opened in Word" line in Activity, since nothing was opened in Word and a download writes no Activity line, as Intake's Open in Word falls back to a plain download that writes no history (legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download).
 
+**Removed on 2026-11-30:** Open in Word no longer falls back to a download (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle); with no SharePoint it asks the person to sign in (legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in), which writes no Activity line. The rule is kept for the record.
+
 ```rule
 id: legal-template.open-in-editor.r.the-fallback-writes-no-activity-line
 ears: event
-uses: [legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download, legal-template.download]
-cases: [outside]
+uses: [legal-template.download]
+cases: []
 states: []
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle
 questions: []
-examples: [legal-template.open-in-editor.x.no-sharepoint-downloads]
+examples: []
 sources:
   - pm:request-2026-11-26-templates.md "For all wrod related cases, we shiuld follow the way things are bing done in Intake"
   - pm:request-2026-11-26-templates.md "opened in Word"
@@ -397,17 +403,16 @@ proof: none
 ```
 
 ```example
-id: legal-template.open-in-editor.x.no-sharepoint-downloads
-rules: [legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download, legal-template.open-in-editor.r.the-fallback-writes-no-activity-line]
+id: legal-template.open-in-editor.x.no-sharepoint-asks-to-sign-in
+rules: [legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in]
 case: outside
 states: [legal-template.s.draft]
 given:
-  - the company has no SharePoint connection
+  - the company edits templates in Word, and its SharePoint connection has dropped; Grace owns "Mutual NDA"
 when: Grace presses Open in Word on "Mutual NDA"
 then:
-  - "Mutual NDA.docx" downloads with "Downloading Mutual NDA.docx", and Word is not opened from Clavia
-  - read back: the settings row still has no library folder, and the template still has no Word file
-  - Activity has no new "opened in Word" line
+  - she is nudged to sign in to SharePoint; nothing downloads, Word does not open, and the wording stays read only in Clavia
+  - read back: Grace reloads the page; nothing new is in the library folder, the template's Word file is still kept in Clavia, and Activity has no new "opened in Word" line
 proof: none
 ```
 
@@ -515,7 +520,7 @@ proof: none
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-template.open-in-editor.t.menu-item | screen.template-page.open-in-word | Open in Word | opens the template's one Word file in Word, as Word opens it, for the owner, Legal Admins and Editors, who each change the draft directly; hidden from a Commenter; with no SharePoint connected it downloads a .docx instead | legal-template.open-in-editor.r.who-may-and-in-which-mode | no: today it downloads a file in the browser for everyone (legal-template.conflict.open-in-word-is-a-download) |
+| legal-template.open-in-editor.t.menu-item | screen.template-page.open-in-word | Open in Word | opens the template's one Word file in Word, as Word opens it, for the owner, Legal Admins and Editors, who each change the draft directly; hidden from a Commenter; offered only while the company edits templates in Word, and in Clavia mode there is no Open in Word button at all; with no SharePoint connected it nudges the person to sign in to SharePoint and never downloads in its place (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle) | legal-template.open-in-editor.r.who-may-and-in-which-mode | no: today it downloads a file in the browser for everyone (legal-template.conflict.open-in-word-is-a-download) |
 
 ## 8. Open questions
 

@@ -7,10 +7,6 @@
     "q.canvas-which-card-kinds-open-beside-the-conversation": {
       "after_line": 559,
       "reason": "the question is still open in the book"
-    },
-    "q.legal-template-suggestion-store": {
-      "after_line": 969,
-      "reason": "the question is still open in the book"
     }
   },
   "running": null

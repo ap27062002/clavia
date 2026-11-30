@@ -13,17 +13,16 @@ Each line names where its words come from. The action's own page is [part-3-temp
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`), Requester (`actor.requester`).
-- **Started from:** "Open in Word, or Download while the company edits templates in Clavia (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode)" on One template's page (the header, on the right, after Comments; today a button on the template's own screen that downloads the file in the browser in Clavia mode, and in Word mode only records a made-up session in the browser's memory and opens no real Word file (legal-template.conflict.open-in-word-is-a-download)); "Download" on Templates list (ours: the row menu, fifth, before the divider); the Edit in Clavia kind on Where templates are edited; the action Open a template in Word.
+- **Started from:** "Open in Word, shown only while the company edits templates in Word; in Clavia mode there is no Open in Word button at all (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode)" on One template's page (the header, on the right, after Comments; today a button on the template's own screen that downloads the file in the browser in Clavia mode, and in Word mode only records a made-up session in the browser's memory and opens no real Word file (legal-template.conflict.open-in-word-is-a-download)); "Download" on Templates list (ours: the row menu, fifth, before the divider).
 - **Where the code starts it:** `screen.templates-list.row-download`, `screen.template-page.open-in-word`.
-- **Its own rules:** 6 (6 decided).
+- **Its own rules:** 6 (5 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
 
-Everyone who can see a template may pick **Download** in its row ⋯; Open in Word runs it too when no
-editor is connected (legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download), and in
-Clavia mode the header's Download, where Open in Word stands in Word mode, runs it for everyone who can
-see the template (legal-template.download.r.the-header-download-in-clavia-mode). It
+Everyone who can see a template may pick **Download** in its row ⋯. Open in Word never runs it
+(dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). Whether the template page itself still offers Download in Clavia mode, where the header's Download
+stood, is q.legal-template-a-download-on-the-template-page-in-clavia-mode (legal-template.download.r.the-header-download-in-clavia-mode). It
 gives a **.docx** of the template, its placeholders in the template's style, with the message
 "Downloading <name>.docx". The owner, Legal Admins and Editors get the draft; everyone else gets the
 published version. Nothing is stored and nothing is written in Activity. This is the template itself,
@@ -52,8 +51,8 @@ built (`ours: no-code-yet`).
 
 #### legal-template.download.r.the-header-download-in-clavia-mode · In Clavia mode the header's Download is offered to everyone who may download
 **While** the company edits templates in Clavia (legal-template.c.wording-is-edited-in-word is false), **the system shall** show the header button where Open in Word stands in Word mode as Download to everyone who may see the template, as the row's Download is (legal-template.download.r.who-may), a Commenter and a person who sees only the published version included, and give each the version legal-template.download.r.who-gets-which-version gives: the draft to the owner, a Legal Admin or an Editor, and the last published version to everyone else.
-- Status: decided.
-- Uses the test [legal-template.c.wording-is-edited-in-word](../part-3-templates/legal-template/00-about.md) (the content is edited in Word): the company's template edit mode (legal-intake-settings.f.template-edit-mode) is `word`. Then the template's content in Clavia, its wording, fields, placeholders, placeholder style and suggestions, is read only, for the owner and Legal Admins too; content changes are made in Word or by asking Clavia in the chat, and Open in Word opens Word (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia). When it is `clavia`, the template is edited in Clavia's own .docx editor and through the chat, and Open in Word becomes Download (dec.2026-11-27.templates-are-edited-in-word-or-in-clavia). An empty setting counts as Clavia (legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it). While the company's SharePoint connection is missing or has dropped, the mode counts as `clavia` until it is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Read when the template page is read; nothing on the template stores it
+- Status: unknown; open: q.legal-template-a-download-on-the-template-page-in-clavia-mode.
+- Uses the test [legal-template.c.wording-is-edited-in-word](../part-3-templates/legal-template/00-about.md) (the content is edited in Word): the company's template edit mode (legal-intake-settings.f.template-edit-mode) is `word`. Then the template's content in Clavia, its wording, fields, placeholders, placeholder style and suggestions, is read only, for the owner and Legal Admins too; content changes are made in Word or by asking Clavia in the chat, and Open in Word opens Word (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia, dec.2026-11-27.in-word-mode-the-content-is-read-only-in-clavia). When it is `clavia`, the template is edited in Clavia's own .docx editor and through the chat, and there is no Open in Word button at all (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). An empty setting counts as Clavia (legal-intake-settings.set-template-edit-mode.r.the-mode-before-anyone-sets-it). The mode always follows the setting: while it is `word` and the company's SharePoint connection has dropped, the content stays read only in Clavia, with a nudge to reconnect SharePoint, and is never edited in Clavia's editor until the connection is back (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint). Read when the template page is read; nothing on the template stores it
 - Uses the test [legal-template.c.may-see](../part-3-templates/legal-template/00-about.md) (may see this template): the person is signed in and one of these holds: the template is Published (everyone sees a published template, whatever the sharing: legal-template.r.a-published-template-is-seen-by-everyone); or legal-template.c.may-see-the-draft holds. An Archived template is seen by the same people as a draft, the owner, Legal Admins and the people it is shared with, in All Status and Archived (dec.2026-11-27.an-archived-template-is-seen-as-a-draft). A Legal role sees every template it may see; a Non-legal person sees every published template and the drafts shared with them (legal-template.r.a-non-legal-person-sees-published-and-shared-drafts)
 - Example legal-template.download.x.ben-downloads-from-the-header: Given the company edits templates in Clavia; "Mutual NDA" is Published at v2 with a changed Notices clause in its draft; Ben is its Commenter and Nora its Editor. When Ben, then Nora, press Download in the template page's header. Then Ben's file holds v2, without the changed Notices clause; Nora's holds the draft, with it; read back: Ben opens his file in Word; it has v2's wording, no tracked changes and no comments, and the template's Activity has no new line.
 
@@ -85,9 +84,7 @@ None: no part-way state reaches this action.
 
 ## 5. Step kinds and triggers it reaches
 
-Kinds that run this action:
-
-- Edit in Clavia (kind.template-edit-mode.clavia): the Edit in Clavia kind on Where templates are edited. Home: [kind.template-edit-mode.clavia](../part-9-settings/kinds-template-edit-mode.md).
+None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
 
 ## 6. History rows it writes
 
@@ -118,6 +115,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
+- [q.legal-template-a-download-on-the-template-page-in-clavia-mode](../part-3-templates/legal-template/download.md) (two-way door, open): In Clavia mode the template page's header used to show Download where Open in Word stands in Word mode. Hitansh Chandra said on 30 Nov that in Clavia mode there is no Open in Word button at all. Does the template page still offer Download in Clavia mode, and to whom? If no answer: no Download on the template page in Clavia mode: Download stays in the list's row ⋯ only, for everyone who may see the template.
 - [q.legal-template-download-open-points](../part-3-templates/legal-template/download.md) (two-way door, answered): Download gives the owner, Legal Admins and Editors the draft and everyone else the published version. What does a person who gets the published version get from a template never published, and does a downloaded draft hold waiting suggestions or comments? If no answer: Download is not offered to them until it is published; a download holds accepted text only, with no suggestions and no comments.
 
 See also: [the legal-template page](../part-3-templates/legal-template/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

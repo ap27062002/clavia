@@ -7,7 +7,7 @@ title: Download a template as a .docx
 feature: feat.template-word-and-download.scope.download
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: [screen.templates-list.row-download, screen.template-page.open-in-word]
-started_by: [legal-template.open-in-editor]
+started_by: []
 touches: []
 writes_fields: []
 writes_history: []
@@ -25,10 +25,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Everyone who can see a template may pick **Download** in its row ⋯; Open in Word runs it too when no
-editor is connected (legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download), and in
-Clavia mode the header's Download, where Open in Word stands in Word mode, runs it for everyone who can
-see the template (legal-template.download.r.the-header-download-in-clavia-mode). It
+Everyone who can see a template may pick **Download** in its row ⋯. Open in Word never runs it
+(dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). Whether the template page itself still offers Download in Clavia mode, where the header's Download
+stood, is q.legal-template-a-download-on-the-template-page-in-clavia-mode (legal-template.download.r.the-header-download-in-clavia-mode). It
 gives a **.docx** of the template, its placeholders in the template's style, with the message
 "Downloading <name>.docx". The owner, Legal Admins and Editors get the draft; everyone else gets the
 published version. Nothing is stored and nothing is written in Activity. This is the template itself,
@@ -87,9 +86,9 @@ uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-see, leg
 cases: [who-may]
 states: []
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-template-a-download-on-the-template-page-in-clavia-mode]
 examples: [legal-template.download.x.ben-downloads-from-the-header]
 sources:
   - pm:request-2026-11-26-templates.md "Clavia mode: typed in Clavia, and Open in Word becomes Download."
@@ -99,6 +98,9 @@ sources:
 That the header's Download shows to the same people as the row's, a Commenter included, is how this
 book reads "Open in Word becomes Download": the button becomes the template's Download, whose roles the
 request gives.
+The header button this rule reads is gone from Clavia mode since the PM's card of 30 Nov
+(dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle), and whether a Download stays on the page in its
+place waits on q.legal-template-a-download-on-the-template-page-in-clavia-mode.
 
 ```example
 id: legal-template.download.x.ben-downloads-from-the-header
@@ -269,3 +271,19 @@ who: [product]
 status: answered
 answer: not the recommended option: everyone who can see it may download it, never-published included, Hitansh Chandra on 2026-11-27 - pm:answers.md "everyone who can see the template may download it, a never-published one included; the file has the accepted text only, with no suggestions and no comments"
 ```
+
+```question
+id: q.legal-template-a-download-on-the-template-page-in-clavia-mode
+blocks: [legal-template.download.r.the-header-download-in-clavia-mode]
+ask: In Clavia mode the template page's header used to show Download where Open in Word stands in Word mode. Hitansh Chandra said on 30 Nov that in Clavia mode there is no Open in Word button at all. Does the template page still offer Download in Clavia mode, and to whom?
+options: [no Download on the template page in Clavia mode: Download stays in the list's row ⋯ only, for everyone who may see the template (recommended) | the header keeps a Download button of its own in Clavia mode, for everyone who may see the template, a Commenter included, as the row's Download | Download moves into Name ▾ on the template page, in both modes, for everyone who may see the template]
+recommended: no Download on the template page in Clavia mode: Download stays in the list's row ⋯ only, for everyone who may see the template
+default_if_no_answer: no Download on the template page in Clavia mode: Download stays in the list's row ⋯ only, for everyone who may see the template
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
+Recommended because it reads "there is no Open in Word button at all" (pm:answers.md "Edit in Clavia: edited in Clavia's own Word editor, and there is no Open in Word button at all.") as the header having no button in that place, and the row ⋯'s Download already gives everyone who may see the template their copy. A screen control only: it stores nothing, so it is two-way.
