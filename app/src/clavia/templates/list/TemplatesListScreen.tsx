@@ -29,10 +29,12 @@ import {
   STATUS_ORDER,
   choicesFrom,
   cleanColumns,
+  dropEmptyAdded,
   emptyFor,
   filterButtonLabel,
   filtersOn,
   fromSearch,
+  paramsOf,
   groupRows,
   isRange,
   listDate,
@@ -43,12 +45,11 @@ import {
   viewLabel,
   type ColumnKey,
   type FilterKey,
-  type ListState,
   type Row,
   type StatusView,
 } from '@/clavia/templates/list/listModel'
 import { rowMay, rowOf, useTemplateList } from '@/clavia/templates/list/listRead'
-import { readColumns, rememberListSearch, rememberedListSearch, useListUi, writeColumns } from '@/clavia/templates/list/listUi'
+import { readColumns, rememberListSearch, rememberedListSearch, useAddressState, useListUi, usePausedSearch, writeColumns } from '@/clavia/templates/list/listUi'
 import { archive, askDelete, restore } from '@/clavia/templates/list/statusActions'
 import { downloadAndSay } from '@/clavia/templates/page/word/downloadEntry'
 import {
@@ -59,6 +60,7 @@ import {
   FilterMenu,
   GROUP_IC,
   GroupMenu,
+  LangMark,
   OwnerFace,
   PLUS_IC,
   StatusButton,
@@ -88,17 +90,15 @@ export default function TemplatesListScreen() {
 
   // ── the list's state lives in the address (feat.templates-list.scope.same-as-intake), and comes back as it was
   // after the template page (legal-template.r.the-list-comes-back-as-it-was) ──
+  const go = useCallback((q: string) => setParams(new URLSearchParams(q), { replace: true }), [setParams])
+  const { state, setState, latest } = useAddressState(params.toString(), fromSearch, paramsOf, go)
   useLayoutEffect(() => {
-    if (!location.search && rememberedListSearch()) setParams(new URLSearchParams(rememberedListSearch()), { replace: true })
+    const back = rememberedListSearch()
+    if (!location.search && back) setState(() => fromSearch(back))
     // only on arriving
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const state = useMemo(() => fromSearch(params.toString()), [params])
   useEffect(() => rememberListSearch(toSearch(state)), [state])
-  const setState = useCallback(
-    (change: (s: ListState) => ListState) => setParams((prev) => new URLSearchParams(toSearch(change(fromSearch(prev.toString())))), { replace: true }),
-    [setParams],
-  )
 
   // ── the columns, kept for the person ──
   const [columns, setColumnsState] = useState<ColumnKey[]>(() => readColumns(meId ?? ''))
@@ -145,25 +145,39 @@ export default function TemplatesListScreen() {
   const clearOne = (key: FilterKey) => setState((s) => ({ ...s, filters: { ...s.filters, [key]: [] } }))
   // empties every filter and keeps the view, search, grouping and sort (legal-template.r.clear-filters-keeps-view-search-group-and-sort)
   const clearFilters = () => setState((s) => ({ ...s, filters: {}, extra: [] }))
-  // an added filter closed with nothing chosen comes off the bar again (legal-template.r.an-added-filter-left-empty-goes)
-  const closeFilter = (key: FilterKey) => {
-    setPop(null)
-    if ((ADD_FILTERS as string[]).includes(key))
-      setState((s) => (s.filters[key]?.length ? s : { ...s, extra: s.extra.filter((k) => k !== key) }))
-  }
+  // however an added filter's menu closes (outside, Escape, its button again, another menu opening), one left with
+  // nothing chosen comes off the bar (legal-template.r.a-filter-menu-closes, legal-template.r.an-added-filter-left-empty-goes)
+  const wasOpen = useRef<string | null>(null)
+  useEffect(() => {
+    const was = wasOpen.current
+    wasOpen.current = pop?.key ?? null
+    const now = pop?.key ?? null
+    // only when one actually goes: a change for nothing would still write the address
+    const cur = latest()
+    if (dropEmptyAdded(cur, was, now) !== cur) setState((s) => dropEmptyAdded(s, was, now))
+    // only a menu opening or closing
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pop?.key])
   const onBar: FilterKey[] = [...BAR_FILTERS, ...state.extra]
   const addLeft = ADD_FILTERS.filter((k) => !state.extra.includes(k))
   const barRef = useRef<HTMLDivElement>(null)
+  // it goes on the bar and opens, once the bar draws it: the address (and so the bar) updates a beat after the pick,
+  // later than the next frame, so the menu waits for the button rather than for a frame
+  const [opening, setOpening] = useState<FilterKey | null>(null)
   const addFilter = (key: 'jurisdiction' | 'updated') => {
     setState((s) => ({ ...s, extra: [...s.extra, key] }))
-    // it goes on the bar and opens
-    requestAnimationFrame(() => {
-      const el = barRef.current?.querySelector<HTMLElement>(`[data-filter="${key}"]`)
-      if (el) setPop({ key: `filter:${key}`, anchor: el })
-    })
+    setOpening(key)
   }
+  useEffect(() => {
+    if (!opening) return
+    const el = barRef.current?.querySelector<HTMLElement>(`[data-filter="${opening}"]`)
+    if (!el) return
+    setOpening(null)
+    setPop({ key: `filter:${opening}`, anchor: el })
+  }, [opening, state.extra])
   const markFor = (key: FilterKey, value: string) => {
     if (key === 'owner') return <OwnerFace name={nameOf(value)} />
+    if (key === 'language') return <LangMark language={value} />
     if (key === 'jurisdiction' && value) return <span className="tl-flag" aria-hidden="true">{flagOf(value)}</span>
     return undefined
   }
@@ -171,6 +185,8 @@ export default function TemplatesListScreen() {
   // ── search ──
   const [searchOpen, setSearchOpen] = useState(!!state.search)
   const searchIn = useRef<HTMLInputElement>(null)
+  const writeSearch = useCallback((q: string) => setState((s) => ({ ...s, search: q })), [setState])
+  const { typed, setTyped, clear: clearSearch } = usePausedSearch(state.search, writeSearch)
 
   // ── files dropped on the list open Upload templates with them (feat.templates-list.scope.drop-files) ──
   const [dropping, setDropping] = useState(false)
@@ -204,7 +220,7 @@ export default function TemplatesListScreen() {
   // each item only for who may, as the row's rights say (legal-template.r.every-control-shows-only-to-who-may)
   const rowMenu = (r: Row): MenuEntry[] => {
     const t = r
-    const out: MenuEntry[] = [{ label: 'Open', icon: 'open', run: () => openRow(r) }]
+    const out: MenuEntry[] = [{ label: 'Open', icon: 'files', run: () => openRow(r) }]
     if (rowMay.clone(r)) out.push({ label: 'Clone', icon: 'copy', run: () => setCloneOf(r) })
     if (rowMay.download(r)) out.push({ label: 'Download', icon: 'download', run: () => void downloadAndSay(r.id, r.key, r.name) })
     const manage: MenuEntry[] = []
@@ -233,7 +249,11 @@ export default function TemplatesListScreen() {
       case 'owner':
         return <OwnerCell name={r.ownerName} />
       case 'updated':
-        return <span className="tl-cut">{listDate(r.lastUpdated)}</span>
+        return (
+          <span className="tl-cut" title={listDate(r.lastUpdated)}>
+            {listDate(r.lastUpdated)}
+          </span>
+        )
       case 'type':
         return (
           <span className="tl-cut" title={r.typeName}>
@@ -261,7 +281,10 @@ export default function TemplatesListScreen() {
   }
 
   const tableRef = useRef<HTMLDivElement>(null)
-  useFitColumns(tableRef, [columns.join(), state.group, shown.length > 0])
+  // refit once the owners' names come back from the users lookup: fitted to "Unknown user" first, a longer name
+  // was cut short (the prototype's pbFit runs on every paint; ours only when the content can widen)
+  const ownersKey = useMemo(() => [...new Set(rows.map((r) => r.ownerName))].sort().join('|'), [rows])
+  useFitColumns(tableRef, [columns.join(), state.group, shown.length > 0, ownersKey])
   const cols = `${columns.map((c) => COLUMN_TRACK[c]).join(' ')} 32px`
 
   const rowEl = (r: Row) => (
@@ -281,6 +304,7 @@ export default function TemplatesListScreen() {
           key={k}
           className={`pb-td${k === 'name' ? ' pb-td-name' : ''}${NUM_COLUMNS.has(k) ? ' pb-td-num' : ''}${k === 'owner' ? ' pb-td-owner' : ''}${k === 'updated' ? ' pb-td-when' : ''}`}
           role="cell"
+          title={k === 'owner' ? r.ownerName : undefined}
           onClick={k === 'status' && rowMay.changeStatus(r) ? (e) => e.stopPropagation() : undefined}
         >
           {cell(r, k)}
@@ -332,21 +356,8 @@ export default function TemplatesListScreen() {
           </button>
         )}
       </div>
+      {/* the right end, in the prototype's order: Search, then Group By and Columns (modules.css .mx-bartools order 3) */}
       <div className="tl-bar-r">
-        <button
-          className={`mx-barbtn mx-grpbtn${state.group ? ' is-on' : ''}`}
-          type="button"
-          aria-label="Group By"
-          title="Group By"
-          aria-haspopup="menu"
-          aria-expanded={pop?.key === 'group'}
-          onClick={open('group')}
-        >
-          {GROUP_IC}
-        </button>
-        <button className="mx-barbtn mx-colbtn" type="button" aria-label="Columns" title="Columns" aria-haspopup="dialog" aria-expanded={pop?.key === 'columns'} onClick={open('columns')}>
-          {COLUMNS_IC}
-        </button>
         <div className={`pb-find pb-list-find${searchOpen ? ' is-open' : ''}`}>
           <button
             className="pb-find-btn"
@@ -368,24 +379,38 @@ export default function TemplatesListScreen() {
             type="search"
             placeholder="Search templates"
             aria-label="Search templates"
-            value={state.search}
+            value={typed}
             tabIndex={searchOpen ? 0 : -1}
             onChange={(e) => {
               const v = e.target.value
-              setState((s) => ({ ...s, search: v }))
+              setTyped(v)
             }}
             onKeyDown={(e) => {
               // Escape clears the search (legal-template.r.escape-clears-search-and-clear-filters-keeps-it)
               if (e.key === 'Escape') {
                 e.stopPropagation()
-                setState((s) => ({ ...s, search: '' }))
+                clearSearch()
                 setSearchOpen(false)
                 e.currentTarget.blur()
               }
             }}
-            onBlur={() => !state.search && setSearchOpen(false)}
+            onBlur={() => !typed && setSearchOpen(false)}
           />
         </div>
+        <button
+          className={`mx-barbtn mx-grpbtn${state.group ? ' is-on' : ''}`}
+          type="button"
+          aria-label="Group By"
+          title="Group By"
+          aria-haspopup="menu"
+          aria-expanded={pop?.key === 'group'}
+          onClick={open('group')}
+        >
+          {GROUP_IC}
+        </button>
+        <button className="mx-barbtn mx-colbtn" type="button" aria-label="Columns" title="Columns" aria-haspopup="dialog" aria-expanded={pop?.key === 'columns'} onClick={open('columns')}>
+          {COLUMNS_IC}
+        </button>
       </div>
     </div>
   )
@@ -434,7 +459,7 @@ export default function TemplatesListScreen() {
           anchor={pop.anchor}
           label={FILTER_LABEL[key]}
           choices={choices}
-          onClose={() => closeFilter(key)}
+          onClose={closePop}
           onToggle={(v) => toggle(key, v)}
           onClear={() => clearOne(key)}
           range={
@@ -467,32 +492,32 @@ export default function TemplatesListScreen() {
     if (list.failed)
       return <EmptyState size="page" icon="doc" title="Templates could not be loaded." actions={[{ label: 'Try again', onClick: list.retry }]} className="mx-alt" />
     if (!empty) return null
+    // the prototype's empty line under the column headings (mxTable .pb-empty), in the book's words, with the
+    // book's second line and button where it has them (legal-template.r.empty-*)
+    const quiet = (title: string, line?: string, action?: { label: string; onClick: () => void; primary?: boolean }) => (
+      <div className="pb-empty tl-empty">
+        <p className="tl-empty-t">{title}</p>
+        {line && <p className="tl-empty-l">{line}</p>}
+        {action && (
+          <button className={`pb-btn${action.primary ? ' pb-btn--primary' : ''} tl-empty-btn`} type="button" onClick={action.onClick}>
+            {action.label}
+          </button>
+        )}
+      </div>
+    )
     switch (empty.kind) {
       case 'none-yet':
-        return (
-          <EmptyState
-            size="page"
-            icon="doc"
-            title="No templates yet."
-            actions={mayCreate ? [{ label: 'New Template', primary: true, onClick: () => setPop({ key: 'new', anchor: document.querySelector<HTMLElement>('.pb-new') ?? document.body }) }] : undefined}
-            className="mx-alt"
-          />
+        return quiet(
+          'No templates yet.',
+          undefined,
+          mayCreate ? { label: 'New Template', primary: true, onClick: () => setPop({ key: 'new', anchor: document.querySelector<HTMLElement>('.pb-new') ?? document.body }) } : undefined,
         )
       case 'no-match-search':
-        return <EmptyState size="page" icon="search" title={`Nothing matches “${empty.text}”`} line="Try another word, or clear the search." className="mx-alt" />
+        return quiet(`Nothing matches “${empty.text}”`, 'Try another word, or clear the search.')
       case 'no-match-filters':
-        return (
-          <EmptyState
-            size="page"
-            icon="search"
-            title="No templates match these filters"
-            line="Take a filter off, or clear them all to see every template."
-            actions={[{ label: 'Clear filters', onClick: clearFilters }]}
-            className="mx-alt"
-          />
-        )
+        return quiet('No templates match these filters', 'Take a filter off, or clear them all to see every template.', { label: 'Clear filters', onClick: clearFilters })
       case 'nothing-under':
-        return <EmptyState size="page" icon="doc" title={`Nothing under ${empty.label}.`} className="mx-alt" />
+        return quiet(`Nothing under ${empty.label}.`)
     }
   })()
 
@@ -508,9 +533,9 @@ export default function TemplatesListScreen() {
           </button>
         )}
       </header>
-      <div className="pb-card has-filters">
+      <div className="pb-card has-filters tl-list">
         {toolbar}
-        <div className="pb-table" role="table" aria-label="Templates" ref={tableRef} hidden={!shown.length} style={{ '--pb-cols': cols } as CSSProperties}>
+        <div className="pb-table" role="table" aria-label="Templates" ref={tableRef} hidden={!shown.length && !empty} style={{ '--pb-cols': cols } as CSSProperties}>
           <div className="pb-tr pb-thead" role="row">
             {columns.map((k) => {
               const on = state.sort.key === k
@@ -557,12 +582,16 @@ export default function TemplatesListScreen() {
                         <StatusMarkIcon status={g.value as keyof typeof STATUS_LABEL} />
                       ) : state.group === 'owner' ? (
                         <OwnerFace name={nameOf(g.value)} />
+                      ) : state.group === 'language' ? (
+                        <LangMark language={g.value} />
                       ) : state.group === 'jurisdiction' && g.value ? (
                         <span className="tl-flag" aria-hidden="true">
                           {flagOf(g.value)}
                         </span>
                       ) : null}
-                      <span className="pb-grp-t">{g.label}</span>
+                      <span className="pb-grp-t" title={g.label}>
+                        {g.label}
+                      </span>
                       <span className="pb-grp-n">{g.count}</span>
                     </button>,
                     ...(shut ? [] : g.rows.map(rowEl)),

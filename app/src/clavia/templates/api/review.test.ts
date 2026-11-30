@@ -124,19 +124,18 @@ describe('legal-template-comment.reply (LB-1485, LB-1486)', () => {
     await expect(replyToComment('c-nda-1', 'Late reply')).rejects.toMatchObject({ code: 'not-found' })
   })
 
-  it('proof.template-comment-two-people-on-one-thread: a reply to a thread resolved a moment before is refused, saves nothing and says it changed', async () => {
+  it('proof.template-comment-two-people-on-one-thread order 2: a reply to a thread resolved a moment before is added, stays Resolved and says it changed', async () => {
     as('u-grace') // the author resolves it
     await resolveComment('c-nda-1')
     as('u-roger') // Roger's pane still showed it Open, with his reply typed
-    const before = structuredClone(s().comments.find((x) => x.id === 'c-nda-1')!)
+    const before = s().comments.find((x) => x.id === 'c-nda-1')!.replies.length
     const lines = s().activity.length
-    await expect(replyToComment('c-nda-1', 'Late reply')).rejects.toMatchObject({
-      code: 'busy',
-      message: 'This thread was changed a moment ago.',
-      rule: 'legal-template-comment.reply.r.two-people-on-one-thread',
-    })
-    expect(s().comments.find((x) => x.id === 'c-nda-1')).toEqual(before)
-    expect(s().activity.length).toBe(lines)
+    await expect(replyToComment('c-nda-1', 'After resolve')).resolves.toEqual({ changed: true })
+    const th = s().comments.find((x) => x.id === 'c-nda-1')!
+    expect(th.status).toBe('resolved')
+    expect(th.replies).toHaveLength(before + 1)
+    expect(th.replies.at(-1)).toMatchObject({ text: 'After resolve', authorId: 'u-roger' })
+    expect(s().activity.length).toBe(lines + 1)
   })
 })
 

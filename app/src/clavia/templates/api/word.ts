@@ -12,6 +12,8 @@
 // other is made from its wording (layout 'plain'). buildWordFile and wordingToDownload stay only for a template the
 // in-memory store alone holds, and for Use Template's filled file.
 //   not built on the server: openInWord, reclaimIntoTheDraft, WordSessionSim (Word mode, phase 4).
+//   the mode follows the setting, also while SharePoint is down (who.ts isWordMode,
+//   legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint).
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import {
   PLACEHOLDER_STYLES,
@@ -33,16 +35,24 @@ import { callTemplate, templateRemoved } from '@/data/templateCall'
 import { safeFileName } from '@/lib/saveFile'
 import { makeDocx, type DocxPara } from '@/clavia/templates/page/word/docxFile'
 import type { FromWord, TemplateLibraryFolder, WordPara, WordSettings } from '@/clavia/templates/page/word/types-word'
-import { isWordMode, mayChangeRole, viewerNow } from '@/clavia/templates/who'
+import { isReadOnly, mayChangeRole, viewerNow } from '@/clavia/templates/who'
 
 /* ------------------------------------------------------------------ edit mode */
 
 /**
- * legal-template.c.wording-is-edited-in-word: the setting is `word` AND the company's SharePoint connection
- * is live; while it is missing or has dropped, the mode counts as Clavia until it is back.
+ * legal-template.c.wording-is-edited-in-word: the mode always follows the setting. While it is `word` and the
+ * company's SharePoint connection has dropped, the templates stay in Word mode: the content stays read only in Clavia
+ * with a nudge to reconnect, and Open in Word asks the person to sign in to SharePoint
+ * (legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint,
+ * dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). An empty setting counts as Clavia.
  */
-export const wordModeLive = (s: WordSettings = store().settings) => isWordMode(s) && s.sharePointConnected
+export const wordModeLive = (s: WordSettings = store().settings) => s.templateEditMode === 'word'
+/** Word mode with the company's SharePoint connection down: Open in Word asks to sign in, and nothing opens. */
+export const sharePointDown = (s: WordSettings = store().settings) => wordModeLive(s) && !s.sharePointConnected
 const settings = () => store().settings as WordSettings
+
+/** legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in: the nudge. */
+export const SIGN_IN_TO_SHAREPOINT = 'Sign in to SharePoint to open this template in Word.'
 
 /* ------------------------------------------------------------------ the file's text */
 
@@ -58,11 +68,9 @@ export function wordParasOf(t: Pick<Template, 'blocks' | 'fields' | 'placeholder
 
 /* ------------------------------------------------------------------ Open in Word */
 
-export type OpenInWordResult =
-  /** Word opened the one file; `url` is where Word for the web opens it */
-  | { kind: 'word'; url: string; fileName: string }
-  /** no editor connected: the template's download ran in its place (legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download) */
-  | { kind: 'download'; fileName: string; blob: Blob }
+/** Word opened the one file; `url` is where Word for the web opens it. There is no download in its place any more
+ *  (legal-template.open-in-editor.r.the-fallback-writes-no-activity-line, removed 2026-11-30). */
+export type OpenInWordResult = { kind: 'word'; url: string; fileName: string }
 
 /**
  * legal-template.open-in-editor. Word mode only (legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode),
@@ -70,14 +78,19 @@ export type OpenInWordResult =
  * nor a read-only template (r.not-for-a-read-only-template). The library folder is made once
  * (r.the-library-folder-is-made-once), the template's file is made once from the draft and reused
  * (r.a-templates-file-is-made-once), the person joins who has it open, and "opened in Word" is written.
- * With no SharePoint connected it falls back to a download and writes nothing (r.the-fallback-writes-no-activity-line).
+ * With no SharePoint connected it is refused with the nudge to sign in to SharePoint: no download in its place, no
+ * folder, no file and no "opened in Word" line (r.with-no-sharepoint-open-in-word-asks-to-sign-in).
  */
 export async function openInWord(id: string): Promise<OpenInWordResult> {
   const t = need(id)
-  if (settings().templateEditMode === 'word' && !settings().sharePointConnected) {
-    // legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download: no folder, no file, no Activity line
-    const { fileName, blob } = await downloadTemplate(id)
-    return { kind: 'download', fileName, blob }
+  if (sharePointDown(settings())) {
+    // who may is asked first, as it would be with SharePoint up: the owner, a Legal Admin or an Editor, on a template
+    // that is not read only (r.who-may-and-in-which-mode, r.a-commenter-is-not-offered-open-in-word, r.not-for-a-read-only-template)
+    const v = viewerNow()
+    if (!v.person || !mayChangeRole(t, v.person)) throw new TemplateError('not-allowed', 'You do not have permission to do this.', 'legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word')
+    if (isReadOnly(t)) throw new TemplateError('read-only', 'This template is archived, so it is read only.', 'legal-template.open-in-editor.r.not-for-a-read-only-template')
+    await latency()
+    throw new TemplateError('not-connected', SIGN_IN_TO_SHAREPOINT, 'legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in')
   }
   allow('open-in-editor', t)
   const me = store().me

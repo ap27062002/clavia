@@ -10,6 +10,7 @@ import { bandWords } from '@/clavia/templates/page/versions/VersionBand'
 import { versionRowWords, versionsFor } from '@/clavia/templates/page/versions/versionsEntries'
 import { serverHasVersions, serverRowWords } from '@/clavia/templates/page/versions/versionsEntries'
 import type { GetAnswer } from '@/clavia/templates/page/pageRead'
+import { pickerNumber } from '@/clavia/templates/page/versions/VersionPicker'
 import { viewerNow } from '@/clavia/templates/who'
 
 const s = () => useTemplateStore.getState()
@@ -114,5 +115,15 @@ describe('a lost answer looks again (legal-template-version.publish.r.a-lost-ans
     expect(ok).toBe(false)
     expect(clock).toBe(30_000)
     expect(reads).toBe(31)
+  })
+})
+
+describe('the beside-chat picker’s number (legal-template-version.r.who-sees-a-clavia-version)', () => {
+  const a = (seeDraft: boolean): GetAnswer => ({ rights: { seeDraft }, template: { id: 'e_1', key: 'k', status: 'published', latestVersion: 6, publishedVersion: 4 } })
+  it('the newest version for who sees the draft; the one in use for everyone else, never a number Clavia saved after it', () => {
+    expect(pickerNumber(a(true))).toBe(6)
+    expect(pickerNumber(a(false))).toBe(4)
+    expect(pickerNumber({ rights: { seeDraft: false }, published: { n: 2 } })).toBe(2)
+    expect(pickerNumber({})).toBe(1)
   })
 })

@@ -8,7 +8,7 @@ import { templateArtifact } from '@/clavia/artifact/getArtifactState'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import type { BotMessage, ChatArtifact, Message, Thread, UserMessage } from '@/clavia/chat/types'
 import { findTemplate, useTemplateStore } from '@/clavia/data/templateStore'
-import type { Template } from '@/clavia/data/templates'
+import { versionNumber, type Template } from '@/clavia/data/templates'
 import { TemplateError } from '@/clavia/templates/api/_shared'
 import { isTemplateAsk, startDescribing, type ChatFile, type ChatTurn, type TemplateCard } from '@/clavia/templates/api/chat'
 import { can, viewerNow } from '@/clavia/templates/who'
@@ -49,10 +49,9 @@ export function seedTemplateChat(chatId: string, title: string, first?: UserMess
   useChatStore.getState().seed({ id: chatId, title, meta: 'now', messages: first ? [first] : [] })
 }
 
-/** A template card in a reply (kinds: ChatArtifact 'template'): its name and "Template · <status>". */
+/** A template card in a reply (kinds: ChatArtifact 'template'): its name and "Template · Version N", as the prototype's card reads. */
 export function templateCardOf(t: Template): ChatArtifact {
-  const status = t.status === 'published' ? 'Published' : t.status === 'archived' ? 'Archived' : 'Draft'
-  return { kind: 'template', name: t.name, sub: `Template · ${status}`, href: `/templates/${t.id}` }
+  return { kind: 'template', name: t.name, sub: `Template · Version ${versionNumber(t)}`, href: `/templates/${t.id}` }
 }
 
 /** Opens a template beside the chat (canvas), lighting a paragraph when the turn names one. */
@@ -104,8 +103,36 @@ export function describeFromNewChat(text: string, fileNames: string[], go: (rout
   return true
 }
 
+/** Words the person typed and what Clavia says back, with no turn of the engine (a question card answering for itself). */
+export function sayInChat(chatId: string, said: string, reply: string) {
+  push(chatId, { role: 'user', text: said })
+  push(chatId, { role: 'bot', steps: [], text: reply })
+}
+
+/** The words a failed turn shows, and its button (chat-turn.r.a-failed-step-offers-try-again). */
+export const TRY_AGAIN = 'Try again'
+export const FAILED_WORDS = 'Something went wrong. Nothing was changed.'
+/** The turn that failed in each chat, run again by Try again. */
+const failed = new Map<string, () => Promise<ChatTurn>>()
+export const hasFailedTurn = (chatId: string) => failed.has(chatId)
+
+/** Try again: the failed reply goes, and the same work runs again; the person's message before it stays. */
+export function retryTurn(chatId: string) {
+  const call = failed.get(chatId)
+  if (!call) return false
+  failed.delete(chatId)
+  patchThread(chatId, (t) => {
+    const m = t.messages[t.messages.length - 1]
+    return m?.role === 'bot' && m.text === FAILED_WORDS ? { ...t, messages: t.messages.slice(0, -1) } : t
+  })
+  void runTurn(chatId, call)
+  return true
+}
+
 /** Runs one turn of the engine in the chat: a thinking reply, then what it returns, or its refusal in words. */
 export async function runTurn(chatId: string, call: () => Promise<ChatTurn>, user?: UserMessage) {
+  // a new turn makes an older failed one stale: its Try again must not run it later
+  failed.delete(chatId)
   if (user) {
     push(chatId, user)
     // the person's own message lands first, so the thread follows it down
@@ -120,8 +147,13 @@ export async function runTurn(chatId: string, call: () => Promise<ChatTurn>, use
     await play(chatId, await call())
   } catch (e) {
     // a refusal is said in the book's words; nothing changed (e.g. "This template has been deleted.")
-    const words = e instanceof TemplateError ? e.message : 'Something went wrong. Nothing was changed. Try again.'
-    patchLast(chatId, (m) => ({ ...m, text: words, thinking: false }))
+    if (e instanceof TemplateError) patchLast(chatId, (m) => ({ ...m, text: e.message, thinking: false }))
+    else {
+      // a step that broke: the reason, and Try again runs the same work again; nothing half-made is kept, since the
+      // engine writes a template only when its turn ends (chat-turn.r.a-failed-step-offers-try-again)
+      failed.set(chatId, call)
+      patchLast(chatId, (m) => ({ ...m, steps: m.steps.map((x) => ({ ...x, running: false })), text: FAILED_WORDS, thinking: false, suggest: [TRY_AGAIN] }))
+    }
     setIn('cards', chatId, before)
   } finally {
     setIn('busy', chatId, false)

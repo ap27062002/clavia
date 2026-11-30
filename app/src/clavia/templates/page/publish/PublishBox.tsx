@@ -5,7 +5,7 @@
 // changes nothing. A refusal shows the server's own words in the box, which stays open: a taken name, an archived
 // template, or a publish whose second write failed and which the server put back
 // (dec.2026-11-29.a-half-done-publish-is-undone).
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import type { Template } from '@/clavia/data/templates'
 import { Popover } from '@/clavia/shared/Menus'
@@ -23,11 +23,28 @@ type Phase = { kind: 'idle' } | { kind: 'publishing' } | { kind: 'looking' } | {
 /** legal-template-version.publish.r.a-lost-answer-looks-again: still not there after 30 seconds. */
 const DID_NOT_GO_THROUGH = 'The publish did not go through. Try again.'
 
-export default function PublishBox({ t, server, anchor, onClose }: { t: Template; server: GetAnswer; anchor: HTMLElement; onClose: () => void }) {
+export default function PublishBox({
+  t,
+  server,
+  anchor,
+  onClose,
+  onBusy,
+}: {
+  t: Template
+  server: GetAnswer
+  anchor: HTMLElement
+  onClose: () => void
+  /** told while a publish is going, so the header's button does not close the box under it */
+  onBusy?: (busy: boolean) => void
+}) {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   // drawn again on every read of the page (every write re-reads it), so the number and the count are those of now
   const box = publishBoxOf(server)
   const busy = phase.kind === 'publishing' || phase.kind === 'looking'
+  useEffect(() => {
+    onBusy?.(busy)
+    return () => onBusy?.(false)
+  }, [busy, onBusy])
 
   const press = async () => {
     const number = box.number
@@ -69,7 +86,7 @@ export default function PublishBox({ t, server, anchor, onClose }: { t: Template
         <div className="tpl-pub-foot">
           {busy && <RingWords label={phase.kind === 'looking' ? 'Still publishing…' : 'Publishing…'} />}
           <span className="pb-grow" />
-          <button className="btn" type="button" disabled={busy} onClick={onClose}>
+          <button className="btn btn-quiet" type="button" disabled={busy} onClick={onClose}>
             Cancel
           </button>
           <button className="btn btn--primary" type="button" disabled={busy} onClick={() => void press()}>

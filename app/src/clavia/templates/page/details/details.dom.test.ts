@@ -144,6 +144,43 @@ describe('Details (LB-1460, LB-1461)', () => {
     expect(sent).toEqual([{ op: 'set-detail', templateId: 'msa-short', detail: 'jurisdiction', value: 'Germany' }])
     expect(s().templates.find((x) => x.id === 'msa-short')!.jurisdiction).toBe('Germany')
   })
+
+  // the keys are the prototype's picker (template-chat.js tplPicker), a standard UI detail the book leaves to us
+  const typeList = async () => {
+    await page('msa-short', () => createElement(DetailsTab), undefined, serverOf('msa-short', OWNER))
+    await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Change type"]')!.click())
+    return document.querySelector<HTMLInputElement>('.mx-tpk-q')!
+  }
+  const key = (el: HTMLElement, k: string) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })))
+  const lit = () => document.querySelector('.tpl-pick .mx-tpk-row.is-at')?.textContent
+
+  it('the list opens on the current type, lit; ↓ and ↑ move the light and wrap; Enter picks the lit one and saves it', async () => {
+    const q = await typeList()
+    expect(q.placeholder).toBe('Search')
+    expect(lit()).toBe('MSA')
+    await key(q, 'ArrowDown')
+    expect(lit()).toBe('DPA')
+    await key(q, 'ArrowUp')
+    await key(q, 'ArrowUp')
+    expect(lit()).toBe('One-way NDA')
+    await key(q, 'Enter')
+    await act(async () => {})
+    expect(sent).toEqual([{ op: 'set-detail', templateId: 'msa-short', detail: 'type', value: 'one_way_nda' }])
+    expect(document.querySelector('.tpl-pick')).toBeNull()
+  })
+
+  it('typing lights the first match; Enter on the value already set closes the list and saves nothing', async () => {
+    const q = await typeList()
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+      set.call(q, 'ms')
+      q.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    expect(lit()).toBe('MSA')
+    await key(q, 'Enter')
+    expect(sent).toEqual([])
+    expect(document.querySelector('.tpl-pick')).toBeNull()
+  })
 })
 
 describe('Activity (legal-template.r.who-sees-activity)', () => {

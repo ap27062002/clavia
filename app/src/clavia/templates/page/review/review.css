@@ -1,80 +1,76 @@
 /* Area D — the template page's Comments pane, Share dialog and suggestion marks. The pane wears Intake's
-   comments dress (rqp-cpanel, wd-card in clavia.css); these rules only seat it in the template page. */
+   comments dress (rqp-cpanel, wd-card in clavia.css) as the prototype's does (template-chat.css "Comments (19 Nov)");
+   these rules only seat it in the template page. The shell's grid gives it the third column. */
 
-/* the pane is the page's third column; one side open at a time, so the side panel is folded while it shows */
-.mx-tpl:has(> .mx-tpl-comments) { grid-template-columns: 320px minmax(0, 1fr) var(--cp-w, 400px); }
-.mx-tpl:has(> .mx-tpl-comments):not(:has(> .mx-tpl-side)) { grid-template-columns: minmax(0, 1fr) var(--cp-w, 400px); }
-.mx-tpl:not(:has(> .mx-tpl-side)):not(:has(> .mx-tpl-comments)) { grid-template-columns: minmax(0, 1fr); }
-.mx-tpl > .rqp-cpanel.mx-tpl-comments { display: flex; width: auto; min-width: 0; min-height: 0; }
-.mx-tpl-comments .rqp-cp-head b { font-weight: 500; }
-.mx-tpl-comments .rqp-cp-add { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
-.mx-tpl-comments .rqp-cp-add:hover { background: #F1EFEB; }
-.mx-tpl-comments .rqp-cp-tools { flex: none; padding: 0 20px 6px; }
-.mx-tpl-comments .tpl-cp-quote { margin: 0 0 2px; padding: 2px 0 2px 9px; border-left: 2px solid #DCCBF5; font-size: 12.5px; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mx-tpl-comments .tpl-cp-quote.is-gone { border-left-color: var(--line); color: var(--text-faint); }
-.mx-tpl-comments .wd-t, .mx-tpl-comments .wd-mt { white-space: pre-wrap; overflow-wrap: anywhere; }
-.mx-tpl-comments .wd-mh { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.mx-tpl-comments .wd-mh b { font-weight: 500; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mx-tpl-comments .wd-when { flex: none; font-size: 12px; color: var(--text-faint); }
-.mx-tpl-comments .wd-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.mx-tpl-comments .wd-av { width: 26px; height: 26px; flex: none; font-size: 10.5px; }
-.mx-tpl-comments .wd-dots { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border: 0; border-radius: 7px; background: none; color: var(--text-soft); cursor: pointer; }
-.mx-tpl-comments .wd-dots:hover { background: #F1EFEB; color: var(--text); }
-.mx-tpl-comments .wd-ctx { font-size: 12px; color: var(--text-faint); }
-.mx-tpl-comments .wd-st { flex: none; font-size: 11.5px; color: var(--text-faint); }
-.mx-tpl-comments .wd-thread { display: flex; flex-direction: column; }
-.mx-tpl-comments .wd-msg { display: flex; align-items: flex-start; gap: 10px; }
-.mx-tpl-comments .wd-mb { flex: 1; min-width: 0; }
-.mx-tpl-comments .wd-send { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border: 0; border-radius: 50%; background: var(--cv-primary); color: #fff; cursor: pointer; }
-.mx-tpl-comments .wd-send:disabled { background: #F1EFEB; color: var(--text-faint); cursor: default; }
-.mx-tpl-comments .wd-draft-box { margin-top: 2px; }
-.mx-tpl-comments .rqp-cp-none { margin: 10px 20px; font-size: 13px; color: var(--text-soft); }
-.mx-tpl-comments .pb-tab-n { margin-left: 5px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+/* the pane is 380px wide, as the prototype's .mx-tpl.is-pane.has-cmts (not the document pane's wider clamp) */
+.mx-tpl:has(> .mx-tpl-comments) { --cp-w: 380px; }
+.mx-tpl > .rqp-cpanel.tpl-cpanel { display: flex; grid-column: 3; grid-row: 1 / -1; width: auto; min-width: 0; min-height: 0; overflow: hidden; border-left: 1px solid var(--line); }
+/* it comes in from the right */
+.tpl-cp-in { flex: 1 1 auto; width: 100%; min-width: 0; height: 100%; display: flex; flex-direction: column; min-height: 0; animation: tpl-cp-in 320ms cubic-bezier(.2, 0, 0, 1) 60ms backwards; }
+@keyframes tpl-cp-in { from { opacity: 0; transform: translateX(16px); } }
+.tpl-cpanel .rqp-cp-head { gap: 4px; }
+.tpl-cpanel .tpl-cp-x { width: 28px; height: 28px; margin-left: 2px; }
+/* the words a thread is on, under its author */
+.tpl-cp-quote {
+  margin: 2px 0 2px 36px; padding: 2px 0 2px 10px; border-left: 2px solid #F1D592; font-size: 12.5px; line-height: 1.5; color: var(--text-soft);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tpl-cp-quote.is-gone { border-left-color: var(--line); color: var(--text-faint); }
+.tpl-cpanel .wd-t, .tpl-cpanel .wd-mt { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* a resolved thread's green tick, after its ⋯ (modules.css .wd-tag--ic.is-closed) */
+.tpl-cpanel .wd-tag.wd-tag--ic { width: 20px; height: 20px; cursor: default; }
+.tpl-cpanel .wd-tag.wd-tag--ic.is-closed { background: #1A8A3F; }
+.tpl-cpanel .wd-tag.wd-tag--ic .rqp-st-ic { width: 20px; height: 20px; color: #fff; background: none; }
+.tpl-cpanel .wd-tag.wd-tag--ic .rqp-st-ic svg { width: 12px; height: 12px; }
+.tpl-cpanel .wd-in { resize: none; }
+/* the words a thread is on, and the words a new comment is on, lit in the wording (modules.css ::highlight(rqp-wc)) */
+::highlight(tpl-wc) { background: #FBEBC7; }
+::highlight(tpl-draft) { background: #FBEBC7; }
 
-/* a waiting suggestion, the way Word shows a tracked change: the words it deletes struck in the wording,
-   and a mark in the margin with the words it inserts */
-::highlight(tpl-sugg-del) { color: #B42318; text-decoration: line-through; text-decoration-color: #B42318; }
+/* a waiting suggestion, the way Word shows a tracked change, drawn as the prototype's redline (modules.css .rqp-rl):
+   the words it deletes struck in red on a red tint, the words it inserts underlined in green on a green tint; and a
+   mark in the margin, a surface chip like the page's other small controls, that opens the change as a menu card does */
+::highlight(tpl-sugg-del) { color: var(--cv-danger); text-decoration: line-through; text-decoration-color: rgba(180, 72, 60, .7); background-color: #FBEDEA; }
 /* a server template: the words a change put in (its struck words are not among the words the page shows) */
-::highlight(tpl-sugg-ins) { color: #1F6B45; text-decoration: underline; text-decoration-color: #1F6B45; }
+::highlight(tpl-sugg-ins) { color: var(--cv-success); text-decoration: underline; text-decoration-color: rgba(31, 110, 70, .55); background-color: #E8F3EC; }
 .tpl-sg-mark {
   position: fixed; z-index: 30; display: inline-flex; align-items: center; gap: 6px; max-width: 220px; height: 26px; padding: 0 9px;
-  border: 1px solid #E8D9F7; border-radius: 13px; background: #FBF7FF; color: var(--text); font: inherit; font-size: 12px; cursor: pointer;
-  box-shadow: 0 2px 8px -4px rgba(20,20,19,.18);
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; cursor: pointer;
+  box-shadow: 0 1px 1.5px rgba(26, 26, 24, .035);
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
-.tpl-sg-mark:hover, .tpl-sg-mark[aria-expanded='true'] { border-color: #C9AEEA; }
-.tpl-sg-mark ins, .tpl-sg-card ins { color: #1F6B45; text-decoration: underline; text-decoration-color: #1F6B45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tpl-sg-mark del, .tpl-sg-card del { color: #B42318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tpl-sg-mark:hover, .tpl-sg-mark[aria-expanded='true'] { border-color: var(--line-strong); box-shadow: 0 1px 2px rgba(26, 26, 24, .06); }
+.tpl-sg-mark ins, .tpl-sg-card ins { color: var(--cv-success); text-decoration: underline; text-decoration-color: rgba(31, 110, 70, .5); text-underline-offset: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tpl-sg-mark del, .tpl-sg-card del { color: var(--cv-danger); text-decoration: line-through; text-decoration-color: rgba(180, 72, 60, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tpl-sg-mark.is-off { opacity: .7; }
 .tpl-sg-card {
-  position: fixed; z-index: 31; width: 300px; padding: 12px 14px; border-radius: 12px; background: var(--surface);
-  box-shadow: 0 0 0 1px var(--line), 0 14px 32px -16px rgba(20,20,19,.32); font-size: 13px;
+  position: fixed; z-index: 31; width: 300px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  box-shadow: 0 2px 6px rgba(70, 66, 58, .07), 0 22px 44px -24px rgba(70, 66, 58, .32); font-size: 13px;
+  animation: menuIn .16s var(--ease) backwards;
 }
-.tpl-sg-card .tpl-sg-who { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.tpl-sg-card .tpl-sg-who b { font-weight: 500; }
-.tpl-sg-card .tpl-sg-who span { color: var(--text-faint); font-size: 12px; }
-.tpl-sg-card .tpl-sg-chg { display: flex; flex-direction: column; gap: 3px; line-height: 1.5; }
+.tpl-sg-card .tpl-sg-who { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; min-width: 0; }
+.tpl-sg-card .tpl-sg-who .wd-av { width: 26px; height: 26px; flex: none; font-size: 10px; }
+.tpl-sg-card .tpl-sg-who b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tpl-sg-card .tpl-sg-who span { flex: none; color: var(--text-faint); font-size: 12.5px; }
+.tpl-sg-card .tpl-sg-chg { display: flex; flex-direction: column; gap: 3px; margin-left: 36px; font-size: 13.5px; line-height: 1.5; }
 .tpl-sg-card .tpl-sg-chg del, .tpl-sg-card .tpl-sg-chg ins { white-space: normal; }
-.tpl-sg-card .tpl-sg-note { margin: 8px 0 0; font-size: 12px; color: #9A6700; }
-.tpl-sg-card .tpl-sg-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.tpl-sg-card .tpl-sg-act .btn { padding: 5px 11px; }
-.tpl-sg-card .tpl-sg-all { width: 100%; margin-top: 2px; font-size: 12px; color: var(--text-soft); }
-.tpl-sg-card .tpl-sg-all button { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-decoration: underline; cursor: pointer; }
+.tpl-sg-card .tpl-sg-note { margin: 8px 0 0 36px; font-size: 12.5px; color: var(--text-faint); }
+.tpl-sg-card .tpl-sg-act { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0 36px; }
+.tpl-sg-card .tpl-sg-act .btn { padding: 5px 12px; font-size: 12.8px; }
+.tpl-sg-card .tpl-sg-all { margin: 8px 0 0 36px; font-size: 12.5px; color: var(--text-faint); }
+.tpl-sg-card .tpl-sg-all button { border: 0; background: none; padding: 0; font: inherit; color: var(--text-soft); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.tpl-sg-card .tpl-sg-all button:hover { color: var(--text); }
 
-/* the header's Comments button: the icon and how many threads are open */
-.tpl-cmt-btn { display: inline-flex; align-items: center; gap: 6px; }
-.tpl-cmt-btn.is-on { background: #F1EFEB; }
-.tpl-cmt-n { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+/* the header's Comments button: the icon and how many threads are open (template-chat.css .tpl-cmt-btn) */
+.tpl-cmt-btn { display: inline-flex; align-items: center; gap: 5px; }
+.tpl-cmt-ic { display: grid; }
+.tpl-cmt-ic svg { width: 16px; height: 16px; display: block; }
+.tpl-cmt-n { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text); }
 
-/* the Share dialog's role on a person and the shared-chat warning */
+/* the Share dialog: Playbook's (clavia.css .sh-card-pub); only the role on a person and the shared-chat warning are its own */
 .tpl-sh-role { display: inline-flex; align-items: center; gap: 4px; }
 .tpl-sh-warn { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: #FFF8E6; box-shadow: inset 0 0 0 1px #F2DFA9; font-size: 13px; line-height: 1.5; }
 .tpl-sh-warn-act { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 .tpl-sh-field { position: relative; }
-/* the people list floats under the field, so opening and closing it never moves the dialog's buttons */
-.tpl-sh-pick { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); max-height: 220px; overflow-y: auto; padding: 4px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 28px -14px rgba(20,20,19,.3); }
-.tpl-sh-field > .sh-pick-state { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
-.tpl-sh-pick button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
-.tpl-sh-pick button:hover, .tpl-sh-pick button:focus-visible { background: #F6F5F2; }
-.tpl-sh-pick .sh-sub { margin-left: auto; }
-.tpl-sg-mark.is-compact { width: 28px; padding: 0; justify-content: center; font-size: 14px; color: #6B3FA0; }
-.tpl-sh-compose { display: flex; align-items: center; gap: 6px; margin: 2px 0 10px; }
+.tpl-sh-pick.sh-picker { max-height: 260px; }
+.tpl-sg-mark.is-compact { width: 28px; padding: 0; justify-content: center; font-size: 14px; color: var(--text-soft); }

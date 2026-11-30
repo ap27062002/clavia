@@ -11,7 +11,7 @@ import { useTemplateStore } from '@/clavia/data/templateStore'
 import { publishedVersion, textOf } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
 import { shareTemplate } from '@/clavia/templates/api/review'
-import PageShell from '@/clavia/templates/page/PageShell'
+import PageShell, { sideMemory } from '@/clavia/templates/page/PageShell'
 import { shownFor } from '@/clavia/templates/page/shown'
 import { viewerNow } from '@/clavia/templates/who'
 
@@ -37,6 +37,7 @@ beforeEach(async () => {
   root = createRoot(host)
   answer = { ok: false, code: 'not_found', error: 'This template has been deleted.' }
   asked.length = 0
+  Object.assign(sideMemory, { tab: 'fields', hidden: false })
   const { executeWorkflowNode } = await import('@unifyapps/app-builder-sdk/hooks/workflow')
   vi.mocked(executeWorkflowNode).mockImplementation(async (request) => {
     asked.push((request as { inputs: { parameters: unknown } }).inputs.parameters)
@@ -182,5 +183,55 @@ describe('the page opens with Read get, by the key in its address (LB-1544)', ()
     // LB-1546: it cannot be published, as the server does not hold it; who would publish it is told so
     expect([...host.querySelectorAll('button')].some((b) => b.textContent === 'Publish')).toBe(false)
     expect(host.querySelector('.tpl-pub-note')?.textContent).toBe('This template is not saved yet, so it cannot be published.')
+  })
+})
+
+describe('the side panel’s knob and edge (legal-template.r.the-side-panel, r.one-side-open-at-a-time)', () => {
+  const tab = (k: string) => host.querySelector<HTMLButtonElement>(`.tpl-tab[data-k="${k}"]`)!
+  const knob = () => host.querySelector<HTMLButtonElement>('.tpl-knob')!
+  const comments = () => host.querySelector<HTMLButtonElement>('.tpl-cmt-btn')!
+  const on = () => host.querySelector('.tpl-tab[aria-selected="true"]')?.getAttribute('data-k') ?? null
+
+  it('the knob brings back the tab Comments folded away, and closes Comments through its own toggle', async () => {
+    await drawAt('/templates/mutual-nda')
+    await act(async () => tab('details').click())
+    await act(async () => comments().click())
+    expect(on()).toBeNull()
+    expect(comments().getAttribute('aria-pressed')).toBe('true')
+    expect(knob().getAttribute('aria-label')).toBe('Show Side Panel')
+    await act(async () => knob().click())
+    expect(on()).toBe('details')
+    expect(comments().getAttribute('aria-pressed')).toBe('false')
+    // Comments' saved tab is not left stale: opened and closed again, Details comes back, not an older tab
+    await act(async () => tab('fields').click())
+    await act(async () => comments().click())
+    await act(async () => comments().click())
+    expect(on()).toBe('fields')
+  })
+
+  it('hidden with the knob, it comes back on the tab it had; the tab and the fold carry to the next template opened', async () => {
+    await drawAt('/templates/mutual-nda')
+    await act(async () => tab('details').click())
+    await act(async () => knob().click())
+    expect(on()).toBeNull()
+    expect(host.querySelector('.mx-tpl.is-side-hidden')).toBeTruthy()
+    await act(async () => root.unmount())
+    root = createRoot(host)
+    await drawAt('/templates/mutual-nda')
+    expect(host.querySelector('.mx-tpl.is-side-hidden')).toBeTruthy()
+    await act(async () => knob().click())
+    expect(on()).toBe('details')
+  })
+
+  it('a drag of the edge still going when the page closes lets go of its window listeners', async () => {
+    await drawAt('/templates/mutual-nda')
+    const edge = host.querySelector<HTMLElement>('.mx-tpl-resize')!
+    const off = vi.spyOn(window, 'removeEventListener')
+    await act(async () => edge.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: 100, bubbles: true })))
+    expect(off.mock.calls.some(([type]) => type === 'pointermove')).toBe(false)
+    await act(async () => root.unmount())
+    for (const type of ['pointermove', 'pointerup', 'pointercancel']) expect(off.mock.calls.some(([t]) => t === type)).toBe(true)
+    off.mockRestore()
+    root = createRoot(host)
   })
 })

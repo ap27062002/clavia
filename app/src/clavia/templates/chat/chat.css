@@ -74,7 +74,8 @@
 .tb-n { flex: none; font-size: 12px; color: var(--text-faint, #8f8a85); font-variant-numeric: tabular-nums; }
 .tb-ph { justify-self: end; display: inline-flex; align-items: center; max-width: 230px; padding: 2px 8px; border-radius: 6px; background: #f3f1ec; color: var(--text-soft, #4a4745); font-size: 12.5px; line-height: 20px; }
 .tb-ph::before { content: '['; } .tb-ph::after { content: ']'; }
-.tb-ph-in { min-width: 2ch; max-width: 200px; border: 0; padding: 0; background: none; font: inherit; color: inherit; outline: 0; text-overflow: ellipsis; }
+.tb-ph-t { min-width: 1ch; max-width: 200px; outline: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
+.tb-ph-t[contenteditable="false"] { cursor: default; }
 .tb-ph:focus-within { background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong, #d9d4cb); color: var(--text, #201f1e); }
 .tb-r.is-off .tb-ph { opacity: .42; text-decoration: line-through; }
 .tb-ph.is-new { padding: 0; background: none; }
@@ -95,7 +96,9 @@
 /* ── the Upload / Extract dialog ── */
 .pb-dlg.tc-dlg { width: min(620px, calc(100vw - 32px)); padding: 18px 18px 14px; max-height: min(720px, 82vh); display: flex; flex-direction: column; }
 .tc-dlg-in { display: flex; flex-direction: column; min-height: 0; }
-.tc-dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 14px 4px; }
+.pb-dlg-head.tc-dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 14px 4px; }
+.tc-dlg-x { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+.tc-dlg-x:hover { background: var(--cv-hover); color: var(--text); }
 .tc-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 196px; padding: 24px; border-radius: 14px; cursor: pointer; outline: 0; text-align: center;
   border: 1.5px dashed #dcd7ce; background: var(--surface, #fff); color: var(--text-soft, #4a4745); }
 .tc-zone:hover, .tc-zone:focus-visible { border-color: #c9c2b6; }
@@ -119,40 +122,51 @@
 .tc-c { display: grid; color: var(--text-faint, #8f8a85); }
 .tc-files { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .tc-files .mx-rqf-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
-.tc-tile { flex: none; display: grid; place-items: center; width: 26px; height: 30px; border-radius: 4px; color: #fff; font-size: 8px; font-weight: 700; letter-spacing: .03em; background: #2b579a; }
-.tc-tile.is-pdf { background: #b4362b; }
+.tc-tile { position: relative; flex: none; display: grid; }
+.tc-tile .mx-tile-ext { left: 50%; right: auto; bottom: 3px; transform: translateX(-50%); padding: 0 2.5px; border-radius: 2px; color: #fff; line-height: 9px; letter-spacing: .03em; }
+.tc-tile.is-doc .mx-tile-ext { background: #2b579a; }
+.tc-tile.is-pdf .mx-tile-ext { background: #b4362b; }
+.tc-tile-src { position: absolute; right: -4px; bottom: -1px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--line); }
+.tc-tile-src svg, .tc-tile-src img { width: 9px; height: 9px; display: block; color: var(--text); }
 .tc-nm { max-width: 100%; margin: -2px -5px; padding: 2px 5px; border: 0; border-radius: 5px; background: none; font: inherit; color: inherit; text-align: left; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-nm:hover { background: #f5f3ef; }
 .tc-nm-in { width: 100%; padding: 2px 5px; margin: -2px -5px; border: 0; border-radius: 5px; font: inherit; outline: 0; box-shadow: 0 0 0 1.5px var(--line-strong, #d9d4cb); }
-.tc-f-src { display: block; font-size: 12px; color: var(--text-faint, #8f8a85); }
 .tc-ctx { flex: none; margin-top: 18px; }
 .tc-ctx-l { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; font-size: 13px; font-weight: 500; color: var(--text, #201f1e); }
 .tc-ctx-o { font-size: 12px; font-weight: 400; color: var(--text-faint, #8f8a85); }
 textarea.tc-ctx-in { display: block; width: 100%; box-sizing: border-box; min-height: 64px; max-height: 160px; padding: 10px 12px; border: 1px solid var(--line, #e6e2dc); border-radius: 10px;
-  background: var(--surface, #fff); font: inherit; font-size: 14px; line-height: 1.5; color: var(--text, #201f1e); resize: none; outline: 0; field-sizing: content; }
+  background: var(--surface, #fff); box-shadow: 0 1px 2px rgba(20, 20, 19, .03); font: inherit; font-size: 14px; line-height: 1.5; color: var(--text, #201f1e); resize: none; outline: 0; field-sizing: content; }
 textarea.tc-ctx-in:focus { border-color: var(--text-faint, #8f8a85); box-shadow: 0 0 0 3px rgba(20, 20, 19, .05); }
 .tc-foot { display: flex; align-items: center; gap: 8px; padding-top: 14px; margin-top: 10px; border-top: 1px solid #f0ede8; }
 .tc-foot-l { flex: 1; }
 .tc-foot .btn { height: 34px; }
 
-/* ── Create New Template: the ask box with its chips ── */
-.tc-create .ask.tc-ask.is-over { border-color: var(--text-soft, #4a4745); }
-.tc-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px; min-width: 0; }
-.tc-chip { display: inline-flex; align-items: center; gap: 8px; max-width: min(260px, 100%); min-width: 0; padding: 4px 6px 4px 4px; border: 1px solid #edebe8; border-radius: 10px; background: #fbfaf9; font-size: 13px; color: var(--text, #201f1e); }
-.tc-chip .tc-tile { width: 22px; height: 26px; }
-.tc-chip-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tc-chip-x { flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 3px; border: 0; border-radius: 5px; background: none; color: var(--text-faint, #8f8a85); cursor: pointer; }
-.tc-chip-x:hover { background: #f0ede8; color: var(--text, #201f1e); }
-.tc-chip-more { cursor: pointer; font: inherit; font-size: 12.5px; color: var(--text-soft, #4a4745); padding: 4px 10px; }
-.tc-ask .askbar { display: flex; align-items: center; }
-.tc-send { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 999px; background: #201f1e; color: #fff; cursor: pointer; }
-.tc-send:disabled { background: #d7d3d0; cursor: default; }
+/* ── Create New Template (modules.js mxCreatePage): the home page's lockup, "Create New Template" in the display
+   type, and the home composer — 660px, the shadow it lifts with, Geist 16.5 in the box, the + and the send ── */
+.home.tc-create { position: relative; background: var(--surface, #fff); }
+.tc-create .ask.tc-create-ask {
+  box-shadow: 0 1px 2px rgba(20, 20, 19, .04), 0 4px 10px -5px rgba(20, 20, 19, .06), 0 14px 28px -20px rgba(20, 20, 19, .12);
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+}
+.tc-create .ask.tc-create-ask:focus-within { border-color: var(--line-strong); box-shadow: 0 1px 2px rgba(20, 20, 19, .05), 0 5px 12px -5px rgba(20, 20, 19, .08), 0 16px 32px -20px rgba(20, 20, 19, .15); }
+.tc-create .ask.tc-create-ask.is-over { border-color: var(--gold-tint); background: #fdfbf6; }
+.tc-create .ask.tc-create-ask textarea { display: inline-block; vertical-align: top; min-height: 94px; }
+.tc-create .ask.tc-create-ask.hasmode textarea { min-height: 72px; }
+/* the line under the box the prototype keeps for its working steps: kept, so the lockup sits where it does there */
+.tc-create-status { min-height: 22px; margin-top: 14px; }
+.tc-create .askbar .send, .tc-ask-chat .askbar .send { margin-left: auto; }
+/* a file in the box: the composer's pill, its name cut short when it is long */
+.tc-chip { max-width: min(420px, 100%); min-width: 0; cursor: default; }
+.tc-chip-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-chip-more { border: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--text-soft); cursor: pointer; }
 
 /* ── Edit with Chat in the page header ── */
-.btn.tc-ewc { display: inline-flex; align-items: center; gap: 6px; }
-.tc-ewc-quill { width: 16px; height: 16px; }
+.xp-btn.tc-ewc { display: inline-flex; align-items: center; gap: 7px; }
+.tc-ewc-ic svg { width: 14px; height: 14px; display: block; }
 
 /* ── the template beside the chat ── */
+.tc-beside .pbv-kind.tc-kind { width: 22px; height: 22px; display: grid; place-items: center; margin: 0 -7px 0 6px; }
+.tc-beside .pbv-kind.tc-kind svg { width: 20px; height: 20px; display: block; }
 .tc-beside { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 .tc-beside-body { flex: 1; min-height: 0; overflow: auto; }
 .tc-beside-body .mx-tpl { min-height: 100%; }

@@ -52,6 +52,9 @@ export function activityLinesOf(data: unknown): ActivityLine[] {
   return lines.sort((a, b) => time(b) - time(a))
 }
 
+/** A line Clavia itself wrote (a version it saved): the server names it Clavia, with no person's id. It shows no face. */
+export const isClaviaLine = (l: Pick<ActivityLine, 'userId' | 'name'>) => l.userId.toLowerCase() === 'clavia' || (!l.userId && l.name.toLowerCase() === 'clavia')
+
 /** A piece of a line's words: plain words, or a version number drawn as a small "vN" tag. */
 export type WhatPart = { text: string } | { version: number }
 

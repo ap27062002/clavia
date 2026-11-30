@@ -47,7 +47,7 @@ function Button({ open }: { open: number }) {
       title="Comments"
       onClick={() => toggle(!commentsOpen)}
     >
-      {COMMENT_IC}
+      <span className="tpl-cmt-ic">{COMMENT_IC}</span>
       {open ? <span className="tpl-cmt-n">{open}</span> : null}
     </button>
   )

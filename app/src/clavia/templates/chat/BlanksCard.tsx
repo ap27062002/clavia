@@ -2,7 +2,7 @@
 // ones the company sets once unticked, each placeholder's name editable, + Add a placeholder, and Apply N
 // Placeholders; Extract shows the first contract's value with +N for the others (feat.template-upload.scope.blanks,
 // feat.template-extract.scope.blanks, kinds-template-card.md). One group per template.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { BlankRow, BlanksGroup } from '@/clavia/templates/api/chat'
 
 export type { BlankRow } from '@/clavia/templates/api/chat'
@@ -23,6 +23,42 @@ function Check({ state, onClick, label, disabled }: { state: boolean | 'mixed'; 
     <button className="tb-cb" type="button" role="checkbox" aria-checked={state === 'mixed' ? 'mixed' : state} aria-label={label} disabled={disabled} onClick={onClick}>
       {state === 'mixed' ? <i /> : state ? TICK : null}
     </button>
+  )
+}
+
+/**
+ * A placeholder's name, typed straight into its pill as the prototype's card has it (tpn-map-ph-t, contenteditable):
+ * the pill is as wide as the name, Enter or Escape leaves it, and an emptied name goes back to what it was.
+ */
+function PhName({ name, fallback, disabled, label, onChange }: { name: string; fallback: string; disabled?: boolean; label: string; onChange: (v: string) => void }) {
+  const el = useRef<HTMLSpanElement>(null)
+  // the words are set from outside only when they differ, so the caret is not thrown while typing
+  useEffect(() => {
+    if (el.current && el.current.textContent !== name) el.current.textContent = name
+  }, [name])
+  return (
+    <span
+      ref={el}
+      className="tb-ph-t"
+      role="textbox"
+      aria-label={label}
+      contentEditable={disabled ? false : 'plaintext-only'}
+      suppressContentEditableWarning
+      spellCheck={false}
+      onInput={(e) => onChange(e.currentTarget.textContent ?? '')}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === 'Escape') {
+          e.preventDefault()
+          e.currentTarget.blur()
+        }
+      }}
+      onBlur={(e) => {
+        if (!(e.currentTarget.textContent ?? '').trim()) {
+          e.currentTarget.textContent = fallback
+          onChange(fallback)
+        }
+      }}
+    />
   )
 }
 
@@ -91,16 +127,12 @@ export default function BlanksCard({ groups: initial, onApply, busy }: { groups:
                     ) : null}
                   </span>
                   <span className="tb-ph" title="Rename">
-                    <input
-                      className="tb-ph-in"
-                      aria-label={`Placeholder for ${r.value}`}
-                      value={r.name}
+                    <PhName
+                      name={r.name}
+                      label={`Placeholder for ${r.value}`}
                       disabled={busy}
-                      size={Math.max(4, r.name.length)}
-                      onChange={(e) => setRow(g.id, r.id, { name: e.target.value })}
-                      onBlur={(e) => {
-                        if (!e.target.value.trim()) setRow(g.id, r.id, { name: initial.find((x) => x.id === g.id)?.rows.find((x) => x.id === r.id)?.name ?? r.value })
-                      }}
+                      fallback={initial.find((x) => x.id === g.id)?.rows.find((x) => x.id === r.id)?.name ?? r.value}
+                      onChange={(v) => setRow(g.id, r.id, { name: v })}
                     />
                   </span>
                 </div>

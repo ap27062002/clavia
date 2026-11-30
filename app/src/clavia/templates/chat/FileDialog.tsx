@@ -2,13 +2,15 @@
 // Add From, the files listed by name (Rename and Remove each), an optional Context note, Cancel, and Upload N Files
 // or Continue in Chat (feat.template-upload.scope.dialog, feat.template-extract.scope.dialog). Files are only
 // listed here; they are read after the button, in the chat. Cancel or × keeps nothing.
-import { useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { toast } from 'sonner'
-import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import PopMenu from '@/clavia/chat/PopMenu'
 import { useTemplateStore } from '@/clavia/data/templateStore'
-import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
+import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import PickDialog from '@/clavia/shared/PickDialog'
 import { REPOSITORY_SAMPLE, SOURCE_SAMPLE, checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
+import { CLOSE_15, FileTile, REPOSITORY_MARK, sourceMenu } from '@/clavia/templates/chat/marks'
+import sharepointLogo from '@/clavia/icons/brand/sharepoint.svg'
 import '@/clavia/templates/chat/chat.css'
 
 export type FileDialogMode = 'upload' | 'extract'
@@ -30,10 +32,9 @@ const X = (
   </svg>
 )
 
-const extOf = (name: string) => (/\.pdf$/i.test(name) ? 'PDF' : 'DOC')
 const shown = (f: ChatFile) => f.label ?? f.name.replace(/\.[a-z0-9]{2,4}$/i, '')
 
-/** A file row: the tile, the name (Rename, Upload only: it names the template made from it), Remove. */
+/** A file row: the tile, the name (Rename: in Upload it names the template made from it), Remove. */
 function FileRow({ f, renamable, onRename, onRemove }: { f: ChatFile; renamable: boolean; onRename: (label: string) => void; onRemove: () => void }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(shown(f))
@@ -45,9 +46,14 @@ function FileRow({ f, renamable, onRename, onRemove }: { f: ChatFile; renamable:
   }
   return (
     <div className="mx-rqf-item tc-f" role="listitem">
-      <span className={`tc-tile is-${extOf(f.name).toLowerCase()}`} aria-hidden="true">
-        {extOf(f.name)}
-      </span>
+      {/* the tile says DOC or PDF; a file from the Repository or an app carries its mark at the tile's corner */}
+      <FileTile name={f.name}>
+        {f.source && f.source !== 'computer' && (
+          <span className="tc-tile-src" title={f.source === 'repository' ? 'From the Repository' : 'From SharePoint'}>
+            {f.source === 'repository' ? REPOSITORY_MARK : <img src={sharepointLogo} alt="" />}
+          </span>
+        )}
+      </FileTile>
       <span className="mx-rqf-pick-t">
         {editing ? (
           <input
@@ -73,7 +79,6 @@ function FileRow({ f, renamable, onRename, onRemove }: { f: ChatFile; renamable:
         ) : (
           <span className="mx-rqf-pick-n">{shown(f)}</span>
         )}
-        {f.source && f.source !== 'computer' && <span className="tc-f-src">{f.source === 'repository' ? 'From the Repository' : 'From SharePoint'}</span>}
       </span>
       <button className="mx-rqf-file-x" type="button" aria-label={`Remove ${f.name}`} title="Remove" onClick={onRemove}>
         {X}
@@ -85,7 +90,12 @@ function FileRow({ f, renamable, onRename, onRemove }: { f: ChatFile; renamable:
 export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode: FileDialogMode; initial?: File[]; onClose: () => void; onGo: (files: ChatFile[], note: string) => void }) {
   const up = mode === 'upload'
   const sharePoint = useTemplateStore((s) => s.settings.sharePointConnected)
-  const [files, setFiles] = useState<ChatFile[]>(() => checkChatFiles([], initial.map((f) => ({ name: f.name, source: 'computer' as const, modified: f.lastModified }))).kept)
+  // files dropped on the list come in checked like any other: the refused ones are said (legal-template.start-uploading.r.only-pdf-doc-docx)
+  const [first] = useState(() => checkChatFiles([], initial.map((f) => ({ name: f.name, source: 'computer' as const, modified: f.lastModified }))))
+  const [files, setFiles] = useState<ChatFile[]>(first.kept)
+  useEffect(() => {
+    for (const m of first.messages) toast(m)
+  }, [first])
   const [note, setNote] = useState('')
   const [over, setOver] = useState(false)
   const [menu, setMenu] = useState<HTMLElement | null>(null)
@@ -107,10 +117,7 @@ export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode
 
   // PM: which connected sources Add From lists beyond the Repository and SharePoint (OneDrive, Google Drive,
   // iManage, DocuSign) — the app knows only the SharePoint connection today
-  const sources: MenuEntry[] = [
-    { label: 'Repository', icon: 'files', run: () => setPicker('repository') },
-    ...(sharePoint ? [{ label: 'SharePoint', icon: 'files' as const, run: () => setPicker('sharepoint') }] : []),
-  ]
+  const pick = { repository: () => setPicker('repository'), sharePoint: sharePoint ? () => setPicker('sharepoint') : undefined }
   const n = files.length
   const go = up ? (n > 1 ? `Upload ${n} Files` : 'Upload') : 'Continue in Chat'
 
@@ -130,7 +137,9 @@ export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode
         >
           <header className="pb-dlg-head tc-dlg-head">
             <h2 className="pb-dlg-t">{up ? 'Upload Templates' : 'Extract from Signed Contracts'}</h2>
-            <CloseX onClick={close} />
+            <button className="tc-dlg-x" type="button" aria-label="Close" title="Close" onClick={close}>
+              {CLOSE_15}
+            </button>
           </header>
           {!n ? (
             <div
@@ -192,8 +201,9 @@ export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode
                   <FileRow
                     key={f.name}
                     f={f}
-                    // renaming a contract in Extract changes nothing, so it is not offered (feat.template-extract.scope.dialog)
-                    renamable={up}
+                    // a rename names the template in Upload; in Extract it stays only in this list
+                    // (legal-template.start-uploading.r.a-renamed-file-names-its-template, legal-template.start-extracting.r.renaming-a-file-changes-nothing)
+                    renamable
                     onRename={(label) => setFiles((all) => all.map((x, j) => (j === i ? { ...x, label } : x)))}
                     onRemove={() => setFiles((all) => all.filter((_, j) => j !== i))}
                   />
@@ -254,7 +264,9 @@ export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode
             <PopMenu
               anchor={menu}
               onClose={() => setMenu(null)}
-              items={n ? [{ label: 'From Computer', icon: 'upload', run: () => input.current?.click() }, { rule: true }, ...sources] : sources}
+              align={n ? 'start' : 'end'}
+              // Add From in the zone: the Repository, a line, the apps; Add under the list: From Computer, a line, the rest
+              items={n ? sourceMenu({ upload: { label: 'From Computer', run: () => input.current?.click() }, ...pick, rule: 'after-upload' }) : sourceMenu({ ...pick, rule: 'after-repository' })}
             />
           )}
           {picker && (

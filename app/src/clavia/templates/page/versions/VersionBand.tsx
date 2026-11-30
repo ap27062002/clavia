@@ -43,20 +43,25 @@ export default function VersionBand() {
       .catch((e) => toast(isTemplateError(e) ? e.message : `v${viewing.number} was not restored. Try again.`))
       .finally(() => setBusy(false))
   }
+  // the prototype's band (artifacts.js `ver-banner`): "Viewing **v3** · 5 Sep 2026 · Roger Bennett", then its buttons
+  const words = bandWords(viewing, nameOf)
+  const cut = words.indexOf(' · ')
   return (
-    <div className="tpl-band" role="status">
-      <span className="tpl-band-t">
-        <b>Viewing</b> {bandWords(viewing, nameOf)}
+    <div className="ver-banner tpl-band" role="status">
+      <span className="ver-banner-t tpl-band-t">
+        Viewing <b>{cut < 0 ? words : words.slice(0, cut)}</b>
+        {cut < 0 ? '' : words.slice(cut)}
       </span>
-      <span className="pb-grow" />
-      <button className="btn" type="button" onClick={() => setViewing(undefined)}>
-        Back to latest
-      </button>
-      {mayRestore && (
-        <button className="btn btn--primary" type="button" disabled={busy} onClick={restore}>
-          Restore this version
+      <span className="ver-banner-a">
+        <button className="btn btn-quiet" type="button" onClick={() => setViewing(undefined)}>
+          Back to latest
         </button>
-      )}
+        {mayRestore && (
+          <button className="btn btn--primary" type="button" disabled={busy} onClick={restore}>
+            Restore this version
+          </button>
+        )}
+      </span>
     </div>
   )
 }

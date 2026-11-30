@@ -19,6 +19,7 @@ import {
   versionDetail,
   waitingLine,
 } from '@/clavia/templates/api/publish'
+import { queued } from '@/clavia/templates/api/editorDoc'
 import { serverMay, type GetAnswer } from '@/clavia/templates/page/pageRead'
 import { can, isWordMode, viewerNow } from '@/clavia/templates/who'
 import { LEGAL_TEMPLATE_CHANGE, LEGAL_TEMPLATE_MANAGE, LEGAL_TEMPLATE_READ } from '@/data/callables'
@@ -145,6 +146,20 @@ describe('Publish is one Manage call (legal-template-version.publish)', () => {
     expect(sent[0]).toMatchObject({ id: LEGAL_TEMPLATE_MANAGE.id, inputs: { automationId: LEGAL_TEMPLATE_MANAGE.automationId } })
     expect(params()).toEqual({ op: 'publish', templateId: 'e_1' })
     expect(written).toBe(1)
+  })
+
+  it('r.the-draft-as-it-stands-at-the-press: typing not yet saved is sent first, and the publish waits behind saves still going', async () => {
+    const order: string[] = []
+    serve(() => (order.push('publish'), ok({ version: 3, made: true })))
+    // a save to this template that is still going when Publish vN is pressed
+    let landSave = () => {}
+    void queued('e_1', () => new Promise<void>((r) => (landSave = () => (order.push('save'), r()))))
+    const press = publish('e_1', { flush: async () => void order.push('flush') })
+    await new Promise((r) => setTimeout(r, 0))
+    expect(order).toEqual(['flush'])
+    landSave()
+    expect(await press).toEqual({ number: 3, made: true })
+    expect(order).toEqual(['flush', 'save', 'publish'])
   })
 
   it('proof.publish-two-presses-at-once-make-one-version: the later press finds nothing changed and makes none', async () => {
@@ -287,12 +302,13 @@ describe('Settings › Templates edit mode (LB-1450, LB-1451) — not built on t
     expect(can('update', tpl('reseller'), viewerNow())).toBe(true)
   })
 
-  it('proof.settings-word-mode-needs-sharepoint: refused while not connected; a drop counts as Clavia', async () => {
+  it('proof.settings-word-mode-needs-sharepoint: refused while not connected; a drop keeps Word mode (r.word-mode-needs-sharepoint)', async () => {
     useTemplateStore.setState((x) => ({ settings: { ...x.settings, sharePointConnected: false } }))
     await expect(setTemplateEditMode('word')).rejects.toMatchObject({ code: 'not-connected', message: 'Connect SharePoint first' })
     expect(s().settings.templateEditMode).toBe('clavia')
     useTemplateStore.setState((x) => ({ settings: { ...x.settings, templateEditMode: 'word' } }))
-    expect(isWordMode(s().settings)).toBe(false)
+    // the mode follows the setting while the connection is down: the content stays read only in Clavia
+    expect(isWordMode(s().settings)).toBe(true)
     useTemplateStore.setState((x) => ({ settings: { ...x.settings, sharePointConnected: true } }))
     expect(isWordMode(s().settings)).toBe(true)
   })

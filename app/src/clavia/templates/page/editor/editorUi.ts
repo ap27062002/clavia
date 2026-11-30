@@ -17,6 +17,9 @@ interface EditorUi {
    */
   tracking: string | null
   setTracking: (templateId: string | null) => void
+  /** the field a placeholder was just put in for (typed, picked or pasted): its row in Fields flashes and comes into view */
+  flash: { key: string; n: number; at: number } | null
+  setFlash: (key: string) => void
 }
 
 export const useEditorUi = create<EditorUi>((set) => ({
@@ -26,6 +29,8 @@ export const useEditorUi = create<EditorUi>((set) => ({
   setRenaming: (renaming) => set({ renaming }),
   tracking: null,
   setTracking: (tracking) => set({ tracking }),
+  flash: null,
+  setFlash: (key) => set((s) => ({ flash: { key, n: (s.flash?.n ?? 0) + 1, at: Date.now() } })),
 }))
 
 /** legal-template.update.r.typing-saves-a-moment-after-it-stops: how long "a moment" is. PM: the book gives no number. */

@@ -1,12 +1,12 @@
 // Area A — the Templates list's toolbar menus and small marks: the status view and filter menus (search box on top,
 // a box and a count per value, "N selected · Clear"), + Add, Group By, Columns, the Status cell's button, and the
 // marks a value shows (feat.templates-list.scope.status-view/filters/add-filter/group/columns/row-menu).
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import PopMenu from '@/clavia/chat/PopMenu'
 import type { TemplateStatus } from '@/clavia/data/templates'
 import { StatusGlyph, type StatusMark } from '@/clavia/icons'
 import { Face } from '@/clavia/shared/Face'
-import { Popover, TICK } from '@/clavia/shared/Menus'
+import { Popover, TICK, WaysMenu } from '@/clavia/shared/Menus'
 import {
   ALL_COLUMNS,
   COLUMN_LABEL,
@@ -63,6 +63,11 @@ const CAL_IC = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     <rect x="3.8" y="5" width="16.4" height="14.5" rx="2.2" />
     <path d="M3.8 9.6h16.4M8.5 3.4v3.2M15.5 3.4v3.2" />
+  </svg>
+)
+const CHEV_R = (
+  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 3.5 10.5 8 6 12.5" />
   </svg>
 )
 const GRIP = (
@@ -130,6 +135,22 @@ const FLAGS: [RegExp, string][] = [
 ]
 export const flagOf = (jurisdiction: string) => FLAGS.find(([re]) => re.test(jurisdiction))?.[1] ?? '🌐'
 
+/** A language's code, drawn in the small tile the prototype's language pickers use (template-chat.js TPL_LANG_GROUPS). */
+const LANG_CODES: Record<string, string> = {
+  English: 'EN', Spanish: 'ES', French: 'FR', German: 'DE', Portuguese: 'PT', Chinese: 'ZH', 'Chinese (Simplified)': 'ZH', Japanese: 'JA',
+  Arabic: 'AR', Dutch: 'NL', Italian: 'IT', Korean: 'KO', Hindi: 'HI', 'Chinese (Traditional)': 'ZH-T', Polish: 'PL', Swedish: 'SV',
+  Danish: 'DA', Norwegian: 'NO', Finnish: 'FI', Turkish: 'TR', Hebrew: 'HE', Russian: 'RU', Indonesian: 'ID', Thai: 'TH',
+  Vietnamese: 'VI', Czech: 'CS', Greek: 'EL', Hungarian: 'HU', Romanian: 'RO', Ukrainian: 'UK',
+}
+export function LangMark({ language }: { language: string }) {
+  const code = LANG_CODES[language]
+  return code ? (
+    <span className="tpl-lang" aria-hidden="true">
+      {code}
+    </span>
+  ) : null
+}
+
 /* ------------------------------------------------------------------ the status view and filter menus */
 
 export interface MenuChoice extends Choice {
@@ -162,7 +183,8 @@ export function FilterMenu({
 }) {
   const [q, setQ] = useState('')
   const [cal, setCal] = useState(false)
-  const [at, setAt] = useState(-1)
+  // the status view rests its highlight on the view chosen, as the prototype's mxViewPop does
+  const [at, setAt] = useState(() => (one ? Math.max(0, choices.findIndex((c) => c.on)) : -1))
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => void setTimeout(() => input.current?.focus(), 0), [cal])
   const k = q.trim().toLowerCase()
@@ -173,7 +195,7 @@ export function FilterMenu({
     onToggle(c.value)
   }
   return (
-    <Popover anchor={anchor} onClose={onClose} className={`mx-fpop is-one${cal ? ' is-cal' : ''}`} label={label}>
+    <Popover anchor={anchor} onClose={onClose} className={`mx-fpop is-one tl-fpop${cal ? ' is-cal' : ''}`} label={label}>
       {cal && range ? (
         <RangeCalendar
           from={range.from}
@@ -186,6 +208,8 @@ export function FilterMenu({
         />
       ) : (
         <>
+          {/* the date filter has four fixed windows and no search box (mxFilterPop needFind: no find, 7 or fewer) */}
+          {!range && (
           <div className="mx-fpop-head">
             <span className="mx-ap-glass">{GLASS}</span>
             <input
@@ -198,7 +222,7 @@ export function FilterMenu({
               value={q}
               onChange={(e) => {
                 setQ(e.target.value)
-                setAt(e.target.value.trim() ? 0 : -1)
+                setAt(e.target.value.trim() || one ? 0 : -1)
               }}
               onKeyDown={(e) => {
                 if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && shown.length) {
@@ -212,6 +236,7 @@ export function FilterMenu({
               }}
             />
           </div>
+          )}
           <div className="mx-fpop-secs" role="menu" aria-label={label}>
             {shown.length > 0 && (
               <div className="mx-fpop-sec">
@@ -236,9 +261,10 @@ export function FilterMenu({
             )}
           </div>
           {range && !k && (
-            <button className="mx-fpop-opt mx-fpop-cal-go" type="button" role="menuitem" onClick={() => setCal(true)} style={{ margin: '0 6px 6px', width: 'auto' }}>
+            <button className="mx-fpop-opt mx-fpop-cal-go" type="button" role="menuitem" onClick={() => setCal(true)}>
               <span className="mx-fpop-cal-ic">{CAL_IC}</span>
               <span className="mx-fpop-t">Custom range…</span>
+              <span className="mx-fpop-n">{CHEV_R}</span>
             </button>
           )}
           {!one && ticked > 0 && onClear && (
@@ -260,11 +286,25 @@ export function FilterMenu({
 /** Group By: No grouping, then Status, Type, Owner, Language and Jurisdiction, the chosen one ticked (legal-template.r.grouped-headings-and-their-order). */
 export function GroupMenu({ anchor, group, onPick, onClose }: { anchor: HTMLElement; group: GroupKey | null; onPick: (g: GroupKey | null) => void; onClose: () => void }) {
   const rows: { key: GroupKey | null; label: string }[] = [{ key: null, label: 'No grouping' }, ...GROUPS.map((g) => ({ key: g, label: GROUP_LABEL[g] }))]
-  const first = useRef<HTMLDivElement>(null)
-  useEffect(() => first.current?.querySelector<HTMLButtonElement>('.mx-grp-r.is-on, .mx-grp-r')?.focus(), [])
+  const list = useRef<HTMLDivElement>(null)
+  // the soft highlight rests on the chosen row and glides to whichever row the pointer or focus is on (mxGroupPop)
+  const [glide, setGlide] = useState<{ y: number; h: number; still: boolean } | null>(null)
+  const moveTo = (b: HTMLElement | null | undefined, still = false) => b && setGlide({ y: b.offsetTop, h: b.offsetHeight, still })
+  const chosen = () => list.current?.querySelector<HTMLButtonElement>('.mx-grp-r.is-on') ?? list.current?.querySelector<HTMLButtonElement>('.mx-grp-r')
+  useEffect(() => {
+    const b = chosen()
+    moveTo(b, true)
+    b?.focus({ preventScroll: true })
+    requestAnimationFrame(() => setGlide((g) => (g ? { ...g, still: false } : g)))
+  }, [])
   return (
     <Popover anchor={anchor} onClose={onClose} className="menu mx-grp-pop is-v1" label="Group By" alignRight>
-      <div className="mx-grp-list" role="menu" aria-label="Group By" ref={first}>
+      <div className="mx-grp-list" role="menu" aria-label="Group By" ref={list} onPointerLeave={() => moveTo(chosen())}>
+        <span
+          className={`mx-grp-glide${glide?.still ? ' is-still' : ''}`}
+          aria-hidden="true"
+          style={glide ? { transform: `translateY(${glide.y}px)`, height: glide.h } : { opacity: 0 }}
+        />
         {rows.map((r, i) => {
           const on = r.key === group
           return (
@@ -274,6 +314,8 @@ export function GroupMenu({ anchor, group, onPick, onClose }: { anchor: HTMLElem
                 type="button"
                 role="menuitemradio"
                 aria-checked={on}
+                onPointerEnter={(e) => moveTo(e.currentTarget)}
+                onFocus={(e) => moveTo(e.currentTarget)}
                 onClick={() => {
                   onClose()
                   if (!on) onPick(r.key)
@@ -335,7 +377,7 @@ export function ColumnsMenu({ anchor, shown, onChange, onReset, onClose }: { anc
     return [...rest.slice(0, drag.over), drag.key, ...rest.slice(drag.over)]
   })() : shown
   return (
-    <Popover anchor={anchor} onClose={onClose} className={`mx-cols${drag ? ' is-dragging' : ''}`} label="Columns" alignRight>
+    <Popover anchor={anchor} onClose={onClose} className={`mx-cols${drag ? ' is-dragging' : ''}`} label="Columns">
       <div className="mx-cols-list" role="list" ref={list}>
         {order.map((k) => {
           const lock = k === 'name'
@@ -405,14 +447,21 @@ export function AddFilterMenu({ anchor, left, onPick, onClose }: { anchor: HTMLE
  * archives, restores, or says why not (legal-template.r.only-the-allowed-status-changes-are-offered). A click on it
  * never opens the row.
  */
+const ST_COLOR: Record<TemplateStatus, string> = { draft: '#C28A1E', published: '#3A8457', archived: '#B5B0A7' }
+
 export function StatusButton({ t }: { t: StatusTarget }) {
   const [at, setAt] = useState<HTMLElement | null>(null)
   return (
     <>
+      {/* the prototype's mxStatusBtn: the mark and word are the button itself, its colour from --st */}
       <button
-        className="tl-st-btn"
+        className="pb-st mx-st mx-st-btn"
         type="button"
+        data-st={DOC_ST[t.status]}
+        style={{ '--st': ST_COLOR[t.status] } as CSSProperties}
+        title="Change Status"
         aria-haspopup="menu"
+        aria-expanded={!!at}
         aria-label={`Status: ${STATUS_LABEL[t.status]}. Change status`}
         onClick={(e) => {
           e.stopPropagation()
@@ -421,14 +470,27 @@ export function StatusButton({ t }: { t: StatusTarget }) {
         }}
         onKeyDown={(e) => e.key === 'Enter' && e.stopPropagation()}
       >
-        <StatusWord status={t.status} />
+        <span className="pb-st-ic">
+          <StatusGlyph mark={DOC_MARK[t.status]} />
+        </span>
+        {STATUS_LABEL[t.status]}
       </button>
       {at && (
-        <PopMenu
+        <WaysMenu
           anchor={at}
-          align="start"
+          small
           onClose={() => setAt(null)}
-          items={STATUS_ORDER.map((s) => ({ label: STATUS_LABEL[s], mark: <StatusMarkIcon status={s} />, tick: s === t.status, run: () => void pickStatus(t, s) }))}
+          onPick={(s) => void pickStatus(t, s as TemplateStatus)}
+          ways={STATUS_ORDER.map((s) => ({
+            key: s,
+            name: STATUS_LABEL[s],
+            on: s === t.status,
+            icon: (
+              <span className="mx-st-mi" style={{ color: ST_COLOR[s] }}>
+                <StatusGlyph mark={DOC_MARK[s]} />
+              </span>
+            ),
+          }))}
         />
       )}
     </>

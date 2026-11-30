@@ -148,6 +148,10 @@ export function rightsSay(action: TemplateAction, rights: PageRights, status: Te
     case 'rename':
       // the name works in Word mode too (legal-template.update.r.renaming-in-word-mode)
       return !!rights.change && !rights.readOnly && status !== 'archived'
+    // legal-template.start-editing-with-chat.r.who-may-send: who may change the template (c.may-change), never on an
+    // archived one; Word mode does not stop it (content changes may be asked of Clavia in the chat)
+    case 'edit-with-chat':
+      return !!rights.change && !rights.readOnly && status !== 'archived'
     case 'archive':
       return !!rights.manage && status !== 'archived'
     case 'restore':
@@ -168,7 +172,7 @@ export function rightsSay(action: TemplateAction, rights: PageRights, status: Te
       return !!rights.manage && status !== 'archived'
     // set-detail.r.who-may (c.may-change) and r.read-only-details-take-no-change; Word mode does not stop it
     case 'set-detail':
-      return !!rights.change && status !== 'archived'
+      return !!rights.change && !rights.readOnly && status !== 'archived'
     // LB-1548. Threads are seen only by who sees the draft (legal-template-comment.r.who-sees-the-threads-on-the-draft),
     // and an Archived template's take no change (r.an-archived-templates-threads-are-read-only). Word mode does not
     // stop them: comments are made in Clavia.

@@ -33,7 +33,7 @@ export default function NewTemplateMenu({ anchor, onClose, onPick }: { anchor: H
   const ways = [
     { key: 'describe', icon: tile('tpl', <ClaviaQuill tone="paper" className="pb-way-quill" />), name: 'Describe a template', desc: 'AI drafts the template from your description.' },
     { key: 'upload', icon: tile('file', UP), name: 'Upload templates', desc: 'Upload one or more of your existing templates.' },
-    { key: 'extract', icon: tile('file', SIGN), name: 'Extract from signed contracts', desc: 'AI builds a template from one or more signed contracts.' },
+    { key: 'extract', icon: tile('vault', SIGN), name: 'Extract from signed contracts', desc: 'AI builds a template from one or more signed contracts.' },
   ]
   const pick = (key: string) => {
     onClose()

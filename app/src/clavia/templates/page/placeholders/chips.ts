@@ -105,3 +105,27 @@ export function fieldsInOrder(blocks: TemplateBlock[], fields: TemplateField[]):
     .sort((a, b) => a.at - b.at || a.i - b.i)
     .map((x) => x.f)
 }
+
+/**
+ * Pasted words, cut where a bracketed name is a field the template already has (any of the five styles,
+ * legal-template-field.r.every-bracket-style-makes-a-field, r.how-field-names-are-compared): those become that field's
+ * placeholder, as typing the name would place it (r.one-field-per-name). A bracketed name no field has stays as words:
+ * pasting makes no field (the book makes one on a typed closing bracket, legal-template-field.add.r.a-closing-bracket-makes-the-placeholder).
+ * A line break reads as a space: Enter, not a pasted line, starts a paragraph (legal-template.update.r.enter-in-the-title-and-in-a-paragraph).
+ */
+export function pastedParts(text: string, fields: TemplateField[]): (string | { key: string })[] {
+  const flat = text.replace(/\s*\r?\n\s*/g, ' ')
+  const rx = new RegExp(`\\{\\{(${INNER}+)\\}\\}|\\{(${INNER}+)\\}|\\[(${INNER}+)\\]|\\((${INNER}+)\\)|«(${INNER}+)»`, 'g')
+  const out: (string | { key: string })[] = []
+  let last = 0
+  for (const m of flat.matchAll(rx)) {
+    const name = m.slice(1).find((x) => x != null) ?? ''
+    const f = name.trim() ? fieldNamed(fields, name) : undefined
+    if (!f) continue
+    if (m.index > last) out.push(flat.slice(last, m.index))
+    out.push({ key: f.key })
+    last = m.index + m[0].length
+  }
+  if (last < flat.length) out.push(flat.slice(last))
+  return out
+}

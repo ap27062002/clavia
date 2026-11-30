@@ -187,35 +187,39 @@ export async function addCommentsFromWord(templateId: string, comments: WordComm
 /** What the pane says when a thread changed a moment before (legal-template-comment.reply.r.two-people-on-one-thread). */
 export const THREAD_CHANGED_WORDS = 'This thread was changed a moment ago.'
 
+/** What a reply did: `changed` true when the thread was resolved a moment before it arrived. */
+export interface ReplyDone {
+  changed: boolean
+}
+
 /**
  * legal-template-comment.reply. The UI offers no Reply box on a resolved thread
  * (r.a-resolved-thread-takes-no-reply). A reply that arrives for a thread someone resolved a moment before acts
- * on the thread as it stands: a Resolved thread takes no reply, so it is refused and nothing is saved, the
- * person is told the thread changed, and the pane keeps the words typed (r.two-people-on-one-thread,
- * r.what-the-open-pane-shows-of-others).
+ * on the thread as it stands (r.two-people-on-one-thread, proof order 2): the reply is added, the thread stays
+ * Resolved, and `changed` tells the pane to say the thread changed. A thread already deleted takes nothing.
  */
-export async function replyToComment(threadId: string, text: string, clientId: string = newClientId()): Promise<void> {
+export async function replyToComment(threadId: string, text: string, clientId: string = newClientId()): Promise<ReplyDone> {
   const { t } = thread(threadId)
   allow('comment', t)
   const words = cleanText(text)
   if (!words) throw new TemplateError('empty', 'Write a reply first.', 'legal-template-comment.add.r.an-empty-comment-is-not-sent')
   // the read of that thread a lost answer makes (proof.template-comment-a-lost-answer-is-looked-for-once, order 3)
-  const saved = () => {
+  const saved = (): ReplyDone | undefined => {
     const r = savedReplies.get(clientId)
     const c = r && store().comments.find((x) => x.id === r.threadId)
-    return r && c?.replies.some((x) => x.id === r.replyId) ? true : undefined
+    return r && c?.replies.some((x) => x.id === r.replyId) ? { changed: false } : undefined
   }
-  await sendOnce(
+  return sendOnce<ReplyDone>(
     'reply',
     () => {
-      if (saved()) return true
+      const was = saved()
+      if (was) return was
       const { c } = thread(threadId)
-      if (c.status === 'resolved') throw new TemplateError('busy', THREAD_CHANGED_WORDS, 'legal-template-comment.reply.r.two-people-on-one-thread')
       const reply = { id: uid('r'), authorId: store().me, text: words, at: nowIso() }
       setThread(threadId, { replies: [...c.replies, reply] })
       savedReplies.set(clientId, { threadId, replyId: reply.id })
       logActivity(t.id, 'comment-replied', { threadId })
-      return true
+      return { changed: c.status === 'resolved' }
     },
     saved,
     'The reply was not sent. Try again.',

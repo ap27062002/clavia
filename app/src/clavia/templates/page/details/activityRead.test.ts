@@ -1,7 +1,7 @@
 // @vitest-environment node
 // LB-1569: Read activity's answer as the Activity tab draws it (legal-template.r.activity-lines-newest-first).
 import { describe, expect, it } from 'vitest'
-import { activityLinesOf, whatParts } from '@/clavia/templates/page/details/activityRead'
+import { activityLinesOf, isClaviaLine, whatParts } from '@/clavia/templates/page/details/activityRead'
 
 describe('activityLinesOf', () => {
   it('reads data.lines, newest first, with who, what and when', () => {
@@ -51,5 +51,15 @@ describe('whatParts', () => {
   it('leaves words with no version number alone, and a v inside a word is not a version', () => {
     expect(whatParts('opened in Word')).toEqual([{ text: 'opened in Word' }])
     expect(whatParts('changed Type to nv2x')).toEqual([{ text: 'changed Type to nv2x' }])
+  })
+})
+
+describe('isClaviaLine (Clavia’s own lines carry no face, as the prototype’s trail)', () => {
+  it('a line the server names Clavia, by id or by name with no id', () => {
+    expect(isClaviaLine({ userId: 'clavia', name: '' })).toBe(true)
+    expect(isClaviaLine({ userId: '', name: 'Clavia' })).toBe(true)
+    expect(isClaviaLine({ userId: 'u-roger', name: 'Roger Bennett' })).toBe(false)
+    // a person who happens to be called Clavia keeps their face
+    expect(isClaviaLine({ userId: 'u-9', name: 'Clavia' })).toBe(false)
   })
 })

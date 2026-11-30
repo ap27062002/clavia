@@ -59,7 +59,8 @@ export interface ThreadSource {
   mayDelete: (c: TemplateCommentThread) => boolean
   /** answers the new thread's id */
   add: (text: string, quote: Quote, clientId: string) => Promise<string>
-  reply: (c: TemplateCommentThread, text: string, clientId: string) => Promise<void>
+  /** answers whether the thread had changed a moment before (it was resolved, and the reply still joined it) */
+  reply: (c: TemplateCommentThread, text: string, clientId: string) => Promise<{ changed: boolean }>
   setStatus: (c: TemplateCommentThread, to: 'open' | 'resolved') => Promise<StateDone>
   /** answers its Undo */
   remove: (c: TemplateCommentThread) => Promise<() => Promise<void>>
@@ -144,7 +145,10 @@ export function useServerThreads({ readOnOpen = false }: { readOnOpen?: boolean 
     mayResolve: (c) => serverMayOnThread(can('comment-resolve'), rights, c.authorId, me),
     mayDelete: (c) => serverMayOnThread(can('comment-delete'), rights, c.authorId, me),
     add: (text, quote, clientId) => addThread(t.id, text, quote, clientId),
-    reply: (c, text, clientId) => replyToThread(t.id, c.id, text, clientId),
+    reply: async (c, text, clientId) => {
+      await replyToThread(t.id, c.id, text, clientId)
+      return { changed: false }
+    },
     setStatus: async (c, to) => {
       const ch = await setThreadState(t.id, c.id, to)
       if (!ch.changed) return { changed: false }

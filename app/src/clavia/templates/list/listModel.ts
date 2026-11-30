@@ -120,6 +120,18 @@ export const EMPTY_STATE: ListState = { view: 'all', filters: {}, extra: [], sea
 
 export const filtersOn = (s: Pick<ListState, 'filters'>) => Object.values(s.filters).some((v) => !!v?.length)
 
+/**
+ * legal-template.r.an-added-filter-left-empty-goes, legal-template.r.a-filter-menu-closes: when the open menu moves
+ * from `was` to `now` (closed by a click outside, Escape, its own button or another menu opening), an added filter
+ * whose menu closed with nothing ticked comes off the bar. Anything else leaves the state as it is.
+ */
+export function dropEmptyAdded(s: ListState, was: string | null, now: string | null): ListState {
+  if (!was?.startsWith('filter:') || was === now) return s
+  const key = was.slice(7) as FilterKey
+  if (!(ADD_FILTERS as string[]).includes(key) || s.filters[key]?.length || !s.extra.includes(key as 'jurisdiction' | 'updated')) return s
+  return { ...s, extra: s.extra.filter((k) => k !== key) }
+}
+
 /* ------------------------------------------------------------------ values, filters and their choices */
 
 /** Last updated's windows (legal-template.r.the-custom-range-calendar). */
@@ -361,6 +373,9 @@ export function toSearch(s: ListState): string {
   const out = p.toString()
   return out ? `?${out}` : ''
 }
+
+/** The state as the page address's own query reads back (URLSearchParams.toString(): no leading "?"). */
+export const paramsOf = (s: ListState) => toSearch(s).replace(/^\?/, '')
 
 export function fromSearch(search: string): ListState {
   const p = new URLSearchParams(search)

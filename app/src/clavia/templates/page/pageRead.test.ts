@@ -163,18 +163,22 @@ describe('the page controls the server rights decide (legal-template.r.every-con
 
 describe('a server template: its rights alone, and only what W1 wires (legal-template.r.every-control-shows-only-to-who-may)', () => {
   const all = DRAFT_READER.rights
-  it('archive, restore, delete, clone, publish, restore a version, set a detail, the editor and comments follow rights; share, Open in Word and use are offered to no one yet', () => {
+  it('archive, restore, delete, clone, publish, restore a version, set a detail, the editor and comments follow rights; Edit with Chat follows change; share, Open in Word and use are offered to no one yet', () => {
     expect(serverMay('archive', all, 'published')).toBe(true)
     expect(serverMay('clone', all, 'published')).toBe(true)
     // LB-1546
     for (const a of ['publish', 'restore-a-version', 'set-detail'] as const) expect(serverMay(a, all, 'draft')).toBe(true)
+    // set-detail.r.read-only-details-take-no-change: a template the server calls read only takes no detail change
+    expect(serverMay('set-detail', { ...all, readOnly: true }, 'draft')).toBe(false)
     // LB-1550 wires the editor
     expect(serverMay('update', all, 'draft')).toBe(!!all?.editContent)
     expect(serverMay('rename', all, 'draft')).toBe(!!all?.change)
     // Track changes is a suggestion: not wired yet
     expect(serverMay('suggestion-create', all, 'draft')).toBe(false)
-    for (const a of ['share', 'open-in-editor', 'use', 'edit-with-chat'] as const)
-      expect(serverMay(a, all, 'draft')).toBe(false)
+    for (const a of ['share', 'open-in-editor', 'use'] as const) expect(serverMay(a, all, 'draft')).toBe(false)
+    // Edit with Chat follows the right to change, never on an archived template
+    expect(serverMay('edit-with-chat', all, 'draft')).toBe(!!all?.change && !all?.readOnly)
+    expect(serverMay('edit-with-chat', all, 'archived')).toBe(false)
   })
   it('LB-1552 legal-template.download.r.who-may: everyone the server answered rights to may download, in any status; Open in Word stays hidden', () => {
     for (const status of ['draft', 'published', 'archived'] as const) {

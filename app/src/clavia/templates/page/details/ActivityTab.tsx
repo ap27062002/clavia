@@ -12,14 +12,52 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import { Face } from '@/clavia/shared/Face'
 import { RingWords } from '@/clavia/shared/Ring'
 import { usePage } from '@/clavia/templates/page/context'
-import { useServerActivity, whatParts } from '@/clavia/templates/page/details/activityRead'
+import { isClaviaLine, useServerActivity, whatParts } from '@/clavia/templates/page/details/activityRead'
 import { fmtDate } from '@/clavia/templates/page/details/dates'
 import { maySeeDraft } from '@/clavia/templates/who'
 import { useSignedInUser } from '@/data/signedInUser'
 import { personLabel, useUserNames } from '@/data/users'
 import './details.css'
 
-const Tag = ({ n }: { n?: number }) => (n ? <span className="tpl-act-tag">v{n}</span> : null)
+const Tag = ({ n }: { n?: number }) => (n ? <span className="tpl-act-tag tpl-ev-v">v{n}</span> : null)
+
+/** The mark on the trail's thread for each kind of line (the prototype's TPL_EV_IC, template-chat.js). */
+type Ev = 'create' | 'version' | 'publish' | 'field' | 'detail' | 'export' | 'comment' | 'archive'
+const EV_IC: Record<Ev, string> = {
+  create: '<path d="M12 5.5v13M5.5 12h13"/>',
+  version: '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/>',
+  publish: '<circle cx="12" cy="12" r="8"/><path d="m8.8 12.2 2.2 2.2 4.4-4.6"/>',
+  field: '<path d="M8.5 4.5H7A2 2 0 0 0 5 6.5v11a2 2 0 0 0 2 2h1.5M15.5 4.5H17a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-1.5"/>',
+  detail: '<path d="M4.5 7.5h9M17.5 7.5h2M4.5 16.5h3M11.5 16.5h8"/><circle cx="15.5" cy="7.5" r="2"/><circle cx="9.5" cy="16.5" r="2"/>',
+  export: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  comment: '<path d="M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0 1-.8-.4v-2.9h.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>',
+  archive: '<rect x="3.5" y="4.5" width="17" height="4" rx="1.5"/><path d="M5 8.5v9.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5"/><path d="M10 12.5h4"/>',
+}
+const EV_OF_KIND: Record<TemplateActivity['kind'], Ev> = {
+  created: 'create', cloned: 'create', published: 'publish', 'clavia-saved-a-version': 'version', 'version-restored': 'version',
+  archived: 'archive', restored: 'archive', 'detail-changed': 'detail', 'placeholder-style-changed': 'field', 'field-added': 'field',
+  'field-renamed': 'field', 'field-deleted': 'field', 'change-suggested': 'version', 'change-accepted': 'version', 'change-rejected': 'version',
+  'opened-in-word': 'export', commented: 'comment', 'comment-deleted': 'comment', 'comment-replied': 'comment', 'comment-resolved': 'comment',
+  'comment-reopened': 'comment',
+}
+/** A server line has only its words: its kind is read off the verb. */
+function evOfWords(what: string): Ev {
+  const w = what.toLowerCase()
+  if (w.startsWith('published')) return 'publish'
+  if (w.startsWith('created') || w.startsWith('cloned')) return 'create'
+  if (w.includes('comment')) return 'comment'
+  if (w.includes('field') || w.includes('placeholder')) return 'field'
+  if (w.startsWith('archived') || (w.startsWith('restored') && !/v\d/.test(w))) return 'archive'
+  if (w.includes('word') || w.startsWith('downloaded')) return 'export'
+  if (w.startsWith('changed')) return 'detail'
+  return 'version'
+}
+/** The node on the thread, its mark saying what kind of thing happened. */
+const Node = ({ ev }: { ev: Ev }) => (
+  <span className={`tpl-ev-node is-${ev}`} aria-hidden="true">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: EV_IC[ev] }} />
+  </span>
+)
 
 /** What happened, in the kind's own words (kinds-legal-template-activity.md). */
 export function activityWords(a: TemplateActivity, nameOf: (id: string) => string): ReactNode {
@@ -107,16 +145,20 @@ function ServerActivity({ templateId, seeDraft }: { templateId: string; seeDraft
     return <EmptyState size="box" tone="error" title="Couldn't load" actions={[{ label: 'Try again', primary: true, onClick: () => void q.refetch() }]} />
   if (!lines.length) return <p className="tpl-act-none">{NONE}</p>
   return (
-    <ul className="tpl-act" aria-label="Activity">
+    <ul className="tpl-act tpl-tl" aria-label="Activity">
       {lines.map((l) => {
         // the users lookup names the person; the name the line kept stands in when the lookup has none
         const name = personLabel(lookup, l.userId, l.name)
         return (
-          <li key={l.id} className="tpl-act-i">
-            <Face name={name} className="tpl-act-av" />
-            <span className="tpl-act-b">
-              <span className="tpl-act-who">{me && l.userId === me ? 'You' : name}</span> <What what={l.what} />
-              <span className="tpl-act-when">{Number.isNaN(l.at) ? '' : fmtDate(new Date(l.at).toISOString())}</span>
+          <li key={l.id} className="tpl-act-i tpl-ev">
+            <Node ev={evOfWords(l.what)} />
+            <span className="tpl-ev-b">
+              <span className="tpl-ev-line">
+                {/* Clavia's own lines carry no face (the prototype's trail) */}
+                {!isClaviaLine(l) && <Face name={name} className="tpl-ev-face" />}
+                <span className="tpl-ev-who">{me && l.userId === me ? 'You' : name}</span> <What what={l.what} />
+              </span>
+              <span className="tpl-ev-meta">{Number.isNaN(l.at) ? '' : fmtDate(new Date(l.at).toISOString())}</span>
             </span>
           </li>
         )
@@ -143,16 +185,20 @@ function StoreActivity() {
   const nameOf = (id: string) => personName({ people }, id)
   if (!rows.length) return <p className="tpl-act-none">{NONE}</p>
   return (
-    <ul className="tpl-act" aria-label="Activity">
+    <ul className="tpl-act tpl-tl" aria-label="Activity">
       {rows.map((a) => {
         const who = a.who === me ? 'You' : nameOf(a.who)
         return (
-          <li key={a.id} className="tpl-act-i">
-            <Face name={a.who === 'clavia' ? 'Clavia' : nameOf(a.who)} className="tpl-act-av" />
-            <span className="tpl-act-b">
-              <span className="tpl-act-who">{who}</span> <Fragment>{activityWords(a, nameOf)}</Fragment>
-              {a.kind === 'commented' && a.threadId && deletedThreads.has(a.threadId) && <span className="tpl-act-del">deleted</span>}
-              <span className="tpl-act-when">{fmtDate(a.at)}</span>
+          <li key={a.id} className="tpl-act-i tpl-ev">
+            <Node ev={EV_OF_KIND[a.kind] ?? 'detail'} />
+            <span className="tpl-ev-b">
+              <span className="tpl-ev-line">
+                {/* Clavia's own lines carry no face (the prototype's trail) */}
+                {a.who !== 'clavia' && <Face name={nameOf(a.who)} className="tpl-ev-face" />}
+                <span className="tpl-ev-who">{who}</span> <Fragment>{activityWords(a, nameOf)}</Fragment>
+                {a.kind === 'commented' && a.threadId && deletedThreads.has(a.threadId) && <span className="tpl-act-del">deleted</span>}
+              </span>
+              <span className="tpl-ev-meta">{fmtDate(a.at)}</span>
             </span>
           </li>
         )

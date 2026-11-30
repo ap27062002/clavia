@@ -1,0 +1,53 @@
+/* Area E — Use Template: the sheet in Letter pages (paginate.ts), its blanks, and the describe box's tips. */
+
+/* ── the document in pages, as Word shows it: Letter sheets with the canvas between them ── */
+.mx-tpl.is-use .mx-doc.is-paged { position: relative; border-radius: 4px; max-width: 816px; padding: calc(96px * var(--pz, 1)); }
+.mx-tpl.is-use .mx-pg { display: block; user-select: none; }
+.mx-tpl.is-use .mx-pg-gap {
+  position: absolute; left: -1px; right: -1px; height: 20px; pointer-events: none;
+  background: #F6F5F2; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 7px 8px -8px rgba(20,20,19,.16);
+}
+.mx-tpl.is-use .mx-pg + .mx-doc-h { margin-top: 0; }
+/* a page is Letter at this width: 8.5in wide, 1in margins, 11pt type, all scaled by --pz (width / 816px) */
+.mx-tpl.is-use .mx-doc.is-paged .mx-doc-title { font-size: calc(26px * var(--pz, 1)) !important; margin-bottom: calc(22px * var(--pz, 1)) !important; }
+.mx-tpl.is-use .mx-doc.is-paged .mx-doc-h { margin: calc(20px * var(--pz, 1)) 0 calc(7px * var(--pz, 1)); font-size: calc(17px * var(--pz, 1)); }
+.mx-tpl.is-use .mx-doc.is-paged .mx-doc-p { margin: 0 0 calc(10px * var(--pz, 1)); font-size: calc(14.67px * var(--pz, 1)); line-height: 1.5; }
+
+/* ── a blank: its field's name in its brackets, in soft ink on a band the height of its letters, until it has a value ── */
+.mx-tpl.is-use .mx-doc .mx-chip {
+  padding: 0 2px; margin: 0 1px; border-radius: 3px; border-bottom: 0; white-space: normal;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer;
+}
+.mx-tpl.is-use .mx-doc .mx-chip:not(.is-set) { color: var(--text-soft); background: linear-gradient(#EFECE6, #EFECE6) 0 55% / 100% 1.15em no-repeat; }
+.mx-tpl.is-use .mx-doc .mx-chip:not(.is-set):hover { background-image: linear-gradient(#E4E0D8, #E4E0D8); }
+.mx-tpl.is-use .mx-doc .mx-chip.is-set { color: var(--text); background: none; }
+.mx-tpl.is-use .mx-doc .mx-chip.is-set:hover { background: #F1EFEA; }
+.mx-tpl.is-use .mx-doc .mx-chip.is-lit { background: #FFF3C9; color: var(--text); }
+.mx-tpl.is-use .mx-doc .mx-chip.is-hit { animation: mxChipHit 1.2s var(--ease); }
+
+/* ── the describe box: the paperclip and the send arrow say what they do, dark, above, after a short wait ── */
+.mx-fa-clip:disabled { opacity: .5; cursor: default; }
+.mx-fa [data-tip] { position: relative; }
+.mx-fa [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 20;
+  padding: 5px 9px; border-radius: 7px;
+  background: #1c1c1c; color: #fff;
+  font-size: 12px; line-height: 16px; font-weight: 400; white-space: nowrap;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .3);
+  pointer-events: none; opacity: 0;
+  transform: translate(-50%, 3px);
+  transition: opacity .16s var(--ease), transform .2s var(--ease);
+}
+.mx-fa [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .35s; }
+.mx-fa [data-tip]:disabled::after { display: none; }
+
+/* ── not offered any more ── */
+.mx-use-gone { display: grid; place-items: center; min-height: 100%; padding: 40px 24px; }
+/* archived or deleted while the page is open: one line over the sheet, Create Draft is refused and the values stay */
+.mx-tpl.is-use .mx-use-band {
+  display: flex; align-items: center; gap: 12px; margin: 0 30px 12px; padding: 10px 14px; flex: none;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  font-size: 13px; line-height: 1.45; color: var(--text);
+}
