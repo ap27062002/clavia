@@ -68,9 +68,9 @@
       "lines_changed": 34,
       "was": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json"
     },
-    "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_40.json": {
-      "lines_changed": 680,
-      "was": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_24.json"
+    "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_43.json": {
+      "lines_changed": 941,
+      "was": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_40.json"
     },
     "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json": {
       "lines_changed": 2214,
@@ -305,5 +305,14 @@
       "was": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_9.json"
     }
   },
-  "read": []
+  "read": [
+    {
+      "row": "legal-activity.r.the-routing-line-is-kept-and-not-shown",
+      "source": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_43.json"
+    },
+    {
+      "row": "dec.2026-11-19.side-and-level-switch-order",
+      "source": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_43.json"
+    }
+  ]
 }

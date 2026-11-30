@@ -210,6 +210,7 @@ sources:
   - pm:answers.md "the read for the requester view asks the server for marked rows only"
   - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "what: matched ? 'routed this request' : 'could not route this request'"
   - be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json "never leaves the server (legal-activity.r.the-routing-line-is-kept-and-not-shown)"
+  - be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_43.json "so the routing line never leaves the server for a reader outside legal"
   - fe:data/intakeRecords.ts "const ROUTING_TRACE = new Set(['routed this request', 'could not route this request'])"
 ```
 
@@ -230,10 +231,15 @@ person Clavia wrote it for (since). Version 35, deployed on QA on 2026-12-01, ke
 reader outside legal wrote only when they are not marked internal or are that reader's reply
 under a line (legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names keeps a
 reply for its writer), so the routing line stays on the server for that read. Legal's own read is
-unchanged and still gets every line. **Two other reads still send it and do not meet this rule yet:**
-`Legal Intake | Get Request` (its activity list copies the old test) and `Legal Intake | Before Turn`
-(which puts the latest lines a reader may see into Clavia's hidden brief, so Clavia may repeat the
-routing line to the person who asked). Both are gap rows of slice.lb-1324-routing-line-brothers.
+unchanged and still gets every line. `Legal Intake | Get Request`, the read Clavia's get_request tool
+makes, copied the old test into its activity list; version 43, deployed on QA on 2026-12-01, applies
+the same writer test, so a reader outside legal no longer gets the routing line from it either, and a legal
+reader still gets every line. **One read still sends it and does not meet this rule yet:**
+`Legal Intake | Before Turn` puts the latest lines a reader may see into Clavia's hidden brief, so
+Clavia may repeat the routing line to the person who asked. The same change is written, but QA's
+automation compiler refuses to save Before Turn as it stands today (several of its other steps fail the
+compiler's checks), so it waits on the backend owner. It stays a gap row of
+slice.lb-1324-routing-line-brothers.
 
 ```example
 id: legal-activity.x.the-routing-line-is-kept-and-not-shown
