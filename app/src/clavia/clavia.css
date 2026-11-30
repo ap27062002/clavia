@@ -421,9 +421,12 @@
 .ask textarea {
   width: 100%; border: 0; background: 0; outline: 0; resize: none;
   font-family: var(--font); font-size: 16.5px; line-height: 1.6; color: var(--text);
-  padding: 19px 24px 7px; min-height: 88px;
+  padding: 19px 24px 7px;
   /* every composer grows with what is typed, up to this cap, then scrolls (the reference's chat
-     box): Composer sets the height, so the cap lives here, the same for each place it is used */
+     box): Composer sets the height, so the cap lives here, the same for each place it is used.
+     The starting floor is not here: a host that gives its own (Projects, a new playbook) sets it,
+     and the one box with no host floor — New Chat's greeting box — takes its own below
+     (.thread-dock.lb-copilot-dock.is-opening > .ask textarea) */
   max-height: var(--ask-max); overflow-y: auto;
 }
 .ask textarea::placeholder { color: var(--text-faint); }
@@ -6638,6 +6641,11 @@ body > .cc-panel {
 .cv-copilot:has(.lb-copilot-dock.is-opening) [data-type="copilot-chat-empty-state"] { visibility: hidden; }
 .thread-dock.lb-copilot-dock.is-opening { position: absolute; inset: 0; padding: 40px 24px; background: var(--bg); }
 .thread-dock.lb-copilot-dock.is-opening > .ask { grid-row: 2; width: 100%; max-width: 660px; animation: rise 620ms var(--ease-out) 150ms backwards; }
+/* New Chat's greeting box is the one composer whose host gives no floor of its own, so it carries
+   the one-line floor here — one line of its 16.5px/1.6 words (26.4px) plus its own 19px + 7px
+   padding, with the buttons row under it (dec.2026-11-29.new-chat-box-holds-one-line). Every other
+   box's floor is its host's: Projects' box 0, a new playbook's 56px, a docked box 32px. */
+.thread-dock.lb-copilot-dock.is-opening > .ask textarea { min-height: 53px; }
 /* A chat that has started (CopilotDock marks its box data-lb-started on the first send, message or
    reply) never shows the copilot's own landing again: the copilot draws it whenever its list is
    empty, which it can be again while a new conversation moves to its id (LB-485). */

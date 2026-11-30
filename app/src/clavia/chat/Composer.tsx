@@ -236,7 +236,7 @@ export default function Composer({
   /** No longer read: Send always stands, greyed while there is nothing to send. */
   keepSend?: boolean
   className?: string
-  /** The box's starting height; defaults to one line in a thread, two on Home. */
+  /** The box's starting height; defaults to one line (dec.2026-11-29.new-chat-box-holds-one-line). */
   rows?: number
   placeholder: string
   ariaLabel: string
@@ -928,7 +928,7 @@ export default function Composer({
       )}
       <textarea
         ref={box}
-        rows={rows ?? (mini ? 1 : 2)}
+        rows={rows ?? 1}
         aria-label={ariaLabel}
         className={[drafted ? 'dict-drafting' : '', landed ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
         placeholder={dictation.listening ? 'Listening...' : (hinted?.hint ?? placeholder)}
