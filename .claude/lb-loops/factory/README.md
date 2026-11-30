@@ -10,12 +10,19 @@ check reads (`routes.json` in `unify-apps/ai-frontend-engineer` lists this folde
 | `legal-brain-build-loop` | `e_6b0b103709ddfd3dc5532c86` | the Frontend Router (`LB-` UI), triage after a confirmed cause, the sweep, by hand |
 | `legal-brain-sweep-loop` | `e_6b0b10da09ddfd3dc553363a` | by hand only, to clear one person's board now |
 | `legal-brain-research-loop` | `e_6b0be90053d2da44f061a9b2` | by hand, with a feature: an LB key or plain words |
-| `legal-brain-pr-verify-loop` | `e_6b0bef4609ddfd3dc55f0372` | by hand, with an LB ticket that has a PR: verify, then merge or note what is left |
+| `legal-brain-pr-verify-loop` | `e_6b0bef4609ddfd3dc55f0372` | by hand, with an LB ticket that has a PR: rebuild it as one commit on its base, checks, one review agent, then a script pushes with a lease and merges, or notes what is left |
 | `legal-brain-generate-test-loop` | `e_6b0c14743ef01156dc50783d` | by hand: write or refresh the QA cases (scope `since`, a part or features; at most `max` features a run), one draft PR of `prd-work/qa/` |
 | `legal-brain-validate-test-loop` | `e_6b0c14743ef01156dc50783f` | by hand: run the QA cases on the sandbox dev server against QA, as the test users of `qa-users.json` (AI Factory secrets); report, and a draft PR of the run summary |
 
 All of them run on `unify-apps/legal-brain` in workspace `e_6afc21a42f94fa6a745d5434` and follow the repo's own
 `.claude/commands/lb-*-loop.md`. They default to `dryRun` true.
+
+**The PR verify loop** reviews one PR like one local Claude Code session, in about 5 minutes for a book-only PR and 15
+to 25 for an app change. `rebuild` squashes the PR's net change into ONE commit on the latest base (mechanical
+conflicts settled by script, as `sync_main.sh` does), `checks` runs only what the change touches, ONE `review` agent
+(no AI judge) understands, resolves any real conflict, checks the screen and reads the diff, and `push_merge` is a
+script: it refuses markers or a second commit, force-pushes with a lease on the head the run read, waits for CI and
+merges. The rebuild writes `.loop/squash.sh` and `.loop/checks.sh`, which the review agent and `push_merge` run again.
 
 **The research loop** needs no app install, dev server or browser: its `checkout` stage only probes the web (one GET
 to harvey.ai, legora.com and the npm registry, saved as `web` and `webCodes` in `.loop/checkout.json`). Its web steps
@@ -61,7 +68,7 @@ node .claude/lb-loops/factory/factory.mjs push            # validate, then save 
 
 **Who runs a step.** Only the `coder` agent has a shell in the sandbox, so every step that runs `dev.sh`,
 `chrome-ensure.sh` or the Playwright scripts (triage `reproduce`; build `build`, `verify`, `verify_again`,
-`regression_browser`, the fix steps, `final_verify`) runs as `coder`, as figma-build-ui-loop does. The
+`regression_browser`, the fix steps, `final_verify`; pr-verify `review`) runs as `coder`, as figma-build-ui-loop does. The
 investigator and reviewer steps read files only.
 
 **Step text.** Every agent step has one shape a small model can follow: GOAL, READ, DO (numbered, exact

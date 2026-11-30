@@ -1,20 +1,24 @@
 ---
 name: legal-brain-pr-verify-loop
-description: AI Factory loop, started by hand with an LB ticket that already has a PR link. Reproduces the ticket's problem on main, checks the PR out and proves on the dev server that it fixes it, runs regression and a code review, then merges the PR and moves the ticket to In QA. When a gate fails it merges nothing and writes what is left at the end of the ticket's description.
+description: AI Factory loop, started by hand with an LB ticket that already has a PR. Rebuilds the PR as one commit on its latest base, runs the book check, types and the tests related to what it changed, has one agent review it like a single local session (resolving any real conflict, checking the screen for an app change), then pushes it with a lease, waits for CI and merges it, and moves the ticket to In QA. When something fails it merges nothing and writes what is left at the end of the ticket's description.
 ---
 
 # legal-brain-pr-verify-loop
 
 Runs on AI Factory (id `e_6b0bef4609ddfd3dc55f0372`), started by hand. Its definition is `loop.json` next to this
-file; its own step words are in `.claude/lb-loops/steps/pr-verify/`; verify, regression and review reuse
-`.claude/lb-loops/steps/build/`. It follows `.claude/commands/lb-pr-verify-loop.md`.
+file; its own step words are in `.claude/lb-loops/steps/pr-verify/`. It follows `.claude/commands/lb-pr-verify-loop.md`.
+
+One PR is verified the way one engineer reviews it locally: about 5 minutes for a book-only PR, 15 to 25 minutes for
+an app change. There is no AI judge: one review agent decides, and a script refuses a bad push.
 
 | stage | steps |
 |---|---|
-| read | `checkout` → `ticket_read` (Atlas) → `pr_search` (`gh pr list` for PRs naming the key) → `pr_find` (input `pr`, else the PR on the ticket, else an open PR from the search; none: "PR couldn't be found" goes at the end of the description) → `pr_info` (`gh pr view`: state, head, files, checks) |
-| before | `setup` (main) → `repro` (show the problem on main, or say why no repro is needed) |
-| after | `pr_checkout` (the PR branch, setup again) → `verify` (each repro step now right, plus the ticket's checks) |
-| safety | `regression_plan` → `regression` (book, types, lint, tests, build) → `regression_browser` → `review` |
-| decide | `judge`: 8 gates (PR open, CI green, repro, verify, regression, review, no book gap, scope) |
-| act | `merge` (`gh pr ready` + `gh pr merge --squash`, never `--admin`) only when every gate passes and dryRun is not true |
-| ticket | `ticket_note` → `ticket_comment`, `ticket_description` (a 🤖 block added at the end, nothing removed), `ticket_status` (In QA after a merge, Dev Blocked when the PM must answer) → `report` |
+| read | `checkout` → `ticket_read` (Atlas) → `pr_search` (`gh pr list` for PRs naming the key) → `pr_find` (input `pr`, else the PR on the ticket, else an open PR from the search; none: "PR couldn't be found" goes at the end of the description) → `pr_info` (`gh pr view`: state, head, base, title, files, checks) |
+| rebuild | `rebuild` (script): the PR's net change as ONE commit on the latest `origin/<base>` (`git merge --squash`, not a merge of main and not a commit-by-commit rebase). Generated book files and the gap list take the base's copy and are rebuilt, append-only notes keep both sides, lockfiles take the base's. Real conflicts stay in the tree with markers. Writes `.loop/pr-original.diff`, the kind (`book`, `ui`, `backend`, `other`), and for a `ui` PR installs the app and starts the dev server |
+| checks | `checks` (script, when there is no real conflict): `ci-local.sh` (book check on changed pages, gap list, JSON, markers), `tsc -b` for an app change, `vitest related --run` on the changed app files. What fails on the base too goes in `failsOnBase`, not against the PR |
+| review | `review` (one `coder` agent, one context): understand the ticket, book rows and the PR's diff; resolve real conflicts knowing the PR's intent, commit one commit, run the checks; for a `ui` PR sign in once and check the ticket's result on the changed screens; read the rebuilt diff for scope, book proofs and open PM questions. Never changes what the PR does, never pushes |
+| merge | `push_merge` (script, when review passes and dryRun is not true): refuses markers, more than one commit on the base, or a blocking book check; `git push --force-with-lease` to the PR branch, `gh pr ready`, waits for CI on the pushed sha, `gh pr merge --squash --match-head-commit` (never `--admin`). The base moved: rebuild by script onto it and try again, up to 3 times; a real conflict stops it |
+| ticket | `pr_comment` (review failed) → `ticket_note` → `ticket_comment`, `ticket_description` (a 🤖 block added at the end, nothing removed), `ticket_status` (In QA after a merge into main, Dev Blocked when the PM must answer) → `report` |
+
+A stacked PR (its base is another open PR's branch) is rebuilt onto that branch the same way; its merge does not move
+the ticket.

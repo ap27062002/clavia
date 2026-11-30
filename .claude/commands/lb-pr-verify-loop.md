@@ -1,25 +1,31 @@
 ---
-description: Take ONE Legal Brain ticket that already has a PR, prove the PR fixes it and breaks nothing, then merge it and move the ticket to In QA, or write what is left at the end of the ticket's description. Reproduces the problem on main first, checks the PR on a local dev server, runs regression and a code review. Run as /lb-pr-verify-loop LB-n [--pr <n>] [--dry-run].
+description: Take ONE Legal Brain ticket that already has a PR, review it like one local session and merge it, then move the ticket to In QA, or write what is left at the end of the ticket's description. Rebuilds the PR as one commit on its latest base, runs the checks its change needs, one review (conflicts, screen, diff), then pushes with a lease and merges when CI is green. Run as /lb-pr-verify-loop LB-n [--pr <n>] [--dry-run].
 argument-hint: <LB-n> [--pr <n>] [--dry-run]
 ---
 
 # lb-pr-verify-loop: from "it has a PR" to merged and In QA
 
-The local twin of the AI Factory `legal-brain-pr-verify-loop`. Its steps are the files in
-`.claude/lb-loops/steps/pr-verify/` (verify, regression and review reuse `.claude/lb-loops/steps/build/`); follow them in
-this order, in a worktree, never in the main checkout.
+The local twin of the AI Factory `legal-brain-pr-verify-loop` (its `loop.json` holds the exact scripts). Its step
+files are in `.claude/lb-loops/steps/pr-verify/`. Work in a worktree, never in the main checkout.
 
-1. **Read.** The ticket (`get_issues` with description, links, custom fields). Find its PR (`pr_find.md`): input `pr`, else a PR link on the ticket, else an open legal-brain PR whose title or body names the key (`gh pr list --search`). None: write "PR couldn't be found" at the end of the description and stop. `gh pr view`
-   for state, head branch, files and checks. No PR, or the PR is closed or merged: stop and say so.
-2. **Before.** `bash .claude/lb-loops/scripts/wt.sh LB-<n>` (fresh `origin/main`). Reproduce the problem on main as
-   `repro.md` says, with screenshots.
-3. **After.** Check out the PR's head branch in that worktree, restart the dev server, and do `verify.md`: every repro
-   step now shows the right result, plus the ticket's own checks.
-4. **Safety.** `regression_plan.md`, then types, lint, tests, build and the book check, then the regression screens,
-   then `review.md` (a fresh reviewer, `code-review` skill at high effort).
-5. **Decide.** `judge.md`: 8 gates. All pass: `gh pr ready <n>` and `gh pr merge <n> --squash` (never `--admin`).
-6. **Ticket.** Merged: comment with what was checked, move to In QA, set any empty fields (CLAUDE.md). Not merged:
-   add the 🤖 block from `ticket_note.md` at the end of the description (through `sync_atlas.py`), Dev Blocked only
+1. **Read.** The ticket (`get_issues` with description, links, custom fields). Find its PR (`pr_find.md`): input `pr`,
+   else a PR link on the ticket, else an open legal-brain PR whose title or body names the key (`gh pr list --search`).
+   None: write "PR couldn't be found" at the end of the description and stop. `gh pr view` for state, head, base,
+   title and files. Closed or merged: stop and say so.
+2. **Rebuild.** In a worktree on `origin/<base>`, `git merge --squash origin/<head>`: the PR's net change as ONE commit
+   with the PR title. Generated book files and the gap list take the base's copy, then `build.py` and `join.py`;
+   append-only notes keep both sides; lockfiles take the base's. Keep `git diff $(git merge-base origin/<base>
+   origin/<head>) origin/<head>` as the PR's own diff.
+3. **Checks.** `ci-local.sh` (or `check.py --changed-since origin/<base>` on another base), `tsc -b` when app code
+   changed, `vitest related --run` on the changed app files. A failure that also fails on the base is not the PR's.
+4. **Review** (`review.md`): understand the ticket, its book rows and the PR's diff; resolve real conflicts knowing the
+   PR's intent and commit one commit; for an app change, sign in once and check the ticket's result on the changed
+   screens; read the rebuilt diff for scope, proofs and open PM questions. Never change what the PR does.
+5. **Merge.** Review passed: `git push --force-with-lease=<head>:<sha read in step 2> origin HEAD:<head>`, `gh pr ready`,
+   wait for CI on that sha, `gh pr merge <n> --squash --match-head-commit <sha>` (never `--admin`). The base moved:
+   rebuild onto it and try again.
+6. **Ticket** (`ticket_note.md`). Merged into main: comment with what was checked, move to In QA, set any empty fields
+   (CLAUDE.md). Not merged: add the 🤖 block at the end of the description (through `sync_atlas.py`), Dev Blocked only
    when the PM must answer.
 
-Never merge with a red or pending check, a failed gate, or a book gap. When unsure, do not merge.
+Never merge with a red or pending check, a failed review, or a book gap. When unsure, do not merge.
