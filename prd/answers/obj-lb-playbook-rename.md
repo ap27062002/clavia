@@ -70,7 +70,7 @@ so renaming one renames it for the agent at once
 - Example obj-lb-playbook.rename.x.ana-renames-from-the-list: Given Ana owns the draft "NDA". When Ana opens Rename Playbook from its row, types "Mutual NDA " and presses Rename. Then the name is "Mutual NDA", and the row glows; "Renamed to “Mutual NDA”" shows with Undo; read back: the Playbooks list, read again, shows "Mutual NDA", last updated now.
 
 #### obj-lb-playbook.rename.r.a-failed-rename-says-so · A rename that fails keeps the old name and says so
-**If** the rename write fails, **then the system shall** keep the stored name and say "Couldn't rename this playbook. Try again." in the dialog, or "Couldn't rename this artifact. Try again." with Retry in the header.
+**If** the rename write fails, **then the system shall** keep the stored name and say "Couldn't rename this playbook. Try again." in the dialog, or "Couldn't rename this artifact. Try again." with Retry in the header; in the header it **shall** show the name the records hold, not the one that failed, until a save succeeds, and **when** Retry is pressed it **shall** write the rename once more so the new name lands (dec.2026-11-30.retry-after-a-failed-rename-saves-the-name).
 - Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.rename.x.the-network-drops: Given Ana renames "NDA" in its header, and the network drops. When the write fails. Then "Couldn't rename this artifact. Try again." shows with Retry; read back: the Playbooks list, read again, still shows "NDA".
 

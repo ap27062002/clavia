@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**760 confirmed, 0 still to check, 585 dropped.**
+**762 confirmed, 0 still to check, 585 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 745 |
+| normal | 747 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 389 |
+| rule-differs | 391 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -154,6 +154,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1359-archived-playbook-chat-takes-no-message | 2 |
 | slice.lb-1367-view-count-keeps-its-room | 1 |
 | slice.lb-1368-submit-stays-off-until-closed | 1 |
+| slice.lb-1373-retry-saves-the-renamed-header | 2 |
 | slice.lb-1379-skill-name-and-description-counts | 2 |
 | slice.lb-1398-the-zip-says-how-many | 1 |
 | slice.lb-1403-group-menu-keys | 1 |
@@ -483,7 +484,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 98 |
-| part-2-playbooks | 101 |
+| part-2-playbooks | 103 |
 | part-3-templates | 154 |
 | part-4-requests | 218 |
 | part-6-vault | 101 |
@@ -521,7 +522,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (745)
+## Confirmed: normal (747)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -686,6 +687,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time.first-draw-50 | rule-differs | obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time | draw 25 rows at a time as the person scrolls, with no line under the table that says how many, as Intake has none | the Playbooks list drew 50 rows before any scroll on a 900px window: ListTable's reveal foot is a ScrollMore with no reach, so it asks 800px ahead of the end and the second 25 is drawn at once (Atlas LB-1419, QA run 2026-11-28) | fe:clavia/shared/ScrollMore.tsx "...(reach === undefined ? { rootMargin: '800px' } : { rootMargin: reach })," | slice.playbooks-list-reveal-25 |
 | rule-differs:obj-lb-playbook.r.the-list-says-what-went-wrong.clause-count-cut-at-300 | rule-differs | obj-lb-playbook.r.the-list-says-what-went-wrong | the Clauses column shows each playbook's count for every user: the clause rows are read page by page, 300 at a time, to the total the first page states, and the count is cut only past 6000 rows (q.playbooks-list-clause-count-cut; Atlas LB-568, under LB-200 Playbooks QA: "Please remove this filter") | the count read was one read of 300 clause rows across every listed playbook; past that every Clauses cell showed a dash and the note said there were more than 300 clauses to count | fe:data/playbooks.ts "const cut = first.hasMore === true && (first.total === undefined \|\| first.total > CLAUSE_COUNT_LIMIT)" | slice.obj-lb-playbook-list-clause-counts-page |
 | rule-differs:obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move | rule-differs | obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move | [decided] The old ChargePoint playbook store is removed once the Word add-in reads ours: The system shall first point the Word add-in's agent at this app's playbooks, and then delete the old `chargepoint_legal_playbook_final` object and its rows. | The old chargepoint_legal_playbook_final object is still saved, and the saved Word add-in agent (Ask Clavia v70) still tells the model to call Get ChargePoint playbook filtered by playbookName, the old store's shape. Neither step of the move is done in the saved code. | be:entities/ENTITY_TYPE/chargepoint_legal_playbook_final_4.json "chargepoint_legal_playbook_final" | slice.obj-lb-playbook-agent-tools |
+| rule-differs:obj-lb-playbook.rename.r.a-failed-rename-says-so.lb-1373 | rule-differs | obj-lb-playbook.rename.r.a-failed-rename-says-so | A rename that fails keeps the old name and says so: If the rename write fails, then the system shall keep the stored name and say "Couldn't rename this playbook. Try again." in the dialog, or "Couldn't rename this artifact. Try again." with Retry in the header. | The header's Retry calls saveRename again, but usePlaybookEditor's flush returns at the dirty check because nothing changed since the failed save, so no rename op is sent and the new name is never stored (Atlas LB-1373) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "toast(RENAME_FAILED, { action:" | slice.lb-1373-retry-saves-the-renamed-header |
+| rule-differs:obj-lb-playbook.rename.t.failed-header.lb-1373 | rule-differs | obj-lb-playbook.rename.t.failed-header | the book row obj-lb-playbook.rename.t.failed-header | The header's Retry calls saveRename again, but usePlaybookEditor's flush returns at the dirty check because nothing changed since the failed save, so no rename op is sent and the new name is never stored (Atlas LB-1373) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "toast(RENAME_FAILED, { action:" | slice.lb-1373-retry-saves-the-renamed-header |
 | rule-differs:obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat.left-early | rule-differs | obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat | a playbook made by Build with AI keeps the chat that made it, so Edit with chat opens that chat | the create chat was linked only while it was still on screen when the reply ended; a person who left before then left the playbook with no chat, and Edit with chat opened a new one (reproduced on NDA Negotiation Playbook - Disclosing Party, LB-527) | fe:clavia/playbooks/playbookChat.ts "if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!" | slice.obj-lb-playbook-create-chat-kept |
 | rule-differs:obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact.lb-1177 | rule-differs | obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact | No two artifacts of any kind share a link name: if the link name is already held by any artifact, a playbook or any other kind, the system shall refuse, write no link name, and say "This URL is already taken. Try another slug"; the server enforces it, so of two people who pick one name at once only one gets it. | set_link_name on LB \| playbook.edit paged only live playbooks and wrote the name with no read after the write, so two drafts given one name at the same moment both kept it, and a name held by a draft or an archived playbook was not seen (Atlas LB-1177) | be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "the earlier claim keeps it" | slice.lb-1177-set-link-name-claims-and-reads-again |
 | rule-differs:screen.new-playbook-menu.not-ok-answer | rule-differs | screen.new-playbook-menu | for every call this screen makes (6ae9156156566c7449e7fec5), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a toast with the automation's own words, such as Only the Legal team can create a playbook. failed: a toast, This playbook could not be created. no status: an answer with no success field is taken as success (callable.ts tests only success === false), and the menu goes to /playbooks/<the key it made up>, a playbook that may not exist. new scope: n/a, the menu reads nothing. dialog input: n/a, no typed input. | fe:clavia/playbooks/NewPlaybookDialog.tsx "navigate(`/playbooks/${created.playbook_key \|\| key}`)" | slice.obj-lb-playbook-lb-playbook-create |

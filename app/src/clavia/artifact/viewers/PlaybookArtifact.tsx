@@ -338,16 +338,36 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   }
 
   // Rename saves once, and says so if it did not, with Retry (the enterprise chat's
-  // useRenameArtifact). An older version is never renamed.
+  // useRenameArtifact). An older version is never renamed. The header keeps the STORED name
+  // until the new one is saved, and Retry marks the name changed again so a rename is sent
+  // (obj-lb-playbook.rename.r.a-failed-rename-says-so, LB-1373).
+  const renameAttempt = useRef<{ typed: string; back: string } | null>(null)
   const saveRename = async () => {
     const failed = await saveNow()
-    if (!failed) return
+    if (!failed) {
+      renameAttempt.current = null
+      return
+    }
+    // a failed rename keeps the STORED name: the draft goes back to the name it had, so the
+    // header shows that one; what was typed is kept for Retry. Putting it back leaves nothing
+    // for the save to send, so the debounced pass that follows writes nothing.
+    const attempt = renameAttempt.current
+    if (attempt) change((p) => void (p.name = attempt.back))
     // this toast is the failure's one notice, not the save banner as well
     clearSaveError()
-    toast(RENAME_FAILED, { action: { label: 'Retry', onClick: () => void saveRename() } })
+    toast(RENAME_FAILED, { action: { label: 'Retry', onClick: () => retryRename() } })
+  }
+  // Retry puts the typed name back in the draft — which is what marks it changed, so the save
+  // sends the rename op — and saves again
+  const retryRename = () => {
+    const attempt = renameAttempt.current
+    if (!attempt) return
+    change((p) => void (p.name = attempt.typed))
+    void saveRename()
   }
   // only the newest is renamed: the name field is drawn for it alone
   const rename = (v: string) => {
+    renameAttempt.current = { typed: v, back: pb.name }
     change((p) => void (p.name = v))
     void saveRename()
   }

@@ -174,7 +174,7 @@ sources:
 ```
 
 #### obj-lb-playbook.rename.r.a-failed-rename-says-so · A rename that fails keeps the old name and says so
-**If** the rename write fails, **then the system shall** keep the stored name and say "Couldn't rename this playbook. Try again." in the dialog, or "Couldn't rename this artifact. Try again." with Retry in the header.
+**If** the rename write fails, **then the system shall** keep the stored name and say "Couldn't rename this playbook. Try again." in the dialog, or "Couldn't rename this artifact. Try again." with Retry in the header; in the header it **shall** show the name the records hold, not the one that failed, until a save succeeds, and **when** Retry is pressed it **shall** write the rename once more so the new name lands (dec.2026-11-30.retry-after-a-failed-rename-saves-the-name).
 
 ```rule
 id: obj-lb-playbook.rename.r.a-failed-rename-says-so
@@ -183,14 +183,16 @@ uses: []
 cases: [call-fails]
 states: []
 status: decided
-decision: dec.2026-11-02.who-may-see-and-change-a-playbook
+decision: dec.2026-11-30.retry-after-a-failed-rename-saves-the-name
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.rename.x.the-network-drops]
-proofs: []
+proofs: [proof.retry-after-a-failed-rename-saves-the-name]
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
+  - pm:engineering-2026-11-30-lb-1373.md "Retry must save the name"
   - fe:clavia/playbooks/playbookRowDialogs.tsx "Couldn't rename this playbook. Try again."
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Couldn't rename this artifact. Try again."
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (attempt) change((p) => void (p.name = attempt.back))"
 ```
 
 ## 3. Examples
