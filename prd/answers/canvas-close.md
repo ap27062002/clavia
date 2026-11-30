@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Back to Playbooks (the aria-label and the title)" on The canvas (top left of a playbook canvas, and only one opened from a list); "Close (the aria-label and the title)" on The canvas (the canvas header, on both kinds); "Escape" on The canvas (`event: auto`, keyboard. It answers only while a **playbook** canvas is drawn, and not while the caret is in a box or a menu is open. **A control the PM has decided to take away** (2026-10-29): Escape is to close nothing and to leave no full screen, and screen.canvas.close becomes the only way out, so that one key never does two different things (pm:answers.md "Escape closes nothing: the Close control is the only way out"). The action cell is what it reaches today; the settled answer is that it stops reaching anything); "no words: nobody presses it" on The canvas (`event: auto`. It runs when the page the canvas was opened for is left); "Home, or Back when the list opened it" on Playbook link page (top left of the link page); "Close (the aria-label and the title)" on A request's document beside a chat (the panel's header; it opens again only when Clavia proposes or adds again or the chat is reopened).
 - **Where the code starts it:** `screen.canvas.close`, `screen.canvas.back`, `screen.canvas.route-change`, `screen.canvas.escape`.
-- **Its own rules:** 5 (1 removed, 4 today).
+- **Its own rules:** 5 (1 decided, 1 removed, 3 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → clear; canvas.l.request-draft → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -43,7 +43,7 @@ That is part-2-playbooks' behaviour, named here because it is what makes closing
 
 #### canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list · Closing a playbook opened from a list goes back to the Playbooks list
 **When** a playbook that was opened full screen from a list or from its link is closed, by the Close control or by the back arrow, **the system shall** close the canvas and then navigate to the Playbooks list, so the way out of a canvas that took the window over is back to where it was opened from rather than to whatever is behind it.
-- Status: today.
+- Status: decided.
 - Example canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list: Given Priya opened playbook PB-1 from the Playbooks list, so it is full screen at `/playbooks/PB-1`. When Priya presses the back arrow in the header. Then the canvas closes; the app goes to the Playbooks list, not to whatever page Priya was on before the list; read back: the address is `/playbooks`, and reloading it shows the list with no playbook over it.
 
 #### canvas.close.r.escape-closes-only-a-playbook · Escape closes a playbook canvas and does nothing to a request one

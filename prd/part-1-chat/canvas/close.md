@@ -81,14 +81,14 @@ ears: event
 uses: [canvas.f.from-list]
 cases: []
 states: [canvas.s.full-screen, canvas.s.closed]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list
 questions: []
 examples: [canvas.close.x.a-canvas-opened-from-a-list-closes-back-to-the-list]
 proofs: []
 sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const doClose = () => {"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.page || open.fromList) navigate('/playbooks')"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>"
 ```

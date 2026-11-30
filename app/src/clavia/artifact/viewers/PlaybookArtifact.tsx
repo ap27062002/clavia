@@ -784,12 +784,12 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   return <PlaybookGone>This playbook no longer exists.</PlaybookGone>
 }
 
-/** Close the canvas, and leave the page it was opened on: the link page's Back returns to the
- *  list that opened it, its Home to the start; the canvas over the list returns to the list. */
-function closeTo(open: Pick<OpenArtifact, 'page' | 'fromList'>, close: () => void, navigate: (to: string) => void) {
+/** Close the canvas, and leave the page it was opened on: a playbook opened full screen — from a
+ *  list or from its link — goes back to the Playbooks list, and so does the canvas over the list;
+ *  one beside a chat goes nowhere (canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list). */
+export function closeTo(open: Pick<OpenArtifact, 'page' | 'fromList'>, close: () => void, navigate: (to: string) => void) {
   close()
-  if (open.page) navigate(open.fromList ? '/playbooks' : '/')
-  else if (open.fromList) navigate('/playbooks')
+  if (open.page || open.fromList) navigate('/playbooks')
 }
 
 function LeadIcon({ icon }: { icon: 'home' | 'back' }) {

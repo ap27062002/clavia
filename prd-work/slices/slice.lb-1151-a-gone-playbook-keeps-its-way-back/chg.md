@@ -28,8 +28,8 @@ error: the book text is kept, and the code follows it.
 
 ```change
 id: chg.2026-11-28.lb-1151-a-gone-playbook-keeps-its-way-back
-why: a playbook that is gone drew its words with no canvas header, so the full-screen page had no Back to Playbooks and no Close; the book text is kept, and the code draws the header around the words
-decisions: []
+why: a playbook that is gone drew its words with no canvas header, so the full-screen page had no Back to Playbooks and no Close; the book text is kept, and the code draws the header around the words; the shared close also follows the decided rule on where a link page's Home goes (dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list, LB-1335)
+decisions: [dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list]
 added: []
 changed: [canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list, canvas.close.t.back, canvas.open-playbook.t.gone]
 removed: []

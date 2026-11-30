@@ -89,7 +89,7 @@ sources:
   - fe:clavia/screens/PlaybooksScreen.tsx "if (gone) return <Navigate"
   - fe:clavia/projects/ProjectPage.tsx "openArtifact(playbookArtifact(it.ref), { route: `/playbooks/${it.ref}`, full: true, fromList: true })"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const full = (open.fromList && expanded)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.fromList) navigate('/playbooks')"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (open.page || open.fromList) navigate('/playbooks')"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{!full && !open.page && ("
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{full && canOpenChat && !renaming && ("
 ```

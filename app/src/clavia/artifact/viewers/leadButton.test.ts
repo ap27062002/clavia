@@ -17,8 +17,8 @@ describe('closeTo', () => {
     expect(closeTo({ fromList: true })).toBe('/playbooks')
     expect(closeTo({})).toBeNull()
   })
-  it('closes the link page to the list that opened it, or to the start', () => {
+  it('closes the link page to the Playbooks list, as one opened from a list does', () => {
     expect(closeTo({ page: true, fromList: true })).toBe('/playbooks')
-    expect(closeTo({ page: true })).toBe('/')
+    expect(closeTo({ page: true })).toBe('/playbooks')
   })
 })
