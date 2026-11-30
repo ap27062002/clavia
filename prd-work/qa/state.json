@@ -1,15 +1,21 @@
 {
  "features": {
   "feat.chat-ask": {
-   "at": "2026-11-25T23:36:28Z",
-   "cases": 48,
-   "commit": "a960fac12",
+   "at": "2026-11-30T12:09:29Z",
+   "cases": 54,
+   "commit": "461e8160c",
    "model": "claude-opus-5-5"
   },
   "feat.chat-canvas": {
    "at": "2026-11-25T23:36:28Z",
    "cases": 45,
    "commit": "a960fac12",
+   "model": "claude-opus-5-5"
+  },
+  "feat.chat-composer": {
+   "at": "2026-11-30T12:09:29Z",
+   "cases": 53,
+   "commit": "461e8160c",
    "model": "claude-opus-5-5"
   },
   "feat.chat-flows": {
@@ -176,7 +182,7 @@
   }
  },
  "last_generation": {
-  "at": "2026-11-25T23:36:30Z",
-  "commit": "a960fac12"
+  "at": "2026-11-30T12:09:29Z",
+  "commit": "461e8160c"
  }
 }

@@ -6,36 +6,54 @@ Made by `qa_cases.py index`. Do not edit by hand.
 
 | feature | part | ui | flow | access | api | proofs (agreed) | steps | actions |
 |---|---|---|---|---|---|---|---|---|
-| feat.chat-ask | part-1-chat | 16 | 16 | 13 | 3 | 6/17 | 7 | 4 |
+| feat.part-0-front-screens | part-0-front | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 |
+| feat.chat-ask | part-1-chat | 22 | 19 | 16 | 3 | 6/17 | 7 | 4 |
 | feat.chat-canvas | part-1-chat | 13 | 16 | 15 | 1 | 0/35 | 16 | 15 |
-| feat.chat-composer | part-1-chat | 0 | 0 | 0 | 0 | 0/0 | 6 | 5 |
+| feat.chat-composer | part-1-chat | 23 | 15 | 11 | 4 | 26/27 | 6 | 5 |
 | feat.chat-flows | part-1-chat | 18 | 25 | 20 | 2 | 36/36 | 9 | 30 |
 | feat.chat-threads | part-1-chat | 29 | 17 | 15 | 8 | 8/9 | 4 | 2 |
 | feat.part-1-chat-screens | part-1-chat | 37 | 0 | 10 | 0 | 0/0 | 0 | 0 |
+| feat.review-table-access | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 2 | 2 |
+| feat.review-table-assign | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 4 | 3 |
+| feat.review-table-chat | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 6 | 7 |
+| feat.review-table-chat-answers | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 9 | 10 |
+| feat.review-table-chat-changes | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 12 | 12 |
+| feat.review-table-columns | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 11 | 12 |
+| feat.review-table-comments | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 9 | 7 |
+| feat.review-table-documents | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 10 | 10 |
+| feat.review-table-filters | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 9 | 6 |
+| feat.review-table-lifecycle | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 7 | 5 |
+| feat.review-table-reading | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 7 | 9 |
+| feat.review-table-review | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 12 | 9 |
+| feat.review-table-screen | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 8 | 3 |
+| feat.review-table-share-and-export | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 5 | 4 |
+| feat.review-table-start | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 9 | 13 |
+| feat.review-table-templates | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 4 | 3 |
+| feat.review-tables-list | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 9 | 1 |
 | feat.part-2-playbooks-screens | part-2-playbooks | 24 | 0 | 9 | 0 | 0/0 | 0 | 0 |
-| feat.playbooks-archive-and-delete | part-2-playbooks | 37 | 14 | 18 | 21 | 16/17 | 7 | 5 |
+| feat.playbooks-archive-and-delete | part-2-playbooks | 37 | 14 | 18 | 21 | 16/18 | 7 | 5 |
 | feat.playbooks-build | part-2-playbooks | 28 | 20 | 15 | 83 | 7/9 | 16 | 11 |
 | feat.playbooks-list | part-2-playbooks | 20 | 23 | 19 | 18 | 0/0 | 7 | 1 |
-| feat.playbooks-publish | part-2-playbooks | 26 | 18 | 23 | 36 | 4/4 | 7 | 5 |
+| feat.playbooks-publish | part-2-playbooks | 26 | 18 | 23 | 36 | 4/12 | 7 | 5 |
 | feat.part-3-templates-screens | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 |
-| feat.template-describe | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 6 | 3 |
-| feat.template-edit-with-chat | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 4 | 4 |
-| feat.template-extract | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 7 | 2 |
-| feat.template-page | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 14 | 9 |
-| feat.template-review | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 12 | 10 |
-| feat.template-upload | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 5 | 2 |
-| feat.template-word-and-download | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 2 | 3 |
-| feat.templates-library | part-3-templates | 14 | 20 | 16 | 0 | 0/0 | 6 | 6 |
-| feat.templates-list | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 17 | 4 |
+| feat.template-describe | part-3-templates | 0 | 0 | 0 | 0 | 39/39 | 6 | 10 |
+| feat.template-edit-with-chat | part-3-templates | 0 | 0 | 0 | 0 | 52/52 | 4 | 11 |
+| feat.template-extract | part-3-templates | 0 | 0 | 0 | 0 | 24/25 | 7 | 6 |
+| feat.template-page | part-3-templates | 0 | 0 | 0 | 0 | 40/40 | 14 | 9 |
+| feat.template-review | part-3-templates | 0 | 0 | 0 | 0 | 58/59 | 12 | 10 |
+| feat.template-upload | part-3-templates | 0 | 0 | 0 | 0 | 42/43 | 5 | 7 |
+| feat.template-word-and-download | part-3-templates | 0 | 0 | 0 | 0 | 25/25 | 2 | 3 |
+| feat.templates-library | part-3-templates | 14 | 20 | 16 | 0 | 41/41 | 7 | 7 |
+| feat.templates-list | part-3-templates | 0 | 0 | 0 | 0 | 10/10 | 17 | 4 |
 | feat.use-template | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 1 | 3 |
 | feat.every-version-editable | part-4-requests | 13 | 14 | 25 | 27 | 0/0 | 6 | 6 |
-| feat.intake-channels | part-4-requests | 27 | 22 | 23 | 3 | 0/31 | 16 | 41 |
+| feat.intake-channels | part-4-requests | 27 | 22 | 23 | 3 | 6/38 | 16 | 41 |
 | feat.intake-documents | part-4-requests | 13 | 14 | 15 | 29 | 53/70 | 6 | 14 |
 | feat.intake-list | part-4-requests | 15 | 11 | 11 | 23 | 0/0 | 10 | 4 |
 | feat.intake-requester-view | part-4-requests | 12 | 12 | 13 | 21 | 0/0 | 5 | 1 |
-| feat.intake-submit | part-4-requests | 19 | 18 | 18 | 17 | 22/22 | 5 | 5 |
+| feat.intake-submit | part-4-requests | 19 | 18 | 18 | 17 | 30/30 | 5 | 5 |
 | feat.intake-triage | part-4-requests | 15 | 9 | 10 | 12 | 0/0 | 4 | 2 |
-| feat.intake-work | part-4-requests | 17 | 25 | 21 | 55 | 33/38 | 14 | 11 |
+| feat.intake-work | part-4-requests | 17 | 25 | 21 | 55 | 33/40 | 14 | 11 |
 | feat.part-4-requests-screens | part-4-requests | 7 | 0 | 4 | 0 | 0/0 | 0 | 0 |
 | feat.request-doc-playbook-ask | part-4-requests | 11 | 4 | 8 | 23 | 68/68 | 9 | 5 |
 | feat.part-6-vault-screens | part-6-vault | 14 | 0 | 11 | 0 | 0/0 | 0 | 0 |
@@ -54,6 +72,35 @@ Made by `qa_cases.py index`. Do not edit by hand.
 
 | screen | part | normal | empty | loading | error | deleted-item | long-content | narrow | transition | keyboard | words |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| screen.review-add-columns-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-add-files-menu |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-assign-menu |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-better-copy-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-cell-card |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-chat-reading-row |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-citation-preview |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-column-card |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-column-menu |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-create-page |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-delete-comment-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-delete-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-document-view |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-filter-builder |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-mode-documents |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-range-calendar |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-remove-column-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-remove-rows-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-rename-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-repository-picker |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-save-template-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-selection-bar |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-share-box |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-share-mention-dialog |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-side-panel |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-table |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-tables-list |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-template-picker |  | — | — | — | — | — | — | — | — | — | — |
+| screen.review-toast |  | — | — | — | — | — | — | — | — | — | — |
 | screen.bot-turn | part-1-chat | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | screen.canvas | part-1-chat | ✓ | n/a | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ |
 | screen.composer | part-1-chat | ✓ | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -66,7 +113,7 @@ Made by `qa_cases.py index`. Do not edit by hand.
 | screen.output-panel | part-1-chat | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | n/a | n/a | ✓ |
 | screen.playbooks-list-screen | part-1-chat | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.project-page | part-1-chat | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| screen.question-card | part-1-chat | — | — | — | — | — | — | — | — | — | — |
+| screen.question-card | part-1-chat | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | ✓ | ✓ |
 | screen.rail | part-1-chat | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.rename-chat | part-1-chat | ✓ | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.template-page | part-1-chat | ✓ | ✓ | n/a | n/a | n/a | n/a | n/a | ✓ | n/a | ✓ |
@@ -138,7 +185,24 @@ Made by `qa_cases.py index`. Do not edit by hand.
 
 ## Features with no case
 
-- feat.chat-composer
+- feat.part-0-front-screens
+- feat.review-table-access
+- feat.review-table-assign
+- feat.review-table-chat
+- feat.review-table-chat-answers
+- feat.review-table-chat-changes
+- feat.review-table-columns
+- feat.review-table-comments
+- feat.review-table-documents
+- feat.review-table-filters
+- feat.review-table-lifecycle
+- feat.review-table-reading
+- feat.review-table-review
+- feat.review-table-screen
+- feat.review-table-share-and-export
+- feat.review-table-start
+- feat.review-table-templates
+- feat.review-tables-list
 - feat.part-3-templates-screens
 - feat.template-describe
 - feat.template-edit-with-chat

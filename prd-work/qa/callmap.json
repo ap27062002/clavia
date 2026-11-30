@@ -1,6 +1,6 @@
 {
- "made_at": "2026-11-29T09:47:15Z",
- "commit": "02fe48aca",
+ "made_at": "2026-11-30T12:11:00Z",
+ "commit": "2630b736b",
  "made_by": "qa_callmap.py",
  "transport": {
   "path": "/api/workflow/execute/node",
@@ -1800,7 +1800,7 @@
     "side",
     "title"
    ],
-   "automation_name": "Legal Intake | Change Deal Team",
+   "automation_name": null,
    "imported_by": [
     "app/src/data/intakeActions.ts"
    ],
@@ -1895,7 +1895,7 @@
     "side",
     "title"
    ],
-   "automation_name": "Legal Intake | Change Deal Team",
+   "automation_name": null,
    "imported_by": [
     "app/src/data/intakeActions.ts"
    ],
@@ -4237,7 +4237,8 @@
    "overridable": [
     "playbook_key",
     "change_note",
-    "by_member_key"
+    "by_member_key",
+    "link_name"
    ],
    "automation_name": "LB | playbook.publish",
    "imported_by": [
@@ -6696,12 +6697,13 @@
     "offset",
     "limit"
    ],
-   "automation_name": "Legal Intake | List Activity (gated)",
+   "automation_name": null,
    "imported_by": [
     "app/src/data/gatedReads.ts"
    ],
    "book_action_candidates": [
-    "legal-activity.legal-intake-add-note"
+    "legal-activity.legal-intake-add-note",
+    "legal-activity.legal-intake-change-deal-team"
    ]
   },
   "request-activity.list-by-contract": {
@@ -6837,12 +6839,13 @@
     "offset",
     "limit"
    ],
-   "automation_name": "Legal Intake | List Activity (gated)",
+   "automation_name": null,
    "imported_by": [
     "app/src/data/gatedReads.ts"
    ],
    "book_action_candidates": [
-    "legal-activity.legal-intake-add-note"
+    "legal-activity.legal-intake-add-note",
+    "legal-activity.legal-intake-change-deal-team"
    ]
   },
   "request-comment.add": {
@@ -8173,7 +8176,9 @@
    ],
    "automation_name": "Legal Document | Doc API",
    "imported_by": [
-    "app/src/data/intakeActions.ts"
+    "app/src/data/automationTypes.ts",
+    "app/src/data/intakeActions.ts",
+    "app/src/data/templateCall.ts"
    ],
    "book_action_candidates": [
     "legal-document.apply-suggestion",
@@ -8236,7 +8241,9 @@
    ],
    "automation_name": "Legal Document | Doc API",
    "imported_by": [
-    "app/src/data/intakeActions.ts"
+    "app/src/data/automationTypes.ts",
+    "app/src/data/intakeActions.ts",
+    "app/src/data/templateCall.ts"
    ],
    "book_action_candidates": [
     "legal-document.apply-suggestion",
@@ -13493,7 +13500,56 @@
    "binding": "LEGAL_DOCUMENT_SAVE_VERSION",
    "why": "never imported outside callables.ts: the app does not call it",
    "automation_name": "Legal Document | Save Version"
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_LIFT_OUT_JOINED_ASK",
+   "why": "imported by app/src/data/intakeActions.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": "Legal Intake | Lift Out Joined Ask"
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_TEMPLATE_READ",
+   "why": "imported by app/src/clavia/templates/api/publish.ts, app/src/clavia/templates/list/listRead.ts, app/src/clavia/templates/page/pageRead.ts, app/src/clavia/templates/page/publish/lookAgain.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "why": "imported by app/src/clavia/templates/api/editor.ts, app/src/clavia/templates/api/publish.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "why": "imported by app/src/clavia/templates/api/list.ts, app/src/clavia/templates/api/publish.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_TEMPLATE_DOC",
+   "why": "imported by app/src/clavia/templates/api/editorDoc.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_TEMPLATE_COMMENTS",
+   "why": "never imported outside callables.ts: the app does not call it",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_TEMPLATE_WORD",
+   "why": "imported by app/src/clavia/templates/api/word.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
   }
  ],
- "problems": []
+ "problems": [
+  "binding LEGAL_LIFT_OUT_JOINED_ASK is imported by app/src/data/intakeActions.ts but no callmap entry names it",
+  "binding LEGAL_TEMPLATE_READ is imported by app/src/clavia/templates/api/publish.ts, app/src/clavia/templates/list/listRead.ts, app/src/clavia/templates/page/pageRead.ts, app/src/clavia/templates/page/publish/lookAgain.ts but no callmap entry names it",
+  "binding LEGAL_TEMPLATE_CHANGE is imported by app/src/clavia/templates/api/editor.ts, app/src/clavia/templates/api/publish.ts but no callmap entry names it",
+  "binding LEGAL_TEMPLATE_MANAGE is imported by app/src/clavia/templates/api/list.ts, app/src/clavia/templates/api/publish.ts but no callmap entry names it",
+  "binding LEGAL_TEMPLATE_DOC is imported by app/src/clavia/templates/api/editorDoc.ts but no callmap entry names it",
+  "binding LEGAL_TEMPLATE_WORD is imported by app/src/clavia/templates/api/word.ts but no callmap entry names it"
+ ]
 }
