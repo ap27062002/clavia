@@ -7,9 +7,9 @@ Made by `qa_cases.py index`. Do not edit by hand.
 | feature | part | ui | flow | access | api | proofs (agreed) | steps | actions |
 |---|---|---|---|---|---|---|---|---|
 | feat.part-0-front-screens | part-0-front | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 |
-| feat.chat-ask | part-1-chat | 22 | 19 | 16 | 3 | 6/17 | 7 | 4 |
+| feat.chat-ask | part-1-chat | 23 | 20 | 16 | 3 | 6/17 | 7 | 4 |
 | feat.chat-canvas | part-1-chat | 13 | 16 | 15 | 1 | 0/35 | 16 | 15 |
-| feat.chat-composer | part-1-chat | 23 | 15 | 11 | 4 | 26/27 | 6 | 5 |
+| feat.chat-composer | part-1-chat | 28 | 21 | 13 | 4 | 40/40 | 6 | 5 |
 | feat.chat-flows | part-1-chat | 18 | 25 | 20 | 2 | 36/36 | 9 | 30 |
 | feat.chat-threads | part-1-chat | 29 | 17 | 15 | 8 | 8/9 | 4 | 2 |
 | feat.part-1-chat-screens | part-1-chat | 37 | 0 | 10 | 0 | 0/0 | 0 | 0 |
@@ -43,7 +43,7 @@ Made by `qa_cases.py index`. Do not edit by hand.
 | feat.template-review | part-3-templates | 0 | 0 | 0 | 0 | 58/59 | 12 | 10 |
 | feat.template-upload | part-3-templates | 0 | 0 | 0 | 0 | 42/43 | 5 | 7 |
 | feat.template-word-and-download | part-3-templates | 0 | 0 | 0 | 0 | 25/25 | 2 | 3 |
-| feat.templates-library | part-3-templates | 14 | 20 | 16 | 0 | 41/41 | 7 | 7 |
+| feat.templates-library | part-3-templates | 14 | 20 | 16 | 0 | 40/41 | 7 | 7 |
 | feat.templates-list | part-3-templates | 0 | 0 | 0 | 0 | 10/10 | 17 | 4 |
 | feat.use-template | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 1 | 3 |
 | feat.every-version-editable | part-4-requests | 13 | 14 | 25 | 27 | 0/0 | 6 | 6 |

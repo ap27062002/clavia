@@ -1,6 +1,6 @@
 {
- "made_at": "2026-11-30T12:10:53Z",
- "commit": "2630b736b",
+ "made_at": "2026-11-30T14:01:41Z",
+ "commit": "5067542c3",
  "features": [
   {
    "id": "feat.part-0-front-screens",
@@ -755,6 +755,7 @@
     "clavia/intake/RequestArtifact.tsx",
     "clavia/playbooks/PlaybookChatGate.tsx",
     "clavia/playbooks/playbookChat.ts",
+    "clavia/playbooks/playbookModel.ts",
     "clavia/playbooks/usePlaybookEditor.ts",
     "clavia/projects/ProjectPage.tsx",
     "clavia/screens/PlaybooksScreen.tsx",
@@ -779,7 +780,7 @@
     {
      "id": "feat.chat-composer.scope.one-bar",
      "in_or_out": "in",
-     "what": "the composer bar: Add, Tag, Improve Prompt, a gap, Dictate, Send, in that order, with no labels and a tooltip each; Send fixed at the right and nothing moving as the person types",
+     "what": "the composer bar: Add, Tag, Improve Prompt, a gap, Dictate, Send, in that order, with no labels and a tooltip each; Send fixed at the right and nothing moving as the person types. Since 2026-11-30 (Atlas LB-1562) the bar where Clavia's agent answers reads Add files, Add context, Improve Prompt, Save as prompt, the gap and Send; Dictate and the Auto model picker stay off it (pm:answers.md \"off for now\"), and the box grows to the PM's 168 pixels and then scrolls (pm:answers.md \"let it be kept similar to as PM.\")",
      "source": "pm:request-2026-11-28-chat-composer-and-prompts.md \"Send stays at the far right, and controls don't move while the user types.\""
     },
     {
@@ -797,13 +798,13 @@
     {
      "id": "feat.chat-composer.scope.source-picker",
      "in_or_out": "in",
-     "what": "the source picker behind View all: All, Web, Playbooks, Templates, Review tables and Artifacts, with documents, presentations, sheets and apps gathered under Artifacts",
+     "what": "the Add context window, opened by View all in the @ menu and by Add context on the bar: All, Playbooks, Templates, Review tables and Artifacts, with documents, presentations, sheets and apps gathered under Artifacts. No Web tab and no Projects tab (pm:answers.md \"Please update the PRD that web will not be part of that context menu.\"; pm:answers.md \"Don't have projects tab for now.\"); until 2026-11-30 the book had a Web tab, from the PRD",
      "source": "pm:request-2026-11-28-chat-composer-and-prompts.md \"Documents, presentations, sheets and apps are combined under Artifacts.\""
     },
     {
      "id": "feat.chat-composer.scope.inline-tagging",
      "in_or_out": "in",
-     "what": "typing @ to tag people and resources at the cursor, people in the thread first, two per kind under headings, the typed text mirrored as a search line, and a sticky View all",
+     "what": "typing @ to tag resources at the cursor, two per kind under headings, the typed text mirrored as a search line, and a sticky View all; the tag is a pill in the words. Since 2026-11-30 the chat box's @ menu lists no people and no Web (pm:answers.md \"at the rate menu should never have people. It is mistake in the prototype\")",
      "source": "pm:request-2026-11-28-chat-composer-and-prompts.md \"Typing @ opens a menu at the cursor, opening downward and kept on screen.\""
     },
     {
@@ -845,7 +846,7 @@
     {
      "id": "feat.chat-composer.scope.sharing",
      "in_or_out": "in",
-     "what": "the three scopes — Only me as the default, Restricted to named people, Everyone at the workspace — set from a row inside the same window, with a Who has access list naming the Owner and Can use, and the Restricted list kept when the scope goes back to Only me",
+     "what": "the three scopes — Only me as the default, Restricted to named people, Everyone at the workspace — set from a row inside the same window, with a Who has access list naming the Owner and each person by name and email (no Can use label since 2026-11-30, pm:answers.md \"OK\" on q.chat-composer-who-has-access-rows), and the Restricted list kept when the scope goes back to Only me",
      "source": "pm:request-2026-11-28-chat-composer-and-prompts.md \"Options: Only me (the default), Restricted (named people), Everyone at the workspace.\""
     },
     {
@@ -863,7 +864,7 @@
     {
      "id": "feat.chat-composer.scope.save-offer",
      "in_or_out": "in",
-     "what": "that nothing offers to save a prompt until a message is sent, and then a dismissable grey offer appears under it once per session, on the first message of at least 22 characters and 4 words that is not already in the library",
+     "what": "that, besides the Save as prompt button on the first-turn bar (pm:answers.md \"12 ok , also add in prd\"), nothing offers to save a prompt until a message is sent, and then a dismissable grey offer appears under it once per session, on the first message of at least 22 characters and 4 words that is not already in the library",
      "source": "pm:request-2026-11-28-chat-composer-and-prompts.md \"It appears once per session, on the first message of at least 22 characters and 4 words that isn't already in the library.\""
     },
     {
@@ -875,7 +876,7 @@
     {
      "id": "feat.chat-composer.scope.menus-and-keys",
      "in_or_out": "in",
-     "what": "that every menu opens downward and pins and scrolls when space is short, that tabs narrow a list rather than filters, that All comes first and shows a sample, that Escape steps back before it closes, and that arrow keys, Enter and Escape work in every list with no on-screen hints",
+     "what": "that every menu opens downward and pins and scrolls when space is short, that tabs narrow a list rather than filters, that All comes first and shows a sample (in the Add context window the three most recent of each kind, pm:answers.md \"So only the recent three items of each kind.\"), that Escape steps back before it closes, and that arrow keys, Enter and Escape work in every list with no on-screen hints",
      "source": "pm:request-2026-11-28-chat-composer-and-prompts.md \"Menus always open downward, pinning and scrolling when space is short.\""
     },
     {
@@ -1064,8 +1065,8 @@
      "last_run": "not run"
     },
     {
-     "id": "proof.tag-at-the-cursor-lists-thread-people-first-and-leaves-agents-out",
-     "status": "draft",
+     "id": "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out",
+     "status": "agreed",
      "last_run": "not run"
     },
     {
@@ -1122,10 +1123,84 @@
      "id": "proof.composer-long-names-and-many-chips-and-prompts-stay-inside-at-two-widths",
      "status": "agreed",
      "last_run": "not run"
+    },
+    {
+     "id": "proof.tag-a-picked-item-is-a-pill-in-the-words-and-a-file-a-chip-above",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.add-context-opens-the-window-with-five-tabs-and-three-of-each-on-all",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.add-context-search-stays-in-the-open-tab-and-the-confirm-counts",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.improve-a-rewrite-lands-as-returned-and-files-stay",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.save-as-prompt-shows-at-twenty-characters-and-opens-new-prompt",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.a-prompt-needs-a-name-and-write-with-ai-leaves-it-empty",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.the-prompt-window-turns-over-and-escape-steps-back",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.each-prompt-change-says-so-in-a-toast",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.tag-another-box-lists-the-threads-people-first",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.tag-backspace-takes-a-whole-pill-in-one-press",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.add-context-escape-clears-the-search-then-closes",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.add-context-every-kind-is-listed-newest-first-on-every-tab",
+     "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.composer-backspace-in-an-empty-box-takes-off-the-newest-chip",
+     "status": "agreed",
+     "last_run": "not run"
     }
    ],
-   "proto_files": [],
-   "fe_files": []
+   "proto_files": [
+    "chat-input-v1/chat-input.html"
+   ],
+   "fe_files": [
+    "clavia/chat/Composer.tsx",
+    "clavia/chat/SourcePicker.tsx",
+    "clavia/chat/input/RichInput.tsx",
+    "clavia/chat/input/richDoc.ts",
+    "clavia/chat/prompts/PromptEditor.tsx",
+    "clavia/chat/tagSources.ts"
+   ]
   },
   {
    "id": "feat.chat-flows",
@@ -7634,8 +7709,8 @@
     {
      "id": "feat.template-word-and-download.scope.open-in-word",
      "in_or_out": "in",
-     "what": "Open in Word works as in Intake: through the company's one SharePoint connection the template's Word file is made once and reused, in the one shared library folder, and while it is open the page in Clavia follows the changes. With no editor connected it falls back to a download. It writes opened in Word in Activity",
-     "source": "pm:request-2026-11-26-templates.md \"Works **as in Intake**: through the company's one SharePoint connection\" · pm:request-2026-11-26-templates.md \"With no editor connected, it falls back to a download.\""
+     "what": "Open in Word works as in Intake: through the company's one SharePoint connection the template's Word file is made once and reused, in the one shared library folder, and while it is open the page in Clavia follows the changes. It is offered only in Word mode; with no SharePoint connected it never falls back to a download, and nudges the person to sign in to SharePoint (dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle). It writes opened in Word in Activity",
+     "source": "pm:request-2026-11-26-templates.md \"Works **as in Intake**: through the company's one SharePoint connection\" · pm:answers.md \"Edit in Word: edited in Word; Open in Word always opens Word, and if SharePoint is not connected the person is nudged to sign in to SharePoint.\""
     },
     {
      "id": "feat.template-word-and-download.scope.editing-and-reviewing",
@@ -7652,7 +7727,7 @@
     {
      "id": "feat.template-word-and-download.scope.download",
      "in_or_out": "in",
-     "what": "Download from the row ⋯ and as Open in Word's fallback: a .docx with placeholders in the template's style. The owner, Legal Admins and Editors get the draft; everyone else the published version",
+     "what": "Download from the row ⋯ (Open in Word no longer falls back to it, dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle): a .docx with placeholders in the template's style. The owner, Legal Admins and Editors get the draft; everyone else the published version",
      "source": "pm:request-2026-11-26-templates.md \"The owner, Legal Admins and Editors get the draft; everyone else the published version.\""
     },
     {
@@ -7855,7 +7930,7 @@
     {
      "id": "feat.templates-library.scope.edit-in-word-or-in-clavia",
      "in_or_out": "in",
-     "what": "one company setting in Settings › Templates, set by a Legal Admin, for every template: Word mode, where the template's content in Clavia (wording, fields, placeholders, suggestions) is read only for everyone and is changed in Word (a name typed in brackets there makes a field when it syncs) or by asking Clavia in the chat, its changes syncing live into an open Word file, while Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work in Clavia (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia); or Clavia mode, where the template is edited in a native .docx editor of Clavia's own with Word's main features, and everything can be done in the template itself or through the chat, and Open in Word becomes Download (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features); in both modes the owner, Legal Admins and Editors change the draft directly; Clavia mode holds until a Legal Admin picks Word, and Word mode needs the company's SharePoint connection (legal-intake-settings.set-template-edit-mode, dec.2026-11-27.templates-are-edited-in-word-or-in-clavia)",
+     "what": "one company setting in Settings › Templates, set by a Legal Admin, for every template: Word mode, where the template's content in Clavia (wording, fields, placeholders, suggestions) is read only for everyone and is changed in Word (a name typed in brackets there makes a field when it syncs) or by asking Clavia in the chat, its changes syncing live into an open Word file, while Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work in Clavia (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia); or Clavia mode, where the template is edited in a native .docx editor of Clavia's own with Word's main features, and everything can be done in the template itself or through the chat, and there is no Open in Word button at all (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features, dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle); the template's Word file is kept in Clavia in both modes, and while SharePoint is down in Word mode the content stays read only in Clavia; in both modes the owner, Legal Admins and Editors change the draft directly; Clavia mode holds until a Legal Admin picks Word, and Word mode needs the company's SharePoint connection (legal-intake-settings.set-template-edit-mode, dec.2026-11-27.templates-are-edited-in-word-or-in-clavia)",
      "source": "pm:request-2026-11-26-templates.md \"in settings we would have the option to either edit in word or in Clavia. Both can never be done, so that solves a few problem.\" · pm:request-2026-11-26-templates.md \"Settings › Templates, set by a Legal Admin, for every template.\" · pm:request-2026-11-26-templates.md \"If Clavia - then there would be native docx editor which would have all major functionalities from word, and everything can be don through the artefact or the chat via agent.\" · pm:request-2026-11-26-templates.md \"If word - then adding tags / placeholder inside clavia wont be possible through artefacts, basically no changes in the clavia artefaxct. But we can still change using the chat via agent.. so thats fine\" · pm:request-2026-11-26-templates.md \"in Word mode the template's content in Clavia (wording, fields, placeholders, suggestions) is read only\" · pm:request-2026-11-26-templates.md \"Publish, Versions (view and restore), Share, Archive, Restore, Delete, Clone, Download, comments and the Details tab still work\" · pm:request-2026-11-26-templates.md \"content changes are made in Word or by asking Clavia in the chat.\" · pm:request-2026-11-26-templates.md \"a name typed in brackets in Word makes a field when it syncs; in Clavia a field comes through the chat (Clavia), not the template's own controls.\""
     },
     {
@@ -8254,7 +8329,7 @@
     },
     {
      "id": "proof.list-the-one-off-move-lists-first-and-makes-one-moved-version",
-     "status": "agreed",
+     "status": "draft",
      "last_run": "not run"
     }
    ],
@@ -14690,6 +14765,7 @@
     "clavia/chat/ThreadScreen.tsx",
     "clavia/chat/chatStore.ts",
     "clavia/playbooks/PlaybookChatGate.tsx",
+    "clavia/playbooks/playbookModel.ts",
     "clavia/playbooks/usePlaybookEditor.ts",
     "clavia/projects/ProjectPage.tsx",
     "clavia/screens/PlaybooksScreen.tsx",
@@ -15928,7 +16004,9 @@
     }
    ],
    "ripple": [],
-   "fe_files": []
+   "fe_files": [
+    "clavia/chat/Composer.tsx"
+   ]
   },
   {
    "id": "chat-thread.build-a-deal-review-pack",
@@ -16424,6 +16502,10 @@
     {
      "id": "chat-thread.improve-an-ask.r.a-rewrite-is-five-parts-as-prose",
      "title": "A rewrite is context, legal task, audience, instructions and output format, written as prose with no headers"
+    },
+    {
+     "id": "chat-thread.improve-an-ask.r.a-rewrite-lands-as-it-is-returned",
+     "title": "A rewrite fills the box as it comes back; attached files stay, and a pill stays only when the person had it"
     }
    ],
    "other_cases": [
@@ -17342,7 +17424,31 @@
    "rules": [
     {
      "id": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
-     "title": "Typing @ opens a menu at the cursor whose first rows are the people in this thread, and Agents and Skills are not in it"
+     "title": "Typing @ opens a menu at the cursor: no people in the New Chat box, the thread's people first in every other box, and never Web, Agents, Skills or Projects"
+    },
+    {
+     "id": "chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words",
+     "title": "A tagged item is a pill inside the words, at the cursor; only an attached file sits above the box"
+    },
+    {
+     "id": "chat-thread.tag-in-an-ask.r.backspace-takes-a-whole-pill",
+     "title": "Backspace just after a pill in the words takes the whole pill off in one press"
+    },
+    {
+     "id": "chat-thread.tag-in-an-ask.r.add-context-opens-the-add-context-window",
+     "title": "Add context on the bar opens the Add context window, not the @ menu"
+    },
+    {
+     "id": "chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked",
+     "title": "The Add context window has five tabs, All shows the three newest of each kind, search stays in the open tab, and Add to chat counts what is picked"
+    },
+    {
+     "id": "chat-thread.tag-in-an-ask.r.every-kind-is-listed-newest-first",
+     "title": "In the Add context window and the @ menu every kind's items are listed newest first, on every tab"
+    },
+    {
+     "id": "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag",
+     "title": "Web is not a kind in the @ menu or the Add context window; Web search is a tool in the + menu only"
     }
    ],
    "other_cases": [
@@ -17374,7 +17480,7 @@
     {
      "id": "chat-thread.tag-in-an-ask.k.empty-input",
      "case": "empty-input",
-     "answer": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out"
+     "answer": "chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked"
     },
     {
      "id": "chat-thread.tag-in-an-ask.k.deleted-link",
@@ -17383,7 +17489,13 @@
     }
    ],
    "ripple": [],
-   "fe_files": []
+   "fe_files": [
+    "clavia/chat/Composer.tsx",
+    "clavia/chat/SourcePicker.tsx",
+    "clavia/chat/input/RichInput.tsx",
+    "clavia/chat/input/richDoc.ts",
+    "clavia/chat/tagSources.ts"
+   ]
   },
   {
    "id": "chat-thread.template-thread",
@@ -17555,6 +17667,22 @@
     {
      "id": "chat-thread.use-the-prompt-library.r.a-shared-prompt-says-what-the-reader-could-not-reach",
      "title": "A reply to a shared prompt names what the reader could not open, and why"
+    },
+    {
+     "id": "chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words",
+     "title": "Save as prompt shows after Improve Prompt once the box holds 20 characters, and opens New prompt with the box's words"
+    },
+    {
+     "id": "chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name",
+     "title": "Create and Save stay greyed until the Name holds text, and no name is made up"
+    },
+    {
+     "id": "chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing",
+     "title": "One prompt window creates and edits, its share control turns the same window over, and Escape steps back"
+    },
+    {
+     "id": "chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast",
+     "title": "A create, a save, a pin, an unpin and Write or Edit with AI each say so in a toast"
     }
    ],
    "other_cases": [
@@ -17611,7 +17739,7 @@
     {
      "id": "chat-thread.use-the-prompt-library.k.empty-input",
      "case": "empty-input",
-     "answer": "chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy"
+     "answer": "chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name"
     },
     {
      "id": "chat-thread.use-the-prompt-library.k.deleted-link",
@@ -17620,7 +17748,9 @@
     }
    ],
    "ripple": [],
-   "fe_files": []
+   "fe_files": [
+    "clavia/chat/prompts/PromptEditor.tsx"
+   ]
   },
   {
    "id": "chat-thread.write-a-memo-on-a-document",
@@ -25480,7 +25610,7 @@
     },
     {
      "id": "legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint",
-     "title": "Word mode needs the SharePoint connection"
+     "title": "Word mode needs the SharePoint connection, and a dropped connection leaves the content read only"
     },
     {
      "id": "legal-intake-settings.set-template-edit-mode.r.two-admins-and-a-failed-save",
@@ -50568,7 +50698,7 @@
     },
     {
      "id": "legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode",
-     "title": "Open in Word in Word mode, Download in Clavia mode"
+     "title": "Open in Word in Word mode, no Open in Word button at all in Clavia mode"
     },
     {
      "id": "legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection",
@@ -50587,8 +50717,8 @@
      "title": "While it is open in Word, the page follows the changes"
     },
     {
-     "id": "legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download",
-     "title": "With no editor connected, Open in Word falls back to a download"
+     "id": "legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in",
+     "title": "With no SharePoint connected, Open in Word asks the person to sign in to SharePoint"
     },
     {
      "id": "legal-template.open-in-editor.r.the-fallback-writes-no-activity-line",
@@ -61873,14 +62003,19 @@
      "answer": "no action: opened the Apps cascade. The count beside it is the number of toggles that happen to be on in this one box"
     },
     {
+     "id": "screen.composer.at-menu",
+     "words": "",
+     "answer": "chat-thread.tag-in-an-ask"
+    },
+    {
      "id": "screen.composer.backspace-eats-pill",
      "words": "",
-     "answer": "no action: drops the chip added last, a pill, a source or a file (dec.2026-11-29.backspace-takes-off-the-chip-added-last). Nothing is sent and nothing is stored"
+     "answer": "no action: takes off only the chip added last in the row above the box, whatever its kind; a tag is a pill in the words, not a chip there, so the words and the pills in them are left as they are (chat-thread.attach-context.r.every-attachment-is-the-same-chip, dec.2026-11-29.backspace-takes-off-the-chip-added-last). Nothing is sent and nothing is stored"
     },
     {
      "id": "screen.composer.box",
      "words": "",
-     "answer": "no action: a text area. The words are held in it until it is sent, and nothing is stored on the way. It starts at one line, or at the height its host gives it (New Chat's greeting box, Projects, a new playbook), and grows with each line up to 168 pixels, then scrolls inside itself, in every place that draws it, the same as the request page's Ask about box (screen.request-page.ask-clavia) (Atlas LB-920). Until Atlas LB-920 only the box docked under a conversation grew; every other one kept its height and scrolled from the first extra line. For a while under Atlas LB-920 every box grew to 384 pixels or 40% of the window, whichever was smaller, which the PM found too tall"
+     "answer": "no action: a text area. The words are held in it until it is sent, and nothing is stored on the way. It starts at one line, or at the height its host gives it (Projects, a new playbook; New Chat's greeting box starts at one line too, dec.2026-11-29.new-chat-box-holds-one-line), and grows with each line up to 168 pixels, then scrolls inside itself, in every place that draws it, the same as the request page's Ask about box (screen.request-page.ask-clavia) (Atlas LB-920; Atlas LB-1409: the empty box is one text line with the buttons row under it, as Claude's chat box); the chat input prototype's taller box was not taken (pm:answers.md \"let it be kept similar to as PM.\"). Until Atlas LB-920 only the box docked under a conversation grew; every other one kept its height and scrolled from the first extra line. For a while under Atlas LB-920 every box grew to 384 pixels or 40% of the window, whichever was smaller, which the PM found too tall"
     },
     {
      "id": "screen.composer.cascade-pick",
@@ -61978,7 +62113,37 @@
      "answer": "no action: opens the Projects cascade"
     },
     {
+     "id": "screen.composer.prompt-delete",
+     "words": "",
+     "answer": "chat-thread.use-the-prompt-library"
+    },
+    {
+     "id": "screen.composer.prompt-people",
+     "words": "",
+     "answer": "chat-thread.use-the-prompt-library"
+    },
+    {
+     "id": "screen.composer.prompt-row",
+     "words": "",
+     "answer": "chat-thread.use-the-prompt-library"
+    },
+    {
+     "id": "screen.composer.prompt-save",
+     "words": "",
+     "answer": "chat-thread.use-the-prompt-library"
+    },
+    {
+     "id": "screen.composer.prompt-share",
+     "words": "",
+     "answer": "chat-thread.use-the-prompt-library"
+    },
+    {
      "id": "screen.composer.prompts",
+     "words": "",
+     "answer": "chat-thread.use-the-prompt-library"
+    },
+    {
+     "id": "screen.composer.save-as-prompt",
      "words": "",
      "answer": "chat-thread.use-the-prompt-library"
     },
@@ -61991,6 +62156,16 @@
      "id": "screen.composer.skills",
      "words": "",
      "answer": "no action: opens the Skills cascade of the Projects ask box's own written list"
+    },
+    {
+     "id": "screen.composer.source-confirm",
+     "words": "",
+     "answer": "chat-thread.tag-in-an-ask"
+    },
+    {
+     "id": "screen.composer.source-window",
+     "words": "",
+     "answer": "chat-thread.tag-in-an-ask"
     },
     {
      "id": "screen.composer.tag",
@@ -62031,6 +62206,7 @@
     "long-content": "proof.new-chat-composer-stays-one-row-at-two-widths; proof.composer-long-names-and-many-chips-and-prompts-stay-inside-at-two-widths"
    },
    "proto_files": [
+    "chat-input-v1/chat-input.html",
     "src/app.js",
     "src/template-new.js"
    ],
@@ -62041,9 +62217,12 @@
     "clavia/artifact/ArtifactViewer.tsx",
     "clavia/chat/Composer.tsx",
     "clavia/chat/RenameChatDialog.tsx",
+    "clavia/chat/SourcePicker.tsx",
     "clavia/chat/ThreadScreen.tsx",
     "clavia/chat/Trace.tsx",
     "clavia/chat/chatStart.ts",
+    "clavia/chat/prompts/savePromptRules.ts",
+    "clavia/chat/prompts/sharing.ts",
     "clavia/clavia.css",
     "clavia/history/chatRowActions.tsx",
     "clavia/home/HomeScreen.tsx",
@@ -72967,8 +73146,10 @@
   "chat-thread.improve-an-ask.k.deleted-link": "prd/part-1-chat/chat-thread/improve-an-ask.md",
   "chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why": "prd/part-1-chat/chat-thread/improve-an-ask.md",
   "chat-thread.improve-an-ask.r.a-rewrite-is-five-parts-as-prose": "prd/part-1-chat/chat-thread/improve-an-ask.md",
+  "chat-thread.improve-an-ask.r.a-rewrite-lands-as-it-is-returned": "prd/part-1-chat/chat-thread/improve-an-ask.md",
   "chat-thread.improve-an-ask.x.an-empty-box-is-told-to-write-first": "prd/part-1-chat/chat-thread/improve-an-ask.md",
   "chat-thread.improve-an-ask.x.a-rough-line-becomes-five-parts": "prd/part-1-chat/chat-thread/improve-an-ask.md",
+  "chat-thread.improve-an-ask.x.a-rewrite-drops-a-pill-and-keeps-the-files": "prd/part-1-chat/chat-thread/improve-an-ask.md",
   "chat-thread.playbook-thread": "prd/part-1-chat/chat-thread/playbook-thread.md",
   "chat-thread.playbook-thread~chat-thread.l.playbook": "prd/part-1-chat/chat-thread/playbook-thread.md",
   "chat-thread.playbook-thread~obj-lb-playbook.l.chat": "prd/part-1-chat/chat-thread/playbook-thread.md",
@@ -73169,7 +73350,16 @@
   "chat-thread.tag-in-an-ask.k.empty-input": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
   "chat-thread.tag-in-an-ask.k.deleted-link": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
   "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.r.backspace-takes-a-whole-pill": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.r.add-context-opens-the-add-context-window": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.r.every-kind-is-listed-newest-first": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
   "chat-thread.tag-in-an-ask.x.a-tag-replaces-what-was-typed": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.x.add-context-picks-two-playbooks": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.x.another-box-lists-the-threads-people-first": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+  "chat-thread.tag-in-an-ask.x.backspace-takes-the-pill-whole": "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
   "chat-thread.template-thread": "prd/part-1-chat/chat-thread/template-thread.md",
   "chat-thread.template-thread~legal-template.l.conversation": "prd/part-1-chat/chat-thread/template-thread.md",
   "chat-thread.template-thread~chat-turn.s.running": "prd/part-1-chat/chat-thread/template-thread.md",
@@ -73223,6 +73413,10 @@
   "chat-thread.use-the-prompt-library.t.who-has-access": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.t.nobody-yet": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.t.house-delete": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.t.own-delete": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.t.delete-toast": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.t.toasts": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.t.who-can-use": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.r.using-a-prompt-selects-its-first-placeholder": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
@@ -73230,6 +73424,11 @@
   "chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.r.a-shared-prompt-says-what-the-reader-could-not-reach": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+  "chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.x.a-prompt-opens-with-its-first-blank-selected": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.x.a-house-prompt-is-edited-into-a-copy": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
   "chat-thread.use-the-prompt-library.x.a-reader-may-use-a-shared-prompt-and-not-change-it": "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
@@ -73751,6 +73950,25 @@
   "q.chat-composer-cost-in-numbers": "prd/part-1-chat/feature-chat-composer.md",
   "q.chat-composer-who-may-replace-a-house-prompt-for-everyone": "prd/part-1-chat/feature-chat-composer.md",
   "q.chat-composer-bar-labels": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-tags-inline-or-chips": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-improve-lands-as-returned": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-box-height": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-at-menu-lists-people": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-add-context-opens-the-source-window": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-add-context-confirm-words": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-add-context-search-scope": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-add-context-projects-tab": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-add-context-all-tab": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-save-as-prompt-button": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-a-prompt-needs-a-name": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-who-has-access-rows": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-delete-card-words": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-prompt-toasts": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-dictate-and-model-picker": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-web-in-add-context": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-at-menu-people-in-other-boxes": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-write-with-ai-fills-the-name": "prd/part-1-chat/feature-chat-composer.md",
+  "q.chat-composer-items-newest-first": "prd/part-1-chat/feature-chat-composer.md",
   "feat.chat-flows": "prd/part-1-chat/feature-chat-flows.md",
   "feat.chat-flows.scope.one-surface": "prd/part-1-chat/feature-chat-flows.md",
   "feat.chat-flows.scope.three-flows": "prd/part-1-chat/feature-chat-flows.md",
@@ -80788,6 +81006,7 @@
   "legal-template.download.x.matt-downloads-the-draft": "prd/part-3-templates/legal-template/download.md",
   "legal-template.download.x.lena-and-a-new-draft": "prd/part-3-templates/legal-template/download.md",
   "q.legal-template-download-open-points": "prd/part-3-templates/legal-template/download.md",
+  "q.legal-template-a-download-on-the-template-page-in-clavia-mode": "prd/part-3-templates/legal-template/download.md",
   "legal-template.edit-with-chat-answer-other-asks": "prd/part-3-templates/legal-template/edit-with-chat-answer-other-asks.md",
   "legal-template.edit-with-chat-answer-other-asks.k.part-done": "prd/part-3-templates/legal-template/edit-with-chat-answer-other-asks.md",
   "legal-template.edit-with-chat-answer-other-asks.k.empty-input": "prd/part-3-templates/legal-template/edit-with-chat-answer-other-asks.md",
@@ -81079,12 +81298,12 @@
   "legal-template.open-in-editor.r.who-may-and-in-which-mode": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.a-commenter-is-not-offered-open-in-word": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode": "prd/part-3-templates/legal-template/open-in-editor.md",
-  "legal-template.open-in-editor.x.clavia-mode-offers-download": "prd/part-3-templates/legal-template/open-in-editor.md",
+  "legal-template.open-in-editor.x.clavia-mode-has-no-open-in-word": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.the-library-folder-is-made-once": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.a-templates-file-is-made-once": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.the-page-follows-word": "prd/part-3-templates/legal-template/open-in-editor.md",
-  "legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download": "prd/part-3-templates/legal-template/open-in-editor.md",
+  "legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.the-fallback-writes-no-activity-line": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.not-for-a-read-only-template": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.r.whose-marks-the-word-file-holds": "prd/part-3-templates/legal-template/open-in-editor.md",
@@ -81094,7 +81313,7 @@
   "legal-template.open-in-editor.x.grace-opens-the-nda-first": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.x.roger-joins-graces-file": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.x.roger-watches-grace-in-word": "prd/part-3-templates/legal-template/open-in-editor.md",
-  "legal-template.open-in-editor.x.no-sharepoint-downloads": "prd/part-3-templates/legal-template/open-in-editor.md",
+  "legal-template.open-in-editor.x.no-sharepoint-asks-to-sign-in": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.x.old-msa-has-no-open-in-word": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.x.matt-and-ana-review-in-word": "prd/part-3-templates/legal-template/open-in-editor.md",
   "legal-template.open-in-editor.x.a-tracked-change-reaches-clavia-live": "prd/part-3-templates/legal-template/open-in-editor.md",
@@ -83905,6 +84124,8 @@
   "legal-request.x.another-template-goes-ahead": "prd/part-4-requests/legal-request/00-about.md",
   "legal-request.r.the-request-page-loads-the-request-first": "prd/part-4-requests/legal-request/00-about.md",
   "legal-request.x.a-link-to-rq-1052-opens-it": "prd/part-4-requests/legal-request/00-about.md",
+  "legal-request.r.the-page-reads-again-when-it-comes-back-into-view": "prd/part-4-requests/legal-request/00-about.md",
+  "legal-request.x.a-note-posted-in-another-tab-shows": "prd/part-4-requests/legal-request/00-about.md",
   "legal-request.r.the-requester-view-waits-for-who-is-looking": "prd/part-4-requests/legal-request/00-about.md",
   "legal-request.x.roger-opens-his-link": "prd/part-4-requests/legal-request/00-about.md",
   "legal-request.r.the-requester-view-names-the-company": "prd/part-4-requests/legal-request/00-about.md",
@@ -84082,6 +84303,8 @@
   "q.legal-request-is-the-business-team-the-deal-team": "prd/part-4-requests/legal-request/00-about.md",
   "q.legal-request-what-sharing-a-request-with-a-lawyer-means": "prd/part-4-requests/legal-request/00-about.md",
   "q.legal-request-the-form-before-its-templates-are-read": "prd/part-4-requests/legal-request/00-about.md",
+  "q.legal-request-what-a-failed-re-read-on-return-shows": "prd/part-4-requests/legal-request/00-about.md",
+  "q.legal-request-unsaved-words-when-the-page-reads-again": "prd/part-4-requests/legal-request/00-about.md",
   "legal-request.answer-an-edited-post": "prd/part-4-requests/legal-request/answer-an-edited-post.md",
   "legal-request.answer-an-edited-post.k.same-time": "prd/part-4-requests/legal-request/answer-an-edited-post.md",
   "legal-request.answer-an-edited-post.k.copy": "prd/part-4-requests/legal-request/answer-an-edited-post.md",
@@ -88454,7 +88677,7 @@
   "proof.improve-keeps-the-persons-own-ask-the-picked-web-source-and-every-chip": "prd/proofs.md",
   "proof.improve-keeps-a-long-review-asks-list-and-its-kinds-steps": "prd/proofs.md",
   "proof.improve-while-dictating-shakes-and-during-an-upload-rewrites": "prd/proofs.md",
-  "proof.tag-at-the-cursor-lists-thread-people-first-and-leaves-agents-out": "prd/proofs.md",
+  "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out": "prd/proofs.md",
   "proof.library-a-pinned-prompt-fills-the-box-and-selects-its-first-placeholder": "prd/proofs.md",
   "proof.library-editing-a-house-prompt-saves-the-persons-own-copy-in-its-place": "prd/proofs.md",
   "proof.library-a-restricted-prompt-is-set-in-one-window-and-shared-to-use-only": "prd/proofs.md",
@@ -88466,6 +88689,19 @@
   "proof.journey-grace-reuses-her-pinned-prompt-in-a-later-session": "prd/proofs.md",
   "proof.composer-a-running-reply-keeps-drawing-while-the-box-is-used": "prd/proofs.md",
   "proof.composer-long-names-and-many-chips-and-prompts-stay-inside-at-two-widths": "prd/proofs.md",
+  "proof.tag-a-picked-item-is-a-pill-in-the-words-and-a-file-a-chip-above": "prd/proofs.md",
+  "proof.add-context-opens-the-window-with-five-tabs-and-three-of-each-on-all": "prd/proofs.md",
+  "proof.add-context-search-stays-in-the-open-tab-and-the-confirm-counts": "prd/proofs.md",
+  "proof.improve-a-rewrite-lands-as-returned-and-files-stay": "prd/proofs.md",
+  "proof.save-as-prompt-shows-at-twenty-characters-and-opens-new-prompt": "prd/proofs.md",
+  "proof.a-prompt-needs-a-name-and-write-with-ai-leaves-it-empty": "prd/proofs.md",
+  "proof.the-prompt-window-turns-over-and-escape-steps-back": "prd/proofs.md",
+  "proof.each-prompt-change-says-so-in-a-toast": "prd/proofs.md",
+  "proof.tag-another-box-lists-the-threads-people-first": "prd/proofs.md",
+  "proof.tag-backspace-takes-a-whole-pill-in-one-press": "prd/proofs.md",
+  "proof.add-context-escape-clears-the-search-then-closes": "prd/proofs.md",
+  "proof.add-context-every-kind-is-listed-newest-first-on-every-tab": "prd/proofs.md",
+  "proof.composer-backspace-in-an-empty-box-takes-off-the-newest-chip": "prd/proofs.md",
   "proof.tpl-intake-fills-matching-blanks-and-leaves-an-empty-one-bracketed": "prd/proofs.md",
   "proof.tpl-a-double-braces-template-drafts-filled-and-empty-fields-in-its-style": "prd/proofs.md",
   "proof.template-comment-on-selected-words": "prd/proofs.md",
@@ -88893,6 +89129,7 @@
   "proof.playbook-a-real-delete-writes-one-history-row-of-ids": "prd/proofs.md",
   "proof.playbook-a-restore-writes-one-history-row-of-ids": "prd/proofs.md",
   "proof.a-cancelled-request-shows-one-line": "prd/proofs.md",
+  "proof.the-page-reads-again-on-return": "prd/proofs.md",
   "book.screens-part-1-chat": "prd/screens/part-1-chat.md",
   "screen.bot-turn.artifact-card": "prd/screens/part-1-chat.md",
   "screen.bot-turn.clause-chip": "prd/screens/part-1-chat.md",
@@ -88908,10 +89145,19 @@
   "screen.canvas.route-change": "prd/screens/part-1-chat.md",
   "screen.canvas.version-pick": "prd/screens/part-1-chat.md",
   "screen.composer.add": "prd/screens/part-1-chat.md",
+  "screen.composer.at-menu": "prd/screens/part-1-chat.md",
   "screen.composer.enter": "prd/screens/part-1-chat.md",
   "screen.composer.improve": "prd/screens/part-1-chat.md",
+  "screen.composer.prompt-delete": "prd/screens/part-1-chat.md",
+  "screen.composer.prompt-people": "prd/screens/part-1-chat.md",
+  "screen.composer.prompt-row": "prd/screens/part-1-chat.md",
+  "screen.composer.prompt-save": "prd/screens/part-1-chat.md",
+  "screen.composer.prompt-share": "prd/screens/part-1-chat.md",
   "screen.composer.prompts": "prd/screens/part-1-chat.md",
+  "screen.composer.save-as-prompt": "prd/screens/part-1-chat.md",
   "screen.composer.send": "prd/screens/part-1-chat.md",
+  "screen.composer.source-confirm": "prd/screens/part-1-chat.md",
+  "screen.composer.source-window": "prd/screens/part-1-chat.md",
   "screen.composer.tag": "prd/screens/part-1-chat.md",
   "screen.composer.upload-file": "prd/screens/part-1-chat.md",
   "screen.confirm-delete-clause.delete": "prd/screens/part-1-chat.md",
@@ -91423,6 +91669,7 @@
   "dec.2026-11-29.a-paste-over-the-limit-is-refused": "prd/decisions/dec.2026-11-29.a-paste-over-the-limit-is-refused.md",
   "dec.2026-11-29.a-playbook-download-is-a-docx": "prd/decisions/dec.2026-11-29.a-playbook-download-is-a-docx.md",
   "dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list": "prd/decisions/dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list.md",
+  "dec.2026-11-29.a-read-only-playbook-shows-its-version": "prd/decisions/dec.2026-11-29.a-read-only-playbook-shows-its-version.md",
   "dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask": "prd/decisions/dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask.md",
   "dec.2026-11-29.a-template-owner-with-no-name-reads-unknown-user": "prd/decisions/dec.2026-11-29.a-template-owner-with-no-name-reads-unknown-user.md",
   "dec.2026-11-29.a-template-version-is-its-own-row": "prd/decisions/dec.2026-11-29.a-template-version-is-its-own-row.md",
@@ -91434,8 +91681,12 @@
   "dec.2026-11-29.legal-template-list-old-columns-and-their-readers": "prd/decisions/dec.2026-11-29.legal-template-list-old-columns-and-their-readers.md",
   "dec.2026-11-29.legal-template-list-old-stored-rows": "prd/decisions/dec.2026-11-29.legal-template-list-old-stored-rows.md",
   "dec.2026-11-29.legal-template-list-open-view-grant": "prd/decisions/dec.2026-11-29.legal-template-list-open-view-grant.md",
+  "dec.2026-11-29.legal-template-list-owner-of-old-rows": "prd/decisions/dec.2026-11-29.legal-template-list-owner-of-old-rows.md",
   "dec.2026-11-29.legal-template-list-seed-screens": "prd/decisions/dec.2026-11-29.legal-template-list-seed-screens.md",
+  "dec.2026-11-29.legal-template-list-use-template-for-non-legal": "prd/decisions/dec.2026-11-29.legal-template-list-use-template-for-non-legal.md",
+  "dec.2026-11-29.legal-template-list-what-a-published-only-viewer-sees": "prd/decisions/dec.2026-11-29.legal-template-list-what-a-published-only-viewer-sees.md",
   "dec.2026-11-29.legal-template-list-which-read-serves-the-list": "prd/decisions/dec.2026-11-29.legal-template-list-which-read-serves-the-list.md",
+  "dec.2026-11-29.new-chat-box-holds-one-line": "prd/decisions/dec.2026-11-29.new-chat-box-holds-one-line.md",
   "dec.2026-11-29.new-chat-frame-loader-says-opening-the-chat": "prd/decisions/dec.2026-11-29.new-chat-frame-loader-says-opening-the-chat.md",
   "dec.2026-11-29.one-named-research-service": "prd/decisions/dec.2026-11-29.one-named-research-service.md",
   "dec.2026-11-29.opening-a-document-keeps-the-lists-place": "prd/decisions/dec.2026-11-29.opening-a-document-keeps-the-lists-place.md",
@@ -91462,12 +91713,14 @@
   "dec.2026-11-29.the-decided-bar-reaches-every-box": "prd/decisions/dec.2026-11-29.the-decided-bar-reaches-every-box.md",
   "dec.2026-11-29.the-model-sees-only-what-the-person-may-open": "prd/decisions/dec.2026-11-29.the-model-sees-only-what-the-person-may-open.md",
   "dec.2026-11-29.the-playbook-chats-header-opens-its-playbook": "prd/decisions/dec.2026-11-29.the-playbook-chats-header-opens-its-playbook.md",
+  "dec.2026-11-29.the-request-page-reads-again-when-it-comes-back-into-view": "prd/decisions/dec.2026-11-29.the-request-page-reads-again-when-it-comes-back-into-view.md",
   "dec.2026-11-29.the-skill-boxes-show-their-length": "prd/decisions/dec.2026-11-29.the-skill-boxes-show-their-length.md",
   "dec.2026-11-29.the-template-share-list-is-the-chat-share": "prd/decisions/dec.2026-11-29.the-template-share-list-is-the-chat-share.md",
   "dec.2026-11-29.the-url-copy-says-when-it-cannot-reach-the-clipboard": "prd/decisions/dec.2026-11-29.the-url-copy-says-when-it-cannot-reach-the-clipboard.md",
   "dec.2026-11-29.the-word-file-is-the-draft-wording": "prd/decisions/dec.2026-11-29.the-word-file-is-the-draft-wording.md",
   "dec.2026-11-29.the-zip-reads-the-whole-group": "prd/decisions/dec.2026-11-29.the-zip-reads-the-whole-group.md",
   "dec.2026-11-29.use-template-load-and-cost": "prd/decisions/dec.2026-11-29.use-template-load-and-cost.md",
+  "dec.2026-11-29.version-rows-name-their-author": "prd/decisions/dec.2026-11-29.version-rows-name-their-author.md",
   "dec.2026-11-30.a-better-copy-stays-in-the-table": "prd/decisions/dec.2026-11-30.a-better-copy-stays-in-the-table.md",
   "dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows": "prd/decisions/dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows.md",
   "dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once": "prd/decisions/dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once.md",
@@ -91479,6 +91732,8 @@
   "dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them": "prd/decisions/dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them.md",
   "dec.2026-11-30.a-review-table-chat-waits-as-every-chat": "prd/decisions/dec.2026-11-30.a-review-table-chat-waits-as-every-chat.md",
   "dec.2026-11-30.a-review-table-delete-is-for-good": "prd/decisions/dec.2026-11-30.a-review-table-delete-is-for-good.md",
+  "dec.2026-11-30.a-rewrite-lands-as-it-is-returned": "prd/decisions/dec.2026-11-30.a-rewrite-lands-as-it-is-returned.md",
+  "dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change": "prd/decisions/dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change.md",
   "dec.2026-11-30.a-team-added-tells-each-new-member": "prd/decisions/dec.2026-11-30.a-team-added-tells-each-new-member.md",
   "dec.2026-11-30.an-emailed-export-checks-access-again": "prd/decisions/dec.2026-11-30.an-emailed-export-checks-access-again.md",
   "dec.2026-11-30.an-emailed-export-is-a-private-link-for-7-days": "prd/decisions/dec.2026-11-30.an-emailed-export-is-a-private-link-for-7-days.md",
@@ -91512,6 +91767,7 @@
   "dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name": "prd/decisions/dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name.md",
   "dec.2026-11-30.the-share-notice-holds-just-a-link": "prd/decisions/dec.2026-11-30.the-share-notice-holds-just-a-link.md",
   "dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no": "prd/decisions/dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no.md",
+  "dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle": "prd/decisions/dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle.md",
   "dec.2026-11-30.unassigning-tells-the-person-in-the-app-and-by-email": "prd/decisions/dec.2026-11-30.unassigning-tells-the-person-in-the-app-and-by-email.md",
   "dec.2026-11-30.update-re-checks-kept-citations": "prd/decisions/dec.2026-11-30.update-re-checks-kept-citations.md",
   "dec.2026-11-30.vault-reads-as-the-repository": "prd/decisions/dec.2026-11-30.vault-reads-as-the-repository.md",
@@ -92037,6 +92293,7 @@
   "chg.2026-11-24.lb-1047-signed-card-filing-line": "prd/changes/done/chg.2026-11-24.lb-1047-signed-card-filing-line.md",
   "chg.2026-11-29.half-done-publish-has-no-test": "prd/changes/done/chg.2026-11-29.half-done-publish-has-no-test.md",
   "chg.2026-11-29.lb-1283-playbooks-tabs-fill-and-start-at-the-top": "prd/changes/done/chg.2026-11-29.lb-1283-playbooks-tabs-fill-and-start-at-the-top.md",
+  "chg.2026-11-29.lb-1409-new-chat-box-one-line": "prd/changes/done/chg.2026-11-29.lb-1409-new-chat-box-one-line.md",
   "chg.2026-11-29.split-compose-an-ask": "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
   "chg.2026-11-29.split-describe": "prd/changes/done/chg.2026-11-29.split-describe.md",
   "chg.2026-11-29.split-edit-with-chat": "prd/changes/done/chg.2026-11-29.split-edit-with-chat.md",
@@ -92046,6 +92303,7 @@
   "chg.2026-11-29.split-upload": "prd/changes/done/chg.2026-11-29.split-upload.md",
   "chg.2026-11-29.template-page-proof-fixes": "prd/changes/done/chg.2026-11-29.template-page-proof-fixes.md",
   "chg.2026-11-30.lb-1326-deal-team-remove-and-requester-reads": "prd/changes/done/chg.2026-11-30.lb-1326-deal-team-remove-and-requester-reads.md",
+  "chg.2026-11-30.lb-1562-chat-input": "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md",
   "chg.2026-11-30.lift-out-asks-first": "prd/changes/done/chg.2026-11-30.lift-out-asks-first.md",
   "chg.2026-11-30.split-add-first-columns": "prd/changes/done/chg.2026-11-30.split-add-first-columns.md",
   "chg.2026-11-30.split-row-add": "prd/changes/done/chg.2026-11-30.split-row-add.md",
@@ -92122,6 +92380,8 @@
   "chg.2026-11-26.google-docs-add-in": "prd/changes/open/chg.2026-11-26.google-docs-add-in.md",
   "journey.ana-reviews-the-nda-in-google-docs": "prd/changes/open/chg.2026-11-26.google-docs-add-in.md",
   "chg.2026-11-26.templates-feature": "prd/changes/open/chg.2026-11-26.templates-feature.md",
+  "legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download": "prd/changes/open/chg.2026-11-26.templates-feature.md",
+  "legal-template.open-in-editor.x.no-sharepoint-downloads": "prd/changes/open/chg.2026-11-26.templates-feature.md",
   "feat.templates-library.step.attach-one-to-a-request": "prd/changes/open/chg.2026-11-26.templates-feature.md",
   "feat.templates-library.step.maintain-a-template": "prd/changes/open/chg.2026-11-26.templates-feature.md",
   "legal-template.history.none": "prd/changes/open/chg.2026-11-26.templates-feature.md",
@@ -92142,6 +92402,7 @@
   "chg.2026-11-27.slack-edited-message": "prd/changes/open/chg.2026-11-27.slack-edited-message.md",
   "journey.priya-asks-for-a-request-and-uses-the-slack-form": "prd/changes/open/chg.2026-11-27.slack-edited-message.md",
   "chg.2026-11-28.slack-message-formats": "prd/changes/open/chg.2026-11-28.slack-message-formats.md",
+  "chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version": "prd/changes/open/chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version.md",
   "chg.2026-11-29.playbook-chat-header-opens-its-playbook": "prd/changes/open/chg.2026-11-29.playbook-chat-header-opens-its-playbook.md",
   "chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row": "prd/changes/open/chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row.md",
   "chg.2026-11-30.lb-1296-link-name-trailing-dash": "prd/changes/open/chg.2026-11-30.lb-1296-link-name-trailing-dash.md",
@@ -95219,7 +95480,8 @@
   ],
   "canvas.open-playbook.r.always-starts-at-the-latest-version": [
    "prd/part-1-chat/canvas/open-playbook.md",
-   "prd/answers/canvas-open-playbook.md"
+   "prd/answers/canvas-open-playbook.md",
+   "prd/changes/open/chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version.md"
   ],
   "canvas.open-playbook.r.a-list-opens-it-full-screen": [
    "prd/part-1-chat/canvas/open-playbook.md",
@@ -95639,7 +95901,8 @@
   ],
   "canvas.set-version.r.an-older-version-is-read-only": [
    "prd/part-1-chat/canvas/set-version.md",
-   "prd/answers/canvas-set-version.md"
+   "prd/answers/canvas-set-version.md",
+   "prd/changes/open/chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version.md"
   ],
   "canvas.set-version.r.an-unreadable-version-is-not-opened": [
    "prd/part-1-chat/canvas/set-version.md",
@@ -96733,12 +96996,14 @@
   "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves": [
    "prd/part-1-chat/chat-thread/attach-context.md",
    "prd/answers/chat-thread-attach-context.md",
-   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chat-thread.attach-context.r.every-attachment-is-the-same-chip": [
    "prd/part-1-chat/chat-thread/attach-context.md",
    "prd/answers/chat-thread-attach-context.md",
-   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chat-thread.attach-context.r.a-group-heading-takes-the-whole-group": [
    "prd/part-1-chat/chat-thread/attach-context.md",
@@ -96748,7 +97013,8 @@
   "chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard": [
    "prd/part-1-chat/chat-thread/attach-context.md",
    "prd/answers/chat-thread-attach-context.md",
-   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chat-thread.attach-context.x.the-bar-docks-once-a-conversation-starts": [
    "prd/part-1-chat/chat-thread/attach-context.md",
@@ -97370,6 +97636,11 @@
    "prd/answers/chat-thread-improve-an-ask.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
   ],
+  "chat-thread.improve-an-ask.r.a-rewrite-lands-as-it-is-returned": [
+   "prd/part-1-chat/chat-thread/improve-an-ask.md",
+   "prd/answers/chat-thread-improve-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
   "chat-thread.improve-an-ask.x.an-empty-box-is-told-to-write-first": [
    "prd/part-1-chat/chat-thread/improve-an-ask.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
@@ -97377,6 +97648,9 @@
   "chat-thread.improve-an-ask.x.a-rough-line-becomes-five-parts": [
    "prd/part-1-chat/chat-thread/improve-an-ask.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+  ],
+  "chat-thread.improve-an-ask.x.a-rewrite-drops-a-pill-and-keeps-the-files": [
+   "prd/part-1-chat/chat-thread/improve-an-ask.md"
   ],
   "chat-thread.playbook-thread": [
    "prd/part-1-chat/chat-thread/playbook-thread.md",
@@ -98152,11 +98426,51 @@
   "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out": [
    "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
    "prd/answers/chat-thread-tag-in-an-ask.md",
-   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+   "prd/answers/chat-thread-tag-in-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.tag-in-an-ask.r.backspace-takes-a-whole-pill": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+   "prd/answers/chat-thread-tag-in-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.tag-in-an-ask.r.add-context-opens-the-add-context-window": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+   "prd/answers/chat-thread-tag-in-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+   "prd/answers/chat-thread-tag-in-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.tag-in-an-ask.r.every-kind-is-listed-newest-first": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+   "prd/answers/chat-thread-tag-in-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
+   "prd/answers/chat-thread-tag-in-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chat-thread.tag-in-an-ask.x.a-tag-replaces-what-was-typed": [
    "prd/part-1-chat/chat-thread/tag-in-an-ask.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+  ],
+  "chat-thread.tag-in-an-ask.x.add-context-picks-two-playbooks": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md"
+  ],
+  "chat-thread.tag-in-an-ask.x.another-box-lists-the-threads-people-first": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md"
+  ],
+  "chat-thread.tag-in-an-ask.x.backspace-takes-the-pill-whole": [
+   "prd/part-1-chat/chat-thread/tag-in-an-ask.md"
   ],
   "chat-thread.template-thread": [
    "prd/part-1-chat/chat-thread/template-thread.md",
@@ -98373,6 +98687,18 @@
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
   ],
+  "chat-thread.use-the-prompt-library.t.own-delete": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md"
+  ],
+  "chat-thread.use-the-prompt-library.t.delete-toast": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md"
+  ],
+  "chat-thread.use-the-prompt-library.t.toasts": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md"
+  ],
+  "chat-thread.use-the-prompt-library.t.who-can-use": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md"
+  ],
   "chat-thread.use-the-prompt-library.r.using-a-prompt-selects-its-first-placeholder": [
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
    "prd/answers/chat-thread-use-the-prompt-library.md",
@@ -98381,22 +98707,26 @@
   "chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy": [
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
    "prd/answers/chat-thread-use-the-prompt-library.md",
-   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit": [
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
    "prd/answers/chat-thread-use-the-prompt-library.md",
-   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete": [
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
    "prd/answers/chat-thread-use-the-prompt-library.md",
-   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once": [
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
    "prd/answers/chat-thread-use-the-prompt-library.md",
-   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+   "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers": [
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
@@ -98407,6 +98737,29 @@
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
    "prd/answers/chat-thread-use-the-prompt-library.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+  ],
+  "chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+   "prd/answers/chat-thread-use-the-prompt-library.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+   "prd/answers/chat-thread-use-the-prompt-library.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+   "prd/answers/chat-thread-use-the-prompt-library.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
+   "prd/answers/chat-thread-use-the-prompt-library.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt": [
+   "prd/part-1-chat/chat-thread/use-the-prompt-library.md"
   ],
   "chat-thread.use-the-prompt-library.x.a-prompt-opens-with-its-first-blank-selected": [
    "prd/part-1-chat/chat-thread/use-the-prompt-library.md",
@@ -100329,6 +100682,63 @@
    "prd/part-1-chat/feature-chat-composer.md"
   ],
   "q.chat-composer-bar-labels": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-tags-inline-or-chips": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-improve-lands-as-returned": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-box-height": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-at-menu-lists-people": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-add-context-opens-the-source-window": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-add-context-confirm-words": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-add-context-search-scope": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-add-context-projects-tab": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-add-context-all-tab": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-save-as-prompt-button": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-a-prompt-needs-a-name": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-who-has-access-rows": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-delete-card-words": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-prompt-toasts": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-dictate-and-model-picker": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-web-in-add-context": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-at-menu-people-in-other-boxes": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-write-with-ai-fills-the-name": [
+   "prd/part-1-chat/feature-chat-composer.md"
+  ],
+  "q.chat-composer-items-newest-first": [
    "prd/part-1-chat/feature-chat-composer.md"
   ],
   "feat.chat-flows": [
@@ -120665,7 +121075,8 @@
   ],
   "obj-lb-playbook.r.the-list-figures": [
    "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
-   "prd/changes/done/chg.2026-11-03.playbooks-list-not-ok-answers.md"
+   "prd/changes/done/chg.2026-11-03.playbooks-list-not-ok-answers.md",
+   "prd/changes/open/chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version.md"
   ],
   "obj-lb-playbook.x.a-published-playbook-shows-its-published-number": [
    "prd/part-2-playbooks/obj-lb-playbook/00-about.md"
@@ -128799,6 +129210,9 @@
    "prd/part-3-templates/legal-template/download.md",
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
   ],
+  "q.legal-template-a-download-on-the-template-page-in-clavia-mode": [
+   "prd/part-3-templates/legal-template/download.md"
+  ],
   "legal-template.edit-with-chat-answer-other-asks": [
    "prd/part-3-templates/legal-template/edit-with-chat-answer-other-asks.md",
    "prd/changes/done/chg.2026-11-29.split-edit-with-chat.md"
@@ -130158,7 +130572,7 @@
    "prd/part-3-templates/legal-template/open-in-editor.md",
    "prd/answers/legal-template-open-in-editor.md"
   ],
-  "legal-template.open-in-editor.x.clavia-mode-offers-download": [
+  "legal-template.open-in-editor.x.clavia-mode-has-no-open-in-word": [
    "prd/part-3-templates/legal-template/open-in-editor.md"
   ],
   "legal-template.open-in-editor.r.as-in-intake-through-the-one-sharepoint-connection": [
@@ -130179,7 +130593,7 @@
    "prd/answers/legal-template-open-in-editor.md",
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
   ],
-  "legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download": [
+  "legal-template.open-in-editor.r.with-no-sharepoint-open-in-word-asks-to-sign-in": [
    "prd/part-3-templates/legal-template/open-in-editor.md",
    "prd/answers/legal-template-open-in-editor.md",
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
@@ -130223,7 +130637,7 @@
    "prd/part-3-templates/legal-template/open-in-editor.md",
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
   ],
-  "legal-template.open-in-editor.x.no-sharepoint-downloads": [
+  "legal-template.open-in-editor.x.no-sharepoint-asks-to-sign-in": [
    "prd/part-3-templates/legal-template/open-in-editor.md",
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
   ],
@@ -140577,6 +140991,12 @@
    "prd/part-4-requests/legal-request/00-about.md",
    "prd/changes/done/chg.2026-11-02.request-page-loader.md"
   ],
+  "legal-request.r.the-page-reads-again-when-it-comes-back-into-view": [
+   "prd/part-4-requests/legal-request/00-about.md"
+  ],
+  "legal-request.x.a-note-posted-in-another-tab-shows": [
+   "prd/part-4-requests/legal-request/00-about.md"
+  ],
   "legal-request.r.the-requester-view-waits-for-who-is-looking": [
    "prd/part-4-requests/legal-request/00-about.md"
   ],
@@ -141122,6 +141542,12 @@
   "q.legal-request-the-form-before-its-templates-are-read": [
    "prd/part-4-requests/legal-request/00-about.md",
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
+  ],
+  "q.legal-request-what-a-failed-re-read-on-return-shows": [
+   "prd/part-4-requests/legal-request/00-about.md"
+  ],
+  "q.legal-request-unsaved-words-when-the-page-reads-again": [
+   "prd/part-4-requests/legal-request/00-about.md"
   ],
   "legal-request.answer-an-edited-post": [
    "prd/part-4-requests/legal-request/answer-an-edited-post.md",
@@ -155881,7 +156307,7 @@
   "proof.improve-while-dictating-shakes-and-during-an-upload-rewrites": [
    "prd/proofs.md"
   ],
-  "proof.tag-at-the-cursor-lists-thread-people-first-and-leaves-agents-out": [
+  "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out": [
    "prd/proofs.md"
   ],
   "proof.library-a-pinned-prompt-fills-the-box-and-selects-its-first-placeholder": [
@@ -155915,6 +156341,45 @@
    "prd/proofs.md"
   ],
   "proof.composer-long-names-and-many-chips-and-prompts-stay-inside-at-two-widths": [
+   "prd/proofs.md"
+  ],
+  "proof.tag-a-picked-item-is-a-pill-in-the-words-and-a-file-a-chip-above": [
+   "prd/proofs.md"
+  ],
+  "proof.add-context-opens-the-window-with-five-tabs-and-three-of-each-on-all": [
+   "prd/proofs.md"
+  ],
+  "proof.add-context-search-stays-in-the-open-tab-and-the-confirm-counts": [
+   "prd/proofs.md"
+  ],
+  "proof.improve-a-rewrite-lands-as-returned-and-files-stay": [
+   "prd/proofs.md"
+  ],
+  "proof.save-as-prompt-shows-at-twenty-characters-and-opens-new-prompt": [
+   "prd/proofs.md"
+  ],
+  "proof.a-prompt-needs-a-name-and-write-with-ai-leaves-it-empty": [
+   "prd/proofs.md"
+  ],
+  "proof.the-prompt-window-turns-over-and-escape-steps-back": [
+   "prd/proofs.md"
+  ],
+  "proof.each-prompt-change-says-so-in-a-toast": [
+   "prd/proofs.md"
+  ],
+  "proof.tag-another-box-lists-the-threads-people-first": [
+   "prd/proofs.md"
+  ],
+  "proof.tag-backspace-takes-a-whole-pill-in-one-press": [
+   "prd/proofs.md"
+  ],
+  "proof.add-context-escape-clears-the-search-then-closes": [
+   "prd/proofs.md"
+  ],
+  "proof.add-context-every-kind-is-listed-newest-first-on-every-tab": [
+   "prd/proofs.md"
+  ],
+  "proof.composer-backspace-in-an-empty-box-takes-off-the-newest-chip": [
    "prd/proofs.md"
   ],
   "proof.tpl-intake-fills-matching-blanks-and-leaves-an-empty-one-bracketed": [
@@ -157198,6 +157663,9 @@
   "proof.a-cancelled-request-shows-one-line": [
    "prd/proofs.md"
   ],
+  "proof.the-page-reads-again-on-return": [
+   "prd/proofs.md"
+  ],
   "book.screens-part-1-chat": [
    "prd/screens/part-1-chat.md",
    "prd/changes/done/chg.2026-10-29.chat-is-the-master-surface.md"
@@ -157346,6 +157814,17 @@
    "prd/screens/part-9-settings.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
   ],
+  "screen.composer.at-menu": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
   "screen.composer.enter": [
    "prd/screens/part-1-chat.md",
    "prd/screens/part-10-review-tables.md",
@@ -157367,6 +157846,56 @@
    "prd/screens/part-9-settings.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
   ],
+  "screen.composer.prompt-delete": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
+  ],
+  "screen.composer.prompt-people": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
+  ],
+  "screen.composer.prompt-row": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
+  ],
+  "screen.composer.prompt-save": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
+  ],
+  "screen.composer.prompt-share": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
+  ],
   "screen.composer.prompts": [
    "prd/screens/part-1-chat.md",
    "prd/screens/part-10-review-tables.md",
@@ -157377,6 +157906,16 @@
    "prd/screens/part-7-contracts.md",
    "prd/screens/part-9-settings.md",
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
+  ],
+  "screen.composer.save-as-prompt": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
   ],
   "screen.composer.send": [
    "prd/screens/part-1-chat.md",
@@ -157389,6 +157928,26 @@
    "prd/screens/part-9-settings.md",
    "prd/changes/open/chg.2026-11-26.templates-feature.md",
    "prd/changes/open/chg.2026-11-30.review-tables-feature.md"
+  ],
+  "screen.composer.source-confirm": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
+  ],
+  "screen.composer.source-window": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
   ],
   "screen.composer.tag": [
    "prd/screens/part-1-chat.md",
@@ -161447,7 +162006,8 @@
    "prd/screens/part-1-chat.md",
    "prd/changes/done/chg.2026-11-19.lb-920-chat-boxes-back-to-168.md",
    "prd/changes/done/chg.2026-11-19.lb-920-chat-boxes-grow-taller.md",
-   "prd/changes/done/chg.2026-11-19.lb-920-chat-boxes-grow.md"
+   "prd/changes/done/chg.2026-11-19.lb-920-chat-boxes-grow.md",
+   "prd/changes/done/chg.2026-11-29.lb-1409-new-chat-box-one-line.md"
   ],
   "screen.composer.dictate": [
    "prd/screens/part-1-chat.md"
@@ -169076,6 +169636,9 @@
   "dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list": [
    "prd/decisions/dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list.md"
   ],
+  "dec.2026-11-29.a-read-only-playbook-shows-its-version": [
+   "prd/decisions/dec.2026-11-29.a-read-only-playbook-shows-its-version.md"
+  ],
   "dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask": [
    "prd/decisions/dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask.md"
   ],
@@ -169109,11 +169672,23 @@
   "dec.2026-11-29.legal-template-list-open-view-grant": [
    "prd/decisions/dec.2026-11-29.legal-template-list-open-view-grant.md"
   ],
+  "dec.2026-11-29.legal-template-list-owner-of-old-rows": [
+   "prd/decisions/dec.2026-11-29.legal-template-list-owner-of-old-rows.md"
+  ],
   "dec.2026-11-29.legal-template-list-seed-screens": [
    "prd/decisions/dec.2026-11-29.legal-template-list-seed-screens.md"
   ],
+  "dec.2026-11-29.legal-template-list-use-template-for-non-legal": [
+   "prd/decisions/dec.2026-11-29.legal-template-list-use-template-for-non-legal.md"
+  ],
+  "dec.2026-11-29.legal-template-list-what-a-published-only-viewer-sees": [
+   "prd/decisions/dec.2026-11-29.legal-template-list-what-a-published-only-viewer-sees.md"
+  ],
   "dec.2026-11-29.legal-template-list-which-read-serves-the-list": [
    "prd/decisions/dec.2026-11-29.legal-template-list-which-read-serves-the-list.md"
+  ],
+  "dec.2026-11-29.new-chat-box-holds-one-line": [
+   "prd/decisions/dec.2026-11-29.new-chat-box-holds-one-line.md"
   ],
   "dec.2026-11-29.new-chat-frame-loader-says-opening-the-chat": [
    "prd/decisions/dec.2026-11-29.new-chat-frame-loader-says-opening-the-chat.md"
@@ -169193,6 +169768,9 @@
   "dec.2026-11-29.the-playbook-chats-header-opens-its-playbook": [
    "prd/decisions/dec.2026-11-29.the-playbook-chats-header-opens-its-playbook.md"
   ],
+  "dec.2026-11-29.the-request-page-reads-again-when-it-comes-back-into-view": [
+   "prd/decisions/dec.2026-11-29.the-request-page-reads-again-when-it-comes-back-into-view.md"
+  ],
   "dec.2026-11-29.the-skill-boxes-show-their-length": [
    "prd/decisions/dec.2026-11-29.the-skill-boxes-show-their-length.md"
   ],
@@ -169210,6 +169788,9 @@
   ],
   "dec.2026-11-29.use-template-load-and-cost": [
    "prd/decisions/dec.2026-11-29.use-template-load-and-cost.md"
+  ],
+  "dec.2026-11-29.version-rows-name-their-author": [
+   "prd/decisions/dec.2026-11-29.version-rows-name-their-author.md"
   ],
   "dec.2026-11-30.a-better-copy-stays-in-the-table": [
    "prd/decisions/dec.2026-11-30.a-better-copy-stays-in-the-table.md"
@@ -169245,6 +169826,13 @@
   "dec.2026-11-30.a-review-table-delete-is-for-good": [
    "prd/decisions/dec.2026-11-30.a-review-table-delete-is-for-good.md",
    "prd/changes/open/chg.2026-11-30.review-tables-feature.md"
+  ],
+  "dec.2026-11-30.a-rewrite-lands-as-it-is-returned": [
+   "prd/decisions/dec.2026-11-30.a-rewrite-lands-as-it-is-returned.md",
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
+  ],
+  "dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change": [
+   "prd/decisions/dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change.md"
   ],
   "dec.2026-11-30.a-team-added-tells-each-new-member": [
    "prd/decisions/dec.2026-11-30.a-team-added-tells-each-new-member.md"
@@ -169356,6 +169944,9 @@
   ],
   "dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no": [
    "prd/decisions/dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no.md"
+  ],
+  "dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle": [
+   "prd/decisions/dec.2026-11-30.the-word-file-is-kept-in-clavia-and-editing-follows-the-toggle.md"
   ],
   "dec.2026-11-30.unassigning-tells-the-person-in-the-app-and-by-email": [
    "prd/decisions/dec.2026-11-30.unassigning-tells-the-person-in-the-app-and-by-email.md"
@@ -170946,6 +171537,9 @@
   "chg.2026-11-29.lb-1283-playbooks-tabs-fill-and-start-at-the-top": [
    "prd/changes/done/chg.2026-11-29.lb-1283-playbooks-tabs-fill-and-start-at-the-top.md"
   ],
+  "chg.2026-11-29.lb-1409-new-chat-box-one-line": [
+   "prd/changes/done/chg.2026-11-29.lb-1409-new-chat-box-one-line.md"
+  ],
   "chg.2026-11-29.split-compose-an-ask": [
    "prd/changes/done/chg.2026-11-29.split-compose-an-ask.md"
   ],
@@ -170972,6 +171566,9 @@
   ],
   "chg.2026-11-30.lb-1326-deal-team-remove-and-requester-reads": [
    "prd/changes/done/chg.2026-11-30.lb-1326-deal-team-remove-and-requester-reads.md"
+  ],
+  "chg.2026-11-30.lb-1562-chat-input": [
+   "prd/changes/done/chg.2026-11-30.lb-1562-chat-input.md"
   ],
   "chg.2026-11-30.lift-out-asks-first": [
    "prd/changes/done/chg.2026-11-30.lift-out-asks-first.md"
@@ -171203,6 +171800,12 @@
   "chg.2026-11-26.templates-feature": [
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
   ],
+  "legal-template.open-in-editor.r.no-editor-connected-falls-back-to-download": [
+   "prd/changes/open/chg.2026-11-26.templates-feature.md"
+  ],
+  "legal-template.open-in-editor.x.no-sharepoint-downloads": [
+   "prd/changes/open/chg.2026-11-26.templates-feature.md"
+  ],
   "feat.templates-library.step.attach-one-to-a-request": [
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
   ],
@@ -171262,6 +171865,9 @@
   ],
   "chg.2026-11-28.slack-message-formats": [
    "prd/changes/open/chg.2026-11-28.slack-message-formats.md"
+  ],
+  "chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version": [
+   "prd/changes/open/chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version.md"
   ],
   "chg.2026-11-29.playbook-chat-header-opens-its-playbook": [
    "prd/changes/open/chg.2026-11-29.playbook-chat-header-opens-its-playbook.md"

@@ -3,7 +3,7 @@
   "part": "part-1-chat",
   "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
   },
   "not_applicable": [
@@ -205,7 +205,7 @@
     {
       "screen": "screen.home-screen",
       "state": "long-content",
-      "reason": "the greeting's own content is fixed; long input is the box's and is cased under screen.composer (composer-long-content-grows-to-168) and access large-input-very-long-message"
+      "reason": "the greeting's own content is fixed; long input is the box's and is cased in feat.chat-composer (qa.ui.chat-composer.long-content-box-grows-line-by-line-to-168) and here as access large-input-very-long-message"
     },
     {
       "screen": "screen.home-screen",
@@ -240,6 +240,11 @@
       "action": "chat-turn.press-a-suggestion",
       "state": "ripple",
       "reason": "chat-turn.press-a-suggestion section 4 Ripple: None, it sets no link row of this book"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "long-content",
+      "reason": "the box growing to 168 px and scrolling is feat.chat-composer's, cased as qa.ui.chat-composer.long-content-box-grows-line-by-line-to-168 (New Chat and docked); the very long paste is access large-input-very-long-message here"
     }
   ],
   "cases": [
@@ -435,7 +440,7 @@
       "screen": "screen.home-screen",
       "state": "narrow",
       "title": "At 768 px wide New Chat's greeting and box fit with no sideways scroll, one row, and Send in view",
-      "description": "The agreed proof checks 1280 and 1024. A tablet-width window is the next step down and the book names no width under 1024, so this is a judgement for the PM; a lawyer on a narrow window who cannot reach Send cannot ask at all.",
+      "description": "The agreed proof checks 1280 and 1024, and dec.2026-11-29.new-chat-box-holds-one-line makes the empty box one text line at any width. The 768 width itself is named by no book row, so the no-sideways-scroll and Send-in-view parts stay a judgement for the PM; a lawyer on a narrow window who cannot reach Send cannot ask at all.",
       "actor": "actor.lawyer",
       "preconditions": [
         "signed in as a lawyer (actor.lawyer) through the driver's login command"
@@ -458,6 +463,11 @@
           "quote": "is pressed draws as one row"
         },
         {
+          "kind": "book",
+          "ref": "dec.2026-11-29.new-chat-box-holds-one-line",
+          "quote": "one text line with the buttons row under it, growing as text is typed"
+        },
+        {
           "kind": "judgement"
         }
       ],
@@ -471,7 +481,7 @@
       "status": "active",
       "generated": {
         "at": "2026-11-30",
-        "commit": "8c6cd09cd",
+        "commit": "5067542c3",
         "model": "claude-opus-5-5"
       }
     },
@@ -578,11 +588,6 @@
           "kind": "book",
           "ref": "screen.composer.skills",
           "quote": "the box where Clavia's agent answers (New Chat and its conversations) has no Skills row"
-        },
-        {
-          "kind": "code",
-          "ref": "app/src/clavia/chat/Composer.tsx",
-          "quote": "{row('attach', 'Add photos & files', null, {"
         }
       ],
       "covers_proof": [],
@@ -594,7 +599,7 @@
       "retired_reason": "moved to feat.chat-composer: the Add menu is the new composer's (dec.2026-11-29.the-add-menu-holds-the-pms-list), and its Apps row came out with dec.2026-11-28.the-new-composer-replaces-the-old-one",
       "generated": {
         "at": "2026-11-30",
-        "commit": "8c6cd09cd",
+        "commit": "5067542c3",
         "model": "claude-opus-5-5"
       }
     },
@@ -825,12 +830,14 @@
       "review": "bug",
       "automatable": true,
       "data": "none",
-      "status": "active",
+      "status": "retired",
       "generated": {
         "at": "2026-11-30",
         "commit": "8c6cd09cd",
         "model": "claude-opus-5-5"
-      }
+      },
+      "retired_reason": "duplicate of feat.chat-composer's qa.ui.chat-composer.long-content-box-grows-line-by-line-to-168: same steps (Shift+Enter lines into the New Chat box, read the height each line) and same expected (grows each line, stops at 168 px, scrolls inside) on the same screen.composer.box quote; that case also reads the docked box. Shift+Enter not sending is qa.ui.chat-ask.composer-keyboard-enter-and-shift-enter",
+      "merged_into": "qa.ui.chat-composer.long-content-box-grows-line-by-line-to-168"
     },
     {
       "id": "qa.ui.chat-ask.composer-narrow-768-skill-menu",
@@ -930,7 +937,7 @@
       "screen": "screen.composer",
       "state": "keyboard",
       "title": "In the / menu the arrows move and wrap, Enter and Tab take the marked skill, and Escape shuts only the menu with the focus left in the box",
-      "description": "Keyboard people never touch the mouse in the box. The book's row decides the arrows, Enter, Tab and Escape; engineering's standard (LB-1331) adds that Escape gives the focus back to the box.",
+      "description": "Keyboard people never touch the mouse in the box. The book's row decides the arrows, Enter, Tab and Escape, and the composer's every-list rule (the / menu is drawn in the same box) adds that the marked row stays in view and no key hints are drawn; engineering's standard (LB-1331) adds that Escape gives the focus back to the box.",
       "actor": "actor.lawyer",
       "preconditions": [
         "signed in as a lawyer (actor.lawyer) through the driver's login command",
@@ -939,8 +946,9 @@
       "steps": [
         "open /",
         "type '/'",
+        "read the menu's visible rows and any words in it besides the skill names and their description card",
         "press the up arrow once (from the first row)",
-        "read which row is marked",
+        "read which row is marked and whether it lies inside the menu's visible area",
         "press the down arrow once",
         "press Tab",
         "type ' /'",
@@ -948,11 +956,12 @@
         "read document.activeElement"
       ],
       "expected": [
-        "screen: after the first up arrow the last listed row is marked (the mark wrapped)",
-        "screen: after the down arrow the first listed row is marked again",
+        "screen: after the first up arrow the last listed row is marked (the mark wrapped), and that row's bounding box lies inside the menu's visible (scrolled) area",
+        "screen: after the down arrow the first listed row is marked again and is inside the visible area",
+        "screen: the menu shows no key hint words (no 'Enter', 'Esc', 'Tab' or arrow glyphs) beside its rows",
         "screen: Tab leaves one '/<that skill>' chip in the box and the '/' typed is gone",
         "screen: after Escape the menu is gone, the box still ends with ' /', and the focus is in the box",
-        "fail if: the mark stops at an end, Tab moves focus out of the box instead of picking, Escape clears the words, or the focus leaves the box"
+        "fail if: the mark stops at an end, the marked row is scrolled out of view, a key hint is drawn, Tab moves focus out of the box instead of picking, Escape clears the words, or the focus leaves the box"
       ],
       "oracle": [
         {
@@ -964,6 +973,11 @@
           "kind": "book",
           "ref": "screen.composer.token-arrows",
           "quote": "Escape shuts the picker and leaves the words alone"
+        },
+        {
+          "kind": "book",
+          "ref": "chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard",
+          "quote": "keep the focused row scrolled into view, select on Enter, and step back on Escape before it closes anything, showing no key hints on screen"
         },
         {
           "kind": "judgement",
@@ -981,7 +995,7 @@
       "status": "active",
       "generated": {
         "at": "2026-11-30",
-        "commit": "8c6cd09cd",
+        "commit": "5067542c3",
         "model": "claude-opus-5-5"
       }
     },
@@ -1113,7 +1127,7 @@
         {
           "kind": "book",
           "ref": "screen.composer.backspace-eats-pill",
-          "quote": "drops the last chip of the row. Nothing is sent and nothing is stored"
+          "quote": "takes off only the chip added last in the row above the box"
         }
       ],
       "covers_proof": [],
@@ -1125,7 +1139,7 @@
       "retired_reason": "moved to feat.chat-composer: chips and Backspace at the start of the box are the composer's (dec.2026-11-29.backspace-takes-off-the-chip-added-last)",
       "generated": {
         "at": "2026-11-30",
-        "commit": "8c6cd09cd",
+        "commit": "5067542c3",
         "model": "claude-opus-5-5"
       }
     },
@@ -2011,8 +2025,8 @@
       "feature": "feat.chat-ask",
       "action": "chat-thread.ask",
       "state": "who-may",
-      "title": "A requester (non-legal) can ask in New Chat; does the / skill library open for them",
-      "description": "chat-thread.ask lets a requester send. The / rule names only lawyers and legal admins, so what a requester's / does is not in the book.",
+      "title": "A requester (non-legal) can ask in New Chat, and typing / there shows no error",
+      "description": "chat-thread.ask lets a requester send. The / rule names only lawyers and legal admins, so what a requester's / does is not in the book. Review is bug: chat-thread.ask's who_may names actor.requester, so the send is the book's; the / menu half accepts either reading, since the book offers the library only to a lawyer or legal admin.",
       "actor": "actor.requester",
       "preconditions": [
         "signed in as a requester (actor.requester) through the driver's login command"
@@ -2039,14 +2053,11 @@
           "kind": "book",
           "ref": "chat-thread.ask.r.slash-opens-the-skill-library",
           "quote": "a lawyer or legal admin starts a word with"
-        },
-        {
-          "kind": "judgement"
         }
       ],
       "covers_proof": [],
       "severity": "Normal",
-      "review": "pm",
+      "review": "bug",
       "automatable": true,
       "data": "makes: QA test only - chat-ask - 14",
       "status": "active",
@@ -3547,6 +3558,122 @@
       "generated": {
         "at": "2026-11-30",
         "commit": "8c6cd09cd",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.chat-ask.home-normal-empty-box-one-line-grows",
+      "category": "ui",
+      "part": "part-1-chat",
+      "feature": "feat.chat-ask",
+      "screen": "screen.home-screen",
+      "state": "normal",
+      "title": "New Chat's empty box is one text line with the buttons row under it, grows on the second line and comes back to one",
+      "description": "Engineering decided on 2026-11-29 (LB-1409) that the greeting box starts at one text line, as Claude's chat box does, after the build drew two empty rows. The agreed proof reads only that the empty box is one row at 1280 and 1024; this adds where the buttons row sits, that a second line grows the box, and that emptying it shrinks it back.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the window is 1280 x 800"
+      ],
+      "steps": [
+        "open /",
+        "wait until 'Opening the chat…' is gone",
+        "read the box's text area height, its line height, and the top of the control row (Add files … Send)",
+        "type 'QA test only - chat-ask - 10' then Shift+Enter then 'second line'",
+        "read the text area height again",
+        "select all the words and delete them",
+        "read the text area height again"
+      ],
+      "expected": [
+        "screen: on the empty box the text area's height is one line (it is less than twice its computed line-height)",
+        "screen: the control row's top edge is at or below the text area's bottom edge (the buttons sit under the text line, not beside it)",
+        "screen: after the second line the text area is taller than before, by about one line",
+        "screen: after the words are deleted the text area is back to the empty height, within 2 px",
+        "screen: nothing was sent (0 messages drawn)",
+        "fail if: the empty box draws two text rows, the buttons sit on the text line, the box does not grow at the second line, or it stays tall once emptied"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "dec.2026-11-29.new-chat-box-holds-one-line",
+          "quote": "one text line with the buttons row under it, growing as text is typed, as Claude's chat box does"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.composer.box",
+          "quote": "New Chat's greeting box starts at one line too, dec.2026-11-29.new-chat-box-holds-one-line"
+        }
+      ],
+      "covers_proof": [
+        "proof.new-chat-composer-stays-one-row-at-two-widths"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "retired",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "5067542c3",
+        "model": "claude-opus-5-5"
+      },
+      "retired_reason": "duplicate of feat.chat-composer's qa.ui.chat-composer.empty-new-chat-box-is-one-line (same step: open / and read the empty text area and the bar under it; same expected: one text line with the bar's row under it, same decision and proof). The growth half is qa.ui.chat-composer.long-content-box-grows-line-by-line-to-168, and the shrink-back-once-emptied half names no book row (the decision says only 'growing as text is typed'). The box is the composer's (feat.chat-composer replaces it, dec.2026-11-28.the-new-composer-replaces-the-old-one)",
+      "merged_into": "qa.ui.chat-composer.empty-new-chat-box-is-one-line"
+    },
+    {
+      "id": "qa.flow.chat-ask.after-a-tagged-pill-rides-in-the-sent-words",
+      "category": "flow",
+      "part": "part-1-chat",
+      "feature": "feat.chat-ask",
+      "action": "chat-thread.ask",
+      "state": "after",
+      "title": "A playbook tagged in New Chat's words is sent where it stood and shows in the sent message as one whole pill, also after reopening",
+      "description": "Since LB-1562 a tagged playbook is a pill inside the words, not a chip above the box, and the journey has the sent message show it. A pill whose long name breaks into a chip 'QA' and loose words misreports what the lawyer asked about. Where the pill sits inside the sent message is not checked: the journey says only that the message shows its pill, and chat-thread.ask.r.pills-are-flattened-into-the-text still describes pills joined in front with a dash (book hole). The agreed proof stops before Send; this case sends and reopens.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer) through the driver's login command",
+        "the lawyer has made a playbook named 'QA test only - chat-ask - 11' the way a user does (New Playbook, Build manually, its title), so it is the newest playbook she may open"
+      ],
+      "steps": [
+        "open /",
+        "wait until 'Opening the chat…' is gone",
+        "type 'Review '",
+        "type '@' and pick 'QA test only - chat-ask - 11' under the Playbooks heading (if it is not listed, press View all and pick it in the Add context window, then Add to chat)",
+        "type ' for termination'",
+        "press the send button",
+        "wait until the reply ends (look every 5 seconds, up to 2 minutes)",
+        "press New Chat in the rail, then reopen the conversation from the rail's History"
+      ],
+      "expected": [
+        "screen: before send the words read 'Review ', a pill named 'QA test only - chat-ask - 11', then ' for termination', in that order, and the chip row above the box is empty",
+        "screen: right after send the box holds 0 characters and 0 pills",
+        "screen: the person's sent message shows the words 'Review' and 'for termination', and exactly 1 pill element whose text is the whole name 'QA test only - chat-ask - 11'",
+        "screen: reopened from History, the same message shows the same 1 pill holding the whole name and the same words",
+        "fail if: the name is split into a chip and loose words, the pill is dropped or drawn as plain text, the sent message shows 0 or 2 pills, or a pill is left in the box after send"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words",
+          "quote": "put it in the words as a pill at the cursor, where the @ text was or where the cursor stood, **and shall** keep it there as the person types around it"
+        },
+        {
+          "kind": "book",
+          "ref": "book.journeys",
+          "quote": "her message shows with its chips and its pill, and a reply starts"
+        }
+      ],
+      "covers_proof": [
+        "proof.tag-a-picked-item-is-a-pill-in-the-words-and-a-file-a-chip-above"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: QA test only - chat-ask - 11 (a playbook) and one conversation",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "5067542c3",
         "model": "claude-opus-5-5"
       }
     }

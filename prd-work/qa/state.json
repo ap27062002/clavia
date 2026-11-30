@@ -1,9 +1,9 @@
 {
  "features": {
   "feat.chat-ask": {
-   "at": "2026-11-30T12:09:29Z",
+   "at": "2026-11-30T14:19:37Z",
    "cases": 54,
-   "commit": "461e8160c",
+   "commit": "be5f491b5",
    "model": "claude-opus-5-5"
   },
   "feat.chat-canvas": {
@@ -13,9 +13,9 @@
    "model": "claude-opus-5-5"
   },
   "feat.chat-composer": {
-   "at": "2026-11-30T12:09:29Z",
-   "cases": 53,
-   "commit": "461e8160c",
+   "at": "2026-11-30T14:19:37Z",
+   "cases": 59,
+   "commit": "be5f491b5",
    "model": "claude-opus-5-5"
   },
   "feat.chat-flows": {
@@ -182,7 +182,7 @@
   }
  },
  "last_generation": {
-  "at": "2026-11-30T12:09:29Z",
-  "commit": "461e8160c"
+  "at": "2026-11-30T14:19:37Z",
+  "commit": "be5f491b5"
  }
 }

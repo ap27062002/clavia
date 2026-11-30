@@ -1,11 +1,11 @@
 # QA cases
 
-Made by `qa_cases.py index` on 2026-11-30 12:11 UTC. Do not edit by hand.
-1968 cases over 30 features.
+Made by `qa_cases.py index` on 2026-11-30 14:19 UTC. Do not edit by hand.
+1983 cases over 30 features.
 
 ## Ask Clavia (`feat.chat-ask`, part-1-chat)
 
-60 cases: ui 22, flow 19, access 16, api 3.
+62 cases: ui 23, flow 20, access 16, api 3.
 
 | id | category | state | title | actor | review | severity | status |
 |---|---|---|---|---|---|---|---|
@@ -24,10 +24,11 @@ Made by `qa_cases.py index` on 2026-11-30 12:11 UTC. Do not edit by hand.
 | qa.access.chat-ask.who-may-legal-admin-skill-library | access | who-may | A legal admin opens the / skill library in New Chat and sees the same skills a lawyer does | actor.legal-admin | bug | Normal | active |
 | qa.access.chat-ask.who-may-non-legal-editor-presses-a-suggestion | access | who-may | A Non-legal person shared on a template as Editor presses a suggestion: it is sent as their message and changes the draft | actor.requester | bug | One-way door | active |
 | qa.access.chat-ask.who-may-requester-cannot-open-lawyers-chat | access | who-may | A requester who pastes a lawyer's /chat/c/<id> address sees nothing of it and lands on a fresh New Chat | actor.requester | bug | Privacy | active |
-| qa.access.chat-ask.who-may-requester-new-chat | access | who-may | A requester (non-legal) can ask in New Chat; does the / skill library open for them | actor.requester | pm | Normal | active |
+| qa.access.chat-ask.who-may-requester-new-chat | access | who-may | A requester (non-legal) can ask in New Chat, and typing / there shows no error | actor.requester | bug | Normal | active |
 | qa.api.chat-ask.a-colleagues-skill-is-offered-on-clavias-agent | api | happy | A skill a legal admin adds is stored on Clavia's agent, not hidden, and readable by a lawyer | actor.lawyer | pm | Normal | active |
 | qa.api.chat-ask.legal-skills-are-offered-on-clavias-agent | api | happy | The legal skills the / library lists are attached to Clavia's agent and not hidden | actor.lawyer | bug | Normal | active |
 | qa.api.chat-ask.working-skills-are-hidden-from-the-library | api | happy | Clavia's own 5 working skills are attached to its agent but stored as hidden, so the / library leaves them out | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-ask.after-a-tagged-pill-rides-in-the-sent-words | flow | after | A playbook tagged in New Chat's words is sent where it stood and shows in the sent message as one whole pill, also after reopening | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-ask.after-next-message-carries-no-skill | flow | after | After a skill turn, the box is empty of chips and the next message carries no skill | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-ask.bad-input-slash-inside-a-word | flow | bad-input | A / inside a word such as and/or does not open the skill library | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-ask.empty-input-send-off-on-spaces | flow | empty-input | With the box empty or holding only spaces, send stays off and Enter sends nothing | actor.lawyer | bug | Normal | active |
@@ -54,12 +55,13 @@ Made by `qa_cases.py index` on 2026-11-30 12:11 UTC. Do not edit by hand.
 | qa.ui.chat-ask.question-card-keyboard-number-keys-and-enter | ui | keyboard | On the card, the shown numbers 1 to 4 pick their option and Enter moves on, but only while nobody is typing; Up and Down move between options | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-ask.composer-loading-skill-library | ui | loading | While the skill list is still being read, the / menu says it is loading and lists nothing, and a fast read does not flash it | actor.lawyer | pm | Normal | active |
 | qa.ui.chat-ask.home-loading-one-loader-no-jump | ui | loading | While the copilot loads, New Chat shows one loader named Opening the chat…, never a second name, and no flash on a fast load | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-ask.composer-long-content-grows-to-168 | ui | long-content | The box grows with each line up to 168 px, then scrolls inside itself | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-ask.composer-long-content-grows-to-168 | ui | long-content | The box grows with each line up to 168 px, then scrolls inside itself | actor.lawyer | bug | Normal | retired |
 | qa.ui.chat-ask.composer-narrow-768-skill-menu | ui | narrow | At 768 px wide the / menu and its description card stay inside the viewport | actor.lawyer | pm | Normal | active |
 | qa.ui.chat-ask.home-narrow-768 | ui | narrow | At 768 px wide New Chat's greeting and box fit with no sideways scroll, one row, and Send in view | actor.lawyer | pm | Normal | active |
 | qa.ui.chat-ask.composer-normal-add-menu-in-new-chat | ui | normal | New Chat's Add menu holds the entries the book's add-menu rows name | actor.lawyer | pm | Normal | retired |
 | qa.ui.chat-ask.composer-normal-skill-chip-remove | ui | normal | A picked skill chip can be taken off by its own Remove control or by Backspace at the start of the box | actor.lawyer | bug | Normal | retired |
 | qa.ui.chat-ask.composer-normal-skill-pick-by-click | ui | normal | Clicking a row of the / menu leaves one /name chip and takes back the / and what was typed | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-ask.home-normal-empty-box-one-line-grows | ui | normal | New Chat's empty box is one text line with the buttons row under it, grows on the second line and comes back to one | actor.lawyer | bug | Normal | retired |
 | qa.ui.chat-ask.home-normal-greeting-and-box | ui | normal | New Chat opens on the greeting and one empty box with send off and no earlier turn | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-ask.question-card-normal-last-answer-posts-one-message | ui | normal | On the card's last question the main button posts every answer as one message of the person's, and the card goes | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-ask.composer-transition-send-becomes-stop | ui | transition | While Clavia answers, the send button becomes Stop, and turns back into send when the reply lands | actor.lawyer | pm | Normal | active |
@@ -124,63 +126,76 @@ Made by `qa_cases.py index` on 2026-11-30 12:11 UTC. Do not edit by hand.
 
 ## Bring context into an ask, improve it, and reuse it as a prompt (`feat.chat-composer`, part-1-chat)
 
-53 cases: ui 23, flow 15, access 11, api 4.
+66 cases: ui 28, flow 21, access 13, api 4.
 
 | id | category | state | title | actor | review | severity | status |
 |---|---|---|---|---|---|---|---|
 | qa.access.chat-composer.back-after-leaving-with-a-draft | access | back | Leaving a conversation with a draft and coming Back shows the docked bar and sends nothing | actor.lawyer | bug | Normal | active |
-| qa.access.chat-composer.deep-link-opens-docked | access | deep-link | Opening a saved conversation by its address shows the bar docked: Add, Tag, Improve Prompt and Prompts on the line under the box | actor.lawyer | bug | Normal | active |
+| qa.access.chat-composer.deep-link-opens-docked | access | deep-link | Opening a saved conversation by its address shows the bar docked: Add files, Add context, Improve Prompt and Prompts on the line under the box, no Save as prompt and no mic | actor.lawyer | bug | Normal | active |
 | qa.access.chat-composer.large-file-upload | access | large-input | A 60 MB upload either lands as a chip or is refused with words naming the ceiling, never dropped in silence | actor.lawyer | pm | Normal | active |
 | qa.access.chat-composer.offline-repository-add | access | offline | Offline, Add to chat from the Repository adds nothing, says why, and keeps the typed words | actor.lawyer | pm | Normal | active |
 | qa.access.chat-composer.library-while-a-reply-runs | access | part-way | Opening Prompts and using one while Clavia is still answering leaves the reply drawing untouched | actor.lawyer | bug | Part-way | active |
 | qa.access.chat-composer.reload-drops-the-unsent-ask | access | reload | A reload drops the unsent words and chips: nothing in the box is stored | actor.lawyer | bug | Normal | active |
 | qa.access.chat-composer.second-tab-sees-a-new-prompt | access | second-tab | A prompt made in one tab is in the other tab's library once it is reopened | actor.lawyer | bug | Normal | active |
 | qa.access.chat-composer.slow-3g-repository-picker | access | slow-network | On slow 3G the Repository picker shows it is loading, then its rows, with no double rows | actor.lawyer | pm | Normal | active |
-| qa.access.chat-composer.legal-admin-uses-the-bar | access | who-may | A legal admin's box draws Add files, Add context, Improve Prompt and Prompts, and each works | actor.legal-admin | bug | Normal | active |
-| qa.access.chat-composer.people-for-a-reader-who-cannot-share | access | who-may | A lawyer the chat is shared with, who may not share it, still sees the thread's people at the top of the @ menu | actor.lawyer | bug | Normal | active |
+| qa.access.chat-composer.add-context-lists-only-what-the-reader-may-open | access | who-may | The Add context window lists, on every tab and under a search, only what the signed-in lawyer may open | actor.lawyer | bug | Privacy | active |
+| qa.access.chat-composer.at-menu-in-a-shared-new-chat-lists-no-people | access | who-may | A lawyer Grace shared her New Chat conversation with sees no people in its @ menu, and only the playbooks he may open | actor.lawyer | bug | Privacy | active |
+| qa.access.chat-composer.legal-admin-uses-the-bar | access | who-may | A legal admin's New Chat bar draws Add files, Add context, Improve Prompt, Save as prompt and Prompts, and each works | actor.legal-admin | bug | Normal | active |
+| qa.access.chat-composer.people-for-a-reader-who-cannot-share | access | who-may | A lawyer the chat is shared with, who may not share it, still sees the thread's people at the top of the @ menu | actor.lawyer | bug | Normal | retired |
 | qa.access.chat-composer.restricted-prompt-hidden-from-others | access | who-may | A lawyer left off a Restricted prompt's list never sees it in the library | actor.lawyer | bug | Privacy | active |
-| qa.api.chat-composer.at-menu-playbook-read-is-live-newest-first | api | happy | The @ menu's playbook read answers only live playbooks, the most lately changed first | actor.lawyer | pm | Normal | active |
-| qa.api.chat-composer.repository-search-matches-counterparty-and-type | api | happy | A Repository search by a counterparty's name finds its documents whose names do not hold that name | actor.lawyer | bug | Normal | active |
-| qa.api.chat-composer.repository-download-of-a-gone-document | api | linked-gone | Fetching a Repository document that has been deleted answers deleted, not a file | actor.lawyer | pm | Normal | active |
-| qa.api.chat-composer.repository-list-for-both-actors | api | who-may | The Repository picker's read answers for the lawyer and for the legal admin | actor.lawyer | bug | Normal | active |
+| qa.api.chat-composer.at-menu-playbook-read-is-live-newest-first | api | happy | The @ menu's playbook read answers only live playbooks, the most lately changed first | actor.lawyer | pm | Normal | retired |
+| qa.api.chat-composer.repository-search-matches-counterparty-and-type | api | happy | A Repository search by a counterparty's name finds its documents whose names do not hold that name | actor.lawyer | bug | Normal | retired |
+| qa.api.chat-composer.repository-download-of-a-gone-document | api | linked-gone | Fetching a Repository document that has been deleted answers deleted, not a file | actor.lawyer | pm | Normal | retired |
+| qa.api.chat-composer.repository-list-for-both-actors | api | who-may | The Repository picker's read answers for the lawyer and for the legal admin | actor.lawyer | bug | Normal | retired |
+| qa.flow.chat-composer.add-context-pills-land-where-the-cursor-stood | flow | after | Add context confirms two picks as two pills where the cursor stood, in the middle of the words, and the window closes | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-composer.backspace-takes-a-pill-whole-in-the-docked-box | flow | after | In a docked conversation, Backspace just after a pill takes the whole pill in one press and leaves the attached file chip | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-composer.improve-keeps-the-persons-own-lines-and-list | flow | after | Improve Prompt keeps a typed numbered list and its line breaks as the legal task | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-composer.library-house-delete-is-for-one-person | flow | after | Deleting a house prompt takes it off that lawyer's shelf only; another lawyer still has it | actor.lawyer | bug | One-way door | active |
 | qa.flow.chat-composer.library-owners-edit-reaches-the-reader | flow | after | An owner's later edit of a shared prompt is what the reader gets the next time they use it | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-composer.save-as-prompt-hides-once-saved-and-comes-back-on-a-change | flow | after | After Create from Save as prompt the button hides for the same words, and shows again once one letter is added | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-composer.attach-any-file-type | flow | bad-input | An upload of an unusual file type lands as a chip like any other; there is no type filter | actor.lawyer | bug | Normal | active |
-| qa.flow.chat-composer.library-blank-name-takes-first-sentence | flow | empty-input | A new prompt saved with a blank name is named after its first sentence | actor.lawyer | bug | Normal | active |
-| qa.flow.chat-composer.tag-bare-at | flow | empty-input | A bare @ lists the thread's people first and then at most two items per kind, with an empty search line | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-composer.library-blank-name-takes-first-sentence | flow | empty-input | A new prompt saved with a blank name is named after its first sentence | actor.lawyer | bug | Normal | retired |
+| qa.flow.chat-composer.save-as-prompt-blank-name-saves-nothing | flow | empty-input | From Save as prompt, a blank Name keeps Create greyed and Cmd+Return saves nothing; no name is made up | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-composer.tag-bare-at | flow | empty-input | A bare @ in New Chat lists no people, at most two items per resource kind, an empty search line and View all | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-composer.attach-one-of-two-fails | flow | half-way | When one of two Repository documents cannot be fetched, the other lands and the failed one is named | actor.lawyer | pm | Normal | active |
 | qa.flow.chat-composer.attach-from-repository-happy | flow | happy | Add files > Add from Repository > tick two > Add 2 to chat lands two chips of one shape, says 2, and they go with the message | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-composer.improve-happy-on-the-docked-line | flow | happy | In a conversation, Improve Prompt on the docked line rewrites the ask with a working state, a read-only box and the caret back at the start | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-composer.library-new-prompt-happy | flow | happy | New prompt > name, body, Create saves a prompt that is still in the library after a reload, at Only me | actor.lawyer | bug | Normal | active |
-| qa.flow.chat-composer.tag-happy | flow | happy | Pressing Add context puts an @ at the caret, and choosing a playbook replaces the @ text with a tag | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-composer.tag-happy | flow | happy | In a New Chat conversation, typing @, a few letters and Enter puts the playbook as a pill inside the words at the cursor, and nothing above the box | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-composer.attach-document-gone-before-confirm | flow | linked-gone | A Repository document deleted after the picker listed it is not attached, and the lawyer is told | actor.lawyer | pm | Normal | active |
 | qa.flow.chat-composer.library-removed-reader-loses-access | flow | not-allowed | Taking Tom off a Restricted prompt takes it out of Tom's library | actor.lawyer | bug | Privacy | active |
 | qa.flow.chat-composer.repository-search-finds-nothing | flow | not-found | A Repository search that matches nothing shows a flat empty list, a no-match line, and keeps the confirm dead | actor.lawyer | bug | Normal | active |
-| qa.flow.chat-composer.tag-waits-while-improve-runs | flow | same-time | While Improve Prompt runs, Tag shakes and puts no @ in the box | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-composer.web-is-no-kind-and-web-search-is-a-plus-tool | flow | not-found | Typing @web finds no Web kind and Add context has no Web tab; Web search from the + menu lands as a chip above the box | actor.lawyer | bug | Normal | active |
+| qa.flow.chat-composer.tag-waits-while-improve-runs | flow | same-time | In Build with AI's box, Tag pressed while Improve Prompt runs shakes and puts no @ in the box | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-composer.attach-too-many-for-the-slots | flow | too-many | Ticking more Repository documents than the box can take is refused with words, not dropped silently | actor.lawyer | pm | Normal | active |
+| qa.ui.chat-composer.empty-new-chat-box-is-one-line | ui | empty | New Chat's empty box is one text line with the bar under it, asks 'Ask anything, or hand over a piece of work…', and shows no Save as prompt | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-composer.empty-repository-says-so-apart-from-no-match | ui | empty | A Repository with no documents the lawyer may open says so in its own words, not the no-match words | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.error-add-context-read-fails | ui | error | When the Add context window's read fails it says so with its reason, never 'Nothing matches' | actor.lawyer | pm | Normal | active |
 | qa.ui.chat-composer.error-repository-read-fails | ui | error | When the Repository cannot be read the picker says so with a Try again that reads again | actor.lawyer | pm | Normal | active |
-| qa.ui.chat-composer.keyboard-escape-keeps-the-words | ui | keyboard | Escape closes only the menu on top, keeps the typed words and returns the focus to what opened it | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.keyboard-lists-in-the-new-chat-box | ui | keyboard | In New Chat's undocked box the Add menu and the @ menu take Down, Up, Enter and Escape, and Escape keeps the words | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.keyboard-escape-keeps-the-words | ui | keyboard | In a docked conversation every list takes Down, Up and Enter, and Escape closes only the top thing, keeps the words and gives the focus back | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.keyboard-lists-in-the-new-chat-box | ui | keyboard | In New Chat's undocked box the Add menu, the @ menu and the Prompts list take Down, Up, Enter and Escape, and Escape keeps the words | actor.lawyer | bug | Normal | retired |
+| qa.ui.chat-composer.keyboard-save-as-prompt-window-keeps-tab-inside | ui | keyboard | Tab stays inside the prompt window opened by Save as prompt, Escape steps back then closes it, and the focus and the words come back to the box | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-composer.keyboard-tab-stays-in-delete-and-share | ui | keyboard | Tab stays inside the prompt delete card and the prompt's sharing window | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-composer.keyboard-tab-stays-in-repository-picker | ui | keyboard | Tab and Shift+Tab stay inside the Repository picker until it closes, and Escape gives the focus back | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.keyboard-tab-stays-in-source-picker | ui | keyboard | Tab and Shift+Tab stay inside the Add context window, and Escape steps back to the Tag menu, then to the box | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.loading-at-menu | ui | loading | While the @ menu's people and playbooks are read it says Loading, and Enter during the load picks nothing | actor.lawyer | pm | Normal | active |
+| qa.ui.chat-composer.keyboard-tab-stays-in-source-picker | ui | keyboard | Tab stays inside the Add context window; Escape clears the search, then closes, and gives the focus back with the words kept | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.loading-at-menu | ui | loading | While the @ menu's sources are read it says Loading, and Enter during the load picks nothing | actor.lawyer | pm | Normal | active |
 | qa.ui.chat-composer.loading-repository-picker | ui | loading | While the Repository read is held the picker shows its loading line, and a read under 300 ms never flashes it | actor.lawyer | pm | Normal | active |
+| qa.ui.chat-composer.long-content-box-grows-line-by-line-to-168 | ui | long-content | The box grows one line at a time up to 168 pixels, then scrolls inside itself, in New Chat and in a docked conversation | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-composer.long-content-repository-picker | ui | long-content | A 200-character document name and a long Repository list stay inside the picker and scroll inside it | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.narrow-1024-and-768 | ui | narrow | At 1024 and 768 wide the bar, the Add menu, the @ menu and both pickers sit wholly inside the window | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.narrow-1024-and-768 | ui | narrow | At 1024 and 768 wide the docked bar, the Add menu, the @ menu, the Repository picker and the Add context window sit wholly inside the window | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-composer.normal-build-with-ai-box-draws-the-bar | ui | normal | Build with AI's 'Describe the playbook' box draws the same bar, Improve Prompt and Cmd+J included | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.normal-new-chat-bar-holds-only-the-decided-controls | ui | normal | New Chat's bar holds Add, Tag, Improve Prompt and Send, and no model picker, Apps menu, Dictate or Save as prompt | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.normal-new-chat-bar-holds-only-the-decided-controls | ui | normal | New Chat's bar holds Add files, Add context, Improve Prompt, Save as prompt once the words reach 20, and Send; no Dictate, model picker or Apps | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-composer.transition-a-chip-landing-moves-no-control | ui | transition | When a chip lands or is taken off, Add, Tag, Improve Prompt and Send keep their place | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.transition-view-all-hands-over-to-the-source-picker | ui | transition | View all closes the @ menu and opens the source window with its search focused, and Escape keeps the typed words | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.words-add-menu-rows | ui | words | The Add menu reads Upload files, Upload folder, Add from Repository, then SharePoint, Google Drive, OneDrive and Dropbox | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.words-at-menu | ui | words | The @ menu mirrors the typed text as its top line, heads its groups People and Playbooks, and ends in View all | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.words-bar-tooltips | ui | words | The bar's tooltips read Add files, Add context, Improve Prompt, and Send's aria-label reads Send | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.transition-view-all-hands-over-to-the-source-picker | ui | transition | View all closes the @ menu and opens the Add context window with its search focused, and Escape keeps the typed words | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.words-add-menu-rows | ui | words | The Add menu reads Upload files, Upload folder, Add from Repository, then SharePoint, Google Drive, OneDrive and Dropbox, with Web search as a tool | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.words-at-menu | ui | words | In a New Chat conversation the @ menu mirrors the typed text, heads only resource kinds (no People, no Web) and ends in View all | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.words-bar-tooltips | ui | words | The bar's tooltips read Add files, Add context, Improve Prompt and Save as prompt, Send's aria-label reads Send, and Prompts sits under the box | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-composer.words-delete-card | ui | words | The delete card names the prompt and words an own prompt and a house prompt differently, letter for letter | actor.lawyer | bug | One-way door | active |
 | qa.ui.chat-composer.words-prompt-library | ui | words | The prompt library reads Search prompts, New prompt in its footer, and its pin toasts as drawn | actor.lawyer | bug | Normal | active |
 | qa.ui.chat-composer.words-repository-picker | ui | words | The Repository picker reads Add from Repository, its search and tabs as drawn, and a confirm that counts | actor.lawyer | bug | Normal | active |
-| qa.ui.chat-composer.words-share-window | ui | words | The prompt's sharing screens read Who can use this prompt?, the three scopes with their lines, and Who has access | actor.lawyer | bug | Privacy | active |
-| qa.ui.chat-composer.words-source-picker | ui | words | The Add context window reads its search, tabs in the PM's order with no Projects tab, and Add to chat | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.words-save-as-prompt-opens-new-prompt-with-edit-with-ai | ui | words | Save as prompt opens New prompt with the box's words, an empty Name, Edit with AI under the filled body, Only me, Cancel and a greyed Create | actor.lawyer | bug | Normal | active |
+| qa.ui.chat-composer.words-share-window | ui | words | The prompt's sharing screens read Who can use this prompt?, the three scopes with their lines, and the Restricted screen's people words | actor.lawyer | bug | Privacy | active |
+| qa.ui.chat-composer.words-source-picker | ui | words | Add context opens a window titled Add context, with its search, five tabs in order and no Web or Projects tab, and a foot that counts | actor.lawyer | bug | Normal | active |
 
 ## Every AI flow starts here (`feat.chat-flows`, part-1-chat)
 

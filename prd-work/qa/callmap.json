@@ -1,6 +1,6 @@
 {
- "made_at": "2026-11-30T12:11:00Z",
- "commit": "2630b736b",
+ "made_at": "2026-11-30T14:01:50Z",
+ "commit": "5067542c3",
  "made_by": "qa_callmap.py",
  "transport": {
   "path": "/api/workflow/execute/node",
@@ -13542,6 +13542,96 @@
    "binding": "LEGAL_TEMPLATE_WORD",
    "why": "imported by app/src/clavia/templates/api/word.ts but never sent by any screen the code reads (no wrapper call found)",
    "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_IMPROVE_PROMPT",
+   "why": "imported by app/src/data/improvePrompt.ts, app/src/data/prompts.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_PROMPT_LIST",
+   "why": "imported by app/src/clavia/chat/prompts/PromptEditor.tsx, app/src/data/prompts.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_PROMPT_SAVE",
+   "why": "imported by app/src/data/prompts.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_PROMPT_SHARE",
+   "why": "never imported outside callables.ts: the app does not call it",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_PROMPT_DELETE",
+   "why": "imported by app/src/data/prompts.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_PROMPT_PIN",
+   "why": "imported by app/src/data/prompts.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_PROMPT_OFFER",
+   "why": "imported by app/src/data/prompts.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_TAG_SOURCE_SEARCH",
+   "why": "imported by app/src/data/tagSourceSearch.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_REPOSITORY_GROUPS",
+   "why": "imported by app/src/data/repositoryPicker.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_REPOSITORY_RESOLVE_LINK",
+   "why": "imported by app/src/data/repositoryPicker.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LEGAL_REPOSITORY_COPY_TO_CHAT",
+   "why": "imported by app/src/data/repositoryPicker.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_CLOUD_CONNECTIONS",
+   "why": "imported by app/src/data/cloudDrives.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_CLOUD_LIST_FILES",
+   "why": "imported by app/src/data/cloudDrives.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_CLOUD_COPY_FILE",
+   "why": "imported by app/src/data/cloudDrives.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
+  },
+  {
+   "key": null,
+   "binding": "LB_COMPOSER_EVENT",
+   "why": "imported by app/src/data/composerEvents.ts, app/src/data/prompts.ts but never sent by any screen the code reads (no wrapper call found)",
+   "automation_name": null
   }
  ],
  "problems": [
@@ -13550,6 +13640,20 @@
   "binding LEGAL_TEMPLATE_CHANGE is imported by app/src/clavia/templates/api/editor.ts, app/src/clavia/templates/api/publish.ts but no callmap entry names it",
   "binding LEGAL_TEMPLATE_MANAGE is imported by app/src/clavia/templates/api/list.ts, app/src/clavia/templates/api/publish.ts but no callmap entry names it",
   "binding LEGAL_TEMPLATE_DOC is imported by app/src/clavia/templates/api/editorDoc.ts but no callmap entry names it",
-  "binding LEGAL_TEMPLATE_WORD is imported by app/src/clavia/templates/api/word.ts but no callmap entry names it"
+  "binding LEGAL_TEMPLATE_WORD is imported by app/src/clavia/templates/api/word.ts but no callmap entry names it",
+  "binding LB_IMPROVE_PROMPT is imported by app/src/data/improvePrompt.ts, app/src/data/prompts.ts but no callmap entry names it",
+  "binding LB_PROMPT_LIST is imported by app/src/clavia/chat/prompts/PromptEditor.tsx, app/src/data/prompts.ts but no callmap entry names it",
+  "binding LB_PROMPT_SAVE is imported by app/src/data/prompts.ts but no callmap entry names it",
+  "binding LB_PROMPT_DELETE is imported by app/src/data/prompts.ts but no callmap entry names it",
+  "binding LB_PROMPT_PIN is imported by app/src/data/prompts.ts but no callmap entry names it",
+  "binding LB_PROMPT_OFFER is imported by app/src/data/prompts.ts but no callmap entry names it",
+  "binding LB_TAG_SOURCE_SEARCH is imported by app/src/data/tagSourceSearch.ts but no callmap entry names it",
+  "binding LEGAL_REPOSITORY_GROUPS is imported by app/src/data/repositoryPicker.ts but no callmap entry names it",
+  "binding LEGAL_REPOSITORY_RESOLVE_LINK is imported by app/src/data/repositoryPicker.ts but no callmap entry names it",
+  "binding LEGAL_REPOSITORY_COPY_TO_CHAT is imported by app/src/data/repositoryPicker.ts but no callmap entry names it",
+  "binding LB_CLOUD_CONNECTIONS is imported by app/src/data/cloudDrives.ts but no callmap entry names it",
+  "binding LB_CLOUD_LIST_FILES is imported by app/src/data/cloudDrives.ts but no callmap entry names it",
+  "binding LB_CLOUD_COPY_FILE is imported by app/src/data/cloudDrives.ts but no callmap entry names it",
+  "binding LB_COMPOSER_EVENT is imported by app/src/data/composerEvents.ts, app/src/data/prompts.ts but no callmap entry names it"
  ]
 }

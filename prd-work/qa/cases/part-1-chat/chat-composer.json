@@ -3,7 +3,7 @@
  "part": "part-1-chat",
  "generated": {
   "at": "2026-11-30",
-  "commit": "8c6cd09cd",
+  "commit": "5067542c3",
   "model": "claude-opus-5-5"
  },
  "not_applicable": [
@@ -31,6 +31,36 @@
    "screen": "screen.composer",
    "state": "keyboard (a shown key hint works)",
    "reason": "the book shows no key hint in any list of this feature ('showing no key hints on screen', chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard), so there is no shown hint to press; Cmd+J is in the tooltip row's words, not drawn as a hint, and is tested by qa.ui.chat-composer.normal-build-with-ai-box-draws-the-bar"
+  },
+  {
+   "category": "api",
+   "state": "all",
+   "reason": "no call this feature sends has a callmap key: the Repository picker (Legal Repository | Groups, Resolve Link, Copy To Chat), the @ menu and Add context window (LB | Tag Source Search), the prompt library (LB | Prompt List, Save, Share, Delete, Pin, Offer), Improve Prompt (LB | Improve Prompt), the cloud pickers and the composer events; the four old api cases named calls the picker and the menu no longer send and are retired"
+  },
+  {
+   "action": "chat-thread.tag-in-an-ask, chat-thread.improve-an-ask, chat-thread.attach-context",
+   "state": "same-time",
+   "reason": "the k.same-time rows of all three pages are n/a: nothing is stored, so two people cannot write over each other"
+  },
+  {
+   "action": "chat-thread.use-the-prompt-library",
+   "state": "same-time, half-way",
+   "reason": "k.same-time and k.part-done are n/a on the page: they become real cases once the prompt record exists and is written by a checked server (k.server-check n/a)"
+  },
+  {
+   "action": "chat-thread.tag-in-an-ask, chat-thread.improve-an-ask",
+   "state": "linked-gone",
+   "reason": "k.deleted-link is n/a on both pages: a tag holds no id the action reads again, and a rewrite reads only the words in the box"
+  },
+  {
+   "action": "chat-thread.improve-an-ask",
+   "state": "half-way",
+   "reason": "k.call-fails is n/a on the page (the rewrites were rule-based); a real rewrite call now exists (LB | Improve Prompt) but the book holds no rule for it failing, which is a hole in the note"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "deleted-item (a tagged pill whose item is gone)",
+   "reason": "the book has no rule for a pill whose playbook, template, review table or artifact is deleted while it sits in the box (tag-in-an-ask k.deleted-link says the send owns it), so it is a hole in the note, not a case"
   }
  ],
  "cases": [
@@ -41,8 +71,8 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "normal",
-   "title": "New Chat's bar holds Add, Tag, Improve Prompt and Send, and no model picker, Apps menu, Dictate or Save as prompt",
-   "description": "The PM replaced the old box with this bar and took the model picker and the Apps menu out; dictation is not decided, so no box draws Dictate. A lawyer who still finds a model picker or an Apps toggle is pressing a control that changes nothing, and a stray Save as prompt control promises a store that does not exist yet.",
+   "title": "New Chat's bar holds Add files, Add context, Improve Prompt, Save as prompt once the words reach 20, and Send; no Dictate, model picker or Apps",
+   "description": "Since 2026-11-30 (Atlas LB-1562) the bar where Clavia's agent answers carries Add files, Add context, Improve Prompt and Save as prompt; Dictate and the Auto model picker stay off, and the Apps menu went with the old composer. A lawyer who still finds a mic, a model picker or an Apps toggle presses a control that does nothing. The agreed bar proof reads the order; this case adds the Add menu's own rows (no Apps row, no '<n> connected') and the empty-box reading before Save as prompt can show.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command"
@@ -51,21 +81,27 @@
     "open /",
     "wait until the composer box is drawn and empty",
     "read every control in the box's bar from left to right, its aria-label and its tooltip",
-    "type 'QA test only - chat-composer - 1, a question long enough to pass twenty characters'",
+    "press Add files, read every row of the menu, press Escape",
+    "type 'QA test only - chat-composer - 1, a question long enough'",
     "read the bar again"
    ],
    "expected": [
-    "screen: from left to right the bar holds exactly Add, Tag, Improve Prompt, a gap, then Send, and Send is the rightmost control",
-    "screen: no control in or under the box reads Auto or a model name, no row or control reads Apps or '<n> connected', and no microphone or Dictate control is drawn",
-    "screen: after typing more than 20 characters no Save as prompt control appears beside Send or anywhere in the bar",
+    "screen: with the box empty, from left to right the bar holds exactly Add files, Add context, Improve Prompt, a gap, then Send, and Send is the rightmost control; no Save as prompt shows",
+    "screen: after the typing (more than 20 characters) Save as prompt shows after Improve Prompt and before the gap, and the other controls keep their order",
+    "screen: no control in or under the box reads Auto or a model name, no microphone, Dictate or Stop control is drawn, and no Add menu row reads Apps or '<n> connected'",
     "screen: no control in the bar shows a text label",
-    "fail if: a model picker, an Apps menu, a Dictate control or a Save as prompt control is drawn at either reading, or the order differs"
+    "fail if: a Dictate control, a model picker or an Apps row is drawn at any reading, Save as prompt shows on the empty box, or the order differs"
    ],
    "oracle": [
     {
      "kind": "book",
      "ref": "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
-     "quote": "put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each"
+     "quote": "draw the first-turn bar as Add files (+), Add context, Improve Prompt, Save as prompt (only while"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+     "quote": "draw Dictate or the Auto model picker on any bar"
     },
     {
      "kind": "book",
@@ -74,17 +110,13 @@
     },
     {
      "kind": "book",
-     "ref": "dec.2026-11-29.the-decided-bar-reaches-every-box",
-     "quote": "Dictate is drawn in no box until dictation is decided"
-    },
-    {
-     "kind": "book",
-     "ref": "feat.chat-composer.scope.save-offer",
-     "quote": "that nothing offers to save a prompt until a message is sent"
+     "ref": "chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words",
+     "quote": "show Save as prompt after Improve Prompt once the box holds 20 characters or more, counted after trimming"
     }
    ],
    "covers_proof": [
-    "proof.composer-the-bar-keeps-its-order-and-nothing-moves-while-typing"
+    "proof.composer-the-bar-keeps-its-order-and-nothing-moves-while-typing",
+    "proof.save-as-prompt-shows-at-twenty-characters-and-opens-new-prompt"
    ],
    "severity": "Normal",
    "review": "bug",
@@ -93,7 +125,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -152,7 +184,7 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "words",
-   "title": "The bar's tooltips read Add files, Add context, Improve Prompt, and Send's aria-label reads Send",
+   "title": "The bar's tooltips read Add files, Add context, Improve Prompt and Save as prompt, Send's aria-label reads Send, and Prompts sits under the box",
    "description": "The controls have no labels, so the tooltip is the only word a lawyer gets. The PM renamed + to Add files and @ to Add context on LB-1562; a tooltip that still says Add or Tag, or a Send named otherwise, is the wrong screen text.",
    "actor": "actor.lawyer",
    "preconditions": [
@@ -160,14 +192,18 @@
    ],
    "steps": [
     "open /",
-    "hover each of the bar's controls in turn and read its tooltip, then read each control's aria-label"
+    "type 'QA test only - chat-composer - 29 words for the tooltips'",
+    "hover each of the bar's controls in turn and read its tooltip, then read each control's aria-label",
+    "read the control under the box that opens the prompt library"
    ],
    "expected": [
     "screen: the + control's tooltip reads exactly 'Add files'",
-    "screen: the @ control's tooltip reads exactly 'Add context'",
+    "screen: the next control's tooltip reads exactly 'Add context'",
     "screen: the pencil's tooltip reads exactly 'Improve Prompt'",
+    "screen: the control after it reads exactly 'Save as prompt' as its tooltip and shows no label",
     "screen: the send control's aria-label reads exactly 'Send'",
-    "fail if: any of the four differs by a letter, or a control shows no tooltip"
+    "screen: under the box a plain control reads 'Prompts' with a chevron beside it",
+    "fail if: any of these differs by a letter, a control shows no tooltip, or Prompts is missing from under the box"
    ],
    "oracle": [
     {
@@ -187,19 +223,29 @@
     },
     {
      "kind": "book",
+     "ref": "screen.composer.save-as-prompt",
+     "quote": "Save as prompt (the tooltip; the control has no label)"
+    },
+    {
+     "kind": "book",
      "ref": "screen.composer.send",
      "quote": "Send (the aria-label), and it is off until there is something to send"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.prompts",
+     "quote": "Prompts ⌄, plain words with a chevron, under the box"
     }
    ],
    "covers_proof": [],
    "severity": "Normal",
    "review": "bug",
    "automatable": true,
-   "data": "none",
+   "data": "none (types into the box, sends nothing)",
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -210,8 +256,8 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "words",
-   "title": "The Add menu reads Upload files, Upload folder, Add from Repository, then SharePoint, Google Drive, OneDrive and Dropbox",
-   "description": "The Add menu holds the PM's own list. A lawyer who looks for Google Drive or the Repository and finds another list, or an old row such as Upload file or Apps, cannot bring the paper in.",
+   "title": "The Add menu reads Upload files, Upload folder, Add from Repository, then SharePoint, Google Drive, OneDrive and Dropbox, with Web search as a tool",
+   "description": "The PM's own list is the Add menu, and since 2026-11-30 Web search is a tool in that menu and nowhere under @. A misspelt or missing row sends a lawyer looking for a paper's origin that the menu should name, and a lost Web search row leaves no way to ask for the web at all.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command"
@@ -224,8 +270,10 @@
    "expected": [
     "screen: the first three rows read exactly 'Upload files', 'Upload folder', 'Add from Repository', in that order",
     "screen: after them the menu holds a row reading 'SharePoint', one reading 'Google Drive', one reading 'OneDrive' and one reading 'Dropbox', in that order (a SharePoint row may read its connect state instead of the name, as its own row says)",
-    "screen: no row reads 'Upload file', 'Apps', 'Skills', 'Agents' or 'Projects'",
-    "fail if: a row is missing, misspelt or out of order, or a removed row shows"
+    "screen: a row reads exactly 'Web search'",
+    "screen: no row reads 'Upload file' or 'Apps'",
+    "screen: after the four services a Create section holds rows reading 'Document', 'Presentation', 'Sheet' and 'App', in that order",
+    "fail if: a row is missing, misspelt or out of order, Web search is missing, or a removed row shows"
    ],
    "oracle": [
     {
@@ -237,6 +285,11 @@
      "kind": "book",
      "ref": "screen.composer.upload-file",
      "quote": "Upload files"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag",
+     "quote": "stay a tool in the + menu, as a chip above the box"
     }
    ],
    "covers_proof": [],
@@ -247,7 +300,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -325,34 +378,37 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "words",
-   "title": "The Add context window reads its search, tabs in the PM's order with no Projects tab, and Add to chat",
-   "description": "View all opens the source picker. Its tabs must be the PM's list, and Projects, Agents and Skills are left out on purpose; a Projects tab here reopens a door the PM shut.",
+   "title": "Add context opens a window titled Add context, with its search, five tabs in order and no Web or Projects tab, and a foot that counts",
+   "description": "The Add context window is how a lawyer brings several playbooks, templates, review tables or artifacts into an ask at once. Since 2026-11-30 it has no Web and no Projects tab and confirms with the prototype's words. A Web tab back, or the PRD's old 'Use n sources', means the build follows a page the PM replaced. The agreed proofs read the tabs and the counts; this case adds the title, the search line and a count beside each tab.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command"
    ],
    "steps": [
     "open /",
-    "press Add context, then press View all at the foot of the @ menu",
-    "read the search placeholder, every tab name in order, and the confirm button with nothing picked and with one picked"
+    "press Add context on the bar",
+    "read the window's title, the search placeholder, every tab name in order and the count beside each",
+    "read the foot's left and the confirm with nothing picked",
+    "tick one row and read the foot; tick a second row and read it again",
+    "press Escape twice"
    ],
    "expected": [
-    "screen: the search placeholder reads exactly 'Search your playbooks, templates and documents'",
-    "screen: the tabs, in order, are drawn from 'All', 'Web', 'Playbooks', 'Templates', 'Review tables', 'Artifacts' (a kind with nothing to show may be left out), and All is first",
-    "screen: no tab or heading reads 'Projects', 'Agents' or 'Skills'",
-    "screen: with nothing picked the confirm reads 'Add to chat' and is disabled",
-    "fail if: a word differs by a letter, the order differs, a Projects/Agents/Skills tab shows, or the confirm reads otherwise or can be pressed with nothing picked"
+    "screen: the window's title reads exactly 'Add context' and the search placeholder reads exactly 'Search your playbooks, templates and documents'",
+    "screen: the tabs read 'All', 'Playbooks', 'Templates', 'Review tables', 'Artifacts' in that order, each with a count beside it, and no tab reads 'Web', 'Projects', 'Agents' or 'Skills'",
+    "screen: with nothing picked the foot's left is empty and the confirm reads 'Add to chat' and is greyed",
+    "screen: with one picked the foot's left reads '1 selected' and the confirm 'Add to chat'; with two, '2 selected' and 'Add 2 to chat'",
+    "fail if: a word differs by a letter, the order differs, a Web, Projects, Agents or Skills tab shows, a tab has no count, or the confirm reads 'Use none', 'Use 1 source' or 'Use 2 sources'"
    ],
    "oracle": [
     {
-     "kind": "proto",
-     "ref": "prototype/chat-input-v1/chat-input.html",
-     "quote": "Search your playbooks, templates and documents"
+     "kind": "book",
+     "ref": "screen.composer.source-window",
+     "quote": "Add context, the window's title, with Search your playbooks, templates and documents, the tabs All, Playbooks, Templates, Review tables and Artifacts, each with its count; no Web and no Projects tab"
     },
     {
      "kind": "book",
-     "ref": "feat.chat-composer.scope.source-picker",
-     "quote": "All, Web, Playbooks, Templates, Review tables and Artifacts"
+     "ref": "chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked",
+     "quote": "say n selected at the left of the foot while n items are picked, and nothing while none are"
     },
     {
      "kind": "book",
@@ -362,20 +418,21 @@
     {
      "kind": "proto",
      "ref": "prototype/chat-input-v1/chat-input.html",
-     "quote": "data-c=\"use\" disabled>Add to chat</button>"
+     "quote": "Search your playbooks, templates and documents"
     }
    ],
    "covers_proof": [
-    "proof.composer-lists-narrow-by-tabs-all-first-and-counts-sit-right-with-no-badges"
+    "proof.add-context-opens-the-window-with-five-tabs-and-three-of-each-on-all",
+    "proof.add-context-search-stays-in-the-open-tab-and-the-confirm-counts"
    ],
    "severity": "Normal",
    "review": "bug",
    "automatable": true,
-   "data": "none",
+   "data": "none (picks nothing into the box)",
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -386,8 +443,8 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "words",
-   "title": "The @ menu mirrors the typed text as its top line, heads its groups People and Playbooks, and ends in View all",
-   "description": "The @ menu's top line is the person's only sign of what it is searching for, and View all is the only way to the full source window. A lost or renamed line leaves a lawyer guessing.",
+   "title": "In a New Chat conversation the @ menu mirrors the typed text, heads only resource kinds (no People, no Web) and ends in View all",
+   "description": "The New Chat box, docked or not, is where Clavia's agent answers, and since 2026-11-30 its @ menu lists no people and no box lists Web. A People heading here leaks who is on the thread into a menu the PM called a mistake; a missing search line or View all hides how to narrow or widen the menu.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command",
@@ -404,16 +461,26 @@
    ],
    "expected": [
     "screen: the top line reads 'qa test'",
-    "screen: the headings read 'People' (when a person matches) and 'Playbooks', People above Playbooks",
+    "screen: every heading is one of 'Playbooks', 'Templates', 'Review tables', 'Artifacts', in that order, with at most 2 rows under each; no heading reads 'People' or 'Web' and no row is a person",
     "screen: the menu's last row reads exactly 'View all' and stays visible at the foot while the list scrolls",
     "screen: after 'zz9' no item row shows, the one line in the list reads exactly 'Nothing matches “qa testzz9”', and View all is still at the foot",
-    "fail if: the top line differs from what follows the @, a heading is renamed, View all scrolls out of sight or is missing"
+    "fail if: the top line differs from what follows the @, a People or Web heading or a person shows, a kind shows more than 2 rows, or View all scrolls out of sight or is missing"
    ],
    "oracle": [
     {
      "kind": "book",
      "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
-     "quote": "with the text typed after the @ mirrored as a search line at the top and a sticky View all at the bottom that opens the source picker"
+     "quote": "with the text typed after the @ mirrored as a search line at the top and a sticky View all at the bottom that opens the Add context window"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
+     "quote": "the New Chat box, docked or not"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.at-menu",
+     "quote": "no Web; no people in the New Chat box, where Clavia's agent answers"
     },
     {
      "kind": "proto",
@@ -426,7 +493,9 @@
      "quote": "Nothing matches “${esc((atQ||'').trim())}”"
     }
    ],
-   "covers_proof": [],
+   "covers_proof": [
+    "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out"
+   ],
    "severity": "Normal",
    "review": "bug",
    "automatable": true,
@@ -434,7 +503,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -557,7 +626,7 @@
     {
      "kind": "book",
      "ref": "chat-thread.use-the-prompt-library.t.house-delete",
-     "quote": "the house-prompt wording, that it is removed for this person only"
+     "quote": "It goes off your shelf. It stays with everyone else."
     }
    ],
    "covers_proof": [
@@ -570,7 +639,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -581,8 +650,8 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "words",
-   "title": "The prompt's sharing screens read Who can use this prompt?, the three scopes with their lines, and Who has access",
-   "description": "Sharing is a privacy door: the scope row tells a lawyer who will see the prompt. Wrong words here mislead a lawyer about who can read it.",
+   "title": "The prompt's sharing screens read Who can use this prompt?, the three scopes with their lines, and the Restricted screen's people words",
+   "description": "Sharing is the one part of the composer that lets one lawyer's prompt reach another's screen, so a reader must be able to tell exactly who will have it. Since 2026-11-30 the empty Restricted line and the Who has access rows are the prototype's (name and email, no Can use label). The agreed proof checks the empty line and Tom's row; this case adds the scope lines letter for letter and the Restricted screen's title and add line.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command",
@@ -591,45 +660,47 @@
    "steps": [
     "open /",
     "press Prompts, hover 'QA test only - chat-composer - 5' and press edit",
-    "press the sharing row in the window's footer and read the screen",
+    "press the share control in the window's foot and read the screen",
     "pick Restricted with nobody on it and read the screen",
     "press Cancel without saving"
    ],
    "expected": [
-    "screen: the sharing screen's title reads exactly 'Who can use this prompt?' and it replaces the content of the same window, with no second window stacked",
-    "screen: the scopes read, in order, 'Only me' with 'Nobody else can see it', 'Restricted' with 'Only the people you choose', and a third reading 'Everyone at ' followed by the workspace's name; there is no fourth scope",
-    "screen: Restricted with nobody on it reads 'Nobody yet - choose who', the list is headed 'Who has access', Grace is shown as Owner",
-    "fail if: any line differs by a letter, a fourth scope or a link option shows, or a second window opens over the first"
+    "screen: the share screen's title reads exactly 'Who can use this prompt?' and it replaces the content of the same window, with no second window stacked",
+    "screen: the scopes read, in order, 'Only me' with 'Nobody else can see it', 'Restricted' with 'Only the people you choose', and a third reading 'Everyone at ' followed by the workspace's name with 'Anyone signed in to your workspace'; there is no fourth scope",
+    "screen: the Restricted screen is titled 'Restricted', holds a box reading 'Add people by name or email', a Who has access list (in any letter case) whose first row is Grace as Owner, and the line 'Only you can use this prompt for now. Add the people who should have it.'",
+    "screen: no row or line reads 'Can use', 'Nobody yet - choose who', 'Copy link' or 'Anyone with the link'",
+    "fail if: any line differs by a letter, a fourth scope or a link option shows, a Can use label shows, or a second window opens over the first"
    ],
    "oracle": [
     {
-     "kind": "proto",
-     "ref": "prototype/chat-input-v1/chat-input.html",
-     "quote": "Who can use this prompt?"
-    },
-    {
-     "kind": "proto",
-     "ref": "prototype/chat-input-v1/chat-input.html",
-     "quote": "Nobody else can see it"
-    },
-    {
-     "kind": "proto",
-     "ref": "prototype/chat-input-v1/chat-input.html",
-     "quote": "Only the people you choose"
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.t.who-can-use",
+     "quote": "Only me (Nobody else can see it), Restricted (Only the people you choose) and Everyone at <the workspace> (Anyone signed in to your workspace)"
     },
     {
      "kind": "book",
      "ref": "chat-thread.use-the-prompt-library.t.nobody-yet",
-     "quote": "Nobody yet - choose who"
+     "quote": "Only you can use this prompt for now. Add the people who should have it."
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.prompt-people",
+     "quote": "Restricted (the title), Add people by name or email, WHO HAS ACCESS with the owner's row first and each person by name and email"
     },
     {
      "kind": "book",
      "ref": "chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit",
-     "quote": "Only me, which is the default; Restricted to named people; or Everyone at the workspace"
+     "quote": "with no Can use label and a remove beside each"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/chat-input-v1/chat-input.html",
+     "quote": "Who can use this prompt?"
     }
    ],
    "covers_proof": [
-    "proof.library-a-restricted-prompt-is-set-in-one-window-and-shared-to-use-only"
+    "proof.library-a-restricted-prompt-is-set-in-one-window-and-shared-to-use-only",
+    "proof.the-prompt-window-turns-over-and-escape-steps-back"
    ],
    "severity": "Privacy",
    "review": "bug",
@@ -638,7 +709,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -707,7 +778,7 @@
    ],
    "steps": [
     "open /",
-    "hold the repository.list read in the driver (route it and release after 2 s)",
+    "hold the read the Repository picker sends when it opens (Legal Repository | Groups; no callmap key) in the driver, routing it and releasing it after 2 s",
     "press Add files, then Add from Repository, and read the body every 50 ms until rows show",
     "close it; release the hold; reopen it with the read answering in under 300 ms and read the body every 25 ms"
    ],
@@ -737,7 +808,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -748,7 +819,7 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "loading",
-   "title": "While the @ menu's people and playbooks are read it says Loading, and Enter during the load picks nothing",
+   "title": "While the @ menu's sources are read it says Loading, and Enter during the load picks nothing",
    "description": "The @ menu reads people and playbooks only once @ is typed. A lawyer who types @ and Enter at once must not tag the wrong thing or see 'Nothing matches' for a list still on its way.",
    "actor": "actor.lawyer",
    "preconditions": [
@@ -757,15 +828,17 @@
    ],
    "steps": [
     "open /chat/c/<id>",
-    "hold the playbook.list-by-status read for 2 s",
+    "hold the @ menu's source read (LB | Tag Source Search; no callmap key) for 2 s",
     "type '@' and read the menu every 50 ms",
-    "press Enter while the read is still held"
+    "press Enter while the read is still held",
+    "release the hold; press Escape, clear the '@', let the read answer in under 300 ms and type '@' again, reading the menu every 25 ms until the headings show"
    ],
    "expected": [
     "screen: while held the menu shows a ring with 'Loading…' and no 'Nothing matches' line",
-    "screen: the Enter picks nothing and adds no chip",
-    "screen: once the read lands the Playbooks heading and its rows show",
-    "fail if: the menu says nothing matches while loading, the Enter adds a tag, or a fast read flashes the loading line"
+    "screen: the Enter picks nothing and puts no pill in the words",
+    "screen: once the read lands the resource headings and their rows show",
+    "screen: on the fast read no reading shows 'Loading…' before the headings",
+    "fail if: the menu says nothing matches while loading, the Enter adds a pill, or the fast read shows 'Loading…' at any reading"
    ],
    "oracle": [
     {
@@ -787,7 +860,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -806,7 +879,7 @@
    ],
    "steps": [
     "open /",
-    "make the repository.list read answer a server error in the driver",
+    "make the read the Repository picker sends (Legal Repository | Groups; no callmap key) answer a server error in the driver",
     "press Add files, then Add from Repository, read the body",
     "let the next read answer normally and press Try again"
    ],
@@ -836,7 +909,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -901,7 +974,7 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "narrow",
-   "title": "At 1024 and 768 wide the bar, the Add menu, the @ menu and both pickers sit wholly inside the window",
+   "title": "At 1024 and 768 wide the docked bar, the Add menu, the @ menu, the Repository picker and the Add context window sit wholly inside the window",
    "description": "A lawyer on a laptop split screen or a tablet must reach every control. A menu or picker clipped at the edge hides the confirm.",
    "actor": "actor.lawyer",
    "preconditions": [
@@ -913,12 +986,13 @@
     "open /chat/c/<id>",
     "press Add files and read the menu's box",
     "open Add from Repository and read the window's box; close it",
-    "type '@' and read the menu's box; press View all and read the window's box; close it",
+    "type '@' and read the menu's box; press Escape",
+    "press Add context and read the window's box; close it",
     "repeat at 768 x 1024"
    ],
    "expected": [
-    "screen: at both widths Add files, Add context, Improve Prompt, Prompts and Send are whole and inside the window, Send the rightmost of the box",
-    "screen: at both widths the Add menu, the @ menu, the Repository picker and the source picker lie wholly inside the window, with their confirm and Cancel visible",
+    "screen: at both widths Add files, Add context, Improve Prompt and Prompts are whole on the line under the box and Send is whole and the rightmost control of the box",
+    "screen: at both widths the Add menu, the @ menu, the Repository picker and the Add context window lie wholly inside the window, with their confirm and Cancel visible",
     "screen: the page has no sideways scroll at either width",
     "fail if: any control or menu edge is cut by the window, a footer button is out of view, or a sideways scroll appears"
    ],
@@ -931,7 +1005,7 @@
     {
      "kind": "book",
      "ref": "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
-     "quote": "put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each"
+     "quote": "dock it with Add files (+), Add context, Improve Prompt and Prompts on the line underneath, in that order, and no Save as prompt there"
     }
    ],
    "covers_proof": [
@@ -944,7 +1018,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -979,12 +1053,12 @@
     {
      "kind": "book",
      "ref": "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
-     "quote": "put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each"
+     "quote": "move any control while the person types or while the box grows"
     },
     {
      "kind": "book",
      "ref": "chat-thread.attach-context.r.every-attachment-is-the-same-chip",
-     "quote": "put it in the box as the same chip, with nothing on it naming which origin it came from"
+     "quote": "put it in the chip row above the box as the same chip, with nothing on it naming which origin it came from"
     }
    ],
    "covers_proof": [
@@ -997,7 +1071,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1008,7 +1082,7 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "transition",
-   "title": "View all closes the @ menu and opens the source window with its search focused, and Escape keeps the typed words",
+   "title": "View all closes the @ menu and opens the Add context window with its search focused, and Escape keeps the typed words",
    "description": "View all is the hand-over from the quick menu to the full window. A leftover '@qa' in the box, or focus left behind, means the lawyer sends a stray @ or types into nothing. Whether View all also takes the typed '@qa' out of the box is not in the book (the prototype does), so this case does not test it.",
    "actor": "actor.lawyer",
    "preconditions": [
@@ -1023,7 +1097,7 @@
     "press Escape until the source window and any menu are closed, reading the box and the focus after each"
    ],
    "expected": [
-    "screen: after View all the @ menu is gone and the source window is open, with the focus in its search, and the two never show at once",
+    "screen: after View all the @ menu is gone and the Add context window is open, with the focus in its search, and the two never show at once",
     "screen: after every Escape the box still begins 'Check this '",
     "screen: once all is closed the focus is in the box",
     "fail if: both menus show at once, the focus lands on the page body, or an Escape loses the typed words"
@@ -1032,7 +1106,7 @@
     {
      "kind": "book",
      "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
-     "quote": "with the text typed after the @ mirrored as a search line at the top and a sticky View all at the bottom that opens the source picker"
+     "quote": "with the text typed after the @ mirrored as a search line at the top and a sticky View all at the bottom that opens the Add context window"
     },
     {
      "kind": "judgement",
@@ -1053,7 +1127,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1120,28 +1194,36 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "keyboard",
-   "title": "Tab and Shift+Tab stay inside the Add context window, and Escape steps back to the Tag menu, then to the box",
-   "description": "The source window is a dialog opened from the @ menu. Tabbing out of it strands a keyboard user behind the backdrop.",
+   "title": "Tab stays inside the Add context window; Escape clears the search, then closes, and gives the focus back with the words kept",
+   "description": "Engineering's standard (LB-1331): a dialog keeps the focus inside it, and Escape closes only the top thing and gives the focus back. A keyboard user whose Tab escapes to the page behind the window types into the chat by accident. The agreed proofs walk the arrows and the two Escapes; this case adds the Tab trap and the typed words kept.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command"
    ],
    "steps": [
     "open /",
-    "press Add context, then View all",
+    "type 'Compare QA test only - chat-composer - 30 '",
+    "press Add context",
     "press Tab 15 times and Shift+Tab 15 times, reading document.activeElement after each",
-    "press Escape, read what is open and where the focus is; press Escape again and read again"
+    "type 'esc' into the window's search; press Escape and read the window, the search and the focus",
+    "press Escape again and read what is open, the focus and the box"
    ],
    "expected": [
-    "screen: after every press the focused element is inside the source window's dialog",
-    "screen: after the first Escape the source window is gone and the Tag menu shows again with the focus inside it; after the second Escape the Tag menu is closed and the focus is in the box",
-    "fail if: any Tab lands outside the window, the first Escape closes both the window and the Tag menu, or the focus falls to the body"
+    "screen: after every Tab and Shift+Tab the focused element is inside the Add context window's dialog",
+    "screen: after the first Escape the window is still open and its search is empty",
+    "screen: after the second Escape the window is closed, the focus is in the box or on Add context, never on the page body, and the box still reads 'Compare QA test only - chat-composer - 30 '",
+    "fail if: any Tab lands outside the window, the first Escape closes the window, the second leaves it open, the focus falls to the body, or the words change"
    ],
    "oracle": [
     {
      "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked",
+     "quote": "clear the search and keep the window open"
+    },
+    {
+     "kind": "book",
      "ref": "chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard",
-     "quote": "move the focus with the arrow keys, keep the focused row scrolled into view, select on Enter, and step back on Escape before it closes anything, showing no key hints on screen"
+     "quote": "move the focus with the arrow keys, keep the focused row scrolled into view, select on Enter, and step back on Escape before it closes anything"
     },
     {
      "kind": "proto",
@@ -1155,6 +1237,7 @@
     }
    ],
    "covers_proof": [
+    "proof.add-context-escape-clears-the-search-then-closes",
     "proof.composer-every-list-takes-the-arrows-enter-and-escape-with-no-hints"
    ],
    "severity": "Normal",
@@ -1164,7 +1247,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1234,26 +1317,32 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "keyboard",
-   "title": "Escape closes only the menu on top, keeps the typed words and returns the focus to what opened it",
-   "description": "A lawyer who presses Escape to dismiss a menu must not lose the half-written ask, nor have the focus land nowhere.",
+   "title": "In a docked conversation every list takes Down, Up and Enter, and Escape closes only the top thing, keeps the words and gives the focus back",
+   "description": "Engineering's standard (LB-1331): in every list the arrows move the focus, Enter picks, and Escape closes only the top thing, keeps the half-written ask and gives the focus back. The agreed keyboard proof walks the lists in New Chat's undocked box; this case walks the same lists from the docked line under a conversation, where Add files, Add context and Prompts move.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command",
-    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>"
+    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>",
+    "Grace may open at least two live playbooks, so the @ menu and the Add context window each list two or more rows"
    ],
    "steps": [
     "open /chat/c/<id>",
     "type 'Draft a note on QA test only - chat-composer - 9 '",
-    "press Add files, press Escape; read the focus and the box",
-    "type '@pl', press Escape; read the focus and the box",
-    "press Prompts, press Escape; read the focus and the box"
+    "press Tab until Add files on the docked line has focus and press Enter; press Down to the menu's last row and Up twice, reading the focused row after each; press Escape and read the menu, the focus and the box",
+    "click at the end of the box's text and type '@pl'; press Escape and read the menu, the focus and the box",
+    "type ' @'; press Down once and read the focused row; press Enter and read the box",
+    "press Tab until Add context on the docked line has focus and press Enter; press Down twice and Up once, reading the focused row after each; press Enter and read the window's foot; press Escape and read the window; press Escape again and read what is open, the focus and the box",
+    "press Tab until Prompts on the docked line has focus and press Enter; press Down twice, reading the focused row; press Escape and read the focus and the box"
    ],
    "expected": [
-    "screen: after the Add menu's Escape the menu is closed and the focus is on Add files",
+    "screen: in the Add menu, the @ menu, the Add context window and the Prompts list each Down moves the focus to the next row and each Up to the row before",
+    "screen: after the Add menu's Escape the menu is closed, the focus is on Add files and the box reads 'Draft a note on QA test only - chat-composer - 9 '",
     "screen: after the @ menu's Escape the menu is closed, the focus is in the box and the box reads 'Draft a note on QA test only - chat-composer - 9 @pl'",
-    "screen: after the library's Escape it is closed and the focus is on Prompts or in the box",
-    "screen: at every step the box keeps the typed words",
-    "fail if: an Escape closes more than the top menu, the words change, or the focus falls to the page body"
+    "screen: the Enter in the second @ menu replaces that '@' with a pill of the focused item inside the words, and the words before it are unchanged",
+    "screen: the Enter in the Add context window ticks the focused row and its foot reads '1 selected'; the first Escape leaves the window open (its search is empty), and the second closes it with the focus in the box or on Add context and the words and pill as they were",
+    "screen: after the Prompts list's Escape it is closed, the focus is on Prompts or in the box, and the box's words and pill are as they were",
+    "screen: no list draws a key hint (no text reading Enter, Esc, Escape, Tab, Return, an arrow or the return or command symbol)",
+    "fail if: a list ignores Down, Up or Enter, an Escape closes more than the top thing, the words or the pill change, the focus falls to the page body, or a key hint is drawn"
    ],
    "oracle": [
     {
@@ -1262,13 +1351,24 @@
      "quote": "move the focus with the arrow keys, keep the focused row scrolled into view, select on Enter, and step back on Escape before it closes anything, showing no key hints on screen"
     },
     {
+     "kind": "book",
+     "ref": "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+     "quote": "dock it with Add files (+), Add context, Improve Prompt and Prompts on the line underneath, in that order"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked",
+     "quote": "clear the search and keep the window open"
+    },
+    {
      "kind": "judgement",
      "ref": "LB-1331",
      "quote": "standard UI behaviour is decided by engineering"
     }
    ],
    "covers_proof": [
-    "proof.composer-every-list-takes-the-arrows-enter-and-escape-with-no-hints"
+    "proof.composer-every-list-takes-the-arrows-enter-and-escape-with-no-hints",
+    "proof.add-context-escape-clears-the-search-then-closes"
    ],
    "severity": "Normal",
    "review": "bug",
@@ -1279,7 +1379,10 @@
     "at": "2026-11-30",
     "commit": "8c6cd09cd",
     "model": "claude-opus-5-5"
-   }
+   },
+   "merged_into_me": [
+    "qa.ui.chat-composer.keyboard-lists-in-the-new-chat-box"
+   ]
   },
   {
    "id": "qa.ui.chat-composer.keyboard-lists-in-the-new-chat-box",
@@ -1288,8 +1391,8 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "keyboard",
-   "title": "In New Chat's undocked box the Add menu and the @ menu take Down, Up, Enter and Escape, and Escape keeps the words",
-   "description": "The agreed keyboard proof walks the lists only in a docked conversation box. New Chat's box is undocked and its @ menu lists only resources, so a keyboard user there meets different menus in a different place.",
+   "title": "In New Chat's undocked box the Add menu, the @ menu and the Prompts list take Down, Up, Enter and Escape, and Escape keeps the words",
+   "description": "Engineering's standard (LB-1331): in every list the arrows move the highlight, Enter picks and Escape closes only the top thing, keeps the typed words and gives the focus back. The agreed keyboard proof walks the lists in a docked box; this case adds New Chat's undocked box, where the @ menu lists only resources and Prompts sits under the box.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command",
@@ -1303,15 +1406,17 @@
     "press Escape and read the menu, the focus and the box",
     "click at the end of the box's text and type '@'",
     "press Down once and read the focused row; press Enter",
-    "read the box"
+    "read the box",
+    "press Tab until Prompts has focus and press Enter; press Down twice, then Escape, and read the focus and the box"
    ],
    "expected": [
     "screen: in the Add menu each Down moves the focus to the next row and each Up to the row before",
     "screen: the Escape closes the Add menu only, the focus is on Add files, and the box still reads 'Compare QA test only - chat-composer - 28 with '",
-    "screen: the @ menu shows no People heading, and Down moves the focus to a Playbooks row",
-    "screen: the Enter replaces the '@' with a tag of that playbook, and the words before it are unchanged",
+    "screen: the @ menu shows no People heading, and Down moves the focus to a resource row",
+    "screen: the Enter replaces the '@' with a pill of that item inside the words, and the words before it are unchanged",
+    "screen: in the Prompts list Down moves the focus row by row, and the Escape closes the list with the focus on Prompts or in the box and the box's words and pill as they were",
     "screen: no menu draws a key hint (no text reading Enter, Esc, Tab, an arrow or the command symbol)",
-    "fail if: a list ignores Down, Up or Enter, the Escape closes more than the top menu or loses the words, the focus falls to the page body, or a key hint is drawn"
+    "fail if: a list ignores Down, Up or Enter, an Escape closes more than the top list or loses the words, the focus falls to the page body, or a key hint is drawn"
    ],
    "oracle": [
     {
@@ -1321,8 +1426,13 @@
     },
     {
      "kind": "book",
-     "ref": "dec.2026-11-29.tag-is-in-every-box-and-a-box-with-no-conversation-lists-only-resources",
-     "quote": "a box with none (a new chat, Build with AI, a project page) lists only the resources"
+     "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
+     "quote": "the New Chat box, docked or not"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.prompts",
+     "quote": "Prompts ⌄, plain words with a chevron, under the box"
     },
     {
      "kind": "judgement",
@@ -1337,12 +1447,14 @@
    "review": "bug",
    "automatable": true,
    "data": "none",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "since LB-1562 the agreed proof.composer-every-list-takes-the-arrows-enter-and-escape-with-no-hints walks the Add menu, the @ menu, the Add context window and the Prompts list in New Chat's undocked box itself, so this case re-ran that row in the same box with nothing added; the docked box's lists (the one box the proof no longer walks) are now in qa.ui.chat-composer.keyboard-escape-keeps-the-words",
+   "merged_into": "qa.ui.chat-composer.keyboard-escape-keeps-the-words"
   },
   {
    "id": "qa.flow.chat-composer.attach-from-repository-happy",
@@ -1372,14 +1484,14 @@
     "screen: one toast shows whose words hold the number 2",
     "screen: the focus is in the box once the chips land",
     "screen: the sent message carries both files and the box is empty after the send",
-    "console: the repository.list and repository.download calls answer ok",
+    "console: no uncaught error, and no call the picker or the copy into the chat sends answers an error (Legal Repository | Groups and Copy To Chat; no callmap key)",
     "fail if: a chip is missing or differs in shape, no count toast shows, a chip names its origin, or the files do not go with the message"
    ],
    "oracle": [
     {
      "kind": "book",
      "ref": "chat-thread.attach-context.r.every-attachment-is-the-same-chip",
-     "quote": "put it in the box as the same chip, with nothing on it naming which origin it came from"
+     "quote": "put it in the chip row above the box as the same chip, with nothing on it naming which origin it came from"
     },
     {
      "kind": "book",
@@ -1397,7 +1509,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1515,12 +1627,12 @@
    ],
    "steps": [
     "open /chat/c/<id>",
-    "make the repository.download call for the second document answer an error in the driver",
+    "make the picker's copy into the chat (Legal Repository | Copy To Chat; no callmap key) answer the second document as not copied, in the driver",
     "press Add files, Add from Repository, tick both, press 'Add 2 to chat'"
    ],
    "expected": [
     "screen: one chip shows, for the first document",
-    "screen: a toast names the second document and says it could not be added",
+    "screen: an error toast reads '1 document could not be added: ' followed by a reason and a full stop",
     "screen: the progress line under the box goes away and Send works again",
     "fail if: no chip lands, both land, the failure says nothing, or Send stays disabled"
    ],
@@ -1528,12 +1640,12 @@
     {
      "kind": "judgement",
      "ref": "none",
-     "quote": "the book has no rule for a Repository fetch that fails half way; the case expects the fetched one kept and the failed one named"
+     "quote": "the book has no rule for a Repository copy that fails half way; the case expects the copied one kept and the failed one named"
     },
     {
      "kind": "code",
-     "ref": "app/src/clavia/chat/Composer.tsx",
-     "quote": "could not be added."
+     "ref": "app/src/data/repositoryPicker.ts",
+     "quote": "could not be added: ${reasons}."
     }
    ],
    "covers_proof": [],
@@ -1544,7 +1656,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1571,7 +1683,7 @@
    ],
    "expected": [
     "screen: no chip lands for it",
-    "screen: a toast or line names 'QA test only - chat-composer - 12' and says it could not be added",
+    "screen: an error toast says '1 document could not be added: ' followed by a reason",
     "fail if: a chip lands for the gone document, or nothing tells Grace why"
    ],
    "oracle": [
@@ -1582,8 +1694,8 @@
     },
     {
      "kind": "code",
-     "ref": "app/src/clavia/chat/Composer.tsx",
-     "quote": "could not be added."
+     "ref": "app/src/data/repositoryPicker.ts",
+     "quote": "could not be added: ${reasons}."
     }
    ],
    "covers_proof": [],
@@ -1594,7 +1706,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1657,41 +1769,47 @@
    "feature": "feat.chat-composer",
    "action": "chat-thread.tag-in-an-ask",
    "state": "happy",
-   "title": "Pressing Add context puts an @ at the caret, and choosing a playbook replaces the @ text with a tag",
-   "description": "This is how a lawyer names a playbook in an ask, and proves the Tag control opens the same menu typing @ does.",
+   "title": "In a New Chat conversation, typing @, a few letters and Enter puts the playbook as a pill inside the words at the cursor, and nothing above the box",
+   "description": "This is the one browser happy path of tagging: it proves the typed @ opens the menu and the pick lands as a pill in the words, not a chip above the box. The agreed proofs pick in a fresh New Chat box with the mouse; this case adds the docked box of a conversation and a keyboard pick.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command",
-    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>",
-    "Grace may see a live playbook named 'QA test only - chat-composer - 13'"
+    "Grace may open the live playbook 'QA test only - chat-composer - 13'",
+    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>"
    ],
    "steps": [
     "open /chat/c/<id>",
     "type 'Check the renewal against '",
-    "press Add context",
-    "type 'chat-composer - 13'",
-    "press Enter"
+    "type '@chat-composer - 13'",
+    "press Down until the playbook is the highlighted row, then Enter",
+    "type ' today'",
+    "read the words and the chip row above the box"
    ],
    "expected": [
-    "screen: after Add context the box reads 'Check the renewal against @' and the @ menu is open at the caret, downward",
-    "screen: the menu's top line reads 'chat-composer - 13' and the playbook is the highlighted row under Playbooks",
-    "screen: after Enter no '@chat-composer - 13' text is left, a tag for 'QA test only - chat-composer - 13' is in the box, and 'Check the renewal against ' is unchanged",
-    "fail if: Add context does nothing, opens another window, the @text stays, or the rest of the line changes"
+    "screen: after the @ the menu is open at the caret, downward, its top line reads 'chat-composer - 13' and the playbook is under the Playbooks heading",
+    "screen: after Enter no '@chat-composer - 13' text is left, and the words read 'Check the renewal against ', a pill named 'QA test only - chat-composer - 13', then ' today', in that order",
+    "screen: the chip row above the box is empty",
+    "fail if: the menu does not open, the @text stays, the pill lands outside the words or in the chip row, or the rest of the line changes"
    ],
    "oracle": [
     {
      "kind": "book",
      "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
-     "quote": "open a menu at the cursor, downward, kept on screen, listing the people in the current thread first and then two items per resource kind under a heading each"
+     "quote": "open a menu at the cursor, downward, kept on screen, listing two items per resource kind"
     },
     {
      "kind": "book",
      "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
      "quote": "replace the @ text with a tag"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words",
+     "quote": "put it in the words as a pill at the cursor, where the @ text was or where the cursor stood"
     }
    ],
    "covers_proof": [
-    "proof.tag-at-the-cursor-lists-thread-people-first-and-leaves-agents-out"
+    "proof.tag-a-picked-item-is-a-pill-in-the-words-and-a-file-a-chip-above"
    ],
    "severity": "Normal",
    "review": "bug",
@@ -1700,7 +1818,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1711,40 +1829,38 @@
    "feature": "feat.chat-composer",
    "action": "chat-thread.tag-in-an-ask",
    "state": "empty-input",
-   "title": "A bare @ lists the thread's people first and then at most two items per kind, with an empty search line",
-   "description": "A lawyer who types @ and waits sees the sample. More than two per kind, or people below the resources, buries the colleague they meant.",
+   "title": "A bare @ in New Chat lists no people, at most two items per resource kind, an empty search line and View all",
+   "description": "A lawyer who types @ and nothing else must see what can be tagged, and in the New Chat box that is never a person. A People heading here is the prototype's mistake the PM named; more than two rows a kind turns the menu into the full list View all is for.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command",
-    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>",
-    "the conversation is shared with Tom by name",
-    "Grace may see at least three live playbooks"
+    "Grace may see 3 or more live playbooks"
    ],
    "steps": [
-    "open /chat/c/<id>",
+    "open /",
     "type '@'",
     "read every heading and row of the menu"
    ],
    "expected": [
-    "screen: the first heading is 'People' and Tom is listed under it",
+    "screen: no heading reads 'People' or 'Web', and no row is a person",
     "screen: under 'Playbooks' exactly 2 rows show though Grace may see 3 or more",
-    "screen: the menu's top line holds no typed text",
-    "fail if: People is not first, a kind shows more than 2 rows, or the menu does not open"
+    "screen: the menu's top line holds no typed text and its last row reads 'View all'",
+    "fail if: a person or a People or Web heading shows, a kind shows more than 2 rows, or the menu does not open"
    ],
    "oracle": [
     {
      "kind": "book",
-     "ref": "chat-thread.tag-in-an-ask.k.empty-input",
-     "quote": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out"
+     "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
+     "quote": "open a menu at the cursor, downward, kept on screen, listing two items per resource kind"
     },
     {
      "kind": "book",
      "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
-     "quote": "open a menu at the cursor, downward, kept on screen, listing the people in the current thread first and then two items per resource kind under a heading each"
+     "quote": "the New Chat box, docked or not"
     }
    ],
    "covers_proof": [
-    "proof.tag-at-the-cursor-lists-thread-people-first-and-leaves-agents-out"
+    "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out"
    ],
    "severity": "Normal",
    "review": "bug",
@@ -1753,7 +1869,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1764,20 +1880,20 @@
    "feature": "feat.chat-composer",
    "action": "chat-thread.tag-in-an-ask",
    "state": "same-time",
-   "title": "While Improve Prompt runs, Tag shakes and puts no @ in the box",
-   "description": "The box is read-only while a rewrite runs. An @ landing mid-rewrite splices a tag into words that are about to be replaced.",
+   "title": "In Build with AI's box, Tag pressed while Improve Prompt runs shakes and puts no @ in the box",
+   "description": "While a rewrite runs the box is read-only; an @ written into it then would be lost or land inside the rewrite. Build with AI's box keeps Tag as an @ (only the New Chat box turned it into Add context), so this is where Tag can still write an @.",
    "actor": "actor.lawyer",
    "preconditions": [
-    "signed in as Grace (actor.lawyer) through the driver's login command",
-    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>"
+    "signed in as Grace (actor.lawyer) through the driver's login command"
    ],
    "steps": [
-    "open /chat/c/<id>",
-    "type 'check the acme msa for termination QA test only - chat-composer - 14'",
+    "open /playbooks",
+    "start Build with AI so the 'Describe the playbook' box shows",
+    "type 'nda playbook for eu suppliers QA test only - chat-composer - 14'",
     "slow the page's timers so the rewrite's working state lasts 2 s (or press within its working state)",
-    "press Improve Prompt, then at once press Add context",
+    "press Improve Prompt, then at once press Tag",
     "wait for the rewrite to land",
-    "press Add context again"
+    "press Tag again"
    ],
    "expected": [
     "screen: the press during the working state moves the Tag icon in a shake, adds no @ and opens no menu",
@@ -1790,6 +1906,11 @@
      "kind": "book",
      "ref": "dec.2026-11-29.tag-and-the-at-menu-wait-while-the-box-is-busy",
      "quote": "all three wait: Tag shakes and puts no @, no @ menu opens, and nothing is picked until the rewrite has landed or the dictation has stopped"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.tag",
+     "quote": "Tag drawn as an @ in every other box"
     }
    ],
    "covers_proof": [],
@@ -1800,7 +1921,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -1812,7 +1933,7 @@
    "action": "chat-thread.improve-an-ask",
    "state": "happy",
    "title": "In a conversation, Improve Prompt on the docked line rewrites the ask with a working state, a read-only box and the caret back at the start",
-   "description": "Improve Prompt is the pencil a lawyer presses most. This proves the docked line's pencil runs the same rewrite as New Chat's.",
+   "description": "Improve Prompt is the pencil a lawyer presses most. This proves the docked line's pencil runs the same rewrite as New Chat's, and that the rewrite leaves an attached file where it was, which the proof checks only in New Chat's box.",
    "actor": "actor.lawyer",
    "preconditions": [
     "signed in as Grace (actor.lawyer) through the driver's login command",
@@ -1820,16 +1941,18 @@
    ],
    "steps": [
     "open /chat/c/<id>",
+    "press Add files, Upload files, and pick 'QA test only - chat-composer - 41.txt'",
     "type 'check the acme msa for anything bad about termination'",
     "press Improve Prompt on the line under the box",
     "during the working state type 'x'",
-    "wait for the result"
+    "wait for the result; read the words and the chip row above the box"
    ],
    "expected": [
     "screen: while it runs the pencil shows a working state, a progress line runs under the box, and the typed x does not appear",
     "screen: the result replaces the words, reads as prose with no line starting 'Context', 'Audience', 'Instructions' or 'Output format', and the caret is at position 0",
     "screen: Improve Prompt has no disabled attribute at any reading",
-    "fail if: the box takes the x, no working state shows, the caret is not at the start, or a header names one of the five parts"
+    "screen: after the rewrite lands the chip row above the box still holds exactly one chip, 'QA test only - chat-composer - 41.txt'",
+    "fail if: the box takes the x, no working state shows, the caret is not at the start, a header names one of the five parts, or the file chip goes or changes"
    ],
    "oracle": [
     {
@@ -1846,16 +1969,22 @@
      "kind": "book",
      "ref": "chat-thread.improve-an-ask.r.a-rewrite-is-five-parts-as-prose",
      "quote": "the same five parts in the same order — context, the legal task, the audience, the instructions, the output format — as prose"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.improve-an-ask.r.a-rewrite-lands-as-it-is-returned",
+     "quote": "leave every attached file in the chip row above the box as it was"
     }
    ],
    "covers_proof": [
     "proof.improve-prompt-is-never-greyed-shakes-and-says-why-and-undoes",
-    "proof.improve-a-rough-line-becomes-five-parts-as-prose"
+    "proof.improve-a-rough-line-becomes-five-parts-as-prose",
+    "proof.improve-a-rewrite-lands-as-returned-and-files-stay"
    ],
    "severity": "Normal",
    "review": "bug",
    "automatable": true,
-   "data": "none (nothing sent)",
+   "data": "none (nothing sent; the uploaded file stays in the unsent box)",
    "status": "active",
    "generated": {
     "at": "2026-11-30",
@@ -1964,12 +2093,13 @@
    "review": "bug",
    "automatable": true,
    "data": "makes: a prompt named after 'Check the term clause QA test only - chat-composer - 16'; cleanup deletes it",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "the book removed it on 2026-11-30: a prompt is saved only with a name and no name is made up (chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name); the blank-name case is now qa.flow.chat-composer.save-as-prompt-blank-name-saves-nothing"
   },
   {
    "id": "qa.flow.chat-composer.library-removed-reader-loses-access",
@@ -1988,7 +2118,7 @@
    ],
    "steps": [
     "as Tom open /, press Prompts, search 'chat-composer - 17'",
-    "as Grace edit the prompt, open its sharing row, remove Tom, press Done and Save",
+    "as Grace edit the prompt, open its share control, pick Restricted, press the remove beside Tom's row and Save",
     "as Tom reload, press Prompts, search 'chat-composer - 17'"
    ],
    "expected": [
@@ -2001,6 +2131,11 @@
      "kind": "book",
      "ref": "feat.chat-composer.scope.a-prompt-is-a-stored-thing",
      "quote": "so an owner's later edits reach the people it is shared with, and a removal really takes access away"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit",
+     "quote": "with no Can use label and a remove beside each"
     }
    ],
    "covers_proof": [],
@@ -2011,7 +2146,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -2086,9 +2221,10 @@
     "as Grace reload and press Prompts"
    ],
    "expected": [
-    "screen: a toast confirms Tom's delete and H is gone from Tom's library after the reload",
+    "screen: Tom's card reads 'It goes off your shelf. It stays with everyone else.'",
+    "screen: after the delete a toast reads '“' then H's name then '” removed from your prompts.', and H is gone from Tom's library after the reload",
     "screen: Grace's library still lists H with its own name",
-    "fail if: H is gone for Grace, or still in Tom's library after the reload"
+    "fail if: H is gone for Grace, still in Tom's library after the reload, or the toast or the card's line differs"
    ],
    "oracle": [
     {
@@ -2098,8 +2234,13 @@
     },
     {
      "kind": "book",
-     "ref": "chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete",
-     "quote": "confirm it with a toast"
+     "ref": "chat-thread.use-the-prompt-library.t.house-delete",
+     "quote": "It goes off your shelf. It stays with everyone else."
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.t.delete-toast",
+     "quote": "removed from your prompts."
     }
    ],
    "covers_proof": [
@@ -2112,7 +2253,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -2123,24 +2264,27 @@
    "feature": "feat.chat-composer",
    "action": "chat-thread.attach-context",
    "state": "who-may",
-   "title": "A legal admin's box draws Add files, Add context, Improve Prompt and Prompts, and each works",
+   "title": "A legal admin's New Chat bar draws Add files, Add context, Improve Prompt, Save as prompt and Prompts, and each works",
    "description": "who_may names the legal admin beside the lawyer. A bar that draws nothing, or a picker that refuses, shuts the firm's admin out of the feature.",
    "actor": "actor.legal-admin",
    "preconditions": [
-    "signed in as a legal admin (actor.legal-admin) through the driver's login command",
-    "the legal admin has a saved conversation at /chat/c/<id>"
+    "signed in as a legal admin (actor.legal-admin) through the driver's login command"
    ],
    "steps": [
-    "open /chat/c/<id>",
+    "open /",
     "press Add files, then Add from Repository; read the body; close it",
-    "type 'check the msa for termination' and press Improve Prompt",
+    "press Add context; read the window; press Escape twice",
+    "type 'check the msa for termination QA test only - chat-composer - 31' and read the bar",
+    "press Improve Prompt and wait for it to land",
     "press Prompts and click a house prompt"
    ],
    "expected": [
     "screen: the Repository picker lists at least 1 row, and no line says the read was refused",
-    "screen: after Improve Prompt the box's text is not 'check the msa for termination' and the caret is at the start",
+    "screen: the Add context window opens with its five tabs and no refusal line",
+    "screen: Save as prompt shows after Improve Prompt once the words are typed",
+    "screen: after Improve Prompt the box's text is not what was typed and the caret is at the start",
     "screen: the house prompt's text fills the box and the library is closed",
-    "fail if: Add files, Add context, Improve Prompt or Prompts is missing for the admin, or any of them refuses or does nothing"
+    "fail if: Add files, Add context, Improve Prompt, Save as prompt or Prompts is missing for the admin, or any of them refuses or does nothing"
    ],
    "oracle": [
     {
@@ -2152,17 +2296,22 @@
      "kind": "book",
      "ref": "chat-thread.use-the-prompt-library",
      "quote": "who_may: [actor.lawyer, actor.legal-admin]"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.save-as-prompt",
+     "quote": "actor.lawyer, actor.legal-admin"
     }
    ],
    "covers_proof": [],
    "severity": "Normal",
    "review": "bug",
    "automatable": true,
-   "data": "none",
+   "data": "none (nothing sent)",
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -2198,18 +2347,20 @@
     }
    ],
    "covers_proof": [
-    "proof.tag-at-the-cursor-lists-thread-people-first-and-leaves-agents-out"
+    "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out",
+    "proof.tag-another-box-lists-the-threads-people-first"
    ],
    "severity": "Normal",
    "review": "bug",
    "automatable": true,
    "data": "none",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "the book removed it on 2026-11-30: the New Chat box's @ menu, docked or not, lists no people (q.chat-composer-at-menu-lists-people); the reader's view of that menu is now qa.access.chat-composer.at-menu-in-a-shared-new-chat-lists-no-people, and people in other boxes are proof.tag-another-box-lists-the-threads-people-first"
   },
   {
    "id": "qa.access.chat-composer.restricted-prompt-hidden-from-others",
@@ -2307,7 +2458,7 @@
    "feature": "feat.chat-composer",
    "screen": "screen.composer",
    "state": "deep-link",
-   "title": "Opening a saved conversation by its address shows the bar docked: Add, Tag, Improve Prompt and Prompts on the line under the box",
+   "title": "Opening a saved conversation by its address shows the bar docked: Add files, Add context, Improve Prompt and Prompts on the line under the box, no Save as prompt and no mic",
    "description": "Most conversations are reopened from History or a link, not freshly sent. If the docked layout only appears after a send, every reopened chat shows the wrong bar.",
    "actor": "actor.lawyer",
    "preconditions": [
@@ -2317,23 +2468,25 @@
    "steps": [
     "open a new tab at /chat/c/<id>",
     "wait for the conversation to draw",
-    "read where Add files, Add context, Improve Prompt, Prompts and Send sit"
+    "read where Add files, Add context, Improve Prompt, Prompts and Send sit",
+    "type 'QA test only - chat-composer - 32 long enough to pass twenty' and read the controls again"
    ],
    "expected": [
-    "screen: the box holds the text area and Send (and no other bar control)",
-    "screen: Add files, Add context, Improve Prompt and Prompts sit together on one line below the box",
-    "fail if: Add, Tag or Improve Prompt is still in the box's own row, Tag is missing from the line, or Prompts is missing"
+    "screen: the box holds the text area and Send, and no other bar control and no microphone",
+    "screen: Add files, Add context, Improve Prompt and Prompts sit together on one line below the box, in that order",
+    "screen: Save as prompt shows at neither reading",
+    "fail if: Add files, Add context or Improve Prompt is still in the box's own row, one of the four is missing from the line or out of order, or Save as prompt or a mic shows"
    ],
    "oracle": [
     {
      "kind": "book",
      "ref": "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
-     "quote": "Add, Improve Prompt and the prompt library move to a line underneath, and the box keeps the text, the mic and Send"
+     "quote": "dock it with Add files (+), Add context, Improve Prompt and Prompts on the line underneath, in that order, and no Save as prompt there"
     },
     {
      "kind": "book",
-     "ref": "dec.2026-11-29.tag-moves-to-the-docked-line-with-add",
-     "quote": "Tag moves to the line underneath with Add, Improve Prompt and the library, so none of the six controls goes"
+     "ref": "chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words",
+     "quote": "show it on the docked bar"
     }
    ],
    "covers_proof": [
@@ -2346,7 +2499,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -2549,10 +2702,10 @@
     "press Add to chat"
    ],
    "expected": [
-    "screen: no chip lands, and a toast or line says the document could not be added",
+    "screen: no chip lands, and an error toast says the documents could not be added (for example 'The Repository documents could not be added.')",
     "screen: the box still reads 'Summarise QA test only - chat-composer - 24'",
     "screen: the progress line goes away and the composer takes input again once back online",
-    "fail if: a chip lands for a file that was not fetched, the words are lost, or the box stays busy"
+    "fail if: a chip lands for a file that was not copied, the words are lost, or the box stays busy"
    ],
    "oracle": [
     {
@@ -2562,8 +2715,8 @@
     },
     {
      "kind": "code",
-     "ref": "app/src/clavia/chat/Composer.tsx",
-     "quote": "could not be added."
+     "ref": "app/src/clavia/chat/useRepositoryToChat.ts",
+     "quote": "The Repository documents could not be added."
     }
    ],
    "covers_proof": [],
@@ -2574,7 +2727,7 @@
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   },
@@ -2721,12 +2874,13 @@
    "review": "bug",
    "automatable": true,
    "data": "none (reads only)",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "the picker no longer sends repository.list: since LB-1562 the Repository picker reads through Legal Repository | Groups and adds through Legal Repository | Copy To Chat, neither of which has a callmap key (hole in the note), so this case tested another screen's call"
   },
   {
    "id": "qa.api.chat-composer.repository-search-matches-counterparty-and-type",
@@ -2795,12 +2949,13 @@
    "review": "bug",
    "automatable": true,
    "data": "needs: QA test only - chat-composer - 26 (a Repository document with that counterparty); reads only",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "the picker no longer sends repository.list: since LB-1562 the Repository picker reads through Legal Repository | Groups and adds through Legal Repository | Copy To Chat, neither of which has a callmap key (hole in the note), so this case tested another screen's call"
   },
   {
    "id": "qa.api.chat-composer.repository-download-of-a-gone-document",
@@ -2881,12 +3036,13 @@
    "review": "pm",
    "automatable": false,
    "data": "makes and deletes: QA test only - chat-composer - 27 (a Repository document the run made); reads only here",
-   "status": "active",
+   "status": "retired",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
-   }
+   },
+   "retired_reason": "the picker no longer sends repository.download: since LB-1562 the Repository picker reads through Legal Repository | Groups and adds through Legal Repository | Copy To Chat, neither of which has a callmap key (hole in the note), so this case tested another screen's call"
   },
   {
    "id": "qa.api.chat-composer.at-menu-playbook-read-is-live-newest-first",
@@ -2958,10 +3114,737 @@
    "review": "pm",
    "automatable": true,
    "data": "none (reads only)",
+   "status": "retired",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   },
+   "retired_reason": "the @ menu no longer sends playbook.list-by-status: every kind is read through LB | Tag Source Search, which has no callmap key (hole in the note); newest first is now proof.add-context-every-kind-is-listed-newest-first-on-every-tab"
+  },
+  {
+   "id": "qa.ui.chat-composer.empty-new-chat-box-is-one-line",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "screen": "screen.composer",
+   "state": "empty",
+   "title": "New Chat's empty box is one text line with the bar under it, asks 'Ask anything, or hand over a piece of work…', and shows no Save as prompt",
+   "description": "A lawyer landing on New Chat sees this box first. Since 2026-11-29 the empty box is one text line, as Claude's chat box; a two-row empty box, a missing placeholder or a Save as prompt offered for nothing makes the first screen wrong.",
+   "steps": [
+    "set the window to 1280 x 900",
+    "open /",
+    "wait until the composer box is drawn and empty",
+    "read the text area's height, its line height and its placeholder",
+    "read the bar's controls"
+   ],
+   "expected": [
+    "screen: the text area's height is one line (no more than its line height plus its own padding), and the bar's controls sit on their own row under it",
+    "screen: the placeholder reads exactly 'Ask anything, or hand over a piece of work…'",
+    "screen: no Save as prompt control shows",
+    "fail if: the empty box draws two or more text rows, the placeholder differs, or Save as prompt shows on the empty box"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-29.new-chat-box-holds-one-line",
+     "quote": "one text line with the buttons row under it, growing as text is typed"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.box",
+     "quote": "New Chat's greeting box asks Ask anything, or hand over a piece of work…"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words",
+     "quote": "show Save as prompt after Improve Prompt once the box holds 20 characters or more, counted after trimming"
+    }
+   ],
+   "covers_proof": [
+    "proof.new-chat-composer-stays-one-row-at-two-widths"
+   ],
+   "review": "bug",
+   "data": "none",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command"
+   ],
+   "actor": "actor.lawyer",
+   "severity": "Normal",
+   "automatable": true,
    "status": "active",
    "generated": {
     "at": "2026-11-30",
-    "commit": "8c6cd09cd",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.ui.chat-ask.home-normal-empty-box-one-line-grows"
+   ]
+  },
+  {
+   "id": "qa.ui.chat-composer.long-content-box-grows-line-by-line-to-168",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "screen": "screen.composer",
+   "state": "long-content",
+   "title": "The box grows one line at a time up to 168 pixels, then scrolls inside itself, in New Chat and in a docked conversation",
+   "description": "The PM kept the 168-pixel cap of Atlas LB-920 over the prototype's taller box. A box that jumps to full height, never grows, or grows past 168 pixels pushes the conversation off screen or hides what the lawyer is writing. The agreed proof reads the cap with 12 lines; this case adds that the box grows line by line before it and does the same in the docked box.",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command",
+    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>"
+   ],
+   "steps": [
+    "set the window to 1280 x 900",
+    "open /",
+    "type 'line 1', then Shift+Enter and 'line n' for n = 2 to 15, reading the text area's height after each line",
+    "scroll inside the box to its last line",
+    "open /chat/c/<id> and repeat the typing and readings in the docked box"
+   ],
+   "expected": [
+    "screen: in both boxes, while the height is under 168 px each new line makes the text area taller than the reading before",
+    "screen: in both boxes no reading is taller than 168 px, and once it reaches 168 px it stays there while more lines are typed",
+    "screen: at 168 px the box scrolls inside itself and its last line can be scrolled into view, while Send stays whole and inside the window",
+    "fail if: the box skips straight to its cap, stops growing before 168 px with room to spare, grows past 168 px, or the last line cannot be reached"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.composer.box",
+     "quote": "grows with each line up to 168 pixels, then scrolls inside itself"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.chat-composer.scope.one-bar",
+     "quote": "the box grows to the PM's 168 pixels and then scrolls"
+    }
+   ],
+   "covers_proof": [
+    "proof.composer-long-names-and-many-chips-and-prompts-stay-inside-at-two-widths"
+   ],
+   "review": "bug",
+   "data": "none (types into the box, sends nothing)",
+   "actor": "actor.lawyer",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.ui.chat-ask.composer-long-content-grows-to-168"
+   ]
+  },
+  {
+   "id": "qa.ui.chat-composer.words-save-as-prompt-opens-new-prompt-with-edit-with-ai",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "screen": "screen.composer",
+   "state": "words",
+   "title": "Save as prompt opens New prompt with the box's words, an empty Name, Edit with AI under the filled body, Only me, Cancel and a greyed Create",
+   "description": "Save as prompt is the new way to keep a question while writing it. The window it opens must say it is a new prompt, carry the words and, because the body is not empty, offer Edit with AI rather than Write with AI. The agreed proofs read the title and the body; this case adds the foot's words and the AI control's name for a filled body.",
+   "steps": [
+    "open /",
+    "type 'QA test only - chat-composer - 33 check the term'",
+    "press Save as prompt",
+    "read the window's title, the Name box, the prompt box, the control at its foot and the window's foot"
+   ],
+   "expected": [
+    "screen: one window shows, titled exactly 'New prompt', with an empty Name and the prompt box holding exactly 'QA test only - chat-composer - 33 check the term'",
+    "screen: the control at the foot of the prompt box reads 'Edit with AI', not 'Write with AI'",
+    "screen: the window's foot holds the share control reading 'Only me' with a chevron, 'Cancel' and 'Create', and Create is greyed",
+    "fail if: the title differs, the body differs from the box's words, Write with AI shows for the filled body, the scope is not Only me, or Create is pressable with the empty Name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing",
+     "quote": "title it New prompt or Edit prompt, with a borderless Name, the prompt in a box with Write with AI (empty body) or Edit with AI (body with text) at its foot"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words",
+     "quote": "open the prompt window as New prompt with the box's words as its body"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.prompt-save",
+     "quote": "New prompt or Edit prompt (the title), Name, the prompt box with Write with AI or Edit with AI, Cancel, and Create or Save, greyed until the Name holds text"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.prompt-share",
+     "quote": "Only me ⌄ (the scope and a chevron)"
+    }
+   ],
+   "covers_proof": [
+    "proof.save-as-prompt-shows-at-twenty-characters-and-opens-new-prompt",
+    "proof.the-prompt-window-turns-over-and-escape-steps-back"
+   ],
+   "review": "bug",
+   "data": "none (the window is cancelled, nothing saved)",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command"
+   ],
+   "actor": "actor.lawyer",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-composer.keyboard-save-as-prompt-window-keeps-tab-inside",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "screen": "screen.composer",
+   "state": "keyboard",
+   "title": "Tab stays inside the prompt window opened by Save as prompt, Escape steps back then closes it, and the focus and the words come back to the box",
+   "description": "Engineering's standard (LB-1331): a dialog keeps the focus inside it, and closing it gives the focus back to what opened it. The book adds that Escape steps back one screen before it closes. A Tab that leaves the window lets a keyboard user type into the chat behind it; a lost focus strands them.",
+   "steps": [
+    "open /",
+    "type 'QA test only - chat-composer - 34 check the renewal'",
+    "press Save as prompt",
+    "press Tab 12 times and Shift+Tab 12 times, reading document.activeElement after each",
+    "press the share control, then Escape; read the window",
+    "press Escape again; read what is open, the focus and the box"
+   ],
+   "expected": [
+    "screen: after every Tab and Shift+Tab the focused element is inside the prompt window",
+    "screen: the Escape from 'Who can use this prompt?' goes back to New prompt and the window stays open",
+    "screen: the next Escape closes the window, no prompt is saved, the focus is in the box or on Save as prompt, and the box still reads 'QA test only - chat-composer - 34 check the renewal'",
+    "fail if: a Tab reaches anything behind the window, the first Escape closes the window, the focus falls to the page body, a prompt is saved, or the box's words change"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing",
+     "quote": "step back one screen at a time before it closes the window"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.save-as-prompt",
+     "quote": "Save as prompt (the tooltip; the control has no label)"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/chat-input-v1/chat-input.html",
+     "quote": "role=\"dialog\" aria-modal=\"true\""
+    },
+    {
+     "kind": "judgement",
+     "ref": "LB-1331",
+     "quote": "standard UI behaviour is decided by engineering"
+    }
+   ],
+   "covers_proof": [
+    "proof.the-prompt-window-turns-over-and-escape-steps-back"
+   ],
+   "review": "bug",
+   "data": "none (nothing saved)",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command"
+   ],
+   "actor": "actor.lawyer",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.chat-composer.error-add-context-read-fails",
+   "category": "ui",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "screen": "screen.composer",
+   "state": "error",
+   "title": "When the Add context window's read fails it says so with its reason, never 'Nothing matches'",
+   "description": "A lawyer whose sources cannot be read must not be told she has none. The book names no error state for the Add context window or the @ menu, so the build's line is a finding for the PM, not a bug.",
+   "steps": [
+    "open /",
+    "make the source read (LB | Tag Source Search; no callmap key) answer a server error in the driver",
+    "press Add context and read the window's body",
+    "close it; type '@' and read the menu"
+   ],
+   "expected": [
+    "screen: the Add context window's body shows a non-blank line that says the sources could not be read, and 0 rows, on All and on each kind's tab",
+    "screen: the @ menu shows a non-blank line that says the sources could not be read, 0 item rows and no heading, and neither the window nor the menu shows a line starting 'Nothing matches'",
+    "console: no uncaught error",
+    "fail if: either is blank, keeps a spinner past the failed answer, lists a row, or says nothing matches"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "the book names no error state for the Add context window or the @ menu; a failed read should say why rather than claim there is nothing"
+    },
+    {
+     "kind": "code",
+     "ref": "app/src/clavia/chat/tagSources.ts",
+     "quote": "and a read that fails says so with its reason"
+    }
+   ],
+   "review": "pm",
+   "data": "none",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command"
+   ],
+   "actor": "actor.lawyer",
+   "covers_proof": [],
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-composer.add-context-pills-land-where-the-cursor-stood",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "action": "chat-thread.tag-in-an-ask",
+   "state": "after",
+   "title": "Add context confirms two picks as two pills where the cursor stood, in the middle of the words, and the window closes",
+   "description": "Add context on the bar writes no @, so the picks must land where the lawyer's cursor was. The agreed proof confirms that the pills land in the words; this case adds a cursor in the middle of the sentence, so a build that appends them at the end, or above the box as chips, shows up.",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command",
+    "Grace may open the live playbooks 'QA test only - chat-composer - 35 A' and 'QA test only - chat-composer - 35 B'"
+   ],
+   "steps": [
+    "open /",
+    "type 'Compare  for termination'",
+    "put the cursor between the two spaces after 'Compare'",
+    "press Add context, open Playbooks, search 'chat-composer - 35', tick both rows, press 'Add 2 to chat'",
+    "read the words, the chip row above the box and whether the window is open"
+   ],
+   "expected": [
+    "screen: the window is closed",
+    "screen: the words read 'Compare ', then two pills 'QA test only - chat-composer - 35 A' and 'QA test only - chat-composer - 35 B', then ' for termination', with no @ anywhere",
+    "screen: the chip row above the box is empty",
+    "fail if: a pill lands at the end of the words or in the chip row, an @ is written, or the window stays open"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words",
+     "quote": "put it in the words as a pill at the cursor, where the @ text was or where the cursor stood"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.add-context-opens-the-add-context-window",
+     "quote": "write an @ into the words"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked",
+     "quote": "put each picked item in the words as a pill"
+    }
+   ],
+   "covers_proof": [
+    "proof.add-context-search-stays-in-the-open-tab-and-the-confirm-counts"
+   ],
+   "review": "bug",
+   "data": "needs: QA test only - chat-composer - 35 A and B (two live playbooks); nothing sent",
+   "actor": "actor.lawyer",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-composer.web-is-no-kind-and-web-search-is-a-plus-tool",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "action": "chat-thread.tag-in-an-ask",
+   "state": "not-found",
+   "title": "Typing @web finds no Web kind and Add context has no Web tab; Web search from the + menu lands as a chip above the box",
+   "description": "Since 2026-11-30 Web is not a thing to tag: the PM kept Web search as a tool in the + menu only. A Web heading under @ or a Web tab sends the lawyer two ways to the same thing; a Web search that lands inside the words as a pill breaks the one place it is meant to sit.",
+   "steps": [
+    "open /",
+    "type '@web' and read every heading and row of the menu",
+    "press Escape",
+    "press Add context and read the tabs; press Escape twice",
+    "press Add files, pick Web search",
+    "read the chip row and the words"
+   ],
+   "expected": [
+    "screen: under @web no heading reads 'Web' and no row is the web",
+    "screen: the Add context window has no tab reading 'Web'",
+    "screen: after Web search a chip reading 'Web search' sits in the chip row above the box, and the words hold no Web search pill",
+    "fail if: a Web heading, row or tab shows, or Web search lands in the words or nowhere"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag",
+     "quote": "the @ menu has no Web heading and the Add context window has no Web tab"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag",
+     "quote": "stay a tool in the + menu, as a chip above the box"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.web-search",
+     "quote": "Web search"
+    }
+   ],
+   "review": "bug",
+   "data": "none (nothing sent)",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command"
+   ],
+   "actor": "actor.lawyer",
+   "covers_proof": [],
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-composer.improve-keeps-the-persons-own-lines-and-list",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "action": "chat-thread.improve-an-ask",
+   "state": "after",
+   "title": "Improve Prompt keeps a typed numbered list and its line breaks as the legal task",
+   "description": "The rewrite must make the lawyer's ask clearer, not fold it into one sentence: dec.2026-11-29 keeps her own words, line breaks and lists. The agreed proofs check a long ask's points and a picked source; this case adds a short numbered list on its own lines, the shape a folding rewrite loses first.",
+   "steps": [
+    "open /",
+    "type 'Check the Acme QA test only - chat-composer - 36 MSA for:', Shift+Enter, '1. termination for convenience', Shift+Enter, '2. the liability cap', Shift+Enter, '3. governing law'",
+    "press Improve Prompt and wait for the result to land",
+    "read the box's text line by line"
+   ],
+   "expected": [
+    "screen: the result holds 'termination for convenience', 'the liability cap' and 'governing law' each on its own line, numbered 1, 2 and 3 in that order",
+    "screen: the result is prose around the list, with no line that is only Context, Legal task, Audience, Instructions or Output format, alone or with a colon",
+    "fail if: the three points are folded into one line or sentence, one is lost or reordered, or a header names one of the five parts"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask",
+     "quote": "it keeps the person's own words, line breaks and lists as the legal task"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.improve-an-ask.r.a-rewrite-is-five-parts-as-prose",
+     "quote": "as prose, with none of the five named on screen as a header"
+    }
+   ],
+   "covers_proof": [
+    "proof.improve-keeps-a-long-review-asks-list-and-its-kinds-steps"
+   ],
+   "review": "bug",
+   "data": "none (nothing sent)",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command"
+   ],
+   "actor": "actor.lawyer",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-composer.save-as-prompt-hides-once-saved-and-comes-back-on-a-change",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "action": "chat-thread.use-the-prompt-library",
+   "state": "after",
+   "title": "After Create from Save as prompt the button hides for the same words, and shows again once one letter is added",
+   "description": "Save as prompt hides only while the box's words are already a saved prompt's body. A button that stays after the save invites a duplicate prompt; one that never comes back after an edit hides the save for good. The agreed proof checks a body known in advance; this case adds the moment just after the lawyer's own save.",
+   "steps": [
+    "open /",
+    "type 'QA test only - chat-composer - 37 check renewal notice'",
+    "press Save as prompt",
+    "type the Name 'QA test only - chat-composer - 37' and press Create",
+    "read the toast and the bar",
+    "type 'x' at the end of the box and read the bar"
+   ],
+   "expected": [
+    "screen: the toast reads 'Prompt created.'",
+    "screen: with the same words in the box Save as prompt does not show",
+    "screen: after the 'x' Save as prompt shows again after Improve Prompt",
+    "fail if: Save as prompt still shows for the saved words, or does not come back after the change"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words",
+     "quote": "hide it while the box's words, trimmed, are already the body of a prompt in the person's library"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt",
+     "quote": "with the same words in the box, Save as prompt is hidden now"
+    }
+   ],
+   "covers_proof": [
+    "proof.save-as-prompt-shows-at-twenty-characters-and-opens-new-prompt"
+   ],
+   "review": "bug",
+   "data": "makes: QA test only - chat-composer - 37 (a prompt); cleanup deletes it with a mouse click on Delete prompt",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command"
+   ],
+   "actor": "actor.lawyer",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-composer.save-as-prompt-blank-name-saves-nothing",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "action": "chat-thread.use-the-prompt-library",
+   "state": "empty-input",
+   "title": "From Save as prompt, a blank Name keeps Create greyed and Cmd+Return saves nothing; no name is made up",
+   "description": "The book took back the PRD's 'named after its first sentence': a prompt is saved only with a name the lawyer types. The agreed proof walks New prompt from the library; this case adds the Save as prompt door and Cmd+Return, so a build that names the prompt after the box's words is caught.",
+   "steps": [
+    "open /",
+    "type 'QA test only - chat-composer - 38. Then list the gaps.'",
+    "press Save as prompt",
+    "read Create; press Cmd+Return; read the window",
+    "press Prompts' search after Cancel and search 'chat-composer - 38'"
+   ],
+   "expected": [
+    "screen: with the Name empty Create is greyed, the Cmd+Return leaves the window open and no toast shows",
+    "screen: after Cancel the library holds no prompt whose name or text holds 'chat-composer - 38'",
+    "fail if: Create is pressable, Cmd+Return saves, or a prompt named after the first sentence appears"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name",
+     "quote": "keep Create (New prompt) or Save (Edit prompt) greyed"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.prompt-save",
+     "quote": "Create or Save, greyed until the Name holds text"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-prompt-needs-a-name-and-write-with-ai-leaves-it-empty"
+   ],
+   "review": "bug",
+   "data": "none (nothing saved)",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command"
+   ],
+   "actor": "actor.lawyer",
+   "severity": "Normal",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-composer.at-menu-in-a-shared-new-chat-lists-no-people",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "action": "chat-thread.tag-in-an-ask",
+   "state": "who-may",
+   "severity": "Privacy",
+   "title": "A lawyer Grace shared her New Chat conversation with sees no people in its @ menu, and only the playbooks he may open",
+   "description": "The New Chat box lists no people under @ for anyone, and its resources are read as the person who types. If Tom, reading Grace's conversation, sees the thread's people or a playbook only Grace may open, the menu leaks who is on the matter or a paper he has no right to.",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command",
+    "a second test user Tom (actor.lawyer) exists and signs in through the driver's login command in his own browser profile",
+    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>; Grace has shared it with Tom",
+    "Grace owns a live playbook 'QA test only - chat-composer - 39' that Tom may not open"
+   ],
+   "steps": [
+    "as Tom open /chat/c/<id>",
+    "type '@'",
+    "read every heading and row",
+    "type 'chat-composer - 39' and read the menu"
+   ],
+   "expected": [
+    "screen: no heading reads 'People' and no row is Grace, Tom or any other person",
+    "screen: after the search no row reads 'QA test only - chat-composer - 39'",
+    "fail if: a person or a People heading shows, or the playbook Tom may not open is listed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out",
+     "quote": "the New Chat box, docked or not"
+    },
+    {
+     "kind": "book",
+     "ref": "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out",
+     "quote": "(changed last, but Grace may not see it) are not in the menu"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.the-screens-follow-the-persons-own-access",
+     "quote": "draw every screen for the signed-in person from the teams and access their own platform account was given, and from nothing else"
+    }
+   ],
+   "covers_proof": [
+    "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out"
+   ],
+   "review": "bug",
+   "data": "needs: QA test only - chat-composer - 39 (a live playbook Tom may not open) and Grace's conversation shared with Tom",
+   "actor": "actor.lawyer",
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.chat-composer.add-context-lists-only-what-the-reader-may-open",
+   "category": "access",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "action": "chat-thread.tag-in-an-ask",
+   "state": "who-may",
+   "severity": "Privacy",
+   "title": "The Add context window lists, on every tab and under a search, only what the signed-in lawyer may open",
+   "description": "Add context is a second door to the same sources as @. If its tabs list a playbook the lawyer may not open, the window shows a paper's name and lets her tag what she has no right to.",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command",
+    "a second test user Tom (actor.lawyer) exists and signs in through the driver's login command in his own browser profile",
+    "Grace owns a live playbook 'QA test only - chat-composer - 40' that Tom may not open"
+   ],
+   "steps": [
+    "as Tom open /",
+    "press Add context and read All",
+    "open Playbooks and read every row",
+    "search 'chat-composer - 40' on Playbooks and on All, and read each"
+   ],
+   "expected": [
+    "screen: no tab and no search lists 'QA test only - chat-composer - 40'",
+    "screen: the Playbooks tab's count equals the rows it lists",
+    "fail if: the playbook Tom may not open shows on any tab or under any search"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.r.the-screens-follow-the-persons-own-access",
+     "quote": "draw every screen for the signed-in person from the teams and access their own platform account was given, and from nothing else"
+    },
+    {
+     "kind": "book",
+     "ref": "proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out",
+     "quote": "(changed last, but Grace may not see it) are not in the menu"
+    }
+   ],
+   "review": "bug",
+   "data": "needs: QA test only - chat-composer - 40 (a live playbook Tom may not open)",
+   "actor": "actor.lawyer",
+   "covers_proof": [],
+   "automatable": true,
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.chat-composer.backspace-takes-a-pill-whole-in-the-docked-box",
+   "category": "flow",
+   "part": "part-1-chat",
+   "feature": "feat.chat-composer",
+   "action": "chat-thread.tag-in-an-ask",
+   "state": "after",
+   "title": "In a docked conversation, Backspace just after a pill takes the whole pill in one press and leaves the attached file chip",
+   "description": "A tag is a pill in the words since LB-1562, so a Backspace that ate it letter by letter would leave loose words pointing at nothing. The agreed proof checks this in New Chat's empty box; this case adds the docked box and a file chip above it, which a pill's Backspace must not touch.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as Grace (actor.lawyer) through the driver's login command",
+    "Grace may open the live playbook 'QA test only - chat-composer - 42'",
+    "Grace has a saved conversation 'QA test only - chat-composer - <n>' made by sending 'Hello, composer check <n>' from New Chat and waiting for the reply to end, so the composer is docked under it at /chat/c/<id>"
+   ],
+   "steps": [
+    "open /chat/c/<id>",
+    "press Add files, Upload files, and pick 'QA test only - chat-composer - 42.txt'",
+    "click in the box and type 'check '",
+    "type '@chat-composer - 42' and press Enter on the playbook's row",
+    "type ' now'",
+    "put the cursor just after the pill, before the space, and press Backspace once",
+    "read the words and the chip row above the box"
+   ],
+   "expected": [
+    "screen: before the Backspace the words read 'check ', a pill named 'QA test only - chat-composer - 42', then ' now', and the chip row holds one chip, 'QA test only - chat-composer - 42.txt'",
+    "screen: after the one Backspace the pill is gone whole, the box reads 'check  now' with no letter of the playbook's name left, and the chip row still holds 'QA test only - chat-composer - 42.txt'",
+    "fail if: the Backspace leaves part of the pill's name as words, takes only a letter, takes the file chip, or changes 'check ' or ' now'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.r.backspace-takes-a-whole-pill",
+     "quote": "take the whole pill off in that one press, with that space, **and shall not** leave part of the pill's name behind as words"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.tag-in-an-ask.x.backspace-takes-the-pill-whole",
+     "quote": "the whole pill is gone, and the box reads \"check  now\" with no letter of Acme NDA left"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.attach-context.r.every-attachment-is-the-same-chip",
+     "quote": "a tagged playbook, template, review table or artifact is not a chip there but a pill in the words"
+    }
+   ],
+   "covers_proof": [
+    "proof.tag-backspace-takes-a-whole-pill-in-one-press"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (nothing sent; the uploaded file stays in the unsent box)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "5067542c3",
     "model": "claude-opus-5-5"
    }
   }
