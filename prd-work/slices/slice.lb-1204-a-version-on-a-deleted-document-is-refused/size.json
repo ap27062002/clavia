@@ -1,0 +1,13 @@
+{
+  "slice": "slice.lb-1204-a-version-on-a-deleted-document-is-refused",
+  "decision": "full",
+  "reasons": [
+    "0 confirmed gap rows for slice.lb-1204-a-version-on-a-deleted-document-is-refused in prd-work/gaps/gaps.json (expected 1 to 3)",
+    "severity ['Normal'] is not all 'normal'",
+    "inventory.json not read (caller count not checked); pass --inventory",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}

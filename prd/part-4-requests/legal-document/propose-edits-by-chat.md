@@ -170,7 +170,7 @@ examples: [legal-document.propose-edits-by-chat.x.a-comparison-opens-beside-the-
 proofs: []
 sources:
   - pm:answers.md "the agent should open the document editing engine in the right as artifact"
-  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json "The document card in the chat (Legal Document | Document Card)"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "The document card in the chat (Legal Document | Document Card)"
   - fe:data/proposeEdit.ts "export const ADDED = 'added'"
   - fe:clavia/chat/ProposedEditPanel.tsx "void refresh(ENTITY.legalDocument, ENTITY.legalActivity)"
 ```

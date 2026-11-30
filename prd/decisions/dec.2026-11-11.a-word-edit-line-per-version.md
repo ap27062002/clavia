@@ -54,7 +54,7 @@ Every reader of a request's Activity, and every person who edits more than one v
 The PM team is the reference. His answer to this question: pm:answers.md "one Word line per person per version per 10 minutes, naming the version, as the page line does" ("5A"). His earlier "10 A": pm:answers.md "an edit to an older version writes the usual edited line naming the version". The page line's burst, set by Sujal Aggarwal in chat, is per version.
 
 ### 4. What our code does today
-The Word sync counts lines per document: be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json "Word edit lines on this request in the last 10 minutes". The page line's rule is legal-document.edit-in-place.r.one-edit-line-per-version-or-per-document.
+The Word sync counts lines per document: be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json "Word edit lines on this request in the last 10 minutes". The page line's rule is legal-document.edit-in-place.r.one-edit-line-per-version-or-per-document.
 
 ### 5. Options
 1. One Word line per person per version per 10 minutes, naming the version (the PM's pick).

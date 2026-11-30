@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6add049cf14ba609d4f92000",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add049cf14ba609d4f92000",
-  "version": 49,
-  "cachedAt": "2026-11-29T09:07:24.791Z",
-  "source": "solution-refresh",
+  "version": 55,
+  "cachedAt": "2026-12-01T00:00:00.000Z",
+  "source": "qa-export",
   "ref": {
     "id": "6add049cf14ba609d4f92000",
     "type": "WORKFLOW_DEFINITION",
@@ -15,14 +15,15 @@
     "appsUsed": [],
     "createdTime": 1792869532227,
     "deleted": false,
-    "deployedVersion": 36,
+    "deployedVersion": 41,
     "deploymentState": {
-      "deployedAt": 1795634191973,
-      "deployedBy": -1,
-      "deployedDefinitionId": "6b07340f94d94803aac98720",
+      "deployedAt": 1796074503468,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6b0dec053f3b26613f921116",
+      "deploymentNotes": "LB-1204: a documentId whose row is gone or removed is refused with code document_deleted, \"that document was deleted\", before the which-request fall-through",
       "status": "DEPLOYED",
-      "version": 36,
-      "workflowVersion": 48
+      "version": 41,
+      "workflowVersion": 55
     },
     "description": "Add a document (a template's first draft filled from the request, or their file read as text with what they changed in Word kept beside it) or Upload a New Version: the text is written into the document's editable doc and named as the version. With intoLiveDoc (Legal Document | SharePoint only), a Word session's text goes onto the newest version's live doc and no version is made.",
     "edges": [
@@ -955,6 +956,7 @@
         "type": "next"
       }
     ],
+    "entityType": "WORKFLOW_DEFINITION",
     "grants": {
       "configs": [
         {
@@ -968,11 +970,11 @@
       ]
     },
     "id": "6add049cf14ba609d4f92000",
-    "lastModifiedBy": -1,
+    "lastModifiedBy": 19752,
     "lastPlatformUpdateBy": 19752,
-    "lastPlatformUpdateOn": 1795522751007,
+    "lastPlatformUpdateOn": 1796074503469,
     "lcName": "legal document | add",
-    "modifiedTime": 1795634203765,
+    "modifiedTime": 1796074503469,
     "name": "Legal Document | Add",
     "nodes": [
       {
@@ -1180,11 +1182,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_12jkd.outputs.result.refuse }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_12jkd.outputs.result.refuse }}"
+              }
             }
           ],
           "operator": "AND"
@@ -1242,16 +1244,16 @@
         "index": 5,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "default"
-                },
-                "property": "properties_key"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_intake_settings",
@@ -1358,16 +1360,16 @@
         "index": 7,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_keys.outputs.result.doc }}"
-                },
-                "property": "id"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -1407,16 +1409,16 @@
         "index": 8,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_keys.outputs.result.tpl }}"
-                },
-                "property": "properties_key"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_template",
@@ -1511,16 +1513,16 @@
         "index": 10,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rid.outputs.result.id }}"
-                },
-                "property": "id"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_request",
@@ -1653,17 +1655,17 @@
           "captureStdOutput": false,
           "parameters": {
             "appRoles": {
-              "items": "{{ n_tfapp.outputs.userRoles[0] }}",
+              "ua:type": "mappedArray",
               "source": "{{ n_tfapp.outputs.userRoles }}",
-              "ua:type": "mappedArray"
+              "items": "{{ n_tfapp.outputs.userRoles[0] }}"
             },
             "caller": "{{ __RUN__.outputs.userId }}",
             "legalAccess": "{{ n_settings.outputs.objects[0].properties.legalAccess }}",
             "parent": "{{ __RUN__.outputs.parentWorkflowId }}",
             "roles": {
-              "items": "{{ n_tf7ur.outputs.userRoles[0] }}",
+              "ua:type": "mappedArray",
               "source": "{{ n_tf7ur.outputs.userRoles }}",
-              "ua:type": "mappedArray"
+              "items": "{{ n_tf7ur.outputs.userRoles[0] }}"
             },
             "submitRun": "{{ n_settings.outputs.objects[0].properties.automationIds.create }}"
           }
@@ -1693,11 +1695,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_dgxyl.outputs.result.refuse }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_dgxyl.outputs.result.refuse }}"
+              }
             }
           ],
           "operator": "AND"
@@ -1756,11 +1758,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_start.outputs.op }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "ownDoc"
-              },
-              "property": "{{ n_start.outputs.op }}"
+              }
             }
           ],
           "operator": "AND"
@@ -1882,11 +1884,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_g0s3r.outputs.result.ok }}",
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_g0s3r.outputs.result.ok }}"
+              }
             }
           ],
           "operator": "AND"
@@ -1945,11 +1947,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_g0s3r.outputs.result.have }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_g0s3r.outputs.result.have }}"
+              }
             }
           ],
           "operator": "AND"
@@ -2010,11 +2012,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_g0s3r.outputs.result.needRead }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_g0s3r.outputs.result.needRead }}"
+              }
             }
           ],
           "operator": "AND"
@@ -2141,11 +2143,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_jg3wu.outputs.result.make }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_jg3wu.outputs.result.make }}"
+              }
             }
           ],
           "operator": "AND"
@@ -2212,16 +2214,16 @@
         "index": 27,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_start.outputs.documentId }}"
-                },
-                "property": "id"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -2339,11 +2341,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_7nksn.outputs.result.write }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_7nksn.outputs.result.write }}"
+              }
             }
           ],
           "operator": "AND"
@@ -2377,13 +2379,13 @@
           "skipIfBlank": false,
           "skipPermissionCheck": false,
           "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_7nksn.outputs.result.updates }}",
             "items": {
               "actionType": "{{ n_7nksn.outputs.result.updates[0].actionType }}",
               "fieldName": "{{ n_7nksn.outputs.result.updates[0].fieldName }}",
               "setValue": "{{ n_7nksn.outputs.result.updates[0].setValue }}"
-            },
-            "source": "{{ n_7nksn.outputs.result.updates }}",
-            "ua:type": "mappedArray"
+            }
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -2444,11 +2446,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_keys.outputs.result.toText }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_keys.outputs.result.toText }}"
+              }
             }
           ],
           "operator": "AND"
@@ -2527,11 +2529,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_b64a.outputs.result.need }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_b64a.outputs.result.need }}"
+              }
             }
           ],
           "operator": "AND"
@@ -2759,11 +2761,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_anyA.outputs.result.run }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_anyA.outputs.result.run }}"
+              }
             }
           ],
           "operator": "AND"
@@ -2821,10 +2823,10 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_md.outputs.file.source }}",
               "filter": {
                 "operator": "EXISTS"
-              },
-              "property": "{{ n_md.outputs.file.source }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3118,20 +3120,20 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\n// who counts as legal on this tenant: a person holding a Legal side role named in legal_intake_settings.legalAccess (legal-request.r.a-person-is-one-team-and-one-role)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nACC_IDS_Z = { Object y -> y == null ? ([] as Set) : ((String.valueOf(y) =~ /\\b[0-9a-fA-F]{24}\\b/).collect { it.toString().toLowerCase() } as Set) }\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef esc = { String t -> (t ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef unesc = { String t -> (t ?: '').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])/, '$1') }\ndef bare = { String t -> unesc(t).replaceAll(/\\*\\*(.+?)\\*\\*/, '$1').replaceAll(/__(.+?)__/, '$1').replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '$1').replaceAll(/`([^`]+)`/, '$1') }\ndef inline = { String t -> esc(unesc(t)).replaceAll(/\\*\\*(.+?)\\*\\*/, '<strong>$1</strong>').replaceAll(/__(.+?)__/, '<strong>$1</strong>')\n    .replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '<em>$1</em>').replaceAll(/`([^`]+)`/, '<code>$1</code>') }\n// one markdown text as typed lines: t is h1-h3, p, ol, li, th or tr (a table row, its cells in `cells`)\ndef mdLines = { String md ->\n    List out = [], buf = []\n    def flush = { if (buf) { out << [t: 'p', v: buf.join(' ').trim()]; buf = [] } }\n    (md ?: '').split(/\\r?\\n/).each { String line ->\n        String s = line.trim()\n        def m\n        if (!s) { flush(); return }\n        if ((m = s =~ /^(#{1,6})\\s+(.*)$/)) { flush(); out << [t: 'h' + Math.min(m[0][1].length(), 3), v: m[0][2].trim()]; return }\n        if (s.startsWith('|')) {\n            flush()\n            List cells = s.replaceAll(/^\\|/, '').replaceAll(/\\|$/, '').split(/\\|/).collect { it.trim() }\n            if (cells && cells.every { it ==~ /:?-{2,}:?/ }) { if (out && out[-1].t == 'tr') out[-1].t = 'th'; return }\n            out << [t: 'tr', v: cells.join(' | '), cells: cells]; return\n        }\n        if ((m = s =~ /^(\\d+)[.)]\\s+(.*)$/)) { flush(); out << [t: 'ol', v: m[0][2], n: m[0][1]]; return }\n        if ((m = s =~ /^[-*+]\\s+(.*)$/)) { flush(); out << [t: 'li', v: m[0][1]]; return }\n        buf << s\n    }\n    flush()\n    out\n}\ndef blockText = { Object b -> Map m = asMap(b); m.content instanceof String ? (String) m.content : str(m.text) }\ndef docLines = { List blocks -> List out = []; blocks.each { out.addAll(mdLines(blockText(it))) }; out }\n// a document's text as paragraphs to compare: a list item keeps its number, a table row reads as its cells\ndef docParas = { List blocks -> docLines(blocks).collect { Map l ->\n    String t = str(l.t) ==~ /h[1-3]/ ? str(l.t) : 'p'\n    String v = str(l.t) == 'ol' ? (str(l.n) + '. ' + bare(str(l.v))) : str(l.t) == 'li' ? ('• ' + bare(str(l.v))) : bare(str(l.v))\n    [t: t, v: v] } }\nString CELL = 'border:1px solid #9a9a9a;padding:4px 8px;vertical-align:top'\ndef linesHtml = { List lines ->\n    StringBuilder sb = new StringBuilder(); String open = ''\n    def close = { if (open) { sb.append('</' + open + '>'); open = '' } }\n    lines.each { Map l ->\n        String t = str(l.t)\n        String want = t == 'ol' ? 'ol' : t == 'li' ? 'ul' : (t == 'tr' || t == 'th') ? 'table' : ''\n        if (want != open) { close(); if (want) { sb.append(want == 'table' ? '<table style=\"border-collapse:collapse;margin:6px 0\">' : ('<' + want + '>')); open = want } }\n        if (t == 'tr' || t == 'th') { String tag = t == 'th' ? 'th' : 'td'\n            sb.append('<tr>' + asList(l.cells).collect { '<' + tag + ' style=\"' + CELL + '\">' + inline(str(it)) + '</' + tag + '>' }.join('') + '</tr>') }\n        else if (t == 'ol' || t == 'li') sb.append('<li>' + inline(str(l.v)) + '</li>')\n        else if (t ==~ /h[1-3]/) sb.append('<' + t + '>' + inline(str(l.v)) + '</' + t + '>')\n        else sb.append('<p>' + inline(str(l.v)) + '</p>')\n    }\n    close()\n    sb.toString()\n}\n// a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep\ndef page = { String title, String body -> '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>' + esc(title) + '</title><style>' +\n    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#1d1d1f}h1{font-size:18pt}h2{font-size:13pt}h3{font-size:11.5pt}</style></head><body>' +\n    body.replaceAll(/<ins(?=[\\s>])/, '<ins style=\"color:#1e7a4f;text-decoration:underline\"').replaceAll(/<del(?=[\\s>])/, '<del style=\"color:#b3261e;text-decoration:line-through\"') +\n    '</body></html>' }\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap r = row(binding.hasVariable('request') ? request : null)\nMap doc = row(binding.hasVariable('document') ? document : null)\nMap tpl = row(binding.hasVariable('template') ? template : null)\n// a .docx upload is read by n_dxMd (LB-506): every space, Word's clause numbers and the file's tracked changes; the\n// converter's text is the fallback\nString wmd = str(binding.hasVariable('wordMarkdown') ? wordMarkdown : null)\n// a pill whose node did not run is never taken for the words\nif (wmd.startsWith(('{' + '{'))) wmd = ''\nString md = wmd ?: (binding.hasVariable('markdown') ? str(markdown) : '')\nList changes = asList(binding.hasVariable('changes') ? changes : null).collect { asMap(it) }\nMap file = asMap(p.file)\nString requestId = str(p.requestId) ?: str(doc.requestId)\nMap out = [ok: false, error: '', title: '', name: '', whose: '', isNew: !doc.id, requestId: requestId, documentId: str(doc.id),\n           artifactId: str(doc.artifactId), markdown: '', hasText: false, needDoc: false, file: [:], changes: [], pdf: false, note: '', intoLive: false,\n           code: '', editorOk: false, cutoff: System.currentTimeMillis() - 600000L, versionN: 0, label: '',\n           efPath: 'properties.editorFile', hasLiveRev: 'no', liveRev: 0, liveDocument: asMap(binding.hasVariable('document') ? document : null)]\n// LB-493: a Word session's text goes onto the newest version's live doc, and no version is made; it needs a document\nboolean live = p.intoLiveDoc == true || str(p.intoLiveDoc) == 'true'\nout.intoLive = live\n// LB-493 who may: the editor timer (no signed-in person: no user, or the system user -1) or legal: an app user holding a\n// Legal side role (legal_intake_settings.legalAccess), the same test Legal Document | SharePoint makes. Anyone else: a Word sync is refused, and a\n// version marked fromEditor names nobody from the editor\nString me = str(binding.hasVariable('caller') ? caller : null)\n// an app user's Legal role is an app role, so the app's roles count too\nList myRoles = (asList(binding.hasVariable('roles') ? roles : null) + asList(binding.hasVariable('appRoles') ? appRoles : null)).collect { str(it) }\nboolean timer = me == '' || me == '-1' || me.toLowerCase() == 'null'\nLEGAL_SIDE_Z = ACC_IDS_Z((LEGAL_ACCESS_T).get('legalSideRoleIds'))\nADMIN_LEVEL_Z = ACC_IDS_Z((LEGAL_ACCESS_T).get('adminRoleIds'))\nROLES_IN_Z = myRoles\nMY_ROLES_Z = ACC_IDS_Z((ROLES_IN_Z instanceof Map && ((Map) ROLES_IN_Z).containsKey('userRoles')) ? ((Map) ROLES_IN_Z).get('userRoles') : ROLES_IN_Z)\nON_LEGAL_SIDE_Z = !LEGAL_SIDE_Z.isEmpty() && MY_ROLES_Z.any { it in LEGAL_SIDE_Z }\nLEGAL_ADMIN_Z = ON_LEGAL_SIDE_Z && !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\nout.editorOk = timer || (me != '' && ON_LEGAL_SIDE_Z)\nif (live && !doc.id) { out.error = 'intoLiveDoc needs the documentId of a document'; out.code = 'no-document'; return out }\nif (doc.id && doc.removed == true) { out.error = 'that document was deleted'; return out }\nif (live) {\n    // LB-561: a version's own Word session is editorFile.versions[\"<n>\"] (the same fields as editorFile); a session opened\n    // before every version was editable is editorFile itself\n    Map efAll = asMap(doc.editorFile)\n    Map efVers = asMap(efAll.versions)\n    Double fv0 = num(p.version) ?: num(efAll.version)\n    Map efv = fv0 != null ? asMap(efVers[((fv0 as long) as String)]) : [:]\n    Map ef0 = efv ? efv : efAll\n    if (efv) out.efPath = 'properties.editorFile.versions.' + ((fv0 as long) as String)\n    if (num(ef0.liveRev) != null) { out.hasLiveRev = 'yes'; out.liveRev = num(ef0.liveRev) as long }\n    // the steps after this one read the session from the document's editorFile: they are handed the document with this\n    // version's session there\n    Map ld = asMap(out.liveDocument)\n    out.liveDocument = ld + [properties: asMap(ld.properties) + [editorFile: ef0]]\n    if (!out.editorOk) { out.error = \"Only the editor sync or legal can bring a Word file's text in.\"; out.code = 'not-allowed'; return out }\n    if (!str(ef0.uniqueId) || str(ef0.gone).toLowerCase() == 'true') { out.error = (str(doc.title) ?: 'This document').replaceAll(/\\.\\w+$/, '') + ' is not open in Word.'; out.code = 'not-allowed'; return out }\n    // LB-561 (legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version): Word's words go back into the\n    // editable doc of the version the file was made from (the sync passes it as version; else the session's editorFile.version),\n    // even after newer versions came, never into the newest or another. Only a version with no doc of its own is refused when\n    // a newer one came, with today's reason. The newest version with no handle of its own (the last version stored before every\n    // version was editable, before any version came on top) still has the row's live doc.\n    List dvs = asList(doc.versions).collect { asMap(it) }\n    long cur = num(doc.currentVersion) != null ? (num(doc.currentVersion) as long) : (long) dvs.size()\n    Double fv = num(p.version) ?: num(ef0.version) ?: num(efAll.version)\n    long tv = fv != null ? (fv as long) : cur\n    Map tver = dvs.find { num(it.n) != null && (num(it.n) as long) == tv } ?: [:]\n    String own = str(tver.artifactId)\n    boolean rowHeld = dvs.any { str(it.artifactId) && str(it.artifactId) == str(doc.artifactId) }\n    if (own) {\n        out.artifactId = own\n        // LB-561 (legal-document.add.k.no-snapshot-once-every-version-editable): a version with its own doc keeps its typed\n        // words in that doc, so no \"with edits\" snapshot is taken before Word's words go in\n        Map ld2 = asMap(out.liveDocument)\n        out.liveDocument = ld2 + [properties: asMap(ld2.properties) + [lb561OwnDoc: true]]\n    } else if (tv >= cur && !rowHeld) {\n        out.artifactId = str(doc.artifactId)\n    } else {\n        out.error = 'v' + cur + ' was added after this Word file was made from v' + tv + \", so Word's edits were not brought in. They are still in the SharePoint file.\"\n        out.code = 'newer-version'; return out\n    }\n    out.versionN = tv\n}\n// S-44 and S-32: signers sign exactly the version sent, and a signed document stays as it is\nif (doc.id && doc.locked == true) {\n    String sgState = str(asMap(doc.signing).state)\n    String dName = (str(doc.title) ?: 'This document').replaceAll(/\\.\\w+$/, '')\n    if (sgState == 'signed') { out.error = dName + ' is signed. Add a new document instead.'; return out }\n    if (sgState in ['out', 'expired']) {\n        Map sentEnv = asList(r.envelopes).collect { asMap(it) }.find { str(it.id) == str(asMap(doc.signing).envelopeId) } ?: [:]\n        Map sentDoc = asList(sentEnv.docs).collect { asMap(it) }.find { str(it.documentId) == str(doc.id) } ?: [:]\n        out.error = 'Signers sign exactly v' + (str(sentDoc.v) ?: str(doc.currentVersion)).replaceAll(/\\.0+$/, '') + '. To change it, void the signature request first.'\n        return out\n    }\n}\nif (!requestId) { out.error = 'which request? give requestId (or the documentId of one of its documents)'; return out }\nString title = '', name = str(p.name), whose = str(p.whose)\nif (tpl.id) {\n    // a template's first draft: each field from the request path in `from`, else from the form's `fields` under the placeholder key; what neither knows stays a blank to fill\n    def at = { Map m, String path -> path ? path.tokenize('.').inject((Object) m) { o, k -> asMap(o)[k] } : null }\n    Map given = asMap(r.fields)\n    Map vals = [:]\n    asList(tpl.fieldList).collect { asMap(it) }.each { Map f -> String k = str(f.key); vals[k] = [label: str(f.label), value: str(at(r, str(f.from))) ?: str(given[k])] }\n    def fill = { String t -> (t ?: '').replaceAll(/\\{\\{([a-z0-9_]+)\\}\\}/) { all, k -> Map hit = asMap(vals[k]); str(hit.value) ?: ('[' + (str(hit.label) ?: k) + ']') } }\n    title = str(tpl.title)\n    List lines = ['# ' + title]\n    asList(tpl.blocks).collect { asMap(it) }.each { Map b -> String t = str(b.t); lines << ((t ==~ /h[1-3]/ ? ('#' * (t.substring(1) as int) + ' ') : '') + fill(str(b.v))) }\n    out.markdown = lines.join('\\n\\n')\n    name = name ?: 'First draft'\n    whose = whose ?: 'clavia'\n} else if (str(file.source)) {\n    String fname = str(file.name)\n    title = doc.title ? str(doc.title) : fname.replaceAll(/\\.[A-Za-z0-9]+$/, '')\n    out.markdown = md.trim()\n    out.pdf = !out.markdown && fname.toLowerCase().endsWith('.pdf')\n    out.label = fname ?: title\n    // LB-561 (PM answer 1A): a version's own editable doc is made from its words; a .docx that gives no words cannot have\n    // one, so nothing is added and the person is told why (a PDF still goes in with no doc, by design)\n    if (!live && !out.markdown && !out.pdf) { out.error = (fname ?: 'This file') + ' could not be added: it has no text.'; out.code = 'no-text'; return out }\n    // what they changed in Word (the text above has their changes taken, as the design shows an upload): kept with the\n    // version, so \"what did they change\" has an answer\n    out.changes = changes.collect { Map c -> [type: str(c.changeType).toUpperCase().startsWith('INS') ? 'insert' : 'delete', text: str(c.text),\n        author: str(c.author), at: num(c.changeTimeMillis) != null ? (num(c.changeTimeMillis) as long) : null,\n        paragraph: num(asMap(c.position).paragraphNum), context: asList(c.parentText) ? str(asList(c.parentText)[0]).take(400) : ''] }\n    whose = whose ?: (str(r.paper) == 'theirs' ? 'theirs' : 'ours')\n    String cp = str(r.counterpartyName)\n    name = name ?: (doc.id ? (whose == 'theirs' ? ((cp ?: 'Their') + '’s markup') : 'Our revision') : (whose == 'theirs' ? ((cp ?: 'Their') + '’s draft') : 'Uploaded'))\n    if (out.changes) {\n        List who = out.changes.collect { it.author }.findAll { it }.unique()\n        out.note = out.changes.size() + ' tracked change' + (out.changes.size() == 1 ? '' : 's') + (who ? (' by ' + who.join(', ')) : '')\n    }\n    out.file = file\n} else { out.error = 'nothing to add: give templateKey or file'; return out }\nif (live && !out.markdown) { out.error = 'Word’s file gave no text to put on the live doc'; out.code = 'no-text'; return out }\nout.ok = true\nout.title = title\nout.name = name\nout.whose = whose\nout.hasText = out.markdown as boolean\nif (!out.label) out.label = title\n// LB-561 (legal-document.add.r.each-new-version-gets-its-own-editable-doc): every version added, a new document's first or\n// the next, gets its own editable doc made from its words; the version before keeps its own doc and words. Only a Word sync\n// (intoLiveDoc) writes into an existing doc, the one of the version its file was made from\nif (!live) out.artifactId = ''\nout.needDoc = out.hasText && !live\nreturn out",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\n// who counts as legal on this tenant: a person holding a Legal side role named in legal_intake_settings.legalAccess (legal-request.r.a-person-is-one-team-and-one-role)\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\n// side and level come only from legal_intake_settings.legalAccess (dec.2026-11-19.side-and-level-roles-given-by-six-teams): never a team, never an id kept in code,\n// no fallback; an empty or unreadable key counts nobody in. Share roles (Admin, Contributor, Commenter on one item) are never a side or a level.\nACC_IDS_Z = { Object y -> y == null ? ([] as Set) : ((String.valueOf(y) =~ /\\b[0-9a-fA-F]{24}\\b/).collect { it.toString().toLowerCase() } as Set) }\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef esc = { String t -> (t ?: '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') }\ndef unesc = { String t -> (t ?: '').replaceAll(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!>|~])/, '$1') }\ndef bare = { String t -> unesc(t).replaceAll(/\\*\\*(.+?)\\*\\*/, '$1').replaceAll(/__(.+?)__/, '$1').replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '$1').replaceAll(/`([^`]+)`/, '$1') }\ndef inline = { String t -> esc(unesc(t)).replaceAll(/\\*\\*(.+?)\\*\\*/, '<strong>$1</strong>').replaceAll(/__(.+?)__/, '<strong>$1</strong>')\n    .replaceAll(/(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\w)/, '<em>$1</em>').replaceAll(/`([^`]+)`/, '<code>$1</code>') }\n// one markdown text as typed lines: t is h1-h3, p, ol, li, th or tr (a table row, its cells in `cells`)\ndef mdLines = { String md ->\n    List out = [], buf = []\n    def flush = { if (buf) { out << [t: 'p', v: buf.join(' ').trim()]; buf = [] } }\n    (md ?: '').split(/\\r?\\n/).each { String line ->\n        String s = line.trim()\n        def m\n        if (!s) { flush(); return }\n        if ((m = s =~ /^(#{1,6})\\s+(.*)$/)) { flush(); out << [t: 'h' + Math.min(m[0][1].length(), 3), v: m[0][2].trim()]; return }\n        if (s.startsWith('|')) {\n            flush()\n            List cells = s.replaceAll(/^\\|/, '').replaceAll(/\\|$/, '').split(/\\|/).collect { it.trim() }\n            if (cells && cells.every { it ==~ /:?-{2,}:?/ }) { if (out && out[-1].t == 'tr') out[-1].t = 'th'; return }\n            out << [t: 'tr', v: cells.join(' | '), cells: cells]; return\n        }\n        if ((m = s =~ /^(\\d+)[.)]\\s+(.*)$/)) { flush(); out << [t: 'ol', v: m[0][2], n: m[0][1]]; return }\n        if ((m = s =~ /^[-*+]\\s+(.*)$/)) { flush(); out << [t: 'li', v: m[0][1]]; return }\n        buf << s\n    }\n    flush()\n    out\n}\ndef blockText = { Object b -> Map m = asMap(b); m.content instanceof String ? (String) m.content : str(m.text) }\ndef docLines = { List blocks -> List out = []; blocks.each { out.addAll(mdLines(blockText(it))) }; out }\n// a document's text as paragraphs to compare: a list item keeps its number, a table row reads as its cells\ndef docParas = { List blocks -> docLines(blocks).collect { Map l ->\n    String t = str(l.t) ==~ /h[1-3]/ ? str(l.t) : 'p'\n    String v = str(l.t) == 'ol' ? (str(l.n) + '. ' + bare(str(l.v))) : str(l.t) == 'li' ? ('• ' + bare(str(l.v))) : bare(str(l.v))\n    [t: t, v: v] } }\nString CELL = 'border:1px solid #9a9a9a;padding:4px 8px;vertical-align:top'\ndef linesHtml = { List lines ->\n    StringBuilder sb = new StringBuilder(); String open = ''\n    def close = { if (open) { sb.append('</' + open + '>'); open = '' } }\n    lines.each { Map l ->\n        String t = str(l.t)\n        String want = t == 'ol' ? 'ol' : t == 'li' ? 'ul' : (t == 'tr' || t == 'th') ? 'table' : ''\n        if (want != open) { close(); if (want) { sb.append(want == 'table' ? '<table style=\"border-collapse:collapse;margin:6px 0\">' : ('<' + want + '>')); open = want } }\n        if (t == 'tr' || t == 'th') { String tag = t == 'th' ? 'th' : 'td'\n            sb.append('<tr>' + asList(l.cells).collect { '<' + tag + ' style=\"' + CELL + '\">' + inline(str(it)) + '</' + tag + '>' }.join('') + '</tr>') }\n        else if (t == 'ol' || t == 'li') sb.append('<li>' + inline(str(l.v)) + '</li>')\n        else if (t ==~ /h[1-3]/) sb.append('<' + t + '>' + inline(str(l.v)) + '</' + t + '>')\n        else sb.append('<p>' + inline(str(l.v)) + '</p>')\n    }\n    close()\n    sb.toString()\n}\n// a page Word and the PDF converter both read: the colours of a redline sit on each mark, the only styling they keep\ndef page = { String title, String body -> '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>' + esc(title) + '</title><style>' +\n    'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#1d1d1f}h1{font-size:18pt}h2{font-size:13pt}h3{font-size:11.5pt}</style></head><body>' +\n    body.replaceAll(/<ins(?=[\\s>])/, '<ins style=\"color:#1e7a4f;text-decoration:underline\"').replaceAll(/<del(?=[\\s>])/, '<del style=\"color:#b3261e;text-decoration:line-through\"') +\n    '</body></html>' }\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap r = row(binding.hasVariable('request') ? request : null)\nMap doc = row(binding.hasVariable('document') ? document : null)\nMap tpl = row(binding.hasVariable('template') ? template : null)\n// a .docx upload is read by n_dxMd (LB-506): every space, Word's clause numbers and the file's tracked changes; the\n// converter's text is the fallback\nString wmd = str(binding.hasVariable('wordMarkdown') ? wordMarkdown : null)\n// a pill whose node did not run is never taken for the words\nif (wmd.startsWith(('{' + '{'))) wmd = ''\nString md = wmd ?: (binding.hasVariable('markdown') ? str(markdown) : '')\nList changes = asList(binding.hasVariable('changes') ? changes : null).collect { asMap(it) }\nMap file = asMap(p.file)\nString requestId = str(p.requestId) ?: str(doc.requestId)\nMap out = [ok: false, error: '', title: '', name: '', whose: '', isNew: !doc.id, requestId: requestId, documentId: str(doc.id),\n           artifactId: str(doc.artifactId), markdown: '', hasText: false, needDoc: false, file: [:], changes: [], pdf: false, note: '', intoLive: false,\n           code: '', editorOk: false, cutoff: System.currentTimeMillis() - 600000L, versionN: 0, label: '',\n           efPath: 'properties.editorFile', hasLiveRev: 'no', liveRev: 0, liveDocument: asMap(binding.hasVariable('document') ? document : null)]\n// LB-493: a Word session's text goes onto the newest version's live doc, and no version is made; it needs a document\nboolean live = p.intoLiveDoc == true || str(p.intoLiveDoc) == 'true'\nout.intoLive = live\n// LB-493 who may: the editor timer (no signed-in person: no user, or the system user -1) or legal: an app user holding a\n// Legal side role (legal_intake_settings.legalAccess), the same test Legal Document | SharePoint makes. Anyone else: a Word sync is refused, and a\n// version marked fromEditor names nobody from the editor\nString me = str(binding.hasVariable('caller') ? caller : null)\n// an app user's Legal role is an app role, so the app's roles count too\nList myRoles = (asList(binding.hasVariable('roles') ? roles : null) + asList(binding.hasVariable('appRoles') ? appRoles : null)).collect { str(it) }\nboolean timer = me == '' || me == '-1' || me.toLowerCase() == 'null'\nLEGAL_SIDE_Z = ACC_IDS_Z((LEGAL_ACCESS_T).get('legalSideRoleIds'))\nADMIN_LEVEL_Z = ACC_IDS_Z((LEGAL_ACCESS_T).get('adminRoleIds'))\nROLES_IN_Z = myRoles\nMY_ROLES_Z = ACC_IDS_Z((ROLES_IN_Z instanceof Map && ((Map) ROLES_IN_Z).containsKey('userRoles')) ? ((Map) ROLES_IN_Z).get('userRoles') : ROLES_IN_Z)\nON_LEGAL_SIDE_Z = !LEGAL_SIDE_Z.isEmpty() && MY_ROLES_Z.any { it in LEGAL_SIDE_Z }\nLEGAL_ADMIN_Z = ON_LEGAL_SIDE_Z && !ADMIN_LEVEL_Z.isEmpty() && MY_ROLES_Z.any { it in ADMIN_LEVEL_Z }\nout.editorOk = timer || (me != '' && ON_LEGAL_SIDE_Z)\n// LB-1204 (legal-document.add.r.refuses-a-deleted-document): a documentId was given and its row is gone or removed, so\n// the run refuses in plain words before the which-request fall-through below, and writes nothing\nString askedDoc = str(p.documentId)\nif (askedDoc.startsWith('{' + '{')) askedDoc = ''\nif (askedDoc && (!doc.id || doc.removed == true)) { out.error = 'that document was deleted'; out.code = 'document_deleted'; return out }\nif (live && !doc.id) { out.error = 'intoLiveDoc needs the documentId of a document'; out.code = 'no-document'; return out }\nif (live) {\n    // LB-561: a version's own Word session is editorFile.versions[\"<n>\"] (the same fields as editorFile); a session opened\n    // before every version was editable is editorFile itself\n    Map efAll = asMap(doc.editorFile)\n    Map efVers = asMap(efAll.versions)\n    Double fv0 = num(p.version) ?: num(efAll.version)\n    Map efv = fv0 != null ? asMap(efVers[((fv0 as long) as String)]) : [:]\n    Map ef0 = efv ? efv : efAll\n    if (efv) out.efPath = 'properties.editorFile.versions.' + ((fv0 as long) as String)\n    if (num(ef0.liveRev) != null) { out.hasLiveRev = 'yes'; out.liveRev = num(ef0.liveRev) as long }\n    // the steps after this one read the session from the document's editorFile: they are handed the document with this\n    // version's session there\n    Map ld = asMap(out.liveDocument)\n    out.liveDocument = ld + [properties: asMap(ld.properties) + [editorFile: ef0]]\n    if (!out.editorOk) { out.error = \"Only the editor sync or legal can bring a Word file's text in.\"; out.code = 'not-allowed'; return out }\n    if (!str(ef0.uniqueId) || str(ef0.gone).toLowerCase() == 'true') { out.error = (str(doc.title) ?: 'This document').replaceAll(/\\.\\w+$/, '') + ' is not open in Word.'; out.code = 'not-allowed'; return out }\n    // LB-561 (legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version): Word's words go back into the\n    // editable doc of the version the file was made from (the sync passes it as version; else the session's editorFile.version),\n    // even after newer versions came, never into the newest or another. Only a version with no doc of its own is refused when\n    // a newer one came, with today's reason. The newest version with no handle of its own (the last version stored before every\n    // version was editable, before any version came on top) still has the row's live doc.\n    List dvs = asList(doc.versions).collect { asMap(it) }\n    long cur = num(doc.currentVersion) != null ? (num(doc.currentVersion) as long) : (long) dvs.size()\n    Double fv = num(p.version) ?: num(ef0.version) ?: num(efAll.version)\n    long tv = fv != null ? (fv as long) : cur\n    Map tver = dvs.find { num(it.n) != null && (num(it.n) as long) == tv } ?: [:]\n    String own = str(tver.artifactId)\n    boolean rowHeld = dvs.any { str(it.artifactId) && str(it.artifactId) == str(doc.artifactId) }\n    if (own) {\n        out.artifactId = own\n        // LB-561 (legal-document.add.k.no-snapshot-once-every-version-editable): a version with its own doc keeps its typed\n        // words in that doc, so no \"with edits\" snapshot is taken before Word's words go in\n        Map ld2 = asMap(out.liveDocument)\n        out.liveDocument = ld2 + [properties: asMap(ld2.properties) + [lb561OwnDoc: true]]\n    } else if (tv >= cur && !rowHeld) {\n        out.artifactId = str(doc.artifactId)\n    } else {\n        out.error = 'v' + cur + ' was added after this Word file was made from v' + tv + \", so Word's edits were not brought in. They are still in the SharePoint file.\"\n        out.code = 'newer-version'; return out\n    }\n    out.versionN = tv\n}\n// S-44 and S-32: signers sign exactly the version sent, and a signed document stays as it is\nif (doc.id && doc.locked == true) {\n    String sgState = str(asMap(doc.signing).state)\n    String dName = (str(doc.title) ?: 'This document').replaceAll(/\\.\\w+$/, '')\n    if (sgState == 'signed') { out.error = dName + ' is signed. Add a new document instead.'; return out }\n    if (sgState in ['out', 'expired']) {\n        Map sentEnv = asList(r.envelopes).collect { asMap(it) }.find { str(it.id) == str(asMap(doc.signing).envelopeId) } ?: [:]\n        Map sentDoc = asList(sentEnv.docs).collect { asMap(it) }.find { str(it.documentId) == str(doc.id) } ?: [:]\n        out.error = 'Signers sign exactly v' + (str(sentDoc.v) ?: str(doc.currentVersion)).replaceAll(/\\.0+$/, '') + '. To change it, void the signature request first.'\n        return out\n    }\n}\nif (!requestId) { out.error = 'which request? give requestId (or the documentId of one of its documents)'; return out }\nString title = '', name = str(p.name), whose = str(p.whose)\n// a template no longer in use (archived, deleted, a draft) drafts nothing: the form that offered it says so (legal-template.r.every-published-template-is-offered-in-intake)\nif (tpl.id && !(tpl.live == true || str(tpl.live) == 'true')) { out.error = (str(tpl.title) ?: 'This template') + ' is no longer available.'; out.code = 'not-available'; return out }\nif (tpl.id) {\n    // a template's first draft: each field from the request path in `from`, else from the form's `fields` under the placeholder key; what neither knows stays a blank to fill\n    def at = { Map m, String path -> path ? path.tokenize('.').inject((Object) m) { o, k -> asMap(o)[k] } : null }\n    Map given = asMap(r.fields)\n    Map vals = [:]\n    asList(tpl.fieldList).collect { asMap(it) }.each { Map f -> String k = str(f.key); vals[k] = [label: str(f.label), value: str(at(r, str(f.from))) ?: str(given[k])] }\n    // the editor and Word's readers escape `_`: a placeholder's key is read with its backslashes and spaces taken out\n    def fill = { String t -> (t ?: '').replaceAll(/\\{\\{\\s*([A-Za-z0-9_\\\\]+?)\\s*\\}\\}/) { all, k0 -> String k = k0.replace('\\\\', '').toLowerCase(); Map hit = asMap(vals[k]); str(hit.value) ?: ('[' + (str(hit.label) ?: k) + ']') } }\n    title = str(tpl.title)\n    List lines = ['# ' + title]\n    asList(tpl.blocks).collect { asMap(it) }.each { Map b -> String t = str(b.t); lines << ((t ==~ /h[1-3]/ ? ('#' * (t.substring(1) as int) + ' ') : '') + fill(str(b.v))) }\n    out.markdown = lines.join('\\n\\n')\n    name = name ?: 'First draft'\n    whose = whose ?: 'clavia'\n} else if (str(file.source)) {\n    String fname = str(file.name)\n    title = doc.title ? str(doc.title) : fname.replaceAll(/\\.[A-Za-z0-9]+$/, '')\n    out.markdown = md.trim()\n    out.pdf = !out.markdown && fname.toLowerCase().endsWith('.pdf')\n    out.label = fname ?: title\n    // LB-561 (PM answer 1A): a version's own editable doc is made from its words; a .docx that gives no words cannot have\n    // one, so nothing is added and the person is told why (a PDF still goes in with no doc, by design)\n    if (!live && !out.markdown && !out.pdf) { out.error = (fname ?: 'This file') + ' could not be added: it has no text.'; out.code = 'no-text'; return out }\n    // what they changed in Word (the text above has their changes taken, as the design shows an upload): kept with the\n    // version, so \"what did they change\" has an answer\n    out.changes = changes.collect { Map c -> [type: str(c.changeType).toUpperCase().startsWith('INS') ? 'insert' : 'delete', text: str(c.text),\n        author: str(c.author), at: num(c.changeTimeMillis) != null ? (num(c.changeTimeMillis) as long) : null,\n        paragraph: num(asMap(c.position).paragraphNum), context: asList(c.parentText) ? str(asList(c.parentText)[0]).take(400) : ''] }\n    whose = whose ?: (str(r.paper) == 'theirs' ? 'theirs' : 'ours')\n    String cp = str(r.counterpartyName)\n    name = name ?: (doc.id ? (whose == 'theirs' ? ((cp ?: 'Their') + '’s markup') : 'Our revision') : (whose == 'theirs' ? ((cp ?: 'Their') + '’s draft') : 'Uploaded'))\n    if (out.changes) {\n        List who = out.changes.collect { it.author }.findAll { it }.unique()\n        out.note = out.changes.size() + ' tracked change' + (out.changes.size() == 1 ? '' : 's') + (who ? (' by ' + who.join(', ')) : '')\n    }\n    out.file = file\n} else { out.error = 'nothing to add: give templateKey or file'; return out }\nif (live && !out.markdown) { out.error = 'Word’s file gave no text to put on the live doc'; out.code = 'no-text'; return out }\nout.ok = true\nout.title = title\nout.name = name\nout.whose = whose\nout.hasText = out.markdown as boolean\nif (!out.label) out.label = title\n// LB-561 (legal-document.add.r.each-new-version-gets-its-own-editable-doc): every version added, a new document's first or\n// the next, gets its own editable doc made from its words; the version before keeps its own doc and words. Only a Word sync\n// (intoLiveDoc) writes into an existing doc, the one of the version its file was made from\nif (!live) out.artifactId = ''\nout.needDoc = out.hasText && !live\nreturn out",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "appRoles": {
-              "items": "{{ n_tfapp.outputs.userRoles[0] }}",
+              "ua:type": "mappedArray",
               "source": "{{ n_tfapp.outputs.userRoles }}",
-              "ua:type": "mappedArray"
+              "items": "{{ n_tfapp.outputs.userRoles[0] }}"
             },
             "caller": "{{ __RUN__.outputs.userId }}",
             "changes": {
-              "items": "{{ n_dxMd.outputs.result.changeList[0] }}",
+              "ua:type": "mappedArray",
               "source": "{{ n_dxMd.outputs.result.changeList }}",
-              "ua:type": "mappedArray"
+              "items": "{{ n_dxMd.outputs.result.changeList[0] }}"
             },
             "document": "{{ n_doc.outputs.objects[0] }}",
             "legalAccess": "{{ n_settings.outputs.objects[0].properties.legalAccess }}",
@@ -3139,9 +3141,9 @@
             "params": "{{ n_start.outputs }}",
             "request": "{{ n_req.outputs.objects[0] }}",
             "roles": {
-              "items": "{{ n_tf7ur.outputs.userRoles[0] }}",
+              "ua:type": "mappedArray",
               "source": "{{ n_tf7ur.outputs.userRoles }}",
-              "ua:type": "mappedArray"
+              "items": "{{ n_tf7ur.outputs.userRoles[0] }}"
             },
             "template": "{{ n_tpl.outputs.objects[0] }}",
             "wordMarkdown": "{{ n_dxMd.outputs.result.markdown }}"
@@ -3172,11 +3174,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_build.outputs.result.ok }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.ok }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3206,11 +3208,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_build.outputs.result.hasText }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.hasText }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3240,11 +3242,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_build.outputs.result.needDoc }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.needDoc }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3313,11 +3315,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_build.outputs.result.intoLive }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.intoLive }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3446,11 +3448,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_l07jz.outputs.result.snap }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_l07jz.outputs.result.snap }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3553,18 +3555,18 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_build.outputs.result.intoLive }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.intoLive }}"
+              }
             },
             {
+              "property": "{{ n_build.outputs.result.hasLiveRev }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "yes"
-              },
-              "property": "{{ n_build.outputs.result.hasLiveRev }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3858,11 +3860,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_build.outputs.result.intoLive }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.intoLive }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3892,11 +3894,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_ocwmc.outputs.result.ok }}",
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_ocwmc.outputs.result.ok }}"
+              }
             }
           ],
           "operator": "AND"
@@ -3959,11 +3961,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_ocwmc.outputs.result.ok }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_ocwmc.outputs.result.ok }}"
+              }
             }
           ],
           "operator": "AND"
@@ -4131,11 +4133,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_wnext.outputs.result.merge.merged }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_wnext.outputs.result.merge.merged }}"
+              }
             }
           ],
           "operator": "AND"
@@ -4170,13 +4172,13 @@
           "skipIfBlank": true,
           "skipPermissionCheck": false,
           "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_wnext.outputs.result.updates }}",
             "items": {
               "actionType": "{{ n_wnext.outputs.result.updates[0].actionType }}",
               "fieldName": "{{ n_wnext.outputs.result.updates[0].fieldName }}",
               "setValue": "{{ n_wnext.outputs.result.updates[0].setValue }}"
-            },
-            "source": "{{ n_wnext.outputs.result.updates }}",
-            "ua:type": "mappedArray"
+            }
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -4206,11 +4208,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_build.outputs.result.intoLive }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.intoLive }}"
+              }
             }
           ],
           "operator": "AND"
@@ -4239,30 +4241,30 @@
         "index": 72,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_build.outputs.result.requestId }}"
-                },
-                "property": "properties_requestId"
+                }
               },
               {
+                "property": "properties_ev",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "event"
-                },
-                "property": "properties_ev"
+                }
               },
               {
+                "property": "properties_at",
                 "filter": {
                   "operator": "GTE",
                   "value": "{{ n_build.outputs.result.cutoff }}"
-                },
-                "property": "properties_at"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_activity",
@@ -4301,16 +4303,16 @@
         "index": 73,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_keys.outputs.result.doc }}"
-                },
-                "property": "id"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -4442,9 +4444,9 @@
           "parameters": {
             "applied": "{{ n_apply.outputs.body }}",
             "docs": {
-              "items": "{{ n_t4716.outputs.objects[0] }}",
+              "ua:type": "mappedArray",
               "source": "{{ n_t4716.outputs.objects }}",
-              "ua:type": "mappedArray"
+              "items": "{{ n_t4716.outputs.objects[0] }}"
             },
             "edits": "{{ n_l07jz.outputs.result.edits }}",
             "editsSnap": "{{ n_tlcei.outputs.body }}",
@@ -4470,9 +4472,9 @@
               "whose": "{{ n_build.outputs.result.whose }}"
             },
             "recent": {
-              "items": "{{ n_5pn4s.outputs.objects[0] }}",
+              "ua:type": "mappedArray",
               "source": "{{ n_5pn4s.outputs.objects }}",
-              "ua:type": "mappedArray"
+              "items": "{{ n_5pn4s.outputs.objects[0] }}"
             },
             "userId": "{{ __RUN__.outputs.userId }}",
             "userName": "{{ __USER__.outputs.name }}"
@@ -4503,11 +4505,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_vrec.outputs.result.action }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "update"
-              },
-              "property": "{{ n_vrec.outputs.result.action }}"
+              }
             }
           ],
           "operator": "AND"
@@ -4542,13 +4544,13 @@
           "skipIfBlank": false,
           "skipPermissionCheck": false,
           "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_vrec.outputs.result.updates }}",
             "items": {
               "actionType": "{{ n_vrec.outputs.result.updates[0].actionType }}",
               "fieldName": "{{ n_vrec.outputs.result.updates[0].fieldName }}",
               "setValue": "{{ n_vrec.outputs.result.updates[0].setValue }}"
-            },
-            "source": "{{ n_vrec.outputs.result.updates }}",
-            "ua:type": "mappedArray"
+            }
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -4578,11 +4580,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_build.outputs.result.intoLive }}",
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.intoLive }}"
+              }
             }
           ],
           "operator": "AND"
@@ -4611,16 +4613,16 @@
         "index": 78,
         "inputs": {
           "triggerInputCondition": {
+            "operator": "AND",
             "filters": [
               {
+                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_vrec.outputs.result.documentId }}"
-                },
-                "property": "id"
+                }
               }
-            ],
-            "operator": "AND"
+            ]
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -4690,9 +4692,9 @@
             "label": "{{ n_build.outputs.result.label }}",
             "n": "{{ n_vrec.outputs.result.versionN }}",
             "rows": {
-              "items": "{{ n_brv2z.outputs.objects[0] }}",
+              "ua:type": "mappedArray",
               "source": "{{ n_brv2z.outputs.objects }}",
-              "ua:type": "mappedArray"
+              "items": "{{ n_brv2z.outputs.objects[0] }}"
             }
           }
         },
@@ -4721,11 +4723,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_3tkmw.outputs.result.lost }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_3tkmw.outputs.result.lost }}"
+              }
             }
           ],
           "operator": "AND"
@@ -4787,18 +4789,18 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_wnext.outputs.result.merge.merged }}",
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_wnext.outputs.result.merge.merged }}"
+              }
             },
             {
+              "property": "{{ n_wnext.outputs.result.merge.counts.wrote }}",
               "filter": {
                 "operator": "GT",
                 "value": 0
-              },
-              "property": "{{ n_wnext.outputs.result.merge.counts.wrote }}"
+              }
             }
           ],
           "operator": "OR"
@@ -4899,6 +4901,8 @@
           "useRawPayload": false,
           "object_type": "legal_activity",
           "records": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_vrec.outputs.result.activities }}",
             "items": {
               "at": "{{ n_vrec.outputs.result.activities[0].at }}",
               "attachments": {
@@ -4923,9 +4927,7 @@
               "via": "{{ n_vrec.outputs.result.activities[0].via }}",
               "what": "{{ n_vrec.outputs.result.activities[0].what }}",
               "who": "{{ n_vrec.outputs.result.activities[0].who }}"
-            },
-            "source": "{{ n_vrec.outputs.result.activities }}",
-            "ua:type": "mappedArray"
+            }
           },
           "skipIfBlank": false,
           "skipUpdate": false,
@@ -5085,11 +5087,11 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_ndak.outputs.result.any }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_ndak.outputs.result.any }}"
+              }
             }
           ],
           "operator": "AND"
@@ -5124,13 +5126,13 @@
           "skipIfBlank": false,
           "skipPermissionCheck": false,
           "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_ndak.outputs.result.updates }}",
             "items": {
               "actionType": "{{ n_ndak.outputs.result.updates[0].actionType }}",
               "fieldName": "{{ n_ndak.outputs.result.updates[0].fieldName }}",
               "setValue": "{{ n_ndak.outputs.result.updates[0].setValue }}"
-            },
-            "source": "{{ n_ndak.outputs.result.updates }}",
-            "ua:type": "mappedArray"
+            }
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -5160,18 +5162,18 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_keys.outputs.result.kind }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "docx"
-              },
-              "property": "{{ n_keys.outputs.result.kind }}"
+              }
             },
             {
+              "property": "{{ n_build.outputs.result.intoLive }}",
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.intoLive }}"
+              }
             }
           ],
           "operator": "AND"
@@ -5282,17 +5284,17 @@
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_ccVar.outputs.caseId }}",
               "filter": {
                 "operator": "EXISTS"
-              },
-              "property": "{{ n_ccVar.outputs.caseId }}"
+              }
             },
             {
+              "property": "{{ n_build.outputs.result.intoLive }}",
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_build.outputs.result.intoLive }}"
+              }
             }
           ],
           "operator": "AND"
@@ -5410,7 +5412,6 @@
       }
     ],
     "ownerUserId": 195542,
-    "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -5420,11 +5421,10 @@
         "tierName": "global"
       }
     },
-    "standard": true,
+    "standard": false,
     "tags": [
       "AI Generated"
     ],
-    "version": 49,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 55
   }
 }
