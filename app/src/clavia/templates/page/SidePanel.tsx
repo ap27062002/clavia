@@ -4,20 +4,26 @@ import { useMemo } from 'react'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { BackLink } from '@/clavia/shared/DetailPage'
 import ActivityTab from '@/clavia/templates/page/details/ActivityTab'
+import { useServerActivity } from '@/clavia/templates/page/details/activityRead'
 import DetailsTab from '@/clavia/templates/page/details/DetailsTab'
 import FieldsTab from '@/clavia/templates/page/fields/FieldsTab'
 import { usePage, type SideTab } from '@/clavia/templates/page/context'
 import { maySeeDraft } from '@/clavia/templates/who'
 
 export default function SidePanel() {
-  const { t, viewer, shown, sideTab, setSideTab } = usePage()
+  const { t, viewer, shown, sideTab, setSideTab, serverRead } = usePage()
   const activity = useTemplateStore((s) => s.activity)
-  const nActivity = useMemo(() => activity.filter((a) => a.templateId === t.id).length, [activity, t.id])
+  // only who may see the draft gets the Activity tab (legal-template.r.who-sees-activity): on a template the server
+  // read, its rights.seeDraft; on one only the store holds, the stand-in's rule
+  const seesActivity = serverRead ? !!serverRead.rights?.seeDraft : maySeeDraft(t, viewer.person)
+  // LB-1569: the server's lines, the same read the tab draws, so (N) is their count; no count until it answers
+  const server = useServerActivity(t.id, !!serverRead && seesActivity)
+  const storeCount = useMemo(() => activity.filter((a) => a.templateId === t.id).length, [activity, t.id])
+  const nActivity = serverRead ? server.data?.length : storeCount
   const tabs: [SideTab, string][] = [
     ['fields', `Fields (${shown.fields.length})`],
     ['details', 'Details'],
-    // only who may see the draft gets the Activity tab (legal-template.r.who-sees-activity)
-    ...(maySeeDraft(t, viewer.person) ? ([['activity', `Activity (${nActivity})`]] as [SideTab, string][]) : []),
+    ...(seesActivity ? ([['activity', nActivity == null ? 'Activity' : `Activity (${nActivity})`]] as [SideTab, string][]) : []),
   ]
   return (
     <aside className="mx-tpl-side">
@@ -31,7 +37,7 @@ export default function SidePanel() {
       </div>
       {sideTab === 'fields' && <FieldsTab />}
       {sideTab === 'details' && <DetailsTab />}
-      {sideTab === 'activity' && <ActivityTab />}
+      {sideTab === 'activity' && seesActivity && <ActivityTab />}
     </aside>
   )
 }

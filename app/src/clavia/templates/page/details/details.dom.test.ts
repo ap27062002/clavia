@@ -23,6 +23,8 @@ vi.mock('@/data/users', async (real) => ({
   ...(await real<object>()),
   useUserNames: () => ({ lookup: { names: new Map([['u-roger', 'Roger Bennett']]), loading: false } }),
 }))
+// the signed-in person, for "You" on a server template's Activity line (LB-1569)
+vi.mock('@/data/signedInUser', () => ({ useSignedInUser: () => ({ userId: 'u-roger' }) }))
 
 const s = () => useTemplateStore.getState()
 let root: Root
@@ -69,6 +71,8 @@ const render = (node: ReactNode) => act(() => root.render(createElement(QueryCli
 const page = (id: string, child: () => ReactNode, viewing?: TemplateVersion, server?: GetAnswer) =>
   render(createElement(PageContext.Provider, { value: ctxFor(id, viewing, server) }, child()))
 let sent: Record<string, unknown>[]
+/** what the faked server answers one call; every call answers ok with no data unless a test says otherwise */
+let reply: (p: Record<string, unknown>) => unknown
 const picks = () => [...host.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="listbox"]')].map((b) => b.getAttribute('aria-label'))
 
 beforeEach(() => {
@@ -76,12 +80,13 @@ beforeEach(() => {
   s().reset()
   client = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } })
   sent = []
+  reply = () => ({ ok: true, data: {} })
   bindTemplateCalls({
     send: async (request) => {
       const { __internals__, ...p } = request.inputs.parameters as Record<string, unknown>
       void __internals__
       sent.push(p)
-      return { response: { ok: true, data: {} } }
+      return { response: reply(p) }
     },
   })
   host = document.createElement('div')
@@ -152,6 +157,59 @@ describe('Activity (legal-template.r.who-sees-activity)', () => {
     s().signInAs('u-ben')
     await page('mutual-nda', () => createElement(ActivityTab))
     expect(host.querySelector('.tpl-act')).toBeNull()
+  })
+})
+
+describe('Activity of a template the server read (LB-1569)', () => {
+  // the read, its answer and the re-render each take a turn of the event loop
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await act(() => new Promise((r) => setTimeout(r, 0)))
+  }
+  const LINES = {
+    lines: [
+      { id: 'l2', who: { userId: 'u-matt', name: 'Matt Rivera' }, what: 'opened in Word', at: Date.UTC(2026, 10, 29, 12) },
+      { id: 'l1', who: { userId: 'u-roger', name: 'Roger Bennett' }, what: 'published v4', at: Date.UTC(2026, 10, 28, 12) },
+    ],
+  }
+
+  it('legal-template.x.published-then-opened: Read activity, newest first, the reader as You and v4 as a tag', async () => {
+    reply = (p) => (p.op === 'activity' ? { ok: true, data: LINES } : { ok: true, data: {} })
+    await page('mutual-nda', () => createElement(ActivityTab), undefined, serverOf('mutual-nda', OWNER))
+    await settle()
+    expect(sent).toEqual([{ op: 'activity', templateId: 'mutual-nda' }])
+    const items = [...host.querySelectorAll('.tpl-act-i')].map((li) => li.textContent)
+    expect(items).toEqual(['Matt Rivera opened in Word29 Nov 2026', 'You published v428 Nov 2026'])
+    expect(host.querySelector('.tpl-act-tag')!.textContent).toBe('v4')
+    // never the store's lines on a server template
+    expect(host.textContent).not.toContain('Clavia saved')
+  })
+
+  it('legal-template.x.priya-opens-a-published-template-side-panel: who sees only the published version gets no lines and no read', async () => {
+    reply = () => ({ ok: true, data: LINES })
+    await page('mutual-nda', () => createElement(ActivityTab), undefined, serverOf('mutual-nda', { seeDraft: false }))
+    await settle()
+    expect(sent).toEqual([])
+    expect(host.querySelector('.tpl-act')).toBeNull()
+  })
+
+  it('no lines: the empty words', async () => {
+    reply = () => ({ ok: true, data: { lines: [] } })
+    await page('mutual-nda', () => createElement(ActivityTab), undefined, serverOf('mutual-nda', OWNER))
+    await settle()
+    expect(host.textContent).toBe('Nothing has happened here yet.')
+  })
+
+  it('legal-template.r.the-template-page-loads-in-pieces: a failed read says Couldn’t load, and Try again reads it again', async () => {
+    reply = () => ({ ok: false, code: 'oops', error: 'down' })
+    await page('mutual-nda', () => createElement(ActivityTab), undefined, serverOf('mutual-nda', OWNER))
+    await settle()
+    expect(host.textContent).toContain("Couldn't load")
+    reply = () => ({ ok: true, data: LINES })
+    const again = [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Try again')!
+    await act(async () => again.click())
+    await settle()
+    expect(sent.filter((p) => p.op === 'activity')).toHaveLength(2)
+    expect(host.querySelectorAll('.tpl-act-i')).toHaveLength(2)
   })
 })
 
