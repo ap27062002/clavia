@@ -1266,7 +1266,9 @@ const brandMark = (k) => BRAND_ART[k]
    trade-offs makes you weigh things; a menu of outcomes lets you pick.
    `noun` is the artifact's own word, so the line reads as a sentence. */
 const NOUN = { deck: 'deck', sheet: 'spreadsheet', doc: 'document', app: 'page',
-               chat: 'chat', mail: 'email' };
+               chat: 'chat', mail: 'email',
+               /* the add-in's own two: a document, whatever is beside it */
+               rdoc: 'document', vdoc: 'document', tdoc: 'document' };
 
 const DEST = {
   gslides:    { label: 'Google Slides', does: n => `Exports a copy of the ${n} to your Google Drive` },
@@ -1609,7 +1611,7 @@ function siteDialog(a, onDone) {
 
   /* ── one · the address and, under it, who it answers to ── */
   const mainScreen = () => {
-    topBar(['Publish']);
+    topBar(['Export']);
 
     const slugIn = h('input', {
       class: 'site-slug', type: 'text', value: P.slug, spellcheck: 'false',
@@ -1680,7 +1682,7 @@ function siteDialog(a, onDone) {
             toast(first ? `Live at ${fullUrl()}` : 'Updated.');
             close();
           },
-        }, P.published ? 'Update' : 'Publish')));
+        }, P.published ? 'Update' : 'Export')));
   };
 
   /* ── two · who can view it ── */
@@ -1827,7 +1829,7 @@ function siteDialog(a, onDone) {
 
   paint();
   dim.append(h('div', { class: 'sh-card sh-card-pub', role: 'dialog', 'aria-modal': 'true',
-                        'aria-label': 'Publish' }, head, body, foot));
+                        'aria-label': 'Export' }, head, body, foot));
   document.body.append(dim);
   document.addEventListener('keydown', onKey);
 }
@@ -1992,7 +1994,7 @@ function publishDialog(a, onDone) {
             + 'stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
       }),
       h('h2', { class: 'sh-title' },
-        a.kind === 'chat' ? 'Share ' : 'Publish ', h('span', {}, `“${a.name}”`)),
+        a.kind === 'chat' ? 'Share ' : 'Export ', h('span', {}, `“${a.name}”`)),
       h('div', { class: 'sh-head-act' },
         h('button', {
           class: 'icon-btn icon-btn-canvas', type: 'button', 'aria-label': 'Close', onclick: close,
@@ -2092,7 +2094,7 @@ function publishDialog(a, onDone) {
     /* the name is the title, the way it is on the thing you are sharing */
     head.replaceChildren(
       h('h2', { class: 'sh-title' },
-        a.kind === 'chat' ? 'Share ' : 'Publish ', h('span', {}, `“${a.name}”`)),
+        a.kind === 'chat' ? 'Share ' : 'Export ', h('span', {}, `“${a.name}”`)),
       h('div', { class: 'sh-head-act' },
         h('button', {
           class: 'icon-btn icon-btn-canvas', type: 'button', 'aria-label': 'Close', onclick: close,
@@ -2435,8 +2437,9 @@ function exportControl(a) {
     'aria-label': 'More export options', 'aria-haspopup': 'menu',
     onclick: (e) => {
       e.stopPropagation();
+      /* no "Open in" section either: the same offer to leave, one
+         click further in. What is left is getting a copy out. */
       openExportMenu(e.currentTarget, [
-        ...section('Open in', cfg.open || [], 'open'),
         ...section('Download', cfg.download || [], 'download'),
         ...section('Copy', cfg.copy || [], 'copy'),
       ]);
@@ -2466,17 +2469,13 @@ function exportControl(a) {
     return h('div', { class: 'xp-wrap' }, dl);
   }
 
-  /* the mark carries the destination — spelling it out beside its own logo
-     is the label saying twice what the icon already said */
-  return h('div', { class: 'xp-wrap' },
-    h('div', { class: 'xp' },
-      h('button', {
-        class: 'xp-main-btn xp-icon', type: 'button',
-        title: `Open in ${pri.label}`, 'aria-label': `Open in ${pri.label}`,
-        onclick: () => act(cfg.primary, 'open'),
-        html: brandMark(cfg.primary),
-      }),
-      more));
+  /* ── no "open it in Word" ────────────────────────────────────
+     The redline is worked on here, in the panel beside the
+     conversation that made it. A button that hands the document to
+     another application is an offer to leave, sitting where the
+     work is. Downloading and the rest are still under the caret,
+     for the moment somebody actually needs a file. */
+  return h('div', { class: 'xp-wrap' }, h('div', { class: 'xp' }, more));
 }
 
 /* ── the formatting toolbar, for any editable surface in the panel ── */
@@ -3015,7 +3014,17 @@ const RENDER = { deck: renderDeck, sheet: renderSheet, doc: renderDoc, app: rend
   get path() { return typeof renderPath === 'function' ? renderPath : renderDoc; },
   /* a request's state, and the day's queue */
   get stand() { return typeof renderStand === 'function' ? renderStand : renderDoc; },
-  get today() { return typeof renderToday === 'function' ? renderToday : renderDoc; } };
+  get today() { return typeof renderToday === 'function' ? renderToday : renderDoc; },
+  /* the add-in: the marked-up agreement with the playbook panel
+     beside it, which is where a lawyer actually reads a redline
+     (addin.js) */
+  get rdoc() { return typeof renderRdoc === 'function' ? renderRdoc : renderDoc; },
+  /* the same panel for two versions of one agreement: what moved,
+     and what to do about each (addin.js) */
+  get vdoc() { return typeof renderVdoc === 'function' ? renderVdoc : renderDoc; },
+  /* a template in another language, with the English beside it
+     (translate.js) */
+  get tdoc() { return typeof renderTdoc === 'function' ? renderTdoc : renderDoc; } };
 
 let openKeyHandler = null;
 /* Closing empties the panel on a delay so the slide-out has something to
@@ -3030,6 +3039,14 @@ function openArtifact(a, { full = false } = {}) {
   const main = document.getElementById('main');
   if (typeof a === 'string') a = ARTIFACTS[a];
   if (!a) return;
+  /* the add-in is two columns of its own \u2014 the agreement and the
+     playbook panel \u2014 so it opens wide and leaves the thread a
+     column to talk in. Everything else keeps the usual split, and
+     the handle still moves either. */
+  if (main) {
+    main.style.setProperty('--artifact-w',
+      (a.kind === 'rdoc' || a.kind === 'vdoc' || a.kind === 'tdoc') ? '70%' : '54%');
+  }
 
   const made = RENDER[a.kind](a);
   const body = made.body ?? made;   // deck returns a bundle, the rest return a node
@@ -3342,7 +3359,7 @@ function openArtifact(a, { full = false } = {}) {
       e.stopPropagation();
       a.onPublish ? a.onPublish(pubBtn, paintPub) : siteDialog(a, paintPub);
     },
-  }, pubMark, 'Publish');
+  }, pubMark, 'Export');
 
   function paintPub() {
     if (a.pubInfo) {
@@ -3354,7 +3371,7 @@ function openArtifact(a, { full = false } = {}) {
       pubBtn.dataset.scope = p.state === 'off' ? 'off' : 'org';
       pubBtn.dataset.state = p.state;
       pubBtn.title = p.title;
-      pubBtn.lastChild.textContent = p.label || 'Publish';
+      pubBtn.lastChild.textContent = p.label || 'Export';
       return;
     }
     const P = a.publish;
@@ -3370,7 +3387,7 @@ function openArtifact(a, { full = false } = {}) {
     pubBtn.dataset.scope = live ? P.scope : 'off';
     pubBtn.dataset.state = !live ? 'off' : stale ? 'stale' : 'live';
     pubBtn.title = !live
-      ? `Publish this ${NOUN[a.kind]} as a page`
+      ? `Export this ${NOUN[a.kind]}`
       : stale
         ? `${versionLabel(a, latest)} is not published — `
           + `${versionLabel(a, P.version)} is the one people can view`
@@ -3391,14 +3408,17 @@ function openArtifact(a, { full = false } = {}) {
          sits with the title and takes no box there. Beside a chat the
          panel is too narrow to spend the width: the title would shrink to
          nothing to make room for it. */
-      h('div', { class: 'deck-top-l' }, titleEl, full ? editBtn : null),
+      h('div', { class: 'deck-top-l' }, titleEl),
       h('div', { class: 'deck-top-actions' },
         /* versions live on the name in full screen, and comments and the
            full-screen toggle belong to a panel beside a conversation —
            there is no conversation here */
         full ? null : vBtn,
         ...(made.extras || []),
-        full || a.kind === 'agent' ? null : editBtn,
+        /* "Edit with Chat" said what every artifact in this app
+           already is: a thing a conversation made and the same
+           conversation changes. The button only took you back to
+           the thread you were already in. */
         full ? null : commentLayer(a, shell),
         /* a draft carries its own destination at the foot, beside Send —
            where it belongs, since sending and exporting are the same
@@ -3479,11 +3499,11 @@ const KIND_ICON = {
     + '<path d="M19.5 17v-5" stroke="#5CE0A5" stroke-width="2" stroke-linecap="round" fill="none"/>',
 };
 
-const KIND_LABEL = { deck: 'Presentation', sheet: 'Spreadsheet', doc: 'Document', app: 'Interactive HTML', mail: 'Email',
+const KIND_LABEL = { rdoc: 'Document', vdoc: 'Document', tdoc: 'Document', deck: 'Presentation', sheet: 'Spreadsheet', doc: 'Document', app: 'Interactive HTML', mail: 'Email',
   mapping: 'Clause mapping', concepts: 'How I read it', rules: 'How I read it', pairs: 'Pairing', yard: 'The yardstick', diff: 'What changed', fields: 'The template', vals: 'The values', nmap: 'Negotiation map', path: 'What happens next', stand: 'Where it stands', today: 'Today' };
 
 /* the short form the library uses — a card has no room for a sentence */
-const KIND_SHORT = { deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP', concepts: 'READ', rules: 'READ', pairs: 'PAIR', yard: 'BASE', diff: 'DIFF', fields: 'TPL', vals: 'VALS', nmap: 'MAP', path: 'NEXT', stand: 'STATE', today: 'DAY' };
+const KIND_SHORT = { rdoc: 'DOC', vdoc: 'DOC', tdoc: 'DOC', deck: 'PPT', sheet: 'XLS', doc: 'DOC', app: 'HTML', mail: 'MAIL', mapping: 'MAP', concepts: 'READ', rules: 'READ', pairs: 'PAIR', yard: 'BASE', diff: 'DIFF', fields: 'TPL', vals: 'VALS', nmap: 'MAP', path: 'NEXT', stand: 'STATE', today: 'DAY' };
 
 /* The Office kinds carry the real product artwork. These render through
    <img>, which keeps each file its own document — the gradient ids in the
@@ -3494,6 +3514,11 @@ const KIND_ART = {
   deck:  'assets/brand/powerpoint.svg',
   sheet: 'assets/brand/excel.svg',
   doc:   'assets/brand/word.svg',
+  /* the add-in's document is a Word document like any other \u2014 it is
+     the panel beside it that is ours (addin.js) */
+  rdoc:  'assets/brand/word.svg',
+  vdoc:  'assets/brand/word.svg',
+  tdoc:  'assets/brand/word.svg',
 };
 
 const kindMark = (kind) => KIND_ART[kind]

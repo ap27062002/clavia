@@ -14,7 +14,18 @@ function initComposer(askEl, opts = {}) {
   const $  = (s, r = askEl) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  const box  = $('textarea');
+  /* ── the box, however it is built ───────────────────────────
+     A textarea cannot hold a chip: text is text, and a reference to
+     a playbook inside a sentence is a thing with a mark on it. So
+     the composer also accepts a contenteditable box, and everything
+     below goes on talking to it as though it were a textarea \u2014
+     value, selectionStart, setSelectionRange. A chip reads as its
+     own label, so the sentence a journey parses is the sentence on
+     the screen.
+  ------------------------------------------------------------ */
+  const raw = $('textarea') || $('[contenteditable]');
+  const RICH = !!raw && raw.tagName !== 'TEXTAREA';
+  const box = RICH ? richBox(raw) : raw;
   const bar  = $('.askbar');
   const send = $('.send');
 
@@ -402,6 +413,18 @@ function initComposer(askEl, opts = {}) {
   /* company knowledge is a given — it never appears as a choice */
   const SRCS = { web: false, deep: false };
 
+  const fileMark = (name) => {
+    const n = String(name);
+    if (/\.pdf$/i.test(n) || /\(signed/i.test(n)) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L20 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" fill="#E5484D"/>'
+        + '<path d="M14.5 2.5V8H20" fill="#F7A5A7"/><text x="12" y="17.6" text-anchor="middle" '
+        + 'font-family="Geist, sans-serif" font-size="5.6" font-weight="700" fill="#fff">PDF</text></svg>';
+    }
+    const src = typeof brandSrc === 'function'
+      ? brandSrc(/\.xlsx?$/i.test(n) ? 'excel' : 'word') : '';
+    return `<img src="${src}" alt="">`;
+  };
+
   const pillMark = (p) => {
     const m = (p.mark || I(PI[p.icon] || PI.skills))
       .replace('class="ic"', 'class="ic on"').replace('class="av2"', 'class="av2 on"');
@@ -425,8 +448,26 @@ function initComposer(askEl, opts = {}) {
     askEl.classList.toggle('hasmode', on);
     const hinted = [...PILLS].reverse().find(x => x.hint);
     box.placeholder = hinted ? hinted.hint : PLACEHOLDER;
-    modeBar.innerHTML = PILLS.map((p, i) =>
-      `<span class="modechip" data-pill="${i}" title="Remove ${p.label}">${pillMark(p)}${p.label}</span>`).join('');
+    /* ── an attachment is a card, not a pill ────────────────────
+       A document you handed over is the biggest thing in the
+       message: its own mark, its name, and a cross to take it off
+       again. The rest \u2014 a mode, a skill, a source that did not go
+       into the sentence \u2014 stay as the small pills they were. */
+    /* a reference typed into the sentence is not drawn above it */
+    const shownPills = PILLS.map((p, i) => ({ p, i }))
+      .filter(({ p }) => !(p.inline && String(box.value).includes(p.label)));
+    modeBar.hidden = !shownPills.length;
+    askEl.classList.toggle('hasmode', shownPills.length > 0);
+    modeBar.innerHTML = shownPills.map(({ p, i }) => p.kind === 'file'
+      ? `<span class="filecard" data-pill="${i}" title="Remove ${p.label}">`
+        + `<span class="filecard-ic">${fileMark(p.label)}</span>`
+        + `<span class="filecard-t"><span class="filecard-n">${attName(p.label)}</span>`
+        + `<span class="filecard-m">${attWhere(p.label)}</span></span>`
+        + `<span class="filecard-x" aria-hidden="true">${XSVG}</span></span>`
+      : `<span class="modechip" data-pill="${i}" title="Remove ${p.label}">${pillMark(p)}${p.label}</span>`)
+      .join('');
+    /* the mark a file carries: its own application's, as everywhere
+       else a document is named in this app */
     modeBar.querySelectorAll('[data-pill]').forEach(c => c.addEventListener('click', () => {
       const p = PILLS[+c.dataset.pill];
       if (p.kind === 'src') {                 // a source is a toggle, so untick it too
@@ -808,6 +849,15 @@ function initComposer(askEl, opts = {}) {
   /* where a character sits inside the box, measured on a copy of the
      box that is laid out the same way and never shown */
   function caretAt(i) {
+    if (box.rich) {
+      const sel = getSelection();
+      const r = sel.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : null;
+      const b = box.getBoundingClientRect();
+      if (r && (r.width || r.height || r.top)) {
+        return { x: r.left - b.left, y: r.bottom - b.top };
+      }
+      return { x: 12, y: 24 };
+    }
     const cs = getComputedStyle(box);
     const mir = document.createElement('div');
     mir.style.cssText = 'position:absolute;visibility:hidden;white-space:pre-wrap;word-wrap:break-word;top:0;left:-9999px';
@@ -859,9 +909,13 @@ function initComposer(askEl, opts = {}) {
       e.preventDefault(); e.stopPropagation();
       /* the @ and whatever was typed after it come back out — the
          window is the other way of doing the same thing */
-      const before = box.value.slice(0, tokFrom), after = box.value.slice(box.selectionStart);
-      box.value = before + after;
-      box.setSelectionRange(before.length, before.length);
+      const at = box.selectionStart;
+      if (box.rich) box.cut(tokFrom, at);
+      else {
+        const before = box.value.slice(0, tokFrom), after = box.value.slice(at);
+        box.value = before + after;
+        box.setSelectionRange(before.length, before.length);
+      }
       tokClose(); sync();
       if (typeof openSourcePicker === 'function') openSourcePicker(() => paintSrcCount());
     }));
@@ -910,9 +964,23 @@ function initComposer(askEl, opts = {}) {
     /* a thing rather than a person: it comes in as a source the
        message reads, which is what the tags in the box already say */
     if (item.src) {
-      box.value = before + after;
-      box.setSelectionRange(before.length, before.length);
-      if (typeof PK_SRC_ON !== 'undefined' && !PK_SRC_ON.some(x => x.n === item.src.n)) {
+      /* ── a reference lands in the sentence ───────────────────
+         A playbook named mid-sentence belongs where it was typed:
+         "use this playbook [Mutual NDA] for the analysis" reads as
+         the instruction it is. In a plain box it still rides above
+         as a tag, because text cannot hold a chip. */
+      if (box.rich) {
+        box.cut(tokFrom, box.selectionStart);
+        box.chip(item.n, item.mark);
+      } else {
+        box.value = before + after;
+        box.setSelectionRange(before.length, before.length);
+      }
+      if (box.rich) {
+        /* the chip in the sentence is the reference; the pill behind
+           it is only how the journeys are told which playbook */
+        addPill({ kind: 'source', icon: 'playbooks', label: item.n, inline: true });
+      } else if (typeof PK_SRC_ON !== 'undefined' && !PK_SRC_ON.some(x => x.n === item.src.n)) {
         PK_SRC_ON = [...PK_SRC_ON, item.src];
         paintSrcCount();
       }
@@ -929,15 +997,17 @@ function initComposer(askEl, opts = {}) {
        word in a sentence. */
     if (tokKind === 'who' && IN_THREAD) {
       const ins = '@' + name + ' ';
-      box.value = before + ins + after;
-      const at = before.length + ins.length;
+      if (box.rich) { box.cut(tokFrom, box.selectionStart); box.value = box.value; }
+      box.value = box.rich ? (box.value + ins) : (before + ins + after);
+      const at = box.rich ? box.value.length : before.length + ins.length;
       box.setSelectionRange(at, at);
       box.focus();
       tokClose(); sync();
       return;
     }
 
-    box.value = before + after;
+    if (box.rich) box.cut(tokFrom, box.selectionStart);
+    else box.value = before + after;
     pick(tokKind === 'who' ? 'agents' : 'skills', name);
     tokClose(); sync();
   }
@@ -1071,7 +1141,13 @@ function initComposer(askEl, opts = {}) {
   function submit() {
     const t = box.value.trim();
     if (!t && !PILLS.length) return;
-    const m = PILLS.length ? PILLS.map(p => p.label).join(' · ') : null;
+    /* ── a reference said once ──────────────────────────────
+       The tags above the box were prefixed onto the message,
+       because in a plain box that was the only way the sentence
+       could carry them. A chip is already in the sentence, so
+       prefixing it again sends the name twice. */
+    const left = PILLS.filter(p => !t.includes(p.label));
+    const m = left.length ? left.map(p => p.label).join(' · ') : null;
     onSend(m ? `${m} — ${t}` : t, { model: sel, pills: [...PILLS] });
     box.value = ''; PILLS = []; paintMode(); sync();
   }
@@ -1162,4 +1238,117 @@ function toast(msg) {
   toastEl.textContent = msg;
   document.body.append(toastEl);
   setTimeout(() => { toastEl?.remove(); toastEl = null; }, 3200);
+}
+
+
+/* ── a contenteditable that answers like a textarea ──────────────
+   Only what the composer actually uses: the text, where the caret
+   is, how to put the caret somewhere, focus, placeholder and the
+   events. A chip (an element with data-chip) counts as its label,
+   so "Use this playbook [Mutual NDA]" is read as "Use this playbook
+   Mutual NDA" by everything downstream.
+------------------------------------------------------------------ */
+function richBox(el) {
+  const walk = (stop, stopOff) => {
+    /* the text up to a point, chips counted as their label */
+    let out = '';
+    let done = false;
+    const rec = (n) => {
+      if (done) return;
+      if (n === stop && stopOff != null && n.nodeType !== 3) {
+        /* an element boundary: take its first stopOff children */
+        for (let i = 0; i < stopOff && i < n.childNodes.length; i++) rec(n.childNodes[i]);
+        done = true; return;
+      }
+      if (n.nodeType === 3) {
+        if (n === stop) { out += n.data.slice(0, stopOff); done = true; return; }
+        out += n.data; return;
+      }
+      if (n.dataset && n.dataset.chip) { out += n.dataset.chip; return; }
+      if (n.tagName === 'BR') { out += '\n'; return; }
+      for (const c of n.childNodes) { rec(c); if (done) return; }
+    };
+    for (const c of el.childNodes) { rec(c); if (done) break; }
+    return out;
+  };
+  const place = (i) => {
+    /* put the caret i characters in, counting chips as their label */
+    let left = i;
+    const sel = getSelection();
+    const put = (node, off) => {
+      const r = document.createRange();
+      r.setStart(node, off); r.collapse(true);
+      sel.removeAllRanges(); sel.addRange(r);
+    };
+    const rec = (n) => {
+      if (n.nodeType === 3) {
+        if (left <= n.data.length) { put(n, left); return true; }
+        left -= n.data.length; return false;
+      }
+      if (n.dataset && n.dataset.chip) {
+        if (left <= n.dataset.chip.length) {
+          put(n.parentNode, [...n.parentNode.childNodes].indexOf(n) + 1); return true;
+        }
+        left -= n.dataset.chip.length; return false;
+      }
+      for (const c of [...n.childNodes]) if (rec(c)) return true;
+      return false;
+    };
+    for (const c of [...el.childNodes]) if (rec(c)) return;
+    /* past the end: the end */
+    const r = document.createRange();
+    r.selectNodeContents(el); r.collapse(false);
+    sel.removeAllRanges(); sel.addRange(r);
+  };
+  const api = {
+    el, rich: true,
+    get value() { return walk(null, null); },
+    set value(v) { el.textContent = v; },
+    get selectionStart() {
+      const sel = getSelection();
+      if (!sel.rangeCount || !el.contains(sel.anchorNode)) return api.value.length;
+      return walk(sel.anchorNode, sel.anchorOffset).length;
+    },
+    get selectionEnd() { return api.selectionStart; },
+    get placeholder() { return el.dataset.ph || ''; },
+    set placeholder(v) { el.dataset.ph = v; },
+    get scrollTop() { return el.scrollTop; },
+    get style() { return el.style; },
+    get classList() { return el.classList; },
+    setSelectionRange(a) { place(a); },
+    focus(o) { el.focus(o); },
+    blur() { el.blur(); },
+    addEventListener(...a) { el.addEventListener(...a); },
+    removeEventListener(...a) { el.removeEventListener(...a); },
+    getBoundingClientRect() { return el.getBoundingClientRect(); },
+    closest(s) { return el.closest(s); },
+    /* a reference, dropped in where the caret is */
+    chip(label, mark) {
+      const c = document.createElement('span');
+      c.className = 'cp-chip';
+      c.contentEditable = 'false';
+      c.dataset.chip = label;
+      if (mark) c.insertAdjacentHTML('beforeend', mark);
+      c.append(document.createTextNode(label));
+      const sel = getSelection();
+      let r;
+      if (sel.rangeCount && el.contains(sel.anchorNode)) r = sel.getRangeAt(0);
+      else { r = document.createRange(); r.selectNodeContents(el); r.collapse(false); }
+      r.deleteContents();
+      r.insertNode(c);
+      const sp = document.createTextNode('\u00a0');
+      c.after(sp);
+      const after = document.createRange();
+      after.setStart(sp, 1); after.collapse(true);
+      sel.removeAllRanges(); sel.addRange(after);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    /* take out the text between two offsets — what the @ menu does */
+    cut(from, to) {
+      const v = api.value;
+      api.value = v.slice(0, from) + v.slice(to);
+      place(from);
+    },
+  };
+  return api;
 }

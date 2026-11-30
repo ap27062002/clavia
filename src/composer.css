@@ -748,8 +748,13 @@
 .rd-tray:empty { display: none; }
 .rd-card { animation: rbIn 220ms var(--ease-out) backwards; }
 
-/* what was decided, kept in the thread as one quiet line */
-.msg-rdnote { justify-content: flex-start; }
+/* what was decided, kept in the thread as one quiet block.
+   The thread sets 30px between turns, which is right for a turn and
+   far too much for a one-line note: several in a row read as a
+   column of stray ticks. They stack into one block, and the block
+   sits closer to the work it settled. */
+.msg-rdnote { justify-content: flex-start; margin: -12px 0 -10px; }
+.rd-notes { display: flex; flex-direction: column; gap: 5px; }
 .rd-note-l {
   display: flex; align-items: center; gap: 7px;
   font-size: 12.5px; color: var(--text-faint);
@@ -846,3 +851,54 @@
 /* the offer to keep a ladder that arrived as a file */
 .rd-keep { margin-top: 12px; }
 .rd-keep-done { font-size: 12.5px; color: var(--accent); }
+/* the document named in the read-back, openable */
+.rb-doc { appearance: none; border: 0; background: none; padding: 0; font: inherit;
+  font-weight: 600; color: var(--text); cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.rb-doc:hover { text-decoration-color: var(--text-soft); }
+
+/* ── a box that holds chips ─────────────────────────────────────
+   The same field, able to carry a reference where it was typed. It
+   grows with what is in it and shows its own placeholder, because a
+   contenteditable has neither. */
+.cp-ed {
+  min-height: 24px; max-height: 240px; overflow-y: auto;
+  font: inherit; font-size: 15px; line-height: 1.55; color: var(--text);
+  outline: 0; white-space: pre-wrap; word-break: break-word;
+}
+.cp-ed--home { min-height: 48px; }
+.cp-ed:empty::before {
+  content: attr(data-ph); color: var(--text-faint); pointer-events: none;
+}
+.cp-chip {
+  display: inline-flex; align-items: center; gap: 5px; vertical-align: baseline;
+  margin: 0 1px; padding: 2px 8px 2px 6px; border-radius: 7px;
+  background: var(--bg-sunk); box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px; color: var(--text); white-space: nowrap;
+}
+.cp-chip .ic { width: 14px; height: 14px; opacity: .7; }
+
+/* ── an attachment, as a card ───────────────────────────────── */
+.filecard {
+  cursor: pointer; position: relative;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 7px 26px 7px 9px; border-radius: 10px;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  max-width: 260px; animation: pillIn .2s var(--ease) backwards;
+}
+.filecard:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.filecard-ic { width: 22px; height: 22px; flex: none; display: grid; }
+.filecard-ic img, .filecard-ic svg { width: 22px; height: 22px; display: block; }
+.filecard-t { display: flex; flex-direction: column; min-width: 0; }
+.filecard-n { font-size: 13px; font-weight: 500; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filecard-m { font-size: 11.5px; color: var(--text-faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filecard-x { position: absolute; top: 50%; right: 7px; transform: translateY(-50%);
+  width: 14px; height: 14px; color: var(--text-faint); opacity: 0; transition: opacity .14s var(--ease); }
+.filecard-x svg { width: 14px; height: 14px; display: block; }
+.filecard:hover .filecard-x { opacity: 1; }
+/* the same chip, once the message is sent */
+.cp-chip--said { background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14.5px; }

@@ -89,6 +89,18 @@ function emIsAsk(prompt, pills) {
   if (typeof RD_WORDS !== 'undefined' && RD_WORDS.test(n) && !/email|note|reply/i.test(n.split(/\s+/)[0] || '')) {
     if (/redline|mark ?up/i.test(n)) return null;
   }
+  /* ── nor is drafting a contract from something on an email ───
+     "Draft an NDA for Apex from the template on this email" names
+     the email as where the template is, not as the thing to write.
+     What is being drafted is the agreement, so the drafting
+     journey owns it \u2014 this one wrote a covering note instead and
+     never made the document. */
+  if (/\bdraft\b/i.test(n)
+      && /\b(nda|agreement|msa|dpa|sow|contract|addendum|template)\b/i.test(n)
+      && !/\b(email|note|reply|message)\b.*\b(to|for)\b/i.test(
+        n.replace(/\b(on|in|from) (this|the|that) (email|thread|message)\b/i, ''))) {
+    return null;
+  }
   return { prompt: n, pills: pills || [], tone: EM_TONE_ASK.test(n) };
 }
 

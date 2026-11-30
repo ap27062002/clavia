@@ -25,37 +25,49 @@ const FLOWS_ON = true;
    which is the point of being able to walk through them. */
 const RD_FLOWS = [
   { n: '1 · Playbook + a file from this laptop',
-    doc: 'Northwind Master Services Agreement.docx', from: 'device', pb: 'saas' },
+    doc: 'Northwind Master Services Agreement.docx', from: 'device', pb: 'saas',
+    say: 'Mark up the Northwind MSA against SaaS subscription agreement' },
   { n: '2 · Playbook + a file from the repository',
     /* a counterparty with something on the file, so the agent has a
        record to read before it asks anything */
-    doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas' },
+    doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas',
+    say: 'Mark up the Alpen Bank MSA against SaaS subscription agreement' },
   { n: '3 · Playbook + a file from SharePoint',
-    doc: 'Vantage — Reseller Agreement.docx', from: 'sharepoint', pb: 'services' },
+    doc: 'Vantage — Reseller Agreement.docx', from: 'sharepoint', pb: 'services',
+    say: 'Mark up the Vantage reseller agreement against Professional services / SOW' },
   { n: '3b · Playbook + a Google Drive link',
     /* nothing has arrived: there is an address for something behind
        a door we have no key to */
     doc: 'https://drive.google.com/file/d/1aZ/Vantage%20%E2%80%94%20Reseller%20Agreement.docx',
-    pb: 'services', note: 'Not connected — it asks before it reads' },
+    pb: 'services', say: 'Mark up the agreement behind the attached link against Professional services / SOW',
+    note: 'Not connected — it asks before it reads' },
   { n: '4 · Playbook + something you made in an earlier chat',
     /* a real artifact from the gallery, not a name that looks like
        one: it is read as ours, and said to be ours */
     doc: 'Kestrel Renewal — Position Brief', from: 'artifact', pb: 'services',
+    say: 'Take the Kestrel position brief I wrote and check it against Professional services / SOW',
     note: 'Read as our own draft, because it is' },
   { n: '5 · A playbook that is itself a spreadsheet',
     doc: 'Harbor Retail — DPA.docx', from: 'device',
     pbFile: 'Our DPA positions.xlsx',
+    say: 'Mark up the Harbor Retail DPA against the positions in the attached spreadsheet',
     note: 'Columns read, then agreed, before anything is paired' },
   { n: '5b · A playbook written as a document',
     /* the same job with none of the structure: the rungs are in the
        sentences, and some of them are not rungs at all */
     doc: 'Harbor Retail — DPA.docx', from: 'device',
     pbFile: 'Negotiation guidelines — data processing.docx', pbIcon: 'doc',
+    /* not "our data processing guidelines": the first word of the
+       seeded Data processing addendum playbook is in that sentence,
+       so the ask matched the playbook by name and the guide in the
+       file was never read */
+    say: 'Mark up the Harbor Retail DPA against the guidelines in the attached document',
     note: 'Rules read out of prose, hedges and gaps named' },
   { n: '6 · Several documents, several playbooks',
     docs: ['Orion Logistics Master Services Agreement', 'Apex Analytics Mutual NDA',
            'Harbor Retail — DPA.docx'],
     pbs: ['saas', 'nda', 'dpa'],
+    say: 'Mark up the three attached against the right playbook for each',
     note: 'Paired, then one redline per row' },
   { n: '6b · You say which goes with which',
     /* the same three files, paired in the sentence instead of by the
@@ -72,27 +84,33 @@ const RD_FLOWS = [
        question that is left is which to pick up first */
     docs: ['Apex Analytics Mutual NDA', 'Birch Labs — NDA.docx',
            'Meridian — NDA.docx'],
-    pbs: ['nda'], note: 'No question — one ladder, then worst first' },
+    pbs: ['nda'], say: 'Mark up all three NDAs against Mutual NDA',
+    note: 'No question — one playbook, then worst first' },
   { n: '6d · One of them is not ours to mark up',
     /* an invoice, somebody else's agreement, and one already signed:
        each wrong in its own way, each left out with the reason */
     docs: ['Orion Logistics Master Services Agreement', 'Invoice 10482 — Northwind.pdf',
            'Vantage ↔ Lumen Reseller Agreement.docx', 'Northwind MSA (signed 2024).pdf'],
-    pbs: ['saas', 'nda'], note: 'Named, left out, and yours to put back' },
+    pbs: ['saas', 'nda'],
+    say: 'Mark up whichever of the attached are ours to mark up',
+    note: 'Named, left out, and yours to put back' },
   { n: '7 · A folder, an archive, a locked file',
     docs: ['Q4 counterparty pack.zip', 'Birch Labs — NDA (scan).pdf',
            'Alpen Bank — MSA (locked).pdf'],
     pbs: ['nda', 'saas', 'services', 'dpa'],
+    say: 'Open the attached pack and mark up what is inside it',
     note: 'Opened, counted, and the locked one handed back' },
   { n: '8 · One document, then another playbook, then another',
     doc: 'Alpen Bank Master Services Agreement', from: 'repository', pb: 'saas',
     /* the services ladder wants the liability clause the first pass
        already rewrote, which is the whole point of the case */
     then: ['services', 'dpa'],
+    say: 'Mark up the Alpen Bank MSA against SaaS subscription agreement',
     note: 'Cumulative — and it asks before redoing a settled clause' },
   { n: '9 · One document against several playbooks at once',
     doc: 'Alpen Bank Master Services Agreement', from: 'repository',
     pbs: ['saas', 'services'],
+    say: 'Mark up the Alpen Bank MSA against SaaS subscription agreement and Professional services / SOW',
     note: 'One redline per playbook, and where they collide' },
   { n: '12 · Two versions of the same agreement',
     /* not a draft and a precedent: the version we sent and the one
@@ -100,43 +118,47 @@ const RD_FLOWS = [
        what moved */
     docs: ['Acme Corporation Master Services Agreement v2.docx',
            'Acme Corporation Master Services Agreement v3 (their markup).docx'],
-    say: 'What changed between these two',
+    say: 'What changed between v2 and the markup they sent back',
     note: 'A comparison, not a redline' },
   { n: '13 · A draft somebody posted in Slack',
     /* the vaguest ask there is, so it confirms twice: the channel,
        then which document in it */
-    doc: '#contracts (Slack)', pb: 'saas',
+    /* no playbook attached: the sentence says "our playbook" and
+       names none, so which one is a question — the same as the
+       channel and the document are questions */
+    doc: '#contracts (Slack)',
     say: 'Redline the one in #contracts against our playbook',
-    note: 'Two confirmations before anything is read' },
+    note: 'The channel, the document, and which playbook' },
   { n: '13b · A draft another attorney sent you directly',
     /* a DM is a private conversation, so it says what it will and
        will not read */
-    doc: 'Dana Whitfield (Slack DM)', pb: 'saas',
+    doc: 'Dana Whitfield (Slack DM)',
     say: 'Redline the one Dana sent me against our playbook',
     note: 'Only the document you point at, nothing else in the chat' },
   { n: '10 · A document out of an email',
     doc: 'Re: Birch Labs pilot — NDA attached', from: 'email', pb: 'nda',
+    say: 'Mark up the NDA on the attached email against Mutual NDA',
     note: 'Outlook is not connected, so that comes first' },
   { n: '11 · Their draft against the one we signed',
     /* no playbook at all: two agreements, and the older one is the
        position. One rung per clause, and no posture to choose */
     docs: ['Acme Corporation Master Services Agreement',
            'Acme Corporation MSA (signed 2024).pdf'],
-    say: 'Mark this up against the one we signed',
-    note: 'A document as the ladder — one rung per clause' },
+    say: 'Mark up the attached draft against the one we signed',
+    note: 'A document as the playbook — one rung per clause' },
   { n: '11c · Two SharePoint links, no playbook',
     /* SharePoint is connected in the seed, so this one runs: the
        pair is read, and which is the yardstick is still asked */
     docs: ['https://contoso.sharepoint.com/sites/legal/Acme%20MSA%20(draft).docx',
            'https://contoso.sharepoint.com/sites/legal/Acme%20MSA%20(signed%202024).pdf'],
-    say: 'Mark this up against the one we signed',
+    say: 'Mark up the attached draft against the one we signed',
     note: 'Links, and SharePoint is already connected' },
   { n: '11b · Three drafts against the one we signed',
     docs: ['Acme Corporation Master Services Agreement',
            'Northwind Master Services Agreement.docx',
            'Orion Logistics Master Services Agreement'],
     yard: 'Acme Corporation MSA (signed 2024).pdf',
-    say: 'Mark these up against the Acme agreement we signed',
+    say: 'Mark up the attached drafts against the Acme agreement we signed',
     note: 'The same yardstick over a batch' },
 ];
 
@@ -152,36 +174,36 @@ const TP_FLOWS = [
     say: 'Draft an agreement for Birch Labs Inc.',
     note: 'It asks which template to start from' },
   { n: 'Draft from a template somebody uploaded',
-    say: 'Draft this for Birch Labs Inc.',
+    say: 'Draft an NDA for Birch Labs Inc. from the attached template',
     docs: ['Mutual NDA — firm precedent.docx'],
-    note: 'Read first, agreed, then drafted' },
+    note: 'The blanks are asked for, then it drafts' },
   { n: 'Draft from a template on SharePoint',
-    say: 'Draft this for Northwind Ltd',
+    say: 'Draft an NDA for Northwind Ltd from the template on SharePoint',
     docs: ['https://contoso.sharepoint.com/sites/legal/Templates/Mutual%20NDA.docx'],
     note: 'SharePoint is connected, so it opens' },
   { n: 'Draft from a template attached to an email',
-    say: 'Draft this for Apex Analytics',
+    say: 'Draft an NDA for Apex Analytics from the template on the attached email',
     docs: ['Re: Our standard NDA — template attached'],
     note: 'Outlook first, then the reading' },
   { n: 'Draft with the values in a spreadsheet',
-    say: 'Draft a mutual NDA with these',
+    say: 'Draft a mutual NDA for Northwind with the values in the attached sheet',
     docs: ['Northwind — deal sheet.xlsx'],
     note: 'Their word for a thing is not always ours' },
   { n: 'Draft with values that came by email',
-    say: 'Draft a mutual NDA with these',
+    say: 'Draft a mutual NDA for Northwind with the sheet on the attached email',
     docs: ['Re: Northwind — deal sheet attached'],
     note: 'Outlook first, then the pairing' },
   { n: 'Draft from the details a sales person emailed',
-    say: 'Draft a mutual NDA with these',
+    say: 'Draft a mutual NDA from the details sales sent in the attached email',
     docs: ['Re: Northwind — details for the NDA'],
     note: 'A sentence is not a cell, and a hedge is not a value' },
   { n: 'Draft from a template posted in Teams',
-    say: 'Draft this for Birch Labs Inc.',
+    say: 'Draft an NDA for Birch Labs from the template in #deal-desk',
     docs: ['#deal-desk (Teams)'],
     note: 'Teams first, then which document' },
   { n: 'An email to send the drafted document with',
     say: 'Draft a mutual NDA for Northwind Ltd',
-    note: 'Says what is open, and none of our ladder' },
+    note: 'Says what is open, and none of our playbook' },
   { n: 'Make a template from our signed agreements',
     say: 'Make a template for subscription agreements',
     docs: ['Acme Corporation Master Services Agreement',
@@ -191,6 +213,19 @@ const TP_FLOWS = [
   { n: 'Make a template from a playbook',
     say: 'Make a template for NDAs from our playbook',
     pbs: ['nda'], note: 'Every clause at our starting position' },
+  /* ── the same paper, in another language ─────────────────────
+     Three doors, one journey: ours by name, one that arrives as a
+     file, and an ask that names neither. */
+  { n: 'Translate one of our templates',
+    say: 'Translate the Mutual NDA template into German',
+    note: 'What stays in English, and why' },
+  { n: 'Translate a template somebody sent',
+    say: 'Translate the attached template into French',
+    docs: ['Mutual NDA \u2014 firm precedent.docx'],
+    note: 'Read first, then translated' },
+  { n: 'Translate, without saying which or into what',
+    say: 'I need one of our templates translated',
+    note: 'It asks which template, then which language' },
 ];
 
 /* a plain ask, with whatever it is about attached */
@@ -218,7 +253,7 @@ const RD_MORE_FLOWS = [
   { n: 'A deck from the analysis', kind: 'deck',
     note: 'For the call where nobody will open the contract' },
   { n: 'An email to send the redline with', kind: 'mail',
-    note: 'A draft, with none of our ladder in it' },
+    note: 'A draft, with none of our playbook in it' },
   { n: 'A negotiation map from the analysis', kind: 'nmap',
     note: 'What to hold, what to trade, what moves with what' },
   { n: 'An email written from the last three rounds', kind: 'pmail',
@@ -313,17 +348,39 @@ const WK_FLOWS = [
     note: 'Four states, and a note that sends it' },
 ];
 
+/* ── the three journeys on show ──────────────────────────────────
+   Everything else is parked, not deleted. The prototype is being
+   shown for three things at the moment — a redline against a
+   playbook, a comparison of two versions, and a draft whose values
+   arrive in a spreadsheet — and a menu of thirty journeys asks the
+   person watching to find those three. The rest of the flows are
+   still in this file, and FLOWS_SHOWN below is the one line that puts
+   any of them back.
+------------------------------------------------------------------ */
+const FLOWS_SHOWN = [
+  '1 \u00b7 Playbook + a file from this laptop',
+  '12 \u00b7 Two versions of the same agreement',
+  'Draft with the values in a spreadsheet',
+];
+const flowOn = (f) => FLOWS_SHOWN.includes(f.n);
+
 const FLOWS = [
-  { group: 'Redline journeys', items: RD_FLOWS.map(f => ({
+  { group: 'Redline journeys', items: RD_FLOWS.filter(flowOn).map(f => ({
       n: f.n,
-      note: f.todo ? 'Not built yet · ' + f.todo : f.note,
+      note: f.todo ? 'Not built yet \u00b7 ' + f.todo : f.note,
       run: () => flowRedline(f),
     })) },
 
-  { group: 'Templates and drafting', items: TP_FLOWS.map(f => ({
+  { group: 'Templates and drafting', items: TP_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
+].filter(g => g.items.length);
 
+/* ── parked with the rest ────────────────────────────────────────
+   The journeys that are not on show, kept whole so that turning one
+   back on is a line in FLOWS_SHOWN rather than a rewrite.
+------------------------------------------------------------------ */
+const FLOWS_OFF = [
   { group: 'From a request', items: WK_FLOWS.map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
@@ -335,7 +392,6 @@ const FLOWS = [
   { group: 'Out of the same analysis', items: RD_MORE_FLOWS.map(f => ({
       n: f.n, note: f.note, run: () => flowMore(f.kind),
     })) },
-
 ];
 
 /* ── parked ──────────────────────────────────────────────────────
