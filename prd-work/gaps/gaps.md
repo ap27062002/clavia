@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**750 confirmed, 0 still to check, 582 dropped.**
+**751 confirmed, 0 still to check, 582 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 735 |
+| normal | 736 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 379 |
+| rule-differs | 380 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -124,6 +124,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1047-signed-card-filing-line | 1 |
 | slice.lb-1151-a-gone-playbook-keeps-its-way-back | 1 |
 | slice.lb-1173-chat-dock-refuses-a-send-while-a-reply-runs | 2 |
+| slice.lb-1192-saving-an-unchanged-name-writes-nothing | 1 |
 | slice.lb-1193-paste-over-four-mb-refused | 2 |
 | slice.lb-1205-clear-filters-goes-to-the-top | 1 |
 | slice.lb-1218-upload-files-add-menu | 1 |
@@ -474,7 +475,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 93 |
+| part-1-chat | 94 |
 | part-2-playbooks | 98 |
 | part-3-templates | 154 |
 | part-4-requests | 216 |
@@ -513,7 +514,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (735)
+## Confirmed: normal (736)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -584,6 +585,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:chat-thread.r.history-shows-no-sample-conversations.lists-sample-chats | rule-differs | chat-thread.r.history-shows-no-sample-conversations | History, in the rail and on the History page, lists only the person's own conversations; the chat store starts empty and no sample conversation is listed | the chat store starts with five written sample conversations from the prototype, and the rail's History lists them under the person's own | fe:clavia/chat/chatStore.ts "threads: SEED_THREADS," | slice.lb-625-no-sample-chats |
 | rule-differs:chat-thread.r.newest-first.word-ask-pane-history | rule-differs | chat-thread.r.newest-first | a conversation just written to is the first row of the History list; the rule names the web rail's History and the History page only, and the book has no page for the Word add-in's Ask pane or its Chat History drawer | the Word Ask pane mounted the SDK's CopilotHistory once, when the pane opened, and only slid the drawer in and out; the list was never read again, so a chat just had in Word was missing from Chat History until the pane was opened again (QA TC23) | fe:word/ask/AskScreen.tsx "const [historyOpen, setHistoryOpen] = useState(false)" | slice.chat-thread-word-pane-history-refetch |
 | rule-differs:chat-thread.r.the-screens-follow-the-persons-own-access.a-switch-widens-the-screens | rule-differs | chat-thread.r.the-screens-follow-the-persons-own-access | every screen is drawn from the teams and access the person's own account was given; the rail has no switch to act as a legal admin | the rail's foot has a Legal admin switch that widens the session's teams and access with the Legal team and the Admin ones, so the screens draw a legal admin's controls for whoever turns it on | fe:clavia/Shell.tsx "const toggleMimic = useMimicLegalAdmin((s) => s.toggle)" | slice.lb-622-no-legal-admin-switch |
+| rule-differs:chat-thread.rename.r.sets-the-name.lb-1192 | rule-differs | chat-thread.rename.r.sets-the-name | The name becomes what was typed: When somebody presses Update, or Enter in the field, with a name in it, the system shall replace the conversation's name with the words in the field, with the blank space at each end dropped, close the dialog, and shall show the new name in the conversation's header at once; when the words in the field, with the blank space at each end dropped, are the name the conversation already has, it shall close the dialog, write nothing and show no message (dec.2026-11-30.saving-an-unchanged-name-writes-nothing). | the rule did not say what saving the conversation's own name does, and the prose beside it said that very name was written again; the dialog returns before onSave when the typed name equals the name its field opened with, so nothing is written and no message shows (Atlas LB-1192) | fe:clavia/chat/RenameChatDialog.tsx "if (next === name.trim()) return onClose()" | slice.lb-1192-saving-an-unchanged-name-writes-nothing |
 | rule-differs:chat-turn.f.files.sent-files-viewer | rule-differs | chat-turn.f.files | the files a person attached to their message belong to that message's turn, by name | the viewer for a message's sent files shows no file name in its top bar (it reads only a caption, which sent files never carry), and the "+N more" tile opens every file with no arrows and no "N of M" count, so the files after the first cannot be reached except by the dots (Atlas LB-650) | fe:clavia/chat/Composer.tsx "attachments: platformOrder(imagesFirst(files.attachments" | slice.chat-sent-files-viewer |
 | rule-differs:chat-turn.f.steps.thoughts-above-the-reply | rule-differs | chat-turn.f.steps | the trace is what the reply says it did before it answered, in order, and a reply's steps are shown above it (Atlas LB-587: steps saved after the answer showed under it as loose grey lines) | the copilot SDK 0.9.0 grouped steps saved after a reply as intermediateThoughts and drew them under the answer, unfolded, and a turn with two bot messages got a second Thoughts header | fe:clavia/chat/sdkThoughtsAbove.test.ts "a turn with two replies keeps one Thoughts block, every step in it, above both" | slice.chat-turn-thoughts-above-reply |
 | rule-differs:feat.chat-ask.scope.composer.word-selection-chip | rule-differs | feat.chat-ask.scope.composer | the composer is what you type and the pills a menu adds in front of it; the scope row names the web composer only, and the book has no page for the Word add-in's Ask pane or the selected-text chip it puts above a sent message | the Word Ask pane sends the selected text on the message as its reference chip (additional.reference); while the agent replied, the server's updates of that message carried an additional with no reference, and @unifyapps/app-builder-sdk 0.9.0 put the server's additional in place of the local one, so the chip above the sent message went away (seen at about 6 s and 60 s, LB-534) | fe:ask/copilotSettings.ts "export function wordSelectionReference(selection: string) {" | slice.chat-turn-word-selection-chip-kept |

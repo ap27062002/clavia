@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
 - **Started from:** "Enter" on The Rename Chat dialog (the field; the same save as screen.rename-chat.update, and nothing while the field is empty); "Update, drawn off while the field is empty or a save is running" on The Rename Chat dialog (the foot of the dialog, on the right. Opened from a conversation the agent answers, or from a listed conversation's menu, it renames the platform case behind it instead, which no action page of this book describes).
 - **Where the code starts it:** `screen.rename-chat.update`, `screen.rename-chat.enter`.
-- **Its own rules:** 7 (1 decided, 1 removed, 5 today).
+- **Its own rules:** 7 (2 decided, 1 removed, 4 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -48,9 +48,9 @@ reaches this action now: the rail no longer lists those conversations.
 - Example chat-thread.rename.x.the-menu-item-only-opens-the-box: Given Ana's conversation is called Acme cap. When Ana opens the title menu, chooses Rename, and then presses the browser's back button without touching the dialog. Then the Rename Chat dialog opened in the middle of the screen with Acme cap in its field and the caret after it; the conversation is still called Acme cap; nothing was written at any point; read back: Ana goes forward to the conversation again, and its header still reads Acme cap.
 
 #### chat-thread.rename.r.sets-the-name · The name becomes what was typed
-**When** somebody presses Update, or Enter in the field, with a name in it, **the system shall** replace the conversation's name with the words in the field, with the blank space at each end dropped, close the dialog, and **shall** show the new name in the conversation's header at once.
-- Status: today.
-- Example chat-thread.rename.x.sets-the-name: Given Ana's conversation is called "Where does Acme's v3 liability cap…". When Ana chooses Rename, replaces the name with "  Acme cap  " and presses Enter. Then the dialog closes and the header reads Acme cap, without the spaces at either end; nothing else about the conversation changed; read back: Ana opens another screen and comes back with the browser's back button, and the header still reads Acme cap. What a reload keeps is chat-thread.r.a-conversation-is-kept, not this rule.
+**When** somebody presses Update, or Enter in the field, with a name in it, **the system shall** replace the conversation's name with the words in the field, with the blank space at each end dropped, close the dialog, and **shall** show the new name in the conversation's header at once; **when** the words in the field, with the blank space at each end dropped, are the name the conversation already has, it **shall** close the dialog, write nothing and show no message (dec.2026-11-30.saving-an-unchanged-name-writes-nothing).
+- Status: decided.
+- Example chat-thread.rename.x.sets-the-name: Given Ana's conversation is called "Where does Acme's v3 liability cap…". When Ana chooses Rename, replaces the name with "  Acme cap  " and presses Enter; then she chooses Rename again and presses Update without changing anything in the field. Then the dialog closes and the header reads Acme cap, without the spaces at either end; nothing else about the conversation changed; the second time the dialog closes as well, and no message shows: nothing was written, because the field held the name the conversation already had; read back: Ana opens another screen and comes back with the browser's back button, and the header still reads Acme cap. What a reload keeps is chat-thread.r.a-conversation-is-kept, not this rule.
 
 #### chat-thread.rename.r.a-blank-name-is-not-saved · An empty field cannot be saved
 **If** the field holds nothing, or nothing but blank space, **then the system shall** keep Update off and make Enter do nothing, so the dialog stays open and the conversation keeps its name; no conversation can be left without one.
