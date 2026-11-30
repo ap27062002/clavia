@@ -29,10 +29,13 @@ the owner may change. Pressing Publish writes it on the playbook, and from then 
 copied link is `/playbooks/<name>/details` (obj-lb-playbook.r.a-link-opens-one-playbook).
 
 The PM decided a link name is unique across every kind of artifact, not only playbooks. Since
-LB-765 it is checked once, server-side, by `set_link_name` on `LB | playbook.edit`
+LB-765 it is checked server-side, by `set_link_name` on `LB | playbook.edit`
 (obj-lb-playbook.r.every-write-checks-the-editor) — still against playbooks only, not every kind
 of artifact, so that part of the gap (q.playbook-link-name-scope's "every kind of artifact" is
-not yet built) stays. Until LB-765 the write itself was a browser write, checked in the browser
+not yet built) stays. Since LB-1177 `set_link_name` holds the name the way the publish does: it
+looks at every other playbook in any status (draft, live or archived), claims the name, reads again,
+and of two playbooks that claimed it at once the earlier claim keeps it while the later one gives
+it back and is refused with "This URL is already taken. Try another slug". Until LB-765 the write itself was a browser write, checked in the browser
 before and again after it (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); nothing
 on the store keeps two rows from holding one name
 (fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"), so the second,
@@ -60,7 +63,7 @@ examples: [obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "once stored, a different name is refused;"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "once stored, a different name is refused;"
   - fe:data/playbookAccess.ts "if (!args.viewerIsOwner || args.linkSet) return {}"
   - be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "Set at the first publish and never changed after"
 ```
@@ -86,6 +89,8 @@ sources:
   - pm:answers.md "a link name the owner picks, unique across every kind of artifact, not only playbooks"
   - fe:data/playbookAccess.ts "This URL is already taken. Try another slug"
   - be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_33.json "Refuse: the address is taken; no version, the playbook stays a draft"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "draft, live or archived, already holds this link name"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "the earlier claim keeps it"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "await publish({ playbookKey: pb.id, linkName: linkWrites.withPublish })"
 ```
 
@@ -107,7 +112,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - pm:engineering-2026-11-30-lb-1296.md "box may show trailing - while typing, Publish trims it"
   - fe:data/playbookAccess.ts ".replace(/[^a-z0-9-]+/g, SEP)"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "shaped as the browser does it: lower case,"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "shaped as the browser does it: lower case,"
   - fe:data/playbookAccess.ts "export const LINK_NAME_MAX = 40"
   - fe:data/playbookAccess.ts "typing; `linkCandidate` drops it when the name is committed"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "const committed = linkCandidate(raw) || defaultName"

@@ -25,10 +25,13 @@ the owner may change. Pressing Publish writes it on the playbook, and from then 
 copied link is `/playbooks/<name>/details` (obj-lb-playbook.r.a-link-opens-one-playbook).
 
 The PM decided a link name is unique across every kind of artifact, not only playbooks. Since
-LB-765 it is checked once, server-side, by `set_link_name` on `LB | playbook.edit`
+LB-765 it is checked server-side, by `set_link_name` on `LB | playbook.edit`
 (obj-lb-playbook.r.every-write-checks-the-editor) — still against playbooks only, not every kind
 of artifact, so that part of the gap (q.playbook-link-name-scope's "every kind of artifact" is
-not yet built) stays. Until LB-765 the write itself was a browser write, checked in the browser
+not yet built) stays. Since LB-1177 `set_link_name` holds the name the way the publish does: it
+looks at every other playbook in any status (draft, live or archived), claims the name, reads again,
+and of two playbooks that claimed it at once the earlier claim keeps it while the later one gives
+it back and is refused with "This URL is already taken. Try another slug". Until LB-765 the write itself was a browser write, checked in the browser
 before and again after it (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); nothing
 on the store keeps two rows from holding one name
 (fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"), so the second,

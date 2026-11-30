@@ -32,7 +32,7 @@ words are saved a moment after typing stops, by `LB | playbook.edit` (op `edit_c
 refuses anyone but the owner and an archived playbook
 (obj-lb-playbook.r.every-write-checks-the-editor; obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself).
 It also refuses a field it does not know
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "Unknown clause field: "). Which fields an edit writes stays as written here.
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "Unknown clause field: "). Which fields an edit writes stays as written here.
 
 Each edit starts obj-lb-playbook.lb-playbook-on-clause-change, which stamps the playbook's last
 updated time. That is what turns the Publish dialog's button into Publish Changes.
@@ -57,7 +57,7 @@ sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/playbookEdits.ts "if (Object.keys(fields).length) return { op: 'edit_clause', clauseKey: c.id, fields }"
   - fe:clavia/playbooks/playbookEdits.ts "a clause's changed words only, a section renamed once rather than each of"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "List fs = WORDING.findAll { f2.containsKey(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "List fs = WORDING.findAll { f2.containsKey(it) }"
 ```
 
 When the same field is changed in two places at once, the last write wins
@@ -82,7 +82,7 @@ sources:
   - fe:clavia/playbooks/PlaybookView.tsx "onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),"
   - fe:clavia/playbooks/PlaybookView.tsx "{c.topic || 'Untitled clause'}"
   - fe:clavia/playbooks/PlaybookView.tsx "{value?.trim() || 'Not set'}"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "kept[k] = val == null ? '' : val.toString()"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "kept[k] = val == null ? '' : val.toString()"
 ```
 
 Publish reads a Starting Position of spaces only as empty, because it trims the words first

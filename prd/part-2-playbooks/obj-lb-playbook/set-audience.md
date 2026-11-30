@@ -77,7 +77,7 @@ questions: [q.obj-lb-playbook-who-sets-the-audience]
 examples: [obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "Refused: Only the owner of this playbook can change who can view it or its link name. Nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "Refused: Only the owner of this playbook can change who can view it or its link name. Nothing was written."
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
   - pm:answers.md "leave it as it is today: the owner alone sets who can view a playbook and its link name, and a legal admin who is not the owner does not, though that admin may publish it"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{publisher && sharingOn(sharing) && !archived && !viewingOld && ("
@@ -143,7 +143,7 @@ proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "A change of audience alone"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "A real change of the source EB id stamps updated_at; who can view and the link name never do"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "A real change of the source EB id stamps updated_at; who can view and the link name never do"
 ```
 
 #### obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back · A publish that fails never changes who can view it

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact.lb-1177",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact",
+  "part": "part-2-playbooks",
+  "target_says": "No two artifacts of any kind share a link name: if the link name is already held by any artifact, a playbook or any other kind, the system shall refuse, write no link name, and say \"This URL is already taken. Try another slug\"; the server enforces it, so of two people who pick one name at once only one gets it.",
+  "code_does": "set_link_name on LB | playbook.edit paged only live playbooks and wrote the name with no read after the write, so two drafts given one name at the same moment both kept it, and a name held by a draft or an archived playbook was not seen (Atlas LB-1177)",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json \"the earlier claim keeps it\"",
+  "severity": "normal",
+  "slice": "slice.lb-1177-set-link-name-claims-and-reads-again",
+  "feature": "feat.playbooks-publish.scope.set-link-name",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1177: read on origin/main b1a7ba11a and on QA (LB | playbook.edit v39, deployed v38); a code error found by the QA run 2026-11-28 (LB-1123). Severity normal.",
+  "found_by": "build-loop LB-1177",
+  "hint": "",
+  "keep_near": ""
+ }
+]

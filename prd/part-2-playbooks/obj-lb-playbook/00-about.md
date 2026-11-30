@@ -225,7 +225,7 @@ sources:
   - fe:data/playbooks.ts "return { ...toPayload(stored), ...edits }"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
   - fe:clavia/playbooks/ImportAgentPlaybook.tsx "await edit(setSourceEbInput(playbookKey, agent.entityId))"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "read for nothing, never written from here"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "read for nothing, never written from here"
 ```
 
 ```example
@@ -298,7 +298,7 @@ sources:
   - pm:answers.md "every playbook write (clauses, name, audience, link) goes through an automation that checks the person may edit, as publish already does"
   - live:playbook.publish.v3.ts "Only the owner of this playbook can publish it. Nothing was written."
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "PM 17 Nov: a Legal Admin also counts as an editor on every playbook"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "PM 17 Nov: a Legal Admin also counts as an editor on every playbook"
   - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json "Only the Legal team can create a playbook. Nothing was written."
 ```
 
@@ -319,9 +319,9 @@ Two of these automations are deployed now (LB-295 to LB-299, LB-302, LB-310 and 
 rename_section and reorder, and (LB-765, v11 on QA) set_audience, set_link_name and
 set_source_eb. It refuses an anonymous caller, then anyone but the owner, then an
 archived playbook, and writes nothing then
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "idOf(hit.ownerUserId) != me").
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "idOf(hit.ownerUserId) != me").
 It writes only the fields it lists, and never the status, the version or the published version
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "never written from here"); it writes no history row. `LB | playbook.create` still checks role ids kept in its own code
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "never written from here"); it writes no history row. `LB | playbook.create` still checks role ids kept in its own code
 (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "var isLegal = LEGAL_ROLE_IDS.some(");
 how that differs from the decided Legal-side gate is told once, on obj-lb-playbook.create.r.only-the-legal-team-creates.
 The app now calls `set_audience`, `set_link_name` and `set_source_eb` too (LB-765): the Publish

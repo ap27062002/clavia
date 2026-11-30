@@ -36,4 +36,4 @@ Nothing stored changes shape, nothing is sent to anybody, and the old stamping c
 change to one automation, so this is a two-way door. Who can view and the link name are not part of
 a version (a version holds the clauses), so stamping the time for them only ever made an empty
 version possible. Rename, the description, the clauses and the source EB id still stamp it
-(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "A real change of the source EB id stamps updated_at; who can view and the link name never do").
+(be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "A real change of the source EB id stamps updated_at; who can view and the link name never do").

@@ -319,7 +319,7 @@ sources:
   - fe:data/playbooks.ts "export const MAX_FALLBACKS = 4"
   - fe:clavia/playbooks/PlaybookView.tsx "{c.fallbacks.length < MAX_FALLBACKS && ("
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json "Clavia holds four fallbacks. Anything beyond the fourth is appended onto"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "A clause holds at most four fallbacks (fallback_1 to fallback_4)"
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "A clause holds at most four fallbacks (fallback_1 to fallback_4)"
 ```
 
 ```example
@@ -545,7 +545,7 @@ proofs: []
 sources:
   - pm:answers.md "no, read only: the clauses of an archived playbook cannot be edited, added or removed; to change it, restore it to a draft first"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last"
-  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
+  - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json "This playbook is archived. Restore it to drafts first to change it. Nothing was written."
 ```
 
 **Today it is not so**: whether the sheet can be typed in depends only on who is looking and which

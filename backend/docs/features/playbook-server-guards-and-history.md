@@ -61,3 +61,41 @@ is the new object.
   and version rows, history rows e_6b0c9305021af44f1ed4a021, e_6b0c920ddba29729d6b1b8ee,
   e_6b0c923edba29729d6b1c449, e_6b0c9251021af44f1ed47a8e; the throwaway automation
   6b0c922c91f33f70ab7dfc4b (not deployed); a duplicate solution link row e_6b0c9160366d006fdb4872d8.
+
+## LB-1177: set_link_name claims and reads again (2026-11-30, later)
+
+Slice `slice.lb-1177-set-link-name-claims-and-reads-again`. Book rule
+`obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact`, under
+`dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name`.
+
+| entity | kind | id | version | why |
+|---|---|---|---|---|
+| LB \| playbook.edit | automation | `6ae9162c9be7ac5b0797fb4b` | saved v44, deployed 26 | LB-1177: `set_link_name`, while no name is stored, reads every other playbook in any status (draft, live, archived) that holds the shaped name and refuses with "Refused: This URL is already taken. Try another slug. Nothing was written."; else it claims the name, reads every holder again (whole rows, for `modifiedTime`), and when another playbook claimed it earlier (then the smaller key on the same millisecond; a time that cannot be read loses) gives the name back and refuses with the same words. Other kinds of artifact are still not checked (the decision's `may_change_if`). Built on the merged v37 code |
+| LB \| playbook.publish | automation | `6ae185a10b29da15b96fce87` | saved v36, deployed 17 | no change: v36 is v33's code, saved again because QA had been put back to an older version (below) |
+
+**QA had been put back.** At 14:22 to 14:29 IST on 30 Nov a deploy put many `LB | playbook.*` automations
+on QA back to versions older than PR #1002 (edit: deployed v38 = the LB-765 code, so a Legal Admin could
+again set another person's link name; publish v34 without `link_name` or the history row; also
+`playbook.archive` v30 and `playbook.restore_version` v32, not changed here). edit and publish were
+unflagged with `6afb30065d7fcf776683ccb1` (action clear), saved from the merged code, deployed, and
+flagged standard again with `6af873796201ab116dd82039` (action restore).
+
+Test rows on QA, all owned by user 19752 and named `QA test only - LB-1177 ...`:
+`qa-test-only-lb-1177-a` to `-e`, `-g` to `-n` and `-p`. Temp automation (never deployed, not linked):
+`6b0daf30c7327230107fb007` "LB-1174 test copy of playbook.edit, caller counted as Legal Admin".
+
+| check | runs | seen |
+|---|---|---|
+| normal set (saved lane) | 6b0dada4c7327230106fde50 | "QA Lb 1177 Normal!" stored as `qa-lb-1177-normal` |
+| race, saved lane | 6b0dae3ec73272301076398f (won), 6b0dae3fc732723010763f95 (lost) | both passed the first check and claimed 1 ms apart; only the earlier kept `qa-lb-1177-race2`, the other gave it back |
+| normal set, deployed | 6b0daeadc7327230107abd53 | `qa-test-only-lb-1177-g` stored |
+| race, deployed | 6b0daeaec7327230107ad34a (won), 6b0daeaec7327230107ad365 (lost) | one holds `qa-lb-1177-race3`, the other is a draft with no name |
+| held by an archived playbook, deployed | 6b0daeafc7327230107aef26 | refused, nothing written |
+| a different name once stored (LB-1175), deployed | 6b0daeb0c7327230107af9f3 | refused, the stored name kept |
+| non-owner, deployed | 6b0daeb3c7327230107b1428 | refused, nothing written on the other person's playbook |
+| non-owner counted as Legal Admin (LB-1174), test copy | 6b0daf49c732723010805488 | passes the edit gate, then "Refused: Only the owner of this playbook can change who can view it or its link name. Nothing was written." |
+| publish with a taken name, deployed | 6b0dafaec732723010848f6f | no name, no version row, still a draft |
+| v43 (a tie loses), deployed race | 6b0db2db3ee89566aa22d080, 6b0db2dbfd2bcc271eed8ea4 | claims on the same millisecond: both refused, so v44 went back to the key on a tie |
+| v44, deployed race | 6b0db3273ee89566aa22e8e4 (won), 6b0db3273ee89566aa22e8e5 (lost) | same millisecond again; only the smaller key kept `qa-lb-1177-race6` |
+
+Left open: a claim that reads back in the same millisecond, before the other claim's write lands, can still keep the name next to it. Only a unique index on `unique_name` closes that, and a stored-data change is a person's door.
