@@ -161,7 +161,7 @@ let holders = 0
 /**
  * Binds the caller to this app's provider, at the top of the Templates screen and of a template
  * page. It binds during render, not in an effect: a child's read starts in the child's effect,
- * which runs before its parent's. The last one to unmount unbinds it.
+ * which runs before its parent's. The last one to unmount unbinds it, once no remount follows.
  */
 export function useTemplateCalls() {
   const queryClient = useQueryClient()
@@ -181,7 +181,12 @@ export function useTemplateCalls() {
     bindTemplateCalls(binding)
     return () => {
       holders--
-      if (!holders) bindTemplateCalls(null)
+      // unbind a beat later, and only if no screen took the caller again: a remount (StrictMode's
+      // too) runs every cleanup, then the children's effects (which start the reads) before this
+      // hook's own, so an unbind now would refuse the list's first read (LB-1583)
+      queueMicrotask(() => {
+        if (!holders) bindTemplateCalls(null)
+      })
     }
   }, [binding])
 }
