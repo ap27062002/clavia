@@ -115,7 +115,10 @@ export default function CaseChatHeader({
           aria-haspopup="menu"
           onClick={(e) => {
             e.stopPropagation()
-            setMenu({ anchor: e.currentTarget, items })
+            const el = e.currentTarget
+            // the press that opened the name menu is the press that closes it
+            // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+            setMenu((m) => (m?.anchor === el ? null : { anchor: el, items }))
           }}
         >
           <span className="thread-title-text">{title}</span>

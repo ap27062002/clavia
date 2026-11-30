@@ -1494,6 +1494,48 @@ then:
 proof: none
 ```
 
+#### chat-thread.r.the-name-menu-closes-on-a-second-press · A second press on the conversation's name closes its name menu
+**When** a person presses the conversation's name while its name menu is already open, **the system shall** close that menu, as a press outside it or Escape already does, so the press that opened the menu is the press that closes it.
+
+```rule
+id: chat-thread.r.the-name-menu-closes-on-a-second-press
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-30.the-name-menu-closes-on-a-second-press
+questions: []
+examples: [chat-thread.x.a-second-press-on-the-name-closes-its-menu]
+proofs: [proof.chat-name-menu-closes-on-a-second-press]
+sources:
+  - pm:engineering-2026-11-30-lb-1329.md "A second press on the button that opened a menu closes it."
+```
+
+**It is the key the app already uses elsewhere.** A filter menu closes on "a second click on the
+filter" (legal-template.r.a-filter-menu-closes) and a Repository chip's menu on "a second click on
+its chip" (legal-repository-document.r.chips-or-within-and-across), both from the PM's own answers,
+and engineering settled on 2026-11-30 that the same press closes the name menu
+(dec.2026-11-30.the-name-menu-closes-on-a-second-press). What the name menu holds is unchanged: Pin,
+Mark as unread, Rename and Delete, the second of which is still a stub
+(screen.title.mark-unread), and a press on another control that opens its own menu is that other
+control's own business.
+
+```example
+id: chat-thread.x.a-second-press-on-the-name-closes-its-menu
+rules: [chat-thread.r.the-name-menu-closes-on-a-second-press]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - actor.lawyer Ana is reading one of her own conversations, with no menu open
+when: she presses the conversation's name, then presses the same name again
+then:
+  - the first press opens the name menu under the name
+  - the second press closes it, and no menu is in the page, read at once and again after 800 ms
+  - read back: a third press opens it again, and the name reads the same words throughout
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|

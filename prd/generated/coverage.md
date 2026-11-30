@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3294 (conflict 6, decided 2587, removed 228, today 205, unknown 268). Ripple rows: 400. Part-way rows: 73. Questions: 1607.
+Things: 42. Actions: 358. Rules: 3295 (conflict 6, decided 2588, removed 228, today 205, unknown 268). Ripple rows: 400. Part-way rows: 73. Questions: 1607.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 295 | 56 | 217 |
+| part-1-chat | 296 | 56 | 217 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 510 | 1 | 136 |
 | part-4-requests | 832 | 71 | 632 |
@@ -53,7 +53,7 @@ Things: 42. Actions: 358. Rules: 3294 (conflict 6, decided 2587, removed 228, to
 | part-1-chat/canvas/settle-every-change.md | 1 | 0 | 0 |
 | part-1-chat/canvas/switch-show-or-track-changes.md | 3 | 0 | 0 |
 | part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
-| part-1-chat/chat-thread/00-about.md | 31 | 1 | 22 |
+| part-1-chat/chat-thread/00-about.md | 32 | 1 | 22 |
 | part-1-chat/chat-thread/ask.md | 22 | 9 | 4 |
 | part-1-chat/chat-thread/attach-context.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |

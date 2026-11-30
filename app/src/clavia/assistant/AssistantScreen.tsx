@@ -172,6 +172,10 @@ function Head({ onHide }: { onHide: (hidden: boolean) => void }) {
   // a saved chat still being read: the ring, not "New request" and $0.00 (LB-571)
   const reading = !!chatCase?.loading && !chatCase.title
   const open = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+  // the name's own press closes the menu it opened, while the More menu still opens unconditionally
+  // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+  const toggle = (anchor: HTMLElement, items: MenuEntry[]) =>
+    setMenu((m) => (m?.anchor === anchor ? null : { anchor, items }))
 
   const titleItems: MenuEntry[] = [
     chatCase
@@ -237,7 +241,9 @@ function Head({ onHide }: { onHide: (hidden: boolean) => void }) {
           aria-haspopup="menu"
           onClick={(e) => {
             e.stopPropagation()
-            open(e.currentTarget, titleItems)
+            // the press that opened the name menu is the press that closes it
+            // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+            toggle(e.currentTarget, titleItems)
           }}
         >
           <span className="thread-title-text">{reading ? <Ring label="Opening this chat…" /> : title}</span>

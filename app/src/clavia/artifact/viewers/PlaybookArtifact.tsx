@@ -578,7 +578,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
                 aria-haspopup="menu"
                 onClick={(e) => {
                   e.stopPropagation()
-                  setPop({ kind: 'title', anchor: e.currentTarget })
+                  // the press that opened the title menu is the press that closes it
+                  // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+                  const el = e.currentTarget
+                  setPop((p) => (p?.kind === 'title' && p.anchor === el ? null : { kind: 'title', anchor: el }))
                 }}
               >
                 <span className="deck-title-name">{pb.name || PLACEHOLDER}</span>

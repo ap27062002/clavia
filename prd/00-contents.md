@@ -65,7 +65,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Accept every change, reject every change, or reset the review, from the editor's More menu](part-1-chat/canvas/settle-every-change.md) | canvas.settle-every-change | action | draft | 1 | 0 | 0 |
 | [Turn Show changes or Track changes on or off in the editor](part-1-chat/canvas/switch-show-or-track-changes.md) | canvas.switch-show-or-track-changes | action | draft | 3 | 0 | 0 |
 | [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
-| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 31 | 1 | 22 |
+| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 32 | 1 | 22 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 22 | 9 | 4 |
 | [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 4 | 0 | 0 |
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
@@ -1175,6 +1175,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The link name box may show a dash at the end while typing, and Publish trims it](decisions/dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing.md) | dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing | decision | agreed | 0 | 0 | 0 |
 | [The owner's first publish carries the link name, and claims it before any version is written](decisions/dec.2026-11-30.the-link-name-rides-on-the-publish.md) | dec.2026-11-30.the-link-name-rides-on-the-publish | decision | agreed | 0 | 0 | 0 |
 | [Clavia's main chat may draft a document from a published template, the same way Intake does](decisions/dec.2026-11-30.the-main-chat-may-draft-from-a-published-template.md) | dec.2026-11-30.the-main-chat-may-draft-from-a-published-template | decision | agreed | 0 | 0 | 0 |
+| [A second press on the name closes the name menu it opened](decisions/dec.2026-11-30.the-name-menu-closes-on-a-second-press.md) | dec.2026-11-30.the-name-menu-closes-on-a-second-press | decision | agreed | 0 | 0 | 0 |
 | [Below 1000 px a page drawn in the conversation's place keeps the main area, and the chat gate can close the docked side view](decisions/dec.2026-11-30.the-narrow-gate-keeps-the-main-area.md) | dec.2026-11-30.the-narrow-gate-keeps-the-main-area | decision | agreed | 0 | 0 | 0 |
 | [The SharePoint and Google Drive pickers show only what the person may read themselves](decisions/dec.2026-11-30.the-picker-shows-only-the-persons-own-files.md) | dec.2026-11-30.the-picker-shows-only-the-persons-own-files | decision | agreed | 0 | 0 | 0 |
 | [The server refuses anyone but the owner, a Legal Admin included, who sets who can view a playbook or its link name](decisions/dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view.md) | dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view | decision | agreed | 0 | 0 | 0 |

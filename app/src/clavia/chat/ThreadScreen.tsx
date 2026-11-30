@@ -323,7 +323,7 @@ function Turn({ m, onAsk, openMenu, agent }: { m: Message; onAsk: (t: string) =>
   return m.role === 'user' ? <UserTurn m={m} agent={agent} /> : <BotTurn m={m} onAsk={onAsk} openMenu={openMenu} agent={agent} />
 }
 
-function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: HTMLElement, items: MenuEntry[]) => void; chatCase?: CaseControls }) {
+function Title({ thread, toggleMenu, chatCase }: { thread: Thread; toggleMenu: (a: HTMLElement, items: MenuEntry[]) => void; chatCase?: CaseControls }) {
   const rename = useChatStore((s) => s.rename)
   const remove = useChatStore((s) => s.remove)
   const navigate = useNavigate()
@@ -339,7 +339,9 @@ function Title({ thread, openMenu, chatCase }: { thread: Thread; openMenu: (a: H
         aria-haspopup="menu"
         onClick={(e) => {
           e.stopPropagation()
-          openMenu(e.currentTarget, [
+          // the press that opened the name menu is the press that closes it
+          // (chat-thread.r.the-name-menu-closes-on-a-second-press)
+          toggleMenu(e.currentTarget, [
             chatCase
               ? { label: chatCase.pinned ? 'Unpin' : 'Pin', icon: 'pin', keyHint: 'P', run: chatCase.togglePin }
               : // a chat with no messages is not saved anywhere yet: there is nothing to pin
@@ -497,6 +499,10 @@ export function ThreadView({
   const top = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: MenuEntry[] } | null>(null)
   const openMenu = (anchor: HTMLElement, items: MenuEntry[]) => setMenu({ anchor, items })
+  // the name's own press closes the menu it opened, while openMenu still opens the More menu and
+  // a reply's menu unconditionally (chat-thread.r.the-name-menu-closes-on-a-second-press)
+  const toggleMenu = (anchor: HTMLElement, items: MenuEntry[]) =>
+    setMenu((m) => (m?.anchor === anchor ? null : { anchor, items }))
   const closeMenu = useCallback(() => setMenu(null), [])
   // follow the conversation only while the reader is at its foot
   const atFoot = useRef(true)
@@ -562,7 +568,7 @@ export function ThreadView({
   return (
     <div className="thread">
       <header className="thread-head">
-        <Title key={thread.id} thread={thread} openMenu={openMenu} chatCase={chatCase} />
+        <Title key={thread.id} thread={thread} toggleMenu={toggleMenu} chatCase={chatCase} />
         <div className="presence" />
         <div className="thread-cost">
           <CostButton total={total} />
