@@ -49,6 +49,14 @@ const WK_PORT = /\b(all|every|my) (open )?(requests?|tickets?|matters?)\b|\bsumm
 
 function wkIsAsk(prompt, pills) {
   const n = String(prompt || '');
+  /* ── an ask with the work attached is not about a ticket ─────
+     "Mark up the Northwind MSA against our SaaS playbook" carries
+     the word mark, and a counterparty this desk has a request for,
+     so it read as "update the request" and answered that nothing
+     in the sentence was a field it could change. Anything with a
+     document or a playbook on it is a piece of work, and the work
+     journeys own it. */
+  if ((pills || []).some(p => p.kind === 'file' || p.kind === 'source')) return null;
   const r = wkFind(n);
   /* across everything, rather than about one of them */
   if (WK_PORT.test(n) && !r) return { kind: 'portfolio', prompt: n };

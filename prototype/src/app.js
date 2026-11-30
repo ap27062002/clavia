@@ -2735,6 +2735,19 @@ function startThread(text, opts) {
 }
 
 function say(role, text, extra) {
+  /* ── decisions stack, they do not pile up ──────────────────
+     Three answers in a row used to be three bubbles, each with a
+     turn's worth of air around it, and a journey that asks five
+     questions turned into a column of lonely ticks. They are one
+     thing \u2014 what was settled before the work \u2014 so consecutive
+     ones join into a single block of quiet lines. */
+  if (role === 'rdnote' && !extra) {
+    const last = thread.messages[thread.messages.length - 1];
+    if (last && last.role === 'rdnote') {
+      (last.lines = last.lines || [last.text]).push(text);
+      return last;
+    }
+  }
   const m = Object.assign({ role, text }, extra);
   thread.messages.push(m);
   return m;
@@ -3738,7 +3751,17 @@ function botBack(m) {
           + '<path d="M6.5 3.6h7.3l4.2 4.2v12.6H6.5z"/><path d="M13.6 3.6v4.4h4.4"/>'
           + '<path d="M9.2 12.4h5.6M9.2 16h3.4"/></svg>' }),
     h('span', { class: 'rb-t' },
-      h('b', {}, b.doc),
+      /* the document, openable: the read-back names the thing the
+         whole turn is about, and a name is the one part of it
+         nobody can check (addin.js) */
+      (typeof rdSourceDoc === 'function' && rdSourceDoc(b.doc, b.pbId))
+        ? h('button', { class: 'rb-doc', type: 'button', title: b.doc,
+            onclick: (e) => {
+              e.stopPropagation();
+              const a = ARTIFACTS[rdSourceDoc(b.doc, b.pbId)];
+              if (a && typeof openArtifact === 'function') openArtifact(a);
+            } }, attName(b.doc))
+        : h('b', { title: b.doc }, attName(b.doc)),
       b.more > 0 ? h('span', { class: 'rb-more' }, ` and ${b.more} more`) : null,
       /^(our|my|the)\b/i.test(pb?.name || '') ? ' against ' : ' against the ',
       h('button', {
@@ -3758,11 +3781,11 @@ function renderBot(m) {
   const el = m.el;
   if (!el) return;
 
-  /* what this turn is about, above its working */
-  if (m.back && !m.backEl) {
-    m.backEl = botBack(m);
-    if (m.backEl) el.prepend(m.backEl);
-  }
+  /* ── no read-back line ──────────────────────────────────────
+     "X against the Y playbook." sat above every working turn,
+     repeating the ask that is two inches above it with the
+     attachments now drawn on it. One line of furniture at the head
+     of every answer. */
 
   if (m.steps.length) {
     if (!m.traceHost) {
@@ -3776,9 +3799,14 @@ function renderBot(m) {
     }));
   }
 
-  if (m.text && !m.proseEl) {
-    m.proseEl = h('div', { class: 'prose' }, ...proseCites(m.text, m.cites, m));
-    el.append(m.proseEl);
+  /* a turn can be a document and nothing else. In a batch each
+     document arrives as its artifact alone \u2014 the prose was six
+     paragraphs saying the same thing \u2014 so the card, the buttons and
+     everything under them must not hang off there being text. */
+  if ((m.text || m.artifact || m.inline || m.sent) && !m.proseEl) {
+    m.proseEl = m.text ? h('div', { class: 'prose' }, ...proseCites(m.text, m.cites, m))
+      : h('div', { class: 'prose prose--none' });
+    if (m.text) el.append(m.proseEl);
     /* Some things are better read where they were made. The same component
        the canvas uses, on the same artifact object — edit it here and the
        canvas has the change, because there is only one draft. */
@@ -4164,6 +4192,9 @@ function answer(prompt, pills) {
   }
   /* our own paper: making a template, or drafting from one */
   if (typeof tpIsAsk === 'function') {
+    /* a translation of our own paper (translate.js) */
+    const tl = typeof tlIsAsk === 'function' ? tlIsAsk(prompt, pills || []) : null;
+    if (tl) return tlTurn(tl);
     const t = tpIsAsk(prompt, pills || []);
     if (t) return tpTurn(t);
   }
@@ -4339,6 +4370,37 @@ function msgActions(m) {
    John, and it is why the assistant stays quiet on the next turn. */
 const NAMED = () => ['Assistant', ...(thread?.people || []).map(p => p.name)];
 
+/* ── a reference, drawn as the chip it was ──────────────────────
+   The composer puts a playbook into the sentence as a chip. The
+   message has to read the same way it was written, or the chip was
+   a thing that happened in the box and nowhere else \u2014 so a source
+   on the message is drawn where its name appears in the text.
+------------------------------------------------------------------ */
+function bubbleChips(text, pills) {
+  const srcs = (pills || []).filter(p => p.kind === 'source' && p.label);
+  if (!srcs.length) return null;
+  const re = new RegExp('(' + srcs.map(p => p.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|') + ')', 'g');
+  if (!re.test(text)) return null;
+  re.lastIndex = 0;
+  const out = [];
+  let last = 0, m;
+  const mark = '<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" '
+    + 'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M12 6.6C10.4 5.3 8.2 4.7 5 4.8v12.6c3.2-.1 5.4.5 7 1.8 1.6-1.3 3.8-1.9 7-1.8V4.8'
+    + 'c-3.2-.1-5.4.5-7 1.8z"/><path d="M12 6.6v12.6"/></svg>';
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(...bubbleText(text.slice(last, m.index)));
+    const chip = h('span', { class: 'cp-chip cp-chip--said' });
+    chip.insertAdjacentHTML('beforeend', mark);
+    chip.append(document.createTextNode(m[1]));
+    out.push(chip);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(...bubbleText(text.slice(last)));
+  return out;
+}
+
 function bubbleText(text) {
   const names = NAMED();
   if (!names.length || text.indexOf('@') < 0) return [text];
@@ -4355,12 +4417,54 @@ function bubbleText(text) {
   return out;
 }
 
+/* what an attachment is called, and where it is. A link carries both
+   and shows neither until somebody reads the URL. */
+const AT_HOSTS = [
+  [/sharepoint\.com/i, 'SharePoint', 'sharepoint'],
+  [/drive\.google\.com|docs\.google\.com/i, 'Google Drive', 'drive'],
+  [/onedrive|1drv\.ms/i, 'OneDrive', 'onedrive'],
+  [/dropbox\.com/i, 'Dropbox', 'dropbox'],
+  [/box\.com/i, 'Box', 'box'],
+];
+const attLink = (n) => /^https?:\/\//i.test(String(n));
+function attName(n) {
+  if (!attLink(n)) return n;
+  return typeof rdLinkName === 'function' ? rdLinkName(n) : n;
+}
+function attWhere(n) {
+  const name = String(n);
+  if (attLink(name)) {
+    const hit = AT_HOSTS.find(([re]) => re.test(name));
+    let host = '';
+    try { host = new URL(name).host; } catch { host = ''; }
+    return hit ? `${hit[1]} \u00b7 ${host}` : host || 'Link';
+  }
+  return /\.xlsx?$/i.test(name) ? 'Excel'
+    : /\.pdf$/i.test(name) ? 'PDF'
+    : /^(re|fwd):/i.test(name) ? 'Outlook'
+    : /\(slack|slack\)/i.test(name) ? 'Slack'
+    : /\(teams\)/i.test(name) ? 'Teams'
+    : /\.zip$/i.test(name) ? 'Archive' : 'Word';
+}
+
 function messageEl(m) {
+  /* ── a card that belongs to the conversation ────────────────
+     Some cards are questions pinned above the box, because the
+     work stops until they are answered. The pairing is not one of
+     them: it is fourteen rows to read, and a panel that will not
+     scroll with the thread behind it reads as a thing bolted to
+     the window rather than something the agent said. So it is a
+     message \u2014 it scrolls, it stays in the record, and the answer
+     stays on it. */
+  if (m.role === 'rdcard' && m.node) {
+    return h('div', { class: 'msg msg-rdcard' }, m.node);
+  }
   /* ── the job, read back ──
      One line before any work: what it is about to do, with the playbook
      changeable in place. A wrong pairing caught here costs nothing; the
      same pairing caught after the work costs the work. */
-  if (m.role === 'readback') {
+  if (m.role === 'readback') return null;
+  if (false) {
     /* a ladder read out of a file is not in the library, so the line
        carries its name rather than looking it up and finding nothing */
     const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === m.pbId)
@@ -4397,12 +4501,13 @@ function messageEl(m) {
   /* what was decided at one of those questions, kept in the thread as
      one line so the conversation still records it */
   if (m.role === 'rdnote') {
+    const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+      + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
     return h('div', { class: 'msg msg-rdnote' },
-      h('div', { class: 'rd-note-l' },
-        h('span', { class: 'rd-tick', 'aria-hidden': 'true',
-          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
-              + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' }),
-        h('span', {}, m.text)));
+      h('div', { class: 'rd-notes' }, ...(m.lines || [m.text]).map(t =>
+        h('div', { class: 'rd-note-l' },
+          h('span', { class: 'rd-tick', 'aria-hidden': 'true', html: tick }),
+          h('span', {}, t)))));
   }
 
   /* someone arriving is not a turn — it is a note in the margin of one */
@@ -4412,6 +4517,18 @@ function messageEl(m) {
   }
 
   if (m.role === 'user') {
+    /* ── what was attached, on the message that attached it ──────
+       The composer puts what you picked on the message as pills,
+       and the bubble only ever drew m.files \u2014 which the composer
+       sets and a journey started from the flows menu does not. So
+       an ask that was entirely about two documents arrived with
+       neither of them on it. Both shapes are the same fact. */
+    const atts = m.files?.length ? m.files
+      : (m.pills || []).filter(p => p.kind === 'file').map(p => ({ name: p.label }));
+    /* a reference typed into the sentence is already on the message:
+       drawing it again above is the same name twice */
+    const sources = (m.pills || []).filter(p => p.kind === 'source'
+      && !String(m.text || '').includes(p.label));
     return h('div', { class: 'msg msg-user' },
       h('div', { class: 'msg-col' },
         /* a comment knows the thing it was made on; the chip says which */
@@ -4424,13 +4541,43 @@ function messageEl(m) {
           h('span', { class: 'ctx-t' }, m.context.where),
           h('span', { class: 'ctx-of' }, m.context.artifact)) : null,
         /* the files you gave it ride above what you asked */
-        m.files?.length ? h('div', { class: 'msg-files' }, ...m.files.map(f => h('span', { class: 'msg-file' },
+        /* the chip opens what it names: in a prototype the document
+           is the one thing every later claim rests on, and a name
+           with an icon on it cannot be checked (addin.js) */
+        /* ── a link is a place, not a filename ──────────────────
+           A SharePoint or Drive URL on the ask was drawn as a Word
+           chip with forty characters of percent-encoding for a
+           name. What a person sees in their own tools is the
+           document's name, the service it is in, and its mark \u2014
+           so that is what the chip shows, and the host underneath
+           says where it lives. */
+        atts.length ? h('div', { class: 'msg-files' }, ...atts.map(f => h('span', {
+          class: 'msg-file' + (typeof rdSourceDoc === 'function' && rdSourceDoc(f.name)
+            ? ' msg-file--open' : ''),
+          title: typeof rdSourceDoc === 'function' && rdSourceDoc(f.name) ? 'Open ' + f.name : '',
+          onclick: () => {
+            const a = typeof rdSourceDoc === 'function' && ARTIFACTS[rdSourceDoc(f.name)];
+            if (a && typeof openArtifact === 'function') openArtifact(a);
+          } },
           /\.pdf$/i.test(f.name)
             ? h('span', { class: 'msg-file-pdf', html: '<svg viewBox="0 0 24 24"><path d="M6 2.5h8.5L20 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" fill="#E5484D"/><path d="M14.5 2.5V8H20" fill="#F7A5A7"/><text x="12" y="17.6" text-anchor="middle" font-family="Geist, sans-serif" font-size="5.6" font-weight="700" fill="#fff">PDF</text></svg>' })
             : h('img', { src: brandSrc(/\.xlsx?$/i.test(f.name) ? 'excel' : 'word'), alt: '' }),
-          h('span', { class: 'msg-file-t' }, h('span', { class: 'msg-file-n' }, f.name),
-            h('span', { class: 'msg-file-m' }, /\.xlsx?$/i.test(f.name) ? 'Excel' : /\.pdf$/i.test(f.name) ? 'PDF' : 'Word'))))) : null,
-        h('div', { class: 'bubble' }, ...bubbleText(m.text)),
+          h('span', { class: 'msg-file-t' },
+            h('span', { class: 'msg-file-n' }, attName(f.name)),
+            h('span', { class: 'msg-file-m' }, attWhere(f.name)),
+          )))) : null,
+        sources.length ? h('div', { class: 'msg-files' }, ...sources.map(p => h('span', {
+          class: 'msg-file msg-file--src' },
+          h('span', { class: 'msg-file-ic', 'aria-hidden': 'true',
+            html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+              + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+              + '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/>'
+              + '<path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5A1.5 1.5 0 0 0 20 18.5z"/>'
+              + '</svg>' }),
+          h('span', { class: 'msg-file-t' }, h('span', { class: 'msg-file-n' }, p.label),
+            h('span', { class: 'msg-file-m' }, 'Playbook'))))) : null,
+        h('div', { class: 'bubble' },
+          ...(bubbleChips(m.text, m.pills) || bubbleText(m.text))),
         promptOffer(m),
         msgActions(m)));
   }
@@ -4445,7 +4592,8 @@ function messageEl(m) {
         h('div', { class: 'peer-who' },
           h('span', { class: 'peer-name' }, m.from),
           m.at ? h('span', { class: 'peer-at' }, m.at) : null),
-        h('div', { class: 'bubble' }, ...bubbleText(m.text)),
+        h('div', { class: 'bubble' },
+          ...(bubbleChips(m.text, m.pills) || bubbleText(m.text))),
         msgActions(m)));
   }
   const el = h('div', { class: 'msg msg-bot' });
@@ -5030,7 +5178,9 @@ register('thread', () => {
            box to type it in. What replaces the composer says when the
            month comes back and offers the only thing left to do. */
         meOut() ? cappedBar() : h('div', { class: 'ask ask-mini',
-          html: '<textarea rows="1" aria-label="Write a message" placeholder="Write a message…"></textarea>' +
+          /* a box that can hold a chip (composer.js) */
+          html: '<div class="cp-ed" contenteditable="true" role="textbox" aria-multiline="true" '
+              + 'aria-label="Write a message" data-ph="Write a message…"></div>' +
                 '<div class="askbar"><button class="send" type="button" disabled aria-label="Send">' + ARROW + '</button></div>',
         }),
       ),
@@ -5235,8 +5385,9 @@ register('home', () => {
     homeHead(),
     h('div', { class: 'askwrap' },
       h('div', { class: 'ask',
-        html: '<textarea rows="2" aria-label="Ask anything" ' +
-              'placeholder="Ask anything, or hand over a piece of work…"></textarea>' +
+        html: '<div class="cp-ed cp-ed--home" contenteditable="true" role="textbox" '
+              + 'aria-multiline="true" aria-label="Ask anything" '
+              + 'data-ph="Ask anything, or hand over a piece of work…"></div>' +
               '<div class="askbar"><button class="send" type="button" disabled ' +
               'aria-label="Send">' + ARROW + '</button></div>',
       }),

@@ -189,6 +189,22 @@ The hard one.
 definitions. This is where a plausible, confident, wrong answer comes
 from.
 
+### Where the reading is shown, and where it is asked
+
+The pairing is a question, so it is asked in the conversation: one card,
+one row per position, the confident readings ticked and the guesses not.
+Untick a row and that clause stops answering that position. It is never
+published as a surface of its own — a form is not a document, and the
+first thing a lawyer should be handed is their agreement.
+
+What is published is the agreement itself, marked up, with the playbook
+panel beside it: the same add-in the product already has under
+Contracts. Every position is a row — its mark, whether it was applied,
+why it moved, what the playbook says here and what went in — and the
+pairing is the panel's second tab, so the reading stays available
+without ever having been a gate. A change can be taken back in the
+panel, and the document redraws.
+
 ### 3 · Which rung is it standing on?
 
 - **It can be better than preferred.** The ladder has no rung for that,

@@ -178,6 +178,13 @@ const PK_FIND_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 /* the shell both windows sit in: the scrim, the card, Escape, and the
    click outside. Everything else is what the two of them disagree on. */
 function pkShell(cls, inner) {
+  /* ── one window at a time ────────────────────────────────────
+     Pressing the button twice opened a second window on top of the
+     first, and closing the one you could see left the other over
+     the app: a dim nobody can get past, which reads as the app
+     having stopped. A picker that is already open is the picker
+     you asked for, so the old one goes before the new one opens. */
+  for (const old of document.querySelectorAll('.pk-dim')) old.remove();
   const dim = document.createElement('div');
   dim.className = 'pk-dim';
   dim.innerHTML = `<div class="pk-card ${cls}" role="dialog" aria-modal="true">${inner}</div>`;

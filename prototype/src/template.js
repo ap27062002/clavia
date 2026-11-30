@@ -73,6 +73,14 @@ function tpIsAsk(prompt, pills) {
   const file = tpAttached(pills);
   if (TP_MAKE_ASK.test(n)) return { make: true, prompt: n, pills: pills || [] };
   if (!TP_DRAFT.test(n)) return null;
+  /* ── marking up a draft is not drafting ─────────────────────
+     "Mark up the attached draft against the one we signed" has the
+     word draft in it as a noun: the thing being marked up. Read as
+     a drafting ask it would go looking for a template and never
+     reach the comparison. The verb decides, and here the verb is
+     mark up. */
+  if (/\b(mark ?up|marked up|redline|redlined)\b/i.test(n)
+      && !/\bdraft (an?|the|me|a new)\b/i.test(n)) return null;
   const t = tpNamed(n, pills);
   /* a file beside a drafting ask is either the template or the
      values to fill one. A sheet is never a template. */
@@ -181,46 +189,29 @@ function tpTurn(ask) {
 function tpFromFile(ask) {
   const tpl = tpReadFile(ask.tplFile);
   if (!tpl) return tpWhich(ask);
+  /* ── a template somebody handed you is a template ───────────
+     This used to open with the reading: here is what I think is
+     fixed and what is a field, agree it before anything is
+     drafted. It is the right gate when a template is being MADE
+     out of agreements, and the wrong one here \u2014 the blanks are
+     already marked in the file, the person is holding the document
+     and asking for a draft, and a card asking them to confirm that
+     a heading is a heading is a form in front of the work.
+
+     So: read it, say what it holds, and ask for the values.
+  ------------------------------------------------------------ */
   rdSteps([
     { source: 'internal', query: `Read ${ask.tplFile}`,
       count: `${(tpl.fields || []).length} fields found` },
     { source: 'think', query: 'Worked out what changes per deal',
       count: 'read' },
   ], (m) => {
-    m.text = `\u201c${ask.tplFile}\u201d is not one of ours yet, so nothing is drafted from `
-      + 'it until you have seen what I have read it as. What changes per deal becomes a '
-      + 'field; everything else is carried word for word.';
-    const id = 'tp-file-' + tpl.id;
-    ARTIFACTS[id] = {
-      id, kind: 'fields', ext: '',
-      name: 'What becomes a field \u2014 ' + tpl.name,
-      sub: `${(tpl.fields || []).length} fields`,
-      from: 'one', ask, tpl,
-      rows: [
-        /* the heading alone says nothing about what is in the
-           clause, and what is in the clause is the thing being
-           called fixed */
-        ...(tpl.body || []).filter(b => b.h).slice(0, 6).map((b, i, arr) => {
-          const at = (tpl.body || []).indexOf(b);
-          const next = (tpl.body || []).slice(at + 1).find(x => x.p);
-          /* a placeholder shown as {{term_years}} is the template's
-             own plumbing; what belongs on the page is the field it
-             stands for */
-          const plain = next ? String(next.p).replace(/\{\{([a-z0-9_]+)\}\}/gi,
-            (_, k) => '[' + ((tpl.fields || []).find(f => f.key === k)?.label || k) + ']') : '';
-          return { name: b.h, text: plain.slice(0, 110),
-            role: 'fixed', why: 'carried word for word' };
-        }),
-        ...(tpl.fields || []).map(f => ({
-          name: f.label, text: f.hint || '', role: 'field',
-          why: 'different in every one of these' })),
-      ],
-      onAgreed: () => tpDraft(ask, tpl),
-    };
-    m.artifact = id;
+    const n = (tpl.fields || []).length;
+    m.text = `\u201c${ask.tplFile}\u201d has ${n} blank${n === 1 ? '' : 's'} in it; `
+      + 'everything else is carried word for word. I will ask for '
+      + `${n === 1 ? 'it' : 'them'} and draft.`;
     renderBot(m); paintThread();
-    const a = ARTIFACTS[id];
-    if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+    tpDraft(ask, tpl);
   });
 }
 
@@ -625,14 +616,12 @@ function tpMake(ask) {
       one: 'One document can only tell me what it says, not which parts were negotiated and '
         + 'which were never argued about. So I have marked what reads as fixed and what '
         + 'reads as per-deal, and the second list is a guess worth checking.',
-      playbook: 'Built from the ladder: every clause at our starting position, with the '
+      playbook: 'Built from the playbook: every clause at our starting position, with the '
         + 'fallback wording kept as the alternative rather than thrown away. '
         + 'A template built this way opens where we would open.',
     }[from];
-    m.artifact = tpFieldsArtifact(ask, from, docs, pbs);
     renderBot(m); paintThread();
-    const a = ARTIFACTS[m.artifact];
-    if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+    tpFieldsCard(ask, from, tpSplit(from, docs, pbs), null);
   });
 }
 
@@ -740,7 +729,7 @@ function tpSplit(from, docs, pbs) {
     for (const c of cl) {
       if (!c.fallback) continue;
       rows.push({ name: c.topic + ' — fallback wording', text: String(c.fallback).slice(0, 120),
-        role: 'alt', why: 'the ladder holds it, so the template keeps it' });
+        role: 'alt', why: 'the playbook holds it, so the template keeps it' });
     }
   }
   return [...rows, ...fields];
@@ -817,6 +806,50 @@ function renderFields(a) {
   };
   paint();
   return el;
+}
+
+
+/* ── the two drafting readings, asked in the thread ──────────────
+   Making a template is a reading ("this passage is fixed, this one
+   changes per deal") and drafting from values is a pairing ("their
+   word for it answers our field"). Both were published as surfaces
+   of their own, which put a form in front of a lawyer before any
+   document existed. They are the same card as the redline's
+   pairing, said in the conversation.
+------------------------------------------------------------------ */
+function tpFieldsCard(ask, from, rows, onAgreed) {
+  const KEYS = ['fixed', 'field', 'alt'];
+  const items = rows.map(r => ({
+    r, on: r.role !== 'out', need: /guess|may |might/i.test(r.why || ''),
+    reason: /guess|may |might/i.test(r.why || '') ? r.why : '',
+    left: { text: r.name, hover: () => h('div', {},
+      h('p', { class: 'rd-hov-t' }, r.name),
+      r.text ? h('p', { class: 'rd-hov-x' }, r.text) : null,
+      r.why ? h('p', { class: 'rd-hov-c' }, r.why) : null) },
+    right: {
+      get text() { return TP_ROLE[r.role === 'out' ? 'fixed' : r.role].label; },
+      hover: () => tpRoleCard(r.role),
+      menu: () => KEYS.map(k => ({ label: TP_ROLE[k].label, tick: r.role === k,
+        hover: () => tpRoleCard(k), run: () => { r.role = k; } })),
+    },
+  }));
+  adCard({
+    title: 'What becomes a field',
+    body: 'Fixed text is carried word for word and never asked about; a field is left '
+      + 'blank and filled per deal. Untick anything the template should leave out, or '
+      + 'change what it is. Everything drafted from this inherits the split.'
+      + (ask?.valFile ? ` After this I will show you which value in \u201c${ask.valFile}\u201d `
+        + 'answers which of these fields.' : ''),
+    head: ['In the document', 'Read as'],
+    one: 'passage', many: 'passages', apply: 'Use', done: 'kept',
+    rows: items,
+    onApply: () => {
+      for (const it of items) if (!it.on) it.r.role = 'out';
+      const a = { rows, from, ask };
+      if (onAgreed) return onAgreed();
+      tpSave(a);
+    },
+  });
 }
 
 function tpFieldsArtifact(ask, from, docs, pbs) {
@@ -1079,14 +1112,54 @@ function tpFromValues(ask, tpl, file) {
         + 'left over' : '')
       + '. Their word for a thing is not always our word for it, so here is the pairing '
       + 'before anything is drafted.';
-    const id = 'tp-vals-' + tpl.id;
-    ARTIFACTS[id] = {
-      id, kind: 'vals', ext: '', name: 'What in the file answers what',
-      sub: `${rows.length} values · ${tpl.name}`,
-      file, tplName: tpl.name, fields: tpl.fields || [], pairs, missing,
-      onSettle: (out) => {
+    renderBot(m); paintThread();
+    /* the pairing, in the thread: their word for a thing against our
+       field, with the sentence it came from on the value and the
+       field changeable where the match is a guess */
+    const items = pairs.map(p => ({
+      p, on: !!p.f && !p.hedged,
+      left: { text: `${p.label}: ${p.value}`, hover: () => h('div', {},
+        h('p', { class: 'rd-hov-t' }, p.label),
+        p.quote ? h('p', { class: 'rd-hov-x' }, '\u201c' + p.quote + '\u201d') : null,
+        h('p', { class: 'rd-hov-c' }, 'From ' + file)) },
+      right: {
+        get text() { return p.f ? p.f.label : 'Not a field'; },
+        get empty() { return !p.f; },
+        menu: () => [
+          ...(tpl.fields || []).map(f => ({ label: f.label, tick: p.f?.key === f.key,
+            run: () => { p.f = f; } })),
+          { rule: true },
+          { label: 'Not a field', run: () => { p.f = null; } },
+        ],
+      },
+      need: !!p.hedged || !p.f,
+      reason: p.hedged
+        ? 'The sentence it came from hedges it' + (p.quote ? `: \u201c${p.quote}\u201d. ` : '. ')
+          + 'A hedge is a proposal, and a proposal typed into a contract reads as agreed.'
+        : (!p.f ? 'Nothing in the template matches this value. Point it at a field if one '
+          + 'of them is what they meant, or leave it out.' : ''),
+    }));
+    adCard({
+      title: 'What in the file answers what',
+      body: `${rows.length} values in ${file}, against the ${tpl.name} fields. Their word `
+        + 'for a thing is not always ours, so untick a pairing that is wrong or point the '
+        + 'value at another field. Nothing is drafted until you apply it.',
+      head: ['In the file', 'Fills'],
+      one: 'value', many: 'values', apply: 'Use',
+      rows: items,
+      quiet: (rs) => `Every value in ${file} answers a field by name \u2014 `
+        + `${rs.filter(r => r.on).length} of them, nothing hedged and nothing left over.`,
+      /* ── a field nothing answers is a question, not a row ───
+         These were listed as "nothing answers this" against the
+         field's name, and then the journey asked for every one of
+         them anyway, one at a time, with what it knows and what it
+         does not. The card is for the pairing; the blanks are
+         asked. */
+      onApply: () => {
         const vals = {}; const srcs = {}; const prov = {};
-        for (const p of out) if (p.f) {
+        for (const it of items) {
+          const p = it.p;
+          if (!it.on || !p.f) continue;
           vals[p.f.key] = p.value; srcs[p.f.key] = file;
           prov[p.f.key] = { how: 'file', file, quote: p.quote, label: p.label };
         }
@@ -1096,10 +1169,6 @@ function tpFromValues(ask, tpl, file) {
         const left = (tpl.fields || []).filter(f => !vals[f.key]);
         tpAsk(ask, tpl, vals, left, 0);
       },
-    };
-    m.artifact = id;
-    renderBot(m); paintThread();
-    const a = ARTIFACTS[id];
-    if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+    });
   });
 }

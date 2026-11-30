@@ -1969,3 +1969,373 @@
   border-top: 1px solid var(--line-soft);
 }
 .hov-act .btn { font-size: 12.3px; padding: 4px 10px; }
+
+/* ================================================================
+   The add-in — the agreement, with the playbook beside it
+   The panel itself is the review panel from Contracts, in its own
+   classes (review.css). Only the two-column frame and the few
+   things this panel has and that one does not live here.
+================================================================ */
+/* review.css loads after this one, and .jv is display:flex column —
+   so the frame is written at the same weight to win it back */
+.jv.ad { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-auto-rows: 100%;
+  min-height: 0; height: 100%; overflow: hidden; }
+.ad-doc { min-width: 0; }
+.jv.ad .ad-panel { min-height: 0; height: 100%; overflow: hidden; }
+.jv.ad .ad-doc { height: 100%; }
+.jv.ad .jv-plist { flex: 1; min-height: 0; overflow-y: auto; }
+.ad-mark {
+  flex: none; margin-left: 2px; font-size: 10px; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--text-faint); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px;
+}
+.ad-mark.is-off { color: var(--text-faint); opacity: .7; }
+.jv-row2 .ad-rev { opacity: 0; display: grid; place-items: center; width: 24px; height: 24px;
+  margin: 0; border-radius: 7px; }
+.jv-pi:hover .ad-rev, .jv-pi.jv-open .ad-rev { opacity: 1; }
+.ad-put { color: var(--text); }
+.ad-put.is-off { color: var(--text-faint); text-decoration: line-through; }
+.ad-mrow { display: grid; grid-template-columns: 1fr 14px 1fr; gap: 6px; align-items: baseline;
+  padding: 9px 14px; font-size: 12.6px; border-bottom: 1px solid var(--line-soft); }
+.ad-mrow.is-none .ad-mc { color: #C8553D; }
+.ad-mrow.is-spare { grid-template-columns: 1fr; color: var(--text-faint); }
+.ad-ma { color: var(--text-faint); }
+.ad-mn { margin-left: 6px; font-size: 10.5px; color: #B07B2B; }
+.doc-h2.is-lit { background: rgba(217,164,65,.22); border-radius: 3px; }
+
+/* ── the pairing, asked in the thread ────────────────────────────
+   The card the product already uses for "here is what I read, tick
+   what is right": a bordered list, a tri-state tick at the head, the
+   value on the left and the name it is being given on the right as a
+   pill, and the primary button in the card's own foot. Unticked, the
+   pill greys and strikes through — the row stays, because what you
+   turned down is part of the answer.
+------------------------------------------------------------------ */
+.rd-mapq .mq-list {
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 12px;
+}
+.mq-row {
+  display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center;
+  padding: 10px 14px; border-top: 1px solid var(--line-soft); min-height: 46px;
+}
+.mq-row:first-child { border-top: 0; }
+.mq-head { color: var(--text-faint); font-size: 13px; }
+.mq-head .mq-rung { background: none; padding: 0; color: var(--text-faint); font-size: 13px; }
+.mq-doc { min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.mq-why { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+/* the clause, as something you can change */
+.mq-pick {
+  display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%;
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
+  font-size: 14px; color: var(--text); padding: 3px 6px; margin-left: -6px; border-radius: 7px;
+  text-align: left;
+}
+.mq-pick:hover { background: var(--hover); }
+.mq-pick-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mq-pick .caret { opacity: .45; }
+.mq-pick:hover .caret { opacity: .8; }
+.mq-pick.is-empty .mq-pick-t { color: var(--text-faint); }
+.mq-rung {
+  font-size: 13.5px; color: var(--text-soft); background: var(--bg-sunk);
+  border-radius: 8px; padding: 5px 11px; white-space: nowrap;
+}
+.mq-row.is-off .mq-rung { color: var(--text-faint); text-decoration: line-through; opacity: .75; }
+.mq-row.is-off .mq-pick-t { color: var(--text-faint); }
+/* the tick: a rounded square, filled when it is on */
+.mq-tick {
+  width: 21px; height: 21px; border-radius: 6px; border: 1.5px solid var(--line-strong);
+  background: var(--surface); cursor: pointer; padding: 0; display: block; position: relative;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.mq-tick:disabled { cursor: default; opacity: .5; }
+.mq-tick.is-on, .mq-tick.is-some { background: var(--text); border-color: var(--text); }
+.mq-tick.is-on::after {
+  content: ''; position: absolute; left: 6.5px; top: 2.5px; width: 5px; height: 10px;
+  border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(42deg);
+}
+.mq-tick.is-some::after {
+  content: ''; position: absolute; left: 4.5px; top: 8.5px; width: 10px; height: 2px;
+  border-radius: 1px; background: var(--surface);
+}
+/* the paper, in a panel rather than on a desk: the margins come in,
+   because 62px of white on a 420px column is most of the column */
+.jv.ad .doc-scroll { padding: 14px; }
+.jv.ad .doc-page { padding: 38px 40px 52px; }
+.ad-detail { padding: 0 14px 12px 40px; }
+.ad-detail .ad-why { margin: 0; font-size: 12.6px; line-height: 1.55; color: var(--text-soft); }
+/* the applied card, at the foot of the reason it gives */
+.ad-detail .jv-scard { margin-top: 10px; }
+.ad-detail .jv-applied.is-off { color: var(--text-faint); }
+.ad-detail .jv-acts2 { display: flex; gap: 4px; }
+.ad-detail .jv-ic-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ad-detail .jv-ic-btn svg { width: 13px; height: 13px; }
+/* the proposal, waiting to be applied again */
+.ad-prop .jv-sg-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; }
+.ad-prop .jv-sg-t { font-size: 13px; font-weight: 600; color: var(--text); }
+.ad-prop .jv-rl { margin: 0 12px 10px; }
+/* the card is rounded at 12px and the foot was padded at 5; the
+   button's corner ran into the card's curve and read as clipped */
+.ad-prop .jv-sfoot { justify-content: space-between; padding: 9px 12px 11px; }
+.ad-prop .jv-btn.jv-primary { height: 30px; line-height: 30px; padding: 0 16px; border-radius: 9px; }
+/* the pairing card, in the thread rather than pinned over it */
+.msg-rdcard { justify-content: flex-start; }
+.msg-rdcard .rd-mapq { width: 100%; }
+.rd-mapq.is-done { opacity: .9; }
+.rd-mapq.is-done .mq-row { cursor: default; }
+.rd-mapq.is-done .mq-row:hover { background: none; }
+.rd-mapq.is-done .mq-tick:disabled { opacity: 1; }
+.rd-mapq.is-done .mq-pick:hover { background: none; }
+.rd-mapq.is-done .mq-pick .caret { display: none; }
+.mq-done { display: block; margin-top: 10px; font-size: 12.5px; color: var(--text-faint); }
+.mq-rung--pick { padding: 0; background: none; }
+.mq-rung--pick .mq-pick { font-size: 13.5px; color: var(--text-soft);
+  background: var(--bg-sunk); border-radius: 8px; padding: 5px 9px 5px 11px; margin: 0; }
+.mq-rung--pick .mq-pick:hover { background: var(--hover); }
+.mq-row.is-off .mq-rung--pick .mq-pick-t { color: var(--text-faint); text-decoration: line-through; }
+
+/* ── two versions: the deviations, as the add-in lays them out ── */
+.vd-in { font-size: 11.5px; color: var(--text-faint); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+.vd-dev { padding: 14px 16px 16px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.vd-dev:hover { background: var(--hover); }
+.vd-sec { margin: 0 0 4px; font-size: 11.5px; color: var(--text-faint); }
+.vd-head { margin: 0 0 7px; font-size: 14px; font-weight: 600; line-height: 1.35;
+  color: var(--text); }
+.vd-body2 { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text); }
+.vd-body2 del { color: #C8553D; text-decoration: line-through; }
+.vd-body2 ins { color: #2F7A55; text-decoration: underline; text-decoration-thickness: 1px;
+  text-underline-offset: 3px; }
+.vd-prov { margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-faint); }
+.vd-none { padding: 18px 14px; font-size: 13px; color: var(--text-faint); }
+.mq-doc-n { font-size: 11px; color: var(--text-faint); white-space: nowrap; }
+/* a row the reading is not sure about: a question, not a rejection */
+/* the rail says it is a question; a tinted row said it twice and
+   made eight of them look like eight errors */
+.mq-row.is-ask { box-shadow: inset 2px 0 0 #D9A441; }
+.mq-row.is-ask .mq-rung { color: var(--text-soft); text-decoration: none; }
+.mq-row.is-ask .mq-pick-t { color: var(--text); }
+.mq-tick.is-ask { border-color: #D9A441; background: #fff; }
+.mq-left { margin-right: auto; font-size: 12.5px; color: #B07B2B; }
+.rd-card-foot { align-items: center; }
+/* several documents in one card: each is a heading over its rows */
+.mq-group {
+  display: flex; align-items: baseline; gap: 8px; padding: 14px 14px 6px;
+  border-top: 1px solid var(--line-soft);
+}
+.mq-group:first-child { border-top: 0; }
+.mq-group-d { font-size: 11.5px; font-weight: 600; letter-spacing: .03em;
+  text-transform: uppercase; color: var(--text-soft); }
+.mq-group-p { font-size: 11px; color: var(--text-faint); }
+.mq-of { margin-left: auto; font-size: 11px; color: var(--text-faint); }
+.mq-arrow {
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
+  font-size: 16px; line-height: 1; color: var(--text-faint); padding: 2px 6px;
+  border-radius: 6px;
+}
+.mq-arrow:hover { background: var(--hover); color: var(--text); }
+.mq-group { align-items: center; }
+/* a position the document does not answer: filed, not struck */
+.mq-group--ask { background: none; }
+.mq-group--ask .mq-group-d { color: #B07B2B; font-weight: 600; }
+.mq-row.is-gap .mq-rung { color: var(--text-faint); text-decoration: none; }
+.mq-row.is-gap .mq-pick-t { color: var(--text-faint); }
+/* the reason behind the row, a mark you can point at */
+.mq-i { display: inline-flex; align-items: center; margin-left: 6px; color: #C9A227;
+  cursor: help; }
+.mq-i svg { display: block; }
+.mq-row.is-off .mq-i { color: var(--text-faint); }
+
+/* the panel's section headings: Added, Reworded, Untouched, Missing.
+   They carry the structure of the whole list, and at 12px in the
+   faint grey they read as a caption on the row above them. */
+.jv.ad .jv-group {
+  margin-top: 6px; padding: 16px 16px 7px;
+  font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text-soft); border-top: 1px solid var(--line);
+}
+.jv.ad .jv-plist > .jv-group:first-child { margin-top: 0; border-top: 0; }
+
+/* ── the pane, folded ───────────────────────────────────────── */
+.jv.ad { position: relative; }
+.jv.ad.is-shut { grid-template-columns: minmax(0, 1fr) 0; }
+.jv.ad.is-shut .ad-panel { visibility: hidden; }
+.ad-fold { flex: none; margin: -3px -4px -3px 0; }
+/* and the one that brings it back, where the playbook's own sits */
+.ad-tab-open {
+  position: absolute; top: 12px; right: 12px; z-index: 3;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgba(20,20,19,.06);
+}
+.ad-tab-open:hover { box-shadow: inset 0 0 0 1px var(--line-strong), 0 2px 6px rgba(20,20,19,.1); }
+/* .pbv-icon sets display:grid, which beats the hidden attribute's
+   UA rule — so the handle that brings the panel back was sitting
+   on top of the open panel, doing nothing when pressed */
+.ad-tab-open[hidden] { display: none; }
+/* a passage the translation could not make: shown as the English it is */
+.tl-raw { color: var(--text-soft); background: rgba(217,164,65,.1);
+  box-shadow: inset 2px 0 0 #D9A441; padding: 1px 4px 1px 8px; border-radius: 3px; }
+/* the comparison's own bar segment and filter */
+.vd-seg-same { background: var(--line-strong); color: #fff; }
+.jv.ad .jv-stack > * { cursor: pointer; }
+.vd-fbtn {
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  height: 30px; padding: 0 9px 0 11px; border: 0; border-radius: 8px;
+  background: var(--bg-sunk); color: var(--text-soft); font: inherit; font-size: 12.5px;
+  cursor: pointer; white-space: nowrap;
+}
+.vd-fbtn:hover { background: var(--hover); color: var(--text); }
+.vd-fbtn.is-on { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.vd-sec { display: flex; align-items: center; gap: 7px; }
+.vd-sec .jv-ic { width: 16px; height: 16px; }
+
+/* ── a comparison's own five marks ───────────────────────────
+   The playbook pane's three marks mean a position — above our
+   line, at the fallback, past the red line. A comparison means
+   nothing of the kind: a rewording, an addition, a deletion, a
+   clause gone and a clause untouched are five different moves,
+   so each carries its own shape in its own colour, and the bar
+   above the list is coloured to match. */
+/* the marks carry their own disc and glyph, like the playbook's */
+.jv .jv-ic.vd-c-changed, .jv .jv-ic.vd-c-added, .jv .jv-ic.vd-c-cut,
+.jv .jv-ic.vd-c-gone, .jv .jv-ic.vd-c-same { background: none; box-shadow: none; }
+.jv .jv-ic.vd-c-changed svg, .jv .jv-ic.vd-c-added svg, .jv .jv-ic.vd-c-cut svg,
+.jv .jv-ic.vd-c-gone svg, .jv .jv-ic.vd-c-same svg { width: 18px; height: 18px; }
+/* the legend: a mark, its name, its count — and the filter for it */
+.jv.ad .vd-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.jv.ad .vd-lg { display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px 3px 4px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--bg-sunk); color: var(--text-soft); font: inherit; font-size: 11.5px; }
+.jv.ad .vd-lg .jv-ic { width: 16px; height: 16px; }
+.jv.ad .vd-lg .jv-ic svg { width: 16px; height: 16px; }
+.jv.ad .vd-lg b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.jv.ad .vd-lg:hover { background: var(--hover); color: var(--text); }
+.jv.ad .vd-lg.jv-on { background: var(--surface); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong); }
+.jv-stack .vd-seg-changed { background: #D9A441; }
+.jv-stack .vd-seg-added { background: #2F7A55; }
+.jv-stack .vd-seg-cut { background: #C8553D; }
+.jv-stack .vd-seg-gone { background: #6C5CB5; }
+/* one change, one tile: the wording opens underneath the name */
+.vd-quiet { flex: none; font-size: 11.5px; color: var(--text-faint); }
+.vd-detail { padding: 0 10px 14px 40px; }
+.vd-detail .vd-head { margin: 0 0 7px; }
+.vd-detail .vd-body2 { margin: 0; }
+.vd-detail .vd-prov { margin: 8px 0 0; }
+
+/* ── the source, given back ──────────────────────────────────
+   A line under the panel's title saying what the reading was
+   measured against, and links on each clause to the rung and to
+   the file that rung was read out of. */
+.ad-srcline { display: flex; align-items: center; gap: 6px; margin-top: 8px;
+  max-width: 100%; padding: 0; border: 0; background: none; font: inherit;
+  font-size: 11.5px; color: var(--text-faint); text-align: left; }
+.ad-srcline.is-open { cursor: pointer; }
+.ad-srcline.is-open:hover { color: var(--text); }
+.ad-srcline .ad-srcic { flex: none; display: inline-flex; color: var(--text-faint); }
+.ad-srcline .ad-srct { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-srcline.is-open .ad-srct { text-decoration: underline;
+  text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.ad-src { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+.ad-link { padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px;
+  color: var(--text-soft); cursor: pointer; text-decoration: underline;
+  text-decoration-color: var(--line-strong); text-decoration-thickness: 1px;
+  text-underline-offset: 3px; }
+.ad-link:hover, .ad-link.is-on { color: var(--text); text-decoration-color: var(--text); }
+.vd-dev .ad-src { margin-top: 10px; }
+
+/* ── the source, laid over the markup ────────────────────────
+   Not a second artifact: a sheet over the document column, the
+   playbook panel still beside it, one press back. */
+.jv.ad .ad-peek { position: absolute; inset: 0 360px 0 0; z-index: 4;
+  display: flex; flex-direction: column; background: var(--bg); }
+.jv.ad.is-shut .ad-peek { right: 0; }
+.ad-peek-bar { flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-bottom: 1px solid var(--line-soft);
+  background: var(--surface); font-size: 12.5px; color: var(--text-soft); }
+.ad-peek-bar .ad-srcic { display: inline-flex; color: var(--text-faint); }
+.ad-peek-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-peek-x { flex: none; height: 26px; padding: 0 10px; border: 0; border-radius: 7px;
+  background: var(--bg-sunk); color: var(--text-soft); font: inherit; font-size: 12.5px;
+  cursor: pointer; }
+.ad-peek-x:hover { background: var(--hover); color: var(--text); }
+.ad-peek-body { flex: 1; min-height: 0; position: relative; overflow: auto; }
+.ad-peek-body > * { height: 100%; }
+
+/* ── the source row, as a sheet in the panel ─────────────────
+   The positions one clause was measured against: the width of the
+   add-in, at the foot of it, over the list rather than over the
+   whole screen. */
+.jv.ad .ad-bsheet { position: absolute; right: 0; bottom: 0; width: 360px; z-index: 5;
+  display: flex; flex-direction: column; height: auto; min-height: 48%; max-height: 82%;
+  background: var(--surface); border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line-soft);
+  border-radius: 12px 12px 0 0; box-shadow: 0 -8px 24px rgba(20,20,19,.1);
+  animation: adBsUp .18s cubic-bezier(.2,.7,.3,1); }
+.jv.ad.is-shut .ad-bsheet { right: 0; }
+@keyframes adBsUp { from { transform: translateY(12px); opacity: .4; } }
+.ad-bs-bar { flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px 2px 14px; }
+.ad-bs-t { font-size: 13px; font-weight: 600; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-bs-x { flex: none; width: 24px; height: 24px; display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
+.ad-bs-x:hover { background: var(--hover); color: var(--text); }
+.ad-bs-file { display: flex; align-items: center; gap: 5px; margin: 0;
+  padding: 0 14px 8px; font-size: 11px; color: var(--text-faint); }
+.ad-bs-file .ad-srcic { display: inline-flex; }
+.ad-bs-fn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-bs-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 14px; }
+.ad-bs-row { padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.ad-bs-k { display: flex; align-items: baseline; gap: 6px; }
+.ad-bs-head { font-size: 11px; font-weight: 600; color: var(--text-soft); }
+.ad-bs-role { font-size: 10.5px; letter-spacing: .03em; text-transform: uppercase;
+  color: var(--text-faint); }
+.ad-bs-v { margin-top: 2px; font-size: 12.4px; line-height: 1.45; color: var(--text); }
+.ad-bs-v.is-empty { color: var(--text-faint); font-style: italic; }
+.ad-bs-ic { flex: none; width: 14px; height: 14px; display: block; }
+.ad-bs-ic--pb { color: var(--text-faint); }
+.ad-bs-ic--pb svg { width: 14px; height: 14px; display: block; }
+.ad-srcline .ad-bs-ic { width: 13px; height: 13px; }
+.ad-bs-full { flex: none; padding: 0; border: 0; background: none; font: inherit;
+  font-size: 11px; color: var(--text-soft); cursor: pointer; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px; }
+.ad-bs-full:hover { color: var(--text); text-decoration-color: var(--text); }
+.ad-src--end { justify-content: flex-end; }
+.vd-fbtn .jv-ic { width: 16px; height: 16px; }
+.vd-fbtn .jv-ic svg { width: 16px; height: 16px; }
+.menu-item .brand-ic svg { width: 16px; height: 16px; display: block; }
+
+/* ── a clause's history, in the sheet ────────────────────────
+   Oldest at the top, this version at the foot, and the move named
+   on the line between them. */
+.ad-tl { position: relative; padding: 2px 0 0; }
+.ad-tl-s { position: relative; display: flex; gap: 10px; padding: 0 0 2px 0; }
+.ad-tl-dot { flex: none; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%;
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.ad-tl-s.is-now .ad-tl-dot { background: var(--text); box-shadow: none; }
+.ad-tl-c { flex: 1; min-width: 0; }
+.ad-tl-h { display: flex; align-items: baseline; gap: 6px; }
+.ad-tl-v { font-size: 11.5px; font-weight: 600; color: var(--text); }
+.ad-tl-n { font-size: 10.5px; letter-spacing: .03em; text-transform: uppercase;
+  color: var(--text-faint); }
+.ad-tl-t { margin: 3px 0 0; font-size: 12.4px; line-height: 1.5; color: var(--text); }
+.ad-tl-t.is-quiet { color: var(--text-faint); font-style: italic; }
+.ad-tl-t del { color: #C8553D; text-decoration: line-through; }
+.ad-tl-t ins { color: #2F7A55; text-decoration: underline;
+  text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.ad-tl-m { margin: 8px 0 8px 4px; padding: 0 0 8px 15px; font-size: 11.5px;
+  color: var(--text-soft); border-left: 1px solid var(--line); }
+
+/* the playbook's own cards, in a 360px panel: its markup, a size
+   that fits the column */
+/* the playbook's own cards, in the playbook's quiet mode: at rest a
+   card is its mark, its label and its words. Three outlined boxes
+   in a 360px column is three boxes; the words are the point. */
+.ad-bsheet .ad-cards { margin-top: 6px; gap: 0; }
+.ad-bsheet .pbv-pos { border-color: transparent; background: none;
+  padding: 10px 0; border-radius: 0; }
+.ad-bsheet .pbv-pos + .pbv-pos { border-top: 1px solid var(--line-soft); }
+.ad-bsheet .pbv-pos-head { margin-bottom: 5px; }
+.ad-bsheet .pbv-pos-l { font-size: 11px; letter-spacing: .03em; text-transform: uppercase;
+  color: var(--text-faint); }
+.ad-bsheet .pbv-pos-t { font-size: 12.6px; line-height: 1.55; }

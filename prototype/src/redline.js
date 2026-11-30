@@ -90,7 +90,7 @@ const RD_COL_ROLES = {
   fallback:   { label: 'Fallback', note: 'The most we concede.' },
   walkaway:   { label: 'Not acceptable', note: 'What we do not sign.' },
   covers:     { label: 'What it covers', note: 'How to tell this clause when you see it.' },
-  skip:       { label: 'Not part of the ladder', note: 'Read past it.' },
+  skip:       { label: 'Not part of the playbook', note: 'Read past it.' },
   /* a rulebook written in prose carries two kinds of sentence, and
      only one of them is a rung. "Escalate to the GC" is a rule for
      us; it belongs in what we tell the lawyer, never in the markup. */
@@ -699,6 +699,42 @@ function rdNmapArtifact(doc, pb, F) {
 
 /* and the note that sends it — inward, to the deal team, which is
    why this one may say what the other may not */
+/* ── the map, in words, in the chat ──────────────────────────────
+   The same four branches the map draws, as the lines somebody would
+   actually say on the call \u2014 and the one judgement it will not
+   make: what order to spend the concessions in is about them, not
+   about the document.
+------------------------------------------------------------------ */
+function rdNmapPoints(src, doc, pb, F) {
+  const d = rdMapData(doc, pb, F);
+  const by = (k) => d.branches.find(b => b.k === k)?.items || [];
+  const list = (xs) => xs.map(x => x.n.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const m = { role: 'bot', steps: [], text: '', thinking: false };
+  thread.messages.push(m);
+  const out = [`**Before the call \u2014 ${d.doc}**`];
+  if (by('ask').length) out.push(`- **Ask them to move** on ${list(by('ask'))}.`);
+  if (by('trade').length) {
+    out.push(`- **We can give** ${list(by('trade'))} \u2014 all already agreed in the `
+      + 'playbook, so none of it needs a decision on the call. Worth getting something '
+      + 'for each.');
+  }
+  if (by('hold').length) out.push(`- **Not moving** on ${list(by('hold'))}.`);
+  if (by('watch').length) {
+    out.push(`- **Watch** ${list(by('watch'))} \u2014 ${by('watch').length === 1 ? 'it moves'
+      : 'they move'} if something else does.`);
+  }
+  out.push('- **Yours, not mine**: what order to spend the concessions in is a judgement '
+    + 'about them rather than about the document.');
+  m.text = out.join('\n');
+  /* the points name clauses, and a clause named is a clause you can
+     check \u2014 the same citations the rest of the reading carries */
+  const cited = rdCiteUp(m.text, pb, F);
+  m.text = cited.text; m.cites = cited.cites;
+  m.makeMore = src.makeMore;
+  renderBot(m);
+  paintThread();
+}
+
 function rdNmapMail(doc, pb, F) {
   const d = rdMapData(doc, pb, F);
   const id = 'rd-mail-neg-' + (F?.A?.id || 'x') + '-' + pb.id;
@@ -995,8 +1031,12 @@ function rdMoreMenu(anchor, m) {
     { rule: true },
     { label: 'An email to send it with', run: () => rdMoreOut(m,
       rdIssuesMail(doc, pb, F, review), 'the covering note, with the redline attached') },
-    { label: 'An email to the deal team', run: () => rdMoreOut(m, rdNmapMail(doc, pb, F),
-      'the map in words, internal') },
+    /* ── before the call, said rather than sent ──────────────
+       It was an email to the deal team, which made a thing to send
+       out of a thing to read: nobody emails themselves the plan
+       twenty minutes before a call. It is talking points, in the
+       conversation, where the rest of the reading already is. */
+    { label: 'Talking points for the call', run: () => rdNmapPoints(m, doc, pb, F) },
     { label: 'An email that uses the history', run: () => rdMoreOut(m,
       rdPatternMail(doc, pb, F), 'the covering note, written from what happened last time',
       rdPatternSay(doc)) },
@@ -1547,7 +1587,11 @@ function rdVersionPair(docs) {
      clean" are the same document and agree on nothing. */
   const paper = rdSamePaper(a, b);
   if (paper.gate) return null;
-  if (paper.same) return { was: rdOlder(a, b, paper), now: rdNewer(a, b, paper), paper };
+  if (paper.same) {
+    const ord = rdWhichNewer(a, b, paper);
+    return { was: ord.now === a ? b : a, now: ord.now, paper,
+      order: ord };
+  }
   return null;
 }
 
@@ -1555,16 +1599,32 @@ function rdVersionPair(docs) {
    whether one is signed, and only then the version mark in the
    name — the weakest evidence, used last. */
 function rdOlder(a, b, paper) { return rdNewer(a, b, paper) === a ? b : a; }
-function rdNewer(a, b, paper) {
+/* which of the two came second, and on what evidence. The order is
+   the whole comparison: read it backwards and every change they made
+   is reported as ours. */
+function rdWhichNewer(a, b, paper) {
   const fa = paper.fa, fb = paper.fb;
   if (fa.effective && fb.effective && fa.effective !== fb.effective) {
-    return fa.effective > fb.effective ? a : b;
+    return { now: fa.effective > fb.effective ? a : b, sure: 1,
+      why: 'their effective dates differ' };
   }
-  if (fa.signed !== fb.signed) return fa.signed ? b : a;
+  if (fa.signed !== fb.signed) {
+    return { now: fa.signed ? b : a, sure: .9, why: 'one of them is signed' };
+  }
   const mark = (n) => /markup|marked.?up|redline|their/i.test(String(n)) ? 99
     : (parseInt((String(n).match(/\b(?:v\.?\s?|version\s?|rev\.?\s?|draft\s?|turn\s?)(\d+)/i) || [])[1] || '0', 10));
-  return mark(b) >= mark(a) ? b : a;
+  const ma = mark(a), mb = mark(b);
+  if (ma !== mb) {
+    return { now: mb > ma ? b : a, sure: .85,
+      why: 'the version mark in the name says so' };
+  }
+  /* nothing separates them: the dates agree, neither is signed, and
+     the names carry the same mark or none. Guessing here is the one
+     mistake this journey cannot recover from. */
+  return { now: b, sure: 0, why: 'nothing in either document says which came second' };
 }
+
+function rdNewer(a, b, paper) { return rdWhichNewer(a, b, paper).now; }
 
 function rdVersionPairByName(docs) {
   const [a, b] = docs;
@@ -1698,7 +1758,7 @@ function rdWhichPair(ask, pair, then) {
     options: [
       { label: 'Yes, show me what changed',
         note: 'A comparison: what moved between the two, and nothing judged. No playbook '
-          + 'and no posture \u2014 there is no ladder in this.' },
+          + 'and no posture \u2014 there is no playbook in this.' },
       { label: 'No, the older one is the position',
         note: 'A redline: the newer one marked up against what the older one says.' },
     ],
@@ -1713,6 +1773,29 @@ function rdWhichPair(ask, pair, then) {
 
 /* and the comparison itself */
 function rdCompare(pair) {
+  /* ── which of the two came second ───────────────────────────
+     The order is the comparison. Read it backwards and every change
+     they made comes back reported as ours, in a document that looks
+     exactly as convincing either way. Where the dates agree, neither
+     is signed, and the names carry the same mark or none, there is
+     nothing to read it off \u2014 so it is asked, with the evidence that
+     is there and the two names as the answers. */
+  if (pair.order && pair.order.sure < .5 && !pair.orderAsked) {
+    const short = (n) => String(n).replace(/\.\w+$/, '');
+    return rdPick({
+      title: 'Which of these is the later version?',
+      body: `I cannot tell from the documents: ${pair.order.why}. Which way round `
+        + 'they go decides everything the comparison says \u2014 read backwards, every '
+        + 'change they made is reported as ours.',
+      options: [pair.now, pair.was].map(n => ({ label: short(n),
+        note: 'The other one is what it is compared against.' })),
+      onPick: (i) => {
+        const now = [pair.now, pair.was][i];
+        const was = now === pair.now ? pair.was : pair.now;
+        rdCompare({ ...pair, now, was, orderAsked: true });
+      },
+    });
+  }
   const file = rdFile(pair.now);
   rdSteps([
     { source: 'internal', query: `Read both versions of ${String(pair.now)
@@ -1740,7 +1823,13 @@ function rdCompare(pair) {
        the answer that most needs its sources on it */
     const cited = rdCiteUp(m.text, null, { A: rdDiffOf(pair).A });
     m.text = cited.text; m.cites = cited.cites;
-    m.artifact = rdDiffArtifact(pair, rows);
+    /* the document, with what moved beside it \u2014 not a list of
+       differences on a page of its own. The question a lawyer has
+       at each one is take it or push it back, and that question
+       belongs next to the words it is about. */
+    m.artifact = typeof rdVersionDesk === 'function'
+      ? rdVersionDesk(pair, rows.map(r => ({ ...r, A: rdDiffOf(pair).A })))
+      : rdDiffArtifact(pair, rows);
     renderBot(m);
     paintThread();
     const art = ARTIFACTS[m.artifact];
@@ -1889,7 +1978,7 @@ function rdYardArtifact(pb, onSettle) {
    the two documents are both agreements, and picking the wrong one
    reverses the whole job — every change the other side made would
    be reported as ours. */
-function rdWhichYardstick(ask, then) {
+function rdWhichYardstick(ask, then, prompt) {
   /* the one that reads as settled goes first, because that is the
      one it usually is \u2014 but it is offered, never taken */
   const dated = (n) => /\b(19|20)\d{2}\b|signed|executed|countersigned/i.test(String(n));
@@ -1900,12 +1989,59 @@ function rdWhichYardstick(ask, then) {
   const IN = rdIntake(ask.docs);
   /* and nothing that is not ours to mark up either: an invoice is
      not a yardstick, and offering it as one is the same confident
-     nonsense as marking it up */
-  const all = [...IN.ready, ...IN.scans].map(x => x.n).filter(n => !rdNotOurs(n));
-  if (all.length < 2) return then(ask);
+     nonsense as marking it up.
+
+     With one exception, and it is the whole case: a signed
+     agreement is not ours to mark up and is exactly the thing we
+     measure against. Filtering it out left one candidate, which
+     fell through to the caller, which asked again \u2014 the question
+     looping until the stack gave out, which is what "nothing
+     happens on this flow" looked like. */
+  const SIGNED = /\b(signed|executed|countersigned|fully.signed)\b/i;
+  const all = [...IN.ready, ...IN.scans].map(x => x.n)
+    .filter(n => !rdNotOurs(n) || SIGNED.test(String(n)));
+  /* and if there is still nothing to choose between, the question
+     is not asked again on the way back */
+  if (all.length < 2) return then({ ...ask, yardPicked: true });
   ask = { ...ask, docs: all };
   const order = [...all].sort((a, b) => (dated(b) ? 1 : 0) - (dated(a) ? 1 : 0));
   const short = (n) => String(n).replace(/\.\w+$/, '');
+
+  /* ── the sentence may already have settled it ───────────────
+     "Mark up the attached drafts against the Acme agreement we
+     signed" names the yardstick twice over: the word signed, and
+     the counterparty. Asking after that is the agent making the
+     person say a thing they have just said. So the message is read
+     first, and the question is kept for when it does not answer
+     it \u2014 two signed agreements in the pile, or none.
+  ------------------------------------------------------------ */
+  const said = String(prompt || '');
+  if (/\b(signed|executed|countersigned|we have|on file|precedent)\b/i.test(said)) {
+    let picks = all.filter(dated);
+    /* a counterparty in the sentence narrows it further */
+    const named = picks.filter(n => String(n).split(/[\s\u2014,(]+/)
+      .some(w => w.length > 3 && new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        + '\\b', 'i').test(said)));
+    if (named.length) picks = named;
+    if (picks.length === 1) {
+      const yard = picks[0];
+      const pb = rdLadderFromDoc(yard);
+      if (pb) {
+        if (RD_SCAN.test(String(yard))) pb.fromScan = true;
+        const drafts = all.filter(d => d !== yard);
+        const m = { role: 'bot', steps: [], thinking: false,
+          text: `Measuring against \u201c${short(yard)}\u201d \u2014 your message names it, and it `
+            + `is the only signed agreement here. ${drafts.length === 1 ? 'The other one is'
+              : 'The other ' + drafts.length + ' are'} the draft`
+            + `${drafts.length === 1 ? '' : 's'} I mark up.` };
+        thread.messages.push(m);
+        if (typeof renderBot === 'function') renderBot(m);
+        paintThread();
+        return then({ ...ask, yardPicked: true, yardSaid: true, doc: drafts[0],
+          docs: drafts, pb, pbs: [pb], needs: false });
+      }
+    }
+  }
   rdPick({
     title: ask.docs.length === 2
       ? 'Which of these two is the one to measure against?'
@@ -1929,12 +2065,13 @@ function rdWhichYardstick(ask, then) {
       const yard = order[i];
       const drafts = ask.docs.filter(d => d !== yard);
       const pb = rdLadderFromDoc(yard);
-      if (!pb) return then(ask);
+      if (!pb) return then({ ...ask, yardPicked: true });
       /* a signed agreement is very often a scan of one, and a ladder
          read out of a photograph is a ladder with holes in it. Said
          where the positions are shown, not afterwards. */
       if (RD_SCAN.test(String(yard))) pb.fromScan = true;
-      then({ ...ask, doc: drafts[0], docs: drafts, pb, pbs: [pb], needs: false });
+      then({ ...ask, yardPicked: true, doc: drafts[0], docs: drafts,
+        pb, pbs: [pb], needs: false });
     },
   });
 }
@@ -1955,7 +2092,7 @@ function rdYardAlso(prompt, ask, then) {
       + 'jobs: one gets marked up, the other does the marking.',
     options: [
       { label: 'The one we signed',
-        note: 'It becomes a second ladder, beside the playbook, and the rest are marked up '
+        note: 'It becomes a second playbook, beside the playbook, and the rest are marked up '
           + 'against both.' },
       { label: 'Another draft',
         note: 'All of them are drafts, read against the playbook you named.' },
@@ -2026,7 +2163,10 @@ function rdConfirmChannel(ask, label, then) {
   rdPick({
     title: ch.thread ? `Is that the right email thread?`
       : ch.dm ? `Look in ${ch.channel}?` : `Is ${ch.channel} the right place to look?`,
-    body: `${ch.app === 'slack' ? 'Slack' : 'Teams'} \u00b7 ${ch.files.length} `
+    /* an email thread is not Teams: the line that says where I am
+       looking has to name the place I am looking in */
+    body: `${ch.thread ? 'Outlook' : ch.app === 'slack' ? 'Slack' : 'Teams'} \u00b7 `
+      + `${ch.files.length} `
       + `document${ch.files.length === 1 ? '' : 's'} I can see there. `
       + (ch.dm
         /* a private conversation between two lawyers is not a shared
@@ -2055,17 +2195,65 @@ function rdShowYard(ask, then) {
   pb.clauses.forEach(c => { if (RD_FURNITURE.test(c.topic)) c.on = false; });
   const m = { role: 'bot', steps: [], text: '', thinking: false };
   thread.messages.push(m);
-  m.text = `“${pb.file}” is an agreement rather than a playbook, so I am reading it `
-    + 'as the position to measure against — one rung per clause, and no fallback, because '
-    + 'nothing in it says what else we would have taken.';
-  m.artifact = rdYardArtifact(pb, (ok, clauses) => {
-    if (!ok) return;
-    pb.clauses = clauses.filter(c => c.on);
-    then();
-  });
+  /* said once: where the sentence named the yardstick, the line
+     above already says what is being measured against what */
+  m.text = ask.yardSaid ? ''
+    : `“${pb.file}” is an agreement rather than a playbook, so I am reading it `
+      + 'as the position to measure against — one rung per clause, and no fallback, because '
+      + 'nothing in it says what else we would have taken.';
   paintThread();
-  const art = ARTIFACTS[m.artifact];
-  if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+  /* ── the yardstick, settled in the thread ──────────────────
+     This was the last reading that still published a surface of
+     its own: twelve rows, every one ticked, every one saying
+     "held as our position". A card is a question put to a person,
+     and that card never had one in it. What it was really doing
+     was reporting — so it reports, in a line, and the only thing
+     that is genuinely open is asked the way everything else is
+     asked: in the chat, one question, where the agreement answers
+     the same thing twice and only one of them can be the position.
+  ------------------------------------------------------------ */
+  const all = pb.clauses || [];
+  const kept = all.filter(c => c.on !== false);
+  const past = all.filter(c => c.on === false);
+  const clip = (t, n = 90) => {
+    const x = String(t || '').trim().replace(/\s+/g, ' ');
+    return x.length > n ? x.slice(0, n).replace(/[\s,;.]+\S*$/, '') + '\u2026' : x;
+  };
+  const by = new Map();
+  for (const c of kept) {
+    const k = rdNorm(c.topic);
+    by.set(k, [...(by.get(k) || []), c]);
+  }
+  const twice = [...by.values()].filter(v => v.length > 1);
+
+  const settle = () => {
+    pb.clauses = all.filter(c => c.on !== false);
+    const line = { role: 'bot', steps: [], thinking: false,
+      text: `Holding ${pb.clauses.length} clauses in \u201c${pb.file}\u201d as our position`
+        + (past.length
+          ? `, and reading past ${past.map(c => c.topic.toLowerCase()).join(', ')}, which are `
+            + 'the agreement\u2019s own furniture rather than a position.'
+          : '.') };
+    thread.messages.push(line);
+    if (typeof renderBot === 'function') renderBot(line);
+    paintThread();
+    then();
+  };
+
+  const askOne = (i) => {
+    if (i >= twice.length) return settle();
+    const set = twice[i];
+    rdPick({
+      title: `\u201c${set[0].topic}\u201d is answered twice in ${pb.file}. `
+        + 'Which one am I holding as our position?',
+      body: 'Both clauses say something about it, and a yardstick can only have one '
+        + 'rung per thing.',
+      options: set.map(c => ({ label: clip(c.heading || c.topic),
+        note: clip(c.preferred, 120) })),
+      onPick: (n) => { set.forEach((c, j) => { if (j !== n) c.on = false; }); askOne(i + 1); },
+    });
+  };
+  askOne(0);
 }
 
 /* ── a rulebook written as a document ────────────────────────────
@@ -2369,7 +2557,11 @@ function rdIsAsk(prompt, pills) {
   if (docs.length > 1 && !named && RD_WORDS.test(prompt)) {
     return { doc: docs[0], docs, pb: null, pbs: [], needs: false };
   }
-  const says = RD_WORDS.test(prompt) && /playbook|position|our paper|our terms/i.test(prompt);
+  /* naming a playbook is saying playbook: with a chip in the sentence
+     the reference reads "against SaaS subscription agreement", and
+     the word itself never appears */
+  const says = RD_WORDS.test(prompt)
+    && (!!named || /playbook|position|our paper|our terms/i.test(prompt));
   if (!says) return null;
   return { doc: docs[0] || null, docs, pb: named || null, pbs, maybe, needs: true };
 }
@@ -2613,7 +2805,15 @@ function rdFindings(review, push) {
    never answers are kept to be said at the end.
 ------------------------------------------------------------------ */
 function rdNarrow(F, pb, fix) {
-  if (!F || !pb.builtFrom) return F;
+  if (!F) return F;
+  /* ── the reading and the work are one thing ─────────────────
+     This used to run only for a ladder read out of a file. With a
+     seeded playbook the pairing card could be corrected and the
+     redline would ignore it: a clause the person unpaired was still
+     marked up, still counted in the answer, still in the panel. The
+     pairing is the thing everything after it is built on, whatever
+     kind of ladder it came from. */
+  if (!pb.builtFrom && !fix) return F;
   const M = rdMapping(F, pb, fix || {});
   const keep = new Set(M.pairs.flatMap(p => p.clauses.map(c => c.n)));
   F.must = F.must.filter(c => keep.has(c.n));
@@ -2623,7 +2823,10 @@ function rdNarrow(F, pb, fix) {
   /* what the guide asks for and the agreement never mentions \u2014 a
      finding in its own right, and the one thing a redline cannot
      show, because there is no text to mark */
-  F.noRung = M.pairs.filter(p => !p.clauses.length).map(p => p.topic);
+  /* a rung the file's ladder asks for and the agreement never
+     answers. A seeded playbook already reports its own absences as
+     missing clauses, so it is not said twice. */
+  if (pb.builtFrom) F.noRung = M.pairs.filter(p => !p.clauses.length).map(p => p.topic);
   F.ripples = rdRipples(F);
   return F;
 }
@@ -2720,8 +2923,12 @@ function rdPick(q) {
     class: 'rd-row', type: 'button',
     onclick: (e) => {
       e.stopPropagation();
+      /* no echo in the thread. An answered question used to leave a
+         ticked line behind it \u2014 "Their paper.", "Acting for the
+         Provider." \u2014 and five of those is a receipt roll between
+         the ask and the work. What was decided is visible in what
+         the work then says; the conversation does not need minutes. */
       RD_TRAY.replaceChildren();
-      say('rdnote', q.note ? q.note(i) : o.label);
       paintThread();
       q.onPick(i);
     },
@@ -2775,7 +2982,6 @@ function rdAsk(card) {
       onclick: (e) => {
         e.stopPropagation();
         RD_TRAY.replaceChildren();
-        say('rdnote', card.note ? card.note(i, picks) : o.label);
         paintThread();
         card.onPick(i, picks);
       },
@@ -2903,7 +3109,7 @@ function renderConcepts(a) {
 
     el.append(h('div', { class: 'mp-head' },
       h('h2', { class: 'mp-t' }, 'What each column is'),
-      h('p', { class: 'mp-s' }, `The columns in ${a.file}, and the position in our ladder `
+      h('p', { class: 'mp-s' }, `The columns in ${a.file}, and the position in our playbook `
         + 'I have read each one as. The underlined words are ours \u2014 hover one to see '
         + 'what we mean by it. The pairing after this only means anything if these are right.')));
 
@@ -2970,7 +3176,7 @@ function renderConcepts(a) {
     if (a.settled != null) settle(a.settled);
     else {
       foot.append(
-        h('span', { class: 'mp-note' }, 'Nothing is read against this ladder until it is agreed.'),
+        h('span', { class: 'mp-note' }, 'Nothing is read against this playbook until it is agreed.'),
         h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
         h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That is right'));
     }
@@ -2992,12 +3198,12 @@ function rdConceptCard(role, col) {
   const r = RD_COL_ROLES[role];
   if (!r) return null;
   const does = {
-    topic: 'Each row of this column becomes one position in the ladder.',
+    topic: 'Each row of this column becomes one position in the playbook.',
     preferred: 'Where a redline opens when you ask it to push to our position. A clause already here is left alone.',
     fallback: 'The most we concede. A clause here is acceptable \u2014 it is noted, not changed, unless you push to our position.',
     walkaway: 'A clause at or past this is marked up every time, whatever the posture.',
     covers: 'How the agent tells this clause apart in a document it has never seen.',
-    skip: 'Read past it. Nothing here reaches the ladder.',
+    skip: 'Read past it. Nothing here reaches the playbook.',
     process: 'Not a rung. It is carried into what I tell you at the end \u2014 never into the markup.',
   }[role];
   /* no example from the column here: the row already shows what the
@@ -3007,6 +3213,25 @@ function rdConceptCard(role, col) {
     h('p', { class: 'rd-hov-t' }, r.label),
     h('p', { class: 'rd-hov-c' },
       h('span', { class: 'rd-hov-k' }, 'What we mean by it'), does));
+}
+
+/* the column's own values, and the sentence in its section: what you
+   would have to go and look up to answer the row */
+function rdColEgCard(c) {
+  const eg = (c.eg || []).slice(0, 3);
+  return h('div', {},
+    h('p', { class: 'rd-hov-t' }, c.head),
+    c.why ? h('p', { class: 'rd-hov-c' }, c.why) : null,
+    eg.length ? h('p', { class: 'rd-hov-x' },
+      eg.map(x => String(x).length > 120 ? String(x).slice(0, 120) + '\u2026' : x).join(' \u00b7 '))
+      : null);
+}
+
+function rdSentenceCard(sec, r) {
+  return h('div', {},
+    h('p', { class: 'rd-hov-t' }, sec.head),
+    h('p', { class: 'rd-hov-x' }, r.text),
+    r.why ? h('p', { class: 'rd-hov-c' }, r.why) : null);
 }
 
 function rdConceptsArtifact(file, cols, onSettle) {
@@ -3103,7 +3328,7 @@ function renderRules(a) {
     if (a.settled != null) settle(a.settled);
     else {
       foot.append(
-        h('span', { class: 'mp-note' }, 'Nothing is read against this ladder until it is agreed.'),
+        h('span', { class: 'mp-note' }, 'Nothing is read against this playbook until it is agreed.'),
         h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => settle(false) }, 'Leave it for now'),
         h('button', { class: 'btn btn--primary', type: 'button', onclick: () => settle(true) }, 'That is right'));
     }
@@ -3310,10 +3535,10 @@ function renderMapping(a) {
       h('h2', { class: 'mp-t' }, many ? 'How I have read them' : 'How I have read it'),
       !many ? null : h('p', { class: 'mp-s' }, many
         ? (oneDoc
-            ? `${groups[0].doc} against ${groups.length} ladders — one tab each, because `
-              + 'each ladder asks a different question of the same text. The line below '
+            ? `${groups[0].doc} against ${groups.length} playbooks — one tab each, because `
+              + 'each playbook asks a different question of the same text. The line below '
               + 'counts everything worth a look across all of them.'
-            : `${groups.length} documents, each against its own ladder — one tab each. `
+            : `${groups.length} documents, each against its own playbook — one tab each. `
               + 'The line below counts everything worth a look across all of them, and each '
               + 'tab carries its own, so nothing hides behind a tab you did not open.')
         : groups[0].fromFile
@@ -3448,7 +3673,7 @@ function renderMapping(a) {
       const fixed = groups.reduce((n, g) => n + Object.keys(g.fix).length, 0);
       foot.append(
         h('span', { class: 'mp-note' },
-          (many ? `All ${groups.length} ${oneDoc ? 'ladders' : 'documents'}. ` : '')
+          (many ? `All ${groups.length} ${oneDoc ? 'playbooks' : 'documents'}. ` : '')
           + (fixed
             ? `${fixed} pairing${fixed === 1 ? '' : 's'} changed. Nothing is drafted until this is agreed.`
             : 'Nothing is drafted until this is agreed.')),
@@ -3472,7 +3697,7 @@ function rdMappingBatch(items, onSettle) {
       ? `How I have read ${String(items[0].doc).replace(/\.\w+$/, '')}`
       : `How I have read ${items.length} documents`,
     sub: `${new Set(items.map(i => i.doc)).size} documents \u00b7 `
-      + `${new Set(items.map(i => i.pb.id)).size} ladders`,
+      + `${new Set(items.map(i => i.pb.id)).size} playbooks`,
     groups: items.map(it => ({
       doc: it.doc, pbId: it.pb.id, pbName: it.pb.name, F: it.F,
       fromFile: it.pb.builtFrom ? it.pb.file : null, fix: {},
@@ -3538,7 +3763,7 @@ function rdShowRules(ask, then) {
       /* not a question about the guide — a question about this deal */
       rdPick({
         title: `Which half of “${sec.head}” applies here?`,
-        body: `The guide says: “${short}” It is two ladders, and which one `
+        body: `The guide says: “${short}” It is two playbooks, and which one `
           + 'you are on is a fact about this counterparty, not about the guide.',
         options: [
           { label: 'The stricter half', note: 'Read the condition as met — the fuller requirement is our position.' },
@@ -3586,27 +3811,53 @@ function rdShowRules(ask, then) {
       sec.gaps = ['preferred', 'fallback', 'walkaway'].filter(k => !held.has(k));
     }
     rdRememberRules(pb.file, pb.secs);
-    const m = { role: 'bot', steps: [], text: '', thinking: false };
-    thread.messages.push(m);
-    const settled = pb.secs.flatMap(s => s.rows).every(r => r.known);
-    m.text = settled
-      ? `I have read “${pb.file}” the way you set it up last time. `
-        + 'Here is where each rule sits in the ladder.'
-      : `“${pb.file}” is a guide rather than a table, so I have read the rungs `
-        + 'out of its sentences. Here is where each one landed — and what the guide '
-        + 'never says, which matters just as much.';
-    m.artifact = rdRulesArtifact(pb.file, pb.secs, (ok, secs) => {
-      if (!ok) return;
-      rdRememberRules(pb.file, secs);
-      /* what was agreed is what is used, from here on */
-      pb.clauses = rdClausesFromRules(secs);
+    /* ── a sentence, asked ──────────────────────────────────────
+       The same move as the columns: the sentences the reading is
+       sure of are the work, and the ones it is not are questions \u2014
+       one at a time, with the rungs as the answers. */
+    const KEYS = ['preferred', 'fallback', 'walkaway', 'process', 'skip'];
+    const open = [];
+    for (const sec of pb.secs) {
+      if (sec.front) continue;
+      for (const r of sec.rows) if (r.sure < .7) open.push({ sec, r });
+    }
+    const askOne2 = (n) => {
+      const it = open[n];
+      if (!it) return settle();
+      const t = it.r.text;
+      rdPick({
+        title: `\u201c${it.sec.head}\u201d \u2014 what is this sentence?`,
+        body: `\u201c${t.length > 180 ? t.slice(0, 180) + '\u2026' : t}\u201d `
+          + (it.r.why || 'The sentence leaves it open, and the readings produce different '
+            + 'redlines.'),
+        options: KEYS.map(k => ({ label: RD_COL_ROLES[k].label, note: RD_COL_ROLES[k].note })),
+        onPick: (i) => { it.r.role = KEYS[i]; it.r.sure = 1; askOne2(n + 1); },
+      });
+    };
+    function settle() {
+      for (const sec of pb.secs) {
+        if (sec.front) continue;
+        const held = new Set(sec.rows.filter(r => r.sure >= .5).map(r => r.role));
+        sec.gaps = ['preferred', 'fallback', 'walkaway'].filter(k => !held.has(k));
+      }
+      rdRememberRules(pb.file, pb.secs);
+      const SAY = { preferred: 'starting position', fallback: 'fallback', walkaway: 'red line' };
+      const gaps = pb.secs.filter(sec => !sec.front && (sec.gaps || []).length)
+        .map(sec => `${sec.head} \u2014 no ${sec.gaps.map(k => SAY[k] || k).join(', no ')}`);
+      const n = pb.secs.filter(s2 => !s2.front).reduce((k, s2) => k + s2.rows.length, 0);
+      const m = { role: 'bot', steps: [], thinking: false,
+        text: `Read ${n} sentences out of \u201c${pb.file}\u201d as positions.`
+          + (gaps.length ? ` What it never says: ${gaps.join('; ')}. Silence about a `
+            + 'fallback is not permission to concede, so nothing is drafted to one.' : '') };
+      thread.messages.push(m);
+      if (typeof renderBot === 'function') renderBot(m);
+      paintThread();
+      pb.clauses = rdClausesFromRules(pb.secs);
       pb.builtFrom = 'prose';
       rdKeepAdhoc(pb);
       then();
-    });
-    paintThread();
-    const art = ARTIFACTS[m.artifact];
-    if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+    }
+    askOne2(0);
   }
 
   askOne(0);
@@ -3623,7 +3874,9 @@ function rdShowLadder(ask, then) {
      question that teaches people the questions are not worth
      reading, and the next one — the one that mattered — gets the
      same treatment. */
-  const unsure = pb.cols.filter(c => c.sure < .7);
+  /* the unsure ones are asked inside show(), with the ones that are
+     not one of our concepts \u2014 one queue, one kind of question */
+  const unsure = [];
 
   const askCol = (n) => {
     const c = unsure[n];
@@ -3646,38 +3899,56 @@ function rdShowLadder(ask, then) {
     });
   };
 
-  /* then the whole reading, published — the column mapping is the
-     thing the pairing rests on, and a sentence in a card is not
-     something you can check row by row */
+  /* ── what a column is, asked ────────────────────────────────
+     Every column the reading cannot place, and every column that is
+     not one of the four things a playbook holds, is one question
+     with the answers as the four. A list of fourteen rows to tick
+     was a form about a spreadsheet standing between a lawyer and
+     their agreement; what was ever in doubt is two of them. */
+  const OURS = ['topic', 'preferred', 'fallback', 'walkaway'];
+  const KEYS = [...OURS, 'skip'];
+  const beyond = (c) => !OURS.includes(c.role);
+
   function show() {
     rdRememberLadder(pb.file, pb.cols);
-    const m = { role: 'bot', steps: [], text: '', thinking: false };
-    thread.messages.push(m);
-    m.text = pb.cols.every(c => c.known)
-      ? `I have read \u201c${pb.file}\u201d the way you set it up last time. `
-        + 'Here is what each column is \u2014 hover a position to see what we mean by it.'
-      : `Here is what each column in \u201c${pb.file}\u201d is. Hover a position to see what we `
-        + 'mean by it; the pairing after this only means anything if these are right.';
-    m.artifact = rdConceptsArtifact(pb.file, pb.cols, (ok, cols) => {
-      if (!ok) return;
-      rdRememberLadder(pb.file, cols);
-      /* what was agreed is what is used, from here on */
-      const built = rdClausesFromCols(pb.file, cols);
+    const open = pb.cols.filter(c => c.sure < .7 || beyond(c));
+    const askOne = (n) => {
+      const c = open[n];
+      if (!c) return settle();
+      const eg = (c.eg || [])[0];
+      rdPick({
+        title: `What is the \u201c${c.head}\u201d column?`,
+        body: (beyond(c)
+          ? 'It is not one of the four things a playbook holds, so I would read past it \u2014 '
+            + 'which is a decision about what the playbook contains.'
+          : (c.why || 'I have guessed this one from its heading and its values.'))
+          + (eg ? ` One of its values: \u201c${eg}\u201d.` : ''),
+        options: KEYS.map(k => ({ label: RD_COL_ROLES[k].label, note: RD_COL_ROLES[k].note })),
+        onPick: (i) => { c.role = KEYS[i]; c.sure = 1; askOne(n + 1); },
+      });
+    };
+    function settle() {
+      rdRememberLadder(pb.file, pb.cols);
+      const m = { role: 'bot', steps: [], thinking: false,
+        text: `Reading \u201c${pb.file}\u201d as: `
+          + pb.cols.filter(c => OURS.includes(c.role))
+            .map(c => `${c.head} is ${RD_COL_ROLES[c.role].label.toLowerCase()}`).join(', ')
+          + (pb.cols.some(c => c.role === 'skip')
+            ? `. Reading past ${pb.cols.filter(c => c.role === 'skip')
+                .map(c => c.head).join(' and ')}.` : '.') };
+      thread.messages.push(m);
+      if (typeof renderBot === 'function') renderBot(m);
+      paintThread();
+      const built = rdClausesFromCols(pb.file, pb.cols);
       if (built.length) { pb.clauses = built; pb.builtFrom = 'sheet'; rdKeepAdhoc(pb); }
       then();
-    });
-    paintThread();
-    const art = ARTIFACTS[m.artifact];
-    if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+    }
+    askOne(0);
   }
 
   askCol(0);
 }
 
-/* ── the two halves, asked for ───────────────────────────────────
-   "Redline this against our playbook" with nothing attached is a
-   complete instruction with two blanks in it. Filling them is two
-   questions, not a shrug. */
 function rdGather(prompt, ask) {
   const rows = (typeof RP_ROWS !== 'undefined' ? RP_ROWS : []);
 
@@ -3691,7 +3962,7 @@ function rdGather(prompt, ask) {
       body: 'The name could mean either, and reading a playbook as a contract '
         + '\u2014 or the other way round \u2014 spoils everything after it.',
       options: [
-        { label: 'The playbook', note: 'A ladder: where we start, what we will take, what we will not sign.' },
+        { label: 'The playbook', note: 'A playbook: where we start, what we will take, what we will not sign.' },
         { label: 'The document', note: 'An agreement to be marked up.' },
       ],
       note: (i) => i === 0 ? `\u201c${name}\u201d read as the playbook.` : `\u201c${name}\u201d read as the document.`,
@@ -4127,7 +4398,7 @@ function renderPairs(a) {
     el.replaceChildren();
 
     el.append(h('div', { class: 'mp-head' },
-      h('h2', { class: 'mp-t' }, 'Which ladder for which document'),
+      h('h2', { class: 'mp-t' }, 'Which playbook for which document'),
       h('p', { class: 'mp-s' }, `${rows.length} documents and ${a.pbs.length} playbooks. `
         + 'One redline per document, against the playbook on its row. Hover a playbook to '
         + 'see what it is written for; change any of them before this runs.')));
@@ -4179,9 +4450,9 @@ function renderPairs(a) {
         h('p', { class: 'rd-hov-c' },
           h('span', { class: 'rd-hov-k' }, 'Read that way because'), r.paper.why),
         h('p', { class: 'rd-hov-x' }, r.paper.theirs
-          ? 'So a clause the ladder wants and this draft lacks was never offered, and '
+          ? 'So a clause the playbook wants and this draft lacks was never offered, and '
             + 'asking for it is an ask.'
-          : 'So a clause the ladder wants and this draft lacks was taken out of our own '
+          : 'So a clause the playbook wants and this draft lacks was taken out of our own '
             + 'template, and putting it back is a restoration.')));
       return h('div', { class: 'rd-map-row mp-wide' + (r.pb ? '' : ' is-none')
           + (r.fixed || r.said ? ' is-fixed' : '') },
@@ -4242,7 +4513,7 @@ function rdPairsArtifact(rows, pbs, onSettle) {
   const id = 'rd-pairs-' + rows.length + 'x' + pbs.length;
   ARTIFACTS[id] = {
     id, kind: 'pairs', ext: '',
-    name: 'Which ladder for which document',
+    name: 'Which playbook for which document',
     sub: `${rows.length} documents · ${pbs.length} playbooks`,
     rows, pbs, onSettle,
   };
@@ -4381,13 +4652,13 @@ function rdAskCollisions(items, then) {
     const keepers = v.filter(x => !x.changed);
     rdPick({
       title: movers.length > 1
-        ? `Two ladders would rewrite ${head}. Which wording goes in?`
+        ? `Two playbooks would rewrite ${head}. Which wording goes in?`
         : `${movers[0].it.pb.name} would rewrite ${head}. ${keepers[0].it.pb.name} is content `
           + 'with it as drafted.',
       body: movers.length > 1
         ? 'Only one of them can be sent, so whichever you pick, the other leaves this clause '
           + 'alone and says so.'
-        : 'The two ladders read the same sentence differently. There is one clause, so this '
+        : 'The two playbooks read the same sentence differently. There is one clause, so this '
           + 'is yours to settle — and it is settled before anything is drafted, not after '
           + 'you have two documents that disagree.',
       options: [
@@ -4395,7 +4666,7 @@ function rdAskCollisions(items, then) {
           label: movers.length > 1 ? x.it.pb.name : `Change it \u2014 ${x.it.pb.name}`,
           note: movers.length > 1
             ? 'Its wording goes in; the others leave this clause as it is.'
-            : 'Its wording goes in. The other ladder notes the clause rather than changing it.',
+            : 'Its wording goes in. The other playbook notes the clause rather than changing it.',
         })),
         { label: keepers.length ? `Leave it \u2014 ${keepers[0].it.pb.name}` : 'Leave it as it is',
           note: keepers.length
@@ -4484,13 +4755,13 @@ function rdClash(res) {
     .map(v => v.filter((x, i) => v.findIndex(y => y.pb === x.pb) === i))
     .filter(v => v.length > 1);
   if (!both.length) {
-    return ' The two ladders claim different clauses, so nothing is changed twice '
+    return ' The two playbooks claim different clauses, so nothing is changed twice '
       + 'and neither redline stands in the other’s way.';
   }
   const clash = both.filter(v => v.some(x => x.changed) && v.some(x => !x.changed));
   const same = both.filter(v => v.every(x => x.changed));
   const bits = [];
-  bits.push(` Both ladders have a view on ${both.length} of the clauses.`);
+  bits.push(` Both playbooks have a view on ${both.length} of the clauses.`);
   if (same.length) {
     bits.push(` ${same.length === 1 ? 'One' : same.length} ${same.length === 1 ? 'is' : 'are'} `
       + 'changed by both — the wording differs, so you cannot take both: '
@@ -4512,6 +4783,13 @@ function rdBatch(prompt, ask) {
   const docs = ask.docs || [];
   const pbs = (ask.pbs && ask.pbs.length ? ask.pbs : [ask.pb]).filter(Boolean);
   const SET = { paper: 0, push: 0 };
+  /* what each document came to, for the closing line. Declared here
+     rather than beside the function that fills it: several of the
+     branches below return before the middle of this function is
+     reached, and a const that is never evaluated is a const nothing
+     can read \u2014 which is how the archive case died at the first
+     document with "Cannot access RESULTS before initialization". */
+  const RESULTS = [];
 
   say('readback', '', { doc: docs[0], pbId: pbs[0]?.id, pbName: pbs[0]?.name,
     more: docs.length - 1 });
@@ -4573,14 +4851,14 @@ function rdBatch(prompt, ask) {
   function begin(docs) {
   rdSteps([{ source: 'internal', query: `Read ${docs.length} documents`,
             count: `${docs.length} read` },
-           { source: 'think', query: 'Worked out which ladder each one is about',
+           { source: 'think', query: 'Worked out which playbook each one is about',
              count: `${pbs.length} playbook${pbs.length === 1 ? '' : 's'} to choose from` }],
     (m) => {
       /* one ladder over everything, or one document against each
          ladder: both are settled rules, so they are said rather than
          asked. Only a pairing is a question. */
       if (pbs.length === 1) {
-        m.text = `One ladder over all ${docs.length}: the ${pbs[0].name} playbook, `
+        m.text = `One playbook over all ${docs.length}: the ${pbs[0].name} playbook, `
           + 'one redline per document.';
         renderBot(m); paintThread();
         return gather(docs.map(d => ({ doc: d, pb: pbs[0] })));
@@ -4588,7 +4866,7 @@ function rdBatch(prompt, ask) {
       if (docs.length === 1) {
         m.text = `One document against ${pbs.length} playbooks, so ${pbs.length} redlines `
           + '— one per playbook, each read clause by clause. They are separate on '
-          + 'purpose: merging them would hide which ladder asked for what.';
+          + 'purpose: merging them would hide which playbook asked for what.';
         renderBot(m); paintThread();
         return gather(pbs.map(b => ({ doc: docs[0], pb: b })));
       }
@@ -4615,13 +4893,54 @@ function rdBatch(prompt, ask) {
           + 'asked, but it is worth a glance first.'
         : 'Here is how I have paired them. Everything after this runs once per row, '
           + 'so a wrong pairing here is a confident redline about the wrong thing.';
-      m.artifact = rdPairsArtifact(rows, pbs, (ok, out) => {
-        if (!ok) return;
-        gather(out.filter(r => r.pb));
-      });
       renderBot(m); paintThread();
-      const art = ARTIFACTS[m.artifact];
-      if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+      /* ── the same card as every other reading ────────────────
+         Which ladder goes with which document is a pairing like
+         any other, and it was the last one still published as a
+         surface of its own. It is the same list, in the thread. */
+      const all = typeof rdPlaybooks === 'function' ? rdPlaybooks() : [];
+      const items = rows.map(r => ({
+        r, on: !!r.pb, need: !r.said && (r.sure < .7 || !r.pb),
+        /* why this one is a question: the name reads two ways, or
+           nothing attached is written for it */
+        reason: (!r.said && (r.sure < .7 || !r.pb)) ? (r.why || '') : '',
+        left: {
+          text: String(r.doc).replace(/\.\w+$/, ''),
+          hover: () => h('div', {},
+            h('p', { class: 'rd-hov-t' }, r.doc),
+            h('p', { class: 'rd-hov-c' },
+              h('span', { class: 'rd-hov-k' },
+                r.paper.theirs ? 'Their paper' : 'Our paper'), r.paper.why),
+            r.why ? h('p', { class: 'rd-hov-x' }, r.why) : null),
+        },
+        right: {
+          get text() { return r.pb ? r.pb.name : 'no playbook'; },
+          get empty() { return !r.pb; },
+          hover: () => r.pb ? rdPbCard(r.pb) : null,
+          menu: () => [
+            ...all.map(b => ({ label: b.name, tick: r.pb?.id === b.id,
+              hover: () => rdPbCard(b),
+              run: () => { r.pb = b; r.sure = 1; r.fixed = true; } })),
+            { rule: true },
+            { label: 'Leave this one out',
+              run: () => { r.pb = null; r.sure = 1; r.fixed = true; } },
+          ],
+        },
+      }));
+      adCard({
+        title: 'Which playbook for which document',
+        body: `${rows.length} documents and ${pbs.length} `
+          + `playbook${pbs.length === 1 ? '' : 's'}. One redline per document, against the `
+          + 'playbook on its row. Untick a document to leave it out, or change the playbook '
+          + 'it is read against. Nothing runs until you apply it.',
+        head: ['Document', 'Read against'],
+        one: 'document', many: 'documents', apply: 'Run', done: 'queued',
+        rows: items,
+        quiet: (rs) => 'Each document goes against the playbook written for it: '
+          + rs.map(r => `${String(r.r.doc).replace(/\.\w+$/, '')} against `
+            + `${r.r.pb.name}`).join('; ') + '.',
+        onApply: () => gather(items.filter(it => it.on && it.r.pb).map(it => it.r)),
+      });
     });
   }
 
@@ -4708,21 +5027,19 @@ function rdBatch(prompt, ask) {
     const items = prep(pairs);
     if (mode === 'one') return oneByOne(items, 0);
 
-    rdSteps([{ source: 'think', query: 'Matched every document to its ladder',
+    rdSteps([{ source: 'think', query: 'Matched every document to its playbook',
               count: `${items.length} documents` }], (m) => {
-      m.text = 'Here is how I have read all of them — every position in each ladder and what '
-        + 'in that document answers it. Nothing is drafted until this is agreed.';
-      m.artifact = rdMappingBatch(items, (ok, fixes) => {
-        if (!ok) return;
+      m.text = 'Here is how I have read all of them \u2014 every position in each playbook and what '
+        + 'in that document answers it. Nothing is drafted until you apply it.';
+      renderBot(m); paintThread();
+      rdMapAskMany(items, (fixes) => {
         items.forEach((it, i) => {
+          it.F.fix = fixes[i] || {};
           if (it.pb.builtFrom) rdNarrow(it.F, it.pb, fixes[i] || {});
         });
         /* one clause, two ladders: settled before anything is drafted */
         rdAskCollisions(items, () => runAll(items, 0));
       });
-      renderBot(m); paintThread();
-      const art = ARTIFACTS[m.artifact];
-      if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
     });
   }
 
@@ -4747,22 +5064,20 @@ function rdBatch(prompt, ask) {
                rows: (seen?.prior || []).slice(0, 3).map(x => ({
                  source: 'sharepoint', title: x.name,
                  meta: `${x.kind} \u00b7 signed ${rdYear(x.signed)}` })) },
-             { source: 'think', query: `Matched its clauses to the ${it.pb.name} ladder`,
+             { source: 'think', query: `Matched its clauses to the ${it.pb.name} playbook`,
                count: it.F ? `${it.F.rules} positions` : '' }],
       (m) => {
-        m.text = `${n + 1} of ${items.length}. Here is how I have read ${it.doc} — `
-          + 'nothing is drafted for it until you have looked.';
-        m.artifact = rdMappingArtifact(it.doc, it.pb, it.F, (ok, fix) => {
-          if (!ok) return;
+        m.text = `${n + 1} of ${items.length}. Here is how I have read ${it.doc} \u2014 `
+          + 'nothing is drafted for it until you apply it.';
+        renderBot(m); paintThread();
+        rdMapAsk(it.F, it.pb, (fix) => {
+          it.F.fix = fix;
           if (it.pb.builtFrom) rdNarrow(it.F, it.pb, fix);
           /* a collision is only visible against what came before, so
              it is asked as soon as the pass that reveals it is read */
           rdAskCollisions(items.slice(0, n + 1), () =>
             draftOne(it, () => oneByOne(items, n + 1)));
-        });
-        renderBot(m); paintThread();
-        const art = ARTIFACTS[m.artifact];
-        if (art && typeof openArtifact === 'function') setTimeout(() => openArtifact(art), 320);
+        }, { label: `${n + 1} of ${items.length} \u00b7 ${String(it.doc).replace(/\.\w+$/, '')}` });
       });
   }
 
@@ -4771,43 +5086,34 @@ function rdBatch(prompt, ask) {
     draftOne(items[n], () => runAll(items, n + 1));
   }
 
-  const RESULTS = [];
   function draftOne(it, next) {
     const { doc, pb, review, F, push } = it;
     rdSteps([{ source: 'skill', query: `Drafted the changes for ${doc}`,
               count: F ? `${F.must.length} clauses` : 'applied' }],
       (m) => {
         const scan = SCAN.has(doc);
-        /* a memo is not a redline with a caveat on it, so it does not
-           borrow the redline's sentence. Saying "those are marked up"
-           about a document nothing was marked up in is the kind of
-           small lie that costs the whole account its credit. */
-        const gap = (F?.noRung || []).length
-          ? ` ${pb.file ? 'That ladder' : 'The playbook'} also asks for `
-            + `${F.noRung.map(t => t.toLowerCase()).join(' and ')}, and this draft says `
-            + `nothing about ${F.noRung.length === 1 ? 'it' : 'them'} — `
-            + (it.paper?.theirs === false
-              ? 'and it is our own template, so it was taken out.'
-              : 'and it is their paper, so it was never offered.')
+        /* ── in a batch the documents speak for themselves ──────
+           Every document used to carry the same paragraph before
+           its artifact \u2014 "4 clauses sit past what we accept\u2026" \u2014
+           six times over with the numbers changed, between six
+           cards nobody could see for the prose. The reading is in
+           each document's own panel and the batch is summed up at
+           the end, so here the documents come one after another
+           and the step line names each one.
+
+           A scan is the one exception: it produces a memo rather
+           than a redline, and that difference has to be said. */
+        m.text = scan
+          ? `${(F?.must || []).filter(c => !it.skipN?.has(c.n)).length || 'No'} clauses sit `
+            + 'below our starting position. This came from a scan, so they are listed in a '
+            + 'memo with what we would ask for, rather than marked up \u2014 and anything the '
+            + 'scan lost is missing from that list rather than reported as fine.'
           : '';
-        const kept = it.skipN ? it.skipN.size : 0;
-        const below = (F?.must || []).filter(c => !it.skipN?.has(c.n)).length;
-        m.text = (scan
-          ? `${below || 'No'} ${below === 1 ? 'clause sits' : 'clauses sit'} below our `
-            + 'starting position. This came from a scan, so they are listed in a memo with '
-            + 'what we would ask for, rather than marked up — and anything the scan lost '
-            + 'is missing from that list rather than reported as fine.'
-          : (() => { if (F) F.cuts = rdCuts(F, pb); return rdSay(doc, pb, F, it.skipN); })())
-          + gap
-          + (kept ? ` ${kept === 1 ? 'One clause is' : kept + ' clauses are'} left `
-              + 'where another ladder has it, as you asked.' : '');
-        /* the batch's lines name clauses too, and a citation is
-           worth more there: nobody is going to find §9 of the
-           third document in a list of six */
-        const cited = rdCiteUp(m.text, pb, F);
-        m.text = cited.text; m.cites = cited.cites;
+        if (F) F.cuts = rdCuts(F, pb);
         m.artifact = scan ? rdMemo(doc, pb, review, push, .86)
-          : rdDoc(doc, pb, review, push, it.skipN);
+          : (typeof rdWorkspace === 'function'
+            ? rdWorkspace(doc, pb, review, push, it.skipN, F, F?.fix)
+            : rdDoc(doc, pb, review, push, it.skipN));
         m.fileTo = { doc, pb };
         m.makeMore = { doc, pb, F, review };
         RESULTS.push({ doc, pb, F, scan, skipN: it.skipN });
@@ -4842,6 +5148,25 @@ function rdBatch(prompt, ask) {
 }
 
 function rdTurn(prompt, ask) {
+  /* ── a URL is an address, not a name ────────────────────────
+     Once the door is open the link is a document like any other,
+     and forty characters of percent-encoding is not the name of
+     anything: every line after this \u2014 the read-back, the steps,
+     the artifact \u2014 reads the file's own name. The address is kept
+     on the ask, because it is where the thing came from. */
+  if (!ask.linkNamed && (ask.docs || []).some(d => rdLinkOf(d))) {
+    const from = {};
+    const docs = (ask.docs || []).map(d => {
+      if (!rdLinkOf(d)) return d;
+      const n = rdLinkName(d);
+      from[n] = d;
+      return n;
+    });
+    if (!rdNeedConn(ask.docs).length) {
+      return rdTurn(prompt, { ...ask, linkNamed: true, linkFrom: from,
+        docs, doc: docs[0] });
+    }
+  }
   /* a link is not a document. Before the read-back, before the
      questions: can I open these at all? */
   if (!ask.connSeen) {
@@ -4865,7 +5190,7 @@ function rdTurn(prompt, ask) {
      what tells it which playbook to suggest. */
   /* two agreements and no ladder: one of them is the yardstick, and
      which one is a question rather than a guess */
-  if (!ask.pb && (ask.docs || []).length > 1 && !(ask.pbs || []).length) {
+  if (!ask.pb && !ask.yardPicked && (ask.docs || []).length > 1 && !(ask.pbs || []).length) {
     /* the same agreement twice is a comparison, not a redline, and
        asking which is the yardstick would already have assumed the
        wrong job */
@@ -4874,15 +5199,19 @@ function rdTurn(prompt, ask) {
       return rdWhichPair(ask, pair, (go) => go ? rdCompare(go)
         : rdTurn(prompt, { ...ask, verAsked: true }));
     }
-    return rdWhichYardstick(ask, (next) => rdTurn(prompt, next));
+    return rdWhichYardstick(ask, (next) => rdTurn(prompt, next), prompt);
   }
   /* a playbook AND a second agreement: "against our SaaS playbook and
      the one we signed with them". Without this the signed agreement
      is read as another draft and marked up, which is the worst
      available answer — so it is asked, once, and then it is the
      1 x N case with one ladder of each kind. */
-  if (!ask.yardAsked && (ask.docs || []).length > 1 && (ask.pbs || []).length
-      && RD_YARDWORDS.test(prompt)) {
+  /* and not when the yardstick has already been chosen: picking it
+     from the list leaves a playbook on the ask and three drafts, which
+     is the shape this question is looking for \u2014 so it asked again,
+     about one of the drafts */
+  if (!ask.yardAsked && !ask.yardPicked && (ask.docs || []).length > 1
+      && (ask.pbs || []).length && RD_YARDWORDS.test(prompt)) {
     return rdYardAlso(prompt, ask, (next) => rdTurn(prompt, next));
   }
   /* a channel holds more than one document, and the ask that
@@ -4992,6 +5321,49 @@ function rdTurn(prompt, ask) {
          it stands for — otherwise every spreadsheet playbook looks
          like the wrong one */
       const mine = pb.adhoc ? pb.standInFor?.id : pb.id;
+      /* ── and what the document says it is ───────────────────
+         The seeded reading is picked partly by the playbook, so a
+         document read against the wrong playbook can come back
+         agreeing with it: an MSA read as an NDA classified as an
+         NDA, and the one check that would have caught it compared
+         the two answers that had already agreed.
+
+         The name is independent evidence. "Master Services
+         Agreement" is a master agreement whichever playbook is
+         attached, so where the name says one kind and the playbook
+         is written for another, that is the same question \u2014 asked
+         before a clause is read. */
+      const byName = (typeof rdKindOf === 'function' ? rdKindOf(doc) : [])
+        .map(k => all.find(b => b.id === k.id)).filter(Boolean);
+      /* the name is checked first and on its own: the seeded reading
+         is picked partly by the playbook, so "it classifies as what
+         you chose" can be two answers that agreed because they came
+         from the same place */
+      /* and not on a second pass over the same document: running
+         another playbook over a contract you have already marked up
+         is deliberate \u2014 "now check it against the services one" \u2014
+         and asking whether it is the right playbook each time makes
+         the agent look like it was not listening */
+      const second = (typeof rdPriorPasses === 'function' ? rdPriorPasses(doc) : []).length > 0;
+      if (!second && byName.length && !byName.some(b => b.id === mine)) {
+        const want = byName[0];
+        card({
+          title: 'This may not be the right playbook',
+          body: `\u201c${doc}\u201d reads as ${/^[aeiou]/i.test(want.name) ? 'an' : 'a'} `
+            + `\u201c${want.name}\u201d \u2014 ${rdKindOf(doc)[0].why} \u2014 and you asked for `
+            + `\u201c${pb.name}\u201d. I can run either, but only one of them is about this `
+            + 'document.',
+          options: [
+            { label: `Use ${want.name}`, primary: true },
+            { label: `Carry on with ${pb.name}` },
+          ],
+          onPick: (i) => {
+            if (i === 0) { pb = want; back.pbId = pb.id; back.pbName = pb.name; paintThread(); }
+            setup(rdReviewFor(doc, pb), file);
+          },
+        });
+        return;
+      }
       if (looksLike && looksLike.id !== mine) {
         card({
           title: 'This may not be the right playbook',
@@ -5087,8 +5459,8 @@ function rdTurn(prompt, ask) {
       body: 'The playbook is written from one end. Read from the other, every '
         + 'position in it inverts.',
       options: [
-        { label: `Yes, the ${g.party}`, note: 'The ladder reads the way it is written.' },
-        { label: `No, the ${g.cp || 'other side'}`, note: 'Then I would be reading the ladder backwards, and I should stop.' },
+        { label: `Yes, the ${g.party}`, note: 'The playbook reads the way it is written.' },
+        { label: `No, the ${g.cp || 'other side'}`, note: 'Then I would be reading the playbook backwards, and I should stop.' },
       ],
       note: (i) => i === 0 ? `Acting for the ${g.party}.` : `Acting for the ${g.cp || 'other side'}.`,
     });
@@ -5134,19 +5506,25 @@ function rdTurn(prompt, ask) {
             + 'does rather than on its heading',
         count: F ? `${F.rules} positions` : '' },
     ], (m) => {
-      /* it opens beside the chat, because approving a reading you have
-         not read is not approving anything */
+      /* ── the reading is a question, so it is asked ─────────────
+         It used to be published: a surface of its own, opened beside
+         the chat, approved there and then thrown away. That made the
+         first thing a lawyer saw a form rather than their agreement.
+
+         A question belongs where the answers get typed. So the
+         pairings are a card in the thread \u2014 ticked where the reading
+         is confident, not ticked where it is a guess \u2014 and the first
+         thing published is the marked-up document itself.
+      ------------------------------------------------------------ */
       m.text = 'Here is how I have read it \u2014 every position in the playbook, and '
-        + 'what in the document answers it. Nothing is drafted until you have looked.';
-      m.artifact = rdMappingArtifact(doc, pb, F, (ok, fix) => {
-        if (!ok) return;
-        rdNarrow(F, pb, fix);
-        gate3(F, review);
-      });
+        + 'what in the document answers it. Nothing is drafted until you apply it.';
       renderBot(m);
       paintThread();
-      const a = ARTIFACTS[m.artifact];
-      if (a && typeof openArtifact === 'function') setTimeout(() => openArtifact(a), 320);
+      rdMapAsk(F, pb, (fix) => {
+        rdNarrow(F, pb, fix);
+        F.fix = fix;
+        gate3(F, review);
+      });
     });
   }
 
@@ -5155,7 +5533,15 @@ function rdTurn(prompt, ask) {
     /* the knock-ons are questions too, and they come last because
        they only exist once it is settled what is changing: a clause
        that moves with another change is a decision about both */
-    const qs = [...(F?.unsure || []), ...(F?.ripples || []).map(r => ({ ...r, kind: 'ripple' }))];
+    /* a doubt the pairing card already settled is not a doubt. Two
+       clauses on one position is exactly what that card asks about,
+       so asking it again here is the agent forgetting what it was
+       just told \u2014 which is the thing a lawyer notices first. */
+    const fix = F?.fix || null;
+    const settled = (u) => u.kind === 'many' && fix
+      && Array.isArray(fix[u.heading]) && fix[u.heading].length < 2;
+    const qs = [...(F?.unsure || []).filter(u => !settled(u)),
+      ...(F?.ripples || []).map(r => ({ ...r, kind: 'ripple' }))];
     const next = () => {
       const u = qs.shift();
       if (!u) return draft(F, review);
@@ -5261,7 +5647,7 @@ function rdTurn(prompt, ask) {
             + rules.map(r => r.text.replace(/\.$/, '')).join('; ') + '.' : '')
         /* D4: nothing is saved without a person doing it, so this is
            an offer in words and a button, not a quiet write */
-        + (pb.adhoc ? ` This ladder came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
+        + (pb.adhoc ? ` This playbook came out of \u201c${pb.file}\u201d \u2014 it is not one of your `
             + 'playbooks yet.' : '');
       /* the points already carry their own citations; anything the
          tail sentences name is sourced on top of them */
@@ -5278,12 +5664,23 @@ function rdTurn(prompt, ask) {
       m.fileTo = { doc, pb };
       /* the same findings, in the shape the next person needs */
       m.makeMore = { doc, pb, F, review };
-      m.artifact = rdDoc(doc, pb, review, F?.push, skip);
+      /* the document, with the playbook panel beside it \u2014 the marks,
+         the reason for each one against its rung, and the pairing on
+         the second tab. One artifact, and it is the agreement. */
+      m.artifact = typeof rdWorkspace === 'function'
+        ? rdWorkspace(doc, pb, review, F?.push, skip, F, F?.fix)
+        : rdDoc(doc, pb, review, F?.push, skip);
       m.standIn = review.pb !== pb.id;
       /* what this pass settled, for the next one to read */
       rdRecordPass(doc, pb, F, skip);
       renderBot(m);
       paintThread();
+      /* it opens itself: the work is the document, and the panel
+         beside it is where the reasons are */
+      const art = ARTIFACTS[m.artifact];
+      if (art && art.kind === 'rdoc' && typeof openArtifact === 'function') {
+        setTimeout(() => openArtifact(art), 320);
+      }
     });
   }
 }
@@ -5373,14 +5770,16 @@ function rdMapping(F, pb, fix) {
    replaced the turn took this with it. The answer still read
    correctly, which is why nobody noticed.)
 ------------------------------------------------------------------ */
-function rdDoc(doc, pb, review, push, skip) {
+function rdDoc(doc, pb, review, push, skip, given) {
   const A = (typeof JV_REVIEWS !== 'undefined' && JV_REVIEWS[review.id]) || null;
   /* a clause another ladder won, or one the person kept as it was:
      the mark is not drafted here, and the artifact's own id carries
      that, or the first version of it would be served back */
   const off = [...(skip || [])].sort().join('.');
+  const fixKey = given && given.fix
+    ? '-f' + Object.values(given.fix).flat().sort().join('.') : '';
   const id = 'rd-' + review.id + '-' + pb.id + '-' + (push || 'fallback')
-    + (off ? '-x' + off : '');
+    + (off ? '-x' + off : '') + fixKey;
   if (typeof ARTIFACTS === 'undefined') return null;
   if (ARTIFACTS[id]) return id;
 
@@ -5432,7 +5831,10 @@ function rdDoc(doc, pb, review, push, skip) {
       + `<ins class="ours">${esc(mine)}</ins>` + tag;
   };
 
-  const F = rdFindings(review, push);
+  /* the findings as they were agreed, where the caller has them:
+     re-deriving them here would throw away the pairing the person
+     just corrected */
+  const F = given || rdFindings(review, push);
   const must = new Set((F?.must || []).map(c => c.n).filter(n => !skip || !skip.has(n)));
 
   /* The document is the document. It had a note under every clause —
@@ -5584,7 +5986,7 @@ function rdSay(doc, pb, n, skip) {
       + cuts.map(x => `${x.c.heading || 'clause ' + x.c.n}: \u201c`
         + String(x.cut).slice(0, 60) + (String(x.cut).length > 60 ? '\u2026' : '') + '\u201d')
         .join('; ')
-      + `. The ladder has a view on ${cuts.length === 1 ? 'that clause' : 'those clauses'}, `
+      + `. The playbook has a view on ${cuts.length === 1 ? 'that clause' : 'those clauses'}, `
       + `so I have put the words back as a proposal.`
     : '';
 
