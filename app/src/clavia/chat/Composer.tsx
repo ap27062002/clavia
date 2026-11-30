@@ -67,6 +67,7 @@ import SaveAsPrompt from '@/clavia/chat/prompts/SaveAsPrompt'
 import ContextChips from '@/clavia/chat/input/ContextChips'
 import { chipTarget, chipsFrom } from '@/clavia/chat/input/chipsFrom'
 import { atTrigger, editPlain, fromPlain, mentionsOf, plainText, replaceRange, slashTrigger } from '@/clavia/chat/input/richDoc'
+import { atShutsOnNoMatch, atStaysShut, menuLoading, type AtShut } from '@/clavia/chat/input/atMenu'
 import { fromImproveText, toImproveInput } from '@/clavia/chat/input/improveWire'
 import { textareaBox, type TextBox } from '@/clavia/chat/input/textBox'
 import type { Doc, Mention } from '@/clavia/chat/input/types'
@@ -225,6 +226,13 @@ type Cascade = 'skills' | 'agents' | 'projects'
 const IMPROVE_LAND_MS = 600
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/**
+ * The copilot box's floor for a number of text lines: its 26px line (input/rich-input.css) times the
+ * lines, plus the 4px under them. The empty New Chat box is one line with the buttons row under it
+ * (dec.2026-11-29.new-chat-box-holds-one-line, LB-1642); a host that wants it taller says how many rows.
+ */
+const richFloor = (lines: number) => 26 * lines + 4
+
 /** The caret's place inside a textarea, read off a copy of it (the @ menu opens there). */
 function caretPoint(el: HTMLTextAreaElement, at: number): { top: number; left: number; line: number } {
   const cs = getComputedStyle(el)
@@ -261,7 +269,8 @@ export default function Composer({
   /** No longer read: Send always stands, greyed while there is nothing to send. */
   keepSend?: boolean
   className?: string
-  /** The box's starting height; defaults to one line (dec.2026-11-29.new-chat-box-holds-one-line). */
+  /** The box's starting height in text lines, the textarea's and the copilot box's alike; defaults to
+   *  one line (dec.2026-11-29.new-chat-box-holds-one-line). */
   rows?: number
   placeholder: string
   ariaLabel: string
@@ -326,6 +335,10 @@ export default function Composer({
   const rich = useRef<RichInputHandle>(null)
   // where the @ was when its menu's View all opened the sources window: the picks go there
   const pickAt = useRef<number | null>(null)
+  // the @ the menu closed on for matching nothing after a space, and the words the last @ read was
+  // asked for (input/atMenu.ts, LB-1631)
+  const atShut = useRef<AtShut | null>(null)
+  const atReadFor = useRef<string | null>(null)
   const plusWrap = useRef<HTMLSpanElement>(null)
   const plusBtn = useRef<HTMLButtonElement>(null)
   const menuEl = useRef<HTMLDivElement>(null)
@@ -809,6 +822,9 @@ export default function Composer({
     if (!hit) return setTok(null)
     // an @ typed while the box is busy stays plain text
     if (hit.kind === 'tag' && !tagWait.opens(hit.from)) return setTok(null)
+    // an @ whose words matched nothing after a space stays shut while they grow (input/atMenu.ts)
+    if (hit.kind === 'tag' && atStaysShut(atShut.current, hit.from, hit.q)) return setTok(null)
+    if (hit.kind === 'tag') atShut.current = null
     setTok({ ...hit, act: 0 })
   }
   const addTag = (t: TagItem) => addPill({ kind: 'tag', icon: t.kind === 'person' ? 'person' : 'at', label: t.label, description: t.sub, tagId: `${t.kind}:${t.id}` })
@@ -882,6 +898,23 @@ export default function Composer({
             ? 'No skills are offered here.'
             : null
       : null
+  // an open menu that is loading draws no row to take: Enter there waits (LB-1630)
+  const tagRows = tokList.filter((x) => x.tag).length
+  const tokLoading = !!tok && menuLoading(tok.kind, { tagLoading: tagReads.loading, tagRows, skillsLoading: agentSkillLine === AGENT_SKILLS_LOADING })
+  // where an agent answers, an @ whose words hold a space and match nothing closes, so a sentence
+  // typed after a stray @ does not keep the menu up (LB-1631); the check waits for the read asked
+  // for these very words, not the rows left over from the last one
+  useEffect(() => {
+    if (!cp || tok?.kind !== 'tag') return
+    if (tagReads.loading) {
+      atReadFor.current = tok.q.trim()
+      return
+    }
+    if (atShutsOnNoMatch({ q: tok.q, readFor: atReadFor.current, loading: false, rows: tagRows, problems: tagReads.problems.length })) {
+      atShut.current = { from: tok.from, q: tok.q }
+      setTok(null)
+    }
+  }, [cp, tok?.kind, tok?.from, tok?.q, tagReads.loading, tagRows, tagReads.problems.length]) // eslint-disable-line react-hooks/exhaustive-deps
   // the highlighted skill's description, in a small card beside its row (as the Word add-in's)
   const [tokCard, setTokCard] = useState<{ text: string; top: number } | null>(null)
   const actItem = tok && !agentSkillLine ? tokList[tok.act] : undefined
@@ -1016,6 +1049,12 @@ export default function Composer({
       return
     }
     if (improving) return
+    // an open menu still loading has nothing to pick: Enter picks nothing and sends nothing, and the
+    // words stay (LB-1630; standard keys are an engineering call, LB-1331)
+    if (tokLoading && e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      return
+    }
     if (tok && tokList.length) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()
@@ -1150,7 +1189,7 @@ export default function Composer({
           className={[drafted ? 'dict-drafting' : '', landed ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
           placeholder={dictation.listening ? 'Listening...' : (hinted?.hint ?? placeholder)}
           readOnly={improving}
-          minHeight={mini ? 26 : 52}
+          minHeight={mini ? 26 : richFloor(rows ?? 1)}
           onChange={(d) => {
             const v = plainText(d)
             onBoxText(v, rich.current?.caret() ?? v.length, d)
@@ -1372,7 +1411,10 @@ export default function Composer({
             e.stopPropagation()
             setPlusOpen(false)
             // the prototype's Add context opens the sources window; elsewhere Tag starts an @ at the caret
+            // while Improve Prompt runs or dictation records it shakes and opens nothing
+            // (dec.2026-11-29.tag-and-the-at-menu-wait-while-the-box-is-busy, LB-1648)
             if (cp) {
+              if (tagWait.busy) return tagWait.refuse()
               pickAt.current = null
               setSourcesOpen(true)
             } else startTag()
@@ -1438,7 +1480,7 @@ export default function Composer({
           )}
           {/* Send always stands at the far right, greyed while there is nothing to send, so nothing
               moves as the person types (r.the-bar-keeps-its-order-and-send-never-moves) */}
-          <button className="send" type="button" aria-label="Send message" title="Send message" disabled={!canSend || dictation.listening || improving || fetchingRepo > 0 || (cp && !!files.held)} onClick={submit}>
+          <button className="send" type="button" aria-label="Send" title="Send" disabled={!canSend || dictation.listening || improving || fetchingRepo > 0 || (cp && !!files.held)} onClick={submit}>
             {cp ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 19V5M6 11l6-6 6 6" />
@@ -1458,10 +1500,12 @@ export default function Composer({
       >
         {tok?.kind === 'skill' && <div className="hd">Skills</div>}
         {/* what is typed after the @ is mirrored as the menu's search line */}
-        {tok?.kind === 'tag' && !cp && (
+        {/* where an agent answers the menu lists no people, so its empty line says so too, in the Add
+            context window's words (screen.composer.source-window, LB-1631) */}
+        {tok?.kind === 'tag' && (
           <div className="tagq" aria-hidden="true">
             <Find />
-            <span>{tok.q || 'Search people and sources'}</span>
+            <span className={tok.q ? undefined : 'ph'}>{tok.q || (cp ? 'Search your playbooks, templates and documents' : 'Search people and sources')}</span>
           </div>
         )}
         {tok?.kind === 'tag' && tagReads.loading && !tokList.some((x) => x.tag) ? (

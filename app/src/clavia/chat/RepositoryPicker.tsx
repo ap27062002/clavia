@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type UIEvent } 
 import { toast } from 'sonner'
 import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
 import { RingNote, RingWords } from '@/clavia/shared/Ring'
+import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
 import { looksLikeLink, useRepositoryGroups, useRepositoryLink, type GroupsRead } from '@/data/repositoryPicker'
 import {
   PICKER_TEXT,
@@ -74,7 +75,10 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
   // a tab is read the first time it is opened, and kept while the picker is open
   const [opened, setOpened] = useState<ReadonlySet<PickerTab>>(() => new Set(['all']))
   const inputRef = useRef<HTMLInputElement>(null)
+  const innerRef = useRef<HTMLDivElement>(null)
   const listId = useId()
+  // Tab stays in the window, and the focus goes back to what opened it (LB-1331, LB-1640)
+  useFocusTrap(innerRef)
   const optionId = (key: string) => `${listId}-${key.replace(/[^\w-]/g, '_')}`
 
   useEffect(() => {
@@ -261,7 +265,12 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
   return (
     <ClaviaDialog label={PICKER_TEXT.title} className="rpk" onClose={onClose} onEscape={onEscape}>
       {(close) => (
-        <div className="rpk-inner" onKeyDown={onKeyDown}>
+        <div ref={innerRef} className="rpk-inner" onKeyDown={onKeyDown}>
+          {/* the prototype's heading: '<b>Add from Repository</b>' and the close */}
+          <header className="rpk-h">
+            <b className="rpk-ttl">{PICKER_TEXT.title}</b>
+            <CloseX onClick={close} />
+          </header>
           <div className="rpk-find">
             <SearchMark />
             <input
@@ -269,13 +278,12 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
               className="rpk-q"
               type="search"
               placeholder={PICKER_TEXT.search}
-              aria-label={PICKER_TEXT.search}
+              aria-label={PICKER_TEXT.searchLabel}
               aria-controls={listId}
               aria-activedescendant={activeKey ? optionId(activeKey) : undefined}
               value={q}
               onChange={(e) => search(e.target.value)}
             />
-            <CloseX onClick={close} />
           </div>
           <div className="rpk-tabs" role="tablist" aria-label={PICKER_TEXT.title}>
             {TABS.map((t) => (

@@ -51,10 +51,21 @@ index ba386e2c2865678b72b4b9ffb76a81415623d7ca..73d26bffac4b488a7af5a6ef4ab6ef16
      i?.type === Ge.Response && i.messages[0]?.messageType === et.Bot ? i.intermediateThoughts = n : s.push({
        type: Ge.Thought,
 diff --git a/dist/Copilot-DpWzV2Bl.js b/dist/Copilot-DpWzV2Bl.js
-index 97adad5b73a116b09455f31369f3b4cd036b487e..fb36807c8ce3aa1dccb45c83e9b24e89eab2948d 100644
+index 97adad5b73a116b09455f31369f3b4cd036b487e..840e865425b1e9082f6b566bc1eb78867313bd45 100644
 --- a/dist/Copilot-DpWzV2Bl.js
 +++ b/dist/Copilot-DpWzV2Bl.js
-@@ -22444,7 +22444,8 @@ function P6({
+@@ -21310,7 +21310,9 @@ const I3 = ({
+           },
+           appearance: n
+         },
+-        [oo.DynamicPaths]: ["additional.htmlAttributes[0].value"],
++        // a dynamic path is { p }, as every other block in the SDK writes it: a bare string reads
++        // as path undefined, so each message logged two errors and the attribute never resolved (LB-1635)
++        [oo.DynamicPaths]: [{ p: "additional.htmlAttributes[0].value" }],
+         [oo.DependsOn]: [
+           { id: "pageInputs", p: [`pageInputs['${Mc}']`] }
+         ]
+@@ -22444,7 +22446,8 @@ function P6({
    loggedInUserId: i,
    inReplyToMessageId: l,
    userProperties: c,
@@ -64,7 +75,7 @@ index 97adad5b73a116b09455f31369f3b4cd036b487e..fb36807c8ce3aa1dccb45c83e9b24e89
  }, d) {
    const p = B(w6);
    return {
-@@ -22469,7 +22470,8 @@ function P6({
+@@ -22469,7 +22472,8 @@ function P6({
        messageContext: s,
        inReplyToMessageId: l,
        tempMessageId: p,
@@ -74,7 +85,7 @@ index 97adad5b73a116b09455f31369f3b4cd036b487e..fb36807c8ce3aa1dccb45c83e9b24e89
      },
      blocks: null,
      [uc]: {
-@@ -23500,7 +23502,10 @@ function nH(e) {
+@@ -23500,7 +23504,10 @@ function nH(e) {
          internalMessageType: Vt,
          inReplyToMessageId: c,
          reference: ts,
@@ -86,7 +97,7 @@ index 97adad5b73a116b09455f31369f3b4cd036b487e..fb36807c8ce3aa1dccb45c83e9b24e89
        }) : void 0, cn = md ? Oe({
          // what the user typed, not the outgoing form: this feeds the composer's pending message
          // and a failed send's draft restore, which must both show text they would recognise
-@@ -37916,7 +37921,9 @@ function nee({
+@@ -37916,7 +37923,9 @@ function nee({
        wE,
        {
          device: h,

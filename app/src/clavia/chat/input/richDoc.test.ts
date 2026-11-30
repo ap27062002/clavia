@@ -161,15 +161,21 @@ describe('deleteBackward and pillBefore', () => {
 })
 
 describe('the @ and / triggers', () => {
-  it('finds @ at the start of a word, with up to one space in the query', () => {
+  it('finds @ at the start of a word, with single spaces in the query (LB-1631)', () => {
     expect(atTrigger(fromPlain('hi @gra'), 7)).toEqual({ from: 3, to: 7, query: 'gra' })
     expect(atTrigger(fromPlain('@grace hop'), 10)).toEqual({ from: 0, to: 10, query: 'grace hop' })
     expect(atTrigger(fromPlain('@'), 1)).toEqual({ from: 0, to: 1, query: '' })
+    const name = 'see @chat-composer - 13'
+    expect(atTrigger(fromPlain(name), name.length)).toEqual({ from: 4, to: name.length, query: 'chat-composer - 13' })
+    expect(atTrigger(fromPlain('@a b '), 5)).toEqual({ from: 0, to: 5, query: 'a b ' })
   })
-  it('ignores @ inside a word, a second space, and a long query', () => {
+  it('ignores @ inside a word, two spaces in a row, a newline, and a long query', () => {
     expect(atTrigger(fromPlain('me@x'), 4)).toBeNull()
-    expect(atTrigger(fromPlain('@a b c'), 6)).toBeNull()
-    expect(atTrigger(fromPlain('@' + 'x'.repeat(31)), 32)).toBeNull()
+    expect(atTrigger(fromPlain('@a b  '), 6)).toBeNull()
+    expect(atTrigger(fromPlain('@a  b'), 5)).toBeNull()
+    expect(atTrigger(fromPlain('@a\nb'), 4)).toBeNull()
+    expect(atTrigger(fromPlain('@' + 'x'.repeat(60)), 61)).toEqual({ from: 0, to: 61, query: 'x'.repeat(60) })
+    expect(atTrigger(fromPlain('@' + 'x'.repeat(61)), 62)).toBeNull()
   })
   it('never reads a pill as a trigger', () => {
     const doc: Doc = [t('x '), p(nda)]

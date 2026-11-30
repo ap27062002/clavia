@@ -4,7 +4,7 @@
 .ri-box {
   display: block;
   width: 100%;
-  min-height: 52px;
+  min-height: 30px;
   max-height: 168px;
   margin: 0;
   padding: 0 10px 4px;

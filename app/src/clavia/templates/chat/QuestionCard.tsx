@@ -1,10 +1,12 @@
 // Area F — the question card (kinds-template-card.md, screen.question-card): one question at a time in the
 // composer's place, its options with the recommended one marked, "Something else" unless the choice is fixed,
 // Skip only on a question that may be skipped, and the last button's word ("Draft It" in Describe, "Next" in
-// Upload and Extract: conv.template-drafting.r.the-last-button-says-draft-it-or-next). Keys 1–4 pick.
+// Upload and Extract: conv.template-drafting.r.the-last-button-says-draft-it-or-next). Keys 1–4 pick, up and down
+// move the mark, Enter is the main button, none of them while the person types (chat-turn.r.question-card-keys).
 import { useEffect, useRef, useState } from 'react'
 import { Markdown } from '@/clavia/chat/Markdown'
 import type { QuestionsCard } from '@/clavia/templates/api/chat'
+import { questionCardKey } from '@/clavia/templates/chat/chatKeys'
 
 const RADIO = (
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -46,16 +48,20 @@ export default function QuestionCard({ card, onSubmit, busy }: { card: Questions
     next(all)
   }
 
+  // the main button's own state: off while a turn runs, and on a question that must be answered until it is
+  const mainOn = !busy && !(q.needed && !answered)
+
   const onKey = (e: React.KeyboardEvent) => {
-    if ((e.target as HTMLElement).closest('input')) return
-    const i = Number(e.key) - 1
-    if (i >= 0 && i < q.options.length) {
-      e.preventDefault()
-      set({ option: i, typed: '' })
-    } else if (e.key === 'Enter' && answered) {
-      e.preventDefault()
-      next()
-    }
+    const el = e.target as HTMLElement
+    const typing = !!el.closest('input, textarea, [contenteditable="true"]')
+    const onButton = !!el.closest('button') && !el.closest('[role="radio"]')
+    const k = questionCardKey({ key: e.key, typing, onButton }, { options: q.options.length, marked: p.typed.trim() ? null : p.option, mayMoveOn: mainOn })
+    if (!k) return
+    e.preventDefault()
+    if ('next' in k) return next()
+    set({ option: k.pick, typed: '' })
+    // the mark and the focus move together, as in a radio group
+    if (e.key.startsWith('Arrow')) box.current?.querySelectorAll<HTMLElement>('[role="radio"]')[k.pick]?.focus()
   }
 
   return (
@@ -100,12 +106,6 @@ export default function QuestionCard({ card, onSubmit, busy }: { card: Questions
               aria-label="Something else"
               value={p.typed}
               onChange={(e) => set({ option: e.target.value.trim() ? null : p.option, typed: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && answered) {
-                  e.preventDefault()
-                  next()
-                }
-              }}
             />
           </label>
         )}
@@ -116,7 +116,7 @@ export default function QuestionCard({ card, onSubmit, busy }: { card: Questions
             Skip
           </button>
         )}
-        <button className="btn btn--primary" type="button" disabled={busy || (q.needed && !answered)} onClick={() => next()}>
+        <button className="btn btn--primary" type="button" disabled={!mainOn} onClick={() => next()}>
           {last ? card.lastWord : 'Next'}
         </button>
       </div>

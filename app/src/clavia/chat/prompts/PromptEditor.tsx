@@ -15,6 +15,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
+import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
 import { failureMessage, useCallable } from '@/data/callable'
 import { LB_PROMPT_LIST } from '@/data/callables'
 import { promptEvent, refusalOf, toPrompt, usePromptWrites, useWriteWithAi, type Prompt, type PromptScope } from '@/data/prompts'
@@ -46,6 +47,7 @@ export default function PromptEditor({
   startBody = '',
   onClose,
   onSaved,
+  returnTo,
 }: {
   /** the prompt being edited; none to create one */
   prompt?: Prompt
@@ -54,6 +56,8 @@ export default function PromptEditor({
   onClose: () => void
   /** after a save lands, before the window closes: the saved prompt, or null when the answer had no id */
   onSaved?: (p: Prompt | null) => void
+  /** where the focus goes on close when the control that opened the window is gone (a row of a list that shut) */
+  returnTo?: React.RefObject<HTMLElement | null>
 }) {
   const { me } = usePromptAccess()
   const writes = usePromptWrites()
@@ -76,6 +80,9 @@ export default function PromptEditor({
   const [problem, setProblem] = useState<{ text: string; conflict?: boolean } | null>(null)
   const nameEl = useRef<HTMLInputElement>(null)
   const bodyEl = useRef<HTMLTextAreaElement>(null)
+  const inEl = useRef<HTMLDivElement>(null)
+  // Tab stays in the window on every screen, and the focus goes back to what opened it (LB-1331, LB-1640)
+  useFocusTrap(inEl, { returnTo })
 
   const known = useUserNames(people)
   const nameOf = (id: string) => picked.get(id) ?? known.names.get(id) ?? (known.loading ? '…' : 'Unknown user')
@@ -91,6 +98,10 @@ export default function PromptEditor({
     first.current = false
     requestAnimationFrame(() => at?.focus())
   }, [screen, creating, startBody])
+  // turned over to "Who can use this prompt?": the chosen scope takes the focus, so it never drops to the page
+  useEffect(() => {
+    if (screen === 'who') inEl.current?.querySelector<HTMLElement>('.prw-opt[aria-checked="true"]')?.focus()
+  }, [screen])
 
   const runAi = async () => {
     if (ai.working) return
@@ -199,7 +210,7 @@ export default function PromptEditor({
       }}
     >
       {(close) => (
-        <div className="prw-in" onKeyDown={keys}>
+        <div ref={inEl} className="prw-in" onKeyDown={keys}>
           <header className="prw-h">
             {screen !== 'main' && (
               <button type="button" className="prw-hb prw-bk" aria-label="Back" onClick={back}>

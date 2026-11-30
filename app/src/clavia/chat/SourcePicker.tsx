@@ -30,6 +30,7 @@ import { PER_KIND_MAX } from '@/data/tagSourceSearch'
 import { PickIcon, TagKindIcon } from '@/clavia/chat/input/kindMarks'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { RingNote } from '@/clavia/shared/Ring'
+import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
 
 import './source-picker.css'
 import { TruncatedText } from '@/clavia/shared/TruncatedText'
@@ -49,6 +50,9 @@ const Find = () => (
     <path d="m20 20-4.2-4.2" />
   </svg>
 )
+
+/** The window's title and its name (screen.composer.source-window). */
+const SOURCE_WINDOW_TITLE = 'Add context'
 
 const keyOf = (i: TagItem) => `${i.kind}:${i.id}`
 
@@ -80,7 +84,10 @@ export default function SourcePicker({
   const [moved, setMoved] = useState(false)
   const search = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const inRef = useRef<HTMLDivElement>(null)
   const listId = useId()
+  // Tab stays in the window, and the focus goes back to what opened it (LB-1331, LB-1640)
+  useFocusTrap(inRef)
 
   const shownTab = tab
   const list = useMemo(() => sourceList(kinds, shownTab, query), [kinds, shownTab, query])
@@ -207,7 +214,8 @@ export default function SourcePicker({
 
   return (
     <ClaviaDialog
-      label="Sources"
+      // the window's title (screen.composer.source-window "Add context, the window's title")
+      label={SOURCE_WINDOW_TITLE}
       className="srcp"
       dimClassName="srcp-dim"
       // Escape steps back: it clears the search first, and only then closes
@@ -215,7 +223,17 @@ export default function SourcePicker({
       onClose={onClose}
     >
       {(close) => (
-        <div className="srcp-in" onKeyDown={onKeyDown}>
+        <div ref={inRef} className="srcp-in" onKeyDown={onKeyDown}>
+          <header className="srcp-h">
+            <b className="srcp-ttl">
+              {SOURCE_WINDOW_TITLE}
+            </b>
+            <button className="pb-icon-btn" type="button" aria-label="Close" onClick={close}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </header>
           <div className="srcp-find">
             <Find />
             <input
@@ -229,11 +247,6 @@ export default function SourcePicker({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button className="pb-icon-btn" type="button" aria-label="Close" onClick={close}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </button>
           </div>
           <div className="srcp-tabs" role="tablist" aria-label="Kinds">
             {tabBtn('all', 'All', allTotal)}

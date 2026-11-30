@@ -3,17 +3,21 @@
 // person's own prompt (gone for good) or a house or shared one (gone from their shelf only). Cancel has the focus, and NO key confirms: Escape cancels and
 // Return does nothing, even on a focused Delete; a click on the backdrop cancels. Only a click on
 // Delete deletes, and a toast confirms it.
-import { useRef, useState } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { toast } from 'sonner'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
 import { failureMessage } from '@/data/callable'
 import { deleteWording, promptEvent, usePromptWrites, type Prompt } from '@/data/prompts'
 
-export default function DeletePromptCard({ prompt, onClose }: { prompt: Prompt; onClose: () => void }) {
+export default function DeletePromptCard({ prompt, returnTo, onClose }: { prompt: Prompt; returnTo?: RefObject<HTMLElement | null>; onClose: () => void }) {
   const writes = usePromptWrites()
   const words = deleteWording(prompt)
   const [busy, setBusy] = useState(false)
   const fired = useRef(false)
+  const card = useRef<HTMLDivElement>(null)
+  // Tab goes between Cancel and Delete only, and the focus goes back to the row's delete (LB-1331, LB-1640)
+  useFocusTrap(card)
 
   const take = async () => {
     if (fired.current) return
@@ -23,6 +27,8 @@ export default function DeletePromptCard({ prompt, onClose }: { prompt: Prompt; 
       const removed = await writes.remove(prompt.id)
       promptEvent('prompt_deleted', { removed })
       toast(words.done)
+      // the row and its delete go with the prompt: the focus goes to returnTo, not the page body
+      returnTo?.current?.focus({ preventScroll: true })
     } catch (e) {
       toast.error(failureMessage(e, 'The prompt could not be deleted.'))
     } finally {
@@ -35,6 +41,7 @@ export default function DeletePromptCard({ prompt, onClose }: { prompt: Prompt; 
     <ClaviaDialog label={words.title} className="prd-card" dimClassName="prw-dim" role="alertdialog" busy={busy} onClose={onClose}>
       {(close) => (
         <div
+          ref={card}
           // Return (and Space on a focused button) confirms nothing on this card
           onKeyDownCapture={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {

@@ -12,7 +12,9 @@ export type PickerTab = 'all' | 'counterparty' | 'type'
 
 export const PICKER_TEXT = {
   title: 'Add from Repository',
-  search: 'Search the repository or paste a link',
+  // the prototype's words (proto:chat-input-v1/chat-input.html "Search by name, counterparty or type, or paste a link")
+  search: 'Search by name, counterparty or type, or paste a link',
+  searchLabel: 'Search the repository',
   loading: 'Loading the Repository…',
   loadingMore: 'Loading more…',
   readingLink: 'Reading the link…',
