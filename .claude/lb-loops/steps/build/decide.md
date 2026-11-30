@@ -14,6 +14,14 @@ DO:
 3. Ask these questions IN ORDER. Stop at the FIRST yes. That is the verdict.
    A. Does a merged PR or a main commit already do what the ticket asks? -> already-fixed
    B. Does another ticket or an open PR already cover it? -> duplicate
+   Engineering decisions first: standard UI is a two-way door that engineering decides, never the PM. That is keys,
+   focus, Escape, Tab order, focus traps, button names (aria), wrapping and overflow at any width, loading, empty and
+   error states, offline errors that follow a book pattern, and book wording for those. When the task or a ticket
+   comment records an engineering decision on such a point (a named person and a date), or the point is one of these
+   and no rule says otherwise, C and G below do not fire for it: an "Ask PM" title or a qa.* Book id is not enough.
+   Treat that decision as decided, take verdict solvable (I), put "eng: <person> <date>: <the decision>" in prdRef,
+   and say in plan that the build writes it into the book as a decision with decided_by naming that person.
+   D still fires for a real one-way door.
    C. Is the ticket text unclear, its title starts "Ask PM", or its only Book id is a QA case id (qa.*)? -> needs-pm
    D. Does it touch a one-way door: law, privacy, permissions, stored data shape, deletes, money? -> needs-pm
    E. Does a DECIDED row or a PM answer say something different from what the ticket asks? -> against-prd
