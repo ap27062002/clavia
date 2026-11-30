@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-table, legal-review-column]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read -> legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read]
 ---
 
 # Add files or a folder to a review table from SharePoint or Google Drive
@@ -154,26 +154,28 @@ and kept the request's label: Hitansh Chandra picked "The item shows, off, with 
 says the platform team connects it until Settings can" (dec.2026-11-30.an-unconnected-folder-source-shows-off).
 The label stays until Settings can connect the source.
 
-#### legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read · The picker shows only what the person may read there
-**The system shall** offer in the provider's picker only the files and folders the person may read in SharePoint or Google Drive, through the company connection, and send the provider only the ids of what was picked.
+#### legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read · The picker shows only what the person may read there
+**The system shall** offer in the provider's picker only the files and folders the person may read themselves in SharePoint or Google Drive, signed in to the provider's picker, never all the company connection may read, and send the provider only the ids of what was picked.
 
 ```rule
-id: legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read
+id: legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read
 ears: ubiquitous
 uses: [legal-review-row.f.folder-item, legal-review-watched-folder.f.folder]
 cases: [outside-value, outside-must-not-hold]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-folder-service-whose-access]
+status: decided
+decision: dec.2026-11-30.the-picker-shows-only-the-persons-own-files
+questions: []
 examples: [legal-review-row.add-from-a-folder-service.x.matt-picks-two-files]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Only their own (Rec.)"
   - pm:request-2026-11-30-review-tables.md "each in its own native picker, through the company's connection."
 ```
 
-Whether the picker shows what the company connection may read, or only what the person may read in
-SharePoint or Google Drive, is the question; nothing of the table (its rows, answers or people) is sent
+The PM's answer to q.legal-review-row-folder-service-whose-access is that the picker
+shows only what the person may read in SharePoint or Google Drive, signed in to the provider's picker, never everything
+the company connection may read; nothing of the table (its rows, answers or people) is sent
 to the provider.
 
 #### legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none · A fetch that fails part way adds none
@@ -198,7 +200,7 @@ sources:
 
 ```example
 id: legal-review-row.add-from-a-folder-service.x.matt-picks-two-files
-rules: [legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker, legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick, legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read, legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off]
+rules: [legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker, legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick, legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read, legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off]
 case: happy path
 states: []
 given:
@@ -290,8 +292,8 @@ proof: none
 | legal-review-row.add-from-a-folder-service.k.same-time | same-time | q.legal-review-watched-folder-picked-twice |
 | legal-review-row.add-from-a-folder-service.k.copy | copy | n/a: a row is copied only by legal-review-table.duplicate; whether its watched folder goes with it is q.legal-review-watched-folder-on-duplicate |
 | legal-review-row.add-from-a-folder-service.k.outside | outside | legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals-folder |
-| legal-review-row.add-from-a-folder-service.k.outside-value | outside-value | legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read |
-| legal-review-row.add-from-a-folder-service.k.outside-must-not-hold | outside-must-not-hold | legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read |
+| legal-review-row.add-from-a-folder-service.k.outside-value | outside-value | legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read |
+| legal-review-row.add-from-a-folder-service.k.outside-must-not-hold | outside-must-not-hold | legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read |
 | legal-review-row.add-from-a-folder-service.k.who-may | who-may | legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick |
 | legal-review-row.add-from-a-folder-service.k.server-check | server-check | legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick |
 | legal-review-row.add-from-a-folder-service.k.time | time | n/a: the files are fetched when picked; the folder is watched from then on, while the table is Active (legal-review-watched-folder.r.archived-tables-stop-watching) |
@@ -345,7 +347,7 @@ answer: none
 
 ```question
 id: q.legal-review-row-folder-service-whose-access
-blocks: [legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read]
+blocks: [legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read]
 ask: The pickers work through the company's one connection. Does a person see every file the company connection may read, or only the files they may read themselves in SharePoint or Google Drive?
 options: [only what the person may read themselves, signed in to the provider's picker | everything the company connection may read]
 recommended: only what the person may read themselves, signed in to the provider's picker
@@ -353,8 +355,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering, product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Only their own (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; a person sees only the files they may read themselves, signed in to the provider's picker. Carried by dec.2026-11-30.the-picker-shows-only-the-persons-own-files
 ```
 
 ```question

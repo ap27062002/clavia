@@ -108,7 +108,7 @@ sources:
 ```
 
 #### legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document · A better copy of a Repository or watched-folder document stays in the table
-**When** the Unreadable row came from the Repository or a watched folder, **the system shall** keep the better copy in the table only, read it from then on, and leave the Repository document or the folder's file as it was.
+**When** the Unreadable row came from the Repository or a watched folder, **the system shall** keep the better copy in the table only, read it from then on, and leave the Repository document or the folder's file as it was; a later new version of the file in a watched folder still counts towards M changed.
 
 ```rule
 id: legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document
@@ -117,11 +117,12 @@ uses: [legal-review-row.f.source, legal-review-row.f.repository-document, legal-
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-better-copy-of-a-repository-or-folder-document]
+status: decided
+decision: dec.2026-11-30.a-better-copy-stays-in-the-table
+questions: []
 examples: [legal-review-row.upload-a-better-copy.x.a-repository-scan]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Table only (Rec.)"
   - pm:request-2026-11-30-review-tables.md "Files added from the computer, SharePoint or Google Drive stay **in the table only**; they never go into the Repository."
 ```
 
@@ -290,8 +291,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Table only (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the copy stays in the table only and the row reads it from then on; the Repository document or folder file is not changed, and a later new version in the folder still counts as M changed. Carried by dec.2026-11-30.a-better-copy-stays-in-the-table
 ```
 
 ```question

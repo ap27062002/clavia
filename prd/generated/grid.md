@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 465. Full grid (every action x every link of its thing, in or out): 2424 pairs, 2063 not answered anywhere. The full grid is only counted.
+Required pairs: 467. Full grid (every action x every link of its thing, in or out): 2424 pairs, 2063 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -21,9 +21,9 @@ Required pairs: 465. Full grid (every action x every link of its thing, in or ou
 | legal-document.delete | legal-email.l.document | end-of-life, link in | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-request.l.main-document | end-of-life, link in | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-repository-document.delete | legal-repository-import.l.document | end-of-life, link in | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
-| legal-repository-document.delete | legal-review-row.l.repository-document | end-of-life, link in | unknown q.legal-review-row-repository-document-gone |
+| legal-repository-document.delete | legal-review-row.l.repository-document | end-of-life, link in | keep legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
 | legal-repository-document.erase-after-retention | legal-repository-import.l.document | end-of-life, link in | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
-| legal-repository-document.erase-after-retention | legal-review-row.l.repository-document | end-of-life, link in | unknown q.legal-review-row-repository-document-gone |
+| legal-repository-document.erase-after-retention | legal-review-row.l.repository-document | end-of-life, link in | keep legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
 | legal-request.delete | legal-activity.l.request | end-of-life, link in | cascade legal-activity.r.a-request-delete-takes-the-whole-thread |
 | legal-request.delete | legal-comment.l.request | end-of-life, link in | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-request.delete | legal-document.l.request | end-of-life, link in | cascade legal-document.r.a-request-delete-takes-every-document-and-version |
@@ -58,11 +58,11 @@ Required pairs: 465. Full grid (every action x every link of its thing, in or ou
 | legal-review-table.delete | canvas.l.review-table | end-of-life, link in | keep legal-review-table.delete.r.name-deleted-no-undo-table-leaves |
 | legal-review-table.delete | legal-review-chat.l.open-table | end-of-life, link in | keep legal-review-table.delete.r.name-deleted-no-undo-table-leaves |
 | legal-review-table.delete | legal-review-column.l.table | end-of-life, link in | cascade legal-review-table.delete.r.delete-name-deletes-table-answers-comments |
-| legal-review-table.delete | legal-review-instruction.l.table | end-of-life, link in | unknown q.legal-review-table-delete-erases-added-files |
-| legal-review-table.delete | legal-review-reading.l.table | end-of-life, link in | unknown q.legal-review-table-delete-erases-added-files |
+| legal-review-table.delete | legal-review-instruction.l.table | end-of-life, link in | cascade legal-review-table.delete.r.what-else-goes-with-the-table |
+| legal-review-table.delete | legal-review-reading.l.table | end-of-life, link in | cascade legal-review-table.delete.r.what-else-goes-with-the-table |
 | legal-review-table.delete | legal-review-row.l.table | end-of-life, link in | cascade legal-review-table.delete.r.delete-name-deletes-table-answers-comments |
-| legal-review-table.delete | legal-review-view.l.table | end-of-life, link in | unknown q.legal-review-table-delete-erases-added-files |
-| legal-review-table.delete | legal-review-watched-folder.l.table | end-of-life, link in | unknown q.legal-review-table-delete-erases-added-files |
+| legal-review-table.delete | legal-review-view.l.table | end-of-life, link in | cascade legal-review-table.delete.r.what-else-goes-with-the-table |
+| legal-review-table.delete | legal-review-watched-folder.l.table | end-of-life, link in | cascade legal-review-table.delete.r.what-else-goes-with-the-table |
 | legal-review-table.duplicate | legal-review-table.l.chat | copy, link out | clear legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns |
 | legal-review-table.duplicate | legal-review-table.l.owner | copy, link out | clear legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns |
 | legal-review-table.duplicate | legal-review-table.l.people | copy, link out | clear legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments |
@@ -223,12 +223,12 @@ Required pairs: 465. Full grid (every action x every link of its thing, in or ou
 | legal-review-column.run-preview | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-comment.add | legal-review-comment.l.answer | touches | keep legal-review-comment.add.r.a-comment-starts-an-open-thread |
 | legal-review-comment.add | legal-review-comment.l.author | touches | keep legal-review-comment.add.r.a-comment-starts-an-open-thread |
-| legal-review-comment.add | legal-review-comment.l.mentions | touches | unknown q.legal-review-comment-who-may-share-by-mention |
+| legal-review-comment.add | legal-review-comment.l.mentions | touches | keep legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view |
 | legal-review-comment.delete | legal-review-comment.l.answer | touches | keep legal-review-comment.delete.r.asks-first-and-replies-stay |
 | legal-review-comment.delete | legal-review-comment.l.author | touches | keep legal-review-comment.delete.r.asks-first-and-replies-stay |
 | legal-review-comment.delete | legal-review-comment.l.mentions | touches | keep legal-review-comment.delete.r.asks-first-and-replies-stay |
 | legal-review-comment.edit | legal-review-comment.l.answer | touches | keep legal-review-comment.edit.r.saving-an-edit-changes-the-words |
-| legal-review-comment.edit | legal-review-comment.l.mentions | touches | unknown q.legal-review-comment-a-mention-added-by-an-edit |
+| legal-review-comment.edit | legal-review-comment.l.mentions | touches | keep legal-review-comment.edit.r.a-mention-added-by-an-edit |
 | legal-review-comment.reopen | legal-review-comment.l.answer | touches | keep legal-review-comment.reopen.r.reopening-opens-the-thread-again |
 | legal-review-comment.reply | legal-review-comment.l.answer | touches | keep legal-review-comment.reply.r.a-reply-joins-the-thread |
 | legal-review-comment.reply | legal-review-comment.l.reply-author | touches | keep legal-review-comment.reply.r.a-reply-joins-the-thread |
@@ -318,6 +318,8 @@ Required pairs: 465. Full grid (every action x every link of its thing, in or ou
 | legal-review-table.restore | legal-review-watched-folder.l.table | touches | keep legal-review-table.restore.r.table-active-again-everyone-gets-role |
 | legal-review-table.share | legal-review-row.l.assignee | touches | clear legal-review-table.share.r.removing-a-review-person-unassigns-their-rows |
 | legal-review-table.share | legal-review-table.l.people | touches | keep legal-review-table.share.r.done-saves-people-roles-and-general-access |
+| legal-review-table.share | legal-review-view.l.filter-people | touches | clear legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
+| legal-review-table.share | legal-review-view.l.person | touches | cascade legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
 | legal-review-table.start-from-a-search | legal-review-table.l.chat | touches | keep legal-review-table.start-from-a-search.r.use-these-documents-table-made |
 | legal-review-table.start-from-a-template | legal-review-table.l.chat | touches | keep legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first |
 | legal-review-table.start-from-a-template | legal-review-table.l.templates-used | touches | keep legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first |

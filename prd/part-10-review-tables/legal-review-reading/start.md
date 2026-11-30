@@ -238,7 +238,8 @@ sources:
 ```
 
 A table may hold 10,000 documents and 100 columns, so one reading may read up to a million cells. Which model
-reads and what one reading may cost are not in the request.
+reads and what one reading may cost are not in the request. The PM handed both to the developers
+(Dev team to decide), so q.legal-review-reading-model-and-cost stays open for engineering.
 
 #### legal-review-reading.start.r.a-cell-that-fails-is-tried-again · A cell whose read fails is tried again, then left as it was
 **If** the model's read of a cell fails, times out or never answers, **then the system shall** try that cell once more; if it fails again, leave the cell as it was, go on with the rest, and say on the reading row how many cells could not be read.
@@ -429,8 +430,9 @@ recommended: the model the app's chat uses, with a cost ceiling per reading on t
 default_if_no_answer: wait
 door: one-way
 level: main
-who: [engineering, product]
+who: [engineering]
 status: open
+seen: pm:request-2026-11-30-review-tables.md "Dev team to decide"
 answer: none
 ```
 

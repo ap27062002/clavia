@@ -154,7 +154,7 @@ None: no history rule names this action.
 
 - **call-fails**: [q.legal-review-table-start-stops-part-way](../part-10-review-tables/legal-review-table/start-from-sent-documents.md). Open question: Clavia has made a new table but a later step fails (its rows, a template's columns or the first columns can't be added). What is left?
 - **copy**: n/a, a search makes a new table; copying a table is legal-review-table.duplicate.
-- **deleted-link**: [q.legal-review-row-repository-document-gone](../part-10-review-tables/legal-review-row/00-about.md). Open question: A Repository document that is a row in a review table is deleted from the Repository, or erased after its seven years. What happens to the row?
+- **deleted-link**: [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided; open: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading).
 - **empty-input**: [legal-review-table.start-from-a-search.r.nothing-found](../part-10-review-tables/legal-review-table/start-from-a-search.md) · Nothing found: Clavia says so and asks for documents (decided).
 - **lands-where**: [legal-review-table.start-from-a-search.r.use-these-documents-table-made](../part-10-review-tables/legal-review-table/start-from-a-search.md) · Use these documents makes the table (decided).
 - **lost-answer**: [q.legal-review-table-start-answer-lost](../part-10-review-tables/legal-review-table/start-from-sent-documents.md). Open question: The answer to a start is lost (a timeout, a 502 or 504) while the table may still be made. What does the chat show, and how long does it look again?
@@ -179,13 +179,14 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided; open: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading).
 - [legal-review-row.add.r.the-picker-lists-only-what-the-person-may-open](../part-10-review-tables/legal-review-row/add.md) · The picker lists only what the person may open (decided).
 - [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - [legal-review-table.r.the-server-checks-every-action](../part-10-review-tables/legal-review-table/00-about.md) · The server checks every action (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-row-repository-document-gone](../part-10-review-tables/legal-review-row/00-about.md) (one-way door, open): A Repository document that is a row in a review table is deleted from the Repository, or erased after its seven years. What happens to the row? If no answer: wait.
+- [q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading](../part-10-review-tables/legal-review-row/00-about.md) (two-way door, open): A row's Repository document was deleted or erased, so the row has no file left to read. A new column is added, or a column is re-run, over the table. What does the reading do with that row? If no answer: it skips the row: its kept answers stay as they are, and a new column's cell on it stays empty with No longer in the Repository on the row.
 - [q.legal-review-table-search-folder-is-watched](../part-10-review-tables/legal-review-table/start-from-a-search.md) (two-way door, open): A SharePoint or Google Drive folder is named in words, at a table's start or in a table's chat, and only its files that match become rows. Is that folder then watched, as a picked folder is, and do new files in it count as N new even when they would not match? If no answer: yes: the folder is watched as a picked folder is, and every new PDF, DOC or DOCX in it counts as new.
 - [q.legal-review-table-search-window-day](../part-10-review-tables/legal-review-table/start-from-a-search.md) (two-way door, open): A date window ("in the next 90 days", "next quarter") starts from today. Whose today, and which quarter? If no answer: the person's own day in their time zone, and calendar quarters.
 - [q.legal-review-table-start-answer-lost](../part-10-review-tables/legal-review-table/start-from-sent-documents.md) (two-way door, open): The answer to a start is lost (a timeout, a 502 or 504) while the table may still be made. What does the chat show, and how long does it look again? If no answer: Clavia keeps working in Thoughts and looks again for up to 30 seconds; a table that lands shows its card, and only then does it say it couldn't set up the table, with Try again.

@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** the action Comment on an answer of a review table, and @mention people; the action Reply to a comment thread on a review-table answer.
-- **Its own rules:** 4 (1 decided, 3 unknown).
+- **Its own rules:** 4 (2 decided, 2 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-comment.l.mentions → keep; legal-review-comment.l.reply-mentions → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -23,10 +23,10 @@ Each line names where its words come from. The action's own page is [part-10-rev
 When a comment or a reply that @mentions people is sent (legal-review-comment.add, legal-review-comment.reply),
 each person mentioned is told: a notice in the app's bell, and an email. Only Legal people can be mentioned, and a
 Legal person without access is mentioned only once shared View before the comment is sent
-(legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view, who may is
-q.legal-review-comment-who-may-share-by-mention), so everyone told can open what they are told of. The bell and an email for the same event already exist in the book for signing
-events (legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email). What the notice says,
-and whether a person's notification switches cover it, are open. Nothing of it is built (`ours: no-code-yet`).
+(legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view: only the owner, Edit and
+Legal Admins may, and a View or Review person is not shown Legal people without access), so everyone told can open what they are told of. The bell and an email for the same event already exist in the book for signing
+events (legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email). What the notice says is
+legal-review-comment.tell-the-mentioned.r.what-the-notice-says; whether a person's notification switches cover it is open. Nothing of it is built (`ours: no-code-yet`).
 
 (from [part-10-review-tables/legal-review-comment/tell-the-mentioned.md](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md))
 
@@ -39,7 +39,7 @@ and whether a person's notification switches cover it, are open. Nothing of it i
 
 #### legal-review-comment.tell-the-mentioned.r.what-the-notice-says · What the notice and the email hold, and never hold
 **When** a mention notice is sent, **the system shall** say who mentioned the person, on which document, column and table, with a link that opens the table at that comment, and never hold the comment's words, another answer, or anything of the table beyond those names.
-- Status: unknown; open: q.legal-review-comment-mention-notice-words.
+- Status: decided.
 - Example legal-review-comment.tell-the-mentioned.x.grace-and-nadia-are-told: Given Matt sends a comment on Brightline's Liability cap in Supplier renewals that mentions @Grace Lee twice and @Nadia Patel, shared View on sending. When the comment is added. Then Grace gets one notice in the bell and one email, not two; Nadia gets one of each; each says Matt mentioned them on Brightline MSA, Liability cap, in Supplier renewals, with a link to that comment, and holds none of Matt's words; Lena, Roger and Sam, who are on the table but not mentioned, get nothing; read back: Nadia opens the notice's link; the table opens at Matt's comment, which she can read with View.
 
 #### legal-review-comment.tell-the-mentioned.r.the-author-is-not-told · A person who mentions themselves is not told
@@ -81,8 +81,8 @@ None: no history rule names this action.
 - **deleted-link**: n/a, a comment deleted after it was sent leaves the notice and the email where they reached; the link then opens the thread without those words.
 - **empty-input**: n/a, it runs only for a comment that mentions someone; one that mentions nobody sends nothing.
 - **outside**: [legal-review-comment.tell-the-mentioned.r.a-mention-notifies-in-the-app-and-by-email](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · Each person mentioned gets a notice in the app and an email (decided).
-- **outside-must-not-hold**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (unknown; open: q.legal-review-comment-mention-notice-words).
-- **outside-value**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (unknown; open: q.legal-review-comment-mention-notice-words).
+- **outside-must-not-hold**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (decided).
+- **outside-value**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (decided).
 - **read-cap**: n/a, it reads the one comment, its answer and its table's name; no list of rows is read.
 - **same-time**: [legal-review-comment.tell-the-mentioned.r.a-mention-notifies-in-the-app-and-by-email](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · Each person mentioned gets a notice in the app and an email (decided).
 - **server-check**: n/a, no screen call starts it; it runs only on the server, behind a comment the server accepted.
@@ -100,7 +100,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-review-comment-mention-notice-words](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) (one-way door, open): What does a mention notice say, in the bell and in the email, and may the email hold the comment's words? If no answer: wait.
+- [q.legal-review-comment-mention-notice-words](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) (one-way door, answered): What does a mention notice say, in the bell and in the email, and may the email hold the comment's words? If no answer: wait.
 - [q.legal-review-notices-and-the-switches](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, open): Do a person's notification switches cover review-table notices (assignment, mention, share)? If no answer: wait.
 - [q.legal-review-comment-mention-yourself](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) (two-way door, open): A person mentions themselves in their own comment. Are they told? If no answer: no: the author is never told of their own mention.
 

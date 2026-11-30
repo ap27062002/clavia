@@ -17,7 +17,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Where the code starts it:** `actor.repository-retention-timer`.
 - **Its own rules:** 11 (8 decided, 3 unknown).
 - **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-repository-import.l.document → cascade; legal-review-row.l.repository-document → unknown; legal-repository-import.l.document → cascade; legal-review-row.l.repository-document → unknown; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** legal-repository-import.l.document → cascade; legal-review-row.l.repository-document → keep; legal-repository-import.l.document → cascade; legal-review-row.l.repository-document → keep; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -123,8 +123,8 @@ nobody is told ahead of a document becoming due by time passing alone
 
 - **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **cascade**. The import the erased document came from is erased with it; a Clavia document's certificate is erased too, as its own file and not by this link (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate).
   - Rule [legal-repository-document.erase-after-retention.r.erases-what-is-past-retention](../part-6-vault/legal-repository-document/erase-after-retention.md) · Each run erases every document past retention, with its fields, import and file (its words are above).
-- **legal-review-row.l.repository-document** (legal-review-row → legal-repository-document): **unknown**. When the erased document is a row of one or more review tables, whether each row stays with its answers, marked as no longer in the Repository,, goes with its answers, or the erase waits while a table holds the document.
-  - Not decided: [q.legal-review-row-repository-document-gone](../part-10-review-tables/legal-review-row/00-about.md). Open question: A Repository document that is a row in a review table is deleted from the Repository, or erased after its seven years. What happens to the row?
+- **legal-review-row.l.repository-document** (legal-review-row → legal-repository-document): **keep**. When the erased document is a row of one or more review tables, each row stays with its answers, comments and History, marked No longer in the Repository under its name; the document no longer opens from it.
+  - Rule [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) (decided; open: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading): **When** the Repository document a row reads is deleted from the Repository (legal-repository-document.delete) or erased after its seven years (legal-repository-document.erase-after-retention), **the system shall** keep the row in every table that holds it, with its answers, their comments and their History, show No longer in the Repository under its name, and no longer open the document from the row or from a citation.
 
 ### Things that point at this legal-repository-document, when it is deleted
 
@@ -132,8 +132,8 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 
 - **legal-repository-import.l.document** (legal-repository-import stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-import.l.document](../part-6-vault/legal-repository-import/00-about.md).
   - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from, its stored file and, for a Clavia document, its certificate of completion, together and for good, so nothing of the document is left to open, find, list or download; the Intake request keeps its own copy of the certificate.
-- **legal-review-row.l.repository-document** (legal-review-row stores it at `repositoryDocumentId`): **unknown**. Home: [legal-review-row.l.repository-document](../part-10-review-tables/legal-review-row/00-about.md).
-  - Not decided: [q.legal-review-row-repository-document-gone](../part-10-review-tables/legal-review-row/00-about.md). Open question: A Repository document that is a row in a review table is deleted from the Repository, or erased after its seven years. What happens to the row?
+- **legal-review-row.l.repository-document** (legal-review-row stores it at `repositoryDocumentId`): **keep**. Home: [legal-review-row.l.repository-document](../part-10-review-tables/legal-review-row/00-about.md).
+  - Rule [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (its words are above).
 
 ## 4. People part way through
 
@@ -170,6 +170,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided; open: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading).
 - [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (decided).
 
 ## 10. Open questions on the way
@@ -177,9 +178,9 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-repository-document-a-hand-edit-puts-it-past-retention](../part-6-vault/legal-repository-document/erase-after-retention.md) (one-way door, answered): A Legal user sets an End date more than 7 years back, sets Renewal None on an agreement whose End date is that old, or undoes Terminated on one. The document is then past retention, and the next run erases it for good. What should happen? If no answer: wait.
 - [q.legal-repository-document-erase-leaves-a-trace](../part-6-vault/legal-repository-document/erase-after-retention.md) (one-way door, answered): When the retention erase removes a document, what record says it happened? If no answer: wait.
 - [q.legal-repository-document-where-files-are-stored](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): Where are the Repository's files stored? The person handed this to the developers. If no answer: wait.
-- [q.legal-review-row-repository-document-gone](../part-10-review-tables/legal-review-row/00-about.md) (one-way door, open): A Repository document that is a row in a review table is deleted from the Repository, or erased after its seven years. What happens to the row? If no answer: wait.
 - [q.legal-repository-document-erase-during-a-download](../part-6-vault/legal-repository-document/erase-after-retention.md) (two-way door, open): A person is downloading a document, or a .zip that holds it, at the moment the timer erases it. What happens? If no answer: a download already under way finishes, and one asked for after the erase is refused as deleted.
 - [q.legal-repository-document-erase-how-often](../part-6-vault/legal-repository-document/erase-after-retention.md) (two-way door, open): How often does the retention timer run? If no answer: once a day, at night.
 - [q.legal-repository-document-erase-stops-part-way](../part-6-vault/legal-repository-document/erase-after-retention.md) (two-way door, open): A retention run stops part way, inside one document's erase or after some of the documents due. What is left, and who finishes it? If no answer: the next run finishes it, and meanwhile a half-erased document is on no list and reads as deleted.
+- [q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading](../part-10-review-tables/legal-review-row/00-about.md) (two-way door, open): A row's Repository document was deleted or erased, so the row has no file left to read. A new column is added, or a column is re-run, over the table. What does the reading do with that row? If no answer: it skips the row: its kept answers stay as they are, and a new column's cell on it stays empty with No longer in the Repository on the row.
 
 See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

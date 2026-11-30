@@ -30,8 +30,9 @@ table is Active or Archived. A dialog asks first, saying what goes and that it c
 Delete table, the table, its answers, comments and history are deleted for everyone, at once and for
 good: there is no Undo. The documents stay where they came from. The table leaves every list; its chats
 stay in History with the table replaced by "This review table was deleted.", and its link shows the
-same. What else goes with it (its own copies of outside files, readings, views, watched folders,
-instructions) is q.legal-review-table-delete-erases-added-files. Nothing of it is built
+same. Everything else that is its own goes with it at once and for good too: its readings (stopped), each
+person's view, its watched folders, its instructions and its own copies of files added from a computer,
+SharePoint or Google Drive (legal-review-table.delete.r.what-else-goes-with-the-table). Nothing of it is built
 (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -108,19 +109,20 @@ sources:
 ```
 
 #### legal-review-table.delete.r.what-else-goes-with-the-table · What else goes with a deleted table
-**When** a table is deleted, **the system shall** also delete its own copies of files added from a computer, SharePoint or Google Drive, its readings, each person's view of it, its watched folders and its instructions, at once and for good, as q.legal-review-table-delete-erases-added-files answers.
+**When** a table is deleted, **the system shall** also delete its own copies of files added from a computer, SharePoint or Google Drive, its readings (a running or waiting one is stopped), each person's view of it, its watched folders and its instructions, at once and for good, and leave the Repository's documents and the files in SharePoint and Google Drive where they are.
 
 ```rule
 id: legal-review-table.delete.r.what-else-goes-with-the-table
 ears: event
 uses: [legal-review-row.f.file, legal-review-reading.l.table, legal-review-view.l.table, legal-review-watched-folder.l.table, legal-review-instruction.l.table]
-cases: [part-done]
+cases: [part-done, erase]
 states: [legal-review-reading.s.running]
-status: unknown
-decision: none
-questions: [q.legal-review-table-delete-erases-added-files]
+status: decided
+decision: dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once
+questions: []
 examples: [legal-review-table.delete.x.what-goes-with-supplier-renewals]
 sources:
+  - pm:request-2026-11-30-review-tables.md "All its own, at once (Rec.)"
   - pm:request-2026-11-30-review-tables.md "This deletes the table, its answers, comments and history for everyone."
 ```
 
@@ -236,7 +238,7 @@ given:
   - "Supplier renewals" has 30 rows uploaded from Grace's computer, 10 from a watched Google Drive folder, 2 instructions, a reading running on a new column, and Nina's own filters
 when: Matt deletes it
 then:
-  - the reading stops, and the table's own copies of the 30 uploads and the 10 Drive files, its watched folder, instructions and Nina's view are deleted with it (the recommended answer of q.legal-review-table-delete-erases-added-files)
+  - the reading stops, and the table's own copies of the 30 uploads and the 10 Drive files, its watched folder, instructions and Nina's view are deleted with it, at once
   - the 10 files are still in the Google Drive folder, and the 30 still on Grace's computer
   - read back: a search of the app's files for those 30 uploads finds nothing kept for the table
 proof: none
@@ -275,10 +277,10 @@ proof: none
 | legal-review-table.delete~legal-review-table.l.templates-used | legal-review-table.l.templates-used | keep | each template the table used stays as it was and can still be used | n/a: a template is never changed by a table it was used in | decided | pm:request-2026-11-30-review-tables.md "A template keeps the table's **column names, prompts (with their @mentions), answer types, options (with their colours) and instructions**. No documents, no answers." |
 | legal-review-table.delete~legal-review-row.l.table | legal-review-row.l.table | cascade | every row goes with the table, with its answers, comments and history; its document stays where it came from | legal-review-table.delete.r.delete-name-deletes-table-answers-comments | decided | see legal-review-table.delete.r.delete-name-deletes-table-answers-comments |
 | legal-review-table.delete~legal-review-column.l.table | legal-review-column.l.table | cascade | every column goes with the table, with its answers | legal-review-table.delete.r.delete-name-deletes-table-answers-comments | decided | see legal-review-table.delete.r.delete-name-deletes-table-answers-comments |
-| legal-review-table.delete~legal-review-watched-folder.l.table | legal-review-watched-folder.l.table | unknown | whether the table's watched folders go at once and for good; the folder and its files stay in SharePoint or Google Drive either way | q.legal-review-table-delete-erases-added-files | unknown | see q.legal-review-table-delete-erases-added-files |
-| legal-review-table.delete~legal-review-view.l.table | legal-review-view.l.table | unknown | whether each person's view of the table goes at once and for good | q.legal-review-table-delete-erases-added-files | unknown | see q.legal-review-table-delete-erases-added-files |
-| legal-review-table.delete~legal-review-instruction.l.table | legal-review-instruction.l.table | unknown | whether the table's instructions go at once and for good (a template saved from it keeps its own copy) | q.legal-review-table-delete-erases-added-files | unknown | see q.legal-review-table-delete-erases-added-files |
-| legal-review-table.delete~legal-review-reading.l.table | legal-review-reading.l.table | unknown | whether a reading running or waiting on the table stops and goes with it | q.legal-review-table-delete-erases-added-files | unknown | see q.legal-review-table-delete-erases-added-files |
+| legal-review-table.delete~legal-review-watched-folder.l.table | legal-review-watched-folder.l.table | cascade | the table's watched folders go at once and for good; the folder and its files stay in SharePoint or Google Drive | legal-review-table.delete.r.what-else-goes-with-the-table | decided | see legal-review-table.delete.r.what-else-goes-with-the-table |
+| legal-review-table.delete~legal-review-view.l.table | legal-review-view.l.table | cascade | each person's view of the table goes at once and for good | legal-review-table.delete.r.what-else-goes-with-the-table | decided | see legal-review-table.delete.r.what-else-goes-with-the-table |
+| legal-review-table.delete~legal-review-instruction.l.table | legal-review-instruction.l.table | cascade | the table's instructions go at once and for good (a template saved from it keeps its own copy) | legal-review-table.delete.r.what-else-goes-with-the-table | decided | see legal-review-table.delete.r.what-else-goes-with-the-table |
+| legal-review-table.delete~legal-review-reading.l.table | legal-review-reading.l.table | cascade | a reading running or waiting on the table stops and goes with it | legal-review-table.delete.r.what-else-goes-with-the-table | decided | see legal-review-table.delete.r.what-else-goes-with-the-table |
 | legal-review-table.delete~legal-review-chat.l.open-table | legal-review-chat.l.open-table | keep | a chat that had the table open beside it keeps that place, now reading "This review table was deleted." | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | decided | see legal-review-table.delete.r.name-deleted-no-undo-table-leaves |
 | legal-review-table.delete~canvas.l.review-table | canvas.l.review-table | keep | a canvas that holds the table beside a chat keeps its place, now reading "This review table was deleted." | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | decided | see legal-review-table.delete.r.name-deleted-no-undo-table-leaves |
 
@@ -301,13 +303,13 @@ proof: none
 | legal-review-table.delete.k.empty-input | empty-input | n/a: Delete takes no input; it acts on the one table whose row ⋯ it is in |
 | legal-review-table.delete.k.deleted-link | deleted-link | legal-review-table.delete.x.grace-opens-the-link |
 | legal-review-table.delete.k.part-done | part-done | legal-review-table.delete.r.what-else-goes-with-the-table |
-| legal-review-table.delete.k.call-fails | call-fails | q.legal-review-table-delete-erases-added-files |
-| legal-review-table.delete.k.erase | erase | q.legal-review-table-delete-erases-added-files |
+| legal-review-table.delete.k.call-fails | call-fails | legal-review-table.delete.r.what-else-goes-with-the-table |
+| legal-review-table.delete.k.erase | erase | legal-review-table.delete.r.what-else-goes-with-the-table |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-table.delete.t.delete-dialog | screen.review-delete-dialog.delete | Delete <name>? This deletes the table, its answers, comments and history for everyone. It can’t be undone. The documents stay where they came from. (Cancel · Delete table) | the table, its rows, columns, answers, comments and history go for everyone at once, with no Undo; documents stay in the Repository, SharePoint, Google Drive or on the computer; what else goes is q.legal-review-table-delete-erases-added-files, which the dialog does not name | legal-review-table.delete.r.delete-name-deletes-table-answers-comments | n/a: no code yet |
+| legal-review-table.delete.t.delete-dialog | screen.review-delete-dialog.delete | Delete <name>? This deletes the table, its answers, comments and history for everyone. It can’t be undone. The documents stay where they came from. (Cancel · Delete table) | the table, its rows, columns, answers, comments and history go for everyone at once, with no Undo; documents stay in the Repository, SharePoint, Google Drive or on the computer; everything else that is the table's own goes too (legal-review-table.delete.r.what-else-goes-with-the-table), which the dialog does not name | legal-review-table.delete.r.delete-name-deletes-table-answers-comments | n/a: no code yet |
 | legal-review-table.delete.t.deleted | screen.review-delete-dialog.delete | <name> deleted. | the table has left every list; its chats stay in History with "This review table was deleted." in its place; no Undo | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | n/a: no code yet |
 
 ## 8. Open questions
@@ -322,8 +324,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "All its own, at once (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; everything that is the table's own goes with it at once and for good (its readings, stopped; each person's view; its watched folders; its instructions; its own copies of files added from a computer, SharePoint or Google Drive), while Repository documents and the files in SharePoint and Google Drive stay and its chats stay with This review table was deleted.. Carried by dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once
 ```
 
 The recommended option is the request's own words carried to the parts it does not name: "for everyone"

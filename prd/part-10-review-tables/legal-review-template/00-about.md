@@ -38,7 +38,7 @@ the request, and its one action page is `ours: no-code-yet`.
 | legal-review-template.f.all-legal | Available to all Legal | planned `allLegal` | bool | yes | no | n/a: a yes or no, not an id | true when a Legal Admin saved it as available to all Legal: then every Legal person sees it. Only a Legal Admin sees the tick box. Set once by legal-review-template.create, false by default; no action changes it in this version, so it is fixed after the save | pm:request-2026-11-30-review-tables.md "A Legal Admin also sees **Available to all Legal**." |
 | legal-review-template.f.columns | Columns | planned `columns` | json | yes | no | n/a: keys are name, prompt, answer type, and options with each option's label and colour; a mention in a prompt names another column of the same template by its name, and no key holds an id of a record | the table's columns at the save, in the table's order: each column's name, prompt with its @mentions, answer type (kind.legal-review-answer-type) and options with their colours (kind.legal-review-option-colour), the same shape as a column (legal-review-column). No answers. Written once by legal-review-template.create; read by legal-review-column.add-from-templates and legal-review-table.start-from-a-template, which add these columns, and by the picker's chevron, which shows them with their types | pm:request-2026-11-30-review-tables.md "A template keeps the table's **column names, prompts (with their @mentions), answer types, options (with their colours) and instructions**. No documents, no answers." |
 | legal-review-template.f.instructions | Instructions | planned `instructions` | json | no | no | n/a: keys are the instruction's number and its rule in words; no key holds an id of a record | the table's instructions at the save, each a standing rule in words, the same shape as an instruction (legal-review-instruction). Written once by legal-review-template.create; added to a table with the template's columns | pm:request-2026-11-30-review-tables.md "Instructions are saved with a template (A27.1)." |
-| legal-review-template.f.made-on | made on | planned `madeOn` | date | yes | no | n/a: a timestamp, not an id | when the template was saved. Written once by legal-review-template.create. Which screen or rule reads it is q.legal-review-template-keep-and-erase | pm:request-2026-11-30-review-tables.md "Saved template “<name>”" |
+| legal-review-template.f.made-on | made on | planned `madeOn` | date | yes | no | n/a: a timestamp, not an id | when the template was saved. Written once by legal-review-template.create. No screen reads it in this version; it is kept with the template until template management lands (legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides) | pm:request-2026-11-30-review-tables.md "Saved template “<name>”" |
 
 ## 3. States
 None: a template has no status in this version. It is saved and then picked; nothing archives,
@@ -58,7 +58,7 @@ record; the colours and answer types are fixed values, not records.
 
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-review-template.l.owner | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; what a template of a person who is gone does is q.legal-review-template-keep-and-erase | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a review-table template is never copied in this version | pm:request-2026-11-30-review-tables.md "There is no page to rename, delete or share templates in this version (31)." |
+| legal-review-template.l.owner | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a template of a person who is gone is kept, its owner by id only, and a private one is seen by nobody (legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides) | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a review-table template is never copied in this version | pm:request-2026-11-30-review-tables.md "There is no page to rename, delete or share templates in this version (31)." |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -191,6 +191,42 @@ then:
 proof: none
 ```
 
+#### legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides · A template is kept, and a private one of an owner who is gone is seen by nobody
+**While** a template's owner has left the company or the Legal side, **the system shall** keep the template until template management lands, keep its owner by id only and show the deleted state wherever the owner is named, keep offering it if it is available to all Legal, and offer a private one to nobody until it can be deleted.
+
+```rule
+id: legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides
+ears: state
+uses: [legal-review-template.f.owner, legal-review-template.f.all-legal, legal-review-template.l.owner, legal-review-template.c.may-see]
+cases: [erase, deleted-link]
+states: []
+status: decided
+decision: dec.2026-11-30.review-table-templates-are-kept-and-a-gone-owners-private-one-hides
+questions: []
+examples: [legal-review-template.x.roger-leaves]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Keep, hide private (Rec.)"
+  - pm:request-2026-11-30-review-tables.md "There is no page to rename, delete or share templates in this version (31)."
+```
+
+Keeping every template, and hiding a gone owner's private one, is the PM's pick for q.legal-review-template-keep-and-erase. Nothing erases a
+template in this version; template management (section 31, later) is where one will be deleted.
+
+```example
+id: legal-review-template.x.roger-leaves
+rules: [legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides]
+case: erase
+states: []
+given:
+  - Roger, a Legal Admin, saved "DPA review" available to all Legal and "Roger draft" private
+when: Roger leaves the company, and Matt opens Add template in a table
+then:
+  - Matt still sees "DPA review" and can use it
+  - nobody sees "Roger draft": not Matt, not a Legal Admin
+  - read back: Grace opens the picker the next day; "DPA review" is there and "Roger draft" is not
+proof: none
+```
+
 ### The picker
 
 #### legal-review-template.r.one-picker-in-two-places · One picker in two places
@@ -287,7 +323,7 @@ take the template back (legal-review-table.r.undo-stays-10-seconds).
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-review-template.keep.no-delete-yet | A template stays once saved: nothing deletes one in this version, and only an Undo right after Save takes it back. Its one personal field is its owner. How long a template is kept, and what happens to it when its owner leaves the company or the Legal side, wait for template management (planned for later) and are q.legal-review-template-keep-and-erase | n/a: no duty on the goals page names a review-table template | pm:request-2026-11-30-review-tables.md "There is no page to rename, delete or share templates in this version (31)." |
+| legal-review-template.keep.no-delete-yet | A template stays once saved: nothing deletes one in this version, and only an Undo right after Save takes it back. Its one personal field is its owner. It is kept until template management (planned for later) lands; when its owner leaves the company or the Legal side, the owner is kept by id only and shows the deleted state, a template available to all Legal stays offered, and a private one is seen by nobody until it can be deleted (legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides) | n/a: no duty on the goals page names a review-table template | pm:request-2026-11-30-review-tables.md "There is no page to rename, delete or share templates in this version (31)." |
 
 ## 13. Conflicts
 None: the decisions log's F4 (templates offered in Add columns, and a Templates view on the list) is
@@ -298,7 +334,7 @@ older than the description, which offers them in the template picker only and ha
 
 ```question
 id: q.legal-review-template-keep-and-erase
-blocks: [legal-review-template.keep.no-delete-yet, legal-review-template.l.owner, legal-review-template.f.made-on]
+blocks: [legal-review-template.keep.no-delete-yet, legal-review-template.l.owner, legal-review-template.f.made-on, legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides]
 ask: A review-table template can't be deleted in this version. How long is it kept, and what happens to it when its owner leaves the company or the Legal side?
 options: [kept until template management lands; the owner is kept by id only and shows the deleted state; a template available to all Legal stays offered, and a private one is seen by nobody until it can be deleted | erased when its owner leaves the company | handed to a Legal Admin when its owner leaves]
 recommended: kept until template management lands; the owner is kept by id only and shows the deleted state; a template available to all Legal stays offered, and a private one is seen by nobody until it can be deleted
@@ -306,6 +342,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Keep, hide private (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; a template is kept until template management lands; its owner is kept by id only and shows the deleted state; a template available to all Legal stays offered, and a private one is seen by nobody until it can be deleted. Carried by dec.2026-11-30.review-table-templates-are-kept-and-a-gone-owners-private-one-hides
 ```

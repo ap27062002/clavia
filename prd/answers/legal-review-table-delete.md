@@ -15,9 +15,9 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Delete table, under Delete <name>? and This deletes the table, its answers, comments and history for everyone. It can’t be undone. The documents stay where they came from." on Delete table dialog (ours: the dialog's footer, last).
 - **Where the code starts it:** `screen.review-delete-dialog.delete`.
-- **Its own rules:** 8 (7 decided, 1 unknown).
-- **Linked things it reaches:** 29 rows. **People part way through:** 1 rows.
-- **At a glance:** canvas.l.review-table → keep; legal-review-chat.l.open-table → keep; legal-review-column.l.table → cascade; legal-review-instruction.l.table → unknown; legal-review-reading.l.table → unknown; legal-review-row.l.table → cascade; legal-review-table.l.chat → keep; legal-review-table.l.templates-used → keep; legal-review-view.l.table → unknown; legal-review-watched-folder.l.table → unknown; canvas.l.review-table → keep; legal-review-chat.l.open-table → keep; legal-review-column.l.table → cascade; legal-review-answer.l.column → cascade; legal-review-column.l.mentions → clear; legal-review-reading.l.columns → unknown; legal-review-view.l.filter-columns → unknown; legal-review-view.l.hidden-columns → unknown; legal-review-view.l.sort-column → unknown; legal-review-view.l.width-columns → unknown; legal-review-instruction.l.table → unknown; legal-review-reading.l.table → unknown; legal-review-row.l.table → cascade; legal-review-answer.l.row → cascade; legal-review-reading.l.rows → unknown; legal-review-view.l.table → unknown; legal-review-watched-folder.l.table → unknown; people in legal-review-row.s.assigned → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Its own rules:** 8 (8 decided).
+- **Linked things it reaches:** 30 rows. **People part way through:** 1 rows.
+- **At a glance:** canvas.l.review-table → keep; legal-review-chat.l.open-table → keep; legal-review-column.l.table → cascade; legal-review-instruction.l.table → cascade; legal-review-reading.l.table → cascade; legal-review-row.l.table → cascade; legal-review-table.l.chat → keep; legal-review-table.l.templates-used → keep; legal-review-view.l.table → cascade; legal-review-watched-folder.l.table → cascade; canvas.l.review-table → keep; legal-review-chat.l.open-table → keep; legal-review-column.l.table → cascade; legal-review-answer.l.column → cascade; legal-review-column.l.mentions → clear; legal-review-reading.l.columns → unknown; legal-review-view.l.filter-columns → unknown; legal-review-view.l.hidden-columns → unknown; legal-review-view.l.sort-column → unknown; legal-review-view.l.width-columns → unknown; legal-review-instruction.l.table → cascade; legal-review-reading.l.table → cascade; legal-review-row.l.table → cascade; legal-review-answer.l.row → cascade; legal-review-reading.l.rows → unknown; legal-review-view.l.table → cascade; legal-review-watched-folder.l.table → cascade; people in legal-review-row.s.assigned → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -26,8 +26,9 @@ table is Active or Archived. A dialog asks first, saying what goes and that it c
 Delete table, the table, its answers, comments and history are deleted for everyone, at once and for
 good: there is no Undo. The documents stay where they came from. The table leaves every list; its chats
 stay in History with the table replaced by "This review table was deleted.", and its link shows the
-same. What else goes with it (its own copies of outside files, readings, views, watched folders,
-instructions) is q.legal-review-table-delete-erases-added-files. Nothing of it is built
+same. Everything else that is its own goes with it at once and for good too: its readings (stopped), each
+person's view, its watched folders, its instructions and its own copies of files added from a computer,
+SharePoint or Google Drive (legal-review-table.delete.r.what-else-goes-with-the-table). Nothing of it is built
 (`ours: no-code-yet`).
 
 (from [part-10-review-tables/legal-review-table/delete.md](../part-10-review-tables/legal-review-table/delete.md))
@@ -60,9 +61,9 @@ instructions) is q.legal-review-table-delete-erases-added-files. Nothing of it i
 - Example legal-review-table.delete.x.matt-deletes-old-ndas: Given Matt owns "Old NDAs", Archived: 12 rows from the Repository, 4 columns, 30 answers, 5 comments; 6 rows were assigned to Omar (Review). When Matt picks Delete in its row ⋯ and presses Delete table. Then the dialog read "Delete Old NDAs?" and "This deletes the table, its answers, comments and history for everyone. It can’t be undone. The documents stay where they came from."; "Old NDAs deleted." shows with no Undo; the 12 NDAs are still in the Repository; Omar's 6 rows are gone with the table; read back: Matt reloads the list on All status, and Omar reloads his; neither lists "Old NDAs", and the chat it lived in, opened from History, shows "This review table was deleted." in its place.
 
 #### legal-review-table.delete.r.what-else-goes-with-the-table · What else goes with a deleted table
-**When** a table is deleted, **the system shall** also delete its own copies of files added from a computer, SharePoint or Google Drive, its readings, each person's view of it, its watched folders and its instructions, at once and for good, as q.legal-review-table-delete-erases-added-files answers.
-- Status: unknown; open: q.legal-review-table-delete-erases-added-files.
-- Example legal-review-table.delete.x.what-goes-with-supplier-renewals: Given "Supplier renewals" has 30 rows uploaded from Grace's computer, 10 from a watched Google Drive folder, 2 instructions, a reading running on a new column, and Nina's own filters. When Matt deletes it. Then the reading stops, and the table's own copies of the 30 uploads and the 10 Drive files, its watched folder, instructions and Nina's view are deleted with it (the recommended answer of q.legal-review-table-delete-erases-added-files); the 10 files are still in the Google Drive folder, and the 30 still on Grace's computer; read back: a search of the app's files for those 30 uploads finds nothing kept for the table.
+**When** a table is deleted, **the system shall** also delete its own copies of files added from a computer, SharePoint or Google Drive, its readings (a running or waiting one is stopped), each person's view of it, its watched folders and its instructions, at once and for good, and leave the Repository's documents and the files in SharePoint and Google Drive where they are.
+- Status: decided.
+- Example legal-review-table.delete.x.what-goes-with-supplier-renewals: Given "Supplier renewals" has 30 rows uploaded from Grace's computer, 10 from a watched Google Drive folder, 2 instructions, a reading running on a new column, and Nina's own filters. When Matt deletes it. Then the reading stops, and the table's own copies of the 30 uploads and the 10 Drive files, its watched folder, instructions and Nina's view are deleted with it, at once; the 10 files are still in the Google Drive folder, and the 30 still on Grace's computer; read back: a search of the app's files for those 30 uploads finds nothing kept for the table.
 
 #### legal-review-table.delete.r.there-is-no-undo · No Undo after a delete
 **When** a table is deleted, **the system shall** offer no Undo, and no action shall bring the table back.
@@ -91,20 +92,20 @@ instructions) is q.legal-review-table-delete-erases-added-files. Nothing of it i
   - Rule [legal-review-table.delete.r.name-deleted-no-undo-table-leaves](../part-10-review-tables/legal-review-table/delete.md) · After a delete: the message, every list, its chats and its link (its words are above).
 - **legal-review-column.l.table** (legal-review-column → legal-review-table): **cascade**. Every column goes with the table, with its answers.
   - Rule [legal-review-table.delete.r.delete-name-deletes-table-answers-comments](../part-10-review-tables/legal-review-table/delete.md) · Delete table deletes the table, its answers, comments and history for everyone (its words are above).
-- **legal-review-instruction.l.table** (legal-review-instruction → legal-review-table): **unknown**. Whether the table's instructions go at once and for good (a template saved from it keeps its own copy).
-  - Not decided: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
-- **legal-review-reading.l.table** (legal-review-reading → legal-review-table): **unknown**. Whether a reading running or waiting on the table stops and goes with it.
-  - Not decided: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
+- **legal-review-instruction.l.table** (legal-review-instruction → legal-review-table): **cascade**. The table's instructions go at once and for good (a template saved from it keeps its own copy).
+  - Rule [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (its words are above).
+- **legal-review-reading.l.table** (legal-review-reading → legal-review-table): **cascade**. A reading running or waiting on the table stops and goes with it.
+  - Rule [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (its words are above).
 - **legal-review-row.l.table** (legal-review-row → legal-review-table): **cascade**. Every row goes with the table, with its answers, comments and history; its document stays where it came from.
   - Rule [legal-review-table.delete.r.delete-name-deletes-table-answers-comments](../part-10-review-tables/legal-review-table/delete.md) · Delete table deletes the table, its answers, comments and history for everyone (its words are above).
 - **legal-review-table.l.chat** (legal-review-table → legal-review-chat): **keep**. The chat stays in History; the table's place in it reads "This review table was deleted."; who reads it is legal-review-chat.r.a-deleted-tables-chat-is-read-by-the-people-who-had-it.
   - Rule [legal-review-table.delete.r.name-deleted-no-undo-table-leaves](../part-10-review-tables/legal-review-table/delete.md) · After a delete: the message, every list, its chats and its link (its words are above).
-  - Rule [legal-review-chat.r.a-deleted-tables-chat-is-read-by-the-people-who-had-it](../part-10-review-tables/legal-review-chat/00-about.md) (unknown; open: q.legal-review-chat-who-reads-a-deleted-tables-chat): **While** a chat held a review table that was deleted, **the system shall** let the people who could read the chat at the delete (the table's owner, its Edit and Review people and the Legal Admins of that moment) keep it in their History and read and send in it as before, with This review table was deleted. in the table's place; a Legal Admin made after the delete is not one of them, and anyone the chat's other tables let in keeps legal-review-chat.r.a-review-tables-chat-is-read-by-its-tables-people.
+  - Rule [legal-review-chat.r.a-deleted-tables-chat-is-read-by-the-people-who-had-it](../part-10-review-tables/legal-review-chat/00-about.md) (decided): **While** a chat held a review table that was deleted, **the system shall** let the people who could read the chat at the delete (the table's owner, its Edit and Review people and the Legal Admins of that moment) keep it in their History and read and send in it as before, with This review table was deleted. in the table's place; a Legal Admin made after the delete is not one of them, and anyone the chat's other tables let in keeps legal-review-chat.r.a-review-tables-chat-is-read-by-its-tables-people.
 - **legal-review-table.l.templates-used** (legal-review-table → legal-review-template): **keep**. Each template the table used stays as it was and can still be used.
-- **legal-review-view.l.table** (legal-review-view → legal-review-table): **unknown**. Whether each person's view of the table goes at once and for good.
-  - Not decided: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
-- **legal-review-watched-folder.l.table** (legal-review-watched-folder → legal-review-table): **unknown**. Whether the table's watched folders go at once and for good; the folder and its files stay in SharePoint or Google Drive either way.
-  - Not decided: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
+- **legal-review-view.l.table** (legal-review-view → legal-review-table): **cascade**. Each person's view of the table goes at once and for good.
+  - Rule [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (its words are above).
+- **legal-review-watched-folder.l.table** (legal-review-watched-folder → legal-review-table): **cascade**. The table's watched folders go at once and for good; the folder and its files stay in SharePoint or Google Drive.
+  - Rule [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (its words are above).
 
 ### Things that point at this legal-review-table, when it is deleted
 
@@ -131,10 +132,10 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
     - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
   - **legal-review-view.l.width-columns** (legal-review-view stores it at `widths` keys): **unknown**. Home: [legal-review-view.l.width-columns](../part-10-review-tables/legal-review-view/00-about.md).
     - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
-- **legal-review-instruction.l.table** (legal-review-instruction stores it at planned table id on the instruction): **unknown**. Home: [legal-review-instruction.l.table](../part-10-review-tables/legal-review-instruction/00-about.md).
-  - Not decided: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
-- **legal-review-reading.l.table** (legal-review-reading stores it at planned table id on the reading): **unknown**. Home: [legal-review-reading.l.table](../part-10-review-tables/legal-review-reading/00-about.md).
-  - Not decided: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
+- **legal-review-instruction.l.table** (legal-review-instruction stores it at planned table id on the instruction): **cascade**. Home: [legal-review-instruction.l.table](../part-10-review-tables/legal-review-instruction/00-about.md).
+  - Rule [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (its words are above).
+- **legal-review-reading.l.table** (legal-review-reading stores it at planned table id on the reading): **cascade**. Home: [legal-review-reading.l.table](../part-10-review-tables/legal-review-reading/00-about.md).
+  - Rule [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (its words are above).
 - **legal-review-row.l.table** (legal-review-row stores it at `tableId`): **cascade**. Home: [legal-review-row.l.table](../part-10-review-tables/legal-review-row/00-about.md).
   - Rule [legal-review-table.delete.r.delete-name-deletes-table-answers-comments](../part-10-review-tables/legal-review-table/delete.md) · Delete table deletes the table, its answers, comments and history for everyone (its words are above).
   - **legal-review-answer.l.row** (legal-review-answer stores it at planned row id on the answer): **cascade**. Home: [legal-review-answer.l.row](../part-10-review-tables/legal-review-answer/00-about.md).
@@ -142,10 +143,11 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
     - **legal-review-comment.l.answer** (legal-review-comment stores it at planned answer id on the thread): n/a, an answer is never deleted on its own; it goes with its row or column, and its threads go with it (legal-review-answer.keep.with-its-row-and-column).
   - **legal-review-reading.l.rows** (legal-review-reading stores it at planned `rows[]` row ids): **unknown**. Home: [legal-review-reading.l.rows](../part-10-review-tables/legal-review-reading/00-about.md).
     - Not decided: [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md). Open question: A column or a row a reading has not finished is removed while the reading runs. What happens to the reading?
-- **legal-review-view.l.table** (legal-review-view stores it at `tableId`): **unknown**. Home: [legal-review-view.l.table](../part-10-review-tables/legal-review-view/00-about.md).
-  - Not decided: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
-- **legal-review-watched-folder.l.table** (legal-review-watched-folder stores it at `tableId`): **unknown**. Home: [legal-review-watched-folder.l.table](../part-10-review-tables/legal-review-watched-folder/00-about.md).
-  - Not decided: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
+- **legal-review-view.l.table** (legal-review-view stores it at `tableId`): **cascade**. Home: [legal-review-view.l.table](../part-10-review-tables/legal-review-view/00-about.md).
+  - Rule [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (its words are above).
+- **legal-review-watched-folder.l.table** (legal-review-watched-folder stores it at `tableId`): **cascade**. Home: [legal-review-watched-folder.l.table](../part-10-review-tables/legal-review-watched-folder/00-about.md).
+  - Rule [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (its words are above).
+  - **legal-review-row.l.watched-folder** (legal-review-row stores it at `watchedFolderId`): n/a, a watched folder is never deleted by itself; it goes only with its table, and its rows with it.
 
 ## 4. People part way through
 
@@ -169,15 +171,15 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
+- **call-fails**: [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (decided).
 - **changed-while-open**: [legal-review-table.delete.x.grace-saves-after-the-delete](../part-10-review-tables/legal-review-table/delete.md). Given Grace has "Supplier renewals" open and is editing an answer; Matt deletes the table. When Grace saves her edit. Then nothing is written, and her page closes with "This review table was deleted.".
 - **confirm-first**: [legal-review-table.delete.r.asks-first-and-says-what-goes](../part-10-review-tables/legal-review-table/delete.md) · The dialog asks first (decided).
 - **copy**: n/a, a deleted table is gone; a copy made earlier by legal-review-table.duplicate is its own table and stays.
 - **deleted-link**: [legal-review-table.delete.x.grace-opens-the-link](../part-10-review-tables/legal-review-table/delete.md). Given Grace had a link to "Old NDAs" in a notice; Matt has deleted the table. When Grace opens the link. Then "This review table was deleted." shows in place of the table.
 - **empty-input**: n/a, Delete takes no input; it acts on the one table whose row ⋯ it is in.
-- **erase**: [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md). Open question: A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when?
+- **erase**: [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (decided).
 - **outside**: n/a, a delete sends nothing out and tells nobody; the documents in the Repository, SharePoint and Google Drive are not touched.
-- **part-done**: [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (unknown; open: q.legal-review-table-delete-erases-added-files).
+- **part-done**: [legal-review-table.delete.r.what-else-goes-with-the-table](../part-10-review-tables/legal-review-table/delete.md) · What else goes with a deleted table (decided).
 - **same-time**: [legal-review-table.delete.r.a-gone-table-refuses-what-an-open-page-sends](../part-10-review-tables/legal-review-table/delete.md) · A call that reaches a deleted table changes nothing (decided).
 - **server-check**: [legal-review-table.delete.r.owner-and-legal-admins-only](../part-10-review-tables/legal-review-table/delete.md) · Nobody else deletes, by any way (decided).
 - **time**: [legal-review-table.delete.r.there-is-no-undo](../part-10-review-tables/legal-review-table/delete.md) · No Undo after a delete (decided).
@@ -185,20 +187,19 @@ None: no history rule names this action.
 
 ## 8. Where the screen says something else
 
-- screen.review-delete-dialog.delete shows: Delete <name>? This deletes the table, its answers, comments and history for everyone. It can’t be undone. The documents stay where they came from. (Cancel · Delete table). What really happens: the table, its rows, columns, answers, comments and history go for everyone at once, with no Undo; documents stay in the Repository, SharePoint, Google Drive or on the computer; what else goes is q.legal-review-table-delete-erases-added-files, which the dialog does not name (rule [legal-review-table.delete.r.delete-name-deletes-table-answers-comments](../part-10-review-tables/legal-review-table/delete.md)).
+- screen.review-delete-dialog.delete shows: Delete <name>? This deletes the table, its answers, comments and history for everyone. It can’t be undone. The documents stay where they came from. (Cancel · Delete table). What really happens: the table, its rows, columns, answers, comments and history go for everyone at once, with no Undo; documents stay in the Repository, SharePoint, Google Drive or on the computer; everything else that is the table's own goes too (legal-review-table.delete.r.what-else-goes-with-the-table), which the dialog does not name (rule [legal-review-table.delete.r.delete-name-deletes-table-answers-comments](../part-10-review-tables/legal-review-table/delete.md)).
 - screen.review-delete-dialog.delete shows: <name> deleted.. What really happens: the table has left every list; its chats stay in History with "This review table was deleted." in its place; no Undo (rule [legal-review-table.delete.r.name-deleted-no-undo-table-leaves](../part-10-review-tables/legal-review-table/delete.md)).
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-chat.r.a-deleted-tables-chat-is-read-by-the-people-who-had-it](../part-10-review-tables/legal-review-chat/00-about.md) · Who reads a chat whose table was deleted (unknown; open: q.legal-review-chat-who-reads-a-deleted-tables-chat).
+- [legal-review-chat.r.a-deleted-tables-chat-is-read-by-the-people-who-had-it](../part-10-review-tables/legal-review-chat/00-about.md) · Who reads a chat whose table was deleted (decided).
 - [legal-review-column.remove.r.asks-first-and-says-what-goes](../part-10-review-tables/legal-review-column/remove.md) · Remove asks first and says what goes (decided).
 - [legal-review-column.remove.r.a-mention-becomes-plain-text](../part-10-review-tables/legal-review-column/remove.md) · A mention of a removed column becomes plain text (decided).
 - [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-chat-who-reads-a-deleted-tables-chat](../part-10-review-tables/legal-review-chat/00-about.md) (one-way door, open): A review table is deleted. Its chat stays in History (28.5), but the table's people are deleted with it. Who then reads and sends in the chat? If no answer: wait.
-- [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md) (one-way door, open): A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when? If no answer: wait.
+- [q.legal-review-table-delete-erases-added-files](../part-10-review-tables/legal-review-table/delete.md) (one-way door, answered): A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when? If no answer: wait.
 - [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md) (two-way door, open): A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? If no answer: the removed cells leave the reading and its total drops; the rest goes on.
 - [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md) (two-way door, open): A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views? If no answer: the column leaves every view: its width and hidden mark go, a sort on it is cleared back to the table's own order, and filter rules on it are dropped.
 

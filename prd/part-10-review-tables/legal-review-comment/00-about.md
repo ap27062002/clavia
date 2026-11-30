@@ -161,7 +161,7 @@ given:
 when: Sam comments on Brightline's Liability cap and mentions @Matt Rivera; Lena replies; Matt resolves the thread; Lena tries to edit Sam's comment; Roger deletes it
 then:
   - Sam's comment is added although Sam can do nothing else on the card; Matt, who is on the table, is mentioned and may read it
-  - (a mention by Sam of a Legal person without access waits on q.legal-review-comment-who-may-share-by-mention: legal-review-comment.add.x.lena-mentions-nadia)
+  - Sam's @ list holds only people with access: as View he is not shown a Legal person without access (legal-review-comment.add.x.lena-mentions-nadia)
   - Lena's reply is sent though Brightline is not her row
   - Matt resolves it
   - Lena has no Edit on Sam's comment, and a direct call from her is refused

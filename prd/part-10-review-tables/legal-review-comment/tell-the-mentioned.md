@@ -28,10 +28,10 @@ old_ids: []
 When a comment or a reply that @mentions people is sent (legal-review-comment.add, legal-review-comment.reply),
 each person mentioned is told: a notice in the app's bell, and an email. Only Legal people can be mentioned, and a
 Legal person without access is mentioned only once shared View before the comment is sent
-(legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view, who may is
-q.legal-review-comment-who-may-share-by-mention), so everyone told can open what they are told of. The bell and an email for the same event already exist in the book for signing
-events (legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email). What the notice says,
-and whether a person's notification switches cover it, are open. Nothing of it is built (`ours: no-code-yet`).
+(legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view: only the owner, Edit and
+Legal Admins may, and a View or Review person is not shown Legal people without access), so everyone told can open what they are told of. The bell and an email for the same event already exist in the book for signing
+events (legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email). What the notice says is
+legal-review-comment.tell-the-mentioned.r.what-the-notice-says; whether a person's notification switches cover it is open. Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
@@ -67,15 +67,17 @@ ears: event
 uses: [legal-review-comment.f.author, legal-review-comment.f.answer, legal-review-table.f.name]
 cases: [outside-value, outside-must-not-hold]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-review-comment-mention-notice-words]
+status: decided
+decision: dec.2026-11-30.a-mention-notice-holds-no-comment-words
+questions: []
 examples: [legal-review-comment.tell-the-mentioned.x.grace-and-nadia-are-told]
 sources:
+  - pm:request-2026-11-30-review-tables.md "No words (Rec.)"
   - pm:request-2026-11-30-review-tables.md "**Notices:** a mention notifies in the app and by email."
 ```
 
-The request gives no words for the notice or the email. The names in it come from the table, the row and the
+The request gives no words for the notice or the email; that it never holds the comment's words is the PM's
+answer to q.legal-review-comment-mention-notice-words. The names in it come from the table, the row and the
 column at the moment it is sent, and the person's email address from their platform user; nothing is fixed on
 one install.
 
@@ -115,7 +117,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "**Notices:** a mention notifies in the app and by email."
 ```
 
-The switches are ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets; the question sits on
+The PM left the switches question for later, so it stays open with nothing decided. The switches are ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets; the question sits on
 legal-review-row.tell-the-assignee and covers assignments, mentions and shares together.
 
 ## 3. Examples
@@ -206,8 +208,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "No words (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the notice says who mentioned them, the document, the column and the table, with a link to the comment, and never the comment's words. Carried by dec.2026-11-30.a-mention-notice-holds-no-comment-words
 ```
 
 One-way: it is a message to real people and decides what of a contract review leaves the app by email. Recommended

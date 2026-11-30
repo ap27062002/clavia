@@ -12,8 +12,8 @@ status: draft
 ## 1. What the list is
 The closed list of events an answer's History shows, one line per event; how the lines are laid out and
 ordered is legal-review-answer.r.line-per-event-newest-first-grouped. Each event is one history row of the
-answer, of one of these kinds; what a row copies, and where it is stored, is the answer's history row
-legal-review-answer.history.events and q.legal-review-answer-history-store-and-keep. The list is the
+answer, of one of these kinds; what a row copies, and how long it stays, is the answer's history row
+legal-review-answer.history.events, settled by dec.2026-11-30.answer-history-lives-as-long-as-the-answer. The list is the
 request's History table (20.3): sixteen events, which split into these twenty-seven lines, with the comment
 lines of 20.2 and the assignment lines of 24.4 among them. Restore this answer sits under every earlier
 value that differs from the current one (legal-review-answer.restore). The list ends with Column added to
@@ -58,6 +58,5 @@ listens to these rows and nothing is sent to anyone. Nothing of it is built (`ou
 | kind.legal-review-answer-event.undid-rerun | `undid-rerun` | undid the re-run and went back to <old> | planned | n/a: a history row calls nothing; it is written by legal-review-answer.reread, legal-review-answer.accept-rerun (legal-review-answer.history.events) | n/a: it names its answer, the person or Clavia and, where its words say, a clause, a column, a comment or a person, by id | no | n/a: no trigger listens to an answer's History | pm:request-2026-11-30-review-tables.md "undid the re-run and went back to <old>" |
 
 ## 3. Open questions
-None of its own: the list is the request's. Where the rows are stored and how long they stay is
-q.legal-review-answer-history-store-and-keep, and what an Undo writes is
-q.legal-review-answer-what-undo-writes-in-history, both on legal-review-answer.
+None of its own: the list is the request's. The rows stay as long as their answer (dec.2026-11-30.answer-history-lives-as-long-as-the-answer),
+and what an Undo writes is q.legal-review-answer-what-undo-writes-in-history, on legal-review-answer.

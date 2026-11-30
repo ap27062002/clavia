@@ -221,7 +221,7 @@ proof: none
 | legal-review-table.duplicate.k.time | time | n/a: the copy is made at once and its message has no Undo |
 | legal-review-table.duplicate.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-table.duplicate.k.empty-input | empty-input | n/a: Duplicate takes no input; a table with no rows or no columns is copied as it is |
-| legal-review-table.duplicate.k.deleted-link | deleted-link | q.legal-review-row-repository-document-gone |
+| legal-review-table.duplicate.k.deleted-link | deleted-link | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
 | legal-review-table.duplicate.k.part-done | part-done | q.legal-review-table-duplicate-stops-part-way |
 | legal-review-table.duplicate.k.call-fails | call-fails | q.legal-review-table-duplicate-stops-part-way |
 | legal-review-table.duplicate.k.archived | archived | q.legal-review-table-duplicate-an-archived-table |

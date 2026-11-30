@@ -8,7 +8,7 @@ feature: feat.review-table-share-and-export.scope.share-tab
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-share-box.done]
 started_by: [legal-review-comment.add, legal-review-row.assign, legal-review-row.assign-from-chat]
-touches: [legal-review-table.l.people, legal-review-row.l.assignee]
+touches: [legal-review-table.l.people, legal-review-row.l.assignee, legal-review-view.l.person, legal-review-view.l.filter-people]
 writes_fields: [legal-review-table.f.people, legal-review-table.f.general-access, legal-review-table.f.last-updated]
 writes_history: []
 edits_kinds: []
@@ -211,6 +211,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "their comments and review work stay."
 ```
 
+Their view of the table, and the Assigned to rules naming them in others' views, are erased too (legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them).
+
 #### legal-review-table.share.r.removing-a-review-person-unassigns-their-rows · Removing a Review person unassigns their rows
 **When** Done saves the removal of a Review person, **the system shall** unassign every row assigned to them (legal-review-row.unassign), leaving their edits, verifications and comments.
 
@@ -403,6 +405,8 @@ proof: none
 |---|---|---|---|---|---|---|
 | legal-review-table.share~legal-review-table.l.people | legal-review-table.l.people | keep | the people and teams saved by Done have the table on their lists with their roles; a person removed loses it at once | legal-review-table.share.r.done-saves-people-roles-and-general-access | decided | see legal-review-table.share.r.done-saves-people-roles-and-general-access |
 | legal-review-table.share~legal-review-row.l.assignee | legal-review-row.l.assignee | clear | a removed Review person's rows are unassigned; their work on the rows stays | legal-review-table.share.r.removing-a-review-person-unassigns-their-rows | decided | see legal-review-table.share.r.removing-a-review-person-unassigns-their-rows |
+| legal-review-table.share~legal-review-view.l.person | legal-review-view.l.person | cascade | a removed person's own view of the table (wrap, widths, hidden columns, sort, filters) is erased at once | legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them | decided | see legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
+| legal-review-table.share~legal-review-view.l.filter-people | legal-review-view.l.filter-people | clear | each Assigned to rule naming the removed person is taken out of every other person's view of the table; their other rules stay | legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them | decided | see legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |

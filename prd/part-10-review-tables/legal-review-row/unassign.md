@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-table]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-row.unassign.r.the-person-is-not-told -> legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email]
 ---
 
 # Take review table rows back from the person they are assigned to
@@ -28,7 +28,8 @@ old_ids: []
 In the assign menu, **Unassign** takes the rows from the person they are assigned to, one row or many.
 The owner, an Edit person or a Legal Admin does it; so does removing a Review person from the table
 (legal-review-table.share) and a confirmed chat ask (legal-review-row.assign-from-chat). The person's
-edits, verifications and comments on those rows stay. "Assignment removed." follows with Undo.
+edits, verifications and comments on those rows stay, and they are told in the app and by email.
+"Assignment removed." follows with Undo.
 Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -110,29 +111,39 @@ sources:
   - pm:request-2026-11-30-review-tables.md "All with Undo."
 ```
 
-#### legal-review-row.unassign.r.the-person-is-not-told · The person whose rows are taken back is not told
-**When** rows are unassigned, **the system shall** send the person no notice and no email; their rows leave their progress line and review mode's queue live.
+#### legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email · The person whose rows are taken back is told in the app and by email
+**When** rows are unassigned, **the system shall** tell the person who had them, in the app at once and by email straight away, with legal-review-row.unassign.t.unassigned-n-of-your-rows and a link that opens the table, holding nothing more: never a document's name or words, an answer or a comment; their rows leave their progress line and review mode's queue live.
 
 ```rule
-id: legal-review-row.unassign.r.the-person-is-not-told
+id: legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email
 ears: event
-uses: [legal-review-row.f.assignee, legal-review-table.r.changes-by-others-show-live]
-cases: [outside]
+uses: [legal-review-row.f.assignee, legal-review-table.f.name, legal-review-table.r.changes-by-others-show-live, legal-review-row.tell-the-assignee.r.in-the-app-at-once-in-the-digest-and-by-email]
+cases: [outside, outside-value, outside-must-not-hold]
 states: [legal-review-row.s.assigned]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-unassign-tells-the-person]
+status: decided
+decision: dec.2026-11-30.unassigning-tells-the-person-in-the-app-and-by-email
+questions: []
 examples: [legal-review-row.unassign.x.matt-takes-back-nina-rows]
 sources:
+  - pm:request-2026-11-30-review-tables.md "App and email"
   - pm:request-2026-11-30-review-tables.md "Changes by others — answers read, edited, verified, flagged; comments; columns and documents added or removed; assignments; sharing — show **live**, without reloading."
 ```
+
+Hitansh Chandra chose this over the recommended option (no notice or email). The request gives no words for
+the notice; legal-review-row.unassign.t.unassigned-n-of-your-rows follows the assignment notice's words
+(legal-review-row.tell-the-assignee.t.assigned-you-n-rows) and holds as little. It goes to the person in the bell
+as the assignment notice does; an unassign is not a digest line. It holds whatever starts the unassign: a Review
+person removed from the table (legal-review-table.share.r.removing-a-review-person-unassigns-their-rows) is told
+of the rows taken back, though the removal itself tells them nothing; the link then shows the table's own message
+(legal-review-table.r.losing-access-closes-the-table-with-its-message). Whether the Undo of the unassign also takes back
+the notice follows the assign's own open question (q.legal-review-row-assign-undo).
 
 ## 3. Examples
 
 ```example
 id: legal-review-row.unassign.x.matt-takes-back-nina-rows
-rules: [legal-review-row.unassign.r.unassign-for-the-rows-that-are-assigned, legal-review-row.unassign.r.their-edits-verifications-and-comments-stay, legal-review-row.unassign.r.only-who-may-assign-unassigns, legal-review-row.unassign.r.undo-gives-the-rows-back-to-them, legal-review-row.unassign.r.the-person-is-not-told]
+rules: [legal-review-row.unassign.r.unassign-for-the-rows-that-are-assigned, legal-review-row.unassign.r.their-edits-verifications-and-comments-stay, legal-review-row.unassign.r.only-who-may-assign-unassigns, legal-review-row.unassign.r.undo-gives-the-rows-back-to-them, legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email]
 case: in-progress
 states: [legal-review-row.s.assigned]
 given:
@@ -141,7 +152,8 @@ when: Matt, who has Edit, ticks both rows, opens Assign and picks Unassign
 then:
   - neither row has an assignee; "Assignment removed." shows with Undo
   - the 2 verifications and the flag stay, by Nina; each answer's History says Matt removed the assignment
-  - Nina is sent nothing; her grid now says "No rows are assigned to you yet."
+  - Nina's bell shows "Matt Cole unassigned 2 of your rows in Supplier renewals." at once, and the same email reaches her straight away, with a link to the table and no document's name or answer
+  - her grid now says "No rows are assigned to you yet."
   - read back: Nina reopens the table and has no rows; Grace sees row 2's answers still Verified by Nina
 proof: none
 ```
@@ -178,7 +190,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-row.unassign~legal-review-row.l.assignee | legal-review-row.l.assignee | keep | the person's user record and their role on the table are not touched; only the rows' link to them is cleared | legal-review-row.unassign.r.their-edits-verifications-and-comments-stay | decided | see legal-review-row.unassign.r.their-edits-verifications-and-comments-stay |
+| legal-review-row.unassign~legal-review-row.l.assignee | legal-review-row.l.assignee | keep | the person's user record and their role on the table are not touched; only the rows' link to them is cleared, and they are told in the app and by email (legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email) | legal-review-row.unassign.r.their-edits-verifications-and-comments-stay | decided | see legal-review-row.unassign.r.their-edits-verifications-and-comments-stay |
 | legal-review-row.unassign~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading running or waiting over the rows goes on | legal-review-row.unassign.r.their-edits-verifications-and-comments-stay | decided | see legal-review-row.unassign.r.their-edits-verifications-and-comments-stay |
 
 ## 5. People part way through
@@ -191,7 +203,9 @@ proof: none
 |---|---|---|
 | legal-review-row.unassign.k.same-time | same-time | legal-review-row.assign.r.two-assigns-at-once |
 | legal-review-row.unassign.k.copy | copy | n/a: a duplicate copies no assignment (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments) |
-| legal-review-row.unassign.k.outside | outside | legal-review-row.unassign.r.the-person-is-not-told |
+| legal-review-row.unassign.k.outside | outside | legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email |
+| legal-review-row.unassign.k.outside-value | outside-value | legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email |
+| legal-review-row.unassign.k.outside-must-not-hold | outside-must-not-hold | legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email |
 | legal-review-row.unassign.k.who-may | who-may | legal-review-row.unassign.r.only-who-may-assign-unassigns |
 | legal-review-row.unassign.k.server-check | server-check | legal-review-row.unassign.r.only-who-may-assign-unassigns |
 | legal-review-row.unassign.k.time | time | legal-review-row.unassign.r.undo-gives-the-rows-back-to-them |
@@ -204,13 +218,14 @@ proof: none
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
+| legal-review-row.unassign.t.unassigned-n-of-your-rows | screen.review-assign-menu.unassign | <name> unassigned N of your rows in <table>. with a link | the rows are no longer the person's to review; the link opens the table; the same words come in the app and in the email | legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email | n/a: no code yet |
 | legal-review-row.unassign.t.assignment-removed | screen.review-assign-menu.unassign | Assignment removed. Undo | the rows have no assignee; the person's work on them stays; Undo (screen.review-toast.undo) within 10 seconds gives them back | legal-review-row.unassign.r.unassign-for-the-rows-that-are-assigned | n/a: no code yet |
 
 ## 8. Open questions
 
 ```question
 id: q.legal-review-row-unassign-tells-the-person
-blocks: [legal-review-row.unassign.r.the-person-is-not-told]
+blocks: [legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email]
 ask: Rows are taken back from the person they were assigned to. Is that person told?
 options: [no: their rows leave their grid and counts live, with no notice or email | yes: in the app only | yes: in the app and by email]
 recommended: no: their rows leave their grid and counts live, with no notice or email
@@ -218,6 +233,6 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "App and email": Hitansh Chandra, 2026-11-30, the third option, not the recommended one; the person whose rows are taken back is told in the app and by email. Carried by dec.2026-11-30.unassigning-tells-the-person-in-the-app-and-by-email
 ```

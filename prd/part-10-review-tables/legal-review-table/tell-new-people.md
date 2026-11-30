@@ -27,7 +27,8 @@ old_ids: []
 ## 1. What it does
 After Done in Share saves the table's people (legal-review-table.share), each person newly added is told
 in the app and by email: "<name> shared <table> with you.", with a link that opens the table. People
-already on the table are not told again, a role change tells nobody, and a person removed is not told.
+already on the table are not told again, a role change tells nobody, and a person removed is not told of the removal (a Review person
+whose rows it unassigns is told of those rows, legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email).
 The prototype told everyone again; that fault is not copied. Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -64,11 +65,12 @@ ears: event
 uses: [legal-review-table.f.people]
 cases: [who-receives]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-review-table-team-members-told]
+status: decided
+decision: dec.2026-11-30.a-team-added-tells-each-new-member
+questions: []
 examples: [legal-review-table.tell-new-people.x.commercial-legal-added]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Each new member (Rec.)"
   - pm:request-2026-11-30-review-tables.md "**Only people newly added** are told: in the app and by email,"
 ```
 
@@ -81,16 +83,17 @@ ears: event
 uses: [legal-review-table.f.name, legal-review-table.c.may-see]
 cases: [outside-value, outside-must-not-hold]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-review-table-share-notice-holds]
+status: decided
+decision: dec.2026-11-30.the-share-notice-holds-just-a-link
+questions: []
 examples: [legal-review-table.tell-new-people.x.nina-and-omar-are-told]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Just a link (Rec.)"
   - pm:request-2026-11-30-review-tables.md "shared <table> with you."
 ```
 
-The request gives the words; that the email holds nothing more is ours and waits on
-q.legal-review-table-share-notice-holds, as an email to a person is a one-way door.
+The request gives the words; that the email holds nothing more than a link is the PM's answer to
+q.legal-review-table-share-notice-holds.
 
 ## 3. Examples
 
@@ -178,8 +181,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Each new member (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; each person of the team who was not already on the table is told once. Carried by dec.2026-11-30.a-team-added-tells-each-new-member
 ```
 
 ```question
@@ -192,6 +195,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Just a link (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the notice and its email hold the words and a link that opens the table for that person, never an answer, a document's name, a comment or the table's other people. Carried by dec.2026-11-30.the-share-notice-holds-just-a-link
 ```

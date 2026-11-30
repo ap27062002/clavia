@@ -150,7 +150,7 @@ None.
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
 | legal-repository-import.l.document | legal-repository-import | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
-| legal-review-row.l.repository-document | legal-review-row | id only | unknown q.legal-review-row-repository-document-gone | n/a: a Repository document has no archive | n/a: Repository documents are never merged |
+| legal-review-row.l.repository-document | legal-review-row | id only | keep legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | n/a: a Repository document has no archive | n/a: Repository documents are never merged |
 
 Actions of other things that change links this thing holds:
 
@@ -274,7 +274,7 @@ Actions of other things that change links this thing holds:
 | ripple row | answer | rule |
 |---|---|---|
 | legal-review-table.archive~legal-review-instruction.l.table | keep | legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it |
-| legal-review-table.delete~legal-review-instruction.l.table | unknown | q.legal-review-table-delete-erases-added-files |
+| legal-review-table.delete~legal-review-instruction.l.table | cascade | legal-review-table.delete.r.what-else-goes-with-the-table |
 | legal-review-table.duplicate~legal-review-instruction.l.table | copy | legal-review-table.duplicate.r.what-is-copied-and-what-is-not |
 
 ## legal-review-reading
@@ -310,7 +310,7 @@ Actions of other things that change links this thing holds:
 | legal-review-row.unassign~legal-review-reading.l.rows | keep | legal-review-row.unassign.r.their-edits-verifications-and-comments-stay |
 | legal-review-row.upload-a-better-copy~legal-review-reading.l.rows | keep | legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text |
 | legal-review-table.archive~legal-review-reading.l.table | unknown | q.legal-review-reading-when-the-table-is-archived |
-| legal-review-table.delete~legal-review-reading.l.table | unknown | q.legal-review-table-delete-erases-added-files |
+| legal-review-table.delete~legal-review-reading.l.table | cascade | legal-review-table.delete.r.what-else-goes-with-the-table |
 
 ## legal-review-row
 | link | held by | depends on | if deleted | if archived | if merged |
@@ -322,8 +322,8 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
-| legal-repository-document.delete~legal-review-row.l.repository-document | unknown | q.legal-review-row-repository-document-gone |
-| legal-repository-document.erase-after-retention~legal-review-row.l.repository-document | unknown | q.legal-review-row-repository-document-gone |
+| legal-repository-document.delete~legal-review-row.l.repository-document | keep | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
+| legal-repository-document.erase-after-retention~legal-review-row.l.repository-document | keep | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
 | legal-review-table.archive~legal-review-row.l.table | keep | legal-review-table.archive.r.keeps-answers-comments-history-sharing |
 | legal-review-table.delete~legal-review-row.l.table | cascade | legal-review-table.delete.r.delete-name-deletes-table-answers-comments |
 | legal-review-table.duplicate~legal-review-row.l.assignee | clear | legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments |
@@ -367,11 +367,11 @@ Actions that reach people in this thing's part-way states:
 | canvas.l.review-table | canvas | id only | keep legal-review-table.delete.r.name-deleted-no-undo-table-leaves | keep legal-review-table.archive.r.leaves-everyone-else-list-link-place | n/a: review tables are never merged; no review-table action folds two into one |
 | legal-review-chat.l.open-table | legal-review-chat | id only | keep legal-review-table.delete.r.name-deleted-no-undo-table-leaves | keep legal-review-table.archive.r.leaves-everyone-else-list-link-place | n/a: tables are never merged |
 | legal-review-column.l.table | legal-review-column | id only | cascade legal-review-table.delete.r.delete-name-deletes-table-answers-comments | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing | n/a: tables are never merged |
-| legal-review-instruction.l.table | legal-review-instruction | id only | unknown q.legal-review-table-delete-erases-added-files | keep legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | n/a: tables are never merged |
-| legal-review-reading.l.table | legal-review-reading | id only | unknown q.legal-review-table-delete-erases-added-files | unknown q.legal-review-reading-when-the-table-is-archived | n/a: tables are never merged |
+| legal-review-instruction.l.table | legal-review-instruction | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | n/a: tables are never merged |
+| legal-review-reading.l.table | legal-review-reading | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | unknown q.legal-review-reading-when-the-table-is-archived | n/a: tables are never merged |
 | legal-review-row.l.table | legal-review-row | id only | cascade legal-review-table.delete.r.delete-name-deletes-table-answers-comments | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing | n/a: tables are never merged |
-| legal-review-view.l.table | legal-review-view | id only | unknown q.legal-review-table-delete-erases-added-files | keep legal-review-view.r.settings-kept-per-person-per-table | n/a: tables are never merged |
-| legal-review-watched-folder.l.table | legal-review-watched-folder | id only | unknown q.legal-review-table-delete-erases-added-files | keep legal-review-table.archive.r.stops-watching-folders | n/a: tables are never merged |
+| legal-review-view.l.table | legal-review-view | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-view.r.settings-kept-per-person-per-table | n/a: tables are never merged |
+| legal-review-watched-folder.l.table | legal-review-watched-folder | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-table.archive.r.stops-watching-folders | n/a: tables are never merged |
 
 Actions of other things that change links this thing holds:
 
@@ -419,10 +419,12 @@ Actions of other things that change links this thing holds:
 | legal-review-column.remove~legal-review-view.l.sort-column | unknown | q.legal-review-view-a-removed-column |
 | legal-review-column.remove~legal-review-view.l.width-columns | unknown | q.legal-review-view-a-removed-column |
 | legal-review-table.archive~legal-review-view.l.table | keep | legal-review-view.r.settings-kept-per-person-per-table |
-| legal-review-table.delete~legal-review-view.l.table | unknown | q.legal-review-table-delete-erases-added-files |
+| legal-review-table.delete~legal-review-view.l.table | cascade | legal-review-table.delete.r.what-else-goes-with-the-table |
 | legal-review-table.duplicate~legal-review-view.l.filter-columns | unknown | q.legal-review-view-on-duplicate |
 | legal-review-table.duplicate~legal-review-view.l.sort-column | unknown | q.legal-review-view-on-duplicate |
 | legal-review-table.duplicate~legal-review-view.l.table | unknown | q.legal-review-view-on-duplicate |
+| legal-review-table.share~legal-review-view.l.filter-people | clear | legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
+| legal-review-table.share~legal-review-view.l.person | cascade | legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
 
 ## legal-review-watched-folder
 | link | held by | depends on | if deleted | if archived | if merged |
@@ -435,7 +437,7 @@ Actions of other things that change links this thing holds:
 |---|---|---|
 | legal-review-row.add-from-a-folder-service~legal-review-watched-folder.l.table | keep | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
 | legal-review-table.archive~legal-review-watched-folder.l.table | keep | legal-review-table.archive.r.stops-watching-folders |
-| legal-review-table.delete~legal-review-watched-folder.l.table | unknown | q.legal-review-table-delete-erases-added-files |
+| legal-review-table.delete~legal-review-watched-folder.l.table | cascade | legal-review-table.delete.r.what-else-goes-with-the-table |
 | legal-review-table.duplicate~legal-review-watched-folder.l.table | unknown | q.legal-review-watched-folder-on-duplicate |
 | legal-review-table.restore~legal-review-watched-folder.l.table | keep | legal-review-table.restore.r.table-active-again-everyone-gets-role |
 

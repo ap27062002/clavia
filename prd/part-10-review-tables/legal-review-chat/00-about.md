@@ -178,18 +178,19 @@ uses: [legal-review-chat.f.tables, legal-review-table.f.people, legal-review-tab
 cases: [who-may, deleted-link]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-chat-who-reads-a-deleted-tables-chat]
+status: decided
+decision: dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it
+questions: []
 examples: [legal-review-chat.x.matt-reloads-history-after-the-delete]
 remembers: the people who could read the chat when its table was deleted (the owner, the Edit and Review people and the Legal Admins of that moment), a list kept on the conversation at the delete, until the conversation is deleted
 sources:
+  - pm:request-2026-11-30-review-tables.md "Everyone who had it (Rec.)"
   - pm:request-2026-11-30-review-tables.md "The table leaves every list. Its chats stay in History, with the table replaced by"
   - pm:request-2026-11-30-review-tables.md "- **Deleted:** the chat stays, the table is replaced by "
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-chat-who-reads-a-deleted-tables-chat. The
-request says the chat stays in History but not in whose: the delete erases the table with its people
+Everyone who had the chat keeps it: the PM took the recommended answer of
+q.legal-review-chat-who-reads-a-deleted-tables-chat. The request says the chat stays in History but not in whose: the delete erases the table with its people
 (legal-review-table.delete.r.delete-name-deletes-table-answers-comments), so with no list kept the chat would
 fall back to part-1's chat-thread.r.only-the-starter-may-read-it. Templates settled the same case this way
 (dec.2026-11-27.a-deleted-templates-chat-stays-with-its-people).
@@ -203,8 +204,8 @@ given:
   - Grace made Supplier MSAs in a chat; Matt has Edit and Priya Review on it; the chat holds no other table
 when: Roger, a Legal Admin, deletes Supplier MSAs, and Matt reloads History
 then:
-  - waits on q.legal-review-chat-who-reads-a-deleted-tables-chat; with the recommended answer the chat is still in Matt's and Priya's History, the table's place reads This review table was deleted., and Matt may send in it
-  - read back: with the recommended answer, a Legal Admin made the next day does not find the chat
+  - the chat is still in Matt's and Priya's History, the table's place reads This review table was deleted., and Matt may send in it
+  - read back: a Legal Admin made the next day does not find the chat
 proof: none
 ```
 #### legal-review-chat.r.chat-shows-those-people-history-navigation · The chat is in each of those people's History
@@ -385,8 +386,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Everyone who had it (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the people who could read the chat at the delete (owner, Edit, Review and the Legal Admins of that moment) are kept as a list on the chat and read and send as before. Carried by dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it
 ```
 
 One-way: it decides who can read a chat, a permission and privacy question, and what is kept after a delete.

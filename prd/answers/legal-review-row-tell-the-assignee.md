@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** the action Assign review table rows to a person to review; the action Assign or unassign review table rows by asking Clavia in its chat.
-- **Its own rules:** 6 (3 decided, 3 unknown).
+- **Its own rules:** 6 (5 decided, 1 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.assignee → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -25,7 +25,7 @@ person is told three ways: in the app at once, in their daily digest, and by ema
 "<name> assigned you N rows in <table>.", with a link that opens the table filtered to their rows. The
 digest's review-table section is part-4's (legal-request.send-daily-digest.r.a-section-for-review-table-rows).
 Whether a person's notification switches cover these notices is open
-(q.legal-review-notices-and-the-switches). Nothing of it is built (`ours: no-code-yet`).
+(q.legal-review-notices-and-the-switches); the PM will cover it later, and nothing about it is decided here. Nothing of it is built (`ours: no-code-yet`).
 
 (from [part-10-review-tables/legal-review-row/tell-the-assignee.md](../part-10-review-tables/legal-review-row/tell-the-assignee.md))
 
@@ -54,14 +54,14 @@ Whether a person's notification switches cover these notices is open
 - Status: unknown; open: q.legal-review-notices-and-the-switches.
 - Example legal-review-row.tell-the-assignee.x.matt-turned-the-digest-off: Given Matt turned his daily digest off and left the assignment message on. When Grace assigns him 3 rows. Then Matt is told in the app and by email; no digest goes to him; read back: the next morning Matt has no digest email.
 
-#### legal-review-row.tell-the-assignee.r.assigning-yourself-tells-no-one · Assigning rows to yourself sends no notice
-**When** a person assigns rows to themselves, **the system shall** send no notice, digest line or email.
-- Status: unknown; open: q.legal-review-row-assigning-yourself.
-- Example legal-review-row.tell-the-assignee.x.grace-takes-rows-herself: Given Grace owns "Supplier renewals". When she assigns rows 1 to 3 to herself. Then she gets no notice, digest line or email for it; read back: her bell has no new notice.
+#### legal-review-row.tell-the-assignee.r.assigning-yourself-tells-you-as-anyone · Assigning rows to yourself tells you as it tells anyone
+**When** a person assigns rows to themselves, **the system shall** send them the notice in the app, the email and the digest line, as for anyone given rows.
+- Status: decided.
+- Example legal-review-row.tell-the-assignee.x.grace-takes-rows-herself: Given Grace owns "Supplier renewals"; her notification switches are on. When she assigns rows 1 to 3 to herself. Then her bell shows "Grace Lee assigned you 3 rows in Supplier renewals." and the same email reaches her straight away; her next daily digest lists them in its review-table section; read back: Grace clicks the notice and the table opens showing only rows 1 to 3.
 
 #### legal-review-row.tell-the-assignee.r.each-assign-tells-once · Each assign tells the person once
 **When** two assigns give one person rows close together, or one assign is sent twice, **the system shall** tell the person once for each assign that landed, each naming its own rows, and never twice for one assign.
-- Status: unknown; open: q.legal-review-row-assign-notices-at-once.
+- Status: decided.
 - Example legal-review-row.tell-the-assignee.x.two-assigns-a-minute-apart: Given Grace and Matt each assign rows of "Supplier renewals" to Nina a minute apart, 2 rows and 3 rows. When both assigns land. Then Nina gets two notices and two emails, one for 2 rows by Grace and one for 3 rows by Matt; read back: her bell holds exactly those two notices.
 
 ## 3. What happens to linked things
@@ -98,7 +98,7 @@ None: no history rule names this action.
 - **outside-must-not-hold**: [legal-review-row.tell-the-assignee.r.the-notice-holds-who-how-many-and-the-table](../part-10-review-tables/legal-review-row/tell-the-assignee.md) · The notice holds who assigned, how many rows, the table and a link (decided).
 - **outside-value**: [legal-review-row.tell-the-assignee.r.the-notice-holds-who-how-many-and-the-table](../part-10-review-tables/legal-review-row/tell-the-assignee.md) · The notice holds who assigned, how many rows, the table and a link (decided).
 - **read-cap**: n/a, it reads only the one table, for its name and link.
-- **same-time**: [legal-review-row.tell-the-assignee.r.each-assign-tells-once](../part-10-review-tables/legal-review-row/tell-the-assignee.md) · Each assign tells the person once (unknown; open: q.legal-review-row-assign-notices-at-once).
+- **same-time**: [legal-review-row.tell-the-assignee.r.each-assign-tells-once](../part-10-review-tables/legal-review-row/tell-the-assignee.md) · Each assign tells the person once (decided).
 - **server-check**: [legal-review-row.assign.r.owner-edit-legal-admins-assign-review](../part-10-review-tables/legal-review-row/assign.md) · Only the owner, Edit and Legal Admins assign (decided).
 - **time**: [q.legal-review-row-assign-undo](../part-10-review-tables/legal-review-row/assign.md). Open question: An assign is undone within its 10 seconds. Does Undo also take back the Review the assign gave, and the notice already sent?
 - **who-may**: n/a, no person starts it; it runs after an assign, which checks who may assign (legal-review-row.assign.r.owner-edit-legal-admins-assign-review).
@@ -115,8 +115,8 @@ None: no history rule names this action.
 ## 10. Open questions on the way
 
 - [q.legal-review-notices-and-the-switches](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, open): Do a person's notification switches cover review-table notices (assignment, mention, share)? If no answer: wait.
-- [q.legal-review-row-assign-notices-at-once](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, open): A person is given rows by two assigns close together, or one assign's call is sent twice. How many notices and emails do they get? If no answer: wait.
-- [q.legal-review-row-assigning-yourself](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, open): A person assigns rows to themselves. Are they sent the notice, the email and the digest line? If no answer: wait.
+- [q.legal-review-row-assign-notices-at-once](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, answered): A person is given rows by two assigns close together, or one assign's call is sent twice. How many notices and emails do they get? If no answer: wait.
+- [q.legal-review-row-assigning-yourself](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, answered): A person assigns rows to themselves. Are they sent the notice, the email and the digest line? If no answer: wait.
 - [q.legal-review-row-assign-undo](../part-10-review-tables/legal-review-row/assign.md) (two-way door, open): An assign is undone within its 10 seconds. Does Undo also take back the Review the assign gave, and the notice already sent? If no answer: the rows go back to who had them, the Review given is taken back, and the History says so; the email already sent stays sent.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

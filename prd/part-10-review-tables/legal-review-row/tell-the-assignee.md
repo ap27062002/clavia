@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-table]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-row.tell-the-assignee.r.assigning-yourself-tells-no-one -> legal-review-row.tell-the-assignee.r.assigning-yourself-tells-you-as-anyone]
 ---
 
 # Tell a person they have been given review table rows
@@ -30,7 +30,7 @@ person is told three ways: in the app at once, in their daily digest, and by ema
 "<name> assigned you N rows in <table>.", with a link that opens the table filtered to their rows. The
 digest's review-table section is part-4's (legal-request.send-daily-digest.r.a-section-for-review-table-rows).
 Whether a person's notification switches cover these notices is open
-(q.legal-review-notices-and-the-switches). Nothing of it is built (`ours: no-code-yet`).
+(q.legal-review-notices-and-the-switches); the PM will cover it later, and nothing about it is decided here. Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
@@ -115,23 +115,25 @@ sources:
   - pm:request-2026-11-30-review-tables.md "The person is told **in the app at once, in their daily digest, and by email straight away**:"
 ```
 
-#### legal-review-row.tell-the-assignee.r.assigning-yourself-tells-no-one · Assigning rows to yourself sends no notice
-**When** a person assigns rows to themselves, **the system shall** send no notice, digest line or email.
+#### legal-review-row.tell-the-assignee.r.assigning-yourself-tells-you-as-anyone · Assigning rows to yourself tells you as it tells anyone
+**When** a person assigns rows to themselves, **the system shall** send them the notice in the app, the email and the digest line, as for anyone given rows.
 
 ```rule
-id: legal-review-row.tell-the-assignee.r.assigning-yourself-tells-no-one
+id: legal-review-row.tell-the-assignee.r.assigning-yourself-tells-you-as-anyone
 ears: event
 uses: [legal-review-row.f.assignee]
 cases: [who-receives]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-assigning-yourself]
+status: decided
+decision: dec.2026-11-30.assigning-yourself-tells-you-as-anyone
+questions: []
 examples: [legal-review-row.tell-the-assignee.x.grace-takes-rows-herself]
 sources:
-  - pm:request-2026-11-30-review-tables.md "The person is told"
+  - pm:request-2026-11-30-review-tables.md "Yes, as anyone"
 ```
+
+Hitansh Chandra chose this over the recommended option (nothing sent to the person who assigned themselves).
 
 #### legal-review-row.tell-the-assignee.r.each-assign-tells-once · Each assign tells the person once
 **When** two assigns give one person rows close together, or one assign is sent twice, **the system shall** tell the person once for each assign that landed, each naming its own rows, and never twice for one assign.
@@ -143,11 +145,12 @@ uses: [legal-review-row.f.assignee]
 cases: [same-time]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-assign-notices-at-once]
+status: decided
+decision: dec.2026-11-30.each-assign-tells-once
+questions: []
 examples: [legal-review-row.tell-the-assignee.x.two-assigns-a-minute-apart]
 sources:
+  - pm:request-2026-11-30-review-tables.md "One per assign (Rec.)"
   - pm:request-2026-11-30-review-tables.md "The person is told **in the app at once, in their daily digest, and by email straight away**:"
 ```
 
@@ -199,15 +202,16 @@ proof: none
 
 ```example
 id: legal-review-row.tell-the-assignee.x.grace-takes-rows-herself
-rules: [legal-review-row.tell-the-assignee.r.assigning-yourself-tells-no-one]
+rules: [legal-review-row.tell-the-assignee.r.assigning-yourself-tells-you-as-anyone]
 case: who-receives
 states: []
 given:
-  - Grace owns "Supplier renewals"
+  - Grace owns "Supplier renewals"; her notification switches are on
 when: she assigns rows 1 to 3 to herself
 then:
-  - she gets no notice, digest line or email for it
-  - read back: her bell has no new notice
+  - her bell shows "Grace Lee assigned you 3 rows in Supplier renewals." and the same email reaches her straight away
+  - her next daily digest lists them in its review-table section
+  - read back: Grace clicks the notice and the table opens showing only rows 1 to 3
 proof: none
 ```
 
@@ -284,12 +288,13 @@ door: one-way
 level: main
 who: [product]
 status: open
+seen: pm:request-2026-11-30-review-tables.md "This part we would cover later"
 answer: none
 ```
 
 ```question
 id: q.legal-review-row-assigning-yourself
-blocks: [legal-review-row.tell-the-assignee.r.assigning-yourself-tells-no-one]
+blocks: [legal-review-row.tell-the-assignee.r.assigning-yourself-tells-you-as-anyone]
 ask: A person assigns rows to themselves. Are they sent the notice, the email and the digest line?
 options: [no: nothing is sent to the person who assigned themselves | yes: as for anyone]
 recommended: no: nothing is sent to the person who assigned themselves
@@ -297,8 +302,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, as anyone": Hitansh Chandra, 2026-11-30, the second option, not the recommended one; the person who assigned themselves is sent the notice, the email and the digest line as anyone is. Carried by dec.2026-11-30.assigning-yourself-tells-you-as-anyone
 ```
 
 ```question
@@ -311,6 +316,6 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: [engineering, product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "One per assign (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; one notice and one email for each assign that landed, never two for one assign. Carried by dec.2026-11-30.each-assign-tells-once
 ```

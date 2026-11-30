@@ -69,7 +69,7 @@ says what it does to such a reading in its ripple row on legal-review-reading.l.
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | legal-review-row.l.table | legal-review-table | `tableId` | one | nothing | id only | cascade legal-review-table.delete.r.delete-name-deletes-table-answers-comments | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing | n/a: tables are never merged | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not | pm:request-2026-11-30-review-tables.md "This deletes the table, its answers, comments and history for everyone." |
-| legal-review-row.l.repository-document | legal-repository-document | `repositoryDocumentId` | one | nothing | id only | unknown q.legal-review-row-repository-document-gone | n/a: a Repository document has no archive | n/a: Repository documents are never merged | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not | pm:request-2026-11-30-review-tables.md "Tick the documents to add. Each one becomes a row, read for every column." |
+| legal-review-row.l.repository-document | legal-repository-document | `repositoryDocumentId` | one | nothing | id only | keep legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | n/a: a Repository document has no archive | n/a: Repository documents are never merged | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not | pm:request-2026-11-30-review-tables.md "Tick the documents to add. Each one becomes a row, read for every column." |
 | legal-review-row.l.watched-folder | legal-review-watched-folder | `watchedFolderId` | one | nothing | id only | n/a: a watched folder is never deleted by itself; it goes only with its table, and its rows with it | n/a: a watched folder has no archive; it pauses with its table (legal-review-watched-folder.s.paused) and its rows keep the link | n/a: watched folders are never merged | unknown q.legal-review-watched-folder-on-duplicate | pm:request-2026-11-30-review-tables.md "There is no list of watched folders and no Stop watching." |
 | legal-review-row.l.assignee | n/a: a platform user of the tenant, which is not a record of this app and has no page | `assigneeId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; what a person whose side changes keeps is q.legal-review-row-assignee-loses-access on the assign page | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | clear legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments | pm:request-2026-11-30-review-tables.md "Not copied: verifications, edits, flags, comments, assignments, sharing, history." |
 | legal-review-row.l.added-by | n/a: a platform user of the tenant, which is not a record of this app and has no page | `addedBy` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | unknown q.legal-review-row-added-by-and-on | pm:request-2026-11-30-review-tables.md "Every change to it — a document added, a column added, an answer read, edited, verified or flagged, a comment — is saved at once" |
@@ -91,12 +91,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
-| legal-repository-document.delete (Delete a document, with Undo while the message shows) | legal-review-row.l.repository-document | unknown | A Repository document that is a row in a review table is deleted from the Repository, or erased after its seven years. What happens to the row? | q.legal-review-row-repository-document-gone | [open](../../answers/legal-repository-document-delete.md) |
-| legal-repository-document.erase-after-retention (Erase a document when its 7 years of keeping end) | legal-review-row.l.repository-document | unknown | A Repository document that is a row in a review table is deleted from the Repository, or erased after its seven years. What happens to the row? | q.legal-review-row-repository-document-gone | [open](../../answers/legal-repository-document-erase-after-retention.md) |
+| legal-repository-document.delete (Delete a document, with Undo while the message shows) | legal-review-row.l.repository-document | keep | A row whose Repository document is gone stays, marked No longer in the Repository | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | [open](../../answers/legal-repository-document-delete.md) |
+| legal-repository-document.erase-after-retention (Erase a document when its 7 years of keeping end) | legal-review-row.l.repository-document | keep | A row whose Repository document is gone stays, marked No longer in the Repository | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | [open](../../answers/legal-repository-document-erase-after-retention.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-row.l.table | keep | Archive keeps everything in the table | legal-review-table.archive.r.keeps-answers-comments-history-sharing | [open](../../answers/legal-review-table-archive.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-row.l.table | cascade | Delete table deletes the table, its answers, comments and history for everyone | legal-review-table.delete.r.delete-name-deletes-table-answers-comments | [open](../../answers/legal-review-table-delete.md) |
-| legal-repository-document.delete (Delete a document, with Undo while the message shows) | legal-review-row.l.repository-document | unknown | when the deleted document is a row of one or more review tables, whether each row stays with its answers, marked as no longer in the Repository, goes with its answers, or the delete is refused while a table holds the document | q.legal-review-row-repository-document-gone | [open](../../answers/legal-repository-document-delete.md) |
-| legal-repository-document.erase-after-retention (Erase a document when its 7 years of keeping end) | legal-review-row.l.repository-document | unknown | when the erased document is a row of one or more review tables, whether each row stays with its answers, marked as no longer in the Repository,, goes with its answers, or the erase waits while a table holds the document | q.legal-review-row-repository-document-gone | [open](../../answers/legal-repository-document-erase-after-retention.md) |
+| legal-repository-document.delete (Delete a document, with Undo while the message shows) | legal-review-row.l.repository-document | keep | when the deleted document is a row of one or more review tables, each row stays with its answers, comments and History, marked No longer in the Repository under its name; the document no longer opens from it, and the delete is never refused for it | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | [open](../../answers/legal-repository-document-delete.md) |
+| legal-repository-document.erase-after-retention (Erase a document when its 7 years of keeping end) | legal-review-row.l.repository-document | keep | when the erased document is a row of one or more review tables, each row stays with its answers, comments and History, marked No longer in the Repository under its name; the document no longer opens from it | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | [open](../../answers/legal-repository-document-erase-after-retention.md) |
 | legal-review-answer.read (Read a document and write its answer) | legal-review-answer.l.row | keep | the row gains this cell's answer and is otherwise unchanged | legal-review-answer.read.r.a-reading-writes-one-answer-per-cell | [open](../../answers/legal-review-answer-read.md) |
 | legal-review-reading.read-the-rest (Read the other N after a reading was stopped) | legal-review-reading.l.rows | keep | the rows left unread keep their file, name and assignee and get their answers | legal-review-reading.read-the-rest.r.reads-what-the-stopped-reading-left | [open](../../answers/legal-review-reading-read-the-rest.md) |
 | legal-review-reading.rerun-after-an-instruction (Re-run the columns a new or changed instruction affects) | legal-review-reading.l.rows | keep | the rows keep their file, name and assignee | legal-review-reading.rerun-after-an-instruction.r.re-run-n-columns-reads-them-again | [open](../../answers/legal-review-reading-rerun-after-an-instruction.md) |
@@ -365,6 +365,45 @@ when: Matt opens the table
 then:
   - the row is still there with its answers
   - its name shows "No longer in the folder" under it
+proof: none
+```
+
+#### legal-review-row.r.a-gone-repository-document-leaves-the-row-marked · A row whose Repository document is gone stays, marked No longer in the Repository
+**When** the Repository document a row reads is deleted from the Repository (legal-repository-document.delete) or erased after its seven years (legal-repository-document.erase-after-retention), **the system shall** keep the row in every table that holds it, with its answers, their comments and their History, show No longer in the Repository under its name, and no longer open the document from the row or from a citation.
+
+```rule
+id: legal-review-row.r.a-gone-repository-document-leaves-the-row-marked
+ears: event
+uses: [legal-review-row.f.repository-document, legal-review-row.l.repository-document, legal-repository-document.delete, legal-repository-document.erase-after-retention]
+cases: [deleted-link]
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked
+questions: [q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading]
+examples: [legal-review-row.x.a-repository-document-is-deleted]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Row stays, marked (Rec.)"
+```
+
+The row staying, marked, is the PM's pick for q.legal-review-row-repository-document-gone. It is
+marked as a removed watched file is (legal-review-row.r.under-name-applies-no-longer-folder). The words No longer in
+the Repository are ours, after No longer in the folder. Nothing is stored for the mark: it shows while the row's
+Repository document no longer exists. What a later reading (a new column, a re-run) does with such a row, which has
+no file left to read, is q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading.
+
+```example
+id: legal-review-row.x.a-repository-document-is-deleted
+rules: [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked]
+case: deleted-link
+states: []
+given:
+  - "Supplier renewals" has a row for the Repository document Brightline MSA, with 7 answers, 2 verified and one thread
+when: Roger, a Legal Admin, deletes Brightline MSA from the Repository and its Undo runs out
+then:
+  - the row is still in "Supplier renewals" with its 7 answers, the 2 verifications and the thread
+  - its name shows No longer in the Repository under it; clicking the name or a citation does not open the document
+  - read back: Matt reopens the table; the row and its answers are there, marked No longer in the Repository
 proof: none
 ```
 
@@ -663,6 +702,20 @@ options: [the row stays with its answers, its name marked as no longer in the Re
 recommended: the row stays with its answers, its name marked as no longer in the Repository, as a removed watched file is; its document no longer opens
 default_if_no_answer: wait
 door: one-way
+level: edge
+who: [product]
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Row stays, marked (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the row stays with its answers, its name marked as no longer in the Repository, as a removed watched file is, and its document no longer opens. Carried by dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked
+```
+
+```question
+id: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading
+blocks: [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked]
+ask: A row's Repository document was deleted or erased, so the row has no file left to read. A new column is added, or a column is re-run, over the table. What does the reading do with that row?
+options: [it skips the row: its kept answers stay as they are, and a new column's cell on it stays empty with No longer in the Repository on the row | it marks each of the row's cells in the reading Unreadable]
+recommended: it skips the row: its kept answers stay as they are, and a new column's cell on it stays empty with No longer in the Repository on the row
+default_if_no_answer: it skips the row: its kept answers stay as they are, and a new column's cell on it stays empty with No longer in the Repository on the row
+door: two-way
 level: edge
 who: [product]
 status: open

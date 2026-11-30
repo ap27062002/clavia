@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Started from:** "Done" on Share and Export box (ours: the box's footer, last); the Edit — Can change the table and review every answer: everything the owner can, except Archive, Restore and Delete; can share with any role, but can't remove the owner kind on Roles a review table is shared with; the Review — Can review the rows assigned to them: verify, unverify, flag, edit an answer, restore an earlier value, re-run one answer, comment, review mode, Verify all, a bulk edit by chat after the confirm card, and export, on their own rows only; with no rows assigned, the grid and No rows are assigned to you yet kind on Roles a review table is shared with; the View — Can look at the table: open it, sort, filter, search, hide columns and wrap text for themselves, open a card read only, and comment and reply; no chat, no citations, no document view and no export. The default role for new people kind on Roles a review table is shared with; the action Comment on an answer of a review table, and @mention people; the action Assign review table rows to a person to review; the action Assign or unassign review table rows by asking Clavia in its chat.
 - **Where the code starts it:** `screen.review-share-box.done`.
 - **Its own rules:** 11 (11 decided).
-- **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-review-row.l.assignee → clear; legal-review-table.l.people → keep; people in legal-review-row.s.assigned → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
+- **At a glance:** legal-review-row.l.assignee → clear; legal-review-table.l.people → keep; legal-review-view.l.filter-people → clear; legal-review-view.l.person → cascade; people in legal-review-row.s.assigned → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -107,6 +107,10 @@ Nothing of it is built (`ours: no-code-yet`).
   - Rule [legal-review-table.share.r.removing-a-review-person-unassigns-their-rows](../part-10-review-tables/legal-review-table/share.md) · Removing a Review person unassigns their rows (its words are above).
 - **legal-review-table.l.people** (legal-review-table → n/a: a platform user or a platform team of the tenant, neither a record of this app): **keep**. The people and teams saved by Done have the table on their lists with their roles; a person removed loses it at once.
   - Rule [legal-review-table.share.r.done-saves-people-roles-and-general-access](../part-10-review-tables/legal-review-table/share.md) · Done saves the people, roles and General access at once (its words are above).
+- **legal-review-view.l.filter-people** (legal-review-view → n/a: a platform user of the tenant, which is not a record of this app and has no page): **clear**. Each Assigned to rule naming the removed person is taken out of every other person's view of the table; their other rules stay.
+  - Rule [legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them](../part-10-review-tables/legal-review-view/00-about.md) (decided): **When** a person is removed from a table (legal-review-table.share) or leaves the company, **the system shall** erase their own view of that table at once, and take out of every other person's view of it each Assigned to filter rule that names them, leaving that person's other rules as they were.
+- **legal-review-view.l.person** (legal-review-view → n/a: a platform user of the tenant, which is not a record of this app and has no page): **cascade**. A removed person's own view of the table (wrap, widths, hidden columns, sort, filters) is erased at once.
+  - Rule [legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them](../part-10-review-tables/legal-review-view/00-about.md) · A person who leaves the table takes their view, and the filter rules naming them (its words are above).
 
 ## 4. People part way through
 
@@ -124,6 +128,7 @@ Kinds that run this action:
 Step kinds, content kinds and filters that store a link it reaches (section 3 says what happens to each link):
 
 - legal-review-table.l.people: Edit — Can change the table and review every answer: everything the owner can, except Archive, Restore and Delete; can share with any role, but can't remove the owner (kind.legal-review-share-role.edit), Review — Can review the rows assigned to them: verify, unverify, flag, edit an answer, restore an earlier value, re-run one answer, comment, review mode, Verify all, a bulk edit by chat after the confirm card, and export, on their own rows only; with no rows assigned, the grid and No rows are assigned to you yet (kind.legal-review-share-role.review), View — Can look at the table: open it, sort, filter, search, hide columns and wrap text for themselves, open a card read only, and comment and reply; no chat, no citations, no document view and no export. The default role for new people (kind.legal-review-share-role.view).
+- legal-review-view.l.filter-people: Pick: Is, Is not, Is empty, Is not empty; the value is one of the column's options, and for Pick list (many) Is matches when the answer includes the option. For Pick list columns, and for Assigned to (Me, No one, the people on the table) (kind.legal-review-filter-condition.pick-conditions).
 
 ## 6. History rows it writes
 
@@ -139,8 +144,8 @@ None: no history rule names this action.
 - **input-while-busy**: [q.legal-review-table-share-box-while-saving](../part-10-review-tables/legal-review-table/share.md). Open question: What does the Share box do while Done's save is still running?
 - **non-legal**: [legal-review-table.share.r.only-legal-people-legal-teams-can](../part-10-review-tables/legal-review-table/share.md) · A Non-legal person or team is never offered or saved (decided; open: q.legal-review-table-legal-teams).
 - **outside**: [legal-review-table.tell-new-people.r.only-people-newly-added-are-told](../part-10-review-tables/legal-review-table/tell-new-people.md) · Only the people newly added are told, in the app and by email (decided).
-- **outside-must-not-hold**: [legal-review-table.tell-new-people.r.what-the-notice-holds](../part-10-review-tables/legal-review-table/tell-new-people.md) · What the notice and the email hold (unknown; open: q.legal-review-table-share-notice-holds).
-- **outside-value**: [legal-review-table.tell-new-people.r.what-the-notice-holds](../part-10-review-tables/legal-review-table/tell-new-people.md) · What the notice and the email hold (unknown; open: q.legal-review-table-share-notice-holds).
+- **outside-must-not-hold**: [legal-review-table.tell-new-people.r.what-the-notice-holds](../part-10-review-tables/legal-review-table/tell-new-people.md) · What the notice and the email hold (decided).
+- **outside-value**: [legal-review-table.tell-new-people.r.what-the-notice-holds](../part-10-review-tables/legal-review-table/tell-new-people.md) · What the notice and the email hold (decided).
 - **role-changed**: [q.legal-review-table-review-role-changed](../part-10-review-tables/legal-review-table/share.md). Open question: A Review person's role is changed to View or to Edit, not removed. What happens to the rows assigned to them?
 - **same-time**: [q.legal-review-table-two-saves-at-once](../part-10-review-tables/legal-review-table/rename.md). Open question: Two people rename a table, or press Done in Share, at the same moment. Which change stands?
 - **server-check**: [legal-review-table.share.r.who-shares](../part-10-review-tables/legal-review-table/share.md) · Who shares, and what they may change (decided).
@@ -157,15 +162,15 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them](../part-10-review-tables/legal-review-view/00-about.md) · A person who leaves the table takes their view, and the filter rules naming them (decided).
 - [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - [legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments](../part-10-review-tables/legal-review-table/duplicate.md) · Nothing of the review is copied (decided).
 - [legal-review-table.r.losing-access-closes-the-table-with-its-message](../part-10-review-tables/legal-review-table/00-about.md) · Losing access closes the table with its message (decided).
 - [legal-review-table.tell-new-people.r.only-people-newly-added-are-told](../part-10-review-tables/legal-review-table/tell-new-people.md) · Only the people newly added are told, in the app and by email (decided).
-- [legal-review-table.tell-new-people.r.what-the-notice-holds](../part-10-review-tables/legal-review-table/tell-new-people.md) · What the notice and the email hold (unknown; open: q.legal-review-table-share-notice-holds).
+- [legal-review-table.tell-new-people.r.what-the-notice-holds](../part-10-review-tables/legal-review-table/tell-new-people.md) · What the notice and the email hold (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-table-share-notice-holds](../part-10-review-tables/legal-review-table/tell-new-people.md) (one-way door, open): What may the share notice and its email hold beyond the words "<name> shared <table> with you."? If no answer: wait.
 - [q.legal-review-table-legal-teams](../part-10-review-tables/legal-review-table/share.md) (two-way door, open): The share list offers "Legal teams". Which teams are they? If no answer: the platform teams whose members are all on the Legal side.
 - [q.legal-review-table-review-role-changed](../part-10-review-tables/legal-review-table/share.md) (two-way door, open): A Review person's role is changed to View or to Edit, not removed. What happens to the rows assigned to them? If no answer: to View: their rows are unassigned, as on a removal; to Edit: they keep their rows.
 - [q.legal-review-table-share-box-while-saving](../part-10-review-tables/legal-review-table/share.md) (two-way door, open): What does the Share box do while Done's save is still running? If no answer: Done turns off and the box stays open until the save lands, then closes with the message; a refused save keeps the box open with the reason.

@@ -427,7 +427,7 @@ proof: none
 | legal-review-table.start-from-sent-documents.k.time | time | n/a: the table is made at once; no date or timer changes what it does |
 | legal-review-table.start-from-sent-documents.k.empty-input | empty-input | legal-review-table.start-from-sent-documents.x.no-words-sent |
 | legal-review-table.start-from-sent-documents.k.empty-files | empty-files | legal-review-table.start-from-sent-documents.r.no-sent-file-can-be-a-row |
-| legal-review-table.start-from-sent-documents.k.deleted-link | deleted-link | q.legal-review-row-repository-document-gone |
+| legal-review-table.start-from-sent-documents.k.deleted-link | deleted-link | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
 | legal-review-table.start-from-sent-documents.k.part-done | part-done | q.legal-review-table-start-stops-part-way |
 | legal-review-table.start-from-sent-documents.k.call-fails | call-fails | q.legal-review-table-start-stops-part-way |
 | legal-review-table.start-from-sent-documents.k.lands-where | lands-where | legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens |

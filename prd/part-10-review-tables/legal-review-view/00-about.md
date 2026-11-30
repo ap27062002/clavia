@@ -49,13 +49,13 @@ None: no part-way state is reached through a person's view.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-review-view.l.table | legal-review-table | `tableId` | one | nothing | id only | unknown q.legal-review-table-delete-erases-added-files | keep legal-review-view.r.settings-kept-per-person-per-table | n/a: tables are never merged | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "Settings kept **per person per table**:" |
-| legal-review-view.l.person | n/a: a platform user of the tenant, which is not a record of this app and has no page | `personId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a person who loses the table is q.legal-review-view-when-a-person-leaves-the-table | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "They change only that person's view." |
+| legal-review-view.l.table | legal-review-table | `tableId` | one | nothing | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-view.r.settings-kept-per-person-per-table | n/a: tables are never merged | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "Settings kept **per person per table**:" |
+| legal-review-view.l.person | n/a: a platform user of the tenant, which is not a record of this app and has no page | `personId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a person removed from the table or leaving the company erases their view (legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them) | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "They change only that person's view." |
 | legal-review-view.l.width-columns | legal-review-column | `widths` keys | many | nothing | id only | unknown q.legal-review-view-a-removed-column | n/a: a column has no archive | n/a: columns are never merged | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "Widths are kept per person per table." |
 | legal-review-view.l.hidden-columns | legal-review-column | `hiddenColumns[]` | many | nothing | id only | unknown q.legal-review-view-a-removed-column | n/a: a column has no archive | n/a: columns are never merged | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "**Hide:** for this person only." |
 | legal-review-view.l.sort-column | legal-review-column | `sort.column` | one | nothing | legal-review-column.f.answer-type | unknown q.legal-review-view-a-removed-column | n/a: a column has no archive | n/a: columns are never merged | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "Dates compare as dates; Number as amounts (periods in days)" |
 | legal-review-view.l.filter-columns | legal-review-column | `filters[].field` | many | nothing | legal-review-column.f.answer-type | unknown q.legal-review-view-a-removed-column | n/a: a column has no archive | n/a: columns are never merged | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "By its type: Free text and Clause text → text; Date → date; Number and Currency → number; Pick list → pick" |
-| legal-review-view.l.filter-people | n/a: a platform user of the tenant, which is not a record of this app and has no page | `filters[].value` when the field is Assigned to | many | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "then the people on the table)" |
+| legal-review-view.l.filter-people | n/a: a platform user of the tenant, which is not a record of this app and has no page | `filters[].value` when the field is Assigned to | many | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a person removed from the table or leaving the company is taken out of every Assigned to rule that names them (legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them) | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | unknown q.legal-review-view-on-duplicate | pm:request-2026-11-30-review-tables.md "then the people on the table)" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -74,7 +74,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-view.l.sort-column | unknown | A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views? | q.legal-review-view-a-removed-column | [open](../../answers/legal-review-column-discard-preview.md) |
 | legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-view.l.sort-column | unknown | A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views? | q.legal-review-view-a-removed-column | [open](../../answers/legal-review-column-remove.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-view.l.table | keep | Settings are kept per person per table | legal-review-view.r.settings-kept-per-person-per-table | [open](../../answers/legal-review-table-archive.md) |
-| legal-review-table.delete (Delete a review table for good) | legal-review-view.l.table | unknown | A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when? | q.legal-review-table-delete-erases-added-files | [open](../../answers/legal-review-table-delete.md) |
+| legal-review-table.delete (Delete a review table for good) | legal-review-view.l.table | cascade | What else goes with a deleted table | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-view.l.width-columns | unknown | A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views? | q.legal-review-view-a-removed-column | [open](../../answers/legal-review-column-discard-preview.md) |
 | legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-view.l.width-columns | unknown | A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views? | q.legal-review-view-a-removed-column | [open](../../answers/legal-review-column-remove.md) |
 | legal-review-column.add-first-columns (Add a new table's first columns, from the request or the question card) | legal-review-view.l.filter-columns | keep | no filter names a column before it is added, so every view's filters stay as they were | legal-review-view.r.settings-kept-per-person-per-table | [open](../../answers/legal-review-column-add-first-columns.md) |
@@ -104,10 +104,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-view.l.sort-column | unknown | a person sorted by the removed column | q.legal-review-view-a-removed-column | [open](../../answers/legal-review-column-remove.md) |
 | legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-view.l.width-columns | unknown | a width a person kept for the removed column | q.legal-review-view-a-removed-column | [open](../../answers/legal-review-column-remove.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-view.l.table | keep | each person's sort, filters, hidden columns, wrap and widths are kept for when the table is back | legal-review-view.r.settings-kept-per-person-per-table | [open](../../answers/legal-review-table-archive.md) |
-| legal-review-table.delete (Delete a review table for good) | legal-review-view.l.table | unknown | whether each person's view of the table goes at once and for good | q.legal-review-table-delete-erases-added-files | [open](../../answers/legal-review-table-delete.md) |
+| legal-review-table.delete (Delete a review table for good) | legal-review-view.l.table | cascade | each person's view of the table goes at once and for good | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-view.l.filter-columns | unknown | a filter on a column of the original: whether the copy's view filters on the copy's matching column, whose answer type is the same | q.legal-review-view-on-duplicate | [open](../../answers/legal-review-table-duplicate.md) |
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-view.l.sort-column | unknown | a sort on a column of the original: whether the copy's view sorts on the copy's matching column, whose answer type is the same | q.legal-review-view-on-duplicate | [open](../../answers/legal-review-table-duplicate.md) |
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-view.l.table | unknown | whether each person's view of the original carries to the copy | q.legal-review-view-on-duplicate | [open](../../answers/legal-review-table-duplicate.md) |
+| legal-review-table.share (Share a review table and set who may do what) | legal-review-view.l.filter-people | clear | each Assigned to rule naming the removed person is taken out of every other person's view of the table; their other rules stay | legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them | [open](../../answers/legal-review-table-share.md) |
+| legal-review-table.share (Share a review table and set who may do what) | legal-review-view.l.person | cascade | a removed person's own view of the table (wrap, widths, hidden columns, sort, filters) is erased at once | legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them | [open](../../answers/legal-review-table-share.md) |
 
 **Its own actions that other things start:**
 
@@ -205,6 +207,46 @@ then:
 proof: none
 ```
 
+#### legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them · A person who leaves the table takes their view, and the filter rules naming them
+**When** a person is removed from a table (legal-review-table.share) or leaves the company, **the system shall** erase their own view of that table at once, and take out of every other person's view of it each Assigned to filter rule that names them, leaving that person's other rules as they were.
+
+```rule
+id: legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them
+ears: event
+uses: [legal-review-view.f.person, legal-review-view.f.filters, legal-review-view.l.person, legal-review-view.l.filter-people, legal-review-table.f.people]
+cases: [erase, deleted-link]
+states: []
+level: main
+status: decided
+decision: dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them
+questions: []
+examples: [legal-review-view.x.omar-is-removed]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Erase both"
+  - pm:request-2026-11-30-review-tables.md "Settings kept **per person per table**: wrap, column widths (the Name column's too), hidden columns, sort and filters. They change only that person's view."
+```
+
+The PM picked Erase both for q.legal-review-view-when-a-person-leaves-the-table, over the
+recommended option, which kept others' Assigned to rules naming the person, to match no row. A person added back
+later starts from the defaults (q.legal-review-view-defaults). A group left with no rule by it goes too, as Apply
+drops an unfinished rule (legal-review-view.filter). How the app learns that a person left the company is the
+platform's: the book has no action that deletes a platform user.
+
+```example
+id: legal-review-view.x.omar-is-removed
+rules: [legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them]
+case: erase
+states: []
+given:
+  - Omar has Review on "Supplier renewals", with his own sort and two hidden columns; Grace's view filters Assigned to: Omar, and also Renewal date is before 1 Jan 2027
+when: Matt removes Omar from the table in Share and presses Done
+then:
+  - Omar's view of the table is erased at once
+  - Grace's filter loses its Assigned to: Omar rule; her Renewal date rule stays and still applies
+  - read back: Grace reloads the table and her filter shows only the Renewal date rule; Matt adds Omar back and Omar's grid shows the defaults, nothing hidden
+proof: none
+```
+
 ## 10. Actions
 Not one of these is built (`ours: no-code-yet`); each is decided from the request. A view needs no
 create of its own: the person's first change makes it, and until then the defaults show
@@ -220,7 +262,7 @@ create of its own: the person's first change makes it, and until then the defaul
 | update | legal-review-view.set-wrap | pm:request-2026-11-30-review-tables.md "On: answers show in full; off: an answer is cut at its last whole word with" |
 | update | legal-review-view.resize-column | pm:request-2026-11-30-review-tables.md "**Resize** by dragging its right edge. Widths are kept per person per table." |
 | update | legal-review-view.change-from-chat | pm:request-2026-11-30-review-tables.md "### B6.2 View changes" |
-| delete | n/a: a person does not delete their view; what removes it is q.legal-review-view-when-a-person-leaves-the-table | pm:request-2026-11-30-review-tables.md "They change only that person's view." |
+| delete | n/a: a person does not delete their view; it is erased when they are removed from the table or leave the company (legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them) | pm:request-2026-11-30-review-tables.md "They change only that person's view." |
 | archive | n/a: a view has no archive | pm:request-2026-11-30-review-tables.md "They change only that person's view." |
 | restore | n/a: nothing to restore | pm:request-2026-11-30-review-tables.md "They change only that person's view." |
 | move | n/a: a view belongs to one person and one table | pm:request-2026-11-30-review-tables.md "Settings kept **per person per table**:" |
@@ -235,7 +277,7 @@ create of its own: the person's first change makes it, and until then the defaul
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-review-view.keep.with-the-person-and-the-table | A view is kept for as long as its person may see its table, and goes with the table (q.legal-review-table-delete-erases-added-files). Its personal fields are its person and the people named in its Assigned to filters; what erases it when the person is removed from the table or leaves the company is q.legal-review-view-when-a-person-leaves-the-table | n/a: no duty on the goals page names a person's view | pm:request-2026-11-30-review-tables.md "Settings kept **per person per table**:" |
+| legal-review-view.keep.with-the-person-and-the-table | A view is kept for as long as its person may see its table, and goes with the table at once and for good (legal-review-table.delete.r.what-else-goes-with-the-table). Its personal fields are its person and the people named in its Assigned to filters: when the person is removed from the table or leaves the company their view is erased at once, and each Assigned to rule naming them is taken out of others' views (legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them) | n/a: no duty on the goals page names a person's view | pm:request-2026-11-30-review-tables.md "Settings kept **per person per table**:" |
 
 ## 13. Conflicts
 None: no two sources disagree on a person's view.
@@ -314,7 +356,7 @@ answer: none
 
 ```question
 id: q.legal-review-view-when-a-person-leaves-the-table
-blocks: [legal-review-view.l.person, legal-review-view.keep.with-the-person-and-the-table]
+blocks: [legal-review-view.l.person, legal-review-view.keep.with-the-person-and-the-table, legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them]
 ask: A person is removed from a table (or leaves the company). What happens to their view of it, and to filters of others that name them in Assigned to?
 options: [their own view is erased at once; others' Assigned to rules that name them stay and match no row | their view is kept in case they are added back | both are erased]
 recommended: their own view is erased at once; others' Assigned to rules that name them stay and match no row
@@ -322,8 +364,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Erase both": Hitansh Chandra, 2026-11-30, the third option, not the recommended one; both are erased: the person's own view at once, and every Assigned to rule in others' views that names them. Carried by dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them
 ```
 
 ```question

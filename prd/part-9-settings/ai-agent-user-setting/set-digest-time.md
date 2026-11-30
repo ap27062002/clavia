@@ -174,7 +174,7 @@ rows join each digest (legal-request.send-daily-digest.r.a-section-for-review-ta
 the app and by email (legal-review-row.tell-the-assignee). Whether the digest switch covers that
 section and the assignment switch the review-table assignment, or those notices are always sent, or a
 switch of their own is added, is legal-review-row.tell-the-assignee.r.the-switches-may-turn-it-off,
-waiting on q.legal-review-notices-and-the-switches. Until it is answered this page offers the same two
+waiting on q.legal-review-notices-and-the-switches, which the PM team has left for a later round. Until it is answered this page offers the same two
 switches, and no switch of its own for review tables.
 
 #### ai-agent-user-setting.set-digest-time.r.who-has-notification-settings · Who has notification settings

@@ -103,48 +103,52 @@ The card's box reads Add a comment with an @ for Mention someone and Send; the p
 foot of the Comments tab.
 
 #### legal-review-comment.add.r.at-lists-people-with-access-then-legal-people-without · @ lists people with access, then Legal people without
-**When** a person types @ in a comment box, **the system shall** list People with access, each with their role on the table, then the Legal people without access, and on a pick of a person with access insert @Full Name into the comment; who may pick a Legal person without access, and what that pick does, is legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view.
+**When** a person types @ in a comment box, **the system shall** list People with access, each with their role on the table, then, only to a person who may share the table (the owner, Edit and Legal Admins), the Legal people without access, and on a pick of a person with access insert @Full Name into the comment; what a pick of a Legal person without access does is legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view.
 
 ```rule
 id: legal-review-comment.add.r.at-lists-people-with-access-then-legal-people-without
 ears: event
-uses: [legal-review-table.f.people, legal-review-table.c.may-see, legal-review-comment.f.mentions]
-cases: []
+uses: [legal-review-table.f.people, legal-review-table.c.may-see, legal-review-table.c.may-share, legal-review-comment.f.mentions]
+cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.only-those-who-may-share-share-by-mention
 questions: []
-examples: [legal-review-comment.add.x.matt-comments-on-the-brightline-cap]
+examples: [legal-review-comment.add.x.matt-comments-on-the-brightline-cap, legal-review-comment.add.x.lena-mentions-nadia]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Your recommendation, but legal people without access should not be shown in the list"
   - pm:request-2026-11-30-review-tables.md "**@mentions:** typing @ lists "
   - pm:request-2026-11-30-review-tables.md " (with their role), then Legal people without access. Picking one inserts "
 ```
 
 People with access include the owner and every Legal Admin, who are on every table
-(legal-review-table.r.a-legal-admin-is-on-every-table).
+(legal-review-table.r.a-legal-admin-is-on-every-table). A View or Review person's @ list holds only the people with
+access: the PM's answer is that Legal people without access are not shown to them at all.
 
 #### legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view · Mentioning a Legal person without access asks, then shares with View
-**When** a person sends a comment that mentions a Legal person who can't open the table yet, **the system shall** first ask Share with <name>? — <First> can’t open this table yet. Mentioning <First> shares it with View, so they can read the comment and the answer it is on. — with Cancel and Share and send; on Share and send, share the table with that person as View (legal-review-table.share) and send the comment.
+**When** a person who may share the table (the owner, Edit or a Legal Admin) sends a comment that mentions a Legal person who can't open the table yet, **the system shall** first ask Share with <name>? — <First> can’t open this table yet. Mentioning <First> shares it with View, so they can read the comment and the answer it is on. — with Cancel and Share and send; on Share and send, share the table with that person as View (legal-review-table.share) and send the comment. A View or Review person is never offered such a mention, and the server refuses a comment of theirs that mentions a person who can't open the table.
 
 ```rule
 id: legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view
 ears: event
 uses: [legal-review-comment.f.mentions, legal-review-table.f.people, legal-review-table.c.may-see, legal-review-table.c.may-share]
-cases: [confirm-first]
+cases: [confirm-first, who-may, server-check]
 states: [legal-review-comment.s.open]
-status: unknown
-decision: none
-questions: [q.legal-review-comment-who-may-share-by-mention]
+status: decided
+decision: dec.2026-11-30.only-those-who-may-share-share-by-mention
+questions: []
 examples: [legal-review-comment.add.x.matt-mentions-nadia, legal-review-comment.add.x.lena-mentions-nadia]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Your recommendation, but legal people without access should not be shown in the list"
   - pm:request-2026-11-30-review-tables.md "Mentioning a Legal person without access asks: "
   - pm:request-2026-11-30-review-tables.md " can’t open this table yet. Mentioning "
   - pm:request-2026-11-30-review-tables.md " shares it with View, so they can read the comment and the answer it is on."
 ```
 
 Everyone on the table may comment, but only the owner, Edit and Legal Admins may share
-(legal-review-table.c.may-share, legal-review-table.share.r.who-shares); the request does not say whether a View or Review person's mention shares the
-table, so the rule waits on q.legal-review-comment-who-may-share-by-mention. What Cancel leaves is
+(legal-review-table.c.may-share, legal-review-table.share.r.who-shares). The request did not say whether a View or Review
+person's mention shares the table; the PM's answer to q.legal-review-comment-who-may-share-by-mention is that
+only those who may share get the ask, and Legal people without access are not listed for anyone else. What Cancel leaves is
 q.legal-review-comment-cancel-the-share-ask. The person shared is told as anyone newly shared is
 (legal-review-table.tell-new-people), as well as of the mention.
 
@@ -309,14 +313,15 @@ proof: none
 
 ```example
 id: legal-review-comment.add.x.lena-mentions-nadia
-rules: [legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view]
+rules: [legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view, legal-review-comment.add.r.at-lists-people-with-access-then-legal-people-without]
 case: who-may
 states: []
 given:
   - Lena has Review on Supplier renewals and may not share; Nadia Patel is not on the table
-when: Lena writes @Nadia Patel please look and sends it
+when: Lena types @Nad in a comment box, then a comment call naming Nadia as a mention is sent to the server in her name
 then:
-  - what Lena is offered waits on q.legal-review-comment-who-may-share-by-mention; with the recommended answer, Nadia is listed but cannot be picked by Lena, and no share happens
+  - Lena's @ list shows only people with access; Nadia and every other Legal person without access are not listed, and no ask is shown
+  - the server refuses the call; no comment is added and nothing is shared
   - read back: Grace opens Share; Nadia is not on the table
 proof: none
 ```
@@ -382,7 +387,7 @@ proof: none
 |---|---|---|---|---|---|---|
 | legal-review-comment.add~legal-review-comment.l.answer | legal-review-comment.l.answer | keep | the answer's value and review state stay as they were; only its comment mark, its thread list and its History move | legal-review-comment.add.r.a-comment-starts-an-open-thread | decided | see legal-review-comment.add.r.a-comment-starts-an-open-thread |
 | legal-review-comment.add~legal-review-comment.l.author | legal-review-comment.l.author | keep | the person's user is not touched; the thread keeps their id as its author | legal-review-comment.add.r.a-comment-starts-an-open-thread | decided | see legal-review-comment.add.r.a-comment-starts-an-open-thread |
-| legal-review-comment.add~legal-review-comment.l.mentions | legal-review-comment.l.mentions | unknown | each person mentioned is told; a Legal person without access is shared View through legal-review-table.share, and whether a View or Review person's mention may do that is open | q.legal-review-comment-who-may-share-by-mention | unknown | see legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view |
+| legal-review-comment.add~legal-review-comment.l.mentions | legal-review-comment.l.mentions | keep | each person mentioned is told; a Legal person without access is shared View through legal-review-table.share, only when the owner, an Edit person or a Legal Admin mentions them; a View or Review person is not offered them | legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view | decided | see legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view |
 
 ## 5. People part way through
 None: a thread has no part-way state, and no reach row names one (legal-review-comment, sections 4 and 5).
@@ -413,7 +418,7 @@ None: a thread has no part-way state, and no reach row names one (legal-review-c
 |---|---|---|---|---|---|
 | legal-review-comment.add.t.comment-added | screen.review-cell-card.send | Comment added / Comment added. <names> is notified. | an Open thread is on the answer for everyone on the table; each person named gets a notice in the app and an email | legal-review-comment.add.r.a-comment-starts-an-open-thread | n/a: no code yet |
 | legal-review-comment.add.t.non-legal-mention | screen.review-cell-card.mention | <Name> isn't on the Legal team, so they can't be added. | no mention is made; that person is told nothing and is not shared the table | legal-review-comment.add.r.a-non-legal-person-cant-be-mentioned | n/a: no code yet |
-| legal-review-comment.add.t.share-with | screen.review-share-mention-dialog.share-and-send | Share with <name>? — <First> can’t open this table yet. Mentioning <First> shares it with View, so they can read the comment and the answer it is on. | Share and send gives that person View on the whole table, every answer included, not only this one, and sends the comment | legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view | n/a: no code yet |
+| legal-review-comment.add.t.share-with | screen.review-share-mention-dialog.share-and-send | Share with <name>? — <First> can’t open this table yet. Mentioning <First> shares it with View, so they can read the comment and the answer it is on. | shown only to the owner, an Edit person or a Legal Admin; Share and send gives that person View on the whole table, every answer included, not only this one, and sends the comment | legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view | n/a: no code yet |
 | legal-review-comment.add.t.flag-reason-box | screen.review-cell-card.comment-box | Say why you flagged it (optional) | a comment sent from this box is tagged Flagged and shown with the flagged answer in review mode | legal-review-comment.add.r.a-comment-sent-from-the-flag-box-is-tagged | n/a: no code yet |
 
 ## 8. Open questions
@@ -428,8 +433,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Your recommendation, but legal people without access should not be shown in the list": Hitansh Chandra, 2026-11-30, the recommended option with a change; only those who may share (owner, Edit, Legal Admins) get Share with <name>?; for View and Review people, Legal people without access are not listed in the @ list at all, which goes beyond the recommended option (it listed them, not to be picked). Carried by dec.2026-11-30.only-those-who-may-share-share-by-mention
 ```
 
 One-way: it decides who can open a table, a permission. Recommended because the role table keeps sharing to the

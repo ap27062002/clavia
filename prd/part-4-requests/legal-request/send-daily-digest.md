@@ -122,7 +122,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "the digest gains a section for the review-table rows assigned to the person, after their requests"
 ```
 
-The request names the section and its place, not its lines. The table's name and the link follow the
+The request names the section and its place, not its lines. The PM team has not yet settled how the digest works
+and kept the section's lines for later, so the question stays open and nothing here is decided. The table's name and the link follow the
 assignment notice (legal-review-row.tell-the-assignee.r.the-notice-holds-who-how-many-and-the-table),
 which never carries a document's words or an answer.
 
@@ -664,6 +665,7 @@ door: one-way
 level: edge
 who: [product]
 status: open
+seen: pm:request-2026-11-30-review-tables.md "Its yet to be decided how would the daily digest feature work, so we can skip that and keep it for later"
 answer: none
 ```
 

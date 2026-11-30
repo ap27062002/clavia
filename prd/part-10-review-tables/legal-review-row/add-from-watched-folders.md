@@ -206,8 +206,8 @@ proof: none
 | legal-review-row.add-from-watched-folders.k.same-time | same-time | legal-review-row.add-from-watched-folders.r.two-presses-add-each-file-once |
 | legal-review-row.add-from-watched-folders.k.copy | copy | n/a: the rows it makes are copied only by legal-review-table.duplicate; whether the folder goes too is q.legal-review-watched-folder-on-duplicate |
 | legal-review-row.add-from-watched-folders.k.outside | outside | legal-review-row.add-from-watched-folders.x.three-new-ndas |
-| legal-review-row.add-from-watched-folders.k.outside-value | outside-value | legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read |
-| legal-review-row.add-from-watched-folders.k.outside-must-not-hold | outside-must-not-hold | legal-review-row.add-from-a-folder-service.r.only-what-the-connection-may-read |
+| legal-review-row.add-from-watched-folders.k.outside-value | outside-value | legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read |
+| legal-review-row.add-from-watched-folders.k.outside-must-not-hold | outside-must-not-hold | legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read |
 | legal-review-row.add-from-watched-folders.k.who-may | who-may | legal-review-row.add-from-watched-folders.r.only-who-may-add-documents-sees-the-bar |
 | legal-review-row.add-from-watched-folders.k.server-check | server-check | legal-review-row.add-from-watched-folders.r.only-who-may-add-documents-sees-the-bar |
 | legal-review-row.add-from-watched-folders.k.time | time | legal-review-watched-folder.r.archived-tables-stop-watching |

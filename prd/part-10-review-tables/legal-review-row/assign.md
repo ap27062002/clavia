@@ -219,7 +219,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "assignment in every answer's History"
 ```
 
-The History line keeps the person by id (q.legal-review-answer-history-store-and-keep).
+The History line keeps the person by id, for as long as the answer (dec.2026-11-30.answer-history-lives-as-long-as-the-answer).
 
 #### legal-review-row.assign.r.undo-gives-the-rows-back · Undo gives the rows back to who had them
 **When** the person presses Undo on an assign's message within its 10 seconds, **the system shall** give each row back to the assignee it had before, or none, take back the Review the assign gave, and write that in each answer's History.

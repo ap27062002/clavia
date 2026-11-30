@@ -213,7 +213,7 @@ None: a thread has no part-way state, and no reach row names one (legal-review-c
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-review-comment.reply.t.reply-sent | screen.review-side-panel.reply-send | Reply sent | the reply is in the thread for everyone on the table, and each person it mentions is told in the app and by email | legal-review-comment.reply.r.a-reply-joins-the-thread | n/a: no code yet |
-| legal-review-comment.reply.t.reply-box | screen.review-side-panel.reply-box | @mention or reply | a reply to this thread; an @ lists people with access first, and a Legal person without access is asked about before they are shared View | legal-review-comment.reply.r.a-reply-joins-the-thread | n/a: no code yet |
+| legal-review-comment.reply.t.reply-box | screen.review-side-panel.reply-box | @mention or reply | a reply to this thread; an @ lists people with access first; for the owner, Edit and Legal Admins it then lists Legal people without access, asked about before they are shared View | legal-review-comment.reply.r.a-reply-joins-the-thread | n/a: no code yet |
 
 ## 8. Open questions
 

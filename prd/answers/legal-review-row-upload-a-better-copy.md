@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Choose a file (PDF, DOC, DOCX)" on Upload a better copy dialog (ours: the dialog's footer, last); the Unreadable — the row's file gave no text Clavia could read; every cell of the row is Unreadable and none is reviewed kind on Statuses of a review-table cell.
 - **Where the code starts it:** `screen.review-better-copy-dialog.choose-file`.
-- **Its own rules:** 6 (4 decided, 2 unknown).
+- **Its own rules:** 6 (5 decided, 1 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.table → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -57,8 +57,8 @@ that row again. Nothing of it is built (`ours: no-code-yet`).
 - Example legal-review-row.upload-a-better-copy.x.still-blank: Given Grace uploads a better copy that is another blank scan. When its reading ends. Then every cell still reads Unreadable, and the line and Upload a better copy are still under the name; read back: Matt reopens the table and sees the same.
 
 #### legal-review-row.upload-a-better-copy.r.a-better-copy-of-a-repository-or-folder-document · A better copy of a Repository or watched-folder document stays in the table
-**When** the Unreadable row came from the Repository or a watched folder, **the system shall** keep the better copy in the table only, read it from then on, and leave the Repository document or the folder's file as it was.
-- Status: unknown; open: q.legal-review-row-better-copy-of-a-repository-or-folder-document.
+**When** the Unreadable row came from the Repository or a watched folder, **the system shall** keep the better copy in the table only, read it from then on, and leave the Repository document or the folder's file as it was; a later new version of the file in a watched folder still counts towards M changed.
+- Status: decided.
 - Example legal-review-row.upload-a-better-copy.x.a-repository-scan: Given the Unreadable row "Old lease.pdf" came from the Repository. When Grace uploads a better copy, "Old lease typed.docx". Then the row reads the typed copy from then on; the Repository's "Old lease.pdf" is not changed; read back: Grace opens the Repository and "Old lease.pdf" is as it was; the table's row has answers.
 
 #### legal-review-row.upload-a-better-copy.r.two-copies-at-once · Two better copies at once: the later is read
@@ -122,7 +122,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-review-row-better-copy-of-a-repository-or-folder-document](../part-10-review-tables/legal-review-row/upload-a-better-copy.md) (one-way door, open): An Unreadable row that came from the Repository or a watched folder gets a better copy. Where does the copy go, and what does the row read afterwards? If no answer: wait.
+- [q.legal-review-row-better-copy-of-a-repository-or-folder-document](../part-10-review-tables/legal-review-row/upload-a-better-copy.md) (one-way door, answered): An Unreadable row that came from the Repository or a watched folder gets a better copy. Where does the copy go, and what does the row read afterwards? If no answer: wait.
 - [q.legal-review-row-removed-while-open](../part-10-review-tables/legal-review-row/remove.md) (two-way door, open): A row is removed while someone else has one of its answers open or is editing it, or removes it too. What do they see? If no answer: their card or edit closes as the row goes, live, and their later save or remove is refused with no copy made.
 - [q.legal-review-row-two-better-copies](../part-10-review-tables/legal-review-row/upload-a-better-copy.md) (two-way door, open): Two people upload a better copy of the same row at nearly the same time. Which file does the row keep? If no answer: the later upload: it replaces the row's file and is read; the earlier reading is dropped.
 

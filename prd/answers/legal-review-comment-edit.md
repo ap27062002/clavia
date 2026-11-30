@@ -15,9 +15,9 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Edit" on Comments and History panel (ours: a comment's ⋯ menu; your own comment only).
 - **Where the code starts it:** `screen.review-side-panel.edit`.
-- **Its own rules:** 4 (2 decided, 2 unknown).
+- **Its own rules:** 4 (3 decided, 1 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-review-comment.l.answer → keep; legal-review-comment.l.mentions → unknown. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** legal-review-comment.l.answer → keep; legal-review-comment.l.mentions → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -44,8 +44,8 @@ q.legal-review-comment-a-reply-on-its-own. Nothing of it is built (`ours: no-cod
 - Example legal-review-comment.edit.x.matt-fixes-a-word: Given Matt's open thread on Brightline's Liability cap reads Is the data breach cap in Schedule 2 the one that applies?. When Matt picks ⋯ Edit, changes Schedule 2 to Schedule 3 and saves. Then the comment reads Schedule 3 and shows (edited); no message shows; the answer's value and review state stay as they were, and its History gains no line; read back: Grace reopens the panel; Matt's comment shows the new words with (edited), and its time is the one it was sent at.
 
 #### legal-review-comment.edit.r.a-mention-added-by-an-edit · A mention added by an edit
-**When** an edit adds an @mention of someone the comment did not mention before, **the system shall** treat that person as a new comment's mention: the share ask if they can't open the table, then a notice to them; people mentioned before are not told again, and a mention taken out tells nobody.
-- Status: unknown; open: q.legal-review-comment-a-mention-added-by-an-edit.
+**When** an edit adds an @mention of someone the comment did not mention before, **the system shall** treat that person as a new comment's mention: the share ask if they can't open the table and the author may share it (legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view), then a notice to them; people mentioned before are not told again, and a mention taken out tells nobody.
+- Status: decided.
 - Example legal-review-comment.edit.x.matt-adds-roger: Given Matt's comment mentions @Grace Lee. When Matt edits it to add @Roger Hale and saves. Then Roger gets a notice in the app and an email; Grace is not told again; read back: Roger opens his notices; one notice for Matt's comment is there.
 
 #### legal-review-comment.edit.r.an-empty-edit-is-not-saved · An edit that leaves the comment empty is not saved
@@ -60,8 +60,8 @@ q.legal-review-comment-a-reply-on-its-own. Nothing of it is built (`ours: no-cod
 
 - **legal-review-comment.l.answer** (legal-review-comment → legal-review-answer): **keep**. The answer's value, review state and History stay as they were.
   - Rule [legal-review-comment.edit.r.saving-an-edit-changes-the-words](../part-10-review-tables/legal-review-comment/edit.md) · Saving an edit replaces the words and marks the comment (edited) (its words are above).
-- **legal-review-comment.l.mentions** (legal-review-comment → n/a: platform users of the tenant, which are not records of this app (dec.2026-11-02.no-member-records)): **unknown**. The comment now names the people the new words mention; whether a person newly mentioned is told is open.
-  - Not decided: [q.legal-review-comment-a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md). Open question: An author edits a comment and adds an @mention of someone it did not mention before. Is that person told, and asked about first if they can't open the table?
+- **legal-review-comment.l.mentions** (legal-review-comment → n/a: platform users of the tenant, which are not records of this app (dec.2026-11-02.no-member-records)): **keep**. The comment now names the people the new words mention; a person newly mentioned is told, after the share ask when they can't open the table, and people mentioned before are not told again.
+  - Rule [legal-review-comment.edit.r.a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) · A mention added by an edit (its words are above).
 
 ## 4. People part way through
 
@@ -84,15 +84,15 @@ None: no history rule names this action.
 - **deleted-link**: n/a, a comment deleted meanwhile, by the owner or a Legal Admin, is gone from the panel with its Edit; the save is refused as its words are gone.
 - **empty-input**: [legal-review-comment.edit.r.an-empty-edit-is-not-saved](../part-10-review-tables/legal-review-comment/edit.md) · An edit that leaves the comment empty is not saved (unknown; open: q.legal-review-comment-empty-and-long).
 - **input-while-busy**: n/a, Save turns off while the call runs; the words stay in the box until it answers.
-- **outside**: [legal-review-comment.edit.r.a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) · A mention added by an edit (unknown; open: q.legal-review-comment-a-mention-added-by-an-edit).
-- **outside-must-not-hold**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (unknown; open: q.legal-review-comment-mention-notice-words).
-- **outside-value**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (unknown; open: q.legal-review-comment-mention-notice-words).
+- **outside**: [legal-review-comment.edit.r.a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) · A mention added by an edit (decided).
+- **outside-must-not-hold**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (decided).
+- **outside-value**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (decided).
 - **read-cap**: n/a, it reads the one comment and its table's people; no list of rows is read.
-- **same-time**: [legal-review-comment.edit.r.a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) · A mention added by an edit (unknown; open: q.legal-review-comment-a-mention-added-by-an-edit).
+- **same-time**: [legal-review-comment.edit.r.a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) · A mention added by an edit (decided).
 - **server-check**: [legal-review-comment.edit.r.your-own-comment-only-and-it-shows-edited](../part-10-review-tables/legal-review-comment/edit.md) · Only the author edits a comment (decided).
 - **time**: n/a, an edit is saved when it is saved; no timer or date changes it, and the comment keeps the time it was sent.
 - **who-may**: [legal-review-comment.edit.r.your-own-comment-only-and-it-shows-edited](../part-10-review-tables/legal-review-comment/edit.md) · Only the author edits a comment (decided).
-- **who-receives**: [legal-review-comment.edit.r.a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) · A mention added by an edit (unknown; open: q.legal-review-comment-a-mention-added-by-an-edit).
+- **who-receives**: [legal-review-comment.edit.r.a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) · A mention added by an edit (decided).
 
 ## 8. Where the screen says something else
 
@@ -100,12 +100,11 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (unknown; open: q.legal-review-comment-mention-notice-words).
+- [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-comment-a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) (one-way door, open): An author edits a comment and adds an @mention of someone it did not mention before. Is that person told, and asked about first if they can't open the table? If no answer: wait.
-- [q.legal-review-comment-mention-notice-words](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) (one-way door, open): What does a mention notice say, in the bell and in the email, and may the email hold the comment's words? If no answer: wait.
+- [q.legal-review-comment-a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) (one-way door, answered): An author edits a comment and adds an @mention of someone it did not mention before. Is that person told, and asked about first if they can't open the table? If no answer: wait.
 - [q.legal-review-comment-empty-and-long](../part-10-review-tables/legal-review-comment/add.md) (two-way door, open): What may a comment, a reply or an edit hold? An empty one, one of only spaces, and a very long one. If no answer: Send and Save stay off while it is empty or only spaces; spaces at either end are dropped and line breaks kept; no length limit beyond what Intake's comments take, as template comments.
 
 See also: [the legal-review-comment page](../part-10-review-tables/legal-review-comment/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

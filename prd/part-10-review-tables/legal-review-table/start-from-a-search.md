@@ -516,7 +516,7 @@ proof: none
 | legal-review-table.start-from-a-search.k.server-check | server-check | legal-review-table.r.the-server-checks-every-action |
 | legal-review-table.start-from-a-search.k.time | time | legal-review-table.start-from-a-search.x.renewals-with-no-window |
 | legal-review-table.start-from-a-search.k.empty-input | empty-input | legal-review-table.start-from-a-search.r.nothing-found |
-| legal-review-table.start-from-a-search.k.deleted-link | deleted-link | q.legal-review-row-repository-document-gone |
+| legal-review-table.start-from-a-search.k.deleted-link | deleted-link | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
 | legal-review-table.start-from-a-search.k.part-done | part-done | q.legal-review-table-start-stops-part-way |
 | legal-review-table.start-from-a-search.k.call-fails | call-fails | q.legal-review-table-start-stops-part-way |
 | legal-review-table.start-from-a-search.k.lands-where | lands-where | legal-review-table.start-from-a-search.r.use-these-documents-table-made |

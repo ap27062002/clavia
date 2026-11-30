@@ -465,7 +465,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-repository-document.erase-after-retention~legal-repository-import.l.document | legal-repository-import.l.document | cascade | the import the erased document came from is erased with it; a Clavia document's certificate is erased too, as its own file and not by this link (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate) | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention | decided | see legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
-| legal-repository-document.erase-after-retention~legal-review-row.l.repository-document | legal-review-row.l.repository-document | unknown | when the erased document is a row of one or more review tables, whether each row stays with its answers, marked as no longer in the Repository,, goes with its answers, or the erase waits while a table holds the document | q.legal-review-row-repository-document-gone | unknown | see q.legal-review-row-repository-document-gone |
+| legal-repository-document.erase-after-retention~legal-review-row.l.repository-document | legal-review-row.l.repository-document | keep | when the erased document is a row of one or more review tables, each row stays with its answers, comments and History, marked No longer in the Repository under its name; the document no longer opens from it | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | decided | see legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |

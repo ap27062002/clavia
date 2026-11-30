@@ -353,10 +353,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
 | [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 72 | 3 | 54 |
 | [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 14 | 2 | 7 |
-| [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 1 | 6 |
+| [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 0 | 4 |
 | [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 4 | 0 | 0 |
-| [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 4 | 5 |
+| [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 3 | 5 |
 | [Set, edit or remove a document's counterparty name](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 8 | 0 | 5 |
 | [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
 | [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | removed | 1 | 0 | 1 |
@@ -477,7 +477,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Take the verification off an answer](part-10-review-tables/legal-review-answer/unverify.md) | legal-review-answer.unverify | action | draft | 4 | 1 | 1 |
 | [Verify every answer left in a document](part-10-review-tables/legal-review-answer/verify-all.md) | legal-review-answer.verify-all | action | draft | 5 | 2 | 3 |
 | [Verify an answer](part-10-review-tables/legal-review-answer/verify.md) | legal-review-answer.verify | action | draft | 6 | 0 | 0 |
-| [Review table chat](part-10-review-tables/legal-review-chat/00-about.md) | legal-review-chat | thing | draft | 8 | 3 | 3 |
+| [Review table chat](part-10-review-tables/legal-review-chat/00-about.md) | legal-review-chat | thing | draft | 8 | 2 | 3 |
 | [Answer a Non-legal person's request across documents, in the chat itself](part-10-review-tables/legal-review-chat/answer-a-non-legal-person.md) | legal-review-chat.answer-a-non-legal-person | action | draft | 3 | 0 | 1 |
 | [Answer questions about dates, order and date windows, and sort the table](part-10-review-tables/legal-review-chat/answer-dates-and-order.md) | legal-review-chat.answer-dates-and-order | action | draft | 6 | 0 | 1 |
 | [Answer a question from the table's answers, citing cells](part-10-review-tables/legal-review-chat/answer-from-the-table.md) | legal-review-chat.answer-from-the-table | action | draft | 12 | 0 | 0 |
@@ -515,13 +515,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Rename a column, and every mention of it](part-10-review-tables/legal-review-column/rename.md) | legal-review-column.rename | action | draft | 2 | 2 | 1 |
 | [Run a preview column on the rest of the documents](part-10-review-tables/legal-review-column/run-preview.md) | legal-review-column.run-preview | action | draft | 3 | 0 | 0 |
 | [Review table comment thread](part-10-review-tables/legal-review-comment/00-about.md) | legal-review-comment | thing | draft | 14 | 1 | 3 |
-| [Comment on an answer of a review table, and @mention people](part-10-review-tables/legal-review-comment/add.md) | legal-review-comment.add | action | draft | 10 | 5 | 4 |
+| [Comment on an answer of a review table, and @mention people](part-10-review-tables/legal-review-comment/add.md) | legal-review-comment.add | action | draft | 10 | 3 | 4 |
 | [Delete a comment on a review-table answer](part-10-review-tables/legal-review-comment/delete.md) | legal-review-comment.delete | action | draft | 5 | 1 | 0 |
-| [Edit your own comment on a review-table answer](part-10-review-tables/legal-review-comment/edit.md) | legal-review-comment.edit | action | draft | 4 | 3 | 1 |
+| [Edit your own comment on a review-table answer](part-10-review-tables/legal-review-comment/edit.md) | legal-review-comment.edit | action | draft | 4 | 1 | 1 |
 | [Reopen a resolved comment thread on a review-table answer](part-10-review-tables/legal-review-comment/reopen.md) | legal-review-comment.reopen | action | draft | 3 | 0 | 0 |
 | [Reply to a comment thread on a review-table answer](part-10-review-tables/legal-review-comment/reply.md) | legal-review-comment.reply | action | draft | 4 | 2 | 1 |
 | [Resolve a comment thread on a review-table answer](part-10-review-tables/legal-review-comment/resolve.md) | legal-review-comment.resolve | action | draft | 3 | 0 | 0 |
-| [Tell each person a review-table comment mentions, in the app and by email](part-10-review-tables/legal-review-comment/tell-the-mentioned.md) | legal-review-comment.tell-the-mentioned | action | draft | 4 | 3 | 2 |
+| [Tell each person a review-table comment mentions, in the app and by email](part-10-review-tables/legal-review-comment/tell-the-mentioned.md) | legal-review-comment.tell-the-mentioned | action | draft | 4 | 2 | 2 |
 | [Review table instruction](part-10-review-tables/legal-review-instruction/00-about.md) | legal-review-instruction | thing | draft | 4 | 0 | 2 |
 | [Change one of a table's instructions, from its chat](part-10-review-tables/legal-review-instruction/change.md) | legal-review-instruction.change | action | draft | 2 | 1 | 1 |
 | [Remove one of a table's instructions, from its chat](part-10-review-tables/legal-review-instruction/remove.md) | legal-review-instruction.remove | action | draft | 2 | 0 | 0 |
@@ -533,9 +533,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Re-run a column, a row or the ticked rows of a review table](part-10-review-tables/legal-review-reading/rerun.md) | legal-review-reading.rerun | action | draft | 7 | 1 | 1 |
 | [A reading of a review table starts, waits its turn, shows its progress and ends](part-10-review-tables/legal-review-reading/start.md) | legal-review-reading.start | action | draft | 13 | 4 | 4 |
 | [Stop a reading of a review table, keeping what was read](part-10-review-tables/legal-review-reading/stop.md) | legal-review-reading.stop | action | draft | 5 | 2 | 2 |
-| [Update a review table with the new versions of changed files in its watched folders](part-10-review-tables/legal-review-reading/update-changed-files.md) | legal-review-reading.update-changed-files | action | draft | 5 | 2 | 2 |
-| [Review table row (a document)](part-10-review-tables/legal-review-row/00-about.md) | legal-review-row | thing | draft | 13 | 0 | 4 |
-| [Add files or a folder to a review table from SharePoint or Google Drive](part-10-review-tables/legal-review-row/add-from-a-folder-service.md) | legal-review-row.add-from-a-folder-service | action | draft | 8 | 4 | 4 |
+| [Update a review table with the new versions of changed files in its watched folders](part-10-review-tables/legal-review-reading/update-changed-files.md) | legal-review-reading.update-changed-files | action | draft | 5 | 1 | 3 |
+| [Review table row (a document)](part-10-review-tables/legal-review-row/00-about.md) | legal-review-row | thing | draft | 14 | 0 | 5 |
+| [Add files or a folder to a review table from SharePoint or Google Drive](part-10-review-tables/legal-review-row/add-from-a-folder-service.md) | legal-review-row.add-from-a-folder-service | action | draft | 8 | 3 | 4 |
 | [Add documents to a review table by asking Clavia in its chat](part-10-review-tables/legal-review-row/add-from-chat.md) | legal-review-row.add-from-chat | action | draft | 8 | 2 | 1 |
 | [Add the new files of a table's watched folders, and read them](part-10-review-tables/legal-review-row/add-from-watched-folders.md) | legal-review-row.add-from-watched-folders | action | draft | 4 | 2 | 2 |
 | [Add documents to a review table from the computer or the Repository](part-10-review-tables/legal-review-row/add.md) | legal-review-row.add | action | draft | 25 | 3 | 3 |
@@ -543,14 +543,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Assign review table rows to a person to review](part-10-review-tables/legal-review-row/assign.md) | legal-review-row.assign | action | draft | 13 | 3 | 3 |
 | [Remove documents from a review table by asking Clavia in its chat](part-10-review-tables/legal-review-row/remove-from-chat.md) | legal-review-row.remove-from-chat | action | draft | 4 | 2 | 1 |
 | [Remove documents from a review table](part-10-review-tables/legal-review-row/remove.md) | legal-review-row.remove | action | draft | 6 | 3 | 2 |
-| [Tell a person they have been given review table rows](part-10-review-tables/legal-review-row/tell-the-assignee.md) | legal-review-row.tell-the-assignee | action | draft | 6 | 3 | 3 |
-| [Take review table rows back from the person they are assigned to](part-10-review-tables/legal-review-row/unassign.md) | legal-review-row.unassign | action | draft | 5 | 1 | 1 |
-| [Upload a better copy of a review table document Clavia could not read](part-10-review-tables/legal-review-row/upload-a-better-copy.md) | legal-review-row.upload-a-better-copy | action | draft | 6 | 2 | 2 |
+| [Tell a person they have been given review table rows](part-10-review-tables/legal-review-row/tell-the-assignee.md) | legal-review-row.tell-the-assignee | action | draft | 6 | 1 | 3 |
+| [Take review table rows back from the person they are assigned to](part-10-review-tables/legal-review-row/unassign.md) | legal-review-row.unassign | action | draft | 5 | 0 | 1 |
+| [Upload a better copy of a review table document Clavia could not read](part-10-review-tables/legal-review-row/upload-a-better-copy.md) | legal-review-row.upload-a-better-copy | action | draft | 6 | 1 | 2 |
 | [Review table](part-10-review-tables/legal-review-table/00-about.md) | legal-review-table | thing | draft | 69 | 0 | 4 |
 | [Archive a review table](part-10-review-tables/legal-review-table/archive.md) | legal-review-table.archive | action | draft | 12 | 1 | 1 |
-| [Delete a review table for good](part-10-review-tables/legal-review-table/delete.md) | legal-review-table.delete | action | draft | 8 | 5 | 1 |
+| [Delete a review table for good](part-10-review-tables/legal-review-table/delete.md) | legal-review-table.delete | action | draft | 8 | 0 | 1 |
 | [Duplicate a review table](part-10-review-tables/legal-review-table/duplicate.md) | legal-review-table.duplicate | action | draft | 5 | 7 | 2 |
-| [Email a large export when it is ready](part-10-review-tables/legal-review-table/email-export.md) | legal-review-table.email-export | action | draft | 3 | 2 | 2 |
+| [Email a large export when it is ready](part-10-review-tables/legal-review-table/email-export.md) | legal-review-table.email-export | action | draft | 3 | 0 | 2 |
 | [Export a review table to Excel, CSV or a PDF report](part-10-review-tables/legal-review-table/export.md) | legal-review-table.export | action | draft | 11 | 0 | 2 |
 | [Rename a review table](part-10-review-tables/legal-review-table/rename.md) | legal-review-table.rename | action | draft | 4 | 0 | 2 |
 | [Restore an archived review table](part-10-review-tables/legal-review-table/restore.md) | legal-review-table.restore | action | draft | 3 | 0 | 0 |
@@ -558,10 +558,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Search the Repository and put what is found in a review table](part-10-review-tables/legal-review-table/start-from-a-search.md) | legal-review-table.start-from-a-search | action | draft | 16 | 0 | 2 |
 | [Start a review table from one or more templates](part-10-review-tables/legal-review-table/start-from-a-template.md) | legal-review-table.start-from-a-template | action | draft | 4 | 1 | 1 |
 | [Make a review table from documents sent in the chat](part-10-review-tables/legal-review-table/start-from-sent-documents.md) | legal-review-table.start-from-sent-documents | action | draft | 9 | 1 | 4 |
-| [Tell the people newly added to a review table](part-10-review-tables/legal-review-table/tell-new-people.md) | legal-review-table.tell-new-people | action | draft | 3 | 2 | 2 |
-| [Review table template](part-10-review-tables/legal-review-template/00-about.md) | legal-review-template | thing | draft | 5 | 0 | 1 |
+| [Tell the people newly added to a review table](part-10-review-tables/legal-review-table/tell-new-people.md) | legal-review-table.tell-new-people | action | draft | 3 | 0 | 2 |
+| [Review table template](part-10-review-tables/legal-review-template/00-about.md) | legal-review-template | thing | draft | 6 | 0 | 1 |
 | [Save a review table as a template](part-10-review-tables/legal-review-template/create.md) | legal-review-template.create | action | draft | 4 | 0 | 3 |
-| [A person's view of a review table](part-10-review-tables/legal-review-view/00-about.md) | legal-review-view | thing | draft | 2 | 1 | 7 |
+| [A person's view of a review table](part-10-review-tables/legal-review-view/00-about.md) | legal-review-view | thing | draft | 3 | 1 | 7 |
 | [Sort, filter, hide or show a review table's columns by asking Clavia](part-10-review-tables/legal-review-view/change-from-chat.md) | legal-review-view.change-from-chat | action | draft | 10 | 1 | 1 |
 | [Filter a review table's rows, for yourself](part-10-review-tables/legal-review-view/filter.md) | legal-review-view.filter | action | draft | 21 | 1 | 2 |
 | [Hide a column of a review table, for yourself](part-10-review-tables/legal-review-view/hide-column.md) | legal-review-view.hide-column | action | draft | 3 | 0 | 0 |
@@ -1103,20 +1103,35 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Word file is the draft's wording, kept in the app's own file storage](decisions/dec.2026-11-29.the-word-file-is-the-draft-wording.md) | dec.2026-11-29.the-word-file-is-the-draft-wording | decision | agreed | 0 | 0 | 0 |
 | [Download ZIP reads every matching document, keeps the list usable, and a second pick on the same group starts nothing](decisions/dec.2026-11-29.the-zip-reads-the-whole-group.md) | dec.2026-11-29.the-zip-reads-the-whole-group | decision | agreed | 0 | 0 | 0 |
 | [Templates in Intake: 30 people at once, 300 drafts and fills a day, a fill under 5 cents and a draft under 1 cent](decisions/dec.2026-11-29.use-template-load-and-cost.md) | dec.2026-11-29.use-template-load-and-cost | decision | agreed | 0 | 0 | 0 |
+| [A better copy of a Repository or watched-folder document stays in the table only](decisions/dec.2026-11-30.a-better-copy-stays-in-the-table.md) | dec.2026-11-30.a-better-copy-stays-in-the-table | decision | agreed | 0 | 0 | 0 |
 | [The gated activity read gives a deal-team member the rows marked for the requester](decisions/dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows.md) | dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows | decision | agreed | 0 | 0 | 0 |
+| [A deleted review table takes everything that is its own with it, at once and for good](decisions/dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once.md) | dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once | decision | agreed | 0 | 0 | 0 |
+| [A deleted table's chat stays with everyone who could read it at the delete](decisions/dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it.md) | dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it | decision | agreed | 0 | 0 | 0 |
+| [A Repository document deleted or erased leaves its review-table rows, marked No longer in the Repository](decisions/dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked.md) | dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked | decision | agreed | 0 | 0 | 0 |
+| [A mention added by editing a comment is treated as a new comment's mention](decisions/dec.2026-11-30.a-mention-added-by-an-edit-is-a-new-mention.md) | dec.2026-11-30.a-mention-added-by-an-edit-is-a-new-mention | decision | agreed | 0 | 0 | 0 |
+| [A mention notice names who, the document, the column and the table, never the comment's words](decisions/dec.2026-11-30.a-mention-notice-holds-no-comment-words.md) | dec.2026-11-30.a-mention-notice-holds-no-comment-words | decision | agreed | 0 | 0 | 0 |
+| [A person removed from a table, or gone from the company, takes their view and the filter rules naming them](decisions/dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them.md) | dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them | decision | agreed | 0 | 0 | 0 |
 | [A message sent while Clavia works waits in the box, in a review table’s chat as in every chat](decisions/dec.2026-11-30.a-review-table-chat-waits-as-every-chat.md) | dec.2026-11-30.a-review-table-chat-waits-as-every-chat | decision | agreed | 0 | 0 | 0 |
 | [Deleting a review table asks first, and has no Undo](decisions/dec.2026-11-30.a-review-table-delete-is-for-good.md) | dec.2026-11-30.a-review-table-delete-is-for-good | decision | agreed | 0 | 0 | 0 |
+| [A Legal team added to a review table tells each of its people not already on it, once](decisions/dec.2026-11-30.a-team-added-tells-each-new-member.md) | dec.2026-11-30.a-team-added-tells-each-new-member | decision | agreed | 0 | 0 | 0 |
+| [An emailed export asks again who may export when the file is made, and sends nothing to a person who lost it](decisions/dec.2026-11-30.an-emailed-export-checks-access-again.md) | dec.2026-11-30.an-emailed-export-checks-access-again | decision | agreed | 0 | 0 | 0 |
+| [An emailed export is a link for that person alone, kept 7 days; a failure is told by email](decisions/dec.2026-11-30.an-emailed-export-is-a-private-link-for-7-days.md) | dec.2026-11-30.an-emailed-export-is-a-private-link-for-7-days | decision | agreed | 0 | 0 | 0 |
 | [SharePoint and Google Drive with no company connection show off, and the platform team connects them](decisions/dec.2026-11-30.an-unconnected-folder-source-shows-off.md) | dec.2026-11-30.an-unconnected-folder-source-shows-off | decision | agreed | 0 | 0 | 0 |
+| [An answer's History lines keep person ids and bold values, as long as the answer](decisions/dec.2026-11-30.answer-history-lives-as-long-as-the-answer.md) | dec.2026-11-30.answer-history-lives-as-long-as-the-answer | decision | agreed | 0 | 0 | 0 |
+| [A person who assigns rows to themselves is told as anyone is](decisions/dec.2026-11-30.assigning-yourself-tells-you-as-anyone.md) | dec.2026-11-30.assigning-yourself-tells-you-as-anyone | decision | agreed | 0 | 0 | 0 |
 | [Clavia never verifies, unverifies or flags an answer, and never accepts or rejects a re-run for a person](decisions/dec.2026-11-30.clavia-never-verifies.md) | dec.2026-11-30.clavia-never-verifies | decision | agreed | 0 | 0 | 0 |
+| [Each assign that lands tells the person once, never twice for one assign](decisions/dec.2026-11-30.each-assign-tells-once.md) | dec.2026-11-30.each-assign-tells-once | decision | agreed | 0 | 0 | 0 |
 | [Files added to a review table from the computer, SharePoint or Google Drive stay in the table only](decisions/dec.2026-11-30.files-added-to-a-table-stay-in-the-table.md) | dec.2026-11-30.files-added-to-a-table-stay-in-the-table | decision | agreed | 0 | 0 | 0 |
 | [Home adds the review-table paths and keeps its own chat jobs](decisions/dec.2026-11-30.home-adds-the-review-table-paths.md) | dec.2026-11-30.home-adds-the-review-table-paths | decision | agreed | 0 | 0 | 0 |
 | [Home still takes any file type; only PDF, DOC and DOCX become rows of a review table](decisions/dec.2026-11-30.only-pdf-doc-and-docx-become-rows.md) | dec.2026-11-30.only-pdf-doc-and-docx-become-rows | decision | agreed | 0 | 0 | 0 |
 | [The server lets only the assignee, or a requester on the legal side, take somebody off a deal team](decisions/dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes.md) | dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes | decision | agreed | 0 | 0 | 0 |
+| [Only the owner, Edit and Legal Admins share by mention; View and Review are not shown Legal people without access](decisions/dec.2026-11-30.only-those-who-may-share-share-by-mention.md) | dec.2026-11-30.only-those-who-may-share-share-by-mention | decision | agreed | 0 | 0 | 0 |
 | [Playbook history rows are kept in their own object, OBJ_lb_playbook_history, with ids only](decisions/dec.2026-11-30.playbook-history-rows-live-in-their-own-object.md) | dec.2026-11-30.playbook-history-rows-live-in-their-own-object | decision | agreed | 0 | 0 | 0 |
 | [Taking the assignee off the deal team clears the stored name as well as the key](decisions/dec.2026-11-30.removing-the-assignee-clears-the-stored-name.md) | dec.2026-11-30.removing-the-assignee-clears-the-stored-name | decision | agreed | 0 | 0 | 0 |
 | [Clavia’s review-table chat replies live in part-10, on a thing of their own](decisions/dec.2026-11-30.review-table-chat-lives-in-part-10.md) | dec.2026-11-30.review-table-chat-lives-in-part-10 | decision | agreed | 0 | 0 | 0 |
 | [Review tables tell people of a mention, an assignment, a share and an emailed export, in the app and by email](decisions/dec.2026-11-30.review-table-notices.md) | dec.2026-11-30.review-table-notices | decision | agreed | 0 | 0 | 0 |
 | [Five roles decide what a person may do on a review table, and the server checks every action](decisions/dec.2026-11-30.review-table-roles.md) | dec.2026-11-30.review-table-roles | decision | agreed | 0 | 0 | 0 |
+| [Review-table templates are kept until template management lands; a gone owner's private one is seen by nobody](decisions/dec.2026-11-30.review-table-templates-are-kept-and-a-gone-owners-private-one-hides.md) | dec.2026-11-30.review-table-templates-are-kept-and-a-gone-owners-private-one-hides | decision | agreed | 0 | 0 | 0 |
 | [All seventeen Review tables features are written at full depth](decisions/dec.2026-11-30.review-tables-depth.md) | dec.2026-11-30.review-tables-depth | decision | agreed | 0 | 0 | 0 |
 | [Review Tables is a rail item after the Repository, for Legal roles only](decisions/dec.2026-11-30.review-tables-is-in-the-rail.md) | dec.2026-11-30.review-tables-is-in-the-rail | decision | agreed | 0 | 0 | 0 |
 | [Review tables is written from the PM request, as a new part with seventeen features](decisions/dec.2026-11-30.review-tables-is-written-from-the-request.md) | dec.2026-11-30.review-tables-is-written-from-the-request | decision | agreed | 0 | 0 | 0 |
@@ -1125,9 +1140,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The daily digest gains a section for the review-table rows assigned to the person, after their requests](decisions/dec.2026-11-30.the-daily-digest-has-a-review-table-section.md) | dec.2026-11-30.the-daily-digest-has-a-review-table-section | decision | agreed | 0 | 0 | 0 |
 | [The link name box may show a dash at the end while typing, and Publish trims it](decisions/dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing.md) | dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing | decision | agreed | 0 | 0 | 0 |
 | [The owner's first publish carries the link name, and claims it before any version is written](decisions/dec.2026-11-30.the-link-name-rides-on-the-publish.md) | dec.2026-11-30.the-link-name-rides-on-the-publish | decision | agreed | 0 | 0 | 0 |
+| [The SharePoint and Google Drive pickers show only what the person may read themselves](decisions/dec.2026-11-30.the-picker-shows-only-the-persons-own-files.md) | dec.2026-11-30.the-picker-shows-only-the-persons-own-files | decision | agreed | 0 | 0 | 0 |
 | [The server refuses anyone but the owner, a Legal Admin included, who sets who can view a playbook or its link name](decisions/dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view.md) | dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view | decision | agreed | 0 | 0 | 0 |
 | [The server shapes a link name, claims it before a first publish writes the version, and never replaces a stored one](decisions/dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name.md) | dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name | decision | agreed | 0 | 0 | 0 |
+| [The share notice and its email hold only the words and a link to the table](decisions/dec.2026-11-30.the-share-notice-holds-just-a-link.md) | dec.2026-11-30.the-share-notice-holds-just-a-link | decision | agreed | 0 | 0 | 0 |
 | [In Teams, the confirm is a plain message answered with a typed yes or no, with no Raise request or Not now](decisions/dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no.md) | dec.2026-11-30.the-teams-confirm-is-a-typed-yes-or-no | decision | agreed | 0 | 0 | 0 |
+| [A person whose rows are taken back is told in the app and by email](decisions/dec.2026-11-30.unassigning-tells-the-person-in-the-app-and-by-email.md) | dec.2026-11-30.unassigning-tells-the-person-in-the-app-and-by-email | decision | agreed | 0 | 0 | 0 |
+| [Update keeps only the newest version and reads every kept answer's citations again against it](decisions/dec.2026-11-30.update-re-checks-kept-citations.md) | dec.2026-11-30.update-re-checks-kept-citations | decision | agreed | 0 | 0 | 0 |
 | [Wherever the design says Vault, Review tables reads the Repository, and nothing is saved back to it](decisions/dec.2026-11-30.vault-reads-as-the-repository.md) | dec.2026-11-30.vault-reads-as-the-repository | decision | agreed | 0 | 0 | 0 |
 | [Setting who can view a playbook or its link name leaves the playbook's last changed time alone](decisions/dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time.md) | dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time | decision | agreed | 0 | 0 | 0 |
 

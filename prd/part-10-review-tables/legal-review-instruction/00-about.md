@@ -46,7 +46,7 @@ None: this thing has no part-way state.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-review-instruction.l.table | legal-review-table | planned table id on the instruction | one | nothing | id only | unknown q.legal-review-table-delete-erases-added-files | keep legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | n/a: tables are never merged | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not | pm:request-2026-11-30-review-tables.md "Makes a new Active table with the same documents, columns and instructions, **read again from the start**." |
+| legal-review-instruction.l.table | legal-review-table | planned table id on the instruction | one | nothing | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | n/a: tables are never merged | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not | pm:request-2026-11-30-review-tables.md "Makes a new Active table with the same documents, columns and instructions, **read again from the start**." |
 | legal-review-instruction.l.made-by | n/a: a platform user of the tenant, which is not a record of this app and has no page (dec.2026-11-02.no-member-records) | planned saver's user id | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: what a copy of an instruction keeps of who saved it is q.legal-review-instruction-who-reads-who-saved-it | pm:request-2026-11-30-review-tables.md "Owner, Edit, Legal Admin. Others: " |
 
 No field of an instruction is JSON, and no inventory row names one, since no code makes one.
@@ -62,9 +62,9 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
 | legal-review-table.archive (Archive a review table) | legal-review-instruction.l.table | keep | Nothing changes an archived table until it is restored | legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | [open](../../answers/legal-review-table-archive.md) |
-| legal-review-table.delete (Delete a review table for good) | legal-review-instruction.l.table | unknown | A review table is deleted. Beyond its rows, columns, answers, comments and history, what goes with it, and when? | q.legal-review-table-delete-erases-added-files | [open](../../answers/legal-review-table-delete.md) |
+| legal-review-table.delete (Delete a review table for good) | legal-review-instruction.l.table | cascade | What else goes with a deleted table | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-instruction.l.table | keep | every instruction stays, and none can be changed while the table is archived | legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | [open](../../answers/legal-review-table-archive.md) |
-| legal-review-table.delete (Delete a review table for good) | legal-review-instruction.l.table | unknown | whether the table's instructions go at once and for good (a template saved from it keeps its own copy) | q.legal-review-table-delete-erases-added-files | [open](../../answers/legal-review-table-delete.md) |
+| legal-review-table.delete (Delete a review table for good) | legal-review-instruction.l.table | cascade | the table's instructions go at once and for good (a template saved from it keeps its own copy) | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-instruction.l.table | copy | each instruction becomes an instruction of the copy, with the same number and words, so "instruction 2" names the same rule in both | legal-review-table.duplicate.r.what-is-copied-and-what-is-not | [open](../../answers/legal-review-table-duplicate.md) |
 
 **Its own actions that other things start:**
@@ -194,7 +194,7 @@ rt-column-writer writes these three pages in wave 2, from the request alone and 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-review-instruction.keep.with-its-table | An instruction is kept until it is removed (legal-review-instruction.remove) or its table is deleted; archiving the table keeps it. Its one personal field, legal-review-instruction.f.made-by, goes with it. Whether a table's delete erases its instructions with it is q.legal-review-table-delete-erases-added-files | n/a: no duty on the goals page names a review table | pm:request-2026-11-30-review-tables.md "Answers already in the table don’t change." |
+| legal-review-instruction.keep.with-its-table | An instruction is kept until it is removed (legal-review-instruction.remove) or its table is deleted; archiving the table keeps it. Its one personal field, legal-review-instruction.f.made-by, goes with it. A table's delete erases its instructions with it, at once and for good (legal-review-table.delete.r.what-else-goes-with-the-table) | n/a: no duty on the goals page names a review table | pm:request-2026-11-30-review-tables.md "Answers already in the table don’t change." |
 
 ## 13. Conflicts
 None: the request and the decisions log agree on instructions.

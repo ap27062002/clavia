@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-review-table, legal-review-watched-folder, legal-review-row, legal-review-column, legal-review-answer]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-reading.update-changed-files.r.a-kept-answer-cites-the-version-it-was-read-from -> legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version]
 ---
 
 # Update a review table with the new versions of changed files in its watched folders
@@ -121,27 +121,28 @@ sources:
 The request says what a removed file gives (No longer in the folder, answers kept), not what an Update that
 reaches one does.
 
-#### legal-review-reading.update-changed-files.r.a-kept-answer-cites-the-version-it-was-read-from · A kept answer's citations after Update
-**When** Update takes a newer version of a row's file and an answer of that row keeps its old reasoning and citations (it read the same and was kept, or its new reading was rejected), **the system shall** keep the earlier version of the file with the row, and open that version, at the cited page, from each of the kept answer's citations.
+#### legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version · Update reads a kept answer's citations again against the newest version
+**When** Update takes a newer version of a row's file, **the system shall** keep only that newest version with the row, and read every citation of each answer that keeps its old reasoning and citations (it read the same and was kept, or its new reading was rejected) again against it, so that each citation opens the newest version where its quote now is.
 
 ```rule
-id: legal-review-reading.update-changed-files.r.a-kept-answer-cites-the-version-it-was-read-from
+id: legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version
 ears: event
 uses: [legal-review-row.f.file, legal-review-row.f.file-version, legal-review-answer.reject-rerun.r.reject-keeps-the-answer-and-drops-the-reading, legal-review-answer.reread.r.the-same-answer-keeps-its-state]
 cases: [deleted-link, lands-where]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-citations-into-a-replaced-version]
+status: decided
+decision: dec.2026-11-30.update-re-checks-kept-citations
+questions: [q.legal-review-reading-a-kept-citation-not-found-again]
 examples: [legal-review-reading.update-changed-files.x.pylon-v2-rejected]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Re-check citations"
   - pm:request-2026-11-30-review-tables.md "**Update** reads the changed files again for every column, as a re-run (15.6): an answer that reads the same is kept; one that was not verified takes the new reading; a verified or hand-edited one that reads differently waits for Accept or Reject."
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-reading-citations-into-a-replaced-version. The
-request keeps such an answer's citations, but says nothing of the version they quote once Update takes the new
-one; keeping a file's earlier versions changes what a row stores, so the question waits for a person.
+Re-checking citations is the PM's pick for q.legal-review-reading-citations-into-a-replaced-version,
+over the recommended option, which kept each earlier version of the file. No earlier version is kept, so no citation
+opens one. What a kept answer shows when a citation's quote is no longer in the newest version is q.legal-review-reading-a-kept-citation-not-found-again.
 
 ## 3. Examples
 
@@ -193,7 +194,7 @@ proof: none
 
 ```example
 id: legal-review-reading.update-changed-files.x.pylon-v2-rejected
-rules: [legal-review-reading.update-changed-files.r.a-kept-answer-cites-the-version-it-was-read-from]
+rules: [legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version]
 case: deleted-link
 states: []
 given:
@@ -202,7 +203,7 @@ given:
 when: Grace clicks citation [1] of the kept answer
 then:
   - the answer still reads 1 Mar 2027, Verified
-  - which file the citation opens waits on q.legal-review-reading-citations-into-a-replaced-version; with the recommended answer, v1 opens at page 6 with the quote marked
+  - Update read the answer's citations again against v2: v1 is not kept, and citation [1] opens v2 where the quote of clause 14.2 now is, page 7, with the quote marked
   - read back: Grace reloads the table; the answer still reads 1 Mar 2027, Verified, with its two citations
 proof: none
 ```
@@ -249,7 +250,7 @@ None: legal-review-reading has no reach row (its section 5).
 
 ```question
 id: q.legal-review-reading-citations-into-a-replaced-version
-blocks: [legal-review-reading.update-changed-files.r.a-kept-answer-cites-the-version-it-was-read-from]
+blocks: [legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version]
 ask: Update takes a folder file's newer version as the row's file. An answer that keeps its old reasoning and citations (it read the same, or its new reading was rejected) cites the earlier version. What does such a citation open?
 options: [the row keeps each earlier version of its file, and a kept answer's citation opens the version it was read from (recommended) | only the newest version is kept, and a kept answer's citation opens it at the cited page, which may no longer hold the quote | only the newest version is kept, and Update reads every kept answer's citations again against it]
 recommended: the row keeps each earlier version of its file, and a kept answer's citation opens the version it was read from
@@ -257,6 +258,20 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: [product, engineering]
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check citations": Hitansh Chandra, 2026-11-30, the third option, not the recommended one; only the newest version is kept, and Update reads every kept answer's citations again against it. Carried by dec.2026-11-30.update-re-checks-kept-citations
+```
+
+```question
+id: q.legal-review-reading-a-kept-citation-not-found-again
+blocks: [legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version]
+ask: Update reads a kept answer's citations again against the newest version of its file. A cited quote is no longer in the newest version. What does the kept answer show?
+options: [the answer keeps its value and state, the citation is kept marked Not found in the latest version, and the answer counts as Needs review again | the citation is dropped and the answer keeps its value and state | the answer is read again as a re-run, waiting for Accept or Reject when it is verified or edited by hand]
+recommended: the answer keeps its value and state, the citation is kept marked Not found in the latest version, and the answer counts as Needs review again
+default_if_no_answer: the answer keeps its value and state, the citation is kept marked Not found in the latest version, and the answer counts as Needs review again
+door: two-way
+level: edge
+who: [product]
 status: open
 answer: none
 ```

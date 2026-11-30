@@ -28,8 +28,9 @@ old_ids: []
 When an export holds more than 10,000 cells (rows × columns), the file is not handed over at once. The
 person is told "Exporting N rows. We’ll email you the file when it’s ready, usually within 10 minutes. You
 can keep working.", and the file, made from the same rows and columns Export chose
-(legal-review-table.export), is emailed to that person alone when it is ready. Whether the email holds
-the file or a link to it, and how long that lasts, is q.legal-review-table-export-file. Nothing of it is
+(legal-review-table.export), is emailed to that person alone when it is ready. The email holds a link that
+opens the file for that person alone, signed in, kept 7 days; a file that can't be made is told by email, with Try
+again in the app. Nothing of it is
 built (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -55,25 +56,27 @@ sources:
 "Usually within 10 minutes" is the words the person reads, not a limit the file is held to; the target
 for it is the feature's load and cost question (feat.review-table-share-and-export).
 
-#### legal-review-table.email-export.r.how-the-file-reaches-the-person · The email: the file, or a link that lasts a while
-**When** the emailed export is ready, **the system shall** send the person a link that opens the file for that person alone, signed in, kept for 7 days, rather than the file itself, and the email shall hold no answer of the table.
+#### legal-review-table.email-export.r.how-the-file-reaches-the-person · The email holds a private link that lasts 7 days
+**When** the emailed export is ready, **the system shall** send the person a link that opens the file for that person alone, signed in, kept for 7 days, rather than the file itself, and the email shall hold no answer of the table; if the file can't be made, it shall send the person an email saying so, and offer Try again in the app.
 
 ```rule
 id: legal-review-table.email-export.r.how-the-file-reaches-the-person
 ears: event
 uses: [legal-review-table.c.may-export]
-cases: [outside-value, outside-must-not-hold]
+cases: [outside-value, outside-must-not-hold, fails]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-review-table-export-file]
-examples: [legal-review-table.email-export.x.matt-exports-12000-cells]
+status: decided
+decision: dec.2026-11-30.an-emailed-export-is-a-private-link-for-7-days
+questions: []
+examples: [legal-review-table.email-export.x.matt-exports-12000-cells, legal-review-table.email-export.x.the-file-cannot-be-made]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Private link, 7 days (Rec.)"
   - pm:request-2026-11-30-review-tables.md "We’ll email you the file when it’s ready, usually within 10 minutes. You can keep working."
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-table-export-file; the request says only
-"email you the file". The file holds what Export puts in any file
+A private link kept 7 days is the PM's pick for q.legal-review-table-export-file, where
+the request says only "email you the file". The words of the failure email are ours: they say the export of the table
+couldn't be made, and hold no answer. The file holds what Export puts in any file
 (legal-review-table.export.r.what-the-file-never-holds).
 
 #### legal-review-table.email-export.r.access-is-checked-when-the-file-is-made · Who may export is asked again when the file is made
@@ -85,11 +88,12 @@ ears: unwanted
 uses: [legal-review-table.c.may-export]
 cases: [deleted-link, changed-while-open]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-review-table-email-export-access-lost]
+status: decided
+decision: dec.2026-11-30.an-emailed-export-checks-access-again
+questions: []
 examples: [legal-review-table.email-export.x.matt-removed-before-it-is-ready, legal-review-table.email-export.x.matt-exports-12000-cells]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Not sent (Rec.)"
   - pm:request-2026-11-30-review-tables.md "The owner, Edit and Legal Admins export the whole table; a Review person exports their own rows; View has no export."
 ```
 
@@ -123,6 +127,20 @@ then:
 proof: none
 ```
 
+```example
+id: legal-review-table.email-export.x.the-file-cannot-be-made
+rules: [legal-review-table.email-export.r.how-the-file-reaches-the-person]
+case: fails
+states: []
+given:
+  - Matt exports 12,000 cells of "All contracts 2027" and the file can't be made
+when: the background export fails
+then:
+  - one email reaches Matt alone, saying the export couldn't be made, with no answer of the table in it
+  - read back: Matt opens the table; Try again is offered for the export, and pressing it shows the Exporting message again
+proof: none
+```
+
 ## 4. Ripple
 None: emailing the file writes no link of any thing.
 
@@ -146,12 +164,12 @@ None: emailing the file writes no link of any thing.
 | legal-review-table.email-export.k.empty-input | empty-input | q.legal-review-table-export-with-no-rows |
 | legal-review-table.email-export.k.deleted-link | deleted-link | legal-review-table.email-export.r.access-is-checked-when-the-file-is-made |
 | legal-review-table.email-export.k.read-cap | read-cap | n/a: the file holds every row and column Export chose; a table holds at most 10,000 documents and 100 columns (legal-review-table.r.the-limits), so the read is bounded and never cut short |
-| legal-review-table.email-export.k.fails | fails | q.legal-review-table-export-file |
+| legal-review-table.email-export.k.fails | fails | legal-review-table.email-export.r.how-the-file-reaches-the-person |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-table.email-export.t.well-email-you | screen.review-share-box.export | Exporting N rows. We’ll email you the file when it’s ready, usually within 10 minutes. You can keep working. | the file of N rows is made in the background from what Export chose, and emailed to this person alone; how it reaches them (the file, or a link that lasts a while) is q.legal-review-table-export-file | legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed | n/a: no code yet |
+| legal-review-table.email-export.t.well-email-you | screen.review-share-box.export | Exporting N rows. We’ll email you the file when it’s ready, usually within 10 minutes. You can keep working. | the file of N rows is made in the background from what Export chose, and emailed to this person alone, as a link that opens it for them only, signed in, for 7 days (legal-review-table.email-export.r.how-the-file-reaches-the-person) | legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed | n/a: no code yet |
 
 ## 8. Open questions
 
@@ -165,8 +183,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering, product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Private link, 7 days (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the email holds a link that opens the file for that person only, signed in, kept 7 days; a failure sends an email saying it couldn't be made, with Try again in the app. Carried by dec.2026-11-30.an-emailed-export-is-a-private-link-for-7-days
 ```
 
 ```question
@@ -179,6 +197,6 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Not sent (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; who may export is checked again when the file is made, and no file is sent to a person who lost it. Carried by dec.2026-11-30.an-emailed-export-checks-access-again
 ```

@@ -22,9 +22,10 @@ checks every action; these roles are a one-way door, decided by the request
 A role is given on the Share tab, where the default for new people is View (legal-review-table.share); Edit
 people can give any role, Edit included, and nobody can change or remove the owner. Assigning a row to a
 Legal person without access or with View gives them Review (legal-review-row.assign,
-legal-review-row.assign-from-chat), and mentioning a Legal person without access in a comment may share the
-table with them as View (legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view; whether a
-View or Review person's mention does is q.legal-review-comment-who-may-share-by-mention).
+legal-review-row.assign-from-chat), and the owner, Edit and Legal Admins
+mentioning a Legal person without access in a comment shares the table with them as View
+(legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view); a View or Review person is not
+shown Legal people without access in the @ list.
 Only Legal people and Legal teams can hold a role (legal-review-table.r.only-legal-people-and-teams-can-be-added).
 The list is closed: the request names the roles in its sections A3 and S6. A role reaches nothing outside the app; being
 told of a new share is legal-review-table.tell-new-people. Nothing of it is built (`ours: no-code-yet`).

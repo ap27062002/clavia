@@ -108,7 +108,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
 | legal-repository-import.l.document | [legal-repository-import](../legal-repository-import/00-about.md) | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
-| legal-review-row.l.repository-document | [legal-review-row](../../part-10-review-tables/legal-review-row/00-about.md) | id only | unknown q.legal-review-row-repository-document-gone | n/a: a Repository document has no archive | n/a: Repository documents are never merged |
+| legal-review-row.l.repository-document | [legal-review-row](../../part-10-review-tables/legal-review-row/00-about.md) | id only | keep legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | n/a: a Repository document has no archive | n/a: Repository documents are never merged |
 
 **Everything that reaches me.** Every action on another thing that changes this thing or its members (legal-repository-import, legal-review-row). The answer and its rule live on the page in the last column.
 

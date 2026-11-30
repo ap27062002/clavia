@@ -74,7 +74,7 @@ sources:
 ```
 
 #### legal-review-comment.edit.r.a-mention-added-by-an-edit · A mention added by an edit
-**When** an edit adds an @mention of someone the comment did not mention before, **the system shall** treat that person as a new comment's mention: the share ask if they can't open the table, then a notice to them; people mentioned before are not told again, and a mention taken out tells nobody.
+**When** an edit adds an @mention of someone the comment did not mention before, **the system shall** treat that person as a new comment's mention: the share ask if they can't open the table and the author may share it (legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view), then a notice to them; people mentioned before are not told again, and a mention taken out tells nobody.
 
 ```rule
 id: legal-review-comment.edit.r.a-mention-added-by-an-edit
@@ -83,15 +83,18 @@ uses: [legal-review-comment.f.mentions]
 cases: [outside]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-comment-a-mention-added-by-an-edit]
+status: decided
+decision: dec.2026-11-30.a-mention-added-by-an-edit-is-a-new-mention
+questions: []
 examples: [legal-review-comment.edit.x.matt-adds-roger]
 sources:
+  - pm:request-2026-11-30-review-tables.md "Like a new mention (Rec.)"
   - pm:request-2026-11-30-review-tables.md "**Notices:** a mention notifies in the app and by email."
 ```
 
-The request tells people of a mention when a comment is sent, and says nothing of an edit.
+The request tells people of a mention when a comment is sent, and says nothing of an edit; the PM's answer is that a mention an edit
+adds is treated as a new one. An author who may not share is offered no Legal person
+without access in the @ list, so their edit can add no such mention.
 
 #### legal-review-comment.edit.r.an-empty-edit-is-not-saved · An edit that leaves the comment empty is not saved
 **If** an edit leaves the comment empty or only spaces, **then the system shall** keep Save off and leave the comment as it was; deleting it is Delete (legal-review-comment.delete).
@@ -174,7 +177,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-review-comment.edit~legal-review-comment.l.answer | legal-review-comment.l.answer | keep | the answer's value, review state and History stay as they were | legal-review-comment.edit.r.saving-an-edit-changes-the-words | decided | see legal-review-comment.edit.r.saving-an-edit-changes-the-words |
-| legal-review-comment.edit~legal-review-comment.l.mentions | legal-review-comment.l.mentions | unknown | the comment now names the people the new words mention; whether a person newly mentioned is told is open | q.legal-review-comment-a-mention-added-by-an-edit | unknown | see legal-review-comment.edit.r.a-mention-added-by-an-edit |
+| legal-review-comment.edit~legal-review-comment.l.mentions | legal-review-comment.l.mentions | keep | the comment now names the people the new words mention; a person newly mentioned is told, after the share ask when they can't open the table, and people mentioned before are not told again | legal-review-comment.edit.r.a-mention-added-by-an-edit | decided | see legal-review-comment.edit.r.a-mention-added-by-an-edit |
 
 ## 5. People part way through
 None: a thread has no part-way state, and no reach row names one (legal-review-comment, sections 4 and 5).
@@ -214,8 +217,8 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Like a new mention (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; a person newly mentioned by an edit gets the share ask and a notice as a new comment's mention; people mentioned before are not told again. Carried by dec.2026-11-30.a-mention-added-by-an-edit-is-a-new-mention
 ```
 
 One-way: it sends messages to real people. Recommended because a mention a person never hears of is a mention
