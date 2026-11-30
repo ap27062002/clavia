@@ -1,0 +1,133 @@
+{
+ "slice": "slice.lb-1277-read-only-playbook-shows-its-version",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-30T06:22:55Z",
+ "seeds": [
+  "canvas.open-playbook.r.always-starts-at-the-latest-version",
+  "obj-lb-playbook.r.the-list-figures",
+  "canvas.set-version.r.an-older-version-is-read-only",
+  "canvas.open-playbook.r.always-starts-at-the-latest-version",
+  "canvas.set-version.r.an-older-version-is-read-only",
+  "obj-lb-playbook.r.the-list-figures"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of canvas.open-playbook.r.always-starts-at-the-latest-version",
+    "thing of canvas.set-version.r.an-older-version-is-read-only"
+   ]
+  },
+  {
+   "id": "canvas.f.vi",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.open-playbook.r.always-starts-at-the-latest-version",
+    "named by canvas.set-version.r.an-older-version-is-read-only"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook",
+   "kind": "action",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "action of canvas.open-playbook.r.always-starts-at-the-latest-version"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook.r.always-starts-at-the-latest-version",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook.t.playbook-chat-shortcut",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "names canvas.open-playbook.r.always-starts-at-the-latest-version"
+   ]
+  },
+  {
+   "id": "canvas.open-playbook.x.always-starts-at-the-latest-version",
+   "kind": "example",
+   "page": "part-1-chat/canvas/open-playbook.md",
+   "why": [
+    "named by canvas.open-playbook.r.always-starts-at-the-latest-version"
+   ]
+  },
+  {
+   "id": "canvas.s.older-version",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "named by canvas.open-playbook.r.always-starts-at-the-latest-version",
+    "named by canvas.set-version.r.an-older-version-is-read-only"
+   ]
+  },
+  {
+   "id": "canvas.set-version",
+   "kind": "action",
+   "page": "part-1-chat/canvas/set-version.md",
+   "why": [
+    "action of canvas.set-version.r.an-older-version-is-read-only"
+   ]
+  },
+  {
+   "id": "canvas.set-version.r.an-older-version-is-read-only",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/set-version.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "canvas.set-version.t.version-row",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/set-version.md",
+   "why": [
+    "names canvas.set-version.r.an-older-version-is-read-only"
+   ]
+  },
+  {
+   "id": "canvas.set-version.x.an-older-version-is-read-only",
+   "kind": "example",
+   "page": "part-1-chat/canvas/set-version.md",
+   "why": [
+    "named by canvas.set-version.r.an-older-version-is-read-only"
+   ]
+  },
+  {
+   "id": "canvas.set-version~canvas.l.playbook",
+   "kind": "ripple",
+   "page": "part-1-chat/canvas/set-version.md",
+   "why": [
+    "names canvas.set-version.r.an-older-version-is-read-only"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.r.the-list-figures"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.the-list-figures",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

@@ -26,7 +26,7 @@ import { onVersion, openCount, PlaybookCommentButton, PlaybookCommentsPane, Sele
 import { usePlaybookComments } from '@/data/playbookComments'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { deletePlaybook } from '@/clavia/playbooks/deletePlaybook'
-import { commentsBeside, playbookIsGone, snapshotClauseKeys, versionTimestamp, viewedVersionIndex } from '@/clavia/playbooks/playbookModel'
+import { commentsBeside, listedVersionNumber, playbookIsGone, snapshotClauseKeys, versionTimestamp, viewedVersionIndex, viewedVersionNumber } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { VIEWING_COPY } from '@/clavia/playbooks/useClonePlaybook'
@@ -262,6 +262,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const viewingDraft = current == null
   // only the owner, on the newest, edits; an older version is read-only
   const latest = owner && current === last
+  // the number a read-only canvas marks in its header: the version on screen, falling back to the
+  // same number the Playbooks list's Version cell shows, so the open playbook and its row agree
+  // (canvas.open-playbook.r.always-starts-at-the-latest-version, dec.2026-11-29.a-read-only-playbook-shows-its-version)
+  const readOnlyVersion = latest ? null : viewedVersionNumber({ index: current, versions, fallback: row ? listedVersionNumber(row) : 1 })
   // an archived playbook reads only, and Restore is the way back to work on it (PB-10)
   const archived = row?.status === 'archived'
   useEffect(() => {
@@ -620,6 +624,15 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
               <span className="ver-tag">v{versions[current ?? last]?.number ?? (current ?? last) + 1}</span>
               <span className="caret" aria-hidden="true" />
             </button>
+          )}
+          {/* a read-only canvas marks the version it is reading, the number the Playbooks list's
+              Version cell shows for this playbook; the owner's own canvas shows none, since the
+              newest is what they edit (canvas.open-playbook.r.always-starts-at-the-latest-version,
+              dec.2026-11-29.a-read-only-playbook-shows-its-version) */}
+          {!switcher && readOnlyVersion != null && (
+            <span className="ver-mark" data-version-mark="">
+              <span className="ver-tag">v{readOnlyVersion}</span>
+            </span>
           )}
           {/* the document bar's Comment button; anyone who can see it comments (LB-267) */}
           {row && (

@@ -9,8 +9,11 @@ import {
   desiredClauseRows,
   editedSince,
   fallbackLabel,
+  listedVersionNumber,
   parseSnapshot,
   positionCards,
+  snapshotClauseCount,
+  viewedVersionNumber,
   refusedClauseNames,
   refusalWords,
   snapshotClauseKeys,
@@ -321,6 +324,40 @@ describe('viewedVersionIndex (LB-913 round 3)', () => {
 
   it('a non-editor on a playbook that has never been published opens the live draft (null), never the empty "last" index of a versions array that does not exist', () => {
     expect(viewedVersionIndex({ requested: null, owner: false, published: null, last: -1 })).toBeNull()
+  })
+})
+
+describe('the version number the list and a read-only canvas both name (LB-1277)', () => {
+  it('reads the published version for a live playbook, and the playbook\'s own number otherwise', () => {
+    expect(listedVersionNumber({ status: 'live', published_version: 3, version: 5 })).toBe(3)
+    expect(listedVersionNumber({ status: 'draft', published_version: 3, version: 5 })).toBe(5)
+    expect(listedVersionNumber({ status: 'live', published_version: undefined, version: 5 })).toBe(5)
+    expect(listedVersionNumber({ status: 'draft', published_version: undefined, version: undefined })).toBe(1)
+  })
+  it("the canvas mark reads the version on screen's own number", () => {
+    const versions = [{ number: 1, name: 'v1', when: '', by: '', snap: { name: '', description: '', clauses: [] } },
+                      { number: 2, name: 'v2', when: '', by: '', snap: { name: '', description: '', clauses: [] } }]
+    expect(viewedVersionNumber({ index: 0, versions, fallback: 2 })).toBe(1)
+    expect(viewedVersionNumber({ index: 1, versions, fallback: 2 })).toBe(2)
+  })
+  it("and falls back to the list's own number when the version row states none, so the two screens agree", () => {
+    const versions = [{ name: 'v1', when: '', by: '', snap: { name: '', description: '', clauses: [] } }]
+    expect(viewedVersionNumber({ index: 0, versions, fallback: 3 })).toBe(3)
+    // the never-published draft: no version row at all, so the playbook's own number
+    expect(viewedVersionNumber({ index: null, versions: [], fallback: 1 })).toBe(1)
+  })
+})
+
+describe('snapshotClauseCount (LB-1277): how many clauses a version holds, when that is known', () => {
+  const version = (snapshot?: string) => ({ id: 'v', version_key: 'p-v1', playbook: 'p', number: 1, snapshot })
+  it('counts the clauses the saved text holds, in either shape the snapshots come in', () => {
+    expect(snapshotClauseCount(version(JSON.stringify({ clauses: [{ id: 'a' }, { id: 'b' }] })))).toBe(2)
+    expect(snapshotClauseCount(version(JSON.stringify({ clauses: [{ clause_key: 'a', title: 'A' }] })))).toBe(1)
+  })
+  it('says nothing when there is no saved text, or it cannot be read', () => {
+    expect(snapshotClauseCount(version(undefined))).toBeUndefined()
+    expect(snapshotClauseCount(version('  '))).toBeUndefined()
+    expect(snapshotClauseCount(version('{not json'))).toBeUndefined()
   })
 })
 

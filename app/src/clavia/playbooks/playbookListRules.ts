@@ -12,7 +12,8 @@ import {
   type PlaybookChatRights,
   type Viewer,
 } from '@/data/playbookAccess'
-import type { PlaybookRow } from '@/data/playbooks'
+import type { PlaybookRow, PlaybookVersionRow } from '@/data/playbooks'
+import { snapshotClauseCount } from '@/clavia/playbooks/playbookModel'
 
 /**
  * Is a row in the status view chosen ('any', 'live', 'draft' or 'archived')? "Any status" is
@@ -203,14 +204,46 @@ export interface ClauseCountRead {
   complete: boolean
 }
 
+/** A row's clause count, or `unknown` when the count that row needs is not in the reads. */
+export type ClauseFigure = number | 'unknown'
+
 /**
  * A row's Clauses cell. A number only when the count read answered whole: a playbook it found
  * no clause row for has 0. While the read is out, when it failed, and when it was cut short, a
- * dash, never a number that may be wrong.
+ * dash, never a number that may be wrong. `unknown` is the third way a count is not known: the
+ * reads answered, and the count this row needs — a non-owner's published version's clauses — is
+ * not in them (LB-1277).
  */
-export function clauseCell(count: number | undefined, read: ClauseCountRead): number | '—' {
+export function clauseCell(count: ClauseFigure | undefined, read: ClauseCountRead): number | '—' {
+  // the count this row needs is not in the reads: a dash, the same as a read that is out or failed
+  if (count === 'unknown') return '—'
   if (read.loading || read.error || !read.complete) return '—'
   return count ?? 0
+}
+
+/**
+ * A row's clause count as the reader may open it (obj-lb-playbook.r.the-list-figures, LB-1277): for
+ * the owner, every clause row of the playbook as it reads now; for anyone else, the clauses of the
+ * published version they are shown — the version the row's Version cell names — so the Clauses
+ * figure and the Version cell are always about the same version. A playbook with nothing published
+ * reads as its live draft to anyone let in, so its own clause rows are what they are shown.
+ *
+ * `'unknown'` when that version's clauses are not known: a non-owner's published version row is not
+ * in the version read, or carries no readable saved text. `clauseCell` shows a dash for that, never
+ * a number that may be wrong. The reader's own count missing from the clause read is not unknown: a
+ * playbook that read found no clause row for has 0.
+ */
+export function clauseCountFor(args: {
+  row: Pick<PlaybookRow, 'playbook_key' | 'status' | 'published_version'>
+  owner: boolean
+  counts: ReadonlyMap<string, number>
+  versions: ReadonlyMap<string, PlaybookVersionRow[]>
+}): ClauseFigure {
+  if (args.owner) return args.counts.get(args.row.playbook_key) ?? 0
+  if (args.row.published_version == null) return args.counts.get(args.row.playbook_key) ?? 0
+  const published = (args.versions.get(args.row.playbook_key) ?? []).find((v) => v.number === args.row.published_version)
+  if (!published) return 'unknown'
+  return snapshotClauseCount(published) ?? 'unknown'
 }
 
 /**

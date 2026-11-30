@@ -1662,6 +1662,12 @@
   transition: color var(--fast) var(--ease);
 }
 .ver-btn:hover { color: var(--text); }
+/* the version a read-only playbook is reading: the switcher's face, with nothing to press
+   (canvas.open-playbook.r.always-starts-at-the-latest-version, LB-1277) */
+.ver-mark {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 8px; margin-right: 2px; color: var(--text-soft);
+}
 .ver-tag { flex: none; font-family: var(--mono); font-size: 11.5px; }
 .ver-btn .caret {
   flex: none; width: 5px; height: 5px;

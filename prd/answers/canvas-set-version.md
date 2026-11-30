@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "one version: v<n>, its own title, the day and time it was taken or Latest on the newest, and who wrote it" on The canvas (the version menu under screen.canvas.version-history, and the owner's name menu's Versions on the full page; newest first, with the one on screen marked); "Versions, opening the list of versions, newest first" on Playbook header and title menu (the title menu, once there is a version. Decided: anyone who may see the playbook may open each older version (obj-lb-playbook-version.r.anyone-who-may-see-opens-every-version, dec.2026-11-02.playbook-versions-and-history), and Restore on it is for the owner and every editor (dec.2026-11-02.playbook-new-controls-place). Today the item is the owner's alone and others switch with screen.canvas.version-history, a gap); the action Send a message in a conversation, and get the turn it runs.
 - **Where the code starts it:** `screen.canvas.version-pick`.
-- **Its own rules:** 7 (2 removed, 3 today, 2 unknown).
+- **Its own rules:** 7 (1 decided, 2 removed, 2 today, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -40,8 +40,8 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 ## 2. Rules it follows
 
 #### canvas.set-version.r.an-older-version-is-read-only · Reading a version that is not the owner's latest makes the canvas read-only, and nothing more
-**When** a person picks a version of the open playbook — from the version switcher in the header, or, for the owner on the full page, from the name menu's Versions — **the system shall** record it as the version being read, except that the owner's pick of the newest records the latest instead; and **while** the canvas reads anything other than the owner's latest, **the system shall** mark what the canvas draws read-only and **shall** show no banner, no way back and no restore beside it.
-- Status: today.
+**When** a person picks a version of the open playbook — from the version switcher in the header, or, for the owner on the full page, from the name menu's Versions — **the system shall** record it as the version being read, except that the owner's pick of the newest records the latest instead; and **while** the canvas reads anything other than the owner's latest, **the system shall** mark what the canvas draws read-only and **shall** show no banner, no way back and no restore beside it. The one thing that mark puts on the screen is the version being read, as v\<n\> in the header, the number the Playbooks list's Version column shows for that playbook.
+- Status: decided.
 - Example canvas.set-version.x.an-older-version-is-read-only: Given playbook PB-1 is in the canvas beside its conversation and has five versions, the fifth being the latest; Priya owns it; Sam may see PB-1 but does not own it. When Priya picks version 3 from the version switcher, and then picks version 5; later Sam opens PB-1 and picks version 2. Then on version 3 Priya's canvas is read-only, and there is no banner, no Back to latest and no Restore this version; on version 5 the canvas is editable again, and nothing records that a version was chosen at all; Sam's canvas opens on the published version, and on version 2 it is read-only too; nothing Sam is shown is ever editable; read back: the version tag on PB-1's header reads v3 while version 3 is on screen, and v5 after; the list marks v5 Latest.
 
 #### canvas.set-version.r.an-unreadable-version-is-not-opened · A version whose saved text cannot be read is not opened, and the person is told

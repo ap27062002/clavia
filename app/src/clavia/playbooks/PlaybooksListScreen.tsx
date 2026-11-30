@@ -44,6 +44,7 @@ import {
   useArchivePlaybook,
   useDuplicatePlaybook,
   usePlaybookClauseCounts,
+  usePlaybookPublishedVersions,
   useRefresh,
   useSharingConfig,
   useSignedInUser,
@@ -57,7 +58,7 @@ import PopMenu from '@/clavia/chat/PopMenu'
 import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPage'
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
 import { StatusGlyph, type StatusMark } from '@/clavia/icons'
-import { whenOf } from '@/clavia/playbooks/playbookModel'
+import { listedVersionNumber, whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
 import { deletePlaybook, flash, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deletePlaybook'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
@@ -67,6 +68,7 @@ import { RenamePlaybookDialog, SharePlaybookDialog } from '@/clavia/playbooks/pl
 import { archiveWords, NOT_CHANGED, unarchiveWords } from '@/clavia/playbooks/playbookTitleMenu'
 import {
   clauseCell,
+  clauseCountFor,
   copyRowLink,
   downloadsCurrent,
   inStatusView,
@@ -187,15 +189,34 @@ export default function PlaybooksListScreen() {
     () => ({ loading: countsLoading, error: countsError, complete: countsComplete }),
     [countsLoading, countsError, countsComplete],
   )
+  // The version rows of the rows that are not this person's own. Their Clauses figure counts the
+  // clauses of the published version they may open — the version the Version cell names — so that
+  // figure needs those versions' saved text (obj-lb-playbook.r.the-list-figures, LB-1277). Only the
+  // rows that need it are read, so a person looking at their own playbooks makes no version read.
+  const othersKeys = useMemo(() => playbooks.filter((p) => !isOwner(p, me.userId)).map((p) => p.playbook_key), [playbooks, me.userId])
+  const { versions: publishedVersions, loading: versionsLoading, error: versionsError, complete: versionsComplete } = usePlaybookPublishedVersions(othersKeys)
+  // a non-owner's cell is a dash while either read is out, failed or cut: never a number that may
+  // be wrong. The owner's own figure is the clause count alone, as it was.
+  const otherRead = useMemo(
+    () => ({
+      loading: countsLoading || versionsLoading,
+      error: countsError ?? versionsError,
+      complete: countsComplete && versionsComplete,
+    }),
+    [countsLoading, countsError, countsComplete, versionsLoading, versionsError, versionsComplete],
+  )
 
   const rows = useMemo<Row[]>(
     () =>
-      playbooks.map((p) => ({
-        ...p,
-        ownerName: personLabel(lookup, p.ownerUserId),
-        clauseCount: clauseCell(clauseCounts.get(p.playbook_key), countRead),
-      })),
-    [playbooks, lookup, clauseCounts, countRead],
+      playbooks.map((p) => {
+        const mine = isOwner(p, me.userId)
+        return {
+          ...p,
+          ownerName: personLabel(lookup, p.ownerUserId),
+          clauseCount: clauseCell(clauseCountFor({ row: p, owner: mine, counts: clauseCounts, versions: publishedVersions }), mine ? countRead : otherRead),
+        }
+      }),
+    [playbooks, lookup, clauseCounts, countRead, publishedVersions, otherRead, me.userId],
   )
 
   const columns = useMemo<ListColumn<Row>[]>(
@@ -235,15 +256,11 @@ export default function PlaybooksListScreen() {
         label: 'Version',
         num: true,
         // a live playbook is known by the version REVIEWS use, which is the
-        // published one; a draft has nothing published, so it shows its own
-        render: (p) =>
-          p.status === 'live' && p.published_version != null
-            ? `v${p.published_version}`
-            : `v${p.version ?? 1}`,
-        sortValue: (p) =>
-          p.status === 'live' && p.published_version != null
-            ? p.published_version
-            : (p.version ?? 1),
+        // published one; a draft has nothing published, so it shows its own.
+        // The read-only canvas's own version mark reads this same number, through
+        // `listedVersionNumber` (LB-1277)
+        render: (p) => `v${listedVersionNumber(p)}`,
+        sortValue: listedVersionNumber,
       },
       {
         key: 'owner',

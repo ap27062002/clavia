@@ -51,7 +51,7 @@ sources:
 ```
 
 #### canvas.open-playbook.r.always-starts-at-the-latest-version · Opening a playbook always starts at the latest version
-**When** a playbook is opened in the canvas, **the system shall** put the version being read back to the latest, so a person who was reading an older version of one playbook and then opens another is not left on a version number that belongs to the one before. The owner then sees the latest; anyone else is shown the published version, until they pick another from the version list.
+**When** a playbook is opened in the canvas, **the system shall** put the version being read back to the latest, so a person who was reading an older version of one playbook and then opens another is not left on a version number that belongs to the one before. The owner then sees the latest; anyone else is shown the published version, until they pick another from the version list. **While** the canvas is read-only — while it reads anything other than the owner's latest (canvas.set-version.r.an-older-version-is-read-only) — **the system shall** mark the version being read in the canvas's header as v\<n\>, its number, the same number the Playbooks list's Version column shows for that playbook.
 
 ```rule
 id: canvas.open-playbook.r.always-starts-at-the-latest-version
@@ -59,15 +59,28 @@ ears: event
 uses: [canvas.f.vi]
 cases: []
 states: [canvas.s.older-version]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-29.a-read-only-playbook-shows-its-version
 questions: []
 examples: [canvas.open-playbook.x.always-starts-at-the-latest-version]
 proofs: []
 sources:
   - fe:clavia/artifact/artifactStore.ts "set({ open: { artifact, vi: null, route, fromList, published"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = viewedVersionIndex({ requested: open.vi, owner, published: pb.published ?? null, last })"
+  - fe:clavia/playbooks/playbookModel.ts "export function viewedVersionNumber(args: { fallback: number; index: number | null; versions: PlaybookVersion[] }): number {"
 ```
+
+**A read-only canvas marks the version it is reading, so the canvas and the list agree.** Whoever is
+not the owner is shown the published version (canvas.open-playbook.r.a-list-opens-it-full-screen and
+`viewedVersionIndex`), and the Playbooks list's Version column names that same published number
+(obj-lb-playbook.r.the-list-figures), so the header mark is that number and never a second one worked
+out another way: `viewedVersionNumber` takes the number the list's own cell reads
+(`listedVersionNumber`) as its fallback, so the two screens cannot drift
+(dec.2026-11-29.a-read-only-playbook-shows-its-version). The mark is drawn only where the version
+switcher is not: a canvas with two versions to switch between, and the owner on the full page, reach
+the same number from the switcher's own face instead (screen.canvas.version-history), and an owner on
+their own newest sees no mark at all, since the newest is what they edit. A playbook that has never
+been published is read as the live draft by anyone let in, so its mark is the draft's own number.
 
 #### canvas.open-playbook.r.a-list-opens-it-full-screen · Opened from a list, a playbook takes the whole view and remembers the list
 **When** a playbook is opened from the Playbooks address, from its link `/playbooks/<name>/details`, or from a project page's own item, **the system shall** open it full screen over the list and mark it as having come from a list, so the header shows a way back instead of the kind mark, closing it returns to the Playbooks list, and the full-screen control is not drawn at all — for the owner, Edit with Chat is drawn in its place, as a separate control of its own. **If** the playbook was just deleted from this list, and the list still hides it, **then the system shall** not open it and shall go to the Playbooks list instead. A delete has had no Undo since 2026-11-14 (feat.playbooks-archive-and-delete.scope.undo).

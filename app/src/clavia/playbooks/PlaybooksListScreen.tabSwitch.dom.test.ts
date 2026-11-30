@@ -25,6 +25,7 @@ vi.mock('@/data', async (importOriginal) => {
     isLegalAdmin: () => false,
     useAllPlaybooks: () => ({ playbooks: ROWS, loading: false, error: undefined, hasMore: false }),
     usePlaybookClauseCounts: () => ({ counts: new Map(), loading: false, error: undefined, complete: true }),
+    usePlaybookPublishedVersions: () => ({ versions: new Map(), loading: false, error: undefined, complete: true }),
     useRefresh: () => async () => undefined,
     useSharingConfig: () => ({ enableArtifactSharing: true }),
     useSignedInUser: () => ({ userId: ME, loading: false }),

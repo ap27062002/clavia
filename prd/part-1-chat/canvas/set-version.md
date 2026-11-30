@@ -40,7 +40,7 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 ## 2. Rules
 
 #### canvas.set-version.r.an-older-version-is-read-only · Reading a version that is not the owner's latest makes the canvas read-only, and nothing more
-**When** a person picks a version of the open playbook — from the version switcher in the header, or, for the owner on the full page, from the name menu's Versions — **the system shall** record it as the version being read, except that the owner's pick of the newest records the latest instead; and **while** the canvas reads anything other than the owner's latest, **the system shall** mark what the canvas draws read-only and **shall** show no banner, no way back and no restore beside it.
+**When** a person picks a version of the open playbook — from the version switcher in the header, or, for the owner on the full page, from the name menu's Versions — **the system shall** record it as the version being read, except that the owner's pick of the newest records the latest instead; and **while** the canvas reads anything other than the owner's latest, **the system shall** mark what the canvas draws read-only and **shall** show no banner, no way back and no restore beside it. The one thing that mark puts on the screen is the version being read, as v\<n\> in the header, the number the Playbooks list's Version column shows for that playbook.
 
 ```rule
 id: canvas.set-version.r.an-older-version-is-read-only
@@ -48,8 +48,8 @@ ears: complex
 uses: [canvas.f.vi]
 cases: []
 states: [canvas.s.older-version]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-29.a-read-only-playbook-shows-its-version
 questions: []
 examples: [canvas.set-version.x.an-older-version-is-read-only]
 proofs: []
@@ -58,6 +58,7 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const latest = owner && current === last"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "data-readonly={String(!latest)}"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "says nothing more, as there"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const readOnlyVersion = latest ? null : viewedVersionNumber({ index: current, versions, fallback: row ? listedVersionNumber(row) : 1 })"
 ```
 
 **The latest is written as "no version" rather than as the last position, but only for the owner.**

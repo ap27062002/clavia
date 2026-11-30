@@ -1007,7 +1007,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-figures · The list's Clauses and Version columns are worked out in the browser
-**The system shall** show, on each list row, the number of its clauses, counted from one read of the clause rows of every listed playbook, 0 for a playbook that read found no clause for, a dash when the count is not known for sure (obj-lb-playbook.r.the-list-says-what-went-wrong), and the version reviews use for a published playbook or the playbook's own version number otherwise.
+**The system shall** show, on each list row, the number of its clauses, counted from one read of the clause rows of every listed playbook, 0 for a playbook that read found no clause for, a dash when the count is not known for sure (obj-lb-playbook.r.the-list-says-what-went-wrong), and the version reviews use for a published playbook or the playbook's own version number otherwise. For a row that is not the reader's own, **the system shall** count the clauses of the version that reader may open — the published version the Version column names — and **shall** show a dash while that version's clauses are not known, so the Clauses figure and the Version cell on one row are always about the same version.
 
 ```rule
 id: obj-lb-playbook.r.the-list-figures
@@ -1015,15 +1015,16 @@ ears: ubiquitous
 uses: []
 cases: [figures]
 states: [obj-lb-playbook.s.live, obj-lb-playbook.s.draft]
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-29.a-read-only-playbook-shows-its-version
 questions: []
 examples: [obj-lb-playbook.x.a-published-playbook-shows-its-published-number]
 proofs: []
 sources:
   - fe:data/playbooks.ts "export const CLAUSES_LIMIT = 300"
   - fe:clavia/playbooks/playbookListRules.ts "return count ?? 0"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "p.status === 'live' && p.published_version != null"
+  - fe:clavia/playbooks/playbookModel.ts "return row.status === 'live' && row.published_version != null ? row.published_version : (row.version ?? 1)"
+  - fe:clavia/playbooks/playbookListRules.ts "if (args.owner) return args.counts.get(args.row.playbook_key) ?? 0"
 ```
 
 The count read takes 300 rows a page and reads every page to the total the first page states,
