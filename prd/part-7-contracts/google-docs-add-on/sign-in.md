@@ -75,6 +75,24 @@ sources:
   - pm:answers.md "the Word pane's sign-in screen, Sign in with the login page's identity providers, and the login page's own reason when it fails"
 ```
 
+#### google-docs-add-on.sign-in.r.signing-out · How a person signs out of the sidebar waits on the PM
+**When** a person signed in to the sidebar wants to sign out, **the system shall** sign them out the way the PM settles in q.google-docs-add-on-sign-out: a Sign out in the sidebar's menu that ends the session and clears the add-on's kept token (recommended). Today neither the Word pane nor the Google sidebar has a Sign out; the sidebar forgets its token only when the platform refuses it, and logging out of Clavia on the web did not sign the sidebar out in a live test on 2026-11-27.
+
+```rule
+id: google-docs-add-on.sign-in.r.signing-out
+ears: event
+uses: []
+cases: [outside]
+states: []
+status: unknown
+questions: [q.google-docs-add-on-sign-out]
+examples: [google-docs-add-on.sign-in.x.ana-signs-out]
+proofs: []
+sources:
+  - pm:answers.md "a sign-in pop-up, then a token the add-on keeps for the sidebar's calls, lasting as long as the app's own sign-in"
+  - fe:gdocs/signIn/sidebarSignIn.ts "ask the add-on to forget it for this Google user, best effort"
+```
+
 ## 3. Examples
 
 ```example
@@ -101,6 +119,20 @@ given:
 when: Ana presses Sign in and gives no password
 then:
   - the sidebar stays on the sign-in screen with the login page's own reason, and shows no clause cards
+proof: none
+```
+
+```example
+id: google-docs-add-on.sign-in.x.ana-signs-out
+rules: [google-docs-add-on.sign-in.r.signing-out]
+case: outside
+states: []
+given:
+  - Ana is signed in to the Clavia sidebar beside the Northwind NDA, on a shared laptop
+when: Ana wants to sign out of the sidebar
+then:
+  - the way the PM settles in q.google-docs-add-on-sign-out decides it; with the recommended option she picks Sign out in the sidebar's menu, the session ends and the add-on's kept token is cleared
+  - read back: closing the sidebar and opening it again from the add-on menu shows Sign in, not the Playbook pane
 proof: none
 ```
 
@@ -156,4 +188,17 @@ level: main
 who: [product]
 status: answered
 answer: the recommended option, Vinay Khatri on 2026-11-26 - pm:answers.md "the Word pane's sign-in screen, Sign in with the login page's identity providers, and the login page's own reason when it fails"
+```
+
+```question
+id: q.google-docs-add-on-sign-out
+blocks: [google-docs-add-on.sign-in.r.signing-out]
+ask: Neither the Word pane nor the Google sidebar has a Sign out (app/src/word, app/src/gdocs). The sidebar keeps a token for its calls (q.google-docs-add-on-sign-in-in-the-sidebar) and forgets it only when the platform refuses it (fe:gdocs/signIn/sidebarSignIn.ts "ask the add-on to forget it for this Google user, best effort"). In a live test on 2026-11-27, logging out of Clavia on the web did not sign the Google sidebar out: its kept token stayed valid. Today a tester can sign out only through the browser's DevTools. How does a person sign out of the sidebar?
+options: [a Sign out in the sidebar's menu that ends the session and clears the add-on's kept token | no Sign out, as the Word pane | sign out only when the person logs out of Clavia on the web]
+recommended: a Sign out in the sidebar's menu that ends the session and clears the add-on's kept token
+default_if_no_answer: a Sign out in the sidebar's menu that ends the session and clears the add-on's kept token
+door: two-way
+level: main
+who: [product]
+status: open
 ```

@@ -378,14 +378,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Review a contract inside its editor](part-7-contracts/feature-contract-review-in-editor.md) | feat.contract-review-in-editor | feature | draft | 0 | 0 | 0 |
 | [Redline a contract on the web Review screen](part-7-contracts/feature-web-review-redline.md) | feat.web-review-redline | feature | draft | 0 | 0 | 0 |
-| [Clavia for Google Docs (the add-on and its sidebar)](part-7-contracts/google-docs-add-on/00-about.md) | google-docs-add-on | thing | draft | 7 | 1 | 9 |
+| [Clavia for Google Docs (the add-on and its sidebar)](part-7-contracts/google-docs-add-on/00-about.md) | google-docs-add-on | thing | draft | 9 | 3 | 11 |
 | [Apply a playbook suggestion to the Google Doc, as a suggestion, with a comment or without tracking](part-7-contracts/google-docs-add-on/apply-suggestion.md) | google-docs-add-on.apply-suggestion | action | draft | 6 | 0 | 4 |
 | [Ask Clavia about the open Google Doc in the sidebar's Ask Clavia tab](part-7-contracts/google-docs-add-on/ask-clavia.md) | google-docs-add-on.ask-clavia | action | draft | 7 | 0 | 7 |
 | [Erase a Google Docs run after 90 days with no run, or when its reader's account is removed](part-7-contracts/google-docs-add-on/erase-a-run.md) | google-docs-add-on.erase-a-run | action | draft | 2 | 0 | 1 |
 | [Ask Clavia for other wording on a card in the Google Docs sidebar (Edit with AI)](part-7-contracts/google-docs-add-on/refine-suggestion.md) | google-docs-add-on.refine-suggestion | action | draft | 1 | 0 | 1 |
 | [Run a playbook on the open Google Doc from the Clavia sidebar](part-7-contracts/google-docs-add-on/run-playbook.md) | google-docs-add-on.run-playbook | action | draft | 9 | 0 | 9 |
 | [Accept the other side's suggestions from the Clavia sidebar in Google Docs](part-7-contracts/google-docs-add-on/settle-their-suggestion.md) | google-docs-add-on.settle-their-suggestion | action | draft | 3 | 0 | 3 |
-| [Sign in to Clavia inside the Google Docs sidebar](part-7-contracts/google-docs-add-on/sign-in.md) | google-docs-add-on.sign-in | action | draft | 2 | 0 | 2 |
+| [Sign in to Clavia inside the Google Docs sidebar](part-7-contracts/google-docs-add-on/sign-in.md) | google-docs-add-on.sign-in | action | draft | 3 | 1 | 3 |
 | [Undo an apply from the Clavia sidebar in Google Docs](part-7-contracts/google-docs-add-on/undo-suggestion.md) | google-docs-add-on.undo-suggestion | action | draft | 2 | 0 | 2 |
 | [Contract review clause](part-7-contracts/obj-lb-contract-review-clause/00-about.md) | obj-lb-contract-review-clause | thing | draft | 6 | 2 | 3 |
 | [Accept every open suggestion on the web Review screen](part-7-contracts/obj-lb-contract-review-clause/accept-all.md) | obj-lb-contract-review-clause.accept-all | action | draft | 1 | 1 | 0 |

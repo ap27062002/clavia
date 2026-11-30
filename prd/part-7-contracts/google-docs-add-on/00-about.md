@@ -254,6 +254,70 @@ then:
 proof: none
 ```
 
+#### google-docs-add-on.r.google-writes-check-the-legal-role · Whether a write to the Google Doc checks the Legal access role on the server waits on the PM
+**If** someone without the Legal access role presses Apply, Undo, Accept changes or Reject in the sidebar, **then the system shall** refuse the write the way the PM settles in q.google-docs-add-on-google-writes-role-check: the server checks the Legal access role before each write to Google (recommended), as google-docs-add-on.r.who-may-use-the-sidebar says for every call. Today a run goes through the server automation, but Apply, Undo and Accept or Reject write from the add-on straight to Google's Docs API, so no server check of the role happens on them.
+
+```rule
+id: google-docs-add-on.r.google-writes-check-the-legal-role
+ears: unwanted
+uses: []
+cases: [who-may, server-check]
+states: []
+status: unknown
+questions: [q.google-docs-add-on-google-writes-role-check]
+examples: [google-docs-add-on.x.priya-applies-from-the-sidebar]
+proofs: []
+sources:
+  - pm:answers.md "only people with the Legal access role, checked on the server for every call, as on a request's document"
+  - fe:gdocs/bridge/protocol.ts "call to a server function of gdocs-addon/Code.gs through google.script.run"
+  - fe:gdocs/bridge/protocol.ts "batchUpdate: 'claviaBatchUpdate',"
+```
+
+#### google-docs-add-on.r.a-docx-file-has-no-add-on-menu · What a person is told about a .docx file opened without converting waits on the PM
+**Where** a person opens a .docx file in Google Docs without converting it, **the system shall** tell them why Clavia cannot open there the way the PM settles in q.google-docs-add-on-docx-file: a help line in the sidebar's empty and not-connected states and in the testing guide, saying to save it as a Google Doc first, File › Save as Google Docs (recommended). Google Docs shows no Extensions menu for Docs add-ons on such a file, so the sidebar cannot open on it, and today nothing tells the person why.
+
+```rule
+id: google-docs-add-on.r.a-docx-file-has-no-add-on-menu
+ears: optional
+uses: [google-docs-add-on.f.menu-entry]
+cases: [outside]
+states: []
+status: unknown
+questions: [q.google-docs-add-on-docx-file]
+examples: [google-docs-add-on.x.ana-opens-a-docx-file]
+proofs: []
+sources:
+  - pm:request-2026-11-26-google-docs-add-in.md "Create google doc add - in"
+  - fe:gdocs/GoogleDocsPane.tsx "Clavia is not connected to Google Docs."
+```
+
+```example
+id: google-docs-add-on.x.priya-applies-from-the-sidebar
+rules: [google-docs-add-on.r.google-writes-check-the-legal-role]
+case: who-may
+states: []
+given:
+  - Priya works in sales at Acme, is signed in to Clavia, does not hold the Legal access role, and can edit the Northwind NDA in Google Docs
+when: Priya's sidebar writes an Apply as tracked change to the NDA
+then:
+  - the way the PM settles in q.google-docs-add-on-google-writes-role-check decides it; with the recommended option the server refuses the write and the NDA is unchanged
+  - read back: the NDA's suggestions in Google Docs show no new suggestion
+proof: none
+```
+
+```example
+id: google-docs-add-on.x.ana-opens-a-docx-file
+rules: [google-docs-add-on.r.a-docx-file-has-no-add-on-menu]
+case: outside
+states: []
+given:
+  - Ana opened Northwind-NDA.docx in Google Docs from Drive, without converting it to a Google Doc
+when: Ana looks for Clavia to open the sidebar
+then:
+  - Google Docs shows no Extensions menu for Docs add-ons, and what she is told waits on q.google-docs-add-on-docx-file; with the recommended option the testing guide and the sidebar's empty and not-connected states say to use File › Save as Google Docs first
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -414,3 +478,28 @@ status: answered
 answer: the recommended option, Vinay Khatri on 2026-11-26 - pm:answers.md "in, all of them, as the Word pane has them"
 ```
 
+```question
+id: q.google-docs-add-on-google-writes-role-check
+blocks: [google-docs-add-on.r.google-writes-check-the-legal-role]
+ask: The PM decided that only people with the Legal access role may run, apply, undo and settle from the sidebar, checked on the server for every call (q.google-docs-add-on-who-may, answered). A run goes through the server automation, so it is checked. But Apply, Undo and Accept or Reject in Google Docs write from the add-on straight to Google's Docs API (gdocs-addon/Code.gs claviaBatchUpdate; fe:gdocs/bridge/protocol.ts "batchUpdate: 'claviaBatchUpdate',"), so no server check of the role happens on them. How is the Legal access role checked on a write to the Google Doc?
+options: [check the Legal access role on the server before each Google write, by a cheap automation call the sidebar makes first, as the decision says | trust the run's check: anyone who could run may write | no check: anyone with edit access to the Google Doc may write]
+recommended: check the Legal access role on the server before each Google write, by a cheap automation call the sidebar makes first, as the decision says
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: open
+```
+
+```question
+id: q.google-docs-add-on-docx-file
+blocks: [google-docs-add-on.r.a-docx-file-has-no-add-on-menu]
+ask: In Google Docs, a .docx file opened without converting it has no Extensions menu for Docs add-ons, so the Clavia sidebar cannot open there (Google's help page, https://support.google.com/docs/answer/2942256). Nothing tells the person why. What do we tell them? The Word pane has no such case: Word opens a .docx as it is.
+options: [a help line in the sidebar's empty and not-connected states and in the testing guide, saying: save it as a Google Doc first (File › Save as Google Docs) | nothing: it is Google's behaviour | ask the PM later]
+recommended: a help line in the sidebar's empty and not-connected states and in the testing guide, saying: save it as a Google Doc first (File › Save as Google Docs)
+default_if_no_answer: a help line in the sidebar's empty and not-connected states and in the testing guide, saying: save it as a Google Doc first (File › Save as Google Docs)
+door: two-way
+level: main
+who: [product]
+status: open
+```
