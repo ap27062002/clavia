@@ -47,7 +47,7 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-build-a-deal-review-pack-nothing-to-build-from, q.chat-thread-build-a-deal-review-pack-from-a-comparison]
+questions: [q.chat-thread-build-a-deal-review-pack-from-a-comparison]
 examples: [chat-thread.build-a-deal-review-pack.x.a-pack-is-built-and-opened]
 proofs: []
 sources:
@@ -185,8 +185,8 @@ default_if_no_answer: it says there is nothing to build from and names the job t
 door: two-way
 level: edge
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option, decided by engineering (Harshal Kotti) on 2026-11-30: no card is drawn, and the reply says "There's nothing to build a pack from yet. Run a review or comparison first." (pm:engineering-2026-11-30-lb-1186.md "There's nothing to build a pack from yet. Run a review or comparison first."). Carried by dec.2026-11-30.a-pack-with-nothing-to-build-from-says-so
 ```
 
 ```question
