@@ -167,6 +167,28 @@
         },
         {
           "type": "ACTION",
+          "name": "ticket_start",
+          "when": "input.key != null && input.key != '' && input.dryRun != 'true'",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "status": "In Dev"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ACTION",
           "name": "parent_read",
           "when": "input.key != null && input.key != ''",
           "action": {
@@ -901,7 +923,7 @@
         {
           "type": "ACTION",
           "name": "ticket_read",
-          "when": "(decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd' || gaps.hasGap == true || pr_text.title != null || parent_plan.mode == 'parent' || build.stop == true) && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "when": "input.key != null && input.key != '' && input.dryRun != 'true'",
           "action": {
             "appName": "mcp_servers",
             "resourceName": "mcp_servers_invoke_tool",
@@ -925,7 +947,7 @@
           "name": "ticket_note",
           "run": "writer",
           "retries": 1,
-          "when": "(decide.verdict == 'needs-pm' || decide.verdict == 'against-prd' || decide.verdict == 'missing-from-prd' || gaps.hasGap == true || pr_text.title != null || parent_plan.mode == 'parent' || build.stop == true) && input.key != null && input.key != '' && input.dryRun != 'true'",
+          "when": "input.key != null && input.key != '' && input.dryRun != 'true'",
           "outputSchema": {
             "required": [
               "case",
@@ -938,7 +960,7 @@
           "tools": {
             "mode": "read-only"
           },
-          "with": "Loop legal-brain-build-loop, step \"ticket_note\". Open .claude/lb-loops/steps/build/ticket_note.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nTicket now: {{steps.ticket_read.output}}\nDecision: {{steps.decide.output}}\nverdict: {{steps.decide.output.verdict}}\nBook gaps: {{steps.gaps.output.gaps}}\nPR: {{steps.create_pr.output}}\nPR text: {{steps.pr_text.output.title}}\nVerify: {{steps.verify.output.checks}} {{steps.final_verify.output.checks}}\nBuild: {{steps.build.output}}\nCI: {{steps.ci_wait.output}}; after the fix: {{steps.ci_wait_again.output}}\nrunId: {{runId}}\nParent plan: {{steps.parent_plan.output}}\nChildren: {{steps.fan_out.output}}\nBase: {{steps.pr_candidate.output.base}}"
+          "with": "Loop legal-brain-build-loop, step \"ticket_note\". Open .claude/lb-loops/steps/build/ticket_note.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTicket: {{input.key}}\nTicket now: {{steps.ticket_read.output}}\nDecision: {{steps.decide.output}}\nverdict: {{steps.decide.output.verdict}}\nBook gaps: {{steps.gaps.output.gaps}}\nPR: {{steps.create_pr.output}}\nPR text: {{steps.pr_text.output.title}}\nVerify: {{steps.verify.output.checks}} {{steps.final_verify.output.checks}}\nBuild: {{steps.build.output}}\nGates: setup {{steps.setup.output.green}}; verify {{steps.verify.output.pass}} again {{steps.verify_again.output.pass}}; regression {{steps.regression.output.green}} browser {{steps.regression_browser.output.pass}}; review {{steps.review.output.ok}}; checks {{steps.final_checks.output.green}}; book only {{steps.book_checks.output.green}}\nCI: {{steps.ci_wait.output}}; after the fix: {{steps.ci_wait_again.output}}\nrunId: {{runId}}\nParent plan: {{steps.parent_plan.output}}\nChildren: {{steps.fan_out.output}}\nBase: {{steps.pr_candidate.output.base}}"
         },
         {
           "type": "ACTION",
@@ -987,7 +1009,7 @@
         {
           "type": "ACTION",
           "name": "ticket_status",
-          "when": "ticket_note.status == 'Dev Review' || ticket_note.status == 'Dev Blocked'",
+          "when": "ticket_note.status == 'Dev Review' || ticket_note.status == 'Dev Blocked' || ticket_note.status == 'Dev Todo'",
           "action": {
             "appName": "mcp_servers",
             "resourceName": "mcp_servers_invoke_tool",
