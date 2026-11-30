@@ -12,7 +12,7 @@ DO:
    G2 CI: CI now from FACTS has state "green" (it waited for the run on the newest push). When CI now is missing, every check in PR info is green, none pending, none failed.
    G3 Repro: needed false, or reproduced true, or reproduced false with a verify check that the screen is right.
    G4 Verify: pass true, every check passed, no notRun about the ticket's own result.
-   G5 Regression: regression green true, and regression_browser pass true (or not needed: no areas).
+   G5 Regression: regression green true, and one of: regression_browser pass true; or Regression plan from FACTS has no areas (empty list or none), so regression_browser was skipped on purpose. A browser step skipped because the plan named no areas is a pass, not a missing check: say "not needed: the plan names no areas" in why.
    G6 Review: ok true (no blocker, no major finding).
    G7 Book: no bookGaps in verify, regression plan, regression browser or review.
    G8 Scope: the PR changes nothing in .claude/skills, .claude/scripts or a lockfile; no secret in its diff (Review).
