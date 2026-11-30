@@ -1025,12 +1025,15 @@ export type SyncDocumentNowResult = {
   comments?: Record<string, unknown>
 }
 
-/* ─────────────────────── Legal Template | Read · Change · Manage · Doc · Comments (LB-1544) ───────────────────────
+/* ─────────────────── Legal Template | Read · Change · Manage · Doc · Comments · Word (LB-1544, LB-1552) ───────────────────
  * Read 6b0c847ea101da58106e0558 · Change 6b0c847ea101da58106e0862 · Manage 6b0c848091f33f70ab72bdf1
- * Doc 6b0c847da101da58106e01ba · Comments 6b0c848091f33f70ab72c337 · data sources LEGAL_TEMPLATE_*
+ * Doc 6b0c847da101da58106e01ba · Comments 6b0c848091f33f70ab72c337 · Word 6b0d33549e14ed1e16ff2c32
+ * · data sources LEGAL_TEMPLATE_*
  *
  * Every closed set here is [guide]: the backend team's wiring guide names it, and nothing in
- * this repo read the input schema or the body back. Each one answers `{ok, code, error, data}`
+ * this repo read the input schema or the body back. The one exception is Word's `op`, which is
+ * [contract enum]: its data source was made on QA by create_datasource and its input schema read
+ * there (LB-1552). Each one answers `{ok, code, error, data}`
  * (Doc: `{ok, body, status, error}`) and goes through `./templateCall`, never `useCallable`.
  * Name a template by `templateId` or `key`; send only what an op takes.
  */
@@ -1098,6 +1101,8 @@ export type LegalTemplateChangeOp =
   | 'set-detail'
   | 'apply-placeholders'
   | 'save-chat-id'
+  /** a field's example, after the field is made: trimmed, an empty one clears it (guide, 30 Nov; LB-1550) */
+  | 'field-example'
 
 export type LegalTemplateChangeInput = {
   op: LegalTemplateChangeOp
@@ -1171,4 +1176,17 @@ export type LegalTemplateCommentsInput = {
   blockId?: string
   undo?: boolean
   logName?: string
+  /** [guide] add and reply: the screen's own id for this send; the same one sent again answers the saved thread or
+   *  reply (`data.again`), never a copy (guide, 30 Nov) */
+  clientId?: string
+}
+
+/** [contract enum] The Word ops: download only (Open in Word and the rest of Word mode are not built). */
+export type LegalTemplateWordOp = 'download'
+
+/** Legal Template | Word. Answers `{ok, code, error, data}`, data {fileName, file, layout, which, version, why}. */
+export type LegalTemplateWordInput = {
+  op: LegalTemplateWordOp
+  templateId?: string
+  key?: string
 }

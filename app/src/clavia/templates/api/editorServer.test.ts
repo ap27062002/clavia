@@ -383,9 +383,39 @@ describe('legal-template-field on the server: Change field ops, then the doc rea
     expect(docCalls().filter((c) => c.p.method === 'POST')).toEqual([])
   })
 
-  it('not built on the server: changing an example is refused, and nothing is sent', async () => {
-    await expect(setFieldExample(ID, 'counterparty', 'e.g. Northwind')).rejects.toMatchObject({ code: 'not-built' })
-    expect(changeCalls()).toEqual([])
+  it('field-example (LB-1550, guide 30 Nov): Change field-example with the example trimmed; the row keeps the server’s answer; no Doc write', async () => {
+    server.change['field-example'] = (p) => ({ ok: true, data: { key: p.key, example: p.example } })
+    await setFieldExample(ID, 'counterparty', '  e.g. Northwind Ltd  ')
+    expect(changeCalls()).toEqual([{ op: 'field-example', templateId: ID, key: 'counterparty', example: 'e.g. Northwind Ltd' }])
+    expect(row().fields[0]!.example).toBe('e.g. Northwind Ltd')
+    expect(docCalls().filter((c) => c.p.method === 'POST')).toEqual([])
+  })
+
+  it('field-example: an empty example clears it (sent as empty, not left out)', async () => {
+    s().edit(ID, (x) => void (x.fields[0]!.example = 'e.g. Northwind Ltd'))
+    server.change['field-example'] = (p) => ({ ok: true, data: { key: p.key, example: p.example } })
+    await setFieldExample(ID, 'counterparty', '   ')
+    expect(changeCalls()).toEqual([{ op: 'field-example', templateId: ID, key: 'counterparty', example: '' }])
+    expect(row().fields[0]!.example).toBe('')
+  })
+
+  it('field-example: data.same changes nothing on the row', async () => {
+    s().edit(ID, (x) => void (x.fields[0]!.example = 'e.g. Northwind Ltd'))
+    server.change['field-example'] = { ok: true, data: { same: true } }
+    await setFieldExample(ID, 'counterparty', 'e.g. Northwind Ltd')
+    expect(changeCalls()).toHaveLength(1)
+    expect(row().fields[0]!.example).toBe('e.g. Northwind Ltd')
+  })
+
+  it('field-example: a gone field is the server’s not_found, in its words, and the row is unchanged', async () => {
+    server.change['field-example'] = { ok: false, code: 'not_found', error: 'That field is not there any more.' }
+    await expect(setFieldExample(ID, 'gone_field', 'e.g. x')).rejects.toMatchObject({ code: 'not-found', message: 'That field is not there any more.' })
+    expect(row().fields).toEqual([{ key: 'counterparty', name: 'Counterparty', example: '' }])
+  })
+
+  it('field-example: a refusal (forbidden, read_only) leaves the example as it was', async () => {
+    server.change['field-example'] = { ok: false, code: 'read_only', error: 'This template is archived, so it is read only.' }
+    await expect(setFieldExample(ID, 'counterparty', 'e.g. x')).rejects.toMatchObject({ code: 'read-only' })
     expect(row().fields[0]!.example).toBe('')
   })
 })

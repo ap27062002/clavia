@@ -14,9 +14,12 @@ import { downloadAndSay, saveAndSay } from '@/clavia/templates/page/word/downloa
 import { wordButtonKind } from '@/clavia/templates/page/word/wordLines'
 
 export default function WordButton() {
-  const { t, viewer, can } = usePage()
+  const { t, viewer, can, serverRead } = usePage()
   const [busy, setBusy] = useState(false)
-  const kind = wordButtonKind(wordModeLive(viewer.settings), can)
+  // a template the server read: Word mode is its Read get `mode` (the wiring guide's wordModeLive row), and Open in
+  // Word has no server call, so in Word mode nothing is drawn here; in Clavia mode Download is (LB-1552)
+  const live = serverRead ? serverRead.mode === 'word' : wordModeLive(viewer.settings)
+  const kind = wordButtonKind(live, can)
   if (!kind) return null
   const name = t.name || 'Untitled template'
 
@@ -24,7 +27,8 @@ export default function WordButton() {
     if (busy) return
     setBusy(true)
     if (kind === 'download') {
-      void downloadAndSay(t.id).finally(() => setBusy(false))
+      // a server template is downloaded by the key its Read get answered, never by what the store row holds
+      void downloadAndSay(t.id, serverRead?.template?.key, name).finally(() => setBusy(false))
       return
     }
     void openInWord(t.id)

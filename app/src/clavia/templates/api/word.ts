@@ -4,6 +4,14 @@
 // There is no SharePoint behind Templates yet: the library folder, the Word file and the session are kept
 // on the store, and the editor connector / idle timer are simulated by calling reclaimIntoTheDraft with
 // what "Word" gives back (page/word/WordSessionSim.tsx does it from the page).
+//
+// LB-1552: Download of a template the server knows (a list row, or a page the server read: `serverKey`) is one call to
+// Legal Template | Word {op:'download', key}, then the made file's bytes through POST /api/file/signed-url (the wiring
+// guide's row). The server picks the wording (the draft for the owner, Legal Admins and Editors; the published version
+// for everyone else) and makes the file: one made from an uploaded .docx keeps that file's look (layout 'upload'), any
+// other is made from its wording (layout 'plain'). buildWordFile and wordingToDownload stay only for a template the
+// in-memory store alone holds, and for Use Template's filled file.
+//   not built on the server: openInWord, reclaimIntoTheDraft, WordSessionSim (Word mode, phase 4).
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import {
   PLACEHOLDER_STYLES,
@@ -18,6 +26,11 @@ import {
   type TemplateSuggestion,
 } from '@/clavia/data/templates'
 import { TemplateError, allow, latency, logActivity, need, nowIso, store, uid } from '@/clavia/templates/api/_shared'
+import type { LegalTemplateWordInput } from '@/data/automationTypes'
+import { LEGAL_TEMPLATE_WORD } from '@/data/callables'
+import { signedFileBlob } from '@/data/signedFile'
+import { callTemplate, templateRemoved } from '@/data/templateCall'
+import { safeFileName } from '@/lib/saveFile'
 import { makeDocx, type DocxPara } from '@/clavia/templates/page/word/docxFile'
 import type { FromWord, TemplateLibraryFolder, WordPara, WordSettings } from '@/clavia/templates/page/word/types-word'
 import { isWordMode, mayChangeRole, viewerNow } from '@/clavia/templates/who'
@@ -256,13 +269,64 @@ export function wordingToDownload(t: Template, person = viewerNow().person) {
   return { which: 'published' as const, version: v.number, name: v.details.name, blocks: v.blocks, fields: v.fields, style: v.details.placeholderStyle }
 }
 
+/** What Legal Template | Word download answers in `data` (the wiring guide, 30 Nov). */
+export interface ServerDownload {
+  /** "<name>.docx", as the browser saves it */
+  fileName?: string
+  /** the made file's details, sent as they are to /api/file/signed-url */
+  file?: unknown
+  /** 'upload': written into the .docx the template was made from, so its headers, footers, styles and page setup stay; 'plain': made from the wording */
+  layout?: string
+  /** which wording the server gave this person: 'draft' or 'published' */
+  which?: string
+  version?: number
+  why?: string
+}
+
+/** What a download hands the browser. `layout` and `which` are the server's, for a server template. */
+export type Downloaded = { fileName: string; blob: Blob; layout?: string; which?: string; version?: number }
+
+/** The words when the server made no file, or answered none. */
+export const NO_FILE = 'The Word file could not be made. Try again.'
+
+/** The key a server template is named by: the one given, or the key of the row a page read wrote. Undefined for a store-only template. */
+const serverKeyOf = (id: string, key?: string) => key || store().templates.find((x) => x.id === id && !x.deleted && !!x.serverKey)?.serverKey
+
+/**
+ * Download on the server: Word {op:'download', key}, then the file's bytes through the signed-url call. Who may, which
+ * wording and the file's look are the server's (legal-template.download.r.who-may, r.who-gets-which-version,
+ * r.a-docx-with-placeholders-in-the-style). A gone template is dropped from what the screens hold, as the guide's
+ * not_found says, so the list and an open page read it again.
+ */
+async function downloadFromServer(name: string | undefined, key: string): Promise<Downloaded> {
+  const input: LegalTemplateWordInput = { op: 'download', key }
+  let data: ServerDownload | null | undefined
+  try {
+    data = await callTemplate<ServerDownload | null | undefined>(LEGAL_TEMPLATE_WORD, input)
+  } catch (e) {
+    if (e instanceof TemplateError && e.code === 'not-found') templateRemoved()
+    throw e
+  }
+  if (!data?.file) throw new TemplateError('failed', data?.why || NO_FILE)
+  const blob = await signedFileBlob(data.file)
+  // the server's name, kept whole; the file is always a .docx, so a name not ending in .docx gets it ("Mutual.NDA" →
+  // "Mutual.NDA.docx", never left as a ".NDA" file)
+  const named = safeFileName(data.fileName, '')
+  const fileName = named ? (/\.docx$/i.test(named) ? named : `${named}.docx`) : fileNameFor(name ?? '')
+  return { fileName, blob, layout: data.layout, which: data.which, version: data.version }
+}
+
 /**
  * legal-template.download: everyone who can see the template (r.who-may); the owner, Legal Admins and Editors get
  * the draft, everyone else the last published version, or the draft when it was never published. A .docx named
  * "<name>.docx" with the placeholders in the style; accepted text only (r.what-a-download-holds); nothing is stored
  * and no Activity line is written (r.a-docx-with-placeholders-in-the-style).
+ * `key`: a list row's key; a page passes none, and its row's key is used. A template the server knows goes to the
+ * server (LB-1552); one the in-memory store alone holds keeps the stand-in below.
  */
-export async function downloadTemplate(id: string): Promise<{ fileName: string; blob: Blob }> {
+export async function downloadTemplate(id: string, key?: string): Promise<Downloaded> {
+  const k = serverKeyOf(id, key)
+  if (k) return downloadFromServer(store().templates.find((x) => x.id === id)?.name, k)
   const t = need(id)
   allow('download', t)
   const w = wordingToDownload(t)

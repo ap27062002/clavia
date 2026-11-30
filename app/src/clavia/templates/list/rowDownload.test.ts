@@ -1,5 +1,6 @@
-// Download says "Downloading <name>.docx" in the message area, as every Download does (the row ⋯ draws it again once
-// its server call is wired, LB-1544) (legal-template.download.r.a-docx-with-placeholders-in-the-style).
+// Download says "Downloading <name>.docx" in the message area, as every Download does
+// (legal-template.download.r.a-docx-with-placeholders-in-the-style). LB-1552 wires its server call (Legal Template |
+// Word), so the row ⋯ draws it again, on every row (legal-template.download.r.who-may).
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { setLatency } from '@/clavia/templates/api/_shared'
@@ -21,10 +22,19 @@ describe('row ⋯ Download (legal-template.download.r.a-docx-with-placeholders-i
     expect(await downloadAndSay('mutual-nda')).toBe(true)
     expect(vi.mocked(saveFile)).toHaveBeenCalledWith(expect.any(Blob), 'Mutual NDA.docx')
     expect(vi.mocked(toast)).toHaveBeenCalledWith('Downloading Mutual NDA.docx', { closeButton: true })
-    // LB-1544: the list's rows are the server's, and Download has no server call yet (Read words is not wired), so
-    // the row menu draws no Download until it has one (slice.legal-template-list tasks.md 6.1 F.9); it never saves a
-    // file on its own either
-    expect(listSource).not.toMatch(/label: 'Download'/)
+    // the list never saves a file on its own: its Download goes through downloadAndSay, by the row's id and key, with
+    // its name for "Preparing <name>…" (downloadAndSay holds one download per template at a time)
+    expect(listSource).toMatch(/label: 'Download', icon: 'download', run: \(\) => void downloadAndSay\(r\.id, r\.key, r\.name\)/)
     expect(listSource).not.toMatch(/\bsaveFile\b/)
+  })
+
+  it('LB-1552 legal-template.download.r.who-may: every row the server lists offers Download, in any status, whatever its rights', async () => {
+    const { rowMay } = await import('@/clavia/templates/list/listRead')
+    const none = { seeDraft: false, change: false, manage: false, comment: false, readOnly: true, clone: false, share: false }
+    expect(rowMay.download({ rights: none })).toBe(true)
+    // screen.templates-list.row-download: after Clone, before the divider and Archive/Restore/Delete
+    const menu = listSource.slice(listSource.indexOf('const rowMenu'), listSource.indexOf('return manage.length'))
+    expect(menu.indexOf("label: 'Clone'")).toBeLessThan(menu.indexOf("label: 'Download'"))
+    expect(menu.indexOf("label: 'Download'")).toBeLessThan(menu.indexOf("label: 'Archive'"))
   })
 })

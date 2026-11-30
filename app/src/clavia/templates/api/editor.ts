@@ -11,8 +11,9 @@
 // the fields, the placeholders and the style through Legal Template | Change. After each Change every Templates read
 // is read again. A template only the in-memory store holds (made by an area not wired yet) keeps the stand-in below.
 //   keep in UI: nextFieldKey, fieldKeyFor (display only: the server makes the key on field-add, and data.key wins).
-//   not built:  setFieldExample (no op changes an example after the field is made): refused on a server template,
-//               and the page offers no control for it.
+//   setFieldExample: Change field-example (the guide, 30 Nov). The page still offers no control for it: the book's
+//               Fields tab offers only Rename and Delete, and no screen changes an example after Clavia set it
+//               (legal-template-field.f.example).
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { PLACEHOLDER_STYLES, textOf, type PlaceholderStyle, type Template, type TemplateBlock, type TemplateField } from '@/clavia/data/templates'
 import { TemplateError, allow, latency, logActivity, nameIsFree, need, store, touch, uid } from '@/clavia/templates/api/_shared'
@@ -264,11 +265,11 @@ async function renameFieldOnServer(id: string, key: string, name: string): Promi
 
 /**
  * A field's example. Not offered on the template page: the book names no action that edits an example after
- * Clavia set it (legal-template-field.r.a-field-is-a-name-and-an-example-only). Kept for Clavia's own flows.
+ * Clavia set it (legal-template-field.r.a-field-is-a-name-and-an-example-only, legal-template-field.f.example).
+ * Kept for Clavia's own flows. On a server template it is Change field-example.
  */
 export async function setFieldExample(id: string, key: string, example: string): Promise<void> {
-  // not built on the server (the wiring guide's backend follow-up field-example): never the stand-in on a server template
-  if (serverRow(id)) throw new TemplateError('not-built', 'Changing a field’s example is not built yet.', 'TODO(field-example)')
+  if (serverRow(id)) return setFieldExampleOnServer(id, key, example)
   const t = need(id)
   allow('field-rename', t)
   store().edit(id, (x) => {
@@ -277,6 +278,25 @@ export async function setFieldExample(id: string, key: string, example: string):
   })
   touch(id)
   await latency()
+}
+
+/**
+ * Change field-example (the wiring guide, 30 Nov): the example is trimmed, and an empty one clears it. The server
+ * answers data {key, example}, or data.same when nothing changed, and not_found for a gone field; it writes no
+ * Activity line, as the stand-in writes none. Who may is the server's (it checks every write); the row keeps the
+ * example the server answers.
+ */
+async function setFieldExampleOnServer(id: string, key: string, example: string): Promise<void> {
+  // the field is looked for by the server, not in the row: a field another person just added is not in it yet
+  needServer(id)
+  const next = example.trim()
+  const data = await change<{ key?: string; example?: string; same?: boolean } | null | undefined>({ op: 'field-example', templateId: id, key, example: next })
+  if (data?.same) return
+  const kept = typeof data?.example === 'string' ? data.example : next
+  store().edit(id, (x) => {
+    const y = x.fields.find((z) => z.key === key)
+    if (y) y.example = kept
+  })
 }
 
 /** What an Undo puts back: each changed paragraph's text before and after, and the fields that went. */

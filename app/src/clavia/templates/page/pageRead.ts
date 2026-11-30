@@ -126,7 +126,7 @@ export const hasWording = (answer: GetAnswer) => Array.isArray(answer.published?
 /**
  * Who may do what on a template the server read, from its rights alone (legal-template.r.every-control-shows-only-to-who-may).
  * Only the actions wired to a call are offered (W1: archive, restore, delete, clone; LB-1546: publish, restore a
- * version, set a detail; LB-1550: the editor's); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
+ * version, set a detail; LB-1550: the editor's; LB-1552: download); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
  */
 export function serverMay(action: TemplateAction, rights: PageRights | undefined, status: TemplateStatus): boolean {
   if (!rights) return false
@@ -159,6 +159,10 @@ export function rightsSay(action: TemplateAction, rights: PageRights, status: Te
     // LB-1546. publish.r.who-may and r.an-archived-template-is-not-published
     case 'publish':
       return !!rights.publish && status !== 'archived'
+    // LB-1552. download.r.who-may: everyone who may see the template, in any status; a page the server read with rights
+    // is one the person sees. The server gives the draft or the published version (r.who-gets-which-version).
+    case 'download':
+      return true
     // restore-a-version.r.who-may (c.may-manage) and r.not-on-an-archived-template
     case 'restore-a-version':
       return !!rights.manage && status !== 'archived'

@@ -123,6 +123,9 @@ export function rowOf(r: ServerListRow, nameOf: (userId: string) => string): Row
 /** What the row ⋯ and the Status cell offer, from the server's rights (legal-template.r.every-control-shows-only-to-who-may). */
 export const rowMay = {
   clone: (r: Pick<Row, 'rights'>) => r.rights.clone,
+  // every row the server lists is one the person may see, so each may be downloaded (legal-template.download.r.who-may);
+  // the server gives the draft or the published version (r.who-gets-which-version) and refuses one they may no longer see
+  download: (_r: Pick<Row, 'rights'>) => true,
   share: (r: Pick<Row, 'rights'>) => r.rights.share,
   archive: (r: Pick<Row, 'rights' | 'status'>) => r.rights.manage && r.status !== 'archived',
   restore: (r: Pick<Row, 'rights' | 'status'>) => r.rights.manage && r.status === 'archived',

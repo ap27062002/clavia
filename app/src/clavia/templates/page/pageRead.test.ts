@@ -122,7 +122,7 @@ describe('the page controls the server rights decide (legal-template.r.every-con
 
 describe('a server template: its rights alone, and only what W1 wires (legal-template.r.every-control-shows-only-to-who-may)', () => {
   const all = DRAFT_READER.rights
-  it('archive, restore, delete, clone, publish, restore a version, set a detail and the editor follow rights; share, comment, word and use are offered to no one yet', () => {
+  it('archive, restore, delete, clone, publish, restore a version, set a detail and the editor follow rights; share, comment, Open in Word and use are offered to no one yet', () => {
     expect(serverMay('archive', all, 'published')).toBe(true)
     expect(serverMay('clone', all, 'published')).toBe(true)
     // LB-1546
@@ -132,8 +132,18 @@ describe('a server template: its rights alone, and only what W1 wires (legal-tem
     expect(serverMay('rename', all, 'draft')).toBe(!!all?.change)
     // Track changes is a suggestion: not wired yet
     expect(serverMay('suggestion-create', all, 'draft')).toBe(false)
-    for (const a of ['share', 'comment', 'open-in-editor', 'download', 'use', 'edit-with-chat'] as const)
+    for (const a of ['share', 'comment', 'open-in-editor', 'use', 'edit-with-chat'] as const)
       expect(serverMay(a, all, 'draft')).toBe(false)
+  })
+  it('LB-1552 legal-template.download.r.who-may: everyone the server answered rights to may download, in any status; Open in Word stays hidden', () => {
+    for (const status of ['draft', 'published', 'archived'] as const) {
+      expect(serverMay('download', all, status)).toBe(true)
+      // a Commenter, or a person who sees only the published version: no right at all to change, still a download
+      expect(serverMay('download', { seeDraft: false, comment: true }, status)).toBe(true)
+      expect(serverMay('open-in-editor', all, status)).toBe(false)
+    }
+    // no rights in the answer: nothing, never the stand-in's rule
+    expect(serverMay('download', undefined, 'published')).toBe(false)
   })
   it('no rights in the answer offers nothing, never the stand-in rule', () => {
     expect(serverMay('archive', undefined, 'published')).toBe(false)

@@ -50,6 +50,7 @@ import {
 import { rowMay, rowOf, useTemplateList } from '@/clavia/templates/list/listRead'
 import { readColumns, rememberListSearch, rememberedListSearch, useListUi, writeColumns } from '@/clavia/templates/list/listUi'
 import { archive, askDelete, restore } from '@/clavia/templates/list/statusActions'
+import { downloadAndSay } from '@/clavia/templates/page/word/downloadEntry'
 import {
   AddFilterMenu,
   COLUMNS_IC,
@@ -192,9 +193,12 @@ export default function TemplatesListScreen() {
       }
     : {}
 
-  // ── the row ⋯: Open, Clone, then Archive or Restore and Delete, each for who may. Share and Download have no
-  // server call yet (Manage share and Read words are not wired in LB-1544): an item whose action has no built call is
-  // not drawn (slice.legal-template-list tasks.md 6.1 F.9, task:ui-list-row-controls); they come back with their calls ──
+  // ── the row ⋯: Open, Clone, Download, then Archive or Restore and Delete, each for who may. Share has no server call
+  // yet (Manage share is not wired in LB-1544): an item whose action has no built call is not drawn
+  // (slice.legal-template-list tasks.md 6.1 F.9, task:ui-list-row-controls); it comes back with its call. Download is
+  // Legal Template | Word (LB-1552), last before the divider (screen.templates-list.row-download), on every row: a row
+  // the server lists is one the person may see (legal-template.download.r.who-may). One download per row at a time:
+  // a second press while the server builds the file sends nothing, and "Preparing <name>…" shows meanwhile ──
   // the page is opened by the template's key (legal-template.r.the-template-page-has-its-own-address)
   const openRow = (r: Row) => navigate(`/templates/${encodeURIComponent(r.key)}`)
   // each item only for who may, as the row's rights say (legal-template.r.every-control-shows-only-to-who-may)
@@ -202,6 +206,7 @@ export default function TemplatesListScreen() {
     const t = r
     const out: MenuEntry[] = [{ label: 'Open', icon: 'open', run: () => openRow(r) }]
     if (rowMay.clone(r)) out.push({ label: 'Clone', icon: 'copy', run: () => setCloneOf(r) })
+    if (rowMay.download(r)) out.push({ label: 'Download', icon: 'download', run: () => void downloadAndSay(r.id, r.key, r.name) })
     const manage: MenuEntry[] = []
     if (rowMay.archive(r)) manage.push({ label: 'Archive', icon: 'archive', run: () => void archive(t) })
     if (rowMay.restore(r)) manage.push({ label: 'Restore', icon: 'archive', run: () => void restore(t) })

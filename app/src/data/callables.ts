@@ -1520,3 +1520,22 @@ export const LEGAL_TEMPLATE_COMMENTS = {
 } as const
 // <<< callable 6b0c848091f33f70ab72c337
 
+// >>> callable 6b0d33549e14ed1e16ff2c32
+export const LEGAL_TEMPLATE_WORD = {
+  id: "e_6b0d3b48540b9323ab6b8cd1",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10325},
+  automationId: "6b0d33549e14ed1e16ff2c32",
+  storedInputs: {
+  "automationId": "6b0d33549e14ed1e16ff2c32",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "templateId": "{{templateId}}",
+    "key": "{{key}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "templateId", "key"],
+} as const
+// <<< callable 6b0d33549e14ed1e16ff2c32
