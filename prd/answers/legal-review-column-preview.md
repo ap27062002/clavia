@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Preview on 5 (Answer the first 5 documents, then run from the table)" on Add columns dialog (ours: the dialog's footer, second); "Preview (Answer the first 5 documents in the table), off until there is a prompt" on Column card: Add column, or Edit column (ours: the card's footer, in Add column).
 - **Where the code starts it:** `screen.review-column-card.preview`, `screen.review-add-columns-dialog.preview-on-5`.
-- **Its own rules:** 5 (5 decided).
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-column.l.mentions → keep; legal-review-reading.l.columns → keep; legal-review-view.l.filter-columns → keep; legal-review-view.l.sort-column → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -40,6 +40,11 @@ request is read on every document at once. The card's checks of Add hold for Pre
 **When** a person presses **Preview** in the column card, **the system shall** add the column now as a preview column, tagged Preview in its header, move the table to it, read it for the first 5 rows of the table in the order the person sees (legal-review-table.r.preview-reads-the-first-5-in-the-current-order), and show legal-review-column.preview.t.previewed.
 - Status: decided.
 - Example legal-review-column.preview.x.grace-previews-cap-amount: Given Supplier renewals has 54 rows; Grace has it sorted by Document name, A to Z, so Acme, Brightline, Cobalt, Delta and Ember are first. When Grace types the prompt "What is the cap amount?" in the column card, picks Currency and presses Preview. Then a Cap amount column is added at the end, tagged Preview, and the table moves to it; the cells of Acme, Brightline, Cobalt, Delta and Ember are read; the other 49 show "···", hover "Not run yet"; the message reads "Cap amount previewed on 5 documents. Run it when you are happy."; read back: Grace reloads the table; Cap amount still reads Preview with 5 answers and 49 "···".
+
+#### legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole · A table of 5 rows or fewer is read whole, and Run only takes the tag off
+**While** a table has 5 rows or fewer, **when** a person previews a column, **the system shall** read it for every row, keep the column tagged Preview, and on Run read nothing more and only take the Preview tag off.
+- Status: decided.
+- Example legal-review-column.preview.x.a-table-of-3: Given DPA review has 3 rows; Grace has Edit. When she previews Breach notice, then presses Run. Then all 3 rows are read by the preview, and the column is tagged Preview; Run reads nothing more and takes the tag off; read back: Grace reloads; Breach notice has 3 answers and no Preview tag.
 
 #### legal-review-column.preview.r.preview-on-5-from-the-dialog · Preview on 5 from the Add columns dialog
 **When** a person presses **Preview on 5** in the Add columns dialog, **the system shall** add every column of its list as a preview column, move the table to them, close the dialog, read each for the same first 5 rows, and show legal-review-column.preview.t.n-columns-previewed.
@@ -94,10 +99,10 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md). Open question: A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see?
-- **copy**: [q.legal-review-column-a-preview-column-in-a-duplicate](../part-10-review-tables/legal-review-column/00-about.md). Open question: A table is duplicated while one of its columns is still in preview. What does the copy hold?
+- **copy**: [legal-review-table.duplicate.r.what-is-copied-and-what-is-not](../part-10-review-tables/legal-review-table/duplicate.md) · What a copy carries over (decided).
 - **deleted-link**: [legal-review-table.r.losing-access-closes-the-table-with-its-message](../part-10-review-tables/legal-review-table/00-about.md) · Losing access closes the table with its message (decided).
 - **empty-input**: [legal-review-column.add.r.the-prompt-is-required](../part-10-review-tables/legal-review-column/add.md) · The prompt is required (decided).
-- **fewer-than-5-rows**: [q.legal-review-column-a-preview-of-a-small-table](../part-10-review-tables/legal-review-column/preview.md). Open question: A table has 5 rows or fewer, and a person previews a column. What happens?
+- **fewer-than-5-rows**: [legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole](../part-10-review-tables/legal-review-column/preview.md) · A table of 5 rows or fewer is read whole, and Run only takes the tag off (decided).
 - **lands-where**: [legal-review-column.preview.r.reads-only-the-first-5-in-the-current-order](../part-10-review-tables/legal-review-column/preview.md) · Preview adds the column tagged Preview and reads 5 documents (decided).
 - **lost-answer**: [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md). Open question: A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see?
 - **numeric-range**: [legal-review-column.add.r.at-100-columns-it-is-refused](../part-10-review-tables/legal-review-column/add.md) · A 101st column is refused (decided).
@@ -119,6 +124,7 @@ None: no row on its page says the screen and the system disagree.
 - [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - [legal-review-view.r.settings-kept-per-person-per-table](../part-10-review-tables/legal-review-view/00-about.md) · Settings are kept per person per table (decided).
 - [legal-review-table.r.preview-reads-the-first-5-in-the-current-order](../part-10-review-tables/legal-review-table/00-about.md) · A preview reads the first 5 documents in the current order (decided).
+- [legal-review-table.duplicate.r.what-is-copied-and-what-is-not](../part-10-review-tables/legal-review-table/duplicate.md) · What a copy carries over (decided).
 - [legal-review-table.r.losing-access-closes-the-table-with-its-message](../part-10-review-tables/legal-review-table/00-about.md) · Losing access closes the table with its message (decided).
 - [legal-review-column.add.r.the-prompt-is-required](../part-10-review-tables/legal-review-column/add.md) · The prompt is required (decided).
 - [legal-review-column.add.r.at-100-columns-it-is-refused](../part-10-review-tables/legal-review-column/add.md) · A 101st column is refused (decided).
@@ -128,7 +134,6 @@ None: no row on its page says the screen and the system disagree.
 ## 10. Open questions on the way
 
 - [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md) (two-way door, open): A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see? If no answer: the column and Last updated save together or not at all; the reading starts only once the save has landed; on a lost answer the card or dialog stays open with its words, the screen looks for the column for 10 seconds, and a second press in that time adds nothing.
-- [q.legal-review-column-a-preview-column-in-a-duplicate](../part-10-review-tables/legal-review-column/00-about.md) (two-way door, open): A table is duplicated while one of its columns is still in preview. What does the copy hold? If no answer: the column, as an ordinary column read for every document, since the copy is read again from the start.
-- [q.legal-review-column-a-preview-of-a-small-table](../part-10-review-tables/legal-review-column/preview.md) (two-way door, open): A table has 5 rows or fewer, and a person previews a column. What happens? If no answer: the preview reads every row, the column stays tagged Preview, and Run has nothing left to read, so it only takes the tag off.
+- [q.legal-review-column-a-preview-of-a-small-table](../part-10-review-tables/legal-review-column/preview.md) (two-way door, answered): A table has 5 rows or fewer, and a person previews a column. What happens? If no answer: the preview reads every row, the column stays tagged Preview, and Run has nothing left to read, so it only takes the tag off.
 
 See also: [the legal-review-column page](../part-10-review-tables/legal-review-column/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Update, in 1 file has changed." on The review table (ours: the watched-folder bar above the grid, after Add and read them when both show).
 - **Where the code starts it:** `screen.review-table.watched-bar-update`.
-- **Its own rules:** 5 (4 decided, 1 unknown).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-reading.l.columns → keep; legal-review-reading.l.rows → keep; legal-review-reading.l.started-by → keep; legal-review-reading.l.table → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -56,12 +56,12 @@ added with Add and read them (legal-review-row.add-from-watched-folders). Nothin
 
 #### legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update · A changed file removed from the folder before Update
 **If** a changed file is removed from its folder, or the folder cannot be reached, by the time Update reads it, **then the system shall** leave that row on the version it was last read from, with its answers, and read the other changed files.
-- Status: unknown; open: q.legal-review-reading-a-changed-file-is-gone-at-update.
+- Status: decided.
 - Example legal-review-reading.update-changed-files.x.a-changed-file-is-removed-first: Given the bar says 2 files have changed: the Kestrel MSA and the Orbit MSA; the Orbit MSA is then deleted from the folder. When Matt presses Update. Then Kestrel's new version is read; Orbit's row stays on the version it was read from, with its answers, and shows No longer in the folder; read back: Matt reopens Orbit's card; its answers and History are as they were before Update.
 
 #### legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version · Update reads a kept answer's citations again against the newest version
-**When** Update takes a newer version of a row's file, **the system shall** keep only that newest version with the row, and read every citation of each answer that keeps its old reasoning and citations (it read the same and was kept, or its new reading was rejected) again against it, so that each citation opens the newest version where its quote now is.
-- Status: decided; open: q.legal-review-reading-a-kept-citation-not-found-again.
+**When** Update takes a newer version of a row's file, **the system shall** keep only that newest version with the row, and read every citation of each answer that keeps its old reasoning and citations (it read the same and was kept, or its new reading was rejected) again against it, so that each citation opens the newest version where its quote now is; a cited quote that is no longer in the newest version leaves the answer's value and state as they were, keeps the citation marked Not found in the latest version, and makes the answer count as Needs review again.
+- Status: decided.
 - Example legal-review-reading.update-changed-files.x.pylon-v2-rejected: Given the row Pylon MSA came from a watched folder; its Renewal date, 1 Mar 2027, is Verified and cites clause 14.2 on page 6 of v1; Pylon MSA v2 replaces v1 in the folder, and Grace presses Update; v2 reads 1 Apr 2027, so the answer waits, and Grace rejects it. When Grace clicks citation [1] of the kept answer. Then the answer still reads 1 Mar 2027, Verified; Update read the answer's citations again against v2: v1 is not kept, and citation [1] opens v2 where the quote of clause 14.2 now is, page 7, with the quote marked; read back: Grace reloads the table; the answer still reads 1 Mar 2027, Verified, with its two citations.
 
 ## 3. What happens to linked things
@@ -96,9 +96,9 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update](../part-10-review-tables/legal-review-reading/update-changed-files.md) · A changed file removed from the folder before Update (unknown; open: q.legal-review-reading-a-changed-file-is-gone-at-update).
+- **call-fails**: [legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update](../part-10-review-tables/legal-review-reading/update-changed-files.md) · A changed file removed from the folder before Update (decided).
 - **copy**: n/a, a reading is never copied; a duplicated table does not take over the folders' changes (legal-review-table.duplicate).
-- **deleted-link**: [legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update](../part-10-review-tables/legal-review-reading/update-changed-files.md) · A changed file removed from the folder before Update (unknown; open: q.legal-review-reading-a-changed-file-is-gone-at-update).
+- **deleted-link**: [legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update](../part-10-review-tables/legal-review-reading/update-changed-files.md) · A changed file removed from the folder before Update (decided).
 - **empty-input**: n/a, the bar and Update show only while the folder holds a changed file (legal-review-watched-folder.r.the-bar-words).
 - **input-while-busy**: [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - **lands-where**: n/a, the reading is filed on the table whose bar was pressed; nobody picks another.
@@ -107,7 +107,7 @@ None: no history rule names this action.
 - **outside**: [legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun](../part-10-review-tables/legal-review-reading/update-changed-files.md) · Update reads the changed files again for every column, as a re-run (decided).
 - **outside-must-not-hold**: [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - **outside-value**: n/a, it sends nothing out; it reads each new version from SharePoint or Google Drive through the company connection (dec.2026-11-12.one-company-connection), and the model gets what conv.review-reading.r.follows-column-prompt-answer-type-options says.
-- **part-done**: [legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update](../part-10-review-tables/legal-review-reading/update-changed-files.md) · A changed file removed from the folder before Update (unknown; open: q.legal-review-reading-a-changed-file-is-gone-at-update).
+- **part-done**: [legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update](../part-10-review-tables/legal-review-reading/update-changed-files.md) · A changed file removed from the folder before Update (decided).
 - **read-cap**: n/a, it reads every changed file of the table's folders, each a row already in a table of at most 10,000 documents (feat.review-table-documents.scope.limits).
 - **same-time**: [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - **server-check**: [legal-review-reading.update-changed-files.r.only-who-may-change-documents](../part-10-review-tables/legal-review-reading/update-changed-files.md) · Only the owner, Edit people and Legal Admins update (decided).
@@ -130,7 +130,7 @@ None: no history rule names this action.
 ## 10. Open questions on the way
 
 - [q.legal-review-reading-citations-into-a-replaced-version](../part-10-review-tables/legal-review-reading/update-changed-files.md) (one-way door, answered): Update takes a folder file's newer version as the row's file. An answer that keeps its old reasoning and citations (it read the same, or its new reading was rejected) cites the earlier version. What does such a citation open? If no answer: wait.
-- [q.legal-review-reading-a-changed-file-is-gone-at-update](../part-10-review-tables/legal-review-reading/update-changed-files.md) (two-way door, open): A file counted as changed is removed from its folder, or the folder can't be reached, before Update reads it. What does Update do with that row? If no answer: it keeps the row on the version it was last read from, with its answers, and reads the other changed files.
-- [q.legal-review-reading-a-kept-citation-not-found-again](../part-10-review-tables/legal-review-reading/update-changed-files.md) (two-way door, open): Update reads a kept answer's citations again against the newest version of its file. A cited quote is no longer in the newest version. What does the kept answer show? If no answer: the answer keeps its value and state, the citation is kept marked Not found in the latest version, and the answer counts as Needs review again.
+- [q.legal-review-reading-a-changed-file-is-gone-at-update](../part-10-review-tables/legal-review-reading/update-changed-files.md) (two-way door, answered): A file counted as changed is removed from its folder, or the folder can't be reached, before Update reads it. What does Update do with that row? If no answer: it keeps the row on the version it was last read from, with its answers, and reads the other changed files.
+- [q.legal-review-reading-a-kept-citation-not-found-again](../part-10-review-tables/legal-review-reading/update-changed-files.md) (two-way door, answered): Update reads a kept answer's citations again against the newest version of its file. A cited quote is no longer in the newest version. What does the kept answer show? If no answer: the answer keeps its value and state, the citation is kept marked Not found in the latest version, and the answer counts as Needs review again.
 
 See also: [the legal-review-reading page](../part-10-review-tables/legal-review-reading/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

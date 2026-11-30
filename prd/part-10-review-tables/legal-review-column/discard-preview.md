@@ -35,13 +35,13 @@ it is built (`ours: no-code-yet`).
 ## 2. Rules
 
 #### legal-review-column.discard-preview.r.discard-removes-every-preview-column · Discard takes every preview column and its answers
-**When** a person presses **Discard** in the toolbar's preview box, **the system shall** take every preview column of the table out with its answers, take the box away, and show legal-review-column.discard-preview.t.discarded; **while** the 5 rows are still being read, Discard is off.
+**When** a person presses **Discard** in the toolbar's preview box, **the system shall** take every preview column of the table out with its answers, take the box away, and show legal-review-column.discard-preview.t.discarded, with no ask first and no Undo; **while** the 5 rows are still being read, Discard is off.
 
 ```rule
 id: legal-review-column.discard-preview.r.discard-removes-every-preview-column
 ears: event
 uses: [legal-review-column.f.preview, legal-review-table.c.may-change-columns, legal-review-column.preview.r.while-in-preview, legal-review-column.discard-preview.t.discarded]
-cases: [input-while-busy]
+cases: [input-while-busy, confirm-first]
 states: [legal-review-column.s.preview, legal-review-reading.s.running]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
@@ -50,19 +50,20 @@ examples: [legal-review-column.discard-preview.x.matt-discards-three, legal-revi
 sources:
   - pm:request-2026-11-30-review-tables.md "Discard removes every preview column: "
   - pm:request-2026-11-30-review-tables.md "while the 5 are read; Discard is off then)."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 The server refuses a discard from anyone who may not change columns
 (legal-review-table.r.the-server-checks-every-action).
 
 #### legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu · One preview column goes from its menu or its card
-**When** a person presses **Remove** on a preview column's menu, or × on the column card after a preview, **the system shall** take that preview column out with its answers, leave every other preview column as it is, and show legal-review-column.discard-preview.t.removed-the-preview.
+**When** a person presses **Remove** on a preview column's menu, or × on the column card after a preview, **the system shall** take that preview column out with its answers, with no ask first and no Undo, leave every other preview column as it is, and show legal-review-column.discard-preview.t.removed-the-preview; **while** that column's 5 rows are still being read, × and Remove are off, as Discard is.
 
 ```rule
 id: legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu
 ears: event
 uses: [legal-review-column.f.preview, legal-review-column.discard-preview.t.removed-the-preview]
-cases: []
+cases: [input-while-busy]
 states: [legal-review-column.s.preview]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
@@ -71,11 +72,13 @@ examples: [legal-review-column.discard-preview.x.grace-removes-one-preview]
 sources:
   - pm:request-2026-11-30-review-tables.md "- each preview column can also be removed from its menu: "
   - pm:request-2026-11-30-review-tables.md "× removes the preview column and its answers."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
-Whether × or Remove is off while the preview's 5 rows are read, as Discard is, is
-q.legal-review-column-discard-while-the-5-are-read. Whether a discard asks first is
-q.legal-review-column-a-discard-asks-first.
+Every way to discard a preview is off while its 5 rows are read (the PM's answer to
+q.legal-review-column-discard-while-the-5-are-read, group 3), and no discard asks first or offers Undo: only 5 answers
+per column are lost, and Preview reads them again (the PM's answer to q.legal-review-column-a-discard-asks-first, group 1;
+Hitansh Chandra, 2026-11-30).
 
 ## 3. Examples
 
@@ -127,12 +130,12 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-review-column.discard-preview~legal-review-answer.l.column | legal-review-answer.l.column | cascade | the 5 answers of each preview column go with it, with their history and comments, as a remove takes a column's answers | legal-review-column.remove.r.asks-first-and-says-what-goes | decided | see legal-review-column.discard-preview.r.discard-removes-every-preview-column |
-| legal-review-column.discard-preview~legal-review-reading.l.columns | legal-review-reading.l.columns | unknown | a reading that still has the column to read; Discard is off then, but × and Remove are not said | q.legal-review-reading-a-column-or-row-goes-while-read | unknown | see q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-column.discard-preview~legal-review-reading.l.columns | legal-review-reading.l.columns | clear | while the preview's own reading still has the column's 5 rows to read, Discard, × and Remove are all off (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu); any other reading that still has the column to read drops its cells, its total drops, and the rest goes on | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | decided | see legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
 | legal-review-column.discard-preview~legal-review-column.l.mentions | legal-review-column.l.mentions | clear | a column whose prompt mentions the preview column keeps the words of the mention as plain text, as a remove leaves it | legal-review-column.remove.r.a-mention-becomes-plain-text | decided | see legal-review-column.remove.r.a-mention-becomes-plain-text |
-| legal-review-column.discard-preview~legal-review-view.l.width-columns | legal-review-view.l.width-columns | unknown | a width a person kept for the preview column | q.legal-review-view-a-removed-column | unknown | see q.legal-review-view-a-removed-column |
-| legal-review-column.discard-preview~legal-review-view.l.hidden-columns | legal-review-view.l.hidden-columns | unknown | a person who hid the preview column | q.legal-review-view-a-removed-column | unknown | see q.legal-review-view-a-removed-column |
-| legal-review-column.discard-preview~legal-review-view.l.sort-column | legal-review-view.l.sort-column | unknown | a person sorted by the preview column | q.legal-review-view-a-removed-column | unknown | see q.legal-review-view-a-removed-column |
-| legal-review-column.discard-preview~legal-review-view.l.filter-columns | legal-review-view.l.filter-columns | unknown | a person's filter rule on the preview column | q.legal-review-view-a-removed-column | unknown | see q.legal-review-view-a-removed-column |
+| legal-review-column.discard-preview~legal-review-view.l.width-columns | legal-review-view.l.width-columns | clear | a width a person kept for the preview column | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.discard-preview~legal-review-view.l.hidden-columns | legal-review-view.l.hidden-columns | clear | a person who hid the preview column | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.discard-preview~legal-review-view.l.sort-column | legal-review-view.l.sort-column | clear | a person sorted by the preview column | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.discard-preview~legal-review-view.l.filter-columns | legal-review-view.l.filter-columns | clear | a person's filter rule on the preview column | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
 
 ## 5. People part way through
 None: a column holds nobody part way through anything, and a reading that waits or runs (legal-review-reading section 4) holds no person; what it does to a reading that still has the column to read is the ripple row on legal-review-reading.l.columns.
@@ -140,17 +143,17 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.discard-preview.k.same-time | same-time | q.legal-review-table-two-people-change-columns |
+| legal-review-column.discard-preview.k.same-time | same-time | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.discard-preview.k.copy | copy | n/a: a discard copies nothing |
 | legal-review-column.discard-preview.k.outside | outside | n/a: a discard changes only the table and sends nothing out |
 | legal-review-column.discard-preview.k.who-may | who-may | legal-review-column.discard-preview.r.discard-removes-every-preview-column |
 | legal-review-column.discard-preview.k.server-check | server-check | legal-review-table.r.the-server-checks-every-action |
 | legal-review-column.discard-preview.k.time | time | n/a: the discard takes effect when pressed, and its message has no Undo |
 | legal-review-column.discard-preview.k.empty-input | empty-input | n/a: a discard takes no input; it acts on the preview columns it is pressed for |
-| legal-review-column.discard-preview.k.deleted-link | deleted-link | q.legal-review-table-two-people-change-columns |
+| legal-review-column.discard-preview.k.deleted-link | deleted-link | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.discard-preview.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-column.discard-preview.k.read-cap | read-cap | n/a: a discard reads one table's preview columns, at most 100 (legal-review-table.r.at-most-100-columns) |
-| legal-review-column.discard-preview.k.confirm-first | confirm-first | q.legal-review-column-a-discard-asks-first |
+| legal-review-column.discard-preview.k.confirm-first | confirm-first | legal-review-column.discard-preview.r.discard-removes-every-preview-column |
 | legal-review-column.discard-preview.k.input-while-busy | input-while-busy | legal-review-column.discard-preview.r.discard-removes-every-preview-column |
 | legal-review-column.discard-preview.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
 | legal-review-column.discard-preview.k.call-fails | call-fails | q.legal-review-column-a-lost-or-half-saved-change |
@@ -173,8 +176,8 @@ default_if_no_answer: no ask and no Undo: only 5 answers per column are lost, an
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: no ask and no Undo: only 5 answers per column are lost, and Preview reads them again, carried into legal-review-column.discard-preview.r.discard-removes-every-preview-column, legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu, legal-review-column.discard-preview.k.confirm-first
 ```
 
 ```question
@@ -187,6 +190,6 @@ default_if_no_answer: yes: every way to discard a preview is off until its 5 row
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: yes: every way to discard a preview is off until its 5 rows are read, carried into legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu
 ```

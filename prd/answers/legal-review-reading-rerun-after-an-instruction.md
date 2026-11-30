@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "the option's label, its number from 1 to 4, and Recommended on the recommended one" on The question card (ours: not built yet. One row per option, under the question; the recommended one starts selected. In a template flow an option only selects; nothing is sent until the last question (chat-turn.r.question-card-option-rows). On a review-table card (kind.review-table-card) the option picked is the answer, and once it posts it starts the flow that asked); the Changes answers (bulk edit, re-run, re-run after an instruction, changing a column's prompt or type): the confirm card first, then Undo where it can be undone (bulk edit) kind on How a change by chat is done, at once with Undo or after a confirm card; the Re-run the columns this affects? — after an instruction is saved or changed; Re-run N columns (Recommended), Not now; needed, fixed kind on Every question card Clavia asks with in Review tables; the action Save a standing instruction for a table, from its chat; the action Change one of a table's instructions, from its chat.
 - **Where the code starts it:** `screen.question-card.option`.
-- **Its own rules:** 7 (5 decided, 2 unknown).
+- **Its own rules:** 7 (7 decided).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-reading.l.columns → keep; legal-review-reading.l.rows → keep; legal-review-reading.l.started-by → keep; legal-review-reading.l.table → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -57,12 +57,12 @@ Not now reads nothing. Each answer's outcome is legal-review-answer.reread's. No
 
 #### legal-review-reading.rerun-after-an-instruction.r.the-box-names-the-columns · The box after the re-run names the columns
 **When** a re-run after an instruction is Done, **the system shall** show the re-run box naming the columns read, Re-ran <columns> · N changed · N to choose, with Show changed and Dismiss.
-- Status: unknown; open: q.legal-review-reading-box-after-an-instruction.
+- Status: decided.
 - Example legal-review-reading.rerun-after-an-instruction.x.a-date-rule: Given Supplier renewals has 54 agreements and the columns Renewal date and Notice deadline (Date), Liability cap (Free text) and Cap amount (Currency). When Matt, who has Edit, writes from now on, count notice from the day it is received, and picks Re-run 2 columns on the card. Then the card reads Re-run the columns this affects? with Renewal date and Notice deadline would be read again. Verified and edited answers that read differently will wait for you to accept or reject.; Liability cap and Cap amount are not named; one reading of kind rerun-after-an-instruction reads the two Date columns for all 54, its Thoughts ending with Following 1 table instructions.; the toolbar box reads Re-ran Renewal date and Notice deadline · 5 changed · 2 to choose; read back: Grace opens a changed Notice deadline card; its History ends with re-ran it: now reads the new date.
 
 #### legal-review-reading.rerun-after-an-instruction.r.no-column-is-affected · No card when the rule affects no column
 **If** the instruction affects no column of the table, as a date rule on a table with no Date column, **then the system shall** show no re-run card, and Clavia's reply only says the instruction is saved.
-- Status: unknown; open: q.legal-review-reading-no-column-is-affected.
+- Status: decided.
 - Example legal-review-reading.rerun-after-an-instruction.x.no-date-column: Given Customer DPAs has only Free text and Pick list columns. When Matt writes from now on, write dates as 30 Jun 2027. Then Clavia says the instruction is saved and shows no re-run card; nothing is read; read back: Matt asks what instructions does this table have? and the date rule is listed.
 
 #### legal-review-reading.rerun-after-an-instruction.r.only-who-may-change-columns · Only the owner, Edit people and Legal Admins re-run after an instruction
@@ -110,19 +110,19 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
+- **call-fails**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - **confirm-first**: [legal-review-reading.rerun-after-an-instruction.r.the-card-names-the-columns-the-rule-affects](../part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) · The card asks to re-run the affected columns, naming them (decided).
 - **copy**: n/a, a re-run reading is never copied; a template keeps the instructions, not the readings (legal-review-template.r.what-a-template-keeps).
-- **deleted-link**: [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md). Open question: A column or a row a reading has not finished is removed while the reading runs. What happens to the reading?
-- **empty-input**: [legal-review-reading.rerun-after-an-instruction.r.no-column-is-affected](../part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) · No card when the rule affects no column (unknown; open: q.legal-review-reading-no-column-is-affected).
+- **deleted-link**: [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading](../part-10-review-tables/legal-review-reading/00-about.md) · A removed column or row leaves the reading (decided).
+- **empty-input**: [legal-review-reading.rerun-after-an-instruction.r.no-column-is-affected](../part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) · No card when the rule affects no column (decided).
 - **input-while-busy**: [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - **lands-where**: n/a, the reading is filed on the table whose instruction was saved; nobody picks another.
 - **lost-answer**: n/a, the card's answer posts as a chat message, whose lost answer is chat-thread.ask's; the reading row then shows live for everyone on the table (legal-review-reading.start.r.everyone-on-the-table-sees-a-reading).
-- **numeric-range**: [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (unknown; open: q.legal-review-reading-nothing-to-read).
+- **numeric-range**: [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (decided).
 - **outside**: [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · Each cell is read by the model, within a cost the book does not yet set (unknown; open: q.legal-review-reading-model-and-cost).
 - **outside-must-not-hold**: [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - **outside-value**: [conv.review-reading.r.follows-column-prompt-answer-type-options](../conventions/review-reading.md) · Clavia follows the column, the instructions and the mentioned answers (decided).
-- **part-done**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
+- **part-done**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - **read-cap**: n/a, it reads every row of the named columns, up to a table's 10,000 documents (feat.review-table-documents.scope.limits); no page size stops it short.
 - **same-time**: [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - **server-check**: [legal-review-reading.rerun-after-an-instruction.r.only-who-may-change-columns](../part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) · Only the owner, Edit people and Legal Admins re-run after an instruction (decided).
@@ -137,11 +137,12 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
-- [legal-review-template.r.what-a-template-keeps](../part-10-review-tables/legal-review-template/00-about.md) · A template keeps the columns and instructions, never documents or answers (decided).
+- [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
+- [legal-review-template.r.what-a-template-keeps](../part-10-review-tables/legal-review-template/00-about.md) · A template keeps only the columns, never instructions, documents or answers (decided).
+- [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading](../part-10-review-tables/legal-review-reading/00-about.md) · A removed column or row leaves the reading (decided).
 - [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - [legal-review-reading.start.r.everyone-on-the-table-sees-a-reading](../part-10-review-tables/legal-review-reading/start.md) · Everyone with the table open sees the reading live (decided).
-- [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (unknown; open: q.legal-review-reading-nothing-to-read).
+- [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (decided).
 - [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · Each cell is read by the model, within a cost the book does not yet set (unknown; open: q.legal-review-reading-model-and-cost).
 - [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - [conv.review-reading.r.follows-column-prompt-answer-type-options](../conventions/review-reading.md) · Clavia follows the column, the instructions and the mentioned answers (decided).
@@ -149,10 +150,7 @@ None: no history rule names this action.
 ## 10. Open questions on the way
 
 - [q.legal-review-reading-model-and-cost](../part-10-review-tables/legal-review-reading/start.md) (one-way door, open): Which model reads a review table's cells, and what may one reading cost at most? A table may hold 10,000 documents and 100 columns. If no answer: wait.
-- [q.legal-review-reading-a-cell-fails](../part-10-review-tables/legal-review-reading/start.md) (two-way door, open): The model's read of one cell fails or times out during a reading. What happens to that cell and the reading? If no answer: the cell is tried once more; if it fails again it is left as it was, the reading goes on, and the reading row says how many cells could not be read.
-- [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md) (two-way door, open): A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? If no answer: the removed cells leave the reading and its total drops; the rest goes on.
-- [q.legal-review-reading-box-after-an-instruction](../part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) (two-way door, open): A re-run after an instruction reads several columns. What does its toolbar box say? If no answer: it names the columns, Re-ran Renewal date and Notice deadline · N changed · N to choose.
-- [q.legal-review-reading-no-column-is-affected](../part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) (two-way door, open): A saved or changed instruction affects no column of the table yet. Is the re-run card shown? If no answer: no card; Clavia only says the instruction is saved.
-- [q.legal-review-reading-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) (two-way door, open): An add or a re-run would read no cell (a column added to a table with no rows). Is a reading made? If no answer: no reading is made and no reading row shows.
+- [q.legal-review-reading-box-after-an-instruction](../part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) (two-way door, answered): A re-run after an instruction reads several columns. What does its toolbar box say? If no answer: it names the columns, Re-ran Renewal date and Notice deadline · N changed · N to choose.
+- [q.legal-review-reading-no-column-is-affected](../part-10-review-tables/legal-review-reading/rerun-after-an-instruction.md) (two-way door, answered): A saved or changed instruction affects no column of the table yet. Is the re-run card shown? If no answer: no card; Clavia only says the instruction is saved.
 
 See also: [the legal-review-reading page](../part-10-review-tables/legal-review-reading/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -50,7 +50,7 @@ part-1's message (chat-thread.ask); this page writes nothing of its own. Nothing
 - Example legal-review-chat.answer-review-questions.x.how-many-are-verified: Given Supplier renewals has 413 counted answers: 120 verified, 65 need review, 4 flagged. When Matt Rivera (Edit) asks "how many answers are verified?", then "what's flagged?". Then Clavia replies 120 of 413 answers are verified. 65 need review and 4 are flagged. with Start review; then the 4 flagged answers as chips, for example Kestrel Freight – Supplier Agreement · Notice period · 30 days; no answer's state changes.
 
 #### legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers · What is assigned to me: rows, answers left and Review your N
-**When** a person with at least one row assigned asks what is assigned to them or what is left for them, **the system shall** reply with legal-review-chat.answer-review-questions.t.you-have-n-rows, counting the rows assigned to them and the answers in those rows that still need review, and offer Review your N, which opens review mode on those answers; what a person with no row assigned is told is q.legal-review-chat-no-rows-assigned-words.
+**When** a person with at least one row assigned asks what is assigned to them or what is left for them, **the system shall** reply with legal-review-chat.answer-review-questions.t.you-have-n-rows, counting the rows assigned to them and the answers in those rows that still need review, and offer Review your N, which opens review mode on those answers; a person with no row assigned is told No rows are assigned to you in this table.
 - Status: decided.
 - Uses the test [legal-review-row.c.is-assigned-to-them](../part-10-review-tables/legal-review-row/00-about.md) (is one of the person's own rows): the row's assignee (legal-review-row.f.assignee) is the person. "Own rows" in the role table means these rows (legal-review-table.c.may-review-the-row)
 - Uses the test [legal-review-answer.c.is-in-the-queue](../part-10-review-tables/legal-review-answer/00-about.md) (in the review queue): the answer is counted (legal-review-answer.c.is-counted), and it is Needs review and not verified, or it is Flagged; for a Review person, it is also on a row assigned to them (legal-review-table.c.may-review-the-row)
@@ -79,7 +79,7 @@ part-1's message (chat-thread.ask); this page writes nothing of its own. Nothing
 - Example legal-review-chat.answer-review-questions.x.two-scans-unreadable: Given 2 rows of Supplier renewals are scans with no text; Matt has Edit, Lena has Review. When Matt, then Lena, asks "which documents couldn't be read?". Then Matt gets 2 documents couldn’t be read: and 2 chips, then Upload a better copy from each row.; Lena gets the same without the last sentence.
 
 #### legal-review-chat.answer-review-questions.r.many-ndas-table-counted-documents · How many of a kind: counted from the documents
-**When** a person asks how many documents of a kind the table holds ("How many NDAs are in this table?"), **the system shall** count them from the documents, never from a column's answers.
+**When** a person asks how many documents of a kind the table holds ("How many NDAs are in this table?"), **the system shall** count them from the documents, never from a column's answers: a Repository row by the Repository's type, an uploaded or folder row by Clavia's reading of the file.
 - Status: decided.
 - Example legal-review-chat.answer-review-questions.x.how-many-ndas: Given Contract review holds 40 rows: 14 NDAs and 26 others from the Repository; it has no type column. When Grace asks "how many NDAs are in this table?". Then Clavia replies with 14, counted from the documents' types, and adds no column.
 
@@ -105,9 +105,9 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **changed-while-open**: [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (unknown; open: q.legal-review-chat-switch-mid-answer).
+- **changed-while-open**: [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (decided).
 - **copy**: n/a, a reply is a chat message; it is copied only with the message's own Copy, which is part-1's.
-- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - **empty-input**: [legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers](../part-10-review-tables/legal-review-chat/answer-review-questions.md) · What is assigned to me: rows, answers left and Review your N (decided).
 - **input-while-busy**: [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - **outside**: [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
@@ -123,13 +123,14 @@ None: no history rule names this action.
 
 - screen.bot-turn shows: 120 of 413 answers are verified. 65 need review and 4 are flagged.. What really happens: the three counts of the answers the progress line counts, then Start review, which opens review mode (screen.review-table.review-mode) (rule [legal-review-chat.answer-review-questions.r.many-answers-verified-answers-verified-need](../part-10-review-tables/legal-review-chat/answer-review-questions.md)).
 - screen.bot-turn shows: You have 12 rows; 7 answers in them still need review.. What really happens: the rows assigned to the asker and the answers in them that need review; Review your 7 opens review mode on those (rule [legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers](../part-10-review-tables/legal-review-chat/answer-review-questions.md)).
+- screen.bot-turn shows: No rows are assigned to you in this table.. What really happens: the asker has no row assigned in the open table; nothing else is offered (rule [legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers](../part-10-review-tables/legal-review-chat/answer-review-questions.md)).
 - screen.bot-turn shows: Grace Coleman verified it on 26 Oct.. What really happens: the verifier and the date stored on the answer, with a chip that selects the cell (rule [legal-review-chat.answer-review-questions.r.verified-pylon-renewal-date-grace-coleman](../part-10-review-tables/legal-review-chat/answer-review-questions.md)).
 - screen.bot-turn shows: 2 documents couldn’t be read: <chips>. Upload a better copy from each row.. What really happens: the rows marked unreadable; the last sentence only for those who may change documents, whose row has Upload a better copy (screen.review-table.better-copy-link) (rule [legal-review-chat.answer-review-questions.r.documents-couldnt-read-documents-couldnt-read](../part-10-review-tables/legal-review-chat/answer-review-questions.md)).
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (unknown; open: q.legal-review-chat-switch-mid-answer).
-- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (decided).
+- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
 - [conv.review-table-chat.r.clavia-never-hangs-limit-100-columns](../conventions/review-table-chat.md) · At 100 columns or 10,000 documents, Clavia says so and stops (decided).
@@ -137,9 +138,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.conv-review-table-chat-deleted-table-reply](../conventions/review-table-chat.md) (two-way door, open): Asked about a table of the chat that was deleted, what exactly does Clavia say? If no answer: <table> was deleted, so I can't answer from it..
-- [q.legal-review-chat-how-a-documents-kind-is-counted](../part-10-review-tables/legal-review-chat/answer-review-questions.md) (two-way door, open): How many NDAs are in this table? is counted from the documents. Where does a document's kind come from when the table has no type column? If no answer: the Repository's type for a Repository row, and Clavia's reading of the file for an uploaded or folder row.
-- [q.legal-review-chat-no-rows-assigned-words](../part-10-review-tables/legal-review-chat/answer-review-questions.md) (two-way door, open): A person with no rows assigned asks what's assigned to me? or what's left for me? What does Clavia say? If no answer: No rows are assigned to you in this table..
-- [q.legal-review-chat-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) (two-way door, open): A person switches tables in the switcher while Clavia is still answering their question. Which table does the answer use? If no answer: the table open when the message was sent; the switch is for the next message.
+- [q.legal-review-chat-how-a-documents-kind-is-counted](../part-10-review-tables/legal-review-chat/answer-review-questions.md) (two-way door, answered): How many NDAs are in this table? is counted from the documents. Where does a document's kind come from when the table has no type column? If no answer: the Repository's type for a Repository row, and Clavia's reading of the file for an uploaded or folder row.
+- [q.legal-review-chat-no-rows-assigned-words](../part-10-review-tables/legal-review-chat/answer-review-questions.md) (two-way door, answered): A person with no rows assigned asks what's assigned to me? or what's left for me? What does Clavia say? If no answer: No rows are assigned to you in this table..
 
 See also: [the legal-review-chat page](../part-10-review-tables/legal-review-chat/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

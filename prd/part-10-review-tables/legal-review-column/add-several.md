@@ -93,7 +93,7 @@ sources:
 ```
 
 #### legal-review-column.add-several.r.names-must-unique-table-list-already · Names are unique in the table and in the list
-**If** a column written into the list, or renamed there, has the name of a column of the table or of another column of the list, **then the system shall** keep it out of the list, or keep its old name, and say legal-review-column.add.t.name-taken or legal-review-column.add-several.t.name-in-the-list; a draft from Generate keeps its name all the same, for the person to rename.
+**If** a column written into the list, or renamed there, has the name of a column of the table or of another column of the list, **then the system shall** keep it out of the list, or keep its old name, and say legal-review-column.add.t.name-taken or legal-review-column.add-several.t.name-in-the-list; a draft from Generate keeps its name all the same, for the person to rename, and while a draft in the list still has the name of a column of the table, Add N columns and Preview on 5 add nothing and that row of the list shows legal-review-column.add.t.name-taken until it is renamed or removed.
 
 ```rule
 id: legal-review-column.add-several.r.names-must-unique-table-list-already
@@ -104,19 +104,21 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-column-a-draft-named-as-a-table-column]
-examples: [legal-review-column.add-several.x.notice-period-twice, legal-review-column.add-several.x.matt-adds-four]
+questions: []
+examples: [legal-review-column.add-several.x.notice-period-twice, legal-review-column.add-several.x.matt-adds-four, legal-review-column.add-several.x.a-governing-law-draft-not-renamed]
 sources:
   - pm:request-2026-11-30-review-tables.md "- Names must be unique in the table and in the list: "
   - pm:request-2026-11-30-review-tables.md "is already in this list. Give this one another name."
   - pm:request-2026-11-30-review-tables.md "(Generate's own drafts are the exception above; each keeps its name, and the person can rename it.)"
+  - pm:request-2026-11-30-review-tables.md "Blocked until renamed (Rec.)"
 ```
 
-What Add N columns does with a Generate draft that still has a table column's name is
-q.legal-review-column-a-draft-named-as-a-table-column.
+A Generate draft that still has a table column's name blocks Add N columns and Preview on 5 until it is renamed or
+removed: the PM's answer to q.legal-review-column-a-draft-named-as-a-table-column. Nothing of the list is added
+meanwhile, so the person never gets half the list.
 
 #### legal-review-column.add-several.r.add-n-columns-adds-and-reads-every-document · Add N columns adds the list and reads every document
-**When** a person presses **Add N columns**, **the system shall** add every column of the list after the table's last column, in the list's order, close the dialog, and start one reading of them for every row, shown in the chat with Stop; the button is off while the list is empty.
+**When** a person presses **Add N columns**, **the system shall** add every column of the list after the table's last column, in the list's order (past 100 columns, only those that fit, legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added), close the dialog, and start one reading of them for every row, shown in the chat with Stop; the button is off while the list is empty.
 
 ```rule
 id: legal-review-column.add-several.r.add-n-columns-adds-and-reads-every-document
@@ -126,15 +128,43 @@ cases: [lands-where, empty-input]
 states: [legal-review-column.s.on-every-document]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-column-several-past-100]
+questions: []
 examples: [legal-review-column.add-several.x.matt-adds-four]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **Add N columns** adds them and reads every document. The chat shows the reading (B6.12)."
   - pm:request-2026-11-30-review-tables.md "and **Add N columns** (off with none in the list)."
+  - pm:request-2026-11-30-review-tables.md "Do what fits"
 ```
 
 Each added column is kept as made by a person, the Generate drafts too, since the person chose them in
-the list. A list that would take the table past 100 columns is q.legal-review-column-several-past-100.
+the list. A list that would take the table past 100 columns adds what fits
+(legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added).
+
+#### legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added · Past 100 columns, the columns that fit are added and the rest are said
+**If** the columns a person adds at once (Add N columns, Preview on 5, Add template, or several asked for in the chat) would take the table past 100 columns, columns still in preview counted with the rest, **then the system shall** add, in the order asked, only as many as fit under 100, read them as any added column is read, leave out the rest, and say legal-review-column.add-several.t.some-left-out (in the chat: legal-review-column.add-several.t.some-left-out-in-the-chat); when none fits, it adds nothing and shows the request's column-limit line (legal-review-column.add.t.column-limit, legal-review-column.add-from-chat.t.column-limit).
+
+```rule
+id: legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added
+ears: unwanted
+uses: [legal-review-table.r.at-most-100-columns, legal-review-column.f.position, legal-review-reading.start, legal-review-column.add-several.t.some-left-out, legal-review-column.add-several.t.some-left-out-in-the-chat, legal-review-column.add.t.column-limit]
+cases: [numeric-range]
+states: [legal-review-column.s.on-every-document]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-column.add-several.x.five-columns-at-97]
+sources:
+  - pm:request-2026-11-30-review-tables.md "A table can have up to 100 columns. Remove one first."
+  - pm:request-2026-11-30-review-tables.md "Do what fits"
+  - pm:request-2026-11-30-review-tables.md "Yes, they count (Rec.)"
+```
+
+It answers q.legal-review-column-several-past-100 (group 7): past a limit, do as much as fits and say what was left out. The two messages are our words
+after the request's column-limit line, as group 1's answer lets the book write them. Which columns are left out
+is the last ones in the order asked: the list's order, the template's order, or the order the chat names them.
+A column still in preview counts toward the limit like any other column. That is the PM's answer to
+q.legal-review-column-do-preview-columns-count.
 
 #### legal-review-column.add-several.r.closing-with-columns-in-the-list-asks · Closing with columns in the list asks first
 **If** a person closes the dialog, with Cancel, × or Escape, while its list holds columns, **then the system shall** ask legal-review-column.add-several.t.discard-ask with **Keep editing** and **Discard**; Keep editing goes back to the dialog as it was, and Discard closes it and adds nothing.
@@ -173,6 +203,21 @@ proof: none
 ```
 
 ```example
+id: legal-review-column.add-several.x.five-columns-at-97
+rules: [legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added]
+case: numeric-range
+states: [legal-review-column.s.on-every-document]
+given:
+  - Supplier renewals has 97 columns; Matt has Edit and has five columns in the Add columns list, Liability cap first and Audit rights last
+when: Matt presses Add 5 columns
+then:
+  - Liability cap, Governing law and Termination rights are added after the last column and read for every row
+  - the other 2 are not added, and the message reads "A table can have up to 100 columns. Added 3; 2 were left out."
+  - read back: Matt reopens the table; it has 100 columns, and the 2 left out are not among them
+proof: none
+```
+
+```example
 id: legal-review-column.add-several.x.nina-has-no-add-columns
 rules: [legal-review-column.add-several.r.owner-edit-legal-admin-open-add-columns]
 case: who-may
@@ -198,6 +243,21 @@ then:
   - the first is refused with "Notice period is already a column in this table. Give this one another name."
   - the second is refused with "Exit date is already in this list. Give this one another name."
   - the list still holds only Exit date
+proof: none
+```
+
+```example
+id: legal-review-column.add-several.x.a-governing-law-draft-not-renamed
+rules: [legal-review-column.add-several.r.names-must-unique-table-list-already]
+case: bad-input
+states: []
+given:
+  - Supplier renewals has a Governing law column; Matt generated Governing law and Payment terms, both tagged Clavia in the list
+when: Matt presses Add 2 columns without renaming Governing law, then renames it Governing law (Clavia) and presses Add 2 columns again
+then:
+  - the first press adds nothing; the Governing law row reads "Governing law is already a column in this table. Give this one another name."
+  - the second press adds both columns and reads every document
+  - read back: Matt reopens the table; it has Governing law and Governing law (Clavia), and Payment terms once
 proof: none
 ```
 
@@ -241,7 +301,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.add-several.k.bad-input | bad-input | legal-review-column.add-several.r.names-must-unique-table-list-already |
 | legal-review-column.add-several.k.deleted-link | deleted-link | legal-review-table.r.losing-access-closes-the-table-with-its-message |
 | legal-review-column.add-several.k.read-cap | read-cap | n/a: the add reads one table and its columns, at most 100 (legal-review-table.r.at-most-100-columns) |
-| legal-review-column.add-several.k.numeric-range | numeric-range | q.legal-review-column-several-past-100 |
+| legal-review-column.add-several.k.numeric-range | numeric-range | legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added |
 | legal-review-column.add-several.k.lands-where | lands-where | legal-review-column.add-several.r.add-n-columns-adds-and-reads-every-document |
 | legal-review-column.add-several.k.confirm-first | confirm-first | legal-review-column.add-several.r.closing-with-columns-in-the-list-asks |
 | legal-review-column.add-several.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
@@ -253,6 +313,8 @@ None: a column holds nobody part way through anything, and a reading that waits 
 |---|---|---|---|---|---|
 | legal-review-column.add-several.t.added-to-the-list | screen.review-add-columns-dialog.add-to-list | Added “<name>” to the list | the column is in the dialog's list only; nothing is in the table until Add N columns or Preview on 5 | legal-review-column.add-several.r.write-it-yourself-adds-to-the-list | yes |
 | legal-review-column.add-several.t.name-in-the-list | screen.review-add-columns-dialog.add-to-list | <X> is already in this list. Give this one another name. | the column is kept out of the list, or keeps its old name, and its words stay for the person to change | legal-review-column.add-several.r.names-must-unique-table-list-already | yes |
+| legal-review-column.add-several.t.some-left-out | screen.review-add-columns-dialog.add-n-columns | A table can have up to 100 columns. Added <N>; <M> were left out. | the first N columns, in the order asked, are added and read; the other M are not added (the same words after Add template and Preview on 5) | legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added | yes |
+| legal-review-column.add-several.t.some-left-out-in-the-chat | screen.bot-turn | This table can have up to 100 columns, so I added <N> and left out <names>. | the first N columns the chat asked for are added and read; the named ones are not added | legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added | yes |
 | legal-review-column.add-several.t.discard-ask | screen.review-add-columns-dialog.discard-discard | Discard the column you set up? / Discard the N columns you set up? — Keep editing · Discard | Discard closes the dialog and adds nothing; Keep editing goes back to it as it was (screen.review-add-columns-dialog.discard-keep-editing) | legal-review-column.add-several.r.closing-with-columns-in-the-list-asks | yes |
 
 ## 8. Open questions
@@ -267,8 +329,8 @@ default_if_no_answer: nothing is added and the column limit message shows, so th
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Do what fits": Hitansh Chandra, 2026-11-30, his answer for group 7 of the open-question groups, given for every question of the group (owner rule: past a limit, do as much as fits within it and say what was left out, never refuse the whole step; a long list shows the first part and says how many more; a control with nothing to act on is off with its reason on hover); for this question it means do what fits: the columns that fit under 100 are added in the order asked (3 at 97) and read, and the message says how many were left out (2) and why; nothing past 100 is added (the second option), carried into legal-review-column.add-several.r.add-n-columns-adds-and-reads-every-document, legal-review-column.add-several.k.numeric-range, legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added (new), legal-review-column.add-from-templates.k.numeric-range
 ```
 
 ```question
@@ -281,6 +343,6 @@ default_if_no_answer: nothing is added; that row of the list shows the name-take
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Blocked until renamed (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: nothing is added; that row of the list shows the name-taken message until it is renamed or removed, carried into legal-review-column.add-several.r.names-must-unique-table-list-already
 ```

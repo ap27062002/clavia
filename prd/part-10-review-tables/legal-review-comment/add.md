@@ -148,27 +148,33 @@ sources:
 Everyone on the table may comment, but only the owner, Edit and Legal Admins may share
 (legal-review-table.c.may-share, legal-review-table.share.r.who-shares). The request did not say whether a View or Review
 person's mention shares the table; the PM's answer to q.legal-review-comment-who-may-share-by-mention is that
-only those who may share get the ask, and Legal people without access are not listed for anyone else. What Cancel leaves is
-q.legal-review-comment-cancel-the-share-ask. The person shared is told as anyone newly shared is
+only those who may share get the ask, and Legal people without access are not listed for anyone else. Cancel on the ask sends
+the comment with the mention as plain text (legal-review-comment.add.r.cancel-on-the-share-ask). The person shared is told as anyone newly shared is
 (legal-review-table.tell-new-people), as well as of the mention.
 
-#### legal-review-comment.add.r.cancel-on-the-share-ask · Cancel on the share ask sends nothing
-**When** the person presses Cancel on Share with <name>?, **the system shall** send nothing and share nothing, and keep the comment's words in the box, the mention included, to change or send.
+#### legal-review-comment.add.r.cancel-on-the-share-ask · Cancel on the share ask sends the comment with the mention as plain text
+**When** the person (the owner, Edit or a Legal Admin, the only ones who get the ask) presses Cancel on Share with <name>?, **the system shall** send the comment with that mention as plain text, start its thread and say Comment added., share the table with nobody, and tell the person named nothing of it.
 
 ```rule
 id: legal-review-comment.add.r.cancel-on-the-share-ask
 ears: event
-uses: [legal-review-comment.f.words, legal-review-comment.f.mentions, legal-review-table.f.people]
+uses: [legal-review-comment.f.words, legal-review-comment.f.mentions, legal-review-table.f.people, legal-review-table.c.may-share]
 cases: [confirm-first]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-comment-cancel-the-share-ask]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-comment.add.x.matt-mentions-nadia]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Cancel** · **Share and send**."
+  - pm:request-2026-11-30-review-tables.md "Cancel there posts the comment with the mention as plain text"
+  - pm:request-2026-11-30-review-tables.md "In case non viewer then yes, but in case of someone with editor and above roles, we should ask to share with that legal or not."
 ```
+
+The PM's answer (with the coordinator's reading told to him): only those who may share get
+the ask, and Cancel there still posts the comment, the mention as plain text; a View or Review person is never asked,
+as legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view says.
 
 #### legal-review-comment.add.r.a-non-legal-person-cant-be-mentioned · A Non-legal person can't be mentioned
 **If** a person tries to mention someone who is not on the Legal side, **then the system shall** not list them under @, insert no mention, and say <Name> isn't on the Legal team, so they can't be added.
@@ -213,7 +219,7 @@ Review mode shows that thread with the flagged answer (legal-review-answer.r.fla
 reason is optional: flagging needs no comment (legal-review-answer.flag).
 
 #### legal-review-comment.add.r.an-empty-comment-is-not-sent · An empty comment is not sent
-**If** the comment box holds nothing or only spaces, **then the system shall** keep Send off and make no thread; a comment that is sent loses the spaces around it and keeps its line breaks.
+**If** the comment box holds nothing or only spaces, **then the system shall** keep Send off and make no thread; a comment that is sent loses the spaces around it and keeps its line breaks, with no length limit beyond what Intake's comments take, as template comments.
 
 ```rule
 id: legal-review-comment.add.r.an-empty-comment-is-not-sent
@@ -222,12 +228,13 @@ uses: [legal-review-comment.f.words]
 cases: [empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-comment-empty-and-long]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-comment.add.x.matt-sends-only-spaces, legal-review-comment.add.x.matt-comments-on-the-brightline-cap]
 sources:
   - pm:request-2026-11-30-review-tables.md "A comment box at the foot: "
+  - pm:request-2026-11-30-review-tables.md "No limit (Rec.)"
 ```
 
 #### legal-review-comment.add.r.a-lost-answer · A comment whose answer is lost is looked for once
@@ -302,11 +309,11 @@ case: confirm-first
 states: [legal-review-comment.s.open]
 given:
   - Nadia Patel, a Legal Junior, is not on Supplier renewals; Matt has Edit
-when: Matt writes @Nadia Patel can you check this cap?, sends, presses Cancel on the ask, then sends again and presses Share and send
+when: Matt writes @Nadia Patel can you check this cap?, sends and presses Cancel on the ask; then he writes @Nadia Patel please look too, sends and presses Share and send
 then:
   - the ask reads Share with Nadia Patel? — Nadia can’t open this table yet. Mentioning Nadia shares it with View, so they can read the comment and the answer it is on.
-  - after Cancel nothing is sent or shared and the words stay in the box
-  - after Share and send Nadia has View, the thread is added, and Comment added. Nadia Patel is notified. shows
+  - after Cancel the comment is added with Nadia Patel as plain text and Comment added. shows; nobody is shared and Nadia is told nothing
+  - after Share and send Nadia has View, the second thread is added, and Comment added. Nadia Patel is notified. shows
   - read back: Nadia opens Review Tables; Supplier renewals is on her list, and she can read Matt's thread on the card
 proof: none
 ```
@@ -449,8 +456,8 @@ default_if_no_answer: nothing is sent or shared; the words stay in the box with 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Cancel there posts the comment with the mention as plain text": Hitansh Chandra, 2026-11-30, answering this question in chat; with his words pm:request-2026-11-30-review-tables.md "In case non viewer then yes, but in case of someone with editor and above roles, we should ask to share with that legal or not." and the coordinator's reading told to him: only the owner, Edit and Legal Admins get the Share with <name>? ask; Cancel there sends the comment with the mention as plain text, shares nobody and tells nobody of the mention; View and Review never get the ask (near the second option), carried into legal-review-comment.add.r.cancel-on-the-share-ask
 ```
 ```question
 id: q.legal-review-comment-empty-and-long
@@ -462,8 +469,8 @@ default_if_no_answer: Send and Save stay off while it is empty or only spaces; s
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "No limit (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; Send and Save stay off while a comment, reply or edit is empty or only spaces, spaces at either end are dropped and line breaks kept, and there is no length limit beyond what Intake's comments take, carried into legal-review-comment.add.r.an-empty-comment-is-not-sent and legal-review-comment.edit.r.an-empty-edit-is-not-saved
 ```
 
 Template comments settled the same ask (legal-template-comment.add.r.an-empty-comment-is-not-sent).

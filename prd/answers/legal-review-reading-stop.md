@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Stop, beside Reading N of M and its bar" on Reading row in the table's chat (ours: the reading row, while the reading runs).
 - **Where the code starts it:** `screen.review-chat-reading-row.stop`.
-- **Its own rules:** 5 (3 decided, 2 unknown).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-reading.l.table → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -26,8 +26,8 @@ While Clavia reads part of a table, the table's chat shows the reading row, Read
 it has written stays; the cells it had not reached keep what they had. The row becomes Stopped after N of M, and
 Clavia's message offers Read the other N, which starts a new reading of the rest
 (legal-review-reading.read-the-rest). The next reading waiting on the table then runs
-(legal-review-reading.start.r.reading-runs-time-per-table-others). Who may press Stop on a reading another person
-started is open (q.legal-review-reading-who-may-stop). Nothing of it is built (`ours: no-code-yet`).
+(legal-review-reading.start.r.reading-runs-time-per-table-others). The owner, Edit and Legal Admins
+have Stop, not only the starter (legal-review-reading.stop.r.who-may-stop). Nothing of it is built (`ours: no-code-yet`).
 
 (from [part-10-review-tables/legal-review-reading/stop.md](../part-10-review-tables/legal-review-reading/stop.md))
 
@@ -45,7 +45,7 @@ started is open (q.legal-review-reading-who-may-stop). Nothing of it is built (`
 
 #### legal-review-reading.stop.r.who-may-stop · Who may press Stop
 **If** a person who may not run that kind of reading presses Stop, or the call reaches the server in their name, **then the system shall** show them no Stop and refuse the call, and the reading goes on.
-- Status: unknown; open: q.legal-review-reading-who-may-stop.
+- Status: decided.
 - Uses the test [legal-review-table.c.may-change-columns](../part-10-review-tables/legal-review-table/00-about.md) (may add, edit, re-run, reorder and remove columns, and set instructions): the table is not read only, and the person is the owner, a Legal Admin or Edit. Never Review or View
 - Uses the test [legal-review-table.c.may-change-documents](../part-10-review-tables/legal-review-table/00-about.md) (may add or remove documents and re-run a row): the table is not read only, and the person is the owner, a Legal Admin or Edit. Never Review or View. The same people see the watched-folder marks (legal-review-watched-folder.r.the-marks-show-to-who-may-add-documents)
 - Example legal-review-reading.stop.x.lena-sees-no-stop: Given Matt's reading of Notice deadline runs on Supplier renewals; Lena has Review and sees the table's chat. When Lena looks at the reading row, and a Stop call is sent to the server in her name. Then her reading row shows Reading N of 59 with no Stop; the call is refused and the reading goes on; read back: Matt's chat still shows the reading running, then Done.
@@ -58,7 +58,7 @@ started is open (q.legal-review-reading-who-may-stop). Nothing of it is built (`
 
 #### legal-review-reading.stop.r.a-waiting-reading-is-dropped · Stop on a waiting reading
 **When** a person who may stop it presses Stop on a reading that still waits for another to finish, **the system shall** drop it before it reads anything, Stopped after 0 of M, with Read the other M.
-- Status: unknown; open: q.legal-review-reading-stop-a-waiting-reading.
+- Status: decided.
 - Example legal-review-reading.stop.x.matt-drops-a-waiting-rerun: Given Grace's add of Notice deadline runs; Matt's re-run of Liability cap waits behind it. When Matt presses Stop on his waiting re-run. Then it is dropped before reading anything, Stopped after 0 of 59, with Read the other 59; Grace's reading goes on; read back: when Grace's reading is Done, no re-run of Liability cap runs.
 
 ## 3. What happens to linked things
@@ -91,9 +91,9 @@ None: no history rule names this action.
 - **outside**: n/a, Stop sends nothing out; it only stops the calls to the model that were still to come.
 - **read-cap**: n/a, it reads only the one reading and its table; no list of rows is read.
 - **same-time**: [legal-review-reading.stop.r.stop-after-the-end-changes-nothing](../part-10-review-tables/legal-review-reading/stop.md) · A Stop that comes after the end changes nothing (decided).
-- **server-check**: [legal-review-reading.stop.r.who-may-stop](../part-10-review-tables/legal-review-reading/stop.md) · Who may press Stop (unknown; open: q.legal-review-reading-who-may-stop).
+- **server-check**: [legal-review-reading.stop.r.who-may-stop](../part-10-review-tables/legal-review-reading/stop.md) · Who may press Stop (decided).
 - **time**: n/a, Stop acts at the moment it is pressed; no timer or date changes it.
-- **who-may**: [legal-review-reading.stop.r.who-may-stop](../part-10-review-tables/legal-review-reading/stop.md) · Who may press Stop (unknown; open: q.legal-review-reading-who-may-stop).
+- **who-may**: [legal-review-reading.stop.r.who-may-stop](../part-10-review-tables/legal-review-reading/stop.md) · Who may press Stop (decided).
 
 ## 8. Where the screen says something else
 
@@ -107,7 +107,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-review-reading-stop-a-waiting-reading](../part-10-review-tables/legal-review-reading/stop.md) (two-way door, open): A reading waits behind another on the same table. Can it be stopped before it starts? If no answer: yes: its row shows Waiting for the current reading to finish with Stop, which drops it before it reads anything, with Read the other M.
-- [q.legal-review-reading-who-may-stop](../part-10-review-tables/legal-review-reading/stop.md) (two-way door, open): Who may press Stop on a reading another person started? If no answer: anyone who may run that reading: the owner, Edit and Legal Admins; a Review person sees the row with no Stop.
+- [q.legal-review-reading-stop-a-waiting-reading](../part-10-review-tables/legal-review-reading/stop.md) (two-way door, answered): A reading waits behind another on the same table. Can it be stopped before it starts? If no answer: yes: its row shows Waiting for the current reading to finish with Stop, which drops it before it reads anything, with Read the other M.
+- [q.legal-review-reading-who-may-stop](../part-10-review-tables/legal-review-reading/stop.md) (two-way door, answered): Who may press Stop on a reading another person started? If no answer: anyone who may run that reading: the owner, Edit and Legal Admins; a Review person sees the row with no Stop.
 
 See also: [the legal-review-reading page](../part-10-review-tables/legal-review-reading/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

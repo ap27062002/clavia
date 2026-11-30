@@ -76,6 +76,27 @@ sources:
 The footer's words follow as the person types. Cancel closes the card and changes nothing. A new
 reading only ever comes from a re-run like this one (legal-review-answer.reread.r.a-new-reading-only-comes-from-a-rerun).
 
+#### legal-review-column.edit.r.a-renamed-option-keeps-its-answers · A renamed option keeps the answers that picked it
+**When** an option of a Pick list column is renamed in Edit column, **the system shall** keep every answer that picked it on that option under its new name, since an answer names its option by a key inside the column's options and not by its name; an answer whose option was removed is read again by the column's re-run (legal-review-column.edit.r.cancel-save-re-run-prompt-type).
+
+```rule
+id: legal-review-column.edit.r.a-renamed-option-keeps-its-answers
+ears: event
+uses: [legal-review-column.f.options, legal-review-answer.f.value, legal-review-column.edit.r.cancel-save-re-run-prompt-type]
+cases: [removed-option]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-column.edit.x.an-option-renamed]
+sources:
+  - pm:request-2026-11-30-review-tables.md "with the column's name, type, options (with their colours) and prompt."
+  - pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)"
+```
+
+It answers q.legal-review-answer-a-renamed-option (group 4): an option is followed by its key, not its name.
+
 #### legal-review-column.edit.r.reread-the-verified-answers-too · A re-run after an edit reads verified and edited answers too
 **When** a column is re-run after an edit, **the system shall** read every answer of it again, verified and hand-edited ones included, never skipping them, and give each the re-run outcome of legal-review-answer.reread.
 
@@ -230,6 +251,20 @@ sources:
 ## 3. Examples
 
 ```example
+id: legal-review-column.edit.x.an-option-renamed
+rules: [legal-review-column.edit.r.a-renamed-option-keeps-its-answers]
+case: removed-option
+states: []
+given:
+  - Governing law is a Pick list with England and New York; 20 answers picked England
+when: Grace renames the option England to England and Wales in Edit column and saves
+then:
+  - the 20 answers show England and Wales, with the same colour
+  - read back: Matt filters Governing law by England and Wales; the same 20 rows show
+proof: none
+```
+
+```example
 id: legal-review-column.edit.x.grace-asks-for-days
 rules: [legal-review-column.edit.r.cancel-save-re-run-prompt-type, legal-review-column.edit.r.owner-edit-legal-admin-column-menu, legal-review-column.edit.r.reread-the-verified-answers-too, legal-review-column.edit.r.prompt-type-options-change-column-verified, legal-review-column.edit.r.unticked-re-run-reads-every-answer, legal-review-column.edit.r.note-other-columns-mention-other-uses, legal-review-column.edit.r.a-mention-loop-is-refused-on-save]
 case: happy path
@@ -317,9 +352,9 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-column.edit~legal-review-view.l.sort-column | legal-review-view.l.sort-column | unknown | a person sorted by the column when its answer type changes: the sort compares by type (Dates as dates, Number as amounts) | q.legal-review-column-a-type-change-and-views | unknown | see q.legal-review-column-a-type-change-and-views |
-| legal-review-column.edit~legal-review-view.l.filter-columns | legal-review-view.l.filter-columns | unknown | a person's filter rule on the column when its answer type changes: the rule's conditions follow the type | q.legal-review-column-a-type-change-and-views | unknown | see q.legal-review-column-a-type-change-and-views |
-| legal-review-column.edit~legal-review-reading.l.columns | legal-review-reading.l.columns | unknown | a reading that still runs on the column goes on or not | q.legal-review-column-changed-while-read | unknown | see q.legal-review-column-changed-while-read |
+| legal-review-column.edit~legal-review-view.l.sort-column | legal-review-view.l.sort-column | keep | a person sorted by the column when its answer type changes: the sort compares by type (Dates as dates, Number as amounts); the sort stays and compares as the new type | legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit | decided | see legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit |
+| legal-review-column.edit~legal-review-view.l.filter-columns | legal-review-view.l.filter-columns | clear | a person's filter rule on the column when its answer type changes: the rule's conditions follow the type; a rule whose condition the new type lacks is dropped, with Filters cleared | legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit | decided | see legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit |
+| legal-review-column.edit~legal-review-reading.l.columns | legal-review-reading.l.columns | keep | a reading that still runs on the column: it goes on to its end with the prompt it started with; the re-run of the edit then waits its turn | legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs | decided | see legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs |
 
 ## 5. People part way through
 None: a column holds nobody part way through anything, and a reading that waits or runs (legal-review-reading section 4) holds no person; what this action does to a reading that waits or runs is the ripple row on legal-review-reading.l.columns.
@@ -327,7 +362,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.edit.k.same-time | same-time | q.legal-review-table-two-people-change-columns |
+| legal-review-column.edit.k.same-time | same-time | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.edit.k.copy | copy | n/a: an edit copies nothing; a template saved earlier keeps the column as it was then |
 | legal-review-column.edit.k.outside | outside | n/a: the edit saves inside the app and sends nothing to anyone; its re-run asks Clavia's model only about documents the person may open (dec.2026-11-29.the-model-sees-only-what-the-person-may-open) |
 | legal-review-column.edit.k.who-may | who-may | legal-review-column.edit.r.owner-edit-legal-admin-column-menu |
@@ -336,8 +371,8 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.edit.k.time | time | n/a: the edit is saved when pressed; nothing waits on a clock |
 | legal-review-column.edit.k.empty-input | empty-input | legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list |
 | legal-review-column.edit.k.bad-input | bad-input | legal-review-column.edit.r.a-mention-loop-is-refused-on-save |
-| legal-review-column.edit.k.removed-option | removed-option | q.legal-review-answer-a-renamed-option |
-| legal-review-column.edit.k.deleted-link | deleted-link | q.legal-review-table-two-people-change-columns |
+| legal-review-column.edit.k.removed-option | removed-option | legal-review-column.edit.r.a-renamed-option-keeps-its-answers |
+| legal-review-column.edit.k.deleted-link | deleted-link | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.edit.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-column.edit.k.read-cap | read-cap | n/a: the edit reads one table and its columns, at most 100 (legal-review-table.r.at-most-100-columns) |
 | legal-review-column.edit.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
@@ -363,8 +398,8 @@ default_if_no_answer: the sort stays and now compares as the new type; a filter 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Keep what fits (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the sort stays and compares as the new type, and a filter rule whose condition the new type lacks is dropped from that person's view with Filters cleared, carried into legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit
 ```
 
 ```question
@@ -377,6 +412,6 @@ default_if_no_answer: it goes on to its end with the prompt it started with; the
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Finish, then re-run (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the running reading goes on to its end with the prompt it started with, the re-run of an edit then waits its turn and reads the column again, and a rename or a move changes only the header, carried into legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs
 ```

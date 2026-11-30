@@ -106,16 +106,17 @@ uses: [legal-review-column.add-first-columns-from-the-card.t.skipped]
 cases: [empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-column-skip-after-a-pick]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-column.add-first-columns-from-the-card.x.grace-skips]
 sources:
   - pm:request-2026-11-30-review-tables.md "until the person presses **Skip** or adds 3 in a row. Skip closes it: "
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-column-skip-after-a-pick: the request gives the
-Skip line once, and it says "No columns yet", which is not true after a pick.
+The rule's sentence is the PM's answer to q.legal-review-column-skip-after-a-pick (group 1): the request gives the Skip line once, and it says "No columns yet", which is not true
+after a pick, so Skip after a pick says nothing.
 
 #### legal-review-column.add-first-columns-from-the-card.r.under-card-message-reminds-can-add · Under the card, a reminder of the two buttons
 **While** the card for the first columns shows, **the system shall** have the message under it say legal-review-column.add-first-columns-from-the-card.t.you-can-also-add.
@@ -138,7 +139,7 @@ sources:
 ### Which suggestions
 
 #### legal-review-column.add-first-columns-from-the-card.r.suggestions-come-documents-request-hints · Suggestions come from the documents and the request's hints
-**When** Clavia picks the card's suggestions, **the system shall** pick them from what kind of documents the rows mostly are and from what the request hints at, by the lists below.
+**When** Clavia picks the card's suggestions, **the system shall** pick them from what kind of documents the rows mostly are and from what the request hints at, by the lists below; the rows are mostly of a kind when more than half of them are of it, by their contract type in the Repository or as Clavia reads them.
 
 ```rule
 id: legal-review-column.add-first-columns-from-the-card.r.suggestions-come-documents-request-hints
@@ -148,13 +149,14 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-column-what-mostly-means]
+questions: []
 examples: [legal-review-column.add-first-columns-from-the-card.x.twelve-ndas-and-no-words]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **Suggestions** come from what the documents are and what the request hints at:"
+  - pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)"
 ```
 
-How many of the rows make "mostly" is q.legal-review-column-what-mostly-means.
+"Mostly" means more than half of the rows, the PM's answer to q.legal-review-column-what-mostly-means (group 4).
 
 #### legal-review-column.add-first-columns-from-the-card.r.mostly-ndas-confidentiality-obligation-end-law · Mostly NDAs
 **While** the rows are mostly NDAs, **the system shall** suggest "When does the confidentiality obligation end?", "Which law governs them?" and "Who are the parties?".
@@ -214,7 +216,7 @@ sources:
 ```
 
 #### legal-review-column.add-first-columns-from-the-card.r.hint-request-comes-first-before-renewal · A hint in the request comes first
-**When** the request hints at a topic ("before renewal season"), **the system shall** put the suggestion for that topic first ("When do they end or renew?"), and mark it Recommended.
+**When** the request hints at a topic ("before renewal season"), **the system shall** put the suggestion for that topic first ("When do they end or renew?"), and mark it Recommended; with no hint, the first suggestion of the list for the documents is the one marked Recommended.
 
 ```rule
 id: legal-review-column.add-first-columns-from-the-card.r.hint-request-comes-first-before-renewal
@@ -224,13 +226,15 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-column-which-suggestion-is-recommended]
+questions: []
 examples: [legal-review-column.add-first-columns-from-the-card.x.before-renewal-season]
 sources:
   - pm:request-2026-11-30-review-tables.md "- a hint in the request comes first ("
+  - pm:request-2026-11-30-review-tables.md "The first one (Rec.)"
 ```
 
-That the first suggestion is the one marked Recommended is q.legal-review-column-which-suggestion-is-recommended.
+The first suggestion is the one marked Recommended, the PM's answer to
+q.legal-review-column-which-suggestion-is-recommended (Hitansh Chandra, 2026-11-30).
 
 #### legal-review-column.add-first-columns-from-the-card.r.never-column-table-already-never-person · Never a column the table has, never the person's own words
 **While** Clavia picks suggestions, **the system shall** never suggest a column the table already has (legal-review-column.add-first-columns-from-the-request.r.a-column-already-in-the-table-is-used), never give the person's own words back, and make one suggestion per column.
@@ -305,13 +309,13 @@ given:
 when: the card asks again, and Grace presses Skip
 then:
   - the second card offered "What is the liability cap?" and "Can they be assigned?", never "When do they end or renew?" again
-  - Skip closed the card; what it says waits on q.legal-review-column-skip-after-a-pick, and with the recommended answer it says nothing
+  - Skip closed the card and said nothing, since the table has columns
   - read back: Grace reloads the chat; the table has only Renewal date and Notice period, and no card waits
 proof: none
 ```
 
-Whether the Skip line is said after columns were picked is legal-review-column.add-first-columns-from-the-card.r.skip-after-a-pick
-(q.legal-review-column-skip-after-a-pick).
+The Skip line is not said after columns were picked (legal-review-column.add-first-columns-from-the-card.r.skip-after-a-pick, the PM's
+answer to q.legal-review-column-skip-after-a-pick).
 
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
@@ -362,8 +366,8 @@ default_if_no_answer: more than half of the rows, by their contract type in the 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: more than half of the rows, by their contract type in the Repository or as Clavia reads them, carried into legal-review-column.add-first-columns-from-the-card.r.suggestions-come-documents-request-hints
 ```
 
 ```question
@@ -376,8 +380,8 @@ default_if_no_answer: the first one: the request's hint when there is one, else 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "The first one (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: the first one: the request's hint when there is one, else the first of the list for the documents, carried into legal-review-column.add-first-columns-from-the-card.r.hint-request-comes-first-before-renewal
 ```
 
 ```question
@@ -390,6 +394,6 @@ default_if_no_answer: no: after a pick, Skip only closes the card with no messag
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: no: after a pick, Skip only closes the card with no message, since the table has columns, carried into legal-review-column.add-first-columns-from-the-card.r.skip-after-a-pick
 ```

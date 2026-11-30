@@ -83,7 +83,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
 | chat-turn.l.artifact-thread | [chat-turn](../chat-turn/00-about.md) | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation of the chat store is drawn off with a reason and cannot be picked | n/a: conversations are never merged; no action folds two into one |
-| legal-review-chat.l.chat-thread | [legal-review-chat](../../part-10-review-tables/legal-review-chat/00-about.md) | id only | unknown q.legal-review-table-the-chat-is-deleted | n/a: conversations have no archive | n/a: conversations are never merged |
+| legal-review-chat.l.chat-thread | [legal-review-chat](../../part-10-review-tables/legal-review-chat/00-about.md) | id only | clear legal-review-table.r.a-deleted-chat-leaves-the-table-working | n/a: conversations have no archive | n/a: conversations are never merged |
 | legal-template.l.conversation | [legal-template](../../part-3-templates/legal-template/00-about.md) | id only | clear legal-template.r.a-deleted-conversation-clears-the-link | n/a: a conversation has no archive and no archived state | n/a: conversations are never merged |
 
 **Everything that reaches me.** Every action on another thing that changes this thing or its members (chat-turn, legal-template). The answer and its rule live on the page in the last column.

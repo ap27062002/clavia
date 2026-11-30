@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Started from:** "Send, on once there is text or a chip" on Create New Review Table page (ours: the ask box's corner); the action Duplicate a review table.
 - **Where the code starts it:** `screen.review-create-page.send`.
 - **Its own rules:** 14 (13 decided, 1 unknown).
-- **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.added-by → keep; legal-review-row.l.repository-document → keep; legal-review-row.l.table → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 3 rows. **People part way through:** 1 rows.
+- **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.repository-document → keep; legal-review-row.l.table → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -116,8 +116,6 @@ legal-review-row.add keeps what the whole page said.
 
 - **legal-review-reading.l.rows** (legal-review-reading → legal-review-row): **keep**. A reading already running or waiting keeps its own rows; the new rows are read by a reading of their own, which waits behind it.
   - Rule [legal-review-row.add-as-rows.r.every-existing-column-read-new-rows](../part-10-review-tables/legal-review-row/add-as-rows.md) · Every existing column is read for the new rows only (its words are above).
-- **legal-review-row.l.added-by** (legal-review-row → n/a: a platform user of the tenant, which is not a record of this app and has no page): **keep**. The person's user record is not touched; the row keeps their id as who added it.
-  - Rule [legal-review-row.add-as-rows.r.documents-become-rows-end-table](../part-10-review-tables/legal-review-row/add-as-rows.md) · The documents become rows at the end of the table (its words are above).
 - **legal-review-row.l.repository-document** (legal-review-row → legal-repository-document): **keep**. The Repository document is not changed or copied; the row reads it where it is.
   - Rule [legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open](../part-10-review-tables/legal-review-row/add-from-the-repository.md) (decided): **The system shall** list in the Repository picker only the signed documents the person may open in the Repository (legal-repository-document.r.only-legal-roles-use-the-repository, legal-repository-document.r.access-by-source-and-share), and refuse on the server a Repository document they may not open.
 - **legal-review-row.l.table** (legal-review-row → legal-review-table): **keep**. The table gains rows at its end; its name, columns, people and other rows stay; its Last updated moves (legal-review-table.r.last-updated-moves-on-any-change).
@@ -145,7 +143,7 @@ None: no history rule names this action.
 
 - **bad-input**: [legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else](../part-10-review-tables/legal-review-row/add-from-the-computer.md) · Another type is refused before upload (decided).
 - **copy**: n/a, a row is copied only by legal-review-table.duplicate, which adds its rows through this action.
-- **deleted-link**: [legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · A document gone before the add is left out (unknown; open: q.legal-review-row-add-a-document-gone-before-the-add).
+- **deleted-link**: [legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · A document gone before the add is left out (decided).
 - **empty-input**: [legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · The picker says when nothing matches (decided).
 - **input-while-busy**: [legal-review-row.add-as-rows.x.a-reading-is-running](../part-10-review-tables/legal-review-row/add-as-rows.md). Given Grace's re-run of Notice period is reading row 30 of 54. When Matt uploads 2 files. Then the 2 rows are made at once, their cells shown as being read; their reading waits, and the re-run goes on with its own 54 rows; read back: when both readings end, Grace reopens the table: the 2 rows have every column filled and the re-run's outcome box shows.
 - **lands-where**: [legal-review-row.add-as-rows.r.documents-become-rows-end-table](../part-10-review-tables/legal-review-row/add-as-rows.md) · The documents become rows at the end of the table (decided).
@@ -169,13 +167,12 @@ None: no history rule names this action.
 - [legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · The picker lists only what the person may open (decided).
 - [legal-review-table.r.last-updated-moves-on-any-change](../part-10-review-tables/legal-review-table/00-about.md) · Last updated moves on any change in the table (decided).
 - [legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else](../part-10-review-tables/legal-review-row/add-from-the-computer.md) · Another type is refused before upload (decided).
-- [legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · A document gone before the add is left out (unknown; open: q.legal-review-row-add-a-document-gone-before-the-add).
+- [legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · A document gone before the add is left out (decided).
 - [legal-review-row.add-from-the-repository.r.picker-empty-no-documents-match](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · The picker says when nothing matches (decided).
 - [legal-review-table.r.at-most-10000-documents](../part-10-review-tables/legal-review-table/00-about.md) · At most 10,000 documents in a table (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-row-add-a-document-gone-before-the-add](../part-10-review-tables/legal-review-row/add-from-the-repository.md) (two-way door, open): A Repository document ticked in the picker is deleted, or unshared from the person, before Add N rows is pressed. What happens? If no answer: the others are added and the person is told how many were left out.
 - [q.legal-review-row-add-lost-answer](../part-10-review-tables/legal-review-row/add-as-rows.md) (two-way door, open): Documents are added and the answer is lost (a timeout, a 502 or 504), though the rows may still be made. What does the table do? If no answer: look again once after a few seconds; show the rows if they were made, else say they were not added.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

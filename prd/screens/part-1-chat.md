@@ -332,6 +332,7 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.review-selection-bar.rerun | Re-run | [answers/legal-review-reading-rerun.md](../answers/legal-review-reading-rerun.md) |
 | screen.review-share-box.done | Done | [answers/legal-review-table-share.md](../answers/legal-review-table-share.md) |
 | screen.review-share-box.export | Export | [answers/legal-review-table-export.md](../answers/legal-review-table-export.md) |
+| screen.review-share-mention-dialog.cancel | Cancel | [answers/legal-review-comment-add.md](../answers/legal-review-comment-add.md) |
 | screen.review-share-mention-dialog.share-and-send | Share and send | [answers/legal-review-comment-add.md](../answers/legal-review-comment-add.md) |
 | screen.review-side-panel.edit | Edit | [answers/legal-review-comment-edit.md](../answers/legal-review-comment-edit.md) |
 | screen.review-side-panel.reopen | Resolved, which reopens | [answers/legal-review-comment-reopen.md](../answers/legal-review-comment-reopen.md) |

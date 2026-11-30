@@ -91,12 +91,13 @@ uses: [legal-review-comment.f.author, legal-review-comment.f.mentions]
 cases: [who-receives]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-comment-mention-yourself]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-comment.tell-the-mentioned.x.matt-mentions-himself]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Notices:** a mention notifies in the app and by email."
+  - pm:request-2026-11-30-review-tables.md "No (Rec.)"
 ```
 
 #### legal-review-comment.tell-the-mentioned.r.the-switches-may-cover-it · Whether a person's notification switches cover mentions
@@ -224,6 +225,6 @@ default_if_no_answer: no: the author is never told of their own mention
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "No (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: no: the author is never told of their own mention, carried into legal-review-comment.tell-the-mentioned.r.the-author-is-not-told
 ```

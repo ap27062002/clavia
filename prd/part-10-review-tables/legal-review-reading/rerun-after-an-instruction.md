@@ -124,12 +124,13 @@ uses: [legal-review-reading.f.changed, legal-review-reading.f.to-choose, legal-r
 cases: []
 states: [legal-review-reading.s.done]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-box-after-an-instruction]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.rerun-after-an-instruction.x.a-date-rule]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Column, row or rows:** read in the background, then one box in the toolbar: "
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 The request gives the box for a column, a document or N rows, not for several columns.
@@ -144,12 +145,13 @@ uses: [legal-review-instruction.f.rule, legal-review-column.f.answer-type]
 cases: [empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-no-column-is-affected]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.rerun-after-an-instruction.x.no-date-column]
 sources:
   - pm:request-2026-11-30-review-tables.md "Clavia picks only the columns the rule affects (a date rule: Date columns; a currency rule: Currency columns; a rule about our side: every column)."
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
 #### legal-review-reading.rerun-after-an-instruction.r.only-who-may-change-columns · Only the owner, Edit people and Legal Admins re-run after an instruction
@@ -256,7 +258,7 @@ None: legal-review-reading has no reach row (its section 5).
 | legal-review-reading.rerun-after-an-instruction.k.part-done | part-done | legal-review-reading.start.r.a-cell-that-fails-is-tried-again |
 | legal-review-reading.rerun-after-an-instruction.k.call-fails | call-fails | legal-review-reading.start.r.a-cell-that-fails-is-tried-again |
 | legal-review-reading.rerun-after-an-instruction.k.empty-input | empty-input | legal-review-reading.rerun-after-an-instruction.r.no-column-is-affected |
-| legal-review-reading.rerun-after-an-instruction.k.deleted-link | deleted-link | q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-reading.rerun-after-an-instruction.k.deleted-link | deleted-link | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
 | legal-review-reading.rerun-after-an-instruction.k.read-cap | read-cap | n/a: it reads every row of the named columns, up to a table's 10,000 documents (feat.review-table-documents.scope.limits); no page size stops it short |
 | legal-review-reading.rerun-after-an-instruction.k.outside-value | outside-value | conv.review-reading.r.follows-column-prompt-answer-type-options |
 | legal-review-reading.rerun-after-an-instruction.k.outside-must-not-hold | outside-must-not-hold | conv.review-reading.r.reads-only-that-file |
@@ -285,8 +287,8 @@ default_if_no_answer: it names the columns, Re-ran Renewal date and Notice deadl
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: it names the columns, Re-ran Renewal date and Notice deadline · N changed · N to choose, carried into legal-review-reading.rerun-after-an-instruction.r.the-box-names-the-columns
 ```
 ```question
 id: q.legal-review-reading-no-column-is-affected
@@ -298,6 +300,6 @@ default_if_no_answer: no card; Clavia only says the instruction is saved
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: no card; Clavia only says the instruction is saved, carried into legal-review-reading.rerun-after-an-instruction.r.no-column-is-affected
 ```

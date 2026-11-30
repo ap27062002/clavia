@@ -64,7 +64,7 @@ None: no history rule names this action.
 
 - **changed-while-open**: [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - **copy**: n/a, it copies nothing; a re-run reads the same cell again.
-- **deleted-link**: [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md). Open question: A column or a row a reading has not finished is removed while the reading runs. What happens to the reading?
+- **deleted-link**: [legal-review-answer.read.r.a-cell-whose-row-or-column-goes-is-not-read](../part-10-review-tables/legal-review-answer/read.md) · A cell whose row or column goes is left out of the reading (decided).
 - **empty-input**: n/a, Re-run takes no input; it acts on the answer whose card is open, an empty answer (Not found, Not applicable) included.
 - **outside**: n/a, it sends nothing out itself; the re-read it starts reads the file with the model (legal-review-answer.reread, its outside case).
 - **read-cap**: n/a, it reads one answer and its one row; no list of rows is read.
@@ -82,11 +82,13 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
+- [legal-review-answer.read.r.a-cell-whose-row-or-column-goes-is-not-read](../part-10-review-tables/legal-review-answer/read.md) · A cell whose row or column goes is left out of the reading (decided).
 - [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
 - [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md) (two-way door, open): A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? If no answer: the removed cells leave the reading and its total drops; the rest goes on.
+None.
+
 
 See also: [the legal-review-answer page](../part-10-review-tables/legal-review-answer/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

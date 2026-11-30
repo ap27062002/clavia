@@ -97,7 +97,7 @@ sources:
 ```rule
 id: legal-review-row.assign-from-chat.r.non-legal-person-name-isnt-legal
 ears: unwanted
-uses: [legal-review-table.r.only-legal-people-and-teams-can-be-added, legal-review-row.f.assignee]
+uses: [legal-review-table.r.only-legal-people-can-be-added, legal-review-row.f.assignee]
 cases: [bad-input]
 states: []
 status: decided
@@ -127,7 +127,7 @@ sources:
 ```
 
 #### legal-review-row.assign-from-chat.r.a-name-that-fits-several · A name that fits several people, or no one, is asked about
-**If** the name fits several Legal people, or none, **then the system shall** assign nothing yet and ask with the question card which person is meant, listing those it fits, or say it found no one by that name.
+**If** the name fits several Legal people, or none, **then the system shall** assign nothing yet and ask with the question card which person is meant, listing those it fits with Something else to type another, or, when it fits none, say it couldn’t find a Legal person called <name>.
 
 ```rule
 id: legal-review-row.assign-from-chat.r.a-name-that-fits-several
@@ -136,12 +136,13 @@ uses: [legal-review-table.f.people, conv.review-table-chat.r.every-choice-uses-t
 cases: [empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-assign-from-chat-which-person]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.assign-from-chat.x.two-graces]
 sources:
   - pm:request-2026-11-30-review-tables.md "Assign the Brightline rows to Grace"
+  - pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)"
 ```
 
 ## 3. Examples
@@ -280,6 +281,6 @@ default_if_no_answer: asks on the question card which person is meant, listing t
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 8 of the open-question groups, given for every question of the group (owner rule: a person keeps only what their role allows: losing Review or the table unassigns their rows; Undo puts back exactly what the act did; anyone who may run a thing may stop it; a Review person reads what everyone may read and changes only their own rows); for this question it means the recommended option: asks on the question card which person is meant, listing them (Something else to type another); with none, says it couldn't find a Legal person called <name>, carried into legal-review-row.assign-from-chat.r.a-name-that-fits-several
 ```

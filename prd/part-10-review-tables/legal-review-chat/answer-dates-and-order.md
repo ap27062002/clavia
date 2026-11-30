@@ -35,7 +35,7 @@ message (chat-thread.ask). Nothing of it is built (`ours: no-code-yet`).
 ## 2. Rules
 
 #### legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need · Before a date: how many, a small table, and how many deadlines passed or near
-**When** a person asks which documents renew, or must be acted on, before a date, **the system shall** read Renewal date for renewal words and Notice deadline for acting words, reply with legal-review-chat.answer-dates-and-order.t.renew-before, then a small table with the columns Document, Renewal date and Notice deadline, showing up to ten documents and how many more are in the table, then legal-review-chat.answer-dates-and-order.t.deadlines-passed-and-due; **when** none does, **the system shall** reply with legal-review-chat.answer-dates-and-order.t.none-renews-before.
+**When** a person asks which documents renew, or must be acted on, before a date, **the system shall** take today as the asker's own day in their time zone, read Renewal date for renewal words and Notice deadline for acting words, reply with legal-review-chat.answer-dates-and-order.t.renew-before, then a small table with the columns Document, Renewal date and Notice deadline, showing up to ten documents and how many more are in the table, then legal-review-chat.answer-dates-and-order.t.deadlines-passed-and-due; **when** none does, **the system shall** reply with legal-review-chat.answer-dates-and-order.t.none-renews-before.
 
 ```rule
 id: legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need
@@ -45,17 +45,18 @@ cases: [time, too many]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-which-today]
+questions: []
 examples: [legal-review-chat.answer-dates-and-order.x.renew-before-january, legal-review-chat.answer-dates-and-order.x.none-before-march]
 sources:
   - pm:request-2026-11-30-review-tables.md "): renewal words use Renewal date, acting words use Notice deadline. "
   - pm:request-2026-11-30-review-tables.md "21 of the 27 renew before 1 January 2027."
   - pm:request-2026-11-30-review-tables.md "11 more in the table"
   - pm:request-2026-11-30-review-tables.md "13 of their notice deadlines have already passed, and 2 are due in the next 30 days."
+  - pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)"
 ```
 
-Already passed and in the next 30 days count from today; which today (whose time zone) the request does not say:
-q.legal-review-chat-which-today.
+Already passed and in the next 30 days count from today, the asker's own day in their time zone: the PM's answer for
+group 4 to q.legal-review-chat-which-today.
 
 #### legal-review-chat.answer-dates-and-order.r.order-come-first-most-urgent-next · Which come first: the first 5, and the table sorted, with Undo
 **When** a person asks which come first, what is most urgent or what the next deadline is, **the system shall** reply with legal-review-chat.answer-dates-and-order.t.first-5-deadlines, sort the asker's view by Notice deadline, soonest first (legal-review-view.change-from-chat), and offer Undo.
@@ -76,7 +77,7 @@ sources:
 ```
 
 #### legal-review-chat.answer-dates-and-order.r.window-end-march-next-days-documents · A window: how many end or renew in it, and the table sorted
-**When** a person asks which end or renew in a window ("Which end in March?", "…in the next 60 days"), **the system shall** reply with legal-review-chat.answer-dates-and-order.t.end-or-renew-in, the window as read (March 2027), with chips, and sort the asker's view by that date with Undo.
+**When** a person asks which end or renew in a window ("Which end in March?", "…in the next 60 days"), **the system shall** reply with legal-review-chat.answer-dates-and-order.t.end-or-renew-in, the window as read from the asker's own today in their time zone (March 2027), with chips, and sort the asker's view by that date with Undo.
 
 ```rule
 id: legal-review-chat.answer-dates-and-order.r.window-end-march-next-days-documents
@@ -86,11 +87,12 @@ cases: [time]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-which-today]
+questions: []
 examples: [legal-review-chat.answer-dates-and-order.x.which-end-in-march]
 sources:
   - pm:request-2026-11-30-review-tables.md "N of the M documents end or renew in March 2027: <chips>."
   - pm:request-2026-11-30-review-tables.md " + the sort with Undo."
+  - pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)"
 ```
 
 A month with no year is read as the next such month (March asked in November 2026 is March 2027), as the request's
@@ -245,7 +247,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | legal-review-chat.answer-dates-and-order.k.outside | outside | conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open |
 | legal-review-chat.answer-dates-and-order.k.who-may | who-may | legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document |
 | legal-review-chat.answer-dates-and-order.k.server-check | server-check | conv.review-table-chat.r.beside-table-clavia-acts-asker-role |
-| legal-review-chat.answer-dates-and-order.k.time | time | q.legal-review-chat-which-today |
+| legal-review-chat.answer-dates-and-order.k.time | time | legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need |
 | legal-review-chat.answer-dates-and-order.k.empty-input | empty-input | legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need |
 | legal-review-chat.answer-dates-and-order.k.deleted-link | deleted-link | conv.review-table-chat.r.deleted-chat-stays-table-replaced-review |
 | legal-review-chat.answer-dates-and-order.k.changed-while-open | changed-while-open | legal-review-chat.open-a-table.r.a-switch-mid-answer |
@@ -258,7 +260,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-review-chat.answer-dates-and-order.t.renew-before | screen.bot-turn | 21 of the 27 renew before 1 January 2027. | counted from Renewal date (Notice deadline for acting words), then a small table of 10 rows and N more in the table | legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need | n/a: no code yet |
-| legal-review-chat.answer-dates-and-order.t.deadlines-passed-and-due | screen.bot-turn | 13 of their notice deadlines have already passed, and 2 are due in the next 30 days. | worked out from those documents' Notice deadline answers and today's date (q.legal-review-chat-which-today), in that order | legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need | n/a: no code yet |
+| legal-review-chat.answer-dates-and-order.t.deadlines-passed-and-due | screen.bot-turn | 13 of their notice deadlines have already passed, and 2 are due in the next 30 days. | worked out from those documents' Notice deadline answers and the asker's own today in their time zone, in that order | legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need | n/a: no code yet |
 | legal-review-chat.answer-dates-and-order.t.none-renews-before | screen.bot-turn | None of them renews before … | no document's Renewal date is before the date asked; no small table | legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need | n/a: no code yet |
 | legal-review-chat.answer-dates-and-order.t.first-5-deadlines | screen.bot-turn | The first 5 notice deadlines: <chips>. I’ve sorted the table by Notice deadline, soonest first. 16 have already passed. | the asker's view is sorted (legal-review-view.change-from-chat); Undo (screen.review-toast.undo) puts back their earlier sort; the passed count is worked out from Notice deadline and today | legal-review-chat.answer-dates-and-order.r.order-come-first-most-urgent-next | n/a: no code yet |
 | legal-review-chat.answer-dates-and-order.t.end-or-renew-in | screen.bot-turn | N of the M documents end or renew in March 2027: <chips>. | the window as read, worked out from the words and today; the asker's view is sorted by that date with Undo | legal-review-chat.answer-dates-and-order.r.window-end-march-next-days-documents | n/a: no code yet |
@@ -276,6 +278,6 @@ default_if_no_answer: the asker's own time zone, as the rest of the app shows da
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: the asker's own time zone, as the rest of the app shows dates to them, carried into legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need, legal-review-chat.answer-dates-and-order.r.window-end-march-next-days-documents
 ```

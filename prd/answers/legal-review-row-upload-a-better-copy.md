@@ -100,7 +100,7 @@ None: no history rule names this action.
 - **bad-input**: [legal-review-row.upload-a-better-copy.r.another-type-is-refused](../part-10-review-tables/legal-review-row/upload-a-better-copy.md) · A better copy of another type is refused (decided).
 - **changed-while-open**: [legal-review-row.upload-a-better-copy.r.two-copies-at-once](../part-10-review-tables/legal-review-row/upload-a-better-copy.md) · Two better copies at once: the later is read (unknown; open: q.legal-review-row-two-better-copies).
 - **copy**: n/a, a duplicate reads its rows' files again from the start (legal-review-table.duplicate).
-- **deleted-link**: [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (unknown; open: q.legal-review-row-removed-while-open).
+- **deleted-link**: [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (decided).
 - **empty-input**: n/a, Choose a file with no file picked, or Cancel, changes nothing.
 - **outside**: n/a, the upload sends nothing out; the reading it starts calls the model (legal-review-reading.start).
 - **read-cap**: n/a, it reads the one row's new file, and the table's columns to read it for, at most 100 (legal-review-table.r.at-most-100-columns).
@@ -117,13 +117,12 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (unknown; open: q.legal-review-row-removed-while-open).
+- [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (decided).
 - [legal-review-table.r.at-most-100-columns](../part-10-review-tables/legal-review-table/00-about.md) · At most 100 columns in a table (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-row-better-copy-of-a-repository-or-folder-document](../part-10-review-tables/legal-review-row/upload-a-better-copy.md) (one-way door, answered): An Unreadable row that came from the Repository or a watched folder gets a better copy. Where does the copy go, and what does the row read afterwards? If no answer: wait.
-- [q.legal-review-row-removed-while-open](../part-10-review-tables/legal-review-row/remove.md) (two-way door, open): A row is removed while someone else has one of its answers open or is editing it, or removes it too. What do they see? If no answer: their card or edit closes as the row goes, live, and their later save or remove is refused with no copy made.
 - [q.legal-review-row-two-better-copies](../part-10-review-tables/legal-review-row/upload-a-better-copy.md) (two-way door, open): Two people upload a better copy of the same row at nearly the same time. Which file does the row keep? If no answer: the later upload: it replaces the row's file and is read; the earlier reading is dropped.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

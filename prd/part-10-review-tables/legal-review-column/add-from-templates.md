@@ -57,7 +57,7 @@ sources:
 ```
 
 #### legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice · A template's columns are added and read, never twice
-**When** a person presses **Add N templates**, **the system shall** add each ticked template's columns after the table's last column, in the template's order and with its prompts, mentions, answer types and options with their colours, leave out a column whose name the table already has, start one reading of the added columns for every row, record each template in the table's templates used, and show legal-review-column.add-from-templates.t.added.
+**When** a person presses **Add N templates**, **the system shall** add each ticked template's columns after the table's last column, in the template's order and with its prompts, mentions, answer types and options with their colours, leave out a column whose name the table already has, and one the table already holds from that template under any name (legal-review-column.f.from-template), add no instruction (a template holds none), start one reading of the added columns for every row, record each template in the table's templates used, and show legal-review-column.add-from-templates.t.added.
 
 ```rule
 id: legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice
@@ -66,19 +66,24 @@ uses: [legal-review-template.f.columns, legal-review-column.f.from-template, leg
 cases: [lands-where]
 states: [legal-review-column.s.on-every-document]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-column-who-reads-made-by-and-from-template, q.legal-review-column-a-templates-instructions-in-the-table]
+decision: dec.2026-11-30.a-review-template-holds-only-its-columns
+questions: []
 examples: [legal-review-column.add-from-templates.x.grace-adds-nda-renewals]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **In the table:** their columns are added and read; a column already in the table is not added twice. "
   - pm:request-2026-11-30-review-tables.md "A template keeps the table's **column names, prompts (with their @mentions), answer types, options (with their colours) and instructions**."
+  - pm:request-2026-11-30-review-tables.md "Template save only carries the question"
+  - pm:request-2026-11-30-review-tables.md "Keep both, hidden (Rec.)"
 ```
 
 A template's @mentions name its own columns; added to a table they mention the table's columns of those
 names, whether just added or already there. The added columns count as made by a person and remember their
-template (legal-review-column.f.from-template). Whether the template's instructions join
-the table too is q.legal-review-column-a-templates-instructions-in-the-table. A template that would take
-the table past 100 columns is q.legal-review-column-several-past-100.
+template (legal-review-column.f.from-template), which no screen shows; it keeps a renamed column from being added
+again from its template (the PM's answer to q.legal-review-column-who-reads-made-by-and-from-template). A template holds no instructions, so none joins the table
+(dec.2026-11-30.a-review-template-holds-only-its-columns, the PM's answer to
+q.legal-review-column-a-templates-instructions-in-the-table). Templates that would take the table past 100
+columns add the columns that fit, in the order of the templates and their columns, and say how many were left out
+(legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added).
 
 #### legal-review-column.add-from-templates.r.at-the-start-the-templates-come-first · At the start, the templates' columns come first
 **When** a table is started from a template, or a template is named in the words ("use my NDA renewal template"), **the system shall** add the templates' columns first and read them, and add the request's own columns after them without repeating a column (legal-review-column.add-first-columns-from-the-request.r.a-column-already-in-the-table-is-used).
@@ -119,17 +124,17 @@ sources:
 ```
 
 #### legal-review-column.add-from-templates.r.a-template-named-in-the-chat-is-added · Naming a template in the table's chat works as picking it
-**When** a person names one of their templates in the table's chat ("use my NDA renewal template"), **the system shall** read the message as a column change (kind.review-table-message.column-change, the column-changes row of the order in conv.review-table-chat.r.messages-are-tested-in-order-first-fit-wins), add that template's columns as Add template does (legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice), and use only a template the person may see (legal-review-template.c.may-see); for a Review person it adds nothing and says legal-review-column.add-from-chat.t.not-allowed, as for any column asked for (legal-review-column.add-from-chat.r.only-who-may-change-columns), and on an archived table it changes nothing and answers as conv.review-table-chat.r.archived-owner-legal-admins-clavia-still says.
+**When** a person names one of their templates in the table's chat ("use my NDA renewal template"), **the system shall** read the message as a column change (kind.review-table-message.column-change, the column-changes row of the order in conv.review-table-chat.r.messages-are-tested-in-order-first-fit-wins), add that template's columns as Add template does (legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice), and use only a template the person may see (legal-review-template.c.may-see); for a Review person it adds nothing and says legal-review-column.add-from-chat.t.not-allowed, as for any column asked for (legal-review-column.add-from-chat.r.only-who-may-change-columns), and on an archived table it changes nothing and answers as conv.review-table-chat.r.archived-owner-legal-admins-clavia-still says; a name that matches no template the person may see adds nothing and says legal-review-column.add-from-templates.t.template-not-found, and a template already added says legal-review-column.add-from-templates.t.already-added-in-the-chat, and Clavia goes on with the rest of the message.
 
 ```rule
 id: legal-review-column.add-from-templates.r.a-template-named-in-the-chat-is-added
 ears: event
-uses: [legal-review-template.c.may-see, legal-review-template.f.name, legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice, legal-review-table.c.may-change-columns, legal-review-column.add-from-chat.r.only-who-may-change-columns, conv.review-table-chat.r.archived-owner-legal-admins-clavia-still]
+uses: [legal-review-template.c.may-see, legal-review-template.f.name, legal-review-column.add-from-templates.t.template-not-found, legal-review-column.add-from-templates.t.already-added-in-the-chat, legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice, legal-review-table.c.may-change-columns, legal-review-column.add-from-chat.r.only-who-may-change-columns, conv.review-table-chat.r.archived-owner-legal-admins-clavia-still]
 cases: [who-may, locked, bad-input]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-table-template-named-not-found]
+questions: []
 examples: [legal-review-column.add-from-templates.x.use-my-nda-renewal-template-in-the-chat, legal-review-column.add-from-templates.x.someone-elses-template, legal-review-column.add-from-templates.x.lena-names-a-template, legal-review-column.add-from-templates.x.the-template-is-already-added]
 sources:
   - pm:request-2026-11-30-review-tables.md "use my NDA renewal template"
@@ -137,6 +142,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Their own, and those a Legal Admin made available to all Legal."
   - pm:request-2026-11-30-review-tables.md "Column changes: add, rename, remove, move, re-run"
   - pm:request-2026-11-30-review-tables.md "Only people who can edit this table can change its columns. <Owner> or someone with Edit can."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 Using a template adds columns, so the message is read in the column-changes row of the order, as the
@@ -144,8 +150,9 @@ request's rows hold it; the request names no row of its own for it. Its who-may 
 those of every column change, since the request says it "works the same" as Add template, which only the owner,
 Edit people and Legal Admins have (legal-review-column.add-from-templates.r.who-adds-a-template).
 
-What Clavia says when the named template is not one the person may see, matches none, or is already added to the table, is
-q.legal-review-table-template-named-not-found.
+When the named template is not one the person may see, or matches none, Clavia says it couldn't find a template of that
+name among theirs and offers Add template; when it is already added, it says so; either way it goes on with the rest
+of the request: the PM's answer to q.legal-review-table-template-named-not-found (group 1).
 
 ## 3. Examples
 
@@ -173,7 +180,7 @@ given:
 when: Grace sends "use Matt's MSA deep dive template" in her table's chat
 then:
   - no column is added from it, because Grace may not see it
-  - what Clavia says waits on q.legal-review-table-template-named-not-found
+  - Clavia says I couldn’t find a template called “MSA deep dive” among yours. Use Add template to pick one.
 proof: none
 ```
 
@@ -201,7 +208,7 @@ given:
 when: she sends "use my NDA renewal template" in the table's chat
 then:
   - no column is added again
-  - what Clavia says waits on q.legal-review-table-template-named-not-found
+  - Clavia says “NDA renewals” is already added to this table.
 proof: none
 ```
 
@@ -288,8 +295,8 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.add-from-templates.k.empty-input | empty-input | legal-review-column.add-from-templates.r.a-template-already-used-shows-added |
 | legal-review-column.add-from-templates.k.bad-input | bad-input | legal-review-column.add-from-templates.r.a-template-already-used-shows-added |
 | legal-review-column.add-from-templates.k.deleted-link | deleted-link | legal-review-template.r.which-templates-a-person-sees |
-| legal-review-column.add-from-templates.k.read-cap | read-cap | n/a: the picker lists only the person's own templates and those made available to all Legal (legal-review-template.r.which-templates-a-person-sees); how many it lists before a search is q.legal-review-column-how-many-templates-the-picker-lists |
-| legal-review-column.add-from-templates.k.numeric-range | numeric-range | q.legal-review-column-several-past-100 |
+| legal-review-column.add-from-templates.k.read-cap | read-cap | legal-review-template.r.the-picker-lists-the-first-50-newest-first |
+| legal-review-column.add-from-templates.k.numeric-range | numeric-range | legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added |
 | legal-review-column.add-from-templates.k.lands-where | lands-where | legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice |
 | legal-review-column.add-from-templates.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
 | legal-review-column.add-from-templates.k.call-fails | call-fails | q.legal-review-column-a-lost-or-half-saved-change |
@@ -299,6 +306,8 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-review-column.add-from-templates.t.added | screen.review-template-picker.add | Added “<name>” / Added N templates | the templates' columns not already in the table are added and read; a column the table already has is left out, and the message does not say so | legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice | yes |
+| legal-review-column.add-from-templates.t.template-not-found | screen.bot-turn | I couldn’t find a template called “<words>” among yours. Use Add template to pick one. | nothing is added from that name; the rest of the message is still done | legal-review-column.add-from-templates.r.a-template-named-in-the-chat-is-added | yes |
+| legal-review-column.add-from-templates.t.already-added-in-the-chat | screen.bot-turn | “<name>” is already added to this table. | nothing is added again; the rest of the message is still done | legal-review-column.add-from-templates.r.a-template-named-in-the-chat-is-added | yes |
 | legal-review-column.add-from-templates.t.already-added | screen.review-template-picker.tick | Added (hover: Already added to this table) | the template cannot be ticked in this table again | legal-review-column.add-from-templates.r.a-template-already-used-shows-added | yes |
 
 ## 8. Open questions
@@ -313,8 +322,8 @@ default_if_no_answer: it says it couldn't find a template of that name among the
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: it says it couldn't find a template of that name among theirs and offers Add template, or, for one already added, that it is already added to this table, and goes on with the rest of the request, carried into legal-review-column.add-from-templates.r.a-template-named-in-the-chat-is-added
 ```
 
 ```question
@@ -327,8 +336,8 @@ default_if_no_answer: yes: each instruction the table does not already have is a
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Template save only carries the question": Hitansh Chandra, 2026-11-30, his answer for group 10 of the open-question groups, given for every question of the group (owner rule: a template carries only the questions, the columns with their prompts, types and options; a duplicate keeps the old rule, the documents, columns and instructions read fresh, nothing of the review); for this question it means a template carries only its questions, the columns with their prompts, types and options, and no instructions, so Add template adds only columns and no instruction joins the table (neither option whole: a template has no instructions to add); see dec.2026-11-30.a-review-template-holds-only-its-columns, carried into legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice
 ```
 
 ```question
@@ -355,6 +364,6 @@ default_if_no_answer: all the person may see, newest first, loaded in pages of 5
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "First 50 only": Hitansh Chandra, 2026-11-30, answering this question in chat; the second option: the first 50, newest first, with search to reach the rest, carried into legal-review-template.r.the-picker-lists-the-first-50-newest-first (new), legal-review-column.add-from-templates.k.read-cap, legal-review-table.start-from-a-template.k.read-cap
 ```

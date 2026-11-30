@@ -27,7 +27,7 @@ old_ids: []
 ## 1. What it does
 The folder watcher (actor.folder-watcher) reports what changes in the SharePoint and Google Drive folders
 of Active tables (legal-review-watched-folder.r.while-table-active-sharepoint-google-drive). A new PDF, DOC or DOCX file
-counts towards "N new" (another type is open). A new version of a file already in the table counts towards "M changed". A file
+counts towards "N new"; a file of another type never counts (legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type). A new version of a file already in the table counts towards "M changed". A file
 no longer in the folder keeps its row, which reads "No longer in the folder", with its answers kept. Nothing enters or changes the table by
 itself: the counts wait for Add and read them (legal-review-row.add-from-watched-folders) and Update
 (legal-review-reading.update-changed-files). On Restore, files that arrived while the table was archived
@@ -67,16 +67,17 @@ uses: [legal-review-watched-folder.f.new-files, legal-review-row.add-from-watche
 cases: [bad-input]
 states: [legal-review-watched-folder.s.watching]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-watched-folder-a-new-file-of-another-type]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-watched-folder.notice-changes.x.a-png-lands-in-the-folder]
 sources:
   - pm:request-2026-11-30-review-tables.md "when Clavia makes a table only PDF, DOC and DOCX become rows"
+  - pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-watched-folder-a-new-file-of-another-type: the
-plan check's Q3 settles which files become rows, not what "N new" counts.
+Group 14's answer settles it (q.legal-review-watched-folder-a-new-file-of-another-type): as on Home, only PDF, DOC and DOCX files are taken, and other
+types never count as new in a folder. The plan check's Q3 settles which files become rows.
 
 #### legal-review-watched-folder.notice-changes.r.a-changed-file-counts-towards-m-changed · A new version of a file in the table counts towards M changed
 **When** a new version of a file that is already a row arrives in a watched folder, **the system shall** add it to the folder's changed files (legal-review-watched-folder.f.changed-files), so it counts towards "M changed", and leave the row and its answers as they are until someone presses Update.
@@ -108,15 +109,49 @@ cases: [deleted-link]
 states: [legal-review-watched-folder.s.watching]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-row-a-removed-file-comes-back]
+questions: []
 examples: [legal-review-watched-folder.notice-changes.x.a-file-removed]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Removed file** (no longer in the folder): its row stays, and its name shows"
   - pm:request-2026-11-30-review-tables.md "Its answers are kept."
+  - pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)"
 ```
 
 A new file that leaves the folder before it was added drops out of "N new", as it is no longer there to
-add. A removed file put back is q.legal-review-row-a-removed-file-comes-back.
+add. A removed file put back is its row again (legal-review-watched-folder.notice-changes.r.a-removed-file-put-back-is-its-row-again).
+
+#### legal-review-watched-folder.notice-changes.r.a-removed-file-put-back-is-its-row-again · A removed file put back is its row again
+**When** a file whose row reads No longer in the folder is put back in its watched folder, **the system shall** take the mark away so the row is the file's row again, and count the file towards "M changed" when it comes back as a newer version.
+
+```rule
+id: legal-review-watched-folder.notice-changes.r.a-removed-file-put-back-is-its-row-again
+ears: event
+uses: [legal-review-row.f.no-longer-in-the-folder, legal-review-watched-folder.f.changed-files]
+cases: [file-back]
+states: [legal-review-watched-folder.s.watching]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-watched-folder.notice-changes.x.beta-nda-put-back]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)"
+```
+
+```example
+id: legal-review-watched-folder.notice-changes.x.beta-nda-put-back
+rules: [legal-review-watched-folder.notice-changes.r.a-removed-file-put-back-is-its-row-again]
+case: file-back
+states: [legal-review-watched-folder.s.watching]
+given:
+  - Beta NDA.pdf was taken out of Renewals 2027; its row reads No longer in the folder
+when: someone puts a newer version of Beta NDA.pdf back in Renewals 2027
+then:
+  - the row no longer reads No longer in the folder
+  - the file counts towards "1 changed", not "1 new"
+  - read back: Grace reloads the table; the row shows no mark and the bar reads "1 file has changed." with Update
+proof: none
+```
 
 #### legal-review-watched-folder.notice-changes.r.only-while-watching · Only a watched folder is noticed, and only by the watcher
 **While** a folder is Paused (its table is Archived), **the system shall** notice nothing in it; on Restore it shall count every file that arrived meanwhile as new (legal-review-watched-folder.r.archived-tables-stop-watching), and no person or other caller may change the counts.
@@ -152,16 +187,17 @@ uses: [legal-review-table.restore, legal-review-watched-folder.f.changed-files, 
 cases: [time, in-progress]
 states: [legal-review-watched-folder.s.paused, legal-review-watched-folder.s.watching]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-watched-folder-changes-while-paused]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-watched-folder.notice-changes.x.changed-and-removed-while-archived]
 sources:
   - pm:request-2026-11-30-review-tables.md "Archived tables stop watching; Restore starts again, and any files that arrived meanwhile show as new."
+  - pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-watched-folder-changes-while-paused: the request
-names only new files on Restore.
+Group 9's answer settles it (q.legal-review-watched-folder-changes-while-paused): the table remembers each file's row through pauses and catches up
+once on Restore. The request names only new files on Restore.
 
 #### legal-review-watched-folder.notice-changes.r.how-changes-are-noticed · How the changes reach the app
 **When** SharePoint or Google Drive reports a change in a watched folder through the company connection, **the system shall** take it as the change notice, and a daily check of each watched folder shall catch any change a notice missed.
@@ -209,8 +245,8 @@ given:
   - "Supplier renewals" is Active and watches the Google Drive folder Renewals 2027, whose 12 PDFs are its rows
 when: 3 new PDFs and 1 new .png land in the folder
 then:
-  - waits on q.legal-review-watched-folder-a-new-file-of-another-type; with the recommended answer the row shows "3 new" and Add and read them makes 3 rows
-  - read back: with the recommended answer, Grace reloads Review Tables and the row shows "3 new"
+  - the row shows "3 new", and Add and read them makes 3 rows; the .png is not counted
+  - read back: Grace reloads Review Tables and the row shows "3 new"
 proof: none
 ```
 
@@ -267,7 +303,7 @@ given:
 when: Matt restores the table
 then:
   - the table is Active and the folder is watched again
-  - what the bar and the two rows show waits on q.legal-review-watched-folder-changes-while-paused; with the recommended answer, the bar reads "1 file has changed." with Update, and Beta NDA.pdf's name shows No longer in the folder
+  - the bar reads "1 file has changed." with Update, and Beta NDA.pdf's name shows No longer in the folder
   - read back: Matt reloads Review Tables; "NDA review" is on the list as Active, and both rows are still in it with their answers
 proof: none
 ```
@@ -299,17 +335,17 @@ nothing enters the table until a person presses a button.
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-watched-folder.notice-changes.k.same-time | same-time | q.legal-review-watched-folder-how-noticed |
-| legal-review-watched-folder.notice-changes.k.copy | copy | q.legal-review-watched-folder-on-duplicate |
+| legal-review-watched-folder.notice-changes.k.copy | copy | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders |
 | legal-review-watched-folder.notice-changes.k.outside | outside | n/a: it only reads SharePoint or Google Drive through the company connection and changes nothing there; it sends nobody a notice |
 | legal-review-watched-folder.notice-changes.k.who-may | who-may | legal-review-watched-folder.notice-changes.r.only-while-watching |
 | legal-review-watched-folder.notice-changes.k.server-check | server-check | q.legal-review-watched-folder-how-noticed |
 | legal-review-watched-folder.notice-changes.k.time | time | legal-review-watched-folder.notice-changes.x.files-while-archived |
-| legal-review-watched-folder.notice-changes.k.empty-input | empty-input | q.legal-review-watched-folder-a-new-file-of-another-type |
-| legal-review-watched-folder.notice-changes.k.deleted-link | deleted-link | q.legal-review-watched-folder-the-folder-is-gone |
+| legal-review-watched-folder.notice-changes.k.empty-input | empty-input | legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type |
+| legal-review-watched-folder.notice-changes.k.deleted-link | deleted-link | legal-review-watched-folder.r.a-gone-folder-changes-nothing |
 | legal-review-watched-folder.notice-changes.k.part-done | part-done | legal-review-watched-folder.notice-changes.r.how-changes-are-noticed |
 | legal-review-watched-folder.notice-changes.k.call-fails | call-fails | q.legal-review-watched-folder-how-noticed |
 | legal-review-watched-folder.notice-changes.k.read-cap | read-cap | n/a: it reads only the rows of the one table that came from this folder, at most 10,000 (legal-review-table.r.at-most-10000-documents), to tell a new file from a changed one |
-| legal-review-watched-folder.notice-changes.k.file-back | file-back | q.legal-review-row-a-removed-file-comes-back |
+| legal-review-watched-folder.notice-changes.k.file-back | file-back | legal-review-watched-folder.notice-changes.r.a-removed-file-put-back-is-its-row-again |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -329,8 +365,8 @@ default_if_no_answer: on Restore each folder is checked once, and changed and re
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 9 of the open-question groups, given for every question of the group (owner rule: a watched folder counts only what could become a row, the PDF, DOC and DOCX files directly in it, once each; the table remembers each file's row through removal, return and pauses, and catches up once on Restore; a gone folder changes nothing already in the table); for this question it means the recommended option: on Restore each folder is checked once, and changed and removed files are counted and marked as while watching, carried into legal-review-watched-folder.notice-changes.r.changes-while-paused-on-restore
 ```
 
 ```question
@@ -357,6 +393,6 @@ default_if_no_answer: no: only PDF, DOC and DOCX count, as only they become rows
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 14 of the open-question groups, given for every question of the group (owner rule: the PDF, DOC and DOCX files are taken and the rest left out and counted, in the N weren't added words; when none can be a row nothing is made and Clavia asks for PDF, DOC or DOCX; other types never count as new in a folder); for this question it means the recommended option: no: only PDF, DOC and DOCX count, as only they become rows, carried into legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type
 ```

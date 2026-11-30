@@ -229,7 +229,7 @@ None: legal-review-reading has no reach row (its section 5).
 | legal-review-reading.rerun-from-chat.k.part-done | part-done | legal-review-reading.start.r.a-cell-that-fails-is-tried-again |
 | legal-review-reading.rerun-from-chat.k.call-fails | call-fails | legal-review-reading.start.r.a-cell-that-fails-is-tried-again |
 | legal-review-reading.rerun-from-chat.k.empty-input | empty-input | n/a: a message that names no column, row or answer to read again is not a re-run ask; a name the table has no column for gets legal-review-column.change-from-chat's unknown-column reply, and nothing is read |
-| legal-review-reading.rerun-from-chat.k.deleted-link | deleted-link | q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-reading.rerun-from-chat.k.deleted-link | deleted-link | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
 | legal-review-reading.rerun-from-chat.k.read-cap | read-cap | n/a: it reads every answer of the named column or row, up to a table's 10,000 documents and 100 columns (feat.review-table-documents.scope.limits); no page size stops it short |
 | legal-review-reading.rerun-from-chat.k.outside-value | outside-value | conv.review-reading.r.follows-column-prompt-answer-type-options |
 | legal-review-reading.rerun-from-chat.k.outside-must-not-hold | outside-must-not-hold | conv.review-reading.r.reads-only-that-file |

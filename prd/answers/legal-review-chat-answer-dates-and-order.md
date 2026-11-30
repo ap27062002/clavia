@@ -32,8 +32,8 @@ message (chat-thread.ask). Nothing of it is built (`ours: no-code-yet`).
 ## 2. Rules it follows
 
 #### legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need · Before a date: how many, a small table, and how many deadlines passed or near
-**When** a person asks which documents renew, or must be acted on, before a date, **the system shall** read Renewal date for renewal words and Notice deadline for acting words, reply with legal-review-chat.answer-dates-and-order.t.renew-before, then a small table with the columns Document, Renewal date and Notice deadline, showing up to ten documents and how many more are in the table, then legal-review-chat.answer-dates-and-order.t.deadlines-passed-and-due; **when** none does, **the system shall** reply with legal-review-chat.answer-dates-and-order.t.none-renews-before.
-- Status: decided; open: q.legal-review-chat-which-today.
+**When** a person asks which documents renew, or must be acted on, before a date, **the system shall** take today as the asker's own day in their time zone, read Renewal date for renewal words and Notice deadline for acting words, reply with legal-review-chat.answer-dates-and-order.t.renew-before, then a small table with the columns Document, Renewal date and Notice deadline, showing up to ten documents and how many more are in the table, then legal-review-chat.answer-dates-and-order.t.deadlines-passed-and-due; **when** none does, **the system shall** reply with legal-review-chat.answer-dates-and-order.t.none-renews-before.
+- Status: decided.
 - Example legal-review-chat.answer-dates-and-order.x.renew-before-january: Given today is 30 Nov 2026; Supplier renewals has 27 rows; 21 renew before 1 January 2027; 13 of their notice deadlines are past and 2 fall by 30 Dec 2026. When Matt Rivera asks "Which renew before 1 January 2027?", then presses Kestrel Freight's name in the small table. Then Clavia replies 21 of the 27 renew before 1 January 2027. then a table of 10 rows and 11 more in the table, then 13 of their notice deadlines have already passed, and 2 are due in the next 30 days.; the Kestrel document opens at its renewal clause.
 - Example legal-review-chat.answer-dates-and-order.x.none-before-march: Given no Renewal date of the 27 falls before 1 March 2026. When Matt asks "what renews before March 2026?". Then Clavia replies None of them renews before 1 Mar 2026. and shows no small table.
 
@@ -43,8 +43,8 @@ message (chat-thread.ask). Nothing of it is built (`ours: no-code-yet`).
 - Example legal-review-chat.answer-dates-and-order.x.most-urgent: Given 16 notice deadlines of the 27 are past. When Grace Coleman asks "what's most urgent?", then presses Undo. Then Clavia replies The first 5 notice deadlines: with 5 chips, then I’ve sorted the table by Notice deadline, soonest first. 16 have already passed.; Grace's view is sorted by Notice deadline; Undo puts back her earlier sort; Matt's view does not change.
 
 #### legal-review-chat.answer-dates-and-order.r.window-end-march-next-days-documents · A window: how many end or renew in it, and the table sorted
-**When** a person asks which end or renew in a window ("Which end in March?", "…in the next 60 days"), **the system shall** reply with legal-review-chat.answer-dates-and-order.t.end-or-renew-in, the window as read (March 2027), with chips, and sort the asker's view by that date with Undo.
-- Status: decided; open: q.legal-review-chat-which-today.
+**When** a person asks which end or renew in a window ("Which end in March?", "…in the next 60 days"), **the system shall** reply with legal-review-chat.answer-dates-and-order.t.end-or-renew-in, the window as read from the asker's own today in their time zone (March 2027), with chips, and sort the asker's view by that date with Undo.
+- Status: decided.
 - Example legal-review-chat.answer-dates-and-order.x.which-end-in-march: Given today is 30 Nov 2026; 3 of the 27 end or renew in March 2027. When Grace asks "Which end in March?". Then Clavia replies 3 of the 27 documents end or renew in March 2027: with 3 chips, and her view is sorted by that date with Undo.
 
 #### legal-review-chat.answer-dates-and-order.r.window-chat-searched-renew-window-all · The window the chat searched: all, split by renewing and ending, sorted by notice deadline
@@ -88,24 +88,24 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **changed-while-open**: [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (unknown; open: q.legal-review-chat-switch-mid-answer).
+- **changed-while-open**: [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (decided).
 - **copy**: n/a, a reply is a chat message; it is copied only with the message's own Copy, which is part-1's.
-- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
-- **empty-input**: [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md) · Before a date: how many, a small table, and how many deadlines passed or near (decided; open: q.legal-review-chat-which-today).
+- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
+- **empty-input**: [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md) · Before a date: how many, a small table, and how many deadlines passed or near (decided).
 - **input-while-busy**: [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - **outside**: [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
 - **outside-must-not-hold**: [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
 - **outside-value**: [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
-- **read-cap**: [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md) · Before a date: how many, a small table, and how many deadlines passed or near (decided; open: q.legal-review-chat-which-today).
+- **read-cap**: [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md) · Before a date: how many, a small table, and how many deadlines passed or near (decided).
 - **same-time**: [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - **server-check**: [conv.review-table-chat.r.beside-table-clavia-acts-asker-role](../conventions/review-table-chat.md) · Beside a table, Clavia acts with the asker's role, and the server checks (decided).
-- **time**: [q.legal-review-chat-which-today](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md). Open question: Already passed, in the next 30 days and in March count from today. Whose today: the asker's time zone, or the company's?
+- **time**: [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md) · Before a date: how many, a small table, and how many deadlines passed or near (decided).
 - **who-may**: [legal-review-chat.answer-dates-and-order.r.small-table-document-name-opens-document](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md) · In the small table, a name opens the document at the clause; a value selects its cell (decided).
 
 ## 8. Where the screen says something else
 
 - screen.bot-turn shows: 21 of the 27 renew before 1 January 2027.. What really happens: counted from Renewal date (Notice deadline for acting words), then a small table of 10 rows and N more in the table (rule [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md)).
-- screen.bot-turn shows: 13 of their notice deadlines have already passed, and 2 are due in the next 30 days.. What really happens: worked out from those documents' Notice deadline answers and today's date (q.legal-review-chat-which-today), in that order (rule [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md)).
+- screen.bot-turn shows: 13 of their notice deadlines have already passed, and 2 are due in the next 30 days.. What really happens: worked out from those documents' Notice deadline answers and the asker's own today in their time zone, in that order (rule [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md)).
 - screen.bot-turn shows: None of them renews before …. What really happens: no document's Renewal date is before the date asked; no small table (rule [legal-review-chat.answer-dates-and-order.r.before-date-renew-before-january-need](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md)).
 - screen.bot-turn shows: The first 5 notice deadlines: <chips>. I’ve sorted the table by Notice deadline, soonest first. 16 have already passed.. What really happens: the asker's view is sorted (legal-review-view.change-from-chat); Undo (screen.review-toast.undo) puts back their earlier sort; the passed count is worked out from Notice deadline and today (rule [legal-review-chat.answer-dates-and-order.r.order-come-first-most-urgent-next](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md)).
 - screen.bot-turn shows: N of the M documents end or renew in March 2027: <chips>.. What really happens: the window as read, worked out from the words and today; the asker's view is sorted by that date with Undo (rule [legal-review-chat.answer-dates-and-order.r.window-end-march-next-days-documents](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md)).
@@ -113,16 +113,14 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (unknown; open: q.legal-review-chat-switch-mid-answer).
-- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (decided).
+- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
 - [conv.review-table-chat.r.beside-table-clavia-acts-asker-role](../conventions/review-table-chat.md) · Beside a table, Clavia acts with the asker's role, and the server checks (decided).
 
 ## 10. Open questions on the way
 
-- [q.conv-review-table-chat-deleted-table-reply](../conventions/review-table-chat.md) (two-way door, open): Asked about a table of the chat that was deleted, what exactly does Clavia say? If no answer: <table> was deleted, so I can't answer from it..
-- [q.legal-review-chat-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) (two-way door, open): A person switches tables in the switcher while Clavia is still answering their question. Which table does the answer use? If no answer: the table open when the message was sent; the switch is for the next message.
-- [q.legal-review-chat-which-today](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md) (two-way door, open): Already passed, in the next 30 days and in March count from today. Whose today: the asker's time zone, or the company's? If no answer: the asker's own time zone, as the rest of the app shows dates to them.
+- [q.legal-review-chat-which-today](../part-10-review-tables/legal-review-chat/answer-dates-and-order.md) (two-way door, answered): Already passed, in the next 30 days and in March count from today. Whose today: the asker's time zone, or the company's? If no answer: the asker's own time zone, as the rest of the app shows dates to them.
 
 See also: [the legal-review-chat page](../part-10-review-tables/legal-review-chat/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

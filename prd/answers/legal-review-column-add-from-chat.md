@@ -130,7 +130,7 @@ None: no history rule names this action.
 - **bad-input**: [legal-review-column.add-from-chat.r.unknown-names-become-a-free-text-column](../part-10-review-tables/legal-review-column/add-from-chat.md) · A name with no topic becomes a Free text column (decided).
 - **call-fails**: [chat-turn.r.a-failed-step-offers-try-again](../part-1-chat/chat-turn/00-about.md) · A step that fails says why and offers Try again from that step (decided).
 - **copy**: n/a, a column asked for is new; nothing is copied.
-- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - **empty-input**: n/a, a message with no column name is not an add; Clavia reads it as another kind of message (kinds-review-table-message).
 - **input-while-busy**: [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - **lands-where**: [legal-review-column.add-from-chat.r.added-and-read-at-once](../part-10-review-tables/legal-review-column/add-from-chat.md) · A column asked for by name is added and read at once (decided).
@@ -154,7 +154,7 @@ None: no row on its page says the screen and the system disagree.
 - [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - [legal-review-view.r.settings-kept-per-person-per-table](../part-10-review-tables/legal-review-view/00-about.md) · Settings are kept per person per table (decided).
 - [chat-turn.r.a-failed-step-offers-try-again](../part-1-chat/chat-turn/00-about.md) · A step that fails says why and offers Try again from that step (decided).
-- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - [conv.review-table-chat.r.archived-owner-legal-admins-clavia-still](../conventions/review-table-chat.md) · An archived table is answered from, never changed (decided).
 - [legal-review-table.r.at-most-100-columns](../part-10-review-tables/legal-review-table/00-about.md) · At most 100 columns in a table (decided).
@@ -162,7 +162,6 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
-- [q.conv-review-table-chat-deleted-table-reply](../conventions/review-table-chat.md) (two-way door, open): Asked about a table of the chat that was deleted, what exactly does Clavia say? If no answer: <table> was deleted, so I can't answer from it..
 - [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md) (two-way door, open): A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see? If no answer: the column and Last updated save together or not at all; the reading starts only once the save has landed; on a lost answer the card or dialog stays open with its words, the screen looks for the column for 10 seconds, and a second press in that time adds nothing.
 
 See also: [the legal-review-column page](../part-10-review-tables/legal-review-column/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

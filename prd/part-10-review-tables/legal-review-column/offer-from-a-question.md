@@ -64,6 +64,27 @@ name typed on the card is checked as a new column's name is
 (legal-review-column.add.r.a-name-already-in-the-table-is-refused), and at 100 columns the chat says
 so (legal-review-column.add-from-chat.r.at-100-columns-nothing-else-happens).
 
+#### legal-review-column.offer-from-a-question.r.an-offer-card-adds-its-column-once · An offer card adds its column once
+**When** Add column is pressed on an offer card whose column was already added, by an earlier press on the same card (by anyone in the shared chat) or by another way, **the system shall** add nothing, show the card as added, and answer the question from the column the table has.
+
+```rule
+id: legal-review-column.offer-from-a-question.r.an-offer-card-adds-its-column-once
+ears: event
+uses: [kind.review-table-card.add-a-column, legal-review-chat.answer-from-the-table, legal-review-column.f.name]
+cases: [same-time]
+states: [legal-review-column.s.on-every-document]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-column.offer-from-a-question.x.grace-and-matt-press-add-column]
+sources:
+  - pm:request-2026-11-30-review-tables.md "- G2 Typed question needing a missing column → offer card "
+  - pm:request-2026-11-30-review-tables.md "Yes, everywhere (Rec.)"
+```
+
+Group 13 (q.legal-review-column-an-offer-card-taken-twice): the card adds its column once.
+
 #### legal-review-column.offer-from-a-question.r.across-documents-no-column-owner-edit · For the owner, Edit and Legal Admins only
 **While** a question is across documents and no column has it, **the system shall** show the offer card only to the owner, Edit people and Legal Admins (legal-review-table.c.may-change-columns), saying legal-review-column.offer-from-a-question.t.add-a-column, and on Not now say legal-review-column.offer-from-a-question.t.no-column-added and add nothing.
 
@@ -137,6 +158,21 @@ sources:
 ```
 
 ## 3. Examples
+
+```example
+id: legal-review-column.offer-from-a-question.x.grace-and-matt-press-add-column
+rules: [legal-review-column.offer-from-a-question.r.an-offer-card-adds-its-column-once]
+case: same-time
+states: []
+given:
+  - Grace asked which agreements have a non-compete, and the offer card for Non-compete waits in the shared chat; Matt has Edit too
+when: Grace and Matt both press Add column a moment apart
+then:
+  - one Non-compete column is added and read for every document; the card shows it as added
+  - Matt's press adds nothing, and the question is answered from the one column
+  - read back: Grace reloads; the table has one Non-compete column
+proof: none
+```
 
 ```example
 id: legal-review-column.offer-from-a-question.x.which-have-a-non-compete
@@ -225,7 +261,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.offer-from-a-question.k.same-time | same-time | q.legal-review-column-an-offer-card-taken-twice |
+| legal-review-column.offer-from-a-question.k.same-time | same-time | legal-review-column.offer-from-a-question.r.an-offer-card-adds-its-column-once |
 | legal-review-column.offer-from-a-question.k.copy | copy | n/a: the offered column is new; nothing is copied |
 | legal-review-column.offer-from-a-question.k.outside | outside | n/a: the column saves inside the app and nothing is sent to anyone; the question goes only to Clavia's model (dec.2026-11-29.the-model-sees-only-what-the-person-may-open) |
 | legal-review-column.offer-from-a-question.k.who-may | who-may | legal-review-column.offer-from-a-question.r.across-documents-no-column-owner-edit |
@@ -260,6 +296,6 @@ default_if_no_answer: the first press adds the column; the card then shows it as
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 13 of the open-question groups, given for every question of the group (owner rule: the later save wins and both see it live; each act writes its own History line; two presses of the same thing do it once, except Duplicate, where each press makes its own numbered copy); for this question it means the recommended option: the first press adds the column; the card then shows it as added, and a later press adds nothing and answers the question from it, carried into legal-review-column.offer-from-a-question.r.an-offer-card-adds-its-column-once (new), legal-review-column.offer-from-a-question.k.same-time
 ```

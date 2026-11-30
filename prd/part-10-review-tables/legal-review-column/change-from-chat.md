@@ -171,7 +171,42 @@ sources:
   - pm:request-2026-11-30-review-tables.md "I can’t find a column called “<words>”."
 ```
 
+#### legal-review-column.change-from-chat.r.a-confirm-card-is-checked-again-when-pressed · A confirm card is checked again when pressed
+**If** a confirm card to remove or change a column is pressed after someone else changed or removed that column, **then the system shall** check the column again: a removed column changes nothing and says legal-review-column.change-from-chat.t.cant-find-a-column, and a changed one shows the card again with the column as it now is, to press again or cancel.
+
+```rule
+id: legal-review-column.change-from-chat.r.a-confirm-card-is-checked-again-when-pressed
+ears: unwanted
+uses: [kind.review-table-card.confirm-card, legal-review-column.f.name, legal-review-column.change-from-chat.t.cant-find-a-column]
+cases: [changed-while-open]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-column.change-from-chat.x.a-stale-remove-card]
+sources:
+  - pm:request-2026-11-30-review-tables.md "I can’t find a column called “<words>”."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
+```
+
+It answers q.legal-review-column-a-confirm-card-gone-stale (group 2): an act is checked again when it lands.
+
 ## 3. Examples
+
+```example
+id: legal-review-column.change-from-chat.x.a-stale-remove-card
+rules: [legal-review-column.change-from-chat.r.a-confirm-card-is-checked-again-when-pressed]
+case: changed-while-open
+states: []
+given:
+  - Matt asked the chat to remove Audit rights, and the confirm card waits in the shared chat
+when: Grace removes Audit rights from its column menu, then Matt presses Remove column on the card
+then:
+  - nothing else is removed, and Clavia says I can’t find a column called “Audit rights”.
+  - read back: Matt reloads; the table has no Audit rights column and no other column is gone
+proof: none
+```
 
 ```example
 id: legal-review-column.change-from-chat.x.grace-renames-the-deadline
@@ -297,7 +332,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.change-from-chat.k.same-time | same-time | q.legal-review-table-two-people-change-columns |
+| legal-review-column.change-from-chat.k.same-time | same-time | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.change-from-chat.k.copy | copy | n/a: a change by chat copies nothing |
 | legal-review-column.change-from-chat.k.outside | outside | n/a: the change saves inside the app and nothing is sent to anyone; the words go only to Clavia's model (dec.2026-11-29.the-model-sees-only-what-the-person-may-open) |
 | legal-review-column.change-from-chat.k.who-may | who-may | legal-review-column.change-from-chat.r.only-who-may-change-columns-by-chat |
@@ -307,7 +342,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.change-from-chat.k.empty-input | empty-input | legal-review-column.change-from-chat.r.rename-rename-column-new-call-new |
 | legal-review-column.change-from-chat.k.bad-input | bad-input | legal-review-column.change-from-chat.r.unknown-column-cant-find-column-called |
 | legal-review-column.change-from-chat.k.deleted-link | deleted-link | legal-review-column.change-from-chat.r.unknown-column-cant-find-column-called |
-| legal-review-column.change-from-chat.k.changed-while-open | changed-while-open | q.legal-review-column-a-confirm-card-gone-stale |
+| legal-review-column.change-from-chat.k.changed-while-open | changed-while-open | legal-review-column.change-from-chat.r.a-confirm-card-is-checked-again-when-pressed |
 | legal-review-column.change-from-chat.k.input-while-busy | input-while-busy | conv.review-table-chat.r.one-message-is-answered-at-a-time |
 | legal-review-column.change-from-chat.k.read-cap | read-cap | n/a: Clavia reads one table's columns to find the one named, at most 100 (legal-review-table.r.at-most-100-columns) |
 
@@ -335,6 +370,6 @@ default_if_no_answer: it is checked again when pressed: a removed column gives I
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: it is checked again when pressed: a removed column gives I can’t find a column called “<name>”, and a changed one shows the card again with the column as it now is, carried into legal-review-column.change-from-chat.r.a-confirm-card-is-checked-again-when-pressed (new), legal-review-column.change-from-chat.k.changed-while-open
 ```

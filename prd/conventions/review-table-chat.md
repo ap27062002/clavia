@@ -556,7 +556,7 @@ sources:
 ```
 
 #### conv.review-table-chat.r.a-review-person-acts-only-on-their-rows · A Review person asking to change other rows is told who can
-**If** a Review person asks Clavia to change answers on rows not assigned to them, **then the system shall** change only their own rows of the request, or none, and say the words of conv.review-table-chat.x.review-beyond-own-rows with the owner's name.
+**If** a Review person asks Clavia to change answers on rows not assigned to them, **then the system shall** change none of those rows and say the words of conv.review-table-chat.x.review-beyond-own-rows with the owner's name; when the same request also names rows assigned to them, it changes those through the confirm card, which lists only their own rows, and says the words for the rest.
 
 ```rule
 id: conv.review-table-chat.r.a-review-person-acts-only-on-their-rows
@@ -567,15 +567,17 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.conv-review-table-chat-review-asks-for-mixed-rows]
+questions: []
 examples: [conv.review-table-chat.x.review-beyond-own-rows]
 sources:
   - pm:request-2026-11-30-review-tables.md "You review the rows assigned to you, so I can change only those. <Owner> or someone with Edit can change the rest."
   - pm:request-2026-11-30-review-tables.md "- View has no chat; Review asking beyond their rows: B5.4."
+  - pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)"
 ```
 
-Whether a request that names own rows and others changes the own ones and refuses the rest, or refuses all, the
-request does not say: q.conv-review-table-chat-review-asks-for-mixed-rows.
+A request that names own rows and others changes the own ones and refuses the rest: the PM's answer for group 8
+(Hitansh Chandra, 2026-11-30) to q.conv-review-table-chat-review-asks-for-mixed-rows, a person keeps only what their
+role allows.
 
 #### conv.review-table-chat.r.cant-add-columns-documents-instructions-rename · A Review person cannot add columns, documents or instructions, rename, share or assign
 **If** a Review person asks Clavia to add columns, documents or instructions, rename, share or assign, **then the system shall** do none of it and answer with conv.review-table-chat.x.not-allowed-by-role; asked to share, or to save the table as a template, the words are legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not.
@@ -617,7 +619,7 @@ sources:
 The way out the words promise is Restore on the table's row in the list (legal-review-table.restore).
 
 #### conv.review-table-chat.r.deleted-chat-stays-table-replaced-review · A deleted table leaves its chat, and Clavia says it was deleted
-**While** a table the chat held is deleted, **the system shall** keep the chat, show This review table was deleted. in the table's place, and have Clavia say the table was deleted when asked about it, answering nothing from it.
+**While** a table the chat held is deleted, **the system shall** keep the chat, show This review table was deleted. in the table's place, and, when asked about it, have Clavia say <table> was deleted, so I can't answer from it. and answer nothing from it.
 
 ```rule
 id: conv.review-table-chat.r.deleted-chat-stays-table-replaced-review
@@ -628,15 +630,17 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.conv-review-table-chat-deleted-table-reply]
+questions: []
 examples: [conv.review-table-chat.x.asked-about-a-deleted-table]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **Deleted:** the chat stays, the table is replaced by "
   - pm:request-2026-11-30-review-tables.md ", and Clavia says so if asked about it."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
-The words Clavia uses when asked about a deleted table the request does not give; the line it shows is
-legal-review-chat.open-a-table.t.deleted, and q.conv-review-table-chat-deleted-table-reply asks for the reply.
+The request gives no reply for a table that was deleted; the words are ours, after the line the table's place shows
+(legal-review-chat.open-a-table.t.deleted), under group 1's answer to
+q.conv-review-table-chat-deleted-table-reply.
 
 #### conv.review-table-chat.r.messages-are-tested-in-order-first-fit-wins · A message beside a table is tested in a fixed order, and the first fit wins
 **When** a message is sent beside a table, **the system shall** test it against the thirteen rows of kind.review-table-message in their order and answer it by the first row that fits, after reading it with typos forgiven (conv.review-table-chat.r.chat-forgiving-typos-home-table-chats); a message on Home is tested against kind.review-home-message the same way. Which row takes a new search beside a table, which the thirteen rows do not name, is conv.review-table-chat.r.a-new-search-beside-a-table.
@@ -657,7 +661,7 @@ sources:
 ```
 
 #### conv.review-table-chat.r.a-new-search-beside-a-table · A new search beside a table is a new review request
-**When** a message beside a table asks for documents by a search's words (a type, counterparties, a date window, a clause topic or "all our contracts", as on Home) rather than about the table's own documents, **the system shall** take it before row 12 as a new review request: search the Repository as on Home (legal-review-table.search-for-documents) and ask the card of legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new; a question about the documents already in the table stays row 12.
+**When** a message beside a table clearly asks for documents by a search's words (a type, counterparties, a date window, a clause topic or "all our contracts", as on Home) rather than about the table's own documents, **the system shall** take it before row 12 as a new review request: search the Repository as on Home (legal-review-table.search-for-documents) and ask the card of legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new; a message clearly about the documents already in the table stays row 12; and when Clavia is unsure which of the two is meant, it asks on a question card which one is meant (a search for new documents, or a question about this table's documents) before doing either.
 
 ```rule
 id: conv.review-table-chat.r.a-new-search-beside-a-table
@@ -666,18 +670,20 @@ uses: [chat-thread.f.messages, legal-review-chat.f.open-table, kind.review-table
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.conv-review-table-chat-where-a-new-search-sits]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [conv.review-table-chat.x.a-search-beside-the-zephyr-table]
 sources:
   - pm:request-2026-11-30-review-tables.md "- A **new review request** (documents sent, or a new search) in a chat that has a table asks: "
   - pm:request-2026-11-30-review-tables.md "Tested in this order (the first that fits wins). Each reply's exact words are below and in B14."
+  - pm:request-2026-11-30-review-tables.md "It always depends on Clavia, it should always clarify when confused"
 ```
 
-The rule's sentence is the recommended answer of q.conv-review-table-chat-where-a-new-search-sits. B5.3 says a new
-search in a chat that has a table asks Add these to <table>, or start a new table?, but B6's thirteen rows name no
-search, and a question across documents is row 12.
+Group 11's answer settles it to
+q.conv-review-table-chat-where-a-new-search-sits: Clavia takes the reading that clearly fits and asks when it is unsure.
+B5.3 says a new search in a chat that has a table asks Add these to <table>, or start a new table?, but B6's thirteen
+rows name no search, and a question across documents is row 12. The question card's choices and words are ours.
 
 #### conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs · The renewal calendar and the issues list stay their own chat jobs
 **When** a person asks for the renewal calendar (kind.chat-job.renewal-calendar) or an issues list for one document (kind.chat-job.issues-list), **the system shall** run that chat job as it is, never turn it into a review table, and never let a review table replace it.
@@ -868,7 +874,7 @@ given:
   - Grace's chat holds the Zephyr contracts table, open beside it, with three Zephyr agreements and no DPA
 when: Grace asks "which of our DPAs approve sub-processors in advance?"
 then:
-  - whether this is a new search waits on q.conv-review-table-chat-where-a-new-search-sits; with the recommended answer, Clavia searches the Repository for DPAs and asks Add these to Zephyr contracts, or start a new table?
+  - the words plainly ask for documents the table does not hold, so Clavia searches the Repository for DPAs and asks Add these to Zephyr contracts, or start a new table?
   - nothing is added to the Zephyr contracts table until Grace answers the card
 proof: none
 ```
@@ -1011,7 +1017,7 @@ given:
 when: Grace reopens the chat from History and asks "which DPAs allow sub-processors?"
 then:
   - the chat is there; DPA review's place reads This review table was deleted.
-  - Clavia says the table was deleted and answers nothing from it (q.conv-review-table-chat-deleted-table-reply for its words)
+  - Clavia says DPA review was deleted, so I can't answer from it. and answers nothing from it
 proof: none
 ```
 
@@ -1132,8 +1138,8 @@ default_if_no_answer: when it asks for documents by a search's words (a type, co
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "It always depends on Clavia, it should always clarify when confused": Hitansh Chandra, 2026-11-30, his answer for group 11 of the open-question groups, given for every question of the group (owner rule: Clavia takes the path that clearly fits the words, and asks on the question card when it is unsure); for this question it means words that clearly ask for documents by a search's words (a type, counterparties, a date window, a clause topic, all our contracts) start the search and the add-or-new card, before row 12; words that clearly ask about the table's own documents are row 12; when Clavia is unsure which is meant, it asks on the question card, carried into conv.review-table-chat.r.a-new-search-beside-a-table
 ```
 
 ```question
@@ -1146,8 +1152,8 @@ default_if_no_answer: change their own rows (through the confirm card, which lis
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 8 of the open-question groups, given for every question of the group (owner rule: a person keeps only what their role allows: losing Review or the table unassigns their rows; Undo puts back exactly what the act did; anyone who may run a thing may stop it; a Review person reads what everyone may read and changes only their own rows); for this question it means the recommended option: change their own rows (through the confirm card, which lists only those) and say the beyond-own-rows line for the rest, carried into conv.review-table-chat.r.a-review-person-acts-only-on-their-rows
 ```
 
 ```question
@@ -1160,6 +1166,6 @@ default_if_no_answer: <table> was deleted, so I can't answer from it.
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: <table> was deleted, so I can't answer from it., carried into conv.review-table-chat.r.deleted-chat-stays-table-replaced-review
 ```

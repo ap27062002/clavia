@@ -52,7 +52,7 @@ sources:
 ```
 
 #### legal-review-chat.answer-a-non-legal-person.r.asked-compare-analyse-documents-compare-these · Asked to compare or analyse, it answers in the chat itself
-**When** a Non-legal person asks to compare or analyse documents ("compare these 5 contracts in a table"), **the system shall** answer in the chat itself, with its analysis or a plain table in the message (one row per document, a few columns), read only from the files they attached and the documents they may open, each fact with its clause, and say nothing about review tables.
+**When** a Non-legal person asks to compare or analyse documents ("compare these 5 contracts in a table"), **the system shall** answer in the chat itself, with its analysis or a plain table in the message (one row per document, a few columns), read only from the files they attached and the documents they may open, each fact with its clause, and say nothing about review tables; a plain table holds up to 10 documents, and past that Clavia says how many it left out and asks them to name fewer.
 
 ```rule
 id: legal-review-chat.answer-a-non-legal-person.r.asked-compare-analyse-documents-compare-these
@@ -70,7 +70,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "), it answers **in the chat itself**: its analysis, or a plain table in the message (one row per document, a few columns), from the files they attached and the documents they may open. It says nothing about review tables, unless asked; then: "
 ```
 
-How many documents a plain table in a message may hold the request does not say: q.legal-review-chat-non-legal-plain-table-size.
+The request gives no size for a plain table in a message; up to 10 rows, with the rest counted and left out, is the
+PM's answer for group 7 to q.legal-review-chat-non-legal-plain-table-size.
 
 #### legal-review-chat.answer-a-non-legal-person.r.asked-about-review-tables-says-for-the-legal-team · Asked about review tables, it says they are for the Legal team
 **When** a Non-legal person asks about review tables, or asks for one, **the system shall** reply with legal-review-chat.answer-a-non-legal-person.t.review-tables-are-for-the-legal-team and answer from the documents they added.
@@ -152,7 +153,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | legal-review-chat.answer-a-non-legal-person.k.deleted-link | deleted-link | n/a: it reads only files attached to the message and documents the person may open at the time |
 | legal-review-chat.answer-a-non-legal-person.k.changed-while-open | changed-while-open | n/a: no table is open beside a Non-legal person's chat |
 | legal-review-chat.answer-a-non-legal-person.k.input-while-busy | input-while-busy | conv.review-table-chat.r.one-message-is-answered-at-a-time |
-| legal-review-chat.answer-a-non-legal-person.k.read-cap | read-cap | q.legal-review-chat-non-legal-plain-table-size |
+| legal-review-chat.answer-a-non-legal-person.k.read-cap | read-cap | legal-review-chat.answer-a-non-legal-person.r.asked-compare-analyse-documents-compare-these |
 | legal-review-chat.answer-a-non-legal-person.k.outside-value | outside-value | conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open |
 | legal-review-chat.answer-a-non-legal-person.k.outside-must-not-hold | outside-must-not-hold | conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open |
 
@@ -173,6 +174,6 @@ default_if_no_answer: up to 10 rows; past that Clavia says how many it left out 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Do what fits": Hitansh Chandra, 2026-11-30, his answer for group 7 of the open-question groups, given for every question of the group (owner rule: past a limit, do as much as fits within it and say what was left out, never refuse the whole step; a long list shows the first part and says how many more; a control with nothing to act on is off with its reason on hover); for this question it means the recommended option: up to 10 rows; past that Clavia says how many it left out and asks them to name fewer, carried into legal-review-chat.answer-a-non-legal-person.r.asked-compare-analyse-documents-compare-these
 ```

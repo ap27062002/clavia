@@ -15,9 +15,9 @@ old_ids: []
 # Review table template
 
 ## 1. What it is
-A saved set of a review table's columns and instructions, to start another table with or add to one:
-the column names, prompts with their @mentions, answer types, options with their colours, and the
-instructions. It holds no documents and no answers (legal-review-template.r.what-a-template-keeps).
+A saved set of a review table's columns, its questions, to start another table with or add to one:
+the column names, prompts with their @mentions, answer types and options with their colours. It holds no
+instructions, no documents and no answers (legal-review-template.r.what-a-template-keeps, dec.2026-11-30.a-review-template-holds-only-its-columns).
 It is made with Save › Save as template in a table (legal-review-template.create), and picked in one
 picker from two places: Start from a template at New Review Table, and Add template in the table
 (legal-review-template.r.one-picker-in-two-places). A person sees their own templates and those a
@@ -37,8 +37,7 @@ the request, and its one action page is `ours: no-code-yet`.
 | legal-review-template.f.owner | Owner | planned `ownerId` | id | yes | yes | legal-review-template.l.owner | the person who saved the template. Written once by legal-review-template.create and never changed. Decides who sees it (legal-review-template.r.which-templates-a-person-sees). Marked personal: it names a person | pm:request-2026-11-30-review-tables.md "Their own, and those a Legal Admin made available to all Legal." |
 | legal-review-template.f.all-legal | Available to all Legal | planned `allLegal` | bool | yes | no | n/a: a yes or no, not an id | true when a Legal Admin saved it as available to all Legal: then every Legal person sees it. Only a Legal Admin sees the tick box. Set once by legal-review-template.create, false by default; no action changes it in this version, so it is fixed after the save | pm:request-2026-11-30-review-tables.md "A Legal Admin also sees **Available to all Legal**." |
 | legal-review-template.f.columns | Columns | planned `columns` | json | yes | no | n/a: keys are name, prompt, answer type, and options with each option's label and colour; a mention in a prompt names another column of the same template by its name, and no key holds an id of a record | the table's columns at the save, in the table's order: each column's name, prompt with its @mentions, answer type (kind.legal-review-answer-type) and options with their colours (kind.legal-review-option-colour), the same shape as a column (legal-review-column). No answers. Written once by legal-review-template.create; read by legal-review-column.add-from-templates and legal-review-table.start-from-a-template, which add these columns, and by the picker's chevron, which shows them with their types | pm:request-2026-11-30-review-tables.md "A template keeps the table's **column names, prompts (with their @mentions), answer types, options (with their colours) and instructions**. No documents, no answers." |
-| legal-review-template.f.instructions | Instructions | planned `instructions` | json | no | no | n/a: keys are the instruction's number and its rule in words; no key holds an id of a record | the table's instructions at the save, each a standing rule in words, the same shape as an instruction (legal-review-instruction). Written once by legal-review-template.create; added to a table with the template's columns | pm:request-2026-11-30-review-tables.md "Instructions are saved with a template (A27.1)." |
-| legal-review-template.f.made-on | made on | planned `madeOn` | date | yes | no | n/a: a timestamp, not an id | when the template was saved. Written once by legal-review-template.create. No screen reads it in this version; it is kept with the template until template management lands (legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides) | pm:request-2026-11-30-review-tables.md "Saved template “<name>”" |
+| legal-review-template.f.made-on | made on | planned `madeOn` | date | yes | no | n/a: a timestamp, not an id | when the template was saved. Written once by legal-review-template.create. The template picker lists the newest first (legal-review-template.r.the-picker-lists-the-first-50-newest-first); it is kept with the template until template management lands (legal-review-template.r.a-gone-owners-template-is-kept-and-a-private-one-hides) | pm:request-2026-11-30-review-tables.md "Saved template “<name>”" |
 
 ## 3. States
 None: a template has no status in this version. It is saved and then picked; nothing archives,
@@ -79,8 +78,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|---|---|---|
 | legal-review-column.add-from-templates (Add a review-table template's columns to a table) | legal-review-table.l.templates-used | keep | the template itself is not changed; the table now names it, so its picker shows it as Added | legal-review-column.add-from-templates.r.a-template-already-used-shows-added | [open](../../answers/legal-review-column-add-from-templates.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-table.l.templates-used | keep | each template the table used stays as it was and can still be used | n/a: a template is never changed by a table it was used in | [open](../../answers/legal-review-table-delete.md) |
-| legal-review-table.duplicate (Duplicate a review table) | legal-review-column.l.from-template | unknown | whether a copied column keeps the template it came from | q.legal-review-table-duplicate-keeps-templates-used | [open](../../answers/legal-review-table-duplicate.md) |
-| legal-review-table.duplicate (Duplicate a review table) | legal-review-table.l.templates-used | unknown | whether the copy records the templates the original used | q.legal-review-table-duplicate-keeps-templates-used | [open](../../answers/legal-review-table-duplicate.md) |
+| legal-review-table.duplicate (Duplicate a review table) | legal-review-column.l.from-template | copy | each copied column keeps the template it came from | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | [open](../../answers/legal-review-table-duplicate.md) |
+| legal-review-table.duplicate (Duplicate a review table) | legal-review-table.l.templates-used | copy | the copy records the templates the original used, so Add template shows them as Added | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | [open](../../answers/legal-review-table-duplicate.md) |
 | legal-review-table.start-from-a-template (Start a review table from one or more templates) | legal-review-table.l.templates-used | keep | each template used is unchanged; the table records it, so Add template shows it as Added in this table | legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first | [open](../../answers/legal-review-table-start-from-a-template.md) |
 
 <!-- made by build.py: end -->
@@ -94,23 +93,27 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 ### What a template keeps
 
-#### legal-review-template.r.what-a-template-keeps · A template keeps the columns and instructions, never documents or answers
-**The system shall** keep in a review-table template the table's column names, prompts with their @mentions, answer types, options with their colours and instructions, and no documents and no answers.
+#### legal-review-template.r.what-a-template-keeps · A template keeps only the columns, never instructions, documents or answers
+**The system shall** keep in a review-table template only the table's questions: its column names, prompts with their @mentions, answer types and options with their colours; and no instructions, no documents and no answers.
 
 ```rule
 id: legal-review-template.r.what-a-template-keeps
 ears: ubiquitous
-uses: [legal-review-template.f.columns, legal-review-template.f.instructions]
+uses: [legal-review-template.f.columns]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.a-review-template-holds-only-its-columns
 questions: []
 examples: [legal-review-template.x.nda-renewals]
 sources:
   - pm:request-2026-11-30-review-tables.md "A template keeps the table's **column names, prompts (with their @mentions), answer types, options (with their colours) and instructions**. No documents, no answers."
-  - pm:request-2026-11-30-review-tables.md "F4 Save as template kept (design being updated): owner and Edit; saves column names, prompts, types, options, instructions;"
+  - pm:request-2026-11-30-review-tables.md "Template save only carries the question"
 ```
+
+The request put the table's instructions in a template too; the PM took them out on 2026-11-30
+("Template save only carries the question"), in dec.2026-11-30.a-review-template-holds-only-its-columns. The instructions stay with the table they were
+saved on.
 
 ```example
 id: legal-review-template.x.nda-renewals
@@ -121,7 +124,8 @@ given:
   - Grace's table has 40 NDAs, the columns Renewal date, Notice period and Notice deadline (whose prompt mentions @Renewal date and @Notice period), a Pick list Auto-renews with Yes in Green and No in Grey, and one instruction
 when: she saves it as the template "NDA renewals"
 then:
-  - the template holds the three columns with their prompts, the two mentions, the types and both options with their colours, and the instruction
+  - the template holds the three columns with their prompts, the two mentions, the types and both options with their colours
+  - it holds no instruction: the table's one instruction stays with the table
   - it holds none of the 40 NDAs and none of their answers
 proof: none
 ```
@@ -294,6 +298,41 @@ when: Matt opens its chevron, then searches "lease"
 then:
   - the row reads "NDA renewals" and "3 columns", and the chevron shows Renewal date (Date), Notice period (Number) and Notice deadline (Date) without ticking it
   - the search shows "No template matches “lease”."
+proof: none
+```
+
+#### legal-review-template.r.the-picker-lists-the-first-50-newest-first · The picker lists the first 50 templates, newest first; search reaches the rest
+**The system shall** list in the template picker, before anything is searched, the first 50 templates the person may see, the newest saved first, and no more; a template past the 50th is reached only through Search templates, which looks through every template the person may see.
+
+```rule
+id: legal-review-template.r.the-picker-lists-the-first-50-newest-first
+ears: ubiquitous
+uses: [legal-review-template.f.made-on, legal-review-template.f.name, legal-review-template.c.may-see]
+cases: [read-cap]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-template.x.seventy-templates]
+sources:
+  - pm:request-2026-11-30-review-tables.md "First 50 only"
+```
+
+It is the PM's answer to q.legal-review-column-how-many-templates-the-picker-lists: the first 50, with search to reach the
+rest, not pages loaded as the person scrolls. It holds in both places the picker opens.
+
+```example
+id: legal-review-template.x.seventy-templates
+rules: [legal-review-template.r.the-picker-lists-the-first-50-newest-first]
+case: read-cap
+states: []
+given:
+  - Matt may see 70 templates: his own and those made available to all Legal; "Lease renewals" is the 64th newest
+when: Matt opens Add template in a table and scrolls to the end of the list, then searches "lease"
+then:
+  - the list holds the 50 newest templates, the newest first, and nothing more loads when he reaches its end
+  - the search shows "Lease renewals"
 proof: none
 ```
 

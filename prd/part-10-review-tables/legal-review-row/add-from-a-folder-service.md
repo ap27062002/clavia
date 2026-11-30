@@ -8,8 +8,8 @@ feature: feat.review-table-documents.scope.pickers
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-add-files-menu.sharepoint, screen.review-add-files-menu.google-drive]
 started_by: []
-touches: [legal-review-row.l.table, legal-review-row.l.watched-folder, legal-review-row.l.added-by, legal-review-watched-folder.l.table, legal-review-reading.l.rows]
-writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.watched-folder, legal-review-row.f.folder-item, legal-review-row.f.file-version, legal-review-row.f.position, legal-review-row.f.added-on, legal-review-row.f.added-by, legal-review-watched-folder.f.table, legal-review-watched-folder.f.provider, legal-review-watched-folder.f.folder, legal-review-watched-folder.f.watching]
+touches: [legal-review-row.l.table, legal-review-row.l.watched-folder, legal-review-watched-folder.l.table, legal-review-reading.l.rows]
+writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.watched-folder, legal-review-row.f.folder-item, legal-review-row.f.file-version, legal-review-row.f.position, legal-review-watched-folder.f.table, legal-review-watched-folder.f.provider, legal-review-watched-folder.f.folder, legal-review-watched-folder.f.watching]
 writes_history: []
 edits_kinds: []
 reads: [legal-review-table, legal-review-column]
@@ -94,7 +94,7 @@ sources:
 Files picked one by one are not watched (legal-review-watched-folder.r.hand-picked-files-uploads-computer-documents).
 
 #### legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out · A folder's other files are left out, and the person is told
-**When** a picked folder also holds files that are not PDF, DOC or DOCX, **the system shall** leave them out and say how many were left out.
+**When** a picked folder also holds files that are not PDF, DOC or DOCX, **the system shall** leave them out and say how many were left out, as on Home; and when the folder holds no PDF, DOC or DOCX file at all, say No PDF, DOC or DOCX files in this folder. and add and watch nothing.
 
 ```rule
 id: legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out
@@ -103,12 +103,13 @@ uses: [legal-review-row.f.file-kind]
 cases: [bad-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-folder-other-files]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals-folder]
 sources:
   - pm:request-2026-11-30-review-tables.md "picking a folder adds every PDF, DOC and DOCX in it"
+  - pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)"
 ```
 
 #### legal-review-row.add-from-a-folder-service.r.what-a-folder-holds · Which files of a folder are its files
@@ -121,12 +122,13 @@ uses: [legal-review-watched-folder.f.folder, legal-review-row.f.folder-item]
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-folder-subfolders]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals-folder]
 sources:
   - pm:request-2026-11-30-review-tables.md "picking a folder adds every PDF, DOC and DOCX in it"
+  - pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)"
 ```
 
 #### legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off · With no company connection, the item shows off
@@ -277,7 +279,6 @@ proof: none
 |---|---|---|---|---|---|---|
 | legal-review-row.add-from-a-folder-service~legal-review-row.l.table | legal-review-row.l.table | keep | the table gains rows at its end; its other rows, columns and people stay | legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker | decided | see legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker |
 | legal-review-row.add-from-a-folder-service~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | each row from a picked folder points at that folder's watched-folder record, made with it | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | decided | see legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
-| legal-review-row.add-from-a-folder-service~legal-review-row.l.added-by | legal-review-row.l.added-by | keep | the person's user record is not touched; the rows keep their id as who added them | legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker | decided | see legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker |
 | legal-review-row.add-from-a-folder-service~legal-review-watched-folder.l.table | legal-review-watched-folder.l.table | keep | the table gains a watched folder; what is in SharePoint or Google Drive is not changed | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | decided | see legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
 | legal-review-row.add-from-a-folder-service~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows | decided | see legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
 
@@ -289,8 +290,8 @@ proof: none
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-row.add-from-a-folder-service.k.same-time | same-time | q.legal-review-watched-folder-picked-twice |
-| legal-review-row.add-from-a-folder-service.k.copy | copy | n/a: a row is copied only by legal-review-table.duplicate; whether its watched folder goes with it is q.legal-review-watched-folder-on-duplicate |
+| legal-review-row.add-from-a-folder-service.k.same-time | same-time | legal-review-watched-folder.r.a-folder-picked-again-is-watched-once |
+| legal-review-row.add-from-a-folder-service.k.copy | copy | n/a: a row is copied only by legal-review-table.duplicate; its watched folder goes with it (legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders) |
 | legal-review-row.add-from-a-folder-service.k.outside | outside | legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals-folder |
 | legal-review-row.add-from-a-folder-service.k.outside-value | outside-value | legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read |
 | legal-review-row.add-from-a-folder-service.k.outside-must-not-hold | outside-must-not-hold | legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read |
@@ -300,11 +301,11 @@ proof: none
 | legal-review-row.add-from-a-folder-service.k.part-done | part-done | legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none |
 | legal-review-row.add-from-a-folder-service.k.call-fails | call-fails | legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none |
 | legal-review-row.add-from-a-folder-service.k.input-while-busy | input-while-busy | q.legal-review-row-folder-fetch-fails-part-way |
-| legal-review-row.add-from-a-folder-service.k.empty-input | empty-input | q.legal-review-row-folder-other-files |
+| legal-review-row.add-from-a-folder-service.k.empty-input | empty-input | legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out |
 | legal-review-row.add-from-a-folder-service.k.bad-input | bad-input | legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out |
 | legal-review-row.add-from-a-folder-service.k.too-many | too-many | legal-review-table.r.at-most-10000-documents |
 | legal-review-row.add-from-a-folder-service.k.numeric-range | numeric-range | legal-review-table.r.at-most-10000-documents |
-| legal-review-row.add-from-a-folder-service.k.deleted-link | deleted-link | q.legal-review-watched-folder-the-folder-is-gone |
+| legal-review-row.add-from-a-folder-service.k.deleted-link | deleted-link | legal-review-watched-folder.r.a-gone-folder-changes-nothing |
 | legal-review-row.add-from-a-folder-service.k.read-cap | read-cap | legal-review-table.r.at-most-10000-documents |
 | legal-review-row.add-from-a-folder-service.k.lands-where | lands-where | legal-review-row.add-as-rows.r.documents-become-rows-end-table |
 | legal-review-row.add-from-a-folder-service.k.lost-answer | lost-answer | legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none |
@@ -327,8 +328,8 @@ default_if_no_answer: the others are left out and Clavia says how many, as on Ho
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 14 of the open-question groups, given for every question of the group (owner rule: the PDF, DOC and DOCX files are taken and the rest left out and counted, in the N weren't added words; when none can be a row nothing is made and Clavia asks for PDF, DOC or DOCX; other types never count as new in a folder); for this question it means the recommended option: the others are left out and Clavia says how many, as on Home; a folder with none says No PDF, DOC or DOCX files in this folder. and adds and watches nothing, carried into legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out
 ```
 
 ```question
@@ -341,8 +342,8 @@ default_if_no_answer: no: only the files directly in the folder
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 9 of the open-question groups, given for every question of the group (owner rule: a watched folder counts only what could become a row, the PDF, DOC and DOCX files directly in it, once each; the table remembers each file's row through removal, return and pauses, and catches up once on Restore; a gone folder changes nothing already in the table); for this question it means the recommended option: no: only the files directly in the folder, carried into legal-review-row.add-from-a-folder-service.r.what-a-folder-holds
 ```
 
 ```question

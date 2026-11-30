@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Upload files" on Add files menu (ours: the Add files menu, first); "no words: files dragged onto the table" on The review table (ours: the whole table is the drop target); the Upload files — from the computer's own file chooser, several at once, or dragged onto the table; files sent in the chat too. PDF, DOC and DOCX only; the file is kept in the table only kind on Where a review-table document came from; the action Make a review table from documents sent in the chat.
 - **Where the code starts it:** `screen.review-add-files-menu.upload-files`, `screen.review-table.drop-files`.
-- **Its own rules:** 5 (4 decided, 1 unknown).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -46,7 +46,7 @@ removed page legal-review-row.add keeps what the whole page said.
 
 #### legal-review-row.add-from-the-computer.r.a-mixed-pick-adds-the-rest · A pick that mixes types adds the PDF, DOC and DOCX files
 **If** one pick or drop holds PDF, DOC or DOCX files and files of other types, **then the system shall** add the PDF, DOC and DOCX files as rows and refuse the others with legal-review-row.add-from-the-computer.t.only-pdf-doc-and-docx.
-- Status: unknown; open: q.legal-review-row-add-a-mixed-pick.
+- Status: decided.
 - Example legal-review-row.add-from-the-computer.x.a-txt-is-refused: Given Matt has Edit on "Supplier renewals". When he drops "notes.txt", "scan.jpg" and "Acme NDA.pdf" on the table. Then "Only PDF, DOC and DOCX files can be added." shows, and the TXT and JPG are not uploaded; "Acme NDA.pdf" becomes a row; read back: Grace reopens the table and has one new row, Acme NDA.pdf.
 
 #### legal-review-row.add-from-the-computer.r.files-added-computer-sharepoint-google-drive · An added file never goes into the Repository
@@ -116,7 +116,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-review-row-add-a-mixed-pick](../part-10-review-tables/legal-review-row/add-from-the-computer.md) (two-way door, open): One pick or drop holds PDF, DOC or DOCX files and files of other types. Are the PDF, DOC and DOCX files still added? If no answer: yes: they are added, and the others are refused with Only PDF, DOC and DOCX files can be added..
+- [q.legal-review-row-add-a-mixed-pick](../part-10-review-tables/legal-review-row/add-from-the-computer.md) (two-way door, answered): One pick or drop holds PDF, DOC or DOCX files and files of other types. Are the PDF, DOC and DOCX files still added? If no answer: yes: they are added, and the others are refused with Only PDF, DOC and DOCX files can be added..
 - [q.legal-review-row-add-lost-answer](../part-10-review-tables/legal-review-row/add-as-rows.md) (two-way door, open): Documents are added and the answer is lost (a timeout, a 502 or 504), though the rows may still be made. What does the table do? If no answer: look again once after a few seconds; show the rows if they were made, else say they were not added.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

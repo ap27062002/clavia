@@ -45,6 +45,7 @@ default_if_no_answer: the prototype's turn: Blue, Green, Amber, Violet, Terracot
 door: two-way
 level: edge
 who: [product]
+seen: pm:request-2026-11-30-review-tables.md "Keep parked" (Hitansh Chandra, 2026-11-30, shown the recommendation again in the last answers in chat, kept it parked again); earlier: pm:request-2026-11-30-review-tables.md "A new prototype would be uploaded in some time, so it should clear your doubt then"
 status: open
 answer: none
 ```

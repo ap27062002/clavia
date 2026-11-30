@@ -62,7 +62,7 @@ Nothing of it is built (`ours: no-code-yet`).
 #### legal-review-chat.small-talk.r.never-answers-from-a-table-the-asker-is-not-on · A table the asker is not on is never answered from
 **If** a message is about one of the chat's tables that the asker is not on (they are in the chat, but not on that table), **then the system shall** reply with legal-review-chat.small-talk.t.no-access-to-that-table, naming the table as the asker sees it, and answer nothing from it, quote nothing of it and open nothing of it.
 - Status: decided.
-- Uses the test [legal-review-table.c.may-see](../part-10-review-tables/legal-review-table/00-about.md) (may see the table and open it): the person is on the Legal side and one of these holds: legal-review-table.c.is-owner; legal-review-table.c.is-legal-admin; they, or a Legal team they are in, are an item of legal-review-table.f.people with any role; or legal-review-table.f.general-access is everyone-in-legal (as View). While the table is Archived, only the owner and Legal Admins may see it (legal-review-table.r.archived-tables-only-for-owner-and-legal-admins)
+- Uses the test [legal-review-table.c.may-see](../part-10-review-tables/legal-review-table/00-about.md) (may see the table and open it): the person is on the Legal side and one of these holds: legal-review-table.c.is-owner; legal-review-table.c.is-legal-admin; they are an item of legal-review-table.f.people with any role; or legal-review-table.f.general-access is everyone-in-legal (as View). While the table is Archived, only the owner and Legal Admins may see it (legal-review-table.r.archived-tables-only-for-owner-and-legal-admins)
 - Example legal-review-chat.small-talk.x.lena-asks-about-the-dpa-table: Given one chat holds Supplier renewals and DPA review; Lena Ortiz is a Review person on Supplier renewals only. When Lena sends "in the DPA table, which ones allow sub-processors?". Then Clavia replies You don't have access to DPA review. Ask its owner to share it.; nothing of DPA review is quoted or counted, and no chip to it is shown.
 - Example legal-review-chat.small-talk.x.grace-says-hi: Given Grace Coleman owns Supplier renewals, 27 documents, open beside its chat. When Grace sends "hi", then "what can you do?". Then Clavia replies Hi Grace. Ask me anything about the 27 documents in this table.; then I answer questions about the 27 documents in this table, add a column for anything it doesn’t cover yet, filter and sort it, and draft emails and notices from what the documents say.; the table, its columns, answers and view are as they were.
 
@@ -89,9 +89,9 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **changed-while-open**: [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (unknown; open: q.legal-review-chat-switch-mid-answer).
+- **changed-while-open**: [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (decided).
 - **copy**: n/a, a reply is a chat message; it is copied only with the message's own Copy, which is part-1's.
-- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - **empty-input**: n/a, an empty box cannot be sent (chat-thread.ask).
 - **input-while-busy**: [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - **outside**: [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
@@ -114,8 +114,8 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (unknown; open: q.legal-review-chat-switch-mid-answer).
-- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (decided).
+- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
 - [conv.review-table-chat.r.clavia-never-hangs-limit-100-columns](../conventions/review-table-chat.md) · At 100 columns or 10,000 documents, Clavia says so and stops (decided).
@@ -123,7 +123,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.conv-review-table-chat-deleted-table-reply](../conventions/review-table-chat.md) (two-way door, open): Asked about a table of the chat that was deleted, what exactly does Clavia say? If no answer: <table> was deleted, so I can't answer from it..
-- [q.legal-review-chat-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) (two-way door, open): A person switches tables in the switcher while Clavia is still answering their question. Which table does the answer use? If no answer: the table open when the message was sent; the switch is for the next message.
+None.
+
 
 See also: [the legal-review-chat page](../part-10-review-tables/legal-review-chat/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -27,7 +27,8 @@ old_ids: []
 ## 1. What it does
 Anyone who may see a table drags the right edge of a column's header to make it wider or narrower,
 the Name column's too. The width is kept for that person on that table; no one else's grid changes.
-The Name column stays in view on sideways scroll whatever its width. Nothing of it is built
+The Name column stays in view on sideways scroll whatever its width. A column is never dragged narrower than its
+header's type icon and three letters of its name, or wider than the grid. Nothing of it is built
 (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -49,7 +50,27 @@ sources:
   - pm:request-2026-11-30-review-tables.md "**Resize** by dragging its right edge. Widths are kept per person per table."
 ```
 
-How narrow or wide a column may be dragged is q.legal-review-view-narrowest-and-widest.
+#### legal-review-view.resize-column.r.no-narrower-than-three-letters-no-wider-than-the-grid · A column is no narrower than its icon and three letters, and no wider than the grid
+**While** a person drags a column's right edge, the Name column's included, **the system shall** stop the column at the width of its header's type icon and the first three letters of its name, however far they drag it in, and at the grid's own width, however far they drag it out.
+
+```rule
+id: legal-review-view.resize-column.r.no-narrower-than-three-letters-no-wider-than-the-grid
+ears: state
+uses: [legal-review-view.f.widths, legal-review-column.f.name, legal-review-column.f.answer-type]
+cases: [empty-input]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-view.resize-column.x.grace-drags-too-far]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Take suitable limits, that make sense"
+  - pm:request-2026-11-30-review-tables.md "coordinator's choice, told to him: no narrower than the header's type icon and three letters of its name, no wider than the grid"
+```
+
+Hitansh Chandra left the limits to us ("Take suitable limits, that make sense"); the coordinator chose these and told him.
+The narrowest width keeps every column findable by its icon and name, and no column is wider than the grid can show.
 
 #### legal-review-view.resize-column.r.the-name-column-resizes-and-stays-in-view · The Name column resizes too, and stays in view
 **When** a person drags the Name column's right edge, **the system shall** set its width like any column's, and keep the Name column in view, at any width, when the grid scrolls sideways.
@@ -105,6 +126,21 @@ proof: none
 ```
 
 ```example
+id: legal-review-view.resize-column.x.grace-drags-too-far
+rules: [legal-review-view.resize-column.r.no-narrower-than-three-letters-no-wider-than-the-grid]
+case: empty-input
+states: []
+given:
+  - Grace has "Supplier renewals" open; Liability cap is a Currency column
+when: Grace drags Liability cap's right edge far to the left, past its header's start, then drags the Name column's right edge past the right side of the grid
+then:
+  - Liability cap stops at its type icon and "Lia"; it never shrinks to nothing
+  - the Name column stops at the grid's own width
+  - read back: Grace reopens the table; both widths are as she left them, at those limits
+proof: none
+```
+
+```example
 id: legal-review-view.resize-column.x.a-call-for-priya
 rules: [legal-review-view.resize-column.r.widths-are-each-persons-own]
 case: who-may
@@ -131,16 +167,16 @@ and 5).
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-view.resize-column.k.same-time | same-time | legal-review-view.r.the-latest-change-of-a-setting-holds |
-| legal-review-view.resize-column.k.copy | copy | q.legal-review-view-on-duplicate |
+| legal-review-view.resize-column.k.copy | copy | legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
 | legal-review-view.resize-column.k.outside | outside | n/a: a width sends nothing out of the app |
 | legal-review-view.resize-column.k.who-may | who-may | legal-review-view.resize-column.r.widths-are-each-persons-own |
 | legal-review-view.resize-column.k.server-check | server-check | legal-review-view.resize-column.r.widths-are-each-persons-own |
 | legal-review-view.resize-column.k.time | time | n/a: a width holds until the person drags it again |
 | legal-review-view.resize-column.k.changed-while-open | changed-while-open | legal-review-view.r.the-latest-change-of-a-setting-holds |
-| legal-review-view.resize-column.k.empty-input | empty-input | q.legal-review-view-narrowest-and-widest |
-| legal-review-view.resize-column.k.deleted-link | deleted-link | q.legal-review-view-a-removed-column |
+| legal-review-view.resize-column.k.empty-input | empty-input | legal-review-view.resize-column.r.no-narrower-than-three-letters-no-wider-than-the-grid |
+| legal-review-view.resize-column.k.deleted-link | deleted-link | legal-review-view.r.a-removed-column-leaves-every-view |
 | legal-review-view.resize-column.k.read-cap | read-cap | n/a: it reads only the table and the column it sizes |
-| legal-review-view.resize-column.k.read-only | read-only | q.legal-review-view-on-an-archived-table |
+| legal-review-view.resize-column.k.read-only | read-only | legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -159,6 +195,6 @@ default_if_no_answer: no narrower than its header's type icon and three letters 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Take suitable limits, that make sense": Hitansh Chandra, 2026-11-30, answering this question in chat; the coordinator's choice, told to him: no narrower than the header's type icon and three letters of its name, and no wider than the grid's own width (the first option), carried into legal-review-view.resize-column.r.no-narrower-than-three-letters-no-wider-than-the-grid (new)
 ```

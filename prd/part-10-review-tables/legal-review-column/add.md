@@ -121,7 +121,7 @@ A name made from the prompt is checked like a typed one
 (legal-review-column.add.r.a-name-already-in-the-table-is-refused).
 
 #### legal-review-column.add.r.a-name-already-in-the-table-is-refused · A name the table already has is refused
-**If** the name, typed or made from the prompt, is already a column's name in the table, **then the system shall** add no column, keep the card open with what was typed, and show legal-review-column.add.t.name-taken.
+**If** the name, typed or made from the prompt, is already a column's name in the table (names compare without capitals, without spaces at either end and with doubled spaces inside taken as one), **then the system shall** add no column, keep the card open with what was typed, and show legal-review-column.add.t.name-taken.
 
 ```rule
 id: legal-review-column.add.r.a-name-already-in-the-table-is-refused
@@ -132,18 +132,19 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-column-how-names-are-compared]
+questions: []
 examples: [legal-review-column.add.x.governing-law-twice, legal-review-column.add.x.matt-adds-governing-law]
 sources:
   - pm:request-2026-11-30-review-tables.md "A column with the same name already in the table: "
   - pm:request-2026-11-30-review-tables.md "is already a column in this table. Give this one another name."
+  - pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)"
 ```
 
-Whether "governing law" and "Governing Law" count as one name is open:
-q.legal-review-column-how-names-are-compared.
+"governing law", "Governing  Law" and "Governing law" count as one name: the PM's answer to
+q.legal-review-column-how-names-are-compared (group 4).
 
 #### legal-review-column.add.r.at-100-columns-it-is-refused · A 101st column is refused
-**If** Add or Preview is pressed in the column card of a table that is full (legal-review-table.r.at-most-100-columns), **then the system shall** keep the card open with what was typed and show legal-review-column.add.t.column-limit.
+**If** Add or Preview is pressed in the column card of a table that is full (legal-review-table.r.at-most-100-columns), columns still in preview counted with the rest, **then the system shall** keep the card open with what was typed and show legal-review-column.add.t.column-limit.
 
 ```rule
 id: legal-review-column.add.r.at-100-columns-it-is-refused
@@ -159,10 +160,12 @@ examples: [legal-review-column.add.x.the-101st-column, legal-review-column.add.x
 sources:
   - pm:request-2026-11-30-review-tables.md "At 100 columns: "
   - pm:request-2026-11-30-review-tables.md "A table can have up to 100 columns. Remove one first."
+  - pm:request-2026-11-30-review-tables.md "Yes, they count (Rec.)"
 ```
 
-The message's way out is the column menu's Remove (legal-review-column.remove). Preview columns count
-toward the 100 (q.legal-review-column-do-preview-columns-count).
+The message's way out is the column menu's Remove (legal-review-column.remove). Columns still in preview count
+toward the 100: a preview column is a column of the table until it is discarded (the PM's answer to
+q.legal-review-column-do-preview-columns-count).
 
 #### legal-review-column.add.r.pick-list-options-start-yes-and-no · A Pick list's options start with Yes and No
 **When** the answer type in the card is set to a Pick list (one or many), **the system shall** start its options with Yes and No, add an option typed and ended with Enter, take one off with its ×, and ignore an option typed a second time.
@@ -409,8 +412,8 @@ default_if_no_answer: one name: capitals and spaces at the ends and doubled insi
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: one name: capitals and spaces at the ends and doubled inside are ignored when names are compared, carried into legal-review-column.add.r.a-name-already-in-the-table-is-refused
 ```
 
 ```question
@@ -423,6 +426,6 @@ default_if_no_answer: yes: a preview column is a column of the table until it is
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, they count (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: a preview column is a column of the table until it is discarded, carried into legal-review-column.add.r.at-100-columns-it-is-refused, legal-review-table.r.at-most-100-columns, legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added
 ```

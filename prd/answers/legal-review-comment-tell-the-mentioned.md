@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** the action Comment on an answer of a review table, and @mention people; the action Reply to a comment thread on a review-table answer.
-- **Its own rules:** 4 (2 decided, 2 unknown).
+- **Its own rules:** 4 (3 decided, 1 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-comment.l.mentions → keep; legal-review-comment.l.reply-mentions → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -44,7 +44,7 @@ legal-review-comment.tell-the-mentioned.r.what-the-notice-says; whether a person
 
 #### legal-review-comment.tell-the-mentioned.r.the-author-is-not-told · A person who mentions themselves is not told
 **If** a comment mentions its own author, **then the system shall** send that person no notice and no email.
-- Status: unknown; open: q.legal-review-comment-mention-yourself.
+- Status: decided.
 - Example legal-review-comment.tell-the-mentioned.x.matt-mentions-himself: Given Matt writes a comment that mentions @Matt Rivera and @Grace Lee. When he sends it. Then Grace is told; Matt gets no notice and no email; read back: Matt's bell shows no notice for his own comment.
 
 #### legal-review-comment.tell-the-mentioned.r.the-switches-may-cover-it · Whether a person's notification switches cover mentions
@@ -102,6 +102,6 @@ None: no history rule names this action.
 
 - [q.legal-review-comment-mention-notice-words](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) (one-way door, answered): What does a mention notice say, in the bell and in the email, and may the email hold the comment's words? If no answer: wait.
 - [q.legal-review-notices-and-the-switches](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, open): Do a person's notification switches cover review-table notices (assignment, mention, share)? If no answer: wait.
-- [q.legal-review-comment-mention-yourself](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) (two-way door, open): A person mentions themselves in their own comment. Are they told? If no answer: no: the author is never told of their own mention.
+- [q.legal-review-comment-mention-yourself](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) (two-way door, answered): A person mentions themselves in their own comment. Are they told? If no answer: no: the author is never told of their own mention.
 
 See also: [the legal-review-comment page](../part-10-review-tables/legal-review-comment/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

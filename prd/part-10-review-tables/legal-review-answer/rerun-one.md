@@ -120,7 +120,7 @@ None: an answer has no part-way state, and no reach row names one (legal-review-
 | legal-review-answer.rerun-one.k.server-check | server-check | legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer |
 | legal-review-answer.rerun-one.k.time | time | n/a: the re-read starts when its reading's turn comes; no timer or date changes it |
 | legal-review-answer.rerun-one.k.empty-input | empty-input | n/a: Re-run takes no input; it acts on the answer whose card is open, an empty answer (Not found, Not applicable) included |
-| legal-review-answer.rerun-one.k.deleted-link | deleted-link | q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-answer.rerun-one.k.deleted-link | deleted-link | legal-review-answer.read.r.a-cell-whose-row-or-column-goes-is-not-read |
 | legal-review-answer.rerun-one.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-answer.rerun-one.k.read-cap | read-cap | n/a: it reads one answer and its one row; no list of rows is read |
 | legal-review-answer.rerun-one.k.read-only | read-only | legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer |

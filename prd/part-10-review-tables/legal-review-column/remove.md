@@ -76,25 +76,27 @@ sources:
 ```
 
 #### legal-review-column.remove.r.undo-puts-the-column-back · Undo puts the column back with its answers
-**When** a person presses **Undo** on legal-review-column.remove.t.removed within its 10 seconds (legal-review-table.r.undo-stays-10-seconds), **the system shall** put the column back in its place with all its answers as they were, their review states, history and comments with them.
+**When** a person presses **Undo** on legal-review-column.remove.t.removed within its 10 seconds (legal-review-table.r.undo-stays-10-seconds), **the system shall** put the column back in its place with all its answers as they were, their review states, history and comments with them, and turn the plain text that the remove left in other columns' prompts back into mentions of it; a column removed and later added again under the same name is a new column, and that plain text stays plain.
 
 ```rule
 id: legal-review-column.remove.r.undo-puts-the-column-back
 ears: event
-uses: [legal-review-table.r.undo-stays-10-seconds, legal-review-column.f.position, legal-review-answer.l.column]
+uses: [legal-review-table.r.undo-stays-10-seconds, legal-review-column.f.position, legal-review-answer.l.column, legal-review-column.f.mentions, legal-review-column.remove.r.a-mention-becomes-plain-text]
 cases: [time]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-column-undo-and-the-mentions]
+questions: []
 examples: [legal-review-column.remove.x.grace-undoes]
 sources:
   - pm:request-2026-11-30-review-tables.md "Messages with Undo stay 10 seconds"
   - pm:request-2026-11-30-review-tables.md "is back in the table, with its N answers."
+  - pm:request-2026-11-30-review-tables.md "In case of quick undo yes, but deleted and then adding again the same column, it should stay plain"
 ```
 
 Undo is a second call to this action that takes back what it took (legal-review-table.r.undo-stays-10-seconds).
-Whether the mentions turned to plain text come back as mentions is q.legal-review-column-undo-and-the-mentions.
+Undo turns the plain text back into mentions; adding a column of the same name later does not: the PM's answer to
+q.legal-review-column-undo-and-the-mentions (Hitansh Chandra, 2026-11-30).
 
 ## 3. Examples
 
@@ -148,10 +150,12 @@ rules: [legal-review-column.remove.r.undo-puts-the-column-back]
 case: time
 states: [legal-review-answer.s.verified]
 given:
-  - Grace has just removed Audit rights, whose 9 verified answers had comments
+  - Grace has just removed Audit rights, whose 9 verified answers had comments; the prompt of Audit scope mentioned @Audit rights and now reads Audit rights as plain text
 when: she presses Undo 4 seconds later
 then:
   - Audit rights is back in its place with its 54 answers, the 9 still verified, with their comments and history
+  - Audit scope's prompt mentions @Audit rights again
+  - had she instead added a new Audit rights column a minute later, Audit scope's prompt would keep the plain text
   - read back: Matt reloads the table; Audit rights is there as it was
 proof: none
 ```
@@ -160,12 +164,12 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-review-column.remove~legal-review-answer.l.column | legal-review-answer.l.column | cascade | every answer of the column goes with it, verified ones included, with their comments and history; Undo puts them back | legal-review-column.remove.r.asks-first-and-says-what-goes | decided | see legal-review-column.remove.r.asks-first-and-says-what-goes |
-| legal-review-column.remove~legal-review-reading.l.columns | legal-review-reading.l.columns | unknown | a reading that waits or runs with the column still to read | q.legal-review-reading-a-column-or-row-goes-while-read | unknown | see q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-column.remove~legal-review-reading.l.columns | legal-review-reading.l.columns | clear | a reading that waits or runs with the column still to read drops the column's cells, its total drops, and the rest goes on | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | decided | see legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
 | legal-review-column.remove~legal-review-column.l.mentions | legal-review-column.l.mentions | clear | each column that mentions the removed one keeps its name as plain text; its answers stay | legal-review-column.remove.r.a-mention-becomes-plain-text | decided | see legal-review-column.remove.r.a-mention-becomes-plain-text |
-| legal-review-column.remove~legal-review-view.l.width-columns | legal-review-view.l.width-columns | unknown | a width a person kept for the removed column | q.legal-review-view-a-removed-column | unknown | see q.legal-review-view-a-removed-column |
-| legal-review-column.remove~legal-review-view.l.hidden-columns | legal-review-view.l.hidden-columns | unknown | a person who hid the removed column, and their count of hidden columns | q.legal-review-view-a-removed-column | unknown | see q.legal-review-view-a-removed-column |
-| legal-review-column.remove~legal-review-view.l.sort-column | legal-review-view.l.sort-column | unknown | a person sorted by the removed column | q.legal-review-view-a-removed-column | unknown | see q.legal-review-view-a-removed-column |
-| legal-review-column.remove~legal-review-view.l.filter-columns | legal-review-view.l.filter-columns | unknown | a person's filter rule on the removed column | q.legal-review-view-a-removed-column | unknown | see q.legal-review-view-a-removed-column |
+| legal-review-column.remove~legal-review-view.l.width-columns | legal-review-view.l.width-columns | clear | a width a person kept for the removed column | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.remove~legal-review-view.l.hidden-columns | legal-review-view.l.hidden-columns | clear | a person who hid the removed column, and their count of hidden columns | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.remove~legal-review-view.l.sort-column | legal-review-view.l.sort-column | clear | a person sorted by the removed column | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.remove~legal-review-view.l.filter-columns | legal-review-view.l.filter-columns | clear | a person's filter rule on the removed column | legal-review-view.r.a-removed-column-leaves-every-view | decided | see legal-review-view.r.a-removed-column-leaves-every-view |
 
 ## 5. People part way through
 None: a column holds nobody part way through anything, and a reading that waits or runs (legal-review-reading section 4) holds no person; what it does to a reading that still has the column to read is the ripple row on legal-review-reading.l.columns.
@@ -173,7 +177,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.remove.k.same-time | same-time | q.legal-review-table-two-people-change-columns |
+| legal-review-column.remove.k.same-time | same-time | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.remove.k.copy | copy | n/a: a remove copies nothing; a template saved earlier keeps its own copy of the column |
 | legal-review-column.remove.k.outside | outside | n/a: a remove changes only the table and sends nothing out |
 | legal-review-column.remove.k.who-may | who-may | legal-review-column.remove.r.asks-first-and-says-what-goes |
@@ -207,6 +211,6 @@ default_if_no_answer: yes: Undo puts the prompts back as they were, mentions inc
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "In case of quick undo yes, but deleted and then adding again the same column, it should stay plain": Hitansh Chandra, 2026-11-30, answering this question in chat; Undo within its 10 seconds puts the prompts back as they were, mentions included (the recommended option); a column removed and later added again under the same name is a new column, and the prompts that named the old one keep their plain text, carried into legal-review-column.remove.r.undo-puts-the-column-back
 ```

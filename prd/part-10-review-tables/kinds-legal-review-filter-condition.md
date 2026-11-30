@@ -39,5 +39,5 @@ app. Nothing of it is built (`ours: no-code-yet`).
 | kind.legal-review-filter-condition.state-is | `cell-status`, the field of a rule | Cell status, the field whose kind is State: a rule with Is matches a row when any shown cell in it has that status, and with Is not when any shown cell lacks it (legal-review-view.filter.r.cell-status-matches-row-shown-cell) | planned | n/a: a field calls nothing; rules are applied by legal-review-view.filter or legal-review-view.change-from-chat | n/a: a field of the rule, not an id | no | n/a: a field is not a trigger | pm:request-2026-11-30-review-tables.md "**Cell status**" · pm:request-2026-11-30-review-tables.md "matches a row when **any shown cell** in it has that state;" |
 
 ## 3. Open questions
-None of its own: the request's table gives every kind, its conditions and its value. What a rule on a
-removed column does is q.legal-review-view-a-removed-column, on legal-review-view.
+None of its own: the request's table gives every kind, its conditions and its value. A rule on a
+removed column is dropped (legal-review-view.r.a-removed-column-leaves-every-view); a rule whose condition a column's new type lacks is dropped too (legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit).

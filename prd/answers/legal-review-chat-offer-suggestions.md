@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 
 - **Who may:** Clavia (`actor.clavia`).
 - **Started from:** the action Answer a question from the table's answers, citing cells; the action Answer a which ones question, and list or filter the documents that match; the action Answer questions about dates, order and date windows, and sort the table; the action Answer about one document from the document, with no column; say who can add one; the action Answer review questions beside a table (what is verified, flagged, mine, who verified, what changed); the action Summarise a document or compare documents beside a table; the action Say a counterparty is not in the table, and offer its Repository documents; the action Draft a notice or an email from a contract's answers, on Home or beside a table; the action Sum up what stands out after the first columns, or a large reading, are read.
-- **Its own rules:** 5 (5 decided).
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -23,7 +23,8 @@ After an answer beside a table, Clavia offers up to 3 suggestions under its late
 questions the table cannot answer yet, each of which would add a column, or follow-ups on the answer just given.
 Pressing one sends it as if typed (part-1's chat-turn.press-a-suggestion); one that adds a column adds it at once
 (legal-review-column.add-from-chat). After a reply that cites unverified answers, Start review is one of them. A
-Review person gets only suggestions about their own rows. No person starts it; the reply pages do. Nothing of it is
+Review person gets only suggestions about their own rows. In a shared chat everyone sees the suggestions, and a press
+is answered with the role of the person who pressed. No person starts it; the reply pages do. Nothing of it is
 built (`ours: no-code-yet`).
 
 (from [part-10-review-tables/legal-review-chat/offer-suggestions.md](../part-10-review-tables/legal-review-chat/offer-suggestions.md))
@@ -58,6 +59,11 @@ built (`ours: no-code-yet`).
 - Example legal-review-chat.offer-suggestions.x.lenas-suggestions: Given Lena Ortiz (Review) asked which of her rows renew before June. When Clavia answers. Then her suggestions are about her rows (for example Start review, Which of mine are flagged?); none would add a column.
 - Example legal-review-chat.offer-suggestions.x.after-which-renew-before-june: Given Supplier renewals has Renewal date, Notice deadline and Liability cap; Matt Rivera (Edit) asked which renew before June; 9 of the 14 cited are not verified. When Clavia answers, then Matt asks another question. Then under the answer: Start review, Draft a notice to the 4 due first, What law governs them?; no suggestion is Liability cap or which renew before June; once Matt asks again, those suggestions go; the new answer has its own.
 
+#### legal-review-chat.offer-suggestions.r.everyone-in-the-chat-sees-them-a-press-uses-the-pressers-role · Everyone in the chat sees the suggestions; a press is answered with the presser's role
+**While** several people share a table's chat, **the system shall** show the suggestions under the latest message to everyone in the chat, not only to the person who asked; **when** one of them presses a suggestion, it is sent as the presser's own message, read with their own context (legal-review-chat.r.the-open-table-is-each-persons-own) and answered with the presser's role (conv.review-table-chat.r.beside-table-clavia-acts-asker-role), so a suggestion their role does not allow does nothing and is answered with conv.review-table-chat.r.someone-asks-something-role-doesnt-allow.
+- Status: decided.
+- Example legal-review-chat.offer-suggestions.x.lena-presses-matts-suggestion: Given Matt Rivera (Edit) and Lena Ortiz (Review) share the chat of "Supplier renewals"; Matt asked which renew before June, and Clavia offered What is the governing law? (it would add a column) and Start review. When Lena, reading the same chat, sees both suggestions and presses What is the governing law?. Then Lena sees the same suggestions Matt sees; her press is sent as her message; no column is added, and Clavia answers in the role words for a Review person; read back: the table has no Governing law column.
+
 ## 3. What happens to linked things
 
 None: it changes no link, and no end-of-life or copy answer applies.
@@ -79,11 +85,11 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, suggestions are part of a reply and are never copied.
-- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - **empty-input**: n/a, it has no input; with nothing to suggest, no suggestion shows.
 - **outside**: n/a, suggestions are drawn in the app's own chat; nothing is sent out.
 - **read-cap**: n/a, it reads the open table's column names and prompts, at most 100 (conv.review-table-chat.r.clavia-never-hangs-limit-100-columns).
-- **same-time**: [q.legal-review-chat-whose-suggestions](../part-10-review-tables/legal-review-chat/offer-suggestions.md). Open question: In a shared table chat, Matt asks and gets 3 suggestions. Does Lena, reading the same chat, see Matt's suggestions, and may she press them?
+- **same-time**: [legal-review-chat.offer-suggestions.r.everyone-in-the-chat-sees-them-a-press-uses-the-pressers-role](../part-10-review-tables/legal-review-chat/offer-suggestions.md) · Everyone in the chat sees the suggestions; a press is answered with the presser's role (decided).
 - **server-check**: [conv.review-table-chat.r.beside-table-clavia-acts-asker-role](../conventions/review-table-chat.md) · Beside a table, Clavia acts with the asker's role, and the server checks (decided).
 - **time**: n/a, suggestions last until anything else is asked, not for a time.
 - **who-may**: [legal-review-chat.offer-suggestions.r.review-person-only-suggestions-own-rows](../part-10-review-tables/legal-review-chat/offer-suggestions.md) · A Review person gets suggestions about their own rows, never one that adds a column (decided).
@@ -94,13 +100,12 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - [conv.review-table-chat.r.clavia-never-hangs-limit-100-columns](../conventions/review-table-chat.md) · At 100 columns or 10,000 documents, Clavia says so and stops (decided).
 - [conv.review-table-chat.r.beside-table-clavia-acts-asker-role](../conventions/review-table-chat.md) · Beside a table, Clavia acts with the asker's role, and the server checks (decided).
 
 ## 10. Open questions on the way
 
-- [q.conv-review-table-chat-deleted-table-reply](../conventions/review-table-chat.md) (two-way door, open): Asked about a table of the chat that was deleted, what exactly does Clavia say? If no answer: <table> was deleted, so I can't answer from it..
-- [q.legal-review-chat-whose-suggestions](../part-10-review-tables/legal-review-chat/offer-suggestions.md) (two-way door, open): In a shared table chat, Matt asks and gets 3 suggestions. Does Lena, reading the same chat, see Matt's suggestions, and may she press them? If no answer: suggestions show only to the person who asked; others see the reply without them.
+- [q.legal-review-chat-whose-suggestions](../part-10-review-tables/legal-review-chat/offer-suggestions.md) (two-way door, answered): In a shared table chat, Matt asks and gets 3 suggestions. Does Lena, reading the same chat, see Matt's suggestions, and may she press them? If no answer: suggestions show only to the person who asked; others see the reply without them.
 
 See also: [the legal-review-chat page](../part-10-review-tables/legal-review-chat/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

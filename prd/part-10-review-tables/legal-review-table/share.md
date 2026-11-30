@@ -15,7 +15,7 @@ edits_kinds: []
 reads: []
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-table.share.r.only-legal-people-legal-teams-can -> legal-review-table.share.r.only-legal-people-can-be-shared-with, legal-review-table.share.r.add-people-teams-role-new-people -> legal-review-table.share.r.add-people-role-new-people, legal-review-table.share.r.while-typing-legal-people-teams-whose -> legal-review-table.share.r.while-typing-legal-people-whose]
 ---
 
 # Share a review table and set who may do what
@@ -26,7 +26,7 @@ old_ids: []
 
 ## 1. What it does
 The owner, an Edit person or a Legal Admin opens Share ▾ in the table's header, on its Share tab. They add
-Legal people and Legal teams with a role (Edit, Review or View; View by default), change a person's role,
+Legal people (no teams, for now) with a role (Edit, Review or View; View by default), change a person's role,
 remove a person's access, and set General access: Restricted or Everyone in Legal (as View). Done saves it
 all at once, says "Shared with N more people." or "Sharing updated.", and tells only the people newly
 added (legal-review-table.tell-new-people). Removing a person takes the table off their list at once; a
@@ -39,7 +39,7 @@ Nothing of it is built (`ours: no-code-yet`).
 ## 2. Rules
 
 #### legal-review-table.share.r.who-shares · Who shares, and what they may change
-**The system shall** show Share ▾ with its Share tab, and accept a share, only from the table's owner, an Edit person or a Legal Admin while the table is Active, who may add Legal people and teams, change their roles and remove their access, but never change or remove the owner.
+**The system shall** show Share ▾ with its Share tab, and accept a share, only from the table's owner, an Edit person or a Legal Admin while the table is Active, who may add Legal people, change their roles and remove their access, but never change or remove the owner.
 
 ```rule
 id: legal-review-table.share.r.who-shares
@@ -59,57 +59,61 @@ sources:
 The server refuses a share from anyone else (legal-review-table.r.the-server-checks-every-action), and
 from anyone while the table is Archived (legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it).
 
-#### legal-review-table.share.r.only-legal-people-legal-teams-can · A Non-legal person or team is never offered or saved
-**If** a person or a team that is not on the Legal side reaches a share (typed in the box, or sent in a call), **then the system shall** never offer it and never save it (legal-review-table.r.only-legal-people-and-teams-can-be-added).
+#### legal-review-table.share.r.only-legal-people-can-be-shared-with · A Non-legal person, or any team, is never offered or saved
+**If** a person who is not on the Legal side, or any team, reaches a share (typed in the box, or sent in a call), **then the system shall** never offer it and never save it (legal-review-table.r.only-legal-people-can-be-added).
 
 ```rule
-id: legal-review-table.share.r.only-legal-people-legal-teams-can
+id: legal-review-table.share.r.only-legal-people-can-be-shared-with
 ears: unwanted
-uses: [legal-review-table.f.people, legal-review-table.r.only-legal-people-and-teams-can-be-added]
+uses: [legal-review-table.f.people, legal-review-table.r.only-legal-people-can-be-added]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-30.review-table-roles
-questions: [q.legal-review-table-legal-teams]
+decision: dec.2026-11-30.no-teams-in-review-tables
+questions: []
 examples: [legal-review-table.share.x.priya-is-not-offered, legal-review-table.share.x.grace-shares-with-nina-and-omar]
 sources:
-  - pm:request-2026-11-30-review-tables.md "Only **Legal people and Legal teams** can be added (3.4)."
+  - pm:request-2026-11-30-review-tables.md "Share list offers Legal people only"
+  - pm:request-2026-11-30-review-tables.md "No teams concept for now"
 ```
 
-Which teams count as Legal teams is q.legal-review-table-legal-teams.
+The request's "Legal people and Legal teams" (3.4) is cut to Legal people: there are no teams in review tables for
+now (dec.2026-11-30.no-teams-in-review-tables).
 
-#### legal-review-table.share.r.add-people-teams-role-new-people · Add people and teams with one role, View by default
-**When** a person adds people and teams on the Share tab, **the system shall** give the new people the one role picked for them (Edit, Review or View, kind.legal-review-share-role), View unless another is picked.
+#### legal-review-table.share.r.add-people-role-new-people · Add people with one role, View by default
+**When** a person adds people on the Share tab, **the system shall** give the new people the one role picked for them (Edit, Review or View, kind.legal-review-share-role), View unless another is picked.
 
 ```rule
-id: legal-review-table.share.r.add-people-teams-role-new-people
+id: legal-review-table.share.r.add-people-role-new-people
 ears: event
 uses: [legal-review-table.f.people, kind.legal-review-share-role.edit, kind.legal-review-share-role.review, kind.legal-review-share-role.view]
 cases: [empty-input]
 states: []
 status: decided
-decision: dec.2026-11-30.review-table-roles
+decision: dec.2026-11-30.no-teams-in-review-tables
 questions: []
 examples: [legal-review-table.share.x.grace-shares-with-nina-and-omar]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Add people and teams**, with a role for the new people. The default role is **View**."
+  - pm:request-2026-11-30-review-tables.md "No teams concept for now"
 ```
 
-#### legal-review-table.share.r.while-typing-legal-people-teams-whose · While typing, matching Legal people and teams not listed yet
-**While** a person types in the Add people box, **the system shall** list the Legal people and Legal teams whose names match and who are not on the table yet, each with their email, and each team with how many people it has.
+#### legal-review-table.share.r.while-typing-legal-people-whose · While typing, matching Legal people not listed yet
+**While** a person types in the Add people box, **the system shall** list the Legal people whose names match and who are not on the table yet, each with their email, and no team.
 
 ```rule
-id: legal-review-table.share.r.while-typing-legal-people-teams-whose
+id: legal-review-table.share.r.while-typing-legal-people-whose
 ears: state
 uses: [legal-review-table.f.people]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-table-legal-teams]
+decision: dec.2026-11-30.no-teams-in-review-tables
+questions: []
 examples: [legal-review-table.share.x.typing-ni]
 sources:
   - pm:request-2026-11-30-review-tables.md "While typing: Legal people and teams whose names match and who aren't listed yet, with their email (a team shows how many people)."
+  - pm:request-2026-11-30-review-tables.md "No teams concept for now"
 ```
 
 #### legal-review-table.share.r.picked-people-become-chips · Picked people become chips, and Share lists them
@@ -133,7 +137,7 @@ Share puts people in the box's list only; nothing is saved until Done
 (legal-review-table.share.r.done-saves-people-roles-and-general-access).
 
 #### legal-review-table.share.r.people-with-access-and-their-roles · People with access: the owner first, then each person's role menu
-**The system shall** list under People with access the owner first, marked "Owner" (and "(you)" when it is the viewer), with no menu, then each person and team with a role menu of Edit, Review, View and Remove access, and shall let an Edit person give any role, Edit included.
+**The system shall** list under People with access the owner first, marked "Owner" (and "(you)" when it is the viewer), with no menu, then each person with a role menu of Edit, Review, View and Remove access, and shall let an Edit person give any role, Edit included.
 
 ```rule
 id: legal-review-table.share.r.people-with-access-and-their-roles
@@ -173,7 +177,7 @@ A person on the table with a role keeps that role under Everyone in Legal; Gener
 lowers a role, and gives no chat (legal-review-table.c.may-use-the-chat holds for no View person).
 
 #### legal-review-table.share.r.done-saves-people-roles-and-general-access · Done saves the people, roles and General access at once
-**When** a person presses Done, **the system shall** save the people, their roles and General access as the box shows them, in one save, show legal-review-table.share.t.shared-with-n-more when people were added, or legal-review-table.share.t.sharing-updated when a role, a removal or General access changed (Done with nothing changed is q.legal-review-table-share-closed-without-done), and tell the people newly added (legal-review-table.tell-new-people); the owner stays as they were.
+**When** a person presses Done, **the system shall** save the people, their roles and General access as the box shows them, in one save, show legal-review-table.share.t.shared-with-n-more when people were added, or legal-review-table.share.t.sharing-updated when a role, a removal or General access changed and tell the people newly added (legal-review-table.tell-new-people); the owner stays as they were. While the save runs, Done is off and the box stays open, closing with the message once the save lands; a refused save keeps the box open with the reason. Done with nothing changed saves nothing and shows no message, and a box closed without Done saves nothing.
 
 ```rule
 id: legal-review-table.share.r.done-saves-people-roles-and-general-access
@@ -183,18 +187,21 @@ cases: []
 states: [legal-review-table.s.active]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-table-share-closed-without-done]
+questions: []
 examples: [legal-review-table.share.x.grace-shares-with-nina-and-omar, legal-review-table.share.x.everyone-in-legal]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Done** saves the people, roles and General access."
   - pm:request-2026-11-30-review-tables.md "Shared with N more people."
   - pm:request-2026-11-30-review-tables.md "Sharing updated."
+  - pm:request-2026-11-30-review-tables.md "Nothing (Rec.)"
 ```
 
-What a box closed without Done keeps is q.legal-review-table-share-closed-without-done.
+Only Done saves: a box closed without Done, or Done with nothing changed, saves nothing and shows no message
+(q.legal-review-table-share-closed-without-done). Done off while its save runs is the PM's
+answer for group 6 (q.legal-review-table-share-box-while-saving).
 
 #### legal-review-table.share.r.removing-person-takes-table-off-list · Removing a person takes the table off their list at once
-**When** Done saves a person's Remove access, **the system shall** take the table off their list at once, close it if they have it open (legal-review-table.r.losing-access-closes-the-table-with-its-message), and keep their comments and review work in the table; whether they also leave the table's chat is legal-review-chat.r.leaving-the-table-leaves-the-chat, which waits on its question; what their assigned rows do is legal-review-table.share.r.removing-a-review-person-unassigns-their-rows for a Review person and legal-review-row.assign.r.an-assignee-who-loses-the-table for anyone else.
+**When** Done saves a person's Remove access, **the system shall** take the table off their list at once, close it if they have it open (legal-review-table.r.losing-access-closes-the-table-with-its-message), and keep their comments and review work in the table; they also leave the table's chat unless it was shared with them on its own (legal-review-chat.r.leaving-the-table-leaves-the-chat); what their assigned rows do is legal-review-table.share.r.removing-a-review-person-unassigns-their-rows for a Review person and legal-review-row.assign.r.an-assignee-who-loses-the-table for anyone else.
 
 ```rule
 id: legal-review-table.share.r.removing-person-takes-table-off-list
@@ -214,7 +221,7 @@ sources:
 Their view of the table, and the Assigned to rules naming them in others' views, are erased too (legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them).
 
 #### legal-review-table.share.r.removing-a-review-person-unassigns-their-rows · Removing a Review person unassigns their rows
-**When** Done saves the removal of a Review person, **the system shall** unassign every row assigned to them (legal-review-row.unassign), leaving their edits, verifications and comments.
+**When** Done saves the removal of a Review person, or changes a Review person's role to View, **the system shall** unassign every row assigned to them (legal-review-row.unassign), leaving their edits, verifications and comments; a Review person whose role is changed to Edit keeps their rows.
 
 ```rule
 id: legal-review-table.share.r.removing-a-review-person-unassigns-their-rows
@@ -224,14 +231,16 @@ cases: [in-progress]
 states: [legal-review-row.s.assigned]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-table-review-role-changed]
+questions: []
 examples: [legal-review-table.share.x.grace-removes-omar]
 sources:
   - pm:request-2026-11-30-review-tables.md "Removing a Review person from the table (25.3) unassigns their rows."
+  - pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)"
 ```
 
-What a Review person's rows do when their role is changed to View or Edit, rather than removed, is
-q.legal-review-table-review-role-changed.
+A Review person whose role is changed to View loses their rows as on a removal; one changed to Edit keeps them: the
+PM's answer for group 8 (q.legal-review-table-review-role-changed), a person keeps only
+what their new role allows.
 
 #### legal-review-table.share.r.copy-link-says-the-setting-chosen-in-the-box · Copy link says the General access chosen in the box now
 **When** a person presses Copy link, **the system shall** copy the table's address and say legal-review-table.share.t.link-copied-every-legal-person when Everyone in Legal is chosen in the box at that moment, or legal-review-table.share.t.link-copied-only-people-with-access when Restricted is, whether or not Done has saved it.
@@ -257,7 +266,7 @@ Copy link writes nothing (screen.review-share-box.copy-link is `no action`); its
 
 ```example
 id: legal-review-table.share.x.grace-shares-with-nina-and-omar
-rules: [legal-review-table.share.r.who-shares, legal-review-table.share.r.only-legal-people-legal-teams-can, legal-review-table.share.r.add-people-teams-role-new-people, legal-review-table.share.r.picked-people-become-chips, legal-review-table.share.r.done-saves-people-roles-and-general-access]
+rules: [legal-review-table.share.r.who-shares, legal-review-table.share.r.only-legal-people-can-be-shared-with, legal-review-table.share.r.add-people-role-new-people, legal-review-table.share.r.picked-people-become-chips, legal-review-table.share.r.done-saves-people-roles-and-general-access]
 case: happy path
 states: [legal-review-table.s.active]
 given:
@@ -286,29 +295,28 @@ proof: none
 
 ```example
 id: legal-review-table.share.x.priya-is-not-offered
-rules: [legal-review-table.share.r.only-legal-people-legal-teams-can]
+rules: [legal-review-table.share.r.only-legal-people-can-be-shared-with]
 case: who-may
 states: []
 given:
-  - Priya is a Non-legal Senior; the Procurement team is all Non-legal
-when: Grace types "Pri" and then "Procure" in the Add people box
+  - Priya is a Non-legal Senior; the platform has a team named Commercial Legal
+when: Grace types "Pri" and then "Comm" in the Add people box
 then:
-  - neither Priya nor Procurement is listed
+  - neither Priya nor the Commercial Legal team is listed: no team is offered
   - a call that adds Priya straight to the server is refused, and she gets no role
 proof: none
 ```
 
 ```example
 id: legal-review-table.share.x.typing-ni
-rules: [legal-review-table.share.r.while-typing-legal-people-teams-whose]
+rules: [legal-review-table.share.r.while-typing-legal-people-whose]
 case: happy path
 states: []
 given:
-  - Legal people Nina Park and Nikhil Rao, and the Legal team "Commercial Legal" of 6 people, exist; Nikhil already has View on the table
+  - Legal people Nina Park and Nikhil Rao exist; Nikhil already has View on the table
 when: Grace types "Ni" in the Add people box
 then:
   - Nina Park is listed with her email; Nikhil is not, as he is already listed
-  - typing "Comm" lists "Commercial Legal" with "6 people"
   - read back: she picks Nina, presses Share and Done, and reopens Share ▾; Nina is listed under People with access and no longer offered while typing
 proof: none
 ```
@@ -403,7 +411,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-table.share~legal-review-table.l.people | legal-review-table.l.people | keep | the people and teams saved by Done have the table on their lists with their roles; a person removed loses it at once | legal-review-table.share.r.done-saves-people-roles-and-general-access | decided | see legal-review-table.share.r.done-saves-people-roles-and-general-access |
+| legal-review-table.share~legal-review-table.l.people | legal-review-table.l.people | keep | the people saved by Done have the table on their lists with their roles; a person removed loses it at once | legal-review-table.share.r.done-saves-people-roles-and-general-access | decided | see legal-review-table.share.r.done-saves-people-roles-and-general-access |
 | legal-review-table.share~legal-review-row.l.assignee | legal-review-row.l.assignee | clear | a removed Review person's rows are unassigned; their work on the rows stays | legal-review-table.share.r.removing-a-review-person-unassigns-their-rows | decided | see legal-review-table.share.r.removing-a-review-person-unassigns-their-rows |
 | legal-review-table.share~legal-review-view.l.person | legal-review-view.l.person | cascade | a removed person's own view of the table (wrap, widths, hidden columns, sort, filters) is erased at once | legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them | decided | see legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
 | legal-review-table.share~legal-review-view.l.filter-people | legal-review-view.l.filter-people | clear | each Assigned to rule naming the removed person is taken out of every other person's view of the table; their other rules stay | legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them | decided | see legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
@@ -416,7 +424,7 @@ proof: none
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-table.share.k.same-time | same-time | q.legal-review-table-two-saves-at-once |
+| legal-review-table.share.k.same-time | same-time | legal-review-table.rename.r.two-saves-at-once-the-later-wins |
 | legal-review-table.share.k.copy | copy | n/a: sharing is not copied; a duplicate is shared with nobody (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments) |
 | legal-review-table.share.k.outside | outside | legal-review-table.tell-new-people.r.only-people-newly-added-are-told |
 | legal-review-table.share.k.outside-value | outside-value | legal-review-table.tell-new-people.r.what-the-notice-holds |
@@ -425,26 +433,26 @@ proof: none
 | legal-review-table.share.k.server-check | server-check | legal-review-table.share.r.who-shares |
 | legal-review-table.share.k.time | time | n/a: Done saves at once and its message has no Undo |
 | legal-review-table.share.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
-| legal-review-table.share.k.input-while-busy | input-while-busy | q.legal-review-table-share-box-while-saving |
-| legal-review-table.share.k.empty-input | empty-input | q.legal-review-table-share-closed-without-done |
+| legal-review-table.share.k.input-while-busy | input-while-busy | legal-review-table.share.r.done-saves-people-roles-and-general-access |
+| legal-review-table.share.k.empty-input | empty-input | legal-review-table.share.r.done-saves-people-roles-and-general-access |
 | legal-review-table.share.k.deleted-link | deleted-link | legal-review-table.r.losing-access-closes-the-table-with-its-message |
-| legal-review-table.share.k.non-legal | non-legal | legal-review-table.share.r.only-legal-people-legal-teams-can |
-| legal-review-table.share.k.role-changed | role-changed | q.legal-review-table-review-role-changed |
+| legal-review-table.share.k.non-legal | non-legal | legal-review-table.share.r.only-legal-people-can-be-shared-with |
+| legal-review-table.share.k.role-changed | role-changed | legal-review-table.share.r.removing-a-review-person-unassigns-their-rows |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-table.share.t.shared-with-n-more | screen.review-share-box.done | Shared with N more people. | the people, roles and General access are saved; N counts the people newly added, a team counting as its people, and only they are told | legal-review-table.share.r.done-saves-people-roles-and-general-access | n/a: no code yet |
+| legal-review-table.share.t.shared-with-n-more | screen.review-share-box.done | Shared with N more people. | the people, roles and General access are saved; N counts the people newly added, and only they are told | legal-review-table.share.r.done-saves-people-roles-and-general-access | n/a: no code yet |
 | legal-review-table.share.t.sharing-updated | screen.review-share-box.done | Sharing updated. | Done saved a role change, a removal or General access, with nobody newly added, so nobody is told | legal-review-table.share.r.done-saves-people-roles-and-general-access | n/a: no code yet |
 | legal-review-table.share.t.link-copied-every-legal-person | screen.review-share-box.copy-link | Link copied. Every Legal person can open it. | the table's address is copied; the words follow Everyone in Legal as chosen in the box now, saved or not, so it is true only once Done saves it | legal-review-table.share.r.copy-link-says-the-setting-chosen-in-the-box | n/a: no code yet |
 | legal-review-table.share.t.link-copied-only-people-with-access | screen.review-share-box.copy-link | Link copied. Only people with access can open it. | the table's address is copied; the words follow Restricted as chosen in the box now; a person not on the table who opens it is asked to get it shared (legal-review-chat.open-a-table.t.no-access) | legal-review-table.share.r.copy-link-says-the-setting-chosen-in-the-box | n/a: no code yet |
-| legal-review-table.share.t.role-notes | screen.review-share-box.role | Can change the table and review every answer · Can review the rows assigned to them · Can look at the table | the notes under Edit, Review and View: what each role on the table may do (kind.legal-review-share-role), the full list being legal-review-table.r.what-each-role-can-do | legal-review-table.share.r.add-people-teams-role-new-people | n/a: no code yet |
+| legal-review-table.share.t.role-notes | screen.review-share-box.role | Can change the table and review every answer · Can review the rows assigned to them · Can look at the table | the notes under Edit, Review and View: what each role on the table may do (kind.legal-review-share-role), the full list being legal-review-table.r.what-each-role-can-do | legal-review-table.share.r.add-people-role-new-people | n/a: no code yet |
 
 ## 8. Open questions
 
 ```question
 id: q.legal-review-table-legal-teams
-blocks: [legal-review-table.share.r.only-legal-people-legal-teams-can, legal-review-table.share.r.while-typing-legal-people-teams-whose]
+blocks: [legal-review-table.share.r.only-legal-people-can-be-shared-with, legal-review-table.share.r.while-typing-legal-people-whose]
 ask: The share list offers "Legal teams". Which teams are they?
 options: [the platform teams whose members are all on the Legal side (recommended) | any team with at least one Legal person, adding only its Legal people | only teams a Legal Admin marks as Legal]
 recommended: the platform teams whose members are all on the Legal side
@@ -452,8 +460,8 @@ default_if_no_answer: the platform teams whose members are all on the Legal side
 door: two-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "No teams concept for now": Hitansh Chandra, 2026-11-30, none of the options; there are no teams in review tables for now, and the share list offers Legal people only. Carried by dec.2026-11-30.no-teams-in-review-tables
 ```
 
 ```question
@@ -466,8 +474,8 @@ default_if_no_answer: nothing: only Done saves, and Done with nothing changed sa
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Nothing (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: nothing: only Done saves, and Done with nothing changed saves nothing and shows no message, carried into legal-review-table.share.r.done-saves-people-roles-and-general-access
 ```
 
 ```question
@@ -480,8 +488,8 @@ default_if_no_answer: to View: their rows are unassigned, as on a removal; to Ed
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 8 of the open-question groups, given for every question of the group (owner rule: a person keeps only what their role allows: losing Review or the table unassigns their rows; Undo puts back exactly what the act did; anyone who may run a thing may stop it; a Review person reads what everyone may read and changes only their own rows); for this question it means the recommended option: to View: their rows are unassigned, as on a removal; to Edit: they keep their rows, carried into legal-review-table.share.r.removing-a-review-person-unassigns-their-rows
 ```
 
 ```question
@@ -494,6 +502,6 @@ default_if_no_answer: Done turns off and the box stays open until the save lands
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 6 of the open-question groups, given for every question of the group (owner rule: as the start's answer: keep showing the work while it looks again briefly, keep what was made and offer Try again for the step that failed (or take away a half-made copy), end with one short error in place, keep the person's words, and never make a second copy on a retry); for this question it means the recommended option: Done turns off and the box stays open until the save lands, then closes with the message; a refused save keeps the box open with the reason, carried into legal-review-table.share.r.done-saves-people-roles-and-general-access
 ```

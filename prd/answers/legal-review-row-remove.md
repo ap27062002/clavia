@@ -15,9 +15,9 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Remove, under Remove this document from the table? or Remove N documents from the table?" on Remove from table dialog (ours: the dialog's footer, last); "Undo" on Review table messages (ours: the end of a message that offers it, for 10 seconds; Undo calls the act whose message it ends again, to take it back; a delete has none (legal-review-table.delete.r.there-is-no-undo)).
 - **Where the code starts it:** `screen.review-remove-rows-dialog.remove`.
-- **Its own rules:** 6 (4 decided, 2 unknown).
-- **Linked things it reaches:** 10 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-review-answer.l.row → cascade; legal-review-reading.l.rows → unknown; legal-review-row.l.added-by → keep; legal-review-row.l.assignee → keep; legal-review-row.l.repository-document → keep; legal-review-row.l.table → keep; legal-review-row.l.watched-folder → keep; legal-review-answer.l.row → cascade; legal-review-reading.l.rows → unknown; people in legal-review-row.s.assigned → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Its own rules:** 6 (6 decided).
+- **Linked things it reaches:** 9 rows. **People part way through:** 1 rows.
+- **At a glance:** legal-review-answer.l.row → cascade; legal-review-reading.l.rows → clear; legal-review-row.l.assignee → keep; legal-review-row.l.repository-document → keep; legal-review-row.l.table → keep; legal-review-row.l.watched-folder → keep; legal-review-answer.l.row → cascade; legal-review-reading.l.rows → clear; people in legal-review-row.s.assigned → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -60,12 +60,12 @@ Nothing of it is built (`ours: no-code-yet`).
 
 #### legal-review-row.remove.r.a-removed-watched-file-is-not-new-again · A file removed from the table is not counted as new in its folder
 **While** a removed row's file is still in its watched folder, **the system shall** not count it towards N new; only a new version of it counts towards M changed.
-- Status: unknown; open: q.legal-review-row-a-removed-watched-file.
+- Status: decided.
 - Example legal-review-row.remove.x.a-folder-file-is-removed: Given row "Ridge SOW.pdf" came from the watched SharePoint folder "Legal / SOWs". When Grace removes the row, and the next day the folder is checked again. Then "Ridge SOW.pdf" is still in the folder and does not count as new; read back: Grace's list shows no "1 new" beside the table.
 
 #### legal-review-row.remove.r.a-row-removed-while-someone-works-on-it · A row removed while someone has it open
 **When** a row is removed while another person has one of its answers open, is editing it, or removes it too, **the system shall** remove it once, close their card or edit with the row gone, and refuse their later save or remove of it.
-- Status: unknown; open: q.legal-review-row-removed-while-open.
+- Status: decided.
 - Example legal-review-row.remove.x.nina-is-editing: Given Nina is editing the Notice period of row 2 in its card. When Grace removes row 2. Then Nina's card closes, the row is gone from her grid, and her save is refused; read back: Nina reopens the table and there is no row 2.
 
 ## 3. What happens to linked things
@@ -74,19 +74,17 @@ Nothing of it is built (`ours: no-code-yet`).
 
 - **legal-review-answer.l.row** (legal-review-answer → legal-review-row): **cascade**. Every answer of the row goes with it, with its comments and history; Undo within 10 seconds puts them back.
   - Rule [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (its words are above).
-- **legal-review-reading.l.rows** (legal-review-reading → legal-review-row): **unknown**. A reading running or waiting over the row: whether it skips the row or stops is the question.
-  - Not decided: [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md). Open question: A column or a row a reading has not finished is removed while the reading runs. What happens to the reading?
-- **legal-review-row.l.added-by** (legal-review-row → n/a: a platform user of the tenant, which is not a record of this app and has no page): **keep**. The user record of who added the row is not touched.
-  - Rule [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (its words are above).
+- **legal-review-reading.l.rows** (legal-review-reading → legal-review-row): **clear**. A reading running or waiting over the row leaves its cells out, its total drops, and it goes on with the rest.
+  - Rule [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading](../part-10-review-tables/legal-review-reading/00-about.md) (decided): **When** a column or a row whose cells a running or waiting reading has not finished is removed, **the system shall** take those cells out of the reading, so its total drops, and let the reading go on with the rest; it never writes an answer to a removed column or row.
 - **legal-review-row.l.assignee** (legal-review-row → n/a: a platform user of the tenant, which is not a record of this app and has no page): **keep**. The assignee's user record is not touched; they no longer have the row to review.
   - Rule [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (its words are above).
 - **legal-review-row.l.repository-document** (legal-review-row → legal-repository-document): **keep**. The Repository document stays in the Repository, untouched.
   - Rule [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (its words are above).
 - **legal-review-row.l.table** (legal-review-row → legal-review-table): **keep**. The table stays, with its other rows and its columns; its Last updated moves.
   - Rule [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (its words are above).
-- **legal-review-row.l.watched-folder** (legal-review-row → legal-review-watched-folder): **keep**. The watched folder and its file stay; the folder is still watched; whether the file then counts as new is q.legal-review-row-a-removed-watched-file.
+- **legal-review-row.l.watched-folder** (legal-review-row → legal-review-watched-folder): **keep**. The watched folder and its file stay; the folder is still watched; the file does not count as new again, only a new version of it counts, as M changed (legal-review-row.remove.r.a-removed-watched-file-is-not-new-again).
   - Rule [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (its words are above).
-  - Not decided: [q.legal-review-row-a-removed-watched-file](../part-10-review-tables/legal-review-row/remove.md). Open question: A row that came from a watched folder is removed from the table, and its file is still in the folder. Does the file then count as N new?
+  - Rule [legal-review-row.remove.r.a-removed-watched-file-is-not-new-again](../part-10-review-tables/legal-review-row/remove.md) · A file removed from the table is not counted as new in its folder (its words are above).
 
 ### Things that point at this legal-review-row, when it is deleted
 
@@ -95,8 +93,8 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
 - **legal-review-answer.l.row** (legal-review-answer stores it at planned row id on the answer): **cascade**. Home: [legal-review-answer.l.row](../part-10-review-tables/legal-review-answer/00-about.md).
   - Rule [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (its words are above).
   - **legal-review-comment.l.answer** (legal-review-comment stores it at planned answer id on the thread): n/a, an answer is never deleted on its own; it goes with its row or column, and its threads go with it (legal-review-answer.keep.with-its-row-and-column).
-- **legal-review-reading.l.rows** (legal-review-reading stores it at planned `rows[]` row ids): **unknown**. Home: [legal-review-reading.l.rows](../part-10-review-tables/legal-review-reading/00-about.md).
-  - Not decided: [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md). Open question: A column or a row a reading has not finished is removed while the reading runs. What happens to the reading?
+- **legal-review-reading.l.rows** (legal-review-reading stores it at planned `rows[]` row ids): **clear**. Home: [legal-review-reading.l.rows](../part-10-review-tables/legal-review-reading/00-about.md).
+  - Rule [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading](../part-10-review-tables/legal-review-reading/00-about.md) · A removed column or row leaves the reading (its words are above).
 
 ## 4. People part way through
 
@@ -117,15 +115,15 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **changed-while-open**: [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (unknown; open: q.legal-review-row-removed-while-open).
+- **changed-while-open**: [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (decided).
 - **confirm-first**: [legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from](../part-10-review-tables/legal-review-row/remove.md) · Remove from table asks first; the row and its answers leave, the document stays (decided).
 - **copy**: n/a, a removed row is gone and cannot be copied; a duplicate made before the remove keeps its own copy of the row.
-- **deleted-link**: [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (unknown; open: q.legal-review-row-removed-while-open).
+- **deleted-link**: [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (decided).
 - **empty-input**: n/a, Remove from table acts on its row or on the ticked rows; the selection bar shows only while a row is ticked.
 - **input-while-busy**: n/a, the remove sends nothing out (its outside case is n/a), and the dialog closes on Remove.
 - **outside**: n/a, nothing is sent out; the documents stay where they came from and are not touched.
 - **read-cap**: n/a, it reads only the table the rows are in, to check who may remove them.
-- **same-time**: [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (unknown; open: q.legal-review-row-removed-while-open).
+- **same-time**: [legal-review-row.remove.r.a-row-removed-while-someone-works-on-it](../part-10-review-tables/legal-review-row/remove.md) · A row removed while someone has it open (decided).
 - **server-check**: [legal-review-row.remove.r.only-the-owner-edit-and-legal-admins-remove](../part-10-review-tables/legal-review-row/remove.md) · Only the owner, Edit and Legal Admins remove documents (decided).
 - **time**: [legal-review-row.remove.r.undo-puts-the-rows-back](../part-10-review-tables/legal-review-row/remove.md) · Undo puts the rows back as they were (decided).
 - **who-may**: [legal-review-row.remove.r.only-the-owner-edit-and-legal-admins-remove](../part-10-review-tables/legal-review-row/remove.md) · Only the owner, Edit and Legal Admins remove documents (decided).
@@ -139,13 +137,11 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-None.
-
+- [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading](../part-10-review-tables/legal-review-reading/00-about.md) · A removed column or row leaves the reading (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md) (two-way door, open): A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? If no answer: the removed cells leave the reading and its total drops; the rest goes on.
-- [q.legal-review-row-a-removed-watched-file](../part-10-review-tables/legal-review-row/remove.md) (two-way door, open): A row that came from a watched folder is removed from the table, and its file is still in the folder. Does the file then count as N new? If no answer: no: the table remembers it was removed; only a new version of it counts, as M changed.
-- [q.legal-review-row-removed-while-open](../part-10-review-tables/legal-review-row/remove.md) (two-way door, open): A row is removed while someone else has one of its answers open or is editing it, or removes it too. What do they see? If no answer: their card or edit closes as the row goes, live, and their later save or remove is refused with no copy made.
+- [q.legal-review-row-a-removed-watched-file](../part-10-review-tables/legal-review-row/remove.md) (two-way door, answered): A row that came from a watched folder is removed from the table, and its file is still in the folder. Does the file then count as N new? If no answer: no: the table remembers it was removed; only a new version of it counts, as M changed.
+- [q.legal-review-row-removed-while-open](../part-10-review-tables/legal-review-row/remove.md) (two-way door, answered): A row is removed while someone else has one of its answers open or is editing it, or removes it too. What do they see? If no answer: their card or edit closes as the row goes, live, and their later save or remove is refused with no copy made.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

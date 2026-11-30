@@ -110,19 +110,20 @@ uses: [legal-review-row.f.file-version, legal-review-row.f.no-longer-in-the-fold
 cases: [deleted-link, call-fails]
 states: [legal-review-reading.s.running]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-a-changed-file-is-gone-at-update]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.update-changed-files.x.a-changed-file-is-removed-first]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Removed file** (no longer in the folder): its row stays, and its name shows **"
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 The request says what a removed file gives (No longer in the folder, answers kept), not what an Update that
 reaches one does.
 
 #### legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version · Update reads a kept answer's citations again against the newest version
-**When** Update takes a newer version of a row's file, **the system shall** keep only that newest version with the row, and read every citation of each answer that keeps its old reasoning and citations (it read the same and was kept, or its new reading was rejected) again against it, so that each citation opens the newest version where its quote now is.
+**When** Update takes a newer version of a row's file, **the system shall** keep only that newest version with the row, and read every citation of each answer that keeps its old reasoning and citations (it read the same and was kept, or its new reading was rejected) again against it, so that each citation opens the newest version where its quote now is; a cited quote that is no longer in the newest version leaves the answer's value and state as they were, keeps the citation marked Not found in the latest version, and makes the answer count as Needs review again.
 
 ```rule
 id: legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version
@@ -133,16 +134,19 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-11-30.update-re-checks-kept-citations
-questions: [q.legal-review-reading-a-kept-citation-not-found-again]
+questions: []
 examples: [legal-review-reading.update-changed-files.x.pylon-v2-rejected]
 sources:
   - pm:request-2026-11-30-review-tables.md "Re-check citations"
   - pm:request-2026-11-30-review-tables.md "**Update** reads the changed files again for every column, as a re-run (15.6): an answer that reads the same is kept; one that was not verified takes the new reading; a verified or hand-edited one that reads differently waits for Accept or Reject."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 Re-checking citations is the PM's pick for q.legal-review-reading-citations-into-a-replaced-version,
 over the recommended option, which kept each earlier version of the file. No earlier version is kept, so no citation
-opens one. What a kept answer shows when a citation's quote is no longer in the newest version is q.legal-review-reading-a-kept-citation-not-found-again.
+opens one. A citation whose quote is no longer in the newest version is kept, marked Not found in the latest version, and the
+answer counts as Needs review again: group 2's answer (q.legal-review-reading-a-kept-citation-not-found-again). The words Not found in the latest version are ours, after group 1's
+owner rule.
 
 ## 3. Examples
 
@@ -272,8 +276,8 @@ default_if_no_answer: the answer keeps its value and state, the citation is kept
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: the answer keeps its value and state, the citation is kept marked Not found in the latest version, and the answer counts as Needs review again, carried into legal-review-reading.update-changed-files.r.update-re-checks-kept-citations-against-the-newest-version
 ```
 
 ```question
@@ -286,6 +290,6 @@ default_if_no_answer: it keeps the row on the version it was last read from, wit
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: it keeps the row on the version it was last read from, with its answers, and reads the other changed files, carried into legal-review-reading.update-changed-files.r.a-changed-file-gone-before-update
 ```

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Re-run column" on Column menu (ours: the column menu, second, before the divider); "Re-run" on Selection bar (ours: the selection bar, after Assign); "Re-run row" on The review table (ours: the row ⋯ menu, third).
 - **Where the code starts it:** `screen.review-column-menu.rerun-column`, `screen.review-table.row-rerun`, `screen.review-selection-bar.rerun`.
-- **Its own rules:** 7 (6 decided, 1 unknown).
+- **Its own rules:** 7 (7 decided).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-reading.l.columns → keep; legal-review-reading.l.rows → keep; legal-review-reading.l.started-by → keep; legal-review-reading.l.table → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -74,7 +74,7 @@ it is built (`ours: no-code-yet`).
 
 #### legal-review-reading.rerun.r.unreadable-rows-are-left-out · A re-run leaves unreadable rows out
 **While** a row of the re-run is Unreadable, **the system shall** leave its cells out of the re-run, keep them Unreadable, and count it in neither the reading's total nor the box.
-- Status: unknown; open: q.legal-review-reading-rerun-an-unreadable-row.
+- Status: decided.
 - Example legal-review-reading.rerun.x.matt-reruns-four-ticked-rows: Given Matt ticks 4 rows of Supplier renewals; one of them, the Orbit letter, is Unreadable; a filter hides the other 50. When Matt presses Re-run on the selection bar. Then one reading of kind rerun-rows reads every column of the 3 readable ticked rows; the Orbit letter's cells stay Unreadable; the box reads Re-ran 3 rows with its counts; read back: Matt clears the filter; no row outside the 4 ticked ones shows an outcome line.
 
 ## 3. What happens to linked things
@@ -109,18 +109,18 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
+- **call-fails**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - **copy**: n/a, a re-run reading is never copied; a duplicated table reads its own answers from the start.
-- **deleted-link**: [legal-review-reading.rerun.r.unreadable-rows-are-left-out](../part-10-review-tables/legal-review-reading/rerun.md) · A re-run leaves unreadable rows out (unknown; open: q.legal-review-reading-rerun-an-unreadable-row).
+- **deleted-link**: [legal-review-reading.rerun.r.unreadable-rows-are-left-out](../part-10-review-tables/legal-review-reading/rerun.md) · A re-run leaves unreadable rows out (decided).
 - **empty-input**: n/a, the column, the row or the ticked rows are the input, and Re-run shows only once there is one; the selection bar shows only while rows are ticked.
 - **input-while-busy**: [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - **lands-where**: n/a, the re-run reading is filed on the table it was pressed on; nobody picks another.
 - **lost-answer**: n/a, the press answers at once with the reading row or Waiting; if that answer is lost, the reading row and then the box still show live for everyone on the table (legal-review-reading.start.r.everyone-on-the-table-sees-a-reading), so the person sees it ran; a second press only reads the same answers again.
-- **numeric-range**: [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (unknown; open: q.legal-review-reading-nothing-to-read).
+- **numeric-range**: [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (decided).
 - **outside**: [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · Each cell is read by the model, within a cost the book does not yet set (unknown; open: q.legal-review-reading-model-and-cost).
 - **outside-must-not-hold**: [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - **outside-value**: [conv.review-reading.r.follows-column-prompt-answer-type-options](../conventions/review-reading.md) · Clavia follows the column, the instructions and the mentioned answers (decided).
-- **part-done**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
+- **part-done**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - **read-cap**: n/a, it reads every row of a column, or every column of the rows, up to a table's 10,000 documents and 100 columns (feat.review-table-documents.scope.limits); no page size stops it short.
 - **same-time**: [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - **server-check**: [legal-review-reading.rerun.r.only-owner-edit-and-legal-admin](../part-10-review-tables/legal-review-reading/rerun.md) · Only the owner, Edit people and Legal Admins re-run a column or rows (decided).
@@ -137,21 +137,18 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
+- [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - [legal-review-reading.start.r.everyone-on-the-table-sees-a-reading](../part-10-review-tables/legal-review-reading/start.md) · Everyone with the table open sees the reading live (decided).
-- [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (unknown; open: q.legal-review-reading-nothing-to-read).
+- [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (decided).
 - [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · Each cell is read by the model, within a cost the book does not yet set (unknown; open: q.legal-review-reading-model-and-cost).
 - [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - [conv.review-reading.r.follows-column-prompt-answer-type-options](../conventions/review-reading.md) · Clavia follows the column, the instructions and the mentioned answers (decided).
-- [legal-review-reading.start.r.reading-runs-time-per-table-others](../part-10-review-tables/legal-review-reading/start.md) · The next waiting reading runs when the running one ends (unknown; open: q.legal-review-reading-waiting-order).
+- [legal-review-reading.start.r.reading-runs-time-per-table-others](../part-10-review-tables/legal-review-reading/start.md) · The next waiting reading runs when the running one ends (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-reading-model-and-cost](../part-10-review-tables/legal-review-reading/start.md) (one-way door, open): Which model reads a review table's cells, and what may one reading cost at most? A table may hold 10,000 documents and 100 columns. If no answer: wait.
-- [q.legal-review-reading-a-cell-fails](../part-10-review-tables/legal-review-reading/start.md) (two-way door, open): The model's read of one cell fails or times out during a reading. What happens to that cell and the reading? If no answer: the cell is tried once more; if it fails again it is left as it was, the reading goes on, and the reading row says how many cells could not be read.
-- [q.legal-review-reading-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) (two-way door, open): An add or a re-run would read no cell (a column added to a table with no rows). Is a reading made? If no answer: no reading is made and no reading row shows.
-- [q.legal-review-reading-rerun-an-unreadable-row](../part-10-review-tables/legal-review-reading/rerun.md) (two-way door, open): A column or row re-run reaches an Unreadable row. Is its file tried again? If no answer: no: unreadable rows are left out and stay Unreadable; Upload a better copy is the way to read them.
-- [q.legal-review-reading-waiting-order](../part-10-review-tables/legal-review-reading/start.md) (two-way door, open): Two or more readings wait on one table. In what order do they run when the running one ends? If no answer: in the order they were started.
+- [q.legal-review-reading-rerun-an-unreadable-row](../part-10-review-tables/legal-review-reading/rerun.md) (two-way door, answered): A column or row re-run reaches an Unreadable row. Is its file tried again? If no answer: no: unreadable rows are left out and stay Unreadable; Upload a better copy is the way to read them.
 
 See also: [the legal-review-reading page](../part-10-review-tables/legal-review-reading/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

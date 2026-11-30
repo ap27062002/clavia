@@ -15,9 +15,9 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Move left" on Column menu (ours: the column menu, after Filter); "Move right" on Column menu (ours: the column menu, after Move left); "no words: a header dragged to another place" on The review table (ours: the grid's header row); the action Rename, move, remove or change a column by asking the chat.
 - **Where the code starts it:** `screen.review-table.column-drag`, `screen.review-column-menu.move-left`, `screen.review-column-menu.move-right`.
-- **Its own rules:** 2 (2 decided).
+- **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-review-reading.l.columns → unknown. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** legal-review-reading.l.columns → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -39,6 +39,12 @@ person's own (legal-review-view). The Name column stays first. Nothing of it is 
 - Example legal-review-column.move.x.grace-drags-the-deadline: Given the columns read Renewal date, Notice period, Governing law, Notice deadline; Matt has the table open. When Grace drags Notice deadline's header to between Notice period and Governing law. Then the columns read Renewal date, Notice period, Notice deadline, Governing law, for Grace and, without a reload, for Matt; read back: Lena opens the table later; she sees the same new order.
 - Example legal-review-column.move.x.lena-cannot-drag: Given Lena has Review on Supplier renewals. When Lena tries to drag a header, opens its menu, and sends a move straight to the server. Then the header does not move, the menu has no Move left or Move right, and the move is refused.
 
+#### legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins · Two people change the same columns at once: the later save wins
+**When** two people move, rename, edit, run, preview again, discard or remove the same columns a moment apart, **the system shall** save each change as it lands, so the later save wins, show the result live to both, and refuse a change sent for a column already removed, showing that person the table as it now is.
+- Status: decided.
+- Uses the test [legal-review-table.c.may-change-columns](../part-10-review-tables/legal-review-table/00-about.md) (may add, edit, re-run, reorder and remove columns, and set instructions): the table is not read only, and the person is the owner, a Legal Admin or Edit. Never Review or View
+- Example legal-review-column.move.x.grace-and-matt-at-once: Given Grace and Matt both have Edit on Supplier renewals and both have it open. When Grace drags Notice deadline before Renewal date while Matt, a moment later, removes Notice deadline; then Grace renames Notice deadline from the menu she had open. Then Matt's remove is the later save: Notice deadline leaves both screens live; Grace's rename is refused, and she sees the table as it now is, without Notice deadline; read back: both reload; the table has no Notice deadline column.
+
 #### legal-review-column.move.r.move-left-and-right-from-the-menu · Move left and Move right, the keyboard way
 **When** a person picks **Move left** or **Move right** on a column's menu, **the system shall** swap the column with the one beside it on that side; Move left is off on the first column after Name, and Move right on the last.
 - Status: decided.
@@ -48,8 +54,8 @@ person's own (legal-review-view). The Name column stays first. Nothing of it is 
 
 ### Links this action changes
 
-- **legal-review-reading.l.columns** (legal-review-reading → legal-review-column): **unknown**. A reading that still runs on the column goes on or not.
-  - Not decided: [q.legal-review-column-changed-while-read](../part-10-review-tables/legal-review-column/edit.md). Open question: A column is edited, renamed or moved while a reading of it still runs (it is being filled in, or a preview's 5 rows are read). What happens to that reading?
+- **legal-review-reading.l.columns** (legal-review-reading → legal-review-column): **keep**. A reading that still runs on the column: it goes on to its end; the move changes only the header.
+  - Rule [legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs](../part-10-review-tables/legal-review-reading/00-about.md) (decided): **When** a column is edited, renamed or moved while a reading of it still runs (it is being filled in, or a preview's 5 rows are read), **the system shall** let that reading go on to its end with the prompt it started with; the re-run an edit starts then waits its turn and reads the column again; a rename or a move changes only the header.
 
 ## 4. People part way through
 
@@ -72,13 +78,13 @@ None: no history rule names this action.
 - **call-fails**: [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md). Open question: A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see?
 - **changed-while-open**: [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - **copy**: n/a, a move copies nothing.
-- **deleted-link**: [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md). Open question: Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens?
+- **deleted-link**: [legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins](../part-10-review-tables/legal-review-column/move.md) · Two people change the same columns at once: the later save wins (decided).
 - **empty-input**: n/a, a move takes no typed input; a drop back on the column's own place changes nothing.
 - **numeric-range**: [legal-review-column.move.r.move-left-and-right-from-the-menu](../part-10-review-tables/legal-review-column/move.md) · Move left and Move right, the keyboard way (decided).
 - **outside**: n/a, a move saves inside the app and sends nothing out.
 - **part-done**: [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md). Open question: A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see?
 - **read-cap**: n/a, a move reads one table's columns, at most 100 (legal-review-table.r.at-most-100-columns).
-- **same-time**: [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md). Open question: Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens?
+- **same-time**: [legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins](../part-10-review-tables/legal-review-column/move.md) · Two people change the same columns at once: the later save wins (decided).
 - **server-check**: [legal-review-column.move.r.the-order-is-the-same-for-everyone](../part-10-review-tables/legal-review-column/move.md) · One order of columns for everyone (decided).
 - **time**: n/a, a move takes effect when the header is dropped or the menu item picked.
 - **who-may**: [legal-review-column.move.r.the-order-is-the-same-for-everyone](../part-10-review-tables/legal-review-column/move.md) · One order of columns for everyone (decided).
@@ -89,13 +95,13 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs](../part-10-review-tables/legal-review-reading/00-about.md) · A column changed while it is read: the reading finishes, then the re-run (decided).
 - [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - [legal-review-table.r.at-most-100-columns](../part-10-review-tables/legal-review-table/00-about.md) · At most 100 columns in a table (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md) (two-way door, open): A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see? If no answer: the column and Last updated save together or not at all; the reading starts only once the save has landed; on a lost answer the card or dialog stays open with its words, the screen looks for the column for 10 seconds, and a second press in that time adds nothing.
-- [q.legal-review-column-changed-while-read](../part-10-review-tables/legal-review-column/edit.md) (two-way door, open): A column is edited, renamed or moved while a reading of it still runs (it is being filled in, or a preview's 5 rows are read). What happens to that reading? If no answer: it goes on to its end with the prompt it started with; the re-run of an edit then waits its turn and reads the column again; a rename or a move changes only the header.
-- [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md) (two-way door, open): Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens? If no answer: the later save wins, and the other sees the change live; a change sent for a column already removed is refused and the person sees the table as it now is.
+- [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md) (two-way door, answered): Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens? If no answer: the later save wins, and the other sees the change live; a change sent for a column already removed is refused and the person sees the table as it now is.
 
 See also: [the legal-review-column page](../part-10-review-tables/legal-review-column/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -112,7 +112,7 @@ sources:
 ```
 
 #### legal-review-answer.verify-all.r.hidden-columns-and-verify-all · Verify all and the columns a person hid
-**When** a person who hid a column presses Verify all, **the system shall** take or leave that column's answers as q.legal-review-answer-verify-all-hidden-columns settles.
+**When** a person who hid a column presses Verify all, **the system shall** leave that column's answers as they are and verify only the answers shown in the panel, as the progress line and the review queue count only shown columns.
 
 ```rule
 id: legal-review-answer.verify-all.r.hidden-columns-and-verify-all
@@ -121,12 +121,13 @@ uses: [legal-review-view.f.hidden-columns, legal-review-answer.c.is-counted]
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-verify-all-hidden-columns]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-answer.verify-all.x.grace-verifies-pylons-row]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **One entry per shown column.** Closed: type icon, name, mark, and the whole answer; hovering it shows **Verify** and **Flag** (who may). Open (several can be open): Verify / Verified, Flag / Flagged, Fold; "
+  - pm:request-2026-11-30-review-tables.md "New one replaces"
 ```
 
 ## 3. Examples
@@ -142,7 +143,7 @@ given:
 when: Grace presses Verify all
 then:
   - Renewal date, Governing law and Notice period are Verified by Grace; Notice period's Needs review mark is gone
-  - Liability cap stays Flagged, Fees stays Not found and Not yet verified, Term keeps its two choices, Summary stays Verified by Matt; on the recommended option the hidden Change of control answer is left as it is
+  - Liability cap stays Flagged, Fees stays Not found and Not yet verified, Term keeps its two choices, Summary stays Verified by Matt; the hidden Change of control answer is left as it is
   - the message reads 3 answers verified. One answer has two possible answers; pick one first. with Undo
   - read back: Grace goes back to the table and reopens Pylon's document; the head still shows Verify all, since Fees can be verified one by one later; once she uses a Term choice and verifies Fees, the head reads All verified, and clicking it changes nothing
 proof: none
@@ -203,12 +204,12 @@ None: an answer has no part-way state, and no reach row names one (legal-review-
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-answer.verify-all.t.n-answers-verified | screen.review-document-view.verify-all | N answers verified. | N answers of this document were Not yet verified and are now Verified by this person; flagged, empty, unreadable and two-reading answers were left; Undo for 10 seconds puts back exactly those N | legal-review-answer.verify-all.r.verifies-every-answer-left-except | n/a: no code yet |
-| legal-review-answer.verify-all.t.two-possible-answers-pick-first | screen.review-document-view.verify-all | One answer has two possible answers; pick one first. | an answer with two readings was left Not yet verified; Use on one of them picks it and verifies it | legal-review-answer.verify-all.r.verifies-every-answer-left-except | n/a: no code yet |
+| legal-review-answer.verify-all.t.n-answers-verified | screen.review-document-view.verify-all | N answers verified. (1 answer verified. for one) | N answers of this document were Not yet verified and are now Verified by this person; flagged, empty, unreadable and two-reading answers were left; Undo for 10 seconds puts back exactly those N | legal-review-answer.verify-all.r.verifies-every-answer-left-except | n/a: no code yet |
+| legal-review-answer.verify-all.t.two-possible-answers-pick-first | screen.review-document-view.verify-all | One answer has two possible answers; pick one first. (N answers have two possible answers; pick one for each first. for two or more) | the answers with two readings were left Not yet verified; Use on one of them picks it and verifies it | legal-review-answer.verify-all.r.verifies-every-answer-left-except | n/a: no code yet |
 | legal-review-answer.verify-all.t.all-verified | screen.review-document-view.verify-all | All verified | no answer of this document is left for Verify all to take; the words are a state and do nothing when clicked | legal-review-answer.verify-all.r.all-verified-is-a-state-not-a-button | n/a: no code yet |
 
-The words for one answer verified, and for two or more answers with two readings, are open as
-q.legal-review-answer-verify-all-message-words.
+The words for one answer verified, and for two or more answers with two readings, are the PM's
+(q.legal-review-answer-verify-all-message-words, answered).
 
 ## 8. Open questions
 
@@ -235,8 +236,8 @@ default_if_no_answer: no: Verify all takes only the answers shown in the panel, 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "New one replaces": Hitansh Chandra, 2026-11-30, his answer for group 5 of the open-question groups, given for every question of the group (owner rule: a new filter from a progress-line button or the chat replaces the person's filter rules; the plain view has no wrap, sort, filter or hidden column and standard widths; Clear all empties the builder until Apply; a view is the person's own on any table they can open, archived included); for this question it means the recommended option: no: Verify all takes only the answers shown in the panel, as the progress line and the queue count only shown columns, carried into legal-review-answer.verify-all.r.hidden-columns-and-verify-all
 ```
 ```question
 id: q.legal-review-answer-verify-all-message-words
@@ -248,6 +249,6 @@ default_if_no_answer: 1 answer verified. and N answers have two possible answers
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Singular + skip line (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the message says 1 answer verified. for one, and N answers have two possible answers; pick one for each first. for two or more, carried into legal-review-answer.verify-all.t.n-answers-verified and legal-review-answer.verify-all.t.two-possible-answers-pick-first
 ```

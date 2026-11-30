@@ -269,8 +269,8 @@ leaves in part-1 (dec.2026-11-30.review-table-chat-lives-in-part-10); Clavia's r
 Which one runs when a Home job and a
 review-table path both fit the same words is chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit.
 
-#### chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit · When a Home job and a review-table path both fit, the Home job runs
-**If** a Legal person's message on Home fits one of Home's own chat jobs and also a review-table path (a summary of one contract, a draft to one counterparty), **then the system shall** run the Home job and not the review-table path.
+#### chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit · When a Home job and a review-table path both fit, Clavia takes the clear one or asks
+**If** a Legal person's message on Home fits one of Home's own chat jobs and also a review-table path (a summary of one contract, a draft to one counterparty), **then the system shall** have Clavia take the path that clearly fits the words and run only that one; **when** both fit and Clavia is unsure which the person wants, it asks on the question card which one, offering the Home job and the review-table path, and runs only the one picked.
 
 ```rule
 id: chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit
@@ -279,13 +279,14 @@ uses: [chat-thread.f.messages]
 cases: [scope]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.chat-thread-ask-a-home-job-and-a-review-table-path-both-fit]
-examples: [chat-thread.ask.x.a-summary-both-could-answer]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [chat-thread.ask.x.a-summary-both-could-answer, chat-thread.ask.x.both-fit-and-clavia-asks]
 proofs: []
 sources:
   - pm:request-2026-11-30-review-tables.md "Home keeps its other jobs; B2.1 adds the review-table paths"
+  - pm:request-2026-11-30-review-tables.md "It always depends on Clavia, it should always clarify when confused"
 ```
 
 #### chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box · In a template's chat, a typed message waits in the box with send off until the reply ends
@@ -751,8 +752,22 @@ given:
   - Grace is a Legal Senior on Home, and the Repository holds the Kestrel MSA
 when: Grace sends Summarise the Kestrel agreement
 then:
-  - the summary job of Home runs, and Clavia does not answer with the review-table summary of up to 3 documents
+  - the words name one agreement, which clearly fits Home's summary job: it runs, and Clavia does not answer with the review-table summary of up to 3 documents
   - read back: the chat holds one reply, the Home job's summary
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.both-fit-and-clavia-asks
+rules: [chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit]
+case: scope
+states: []
+given:
+  - Grace is a Legal Senior on Home, and the Repository holds the Kestrel MSA and two Kestrel order forms
+when: Grace sends Kestrel renewal terms
+then:
+  - the words fit both a Home job and a review-table path, and Clavia is unsure, so it asks on the question card which one she wants
+  - nothing else runs until she picks; then only the picked one runs
 proof: none
 ```
 
@@ -1050,8 +1065,8 @@ default_if_no_answer: the Home job runs, since Home keeps its jobs
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "It always depends on Clavia, it should always clarify when confused": Hitansh Chandra, 2026-11-30, his answer for group 11 of the open-question groups, given for every question of the group (owner rule: Clavia takes the path that clearly fits the words, and asks on the question card when it is unsure); for this question it means when the words clearly fit one path Clavia takes it; when they fit both and Clavia is unsure, it asks on the question card which one the person wants (the third option, asked only when unsure), carried into chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit
 ```
 
 ```question

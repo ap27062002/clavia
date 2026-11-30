@@ -115,7 +115,7 @@ sources:
 ```
 
 #### legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat · Which table start the send begins
-**When** the new chat's first message is sent, **the system shall** start the table start that fits what was sent: documents added, in the words or as chips, start legal-review-table.start-from-sent-documents (Start in chat with documents, and Start from the Repository, whose chosen documents become the rows); words only start legal-review-table.search-for-documents, which searches the Repository and asks with its card; a template chip, or a template named in the words ("use my NDA renewal template"), starts legal-review-table.start-from-a-template, whose columns come first; a template with documents does both, the template's columns first.
+**When** the new chat's first message is sent, **the system shall** start the table start that fits what was sent: documents added, in the words or as chips, start legal-review-table.start-from-sent-documents (Start in chat with documents, and Start from the Repository, whose chosen documents become the rows); words only start legal-review-table.search-for-documents, which searches the Repository and asks with its card; a template chip, or a template named in the words ("use my NDA renewal template"), starts legal-review-table.start-from-a-template, whose columns come first; a template with documents does both, the template's columns first; **if** that start is refused or fails, the chat stays with the first message, Clavia says I couldn't set up the table. with Try again, and the draft is cleared, since the message was sent.
 
 ```rule
 id: legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat
@@ -125,19 +125,20 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-create-page-send-stops-part-way]
+questions: []
 examples: [legal-review-chat.send-from-the-create-page.x.chips-only, legal-review-chat.send-from-the-create-page.x.words-and-files, legal-review-chat.send-from-the-create-page.x.words-only]
 sources:
   - pm:request-2026-11-30-review-tables.md "- Send opens a new chat (A9.2):"
   - pm:request-2026-11-30-review-tables.md "- A template named in the words ("
   - pm:request-2026-11-30-review-tables.md "- P11 A Create review table page (design coming): ask box "
+  - pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)"
 ```
 
 P11 of the decisions log has an older ask box text; the description's A9.1 ask box words are the later word and are
 the screens page's (screen.review-create-page.ask-box).
 
 #### legal-review-chat.send-from-the-create-page.r.typed-words-are-kept-as-a-draft · What was typed is kept as a draft until sent or cleared
-**When** the person leaves the Create page by its back link (screen.review-create-page.back) or the navigation without sending, **the system shall** keep what they typed as a draft for that person, and show it in the ask box the next time they open the Create page, until it is sent or cleared.
+**When** the person leaves the Create page by its back link (screen.review-create-page.back) or the navigation without sending, **the system shall** keep what they typed, with its chips, as a draft for that person in their browser, and show it in the ask box the next time they open the Create page, until it is sent or cleared; a chip whose template or document is gone by then is dropped from the draft.
 
 ```rule
 id: legal-review-chat.send-from-the-create-page.r.typed-words-are-kept-as-a-draft
@@ -145,16 +146,18 @@ ears: event
 uses: [chat-turn.f.text]
 cases: []
 states: []
-remembers: the typed words, for that person, until they are sent or cleared; where they are kept is q.legal-review-chat-create-page-draft-where-kept
+remembers: the typed words and chips, for that person, in their browser, until they are sent or cleared (legal-review-chat.send-from-the-create-page.r.typed-words-are-kept-as-a-draft)
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-create-page-draft-where-kept]
+questions: []
 examples: [legal-review-chat.send-from-the-create-page.x.grace-leaves-and-comes-back]
 sources:
   - pm:request-2026-11-30-review-tables.md "- The back link, or the navigation, leaves the page. Anything typed is kept as a draft for that person until sent or cleared."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
-Whether the chips are kept with the draft the request does not say; q.legal-review-chat-create-page-draft-where-kept
+The chips are kept with the draft, in the person's browser, and a chip whose template or document is gone is dropped:
+group 2's answer to q.legal-review-chat-create-page-draft-where-kept
 asks it with where.
 
 ## 3. Examples
@@ -260,9 +263,9 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | legal-review-chat.send-from-the-create-page.k.server-check | server-check | conv.review-table-chat.r.legal-people-only-non-legal-person |
 | legal-review-chat.send-from-the-create-page.k.time | time | legal-review-chat.send-from-the-create-page.r.typed-words-are-kept-as-a-draft |
 | legal-review-chat.send-from-the-create-page.k.empty-input | empty-input | legal-review-chat.send-from-the-create-page.r.send-is-on-with-text-or-a-chip |
-| legal-review-chat.send-from-the-create-page.k.deleted-link | deleted-link | q.legal-review-chat-create-page-draft-where-kept |
-| legal-review-chat.send-from-the-create-page.k.part-done | part-done | q.legal-review-chat-create-page-send-stops-part-way |
-| legal-review-chat.send-from-the-create-page.k.call-fails | call-fails | q.legal-review-chat-create-page-send-stops-part-way |
+| legal-review-chat.send-from-the-create-page.k.deleted-link | deleted-link | legal-review-chat.send-from-the-create-page.r.typed-words-are-kept-as-a-draft |
+| legal-review-chat.send-from-the-create-page.k.part-done | part-done | legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat |
+| legal-review-chat.send-from-the-create-page.k.call-fails | call-fails | legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat |
 | legal-review-chat.send-from-the-create-page.k.changed-while-open | changed-while-open | n/a: the Create page shows no table; a template or document chosen and changed by someone else meanwhile is read when the table start runs |
 | legal-review-chat.send-from-the-create-page.k.input-while-busy | input-while-busy | conv.review-table-chat.r.one-message-is-answered-at-a-time |
 | legal-review-chat.send-from-the-create-page.k.read-cap | read-cap | n/a: it reads only the chips' names; the documents are read by the table start, up to its 10,000 (conv.review-table-chat.r.clavia-never-hangs-limit-100-columns) |
@@ -288,8 +291,8 @@ default_if_no_answer: in the browser, for that person, words and chips; a chip w
 door: two-way
 level: edge
 who: [engineering, product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: in the browser, for that person, words and chips; a chip whose template or document is gone is dropped from the draft, carried into legal-review-chat.send-from-the-create-page.r.typed-words-are-kept-as-a-draft
 ```
 
 ```question
@@ -302,6 +305,6 @@ default_if_no_answer: the chat stays with the first message, Clavia says it coul
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 6 of the open-question groups, given for every question of the group (owner rule: as the start's answer: keep showing the work while it looks again briefly, keep what was made and offer Try again for the step that failed (or take away a half-made copy), end with one short error in place, keep the person's words, and never make a second copy on a retry); for this question it means the recommended option: the chat stays with the first message, Clavia says it couldn't set up the table and offers Try again; the draft is cleared, as the message was sent, carried into legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat
 ```

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Verified (Verified · click to unverify)" on Cell card (ours: the card's header tools, first, in Verify's place on a verified answer); "Verified" on Document view (ours: an open entry, in Verify's place on a verified answer); "Undo" on Review table messages (ours: the end of a message that offers it, for 10 seconds; Undo calls the act whose message it ends again, to take it back; a delete has none (legal-review-table.delete.r.there-is-no-undo)); the removed the verification kind on Answer history events; the Not yet verified — Clavia read it and no one has checked it kind on Statuses of a review-table cell.
 - **Where the code starts it:** `screen.review-cell-card.verified`, `screen.review-document-view.entry-verified`.
-- **Its own rules:** 4 (3 decided, 1 unknown).
+- **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -47,10 +47,10 @@ the same place on screen as Verify, shown in its pressed state, so it has its ow
 - Example legal-review-answer.unverify.x.matt-undoes-the-unverify: Given Matt has just removed Grace's verification of Pylon's Renewal date. When Matt presses Undo 5 seconds later. Then the answer is Verified again, by Grace on 26 Oct, not by Matt today; read back: Matt reopens the card; it shows Verified, and History names Grace as the one who verified it.
 
 #### legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify · The Needs review mark after an unverify
-**When** an answer that Clavia had marked Needs review is verified and then unverified, **the system shall** show or not show the mark again as q.legal-review-answer-unverify-and-needs-review settles; the answer is in the review queue only when it carries the mark (legal-review-answer.c.is-in-the-queue).
-- Status: unknown; open: q.legal-review-answer-unverify-and-needs-review.
+**When** an answer that Clavia had marked Needs review is verified and then unverified, **the system shall** not show the mark again, since a person has looked: the answer is Not yet verified with no Needs review mark; the answer is in the review queue only when it carries the mark (legal-review-answer.c.is-in-the-queue).
+- Status: decided.
 - Uses the test [legal-review-answer.c.is-in-the-queue](../part-10-review-tables/legal-review-answer/00-about.md) (in the review queue): the answer is counted (legal-review-answer.c.is-counted), and it is Needs review and not verified, or it is Flagged; for a Review person, it is also on a row assigned to them (legal-review-table.c.may-review-the-row)
-- Example legal-review-answer.unverify.x.the-mark-after-unverify: Given Clavia marked Brightline's Liability cap Needs review; Lena verified it, which ended the mark. When Matt removes the verification. Then on the recommended option, the answer is Not yet verified with no Needs review mark, and it is not in the review queue; read back: Matt opens review mode; Brightline's Liability cap is not in the queue.
+- Example legal-review-answer.unverify.x.the-mark-after-unverify: Given Clavia marked Brightline's Liability cap Needs review; Lena verified it, which ended the mark. When Matt removes the verification. Then the answer is Not yet verified with no Needs review mark, and it is not in the review queue; read back: Matt opens review mode; Brightline's Liability cap is not in the queue.
 
 ## 3. What happens to linked things
 
@@ -81,12 +81,12 @@ History types it writes, and the triggers that listen to them:
 
 - **changed-while-open**: [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - **copy**: n/a, an unverify copies nothing, and a duplicated table copies no verifications (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments).
-- **deleted-link**: [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (unknown; open: q.legal-review-answer-an-act-on-a-removed-answer).
+- **deleted-link**: [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (decided).
 - **empty-input**: n/a, it takes no input; it acts on the Verified answer it is pressed on, and Verified shows only on a Verified answer.
 - **outside**: n/a, it changes one answer in the app; nothing is sent and no one is notified, the person who verified it included.
 - **read-cap**: n/a, it reads one answer and its one row, to know who may act; no list of rows is read.
 - **read-only**: [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
-- **same-time**: [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (unknown; open: q.legal-review-answer-two-review-acts-at-once).
+- **same-time**: [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (decided).
 - **server-check**: [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
 - **time**: [legal-review-answer.unverify.r.undo-verifies-it-again](../part-10-review-tables/legal-review-answer/unverify.md) · Undo puts the verification back (decided).
 - **who-may**: [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
@@ -101,14 +101,12 @@ History types it writes, and the triggers that listen to them:
 
 - [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - [legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments](../part-10-review-tables/legal-review-table/duplicate.md) · Nothing of the review is copied (decided).
-- [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (unknown; open: q.legal-review-answer-an-act-on-a-removed-answer).
+- [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (decided).
 - [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
-- [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (unknown; open: q.legal-review-answer-two-review-acts-at-once).
+- [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-answer-an-act-on-a-removed-answer](../part-10-review-tables/legal-review-answer/00-about.md) (two-way door, open): A person presses Verify, Flag, Edit or another review act on an answer just as someone else removes its row or column, or deletes the table. What happens to the act? If no answer: it is refused and nothing is written; the row or column leaves the person's screen live and an open card closes.
-- [q.legal-review-answer-two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) (two-way door, open): Two people act on the same answer a moment apart, for example one presses Verify and the other Flag, or both press Verify. Which act stands, and what does History show? If no answer: the later act stands, as for two edits; each act writes its own History line; the earlier person's card changes live to the new state.
-- [q.legal-review-answer-unverify-and-needs-review](../part-10-review-tables/legal-review-answer/unverify.md) (two-way door, open): Clavia marked an answer Needs review; a person verified it, which ended the mark; then someone removes the verification. Does the Needs review mark come back, putting the answer in the review queue again? If no answer: no: the mark stays ended, since a person has looked; the answer is Not yet verified with no mark.
+- [q.legal-review-answer-unverify-and-needs-review](../part-10-review-tables/legal-review-answer/unverify.md) (two-way door, answered): Clavia marked an answer Needs review; a person verified it, which ended the mark; then someone removes the verification. Does the Needs review mark come back, putting the answer in the review queue again? If no answer: no: the mark stays ended, since a person has looked; the answer is Not yet verified with no mark.
 
 See also: [the legal-review-answer page](../part-10-review-tables/legal-review-answer/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

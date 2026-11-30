@@ -285,6 +285,6 @@ row whose file had no text, and a cell holding two readings.
 | legal-review-answer.verify.t.everything-has-been-reviewed | screen.review-document-view.entry-verify | Everything has been reviewed. | no answer is left in this person's queue (legal-review-answer.c.is-in-the-queue), so Previous and Next turn off; Done goes back to the table | legal-review-answer.verify.r.in-review-mode-verify-moves-on | n/a: no code yet |
 
 ## 8. Open questions
-None on this page. Two acts at once, an act on a removed answer and what an Undo writes in History are open on
-legal-review-answer/00-about.md (q.legal-review-answer-two-review-acts-at-once,
-q.legal-review-answer-an-act-on-a-removed-answer, q.legal-review-answer-what-undo-writes-in-history).
+None on this page. Two acts at once, an act on a removed answer and what an Undo writes in History are rules on
+legal-review-answer/00-about.md (legal-review-answer.r.two-review-acts-at-once,
+legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing, legal-review-answer.r.what-an-undo-writes-in-history).

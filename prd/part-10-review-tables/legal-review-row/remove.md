@@ -8,7 +8,7 @@ feature: feat.review-table-documents.scope.remove-rows
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-remove-rows-dialog.remove]
 started_by: []
-touches: [legal-review-answer.l.row, legal-review-reading.l.rows, legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-row.l.watched-folder, legal-review-row.l.assignee, legal-review-row.l.added-by]
+touches: [legal-review-answer.l.row, legal-review-reading.l.rows, legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-row.l.watched-folder, legal-review-row.l.assignee]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -124,12 +124,13 @@ uses: [legal-review-row.f.folder-item, legal-review-watched-folder.f.new-files, 
 cases: []
 states: [legal-review-watched-folder.s.watching]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-a-removed-watched-file]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.remove.x.a-folder-file-is-removed]
 sources:
   - pm:request-2026-11-30-review-tables.md "**New file** in the folder: counts towards **"
+  - pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)"
 ```
 
 #### legal-review-row.remove.r.a-row-removed-while-someone-works-on-it · A row removed while someone has it open
@@ -142,12 +143,13 @@ uses: [legal-review-answer.f.row, legal-review-table.r.changes-by-others-show-li
 cases: [same-time, changed-while-open]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-removed-while-open]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.remove.x.nina-is-editing]
 sources:
   - pm:request-2026-11-30-review-tables.md "Changes by others — answers read, edited, verified, flagged; comments; columns and documents added or removed; assignments; sharing — show **live**, without reloading."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 ## 3. Examples
@@ -243,12 +245,11 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-review-row.remove~legal-review-answer.l.row | legal-review-answer.l.row | cascade | every answer of the row goes with it, with its comments and history; Undo within 10 seconds puts them back | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove~legal-review-reading.l.rows | legal-review-reading.l.rows | unknown | a reading running or waiting over the row: whether it skips the row or stops is the question | q.legal-review-reading-a-column-or-row-goes-while-read | unknown | see q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-row.remove~legal-review-reading.l.rows | legal-review-reading.l.rows | clear | a reading running or waiting over the row leaves its cells out, its total drops, and it goes on with the rest | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | decided | pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)" |
 | legal-review-row.remove~legal-review-row.l.table | legal-review-row.l.table | keep | the table stays, with its other rows and its columns; its Last updated moves | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
 | legal-review-row.remove~legal-review-row.l.repository-document | legal-review-row.l.repository-document | keep | the Repository document stays in the Repository, untouched | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | the watched folder and its file stay; the folder is still watched; whether the file then counts as new is q.legal-review-row-a-removed-watched-file | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
+| legal-review-row.remove~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | the watched folder and its file stay; the folder is still watched; the file does not count as new again, only a new version of it counts, as M changed (legal-review-row.remove.r.a-removed-watched-file-is-not-new-again) | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
 | legal-review-row.remove~legal-review-row.l.assignee | legal-review-row.l.assignee | keep | the assignee's user record is not touched; they no longer have the row to review | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove~legal-review-row.l.added-by | legal-review-row.l.added-by | keep | the user record of who added the row is not touched | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
@@ -291,8 +292,8 @@ default_if_no_answer: no: the table remembers it was removed; only a new version
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 9 of the open-question groups, given for every question of the group (owner rule: a watched folder counts only what could become a row, the PDF, DOC and DOCX files directly in it, once each; the table remembers each file's row through removal, return and pauses, and catches up once on Restore; a gone folder changes nothing already in the table); for this question it means the recommended option: no: the table remembers it was removed; only a new version of it counts, as M changed, carried into legal-review-row.remove.r.a-removed-watched-file-is-not-new-again
 ```
 
 ```question
@@ -305,6 +306,6 @@ default_if_no_answer: their card or edit closes as the row goes, live, and their
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: their card or edit closes as the row goes, live, and their later save or remove is refused with no copy made, carried into legal-review-row.remove.r.a-row-removed-while-someone-works-on-it
 ```

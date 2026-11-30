@@ -55,7 +55,7 @@ The request gives a Reject no message and no Undo; a dropped reading comes back 
 legal-review-answer.reject-rerun.r.no-message-after-a-reject.
 
 #### legal-review-answer.reject-rerun.r.no-message-after-a-reject · A Reject shows no message
-**When** a Reject is done, **the system shall** show no message and offer no Undo, as q.legal-review-answer-reject-message settles.
+**When** a Reject is done, **the system shall** show no message and offer no Undo: the reading is gone, and another re-run reads it again.
 
 ```rule
 id: legal-review-answer.reject-rerun.r.no-message-after-a-reject
@@ -64,12 +64,13 @@ uses: [legal-review-answer.f.waiting-reading]
 cases: [time]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-reject-message]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-answer.reject-rerun.x.grace-keeps-1-mar]
 sources:
   - pm:request-2026-11-30-review-tables.md " with Undo follows. **Reject**: the answer stays; the new reading is dropped."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 ## 3. Examples
@@ -83,7 +84,7 @@ given:
   - Pylon MSA's Renewal date reads 1 Mar 2027, Verified by Grace; a re-run's 1 Apr 2027 waits under it
 when: Grace presses Reject on its entry in the document view
 then:
-  - the answer still reads 1 Mar 2027, Verified by Grace; Accept, Reject and 1 Apr 2027 are gone; on the recommended option no message shows
+  - the answer still reads 1 Mar 2027, Verified by Grace; Accept, Reject and 1 Apr 2027 are gone; no message shows
   - read back: Matt reloads the table and opens the card; it shows 1 Mar 2027 with no waiting reading, and History's newest line reads Grace kept 1 Mar 2027 over the re-run 1 Apr 2027
 proof: none
 ```
@@ -126,6 +127,6 @@ default_if_no_answer: no message and no Undo; the reading is gone, and another r
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: no message and no Undo; the reading is gone, and another re-run reads it again, carried into legal-review-answer.reject-rerun.r.no-message-after-a-reject
 ```

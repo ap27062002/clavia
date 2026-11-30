@@ -17,7 +17,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Where the code starts it:** `screen.review-remove-column-dialog.remove`.
 - **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 15 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-review-answer.l.column → cascade; legal-review-column.l.mentions → clear; legal-review-reading.l.columns → unknown; legal-review-view.l.filter-columns → unknown; legal-review-view.l.hidden-columns → unknown; legal-review-view.l.sort-column → unknown; legal-review-view.l.width-columns → unknown; legal-review-answer.l.column → cascade; legal-review-column.l.mentions → clear; legal-review-reading.l.columns → unknown; legal-review-view.l.filter-columns → unknown; legal-review-view.l.hidden-columns → unknown; legal-review-view.l.sort-column → unknown; legal-review-view.l.width-columns → unknown. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** legal-review-answer.l.column → cascade; legal-review-column.l.mentions → clear; legal-review-reading.l.columns → clear; legal-review-view.l.filter-columns → clear; legal-review-view.l.hidden-columns → clear; legal-review-view.l.sort-column → clear; legal-review-view.l.width-columns → clear; legal-review-answer.l.column → cascade; legal-review-column.l.mentions → clear; legal-review-reading.l.columns → clear; legal-review-view.l.filter-columns → clear; legal-review-view.l.hidden-columns → clear; legal-review-view.l.sort-column → clear; legal-review-view.l.width-columns → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -46,9 +46,9 @@ instead (legal-review-column.discard-preview). Nothing of it is built (`ours: no
 - Example legal-review-column.remove.x.removing-notice-period: Given Notice deadline's prompt is "The last day to give notice: @Renewal date minus @Notice period."; its 54 answers are read. When Grace removes Notice period. Then the ask added "Notice deadline uses this column in its prompt. Its answers stay as they are, and the mention becomes plain text."; Notice deadline's prompt reads "@Renewal date minus Notice period", with Notice period as plain words, and its 54 answers are not read again; read back: Grace opens Edit column on Notice deadline; it mentions only Renewal date.
 
 #### legal-review-column.remove.r.undo-puts-the-column-back · Undo puts the column back with its answers
-**When** a person presses **Undo** on legal-review-column.remove.t.removed within its 10 seconds (legal-review-table.r.undo-stays-10-seconds), **the system shall** put the column back in its place with all its answers as they were, their review states, history and comments with them.
-- Status: decided; open: q.legal-review-column-undo-and-the-mentions.
-- Example legal-review-column.remove.x.grace-undoes: Given Grace has just removed Audit rights, whose 9 verified answers had comments. When she presses Undo 4 seconds later. Then Audit rights is back in its place with its 54 answers, the 9 still verified, with their comments and history; read back: Matt reloads the table; Audit rights is there as it was.
+**When** a person presses **Undo** on legal-review-column.remove.t.removed within its 10 seconds (legal-review-table.r.undo-stays-10-seconds), **the system shall** put the column back in its place with all its answers as they were, their review states, history and comments with them, and turn the plain text that the remove left in other columns' prompts back into mentions of it; a column removed and later added again under the same name is a new column, and that plain text stays plain.
+- Status: decided.
+- Example legal-review-column.remove.x.grace-undoes: Given Grace has just removed Audit rights, whose 9 verified answers had comments; the prompt of Audit scope mentioned @Audit rights and now reads Audit rights as plain text. When she presses Undo 4 seconds later. Then Audit rights is back in its place with its 54 answers, the 9 still verified, with their comments and history; Audit scope's prompt mentions @Audit rights again; had she instead added a new Audit rights column a minute later, Audit scope's prompt would keep the plain text; read back: Matt reloads the table; Audit rights is there as it was.
 
 ## 3. What happens to linked things
 
@@ -58,16 +58,16 @@ instead (legal-review-column.discard-preview). Nothing of it is built (`ours: no
   - Rule [legal-review-column.remove.r.asks-first-and-says-what-goes](../part-10-review-tables/legal-review-column/remove.md) · Remove asks first and says what goes (its words are above).
 - **legal-review-column.l.mentions** (legal-review-column → legal-review-column): **clear**. Each column that mentions the removed one keeps its name as plain text; its answers stay.
   - Rule [legal-review-column.remove.r.a-mention-becomes-plain-text](../part-10-review-tables/legal-review-column/remove.md) · A mention of a removed column becomes plain text (its words are above).
-- **legal-review-reading.l.columns** (legal-review-reading → legal-review-column): **unknown**. A reading that waits or runs with the column still to read.
-  - Not decided: [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md). Open question: A column or a row a reading has not finished is removed while the reading runs. What happens to the reading?
-- **legal-review-view.l.filter-columns** (legal-review-view → legal-review-column): **unknown**. A person's filter rule on the removed column.
-  - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
-- **legal-review-view.l.hidden-columns** (legal-review-view → legal-review-column): **unknown**. A person who hid the removed column, and their count of hidden columns.
-  - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
-- **legal-review-view.l.sort-column** (legal-review-view → legal-review-column): **unknown**. A person sorted by the removed column.
-  - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
-- **legal-review-view.l.width-columns** (legal-review-view → legal-review-column): **unknown**. A width a person kept for the removed column.
-  - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
+- **legal-review-reading.l.columns** (legal-review-reading → legal-review-column): **clear**. A reading that waits or runs with the column still to read drops the column's cells, its total drops, and the rest goes on.
+  - Rule [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading](../part-10-review-tables/legal-review-reading/00-about.md) (decided): **When** a column or a row whose cells a running or waiting reading has not finished is removed, **the system shall** take those cells out of the reading, so its total drops, and let the reading go on with the rest; it never writes an answer to a removed column or row.
+- **legal-review-view.l.filter-columns** (legal-review-view → legal-review-column): **clear**. A person's filter rule on the removed column.
+  - Rule [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) (decided): **When** a column is removed, or a preview column discarded, **the system shall** take it out of every person's view of the table: its width and hidden mark go, a sort on it is cleared back to the table's own order, and each filter rule on it is dropped.
+- **legal-review-view.l.hidden-columns** (legal-review-view → legal-review-column): **clear**. A person who hid the removed column, and their count of hidden columns.
+  - Rule [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) · A removed column leaves every view (its words are above).
+- **legal-review-view.l.sort-column** (legal-review-view → legal-review-column): **clear**. A person sorted by the removed column.
+  - Rule [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) · A removed column leaves every view (its words are above).
+- **legal-review-view.l.width-columns** (legal-review-view → legal-review-column): **clear**. A width a person kept for the removed column.
+  - Rule [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) · A removed column leaves every view (its words are above).
 
 ### Things that point at this legal-review-column, when it is deleted
 
@@ -78,16 +78,16 @@ Each answer lives on the link row of the thing that stores the id. A cascade tak
   - **legal-review-comment.l.answer** (legal-review-comment stores it at planned answer id on the thread): n/a, an answer is never deleted on its own; it goes with its row or column, and its threads go with it (legal-review-answer.keep.with-its-row-and-column).
 - **legal-review-column.l.mentions** (legal-review-column stores it at `mentionedColumns[]`): **clear**. Home: [legal-review-column.l.mentions](../part-10-review-tables/legal-review-column/00-about.md).
   - Rule [legal-review-column.remove.r.a-mention-becomes-plain-text](../part-10-review-tables/legal-review-column/remove.md) · A mention of a removed column becomes plain text (its words are above).
-- **legal-review-reading.l.columns** (legal-review-reading stores it at planned `columns[]` column ids): **unknown**. Home: [legal-review-reading.l.columns](../part-10-review-tables/legal-review-reading/00-about.md).
-  - Not decided: [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md). Open question: A column or a row a reading has not finished is removed while the reading runs. What happens to the reading?
-- **legal-review-view.l.filter-columns** (legal-review-view stores it at `filters[].field`): **unknown**. Home: [legal-review-view.l.filter-columns](../part-10-review-tables/legal-review-view/00-about.md).
-  - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
-- **legal-review-view.l.hidden-columns** (legal-review-view stores it at `hiddenColumns[]`): **unknown**. Home: [legal-review-view.l.hidden-columns](../part-10-review-tables/legal-review-view/00-about.md).
-  - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
-- **legal-review-view.l.sort-column** (legal-review-view stores it at `sort.column`): **unknown**. Home: [legal-review-view.l.sort-column](../part-10-review-tables/legal-review-view/00-about.md).
-  - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
-- **legal-review-view.l.width-columns** (legal-review-view stores it at `widths` keys): **unknown**. Home: [legal-review-view.l.width-columns](../part-10-review-tables/legal-review-view/00-about.md).
-  - Not decided: [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md). Open question: A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views?
+- **legal-review-reading.l.columns** (legal-review-reading stores it at planned `columns[]` column ids): **clear**. Home: [legal-review-reading.l.columns](../part-10-review-tables/legal-review-reading/00-about.md).
+  - Rule [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading](../part-10-review-tables/legal-review-reading/00-about.md) · A removed column or row leaves the reading (its words are above).
+- **legal-review-view.l.filter-columns** (legal-review-view stores it at `filters[].field`): **clear**. Home: [legal-review-view.l.filter-columns](../part-10-review-tables/legal-review-view/00-about.md).
+  - Rule [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) · A removed column leaves every view (its words are above).
+- **legal-review-view.l.hidden-columns** (legal-review-view stores it at `hiddenColumns[]`): **clear**. Home: [legal-review-view.l.hidden-columns](../part-10-review-tables/legal-review-view/00-about.md).
+  - Rule [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) · A removed column leaves every view (its words are above).
+- **legal-review-view.l.sort-column** (legal-review-view stores it at `sort.column`): **clear**. Home: [legal-review-view.l.sort-column](../part-10-review-tables/legal-review-view/00-about.md).
+  - Rule [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) · A removed column leaves every view (its words are above).
+- **legal-review-view.l.width-columns** (legal-review-view stores it at `widths` keys): **clear**. Home: [legal-review-view.l.width-columns](../part-10-review-tables/legal-review-view/00-about.md).
+  - Rule [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) · A removed column leaves every view (its words are above).
 
 ## 4. People part way through
 
@@ -114,13 +114,13 @@ None: no history rule names this action.
 - **copy**: n/a, a remove copies nothing; a template saved earlier keeps its own copy of the column.
 - **deleted-link**: [legal-review-column.remove.r.a-mention-becomes-plain-text](../part-10-review-tables/legal-review-column/remove.md) · A mention of a removed column becomes plain text (decided).
 - **empty-input**: n/a, a remove takes no input; it acts on the column whose menu was opened.
-- **numeric-range**: [legal-review-column.remove.r.undo-puts-the-column-back](../part-10-review-tables/legal-review-column/remove.md) · Undo puts the column back with its answers (decided; open: q.legal-review-column-undo-and-the-mentions).
+- **numeric-range**: [legal-review-column.remove.r.undo-puts-the-column-back](../part-10-review-tables/legal-review-column/remove.md) · Undo puts the column back with its answers (decided).
 - **outside**: n/a, a remove changes only the table and sends nothing out.
 - **part-done**: [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md). Open question: A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see?
 - **read-cap**: n/a, a remove reads one column's answers and the table's other columns, at most 10,000 rows (legal-review-table.r.at-most-10000-documents).
-- **same-time**: [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md). Open question: Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens?
+- **same-time**: [legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins](../part-10-review-tables/legal-review-column/move.md) · Two people change the same columns at once: the later save wins (decided).
 - **server-check**: [legal-review-column.remove.r.asks-first-and-says-what-goes](../part-10-review-tables/legal-review-column/remove.md) · Remove asks first and says what goes (decided).
-- **time**: [legal-review-column.remove.r.undo-puts-the-column-back](../part-10-review-tables/legal-review-column/remove.md) · Undo puts the column back with its answers (decided; open: q.legal-review-column-undo-and-the-mentions).
+- **time**: [legal-review-column.remove.r.undo-puts-the-column-back](../part-10-review-tables/legal-review-column/remove.md) · Undo puts the column back with its answers (decided).
 - **who-may**: [legal-review-column.remove.r.asks-first-and-says-what-goes](../part-10-review-tables/legal-review-column/remove.md) · Remove asks first and says what goes (decided).
 
 ## 8. Where the screen says something else
@@ -129,15 +129,15 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading](../part-10-review-tables/legal-review-reading/00-about.md) · A removed column or row leaves the reading (decided).
+- [legal-review-view.r.a-removed-column-leaves-every-view](../part-10-review-tables/legal-review-view/00-about.md) · A removed column leaves every view (decided).
 - [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - [legal-review-table.r.at-most-10000-documents](../part-10-review-tables/legal-review-table/00-about.md) · At most 10,000 documents in a table (decided).
+- [legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins](../part-10-review-tables/legal-review-column/move.md) · Two people change the same columns at once: the later save wins (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md) (two-way door, open): A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see? If no answer: the column and Last updated save together or not at all; the reading starts only once the save has landed; on a lost answer the card or dialog stays open with its words, the screen looks for the column for 10 seconds, and a second press in that time adds nothing.
-- [q.legal-review-column-undo-and-the-mentions](../part-10-review-tables/legal-review-column/remove.md) (two-way door, open): A removed column was mentioned by other columns, whose mentions turned to plain text. Does Undo turn them back into mentions? If no answer: yes: Undo puts the prompts back as they were, mentions included.
-- [q.legal-review-reading-a-column-or-row-goes-while-read](../part-10-review-tables/legal-review-reading/00-about.md) (two-way door, open): A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? If no answer: the removed cells leave the reading and its total drops; the rest goes on.
-- [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md) (two-way door, open): Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens? If no answer: the later save wins, and the other sees the change live; a change sent for a column already removed is refused and the person sees the table as it now is.
-- [q.legal-review-view-a-removed-column](../part-10-review-tables/legal-review-view/00-about.md) (two-way door, open): A column is removed (or a preview discarded) while some people have it resized, hidden, sorted on or in a filter. What happens to their views? If no answer: the column leaves every view: its width and hidden mark go, a sort on it is cleared back to the table's own order, and filter rules on it are dropped.
+- [q.legal-review-column-undo-and-the-mentions](../part-10-review-tables/legal-review-column/remove.md) (two-way door, answered): A removed column was mentioned by other columns, whose mentions turned to plain text. Does Undo turn them back into mentions? If no answer: yes: Undo puts the prompts back as they were, mentions included.
 
 See also: [the legal-review-column page](../part-10-review-tables/legal-review-column/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

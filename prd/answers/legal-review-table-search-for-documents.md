@@ -49,7 +49,7 @@ The removed page legal-review-table.start-from-a-search keeps what the whole pag
 - Example legal-review-table.search-for-documents.x.brightline-by-one-word: Given the Repository's counterparties include Brightline Hosting, Kestrel Freight and Kestrel Foods. When Grace sends "Brightline contracts", and then "Kestrel contracts". Then the first finds Brightline Hosting's 3 documents ("I found 3 documents with Brightline Hosting."); "Kestrel" starts two names, so it is not read as one counterparty; read back: Grace picks Use these documents for Brightline; the table "Brightline Hosting contracts" lists 3 rows.
 
 #### legal-review-table.search-for-documents.r.date-window-words-renewing-expiring-ending · How a date window is read
-**When** the words are about renewing, expiring, ending or being due, **the system shall** read a date window from them ("in the next 90 days", "within 6 months", "between January and June 2027", "in March", "next year", "this year", "in 2027", "next month", "next quarter", and "soon" as 90 days), and shall read "renewals" or "expiring" with no window as the next 90 days and say so in the reply.
+**When** the words are about renewing, expiring, ending or being due, **the system shall** read a date window from them ("in the next 90 days", "within 6 months", "between January and June 2027", "in March", "next year", "this year", "in 2027", "next month", "next quarter", and "soon" as 90 days), and shall read "renewals" or "expiring" with no window as the next 90 days and say so in the reply; a window counts from the asker's own day in their time zone, and a quarter is a calendar quarter.
 - Status: decided.
 - Example legal-review-table.search-for-documents.x.msas-renewing-in-90-days: Given Grace, a Legal Senior, is on Home; the Repository holds 59 signed MSAs, 7 of them renewing in the next 90 days, one of which ends without renewing. When she sends "Which MSAs renew in the next 90 days?". Then the chat is named "MSAs renewing in the next 90 days"; Clavia says "I found 7 signed master agreements that end or renew in the next 90 days." and "Sorted them by renewal date, soonest first."; the card asks "Put these documents in a review table?", showing "7 documents" and "Repository", with Use these documents (Recommended) selected; she presses Enter: the table "MSAs renewing in the next 90 days" opens beside the chat with 7 rows, soonest renewal first; Grace owns it and it is Active; read back: Grace opens Review Tables; the table is listed with Documents 7 and Owner Grace (You).
 - Example legal-review-table.search-for-documents.x.renewals-with-no-window: Given today is 30 Nov 2026 for Grace. When she sends "show me supplier renewals". Then the search covers 30 Nov 2026 to 28 Feb 2027, the next 90 days; the reply says it looked at the next 90 days; read back: Grace picks Use these documents; every row's renewal falls before 1 Mar 2027.
@@ -115,7 +115,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, a search makes no table; copying a table is legal-review-table.duplicate.
-- **deleted-link**: [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided; open: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading).
+- **deleted-link**: [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided).
 - **empty-input**: [legal-review-table.search-for-documents.r.nothing-found](../part-10-review-tables/legal-review-table/search-for-documents.md) · Nothing found: Clavia says so and asks for documents (decided).
 - **only-what-they-may-open**: [legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · The picker lists only what the person may open (decided).
 - **outside**: n/a, a search only reads (the Repository, or a named folder through the company connection) and sends or changes nothing outside the app.
@@ -133,7 +133,7 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided; open: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading).
+- [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided).
 - [legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open](../part-10-review-tables/legal-review-row/add-from-the-repository.md) · The picker lists only what the person may open (decided).
 - [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - [legal-review-table.r.the-server-checks-every-action](../part-10-review-tables/legal-review-table/00-about.md) · The server checks every action (decided).
@@ -141,7 +141,6 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading](../part-10-review-tables/legal-review-row/00-about.md) (two-way door, open): A row's Repository document was deleted or erased, so the row has no file left to read. A new column is added, or a column is re-run, over the table. What does the reading do with that row? If no answer: it skips the row: its kept answers stay as they are, and a new column's cell on it stays empty with No longer in the Repository on the row.
-- [q.legal-review-table-search-window-day](../part-10-review-tables/legal-review-table/search-for-documents.md) (two-way door, open): A date window ("in the next 90 days", "next quarter") starts from today. Whose today, and which quarter? If no answer: the person's own day in their time zone, and calendar quarters.
+- [q.legal-review-table-search-window-day](../part-10-review-tables/legal-review-table/search-for-documents.md) (two-way door, answered): A date window ("in the next 90 days", "next quarter") starts from today. Whose today, and which quarter? If no answer: the person's own day in their time zone, and calendar quarters.
 
 See also: [the legal-review-table page](../part-10-review-tables/legal-review-table/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -136,8 +136,8 @@ the notice; legal-review-row.unassign.t.unassigned-n-of-your-rows follows the as
 as the assignment notice does; an unassign is not a digest line. It holds whatever starts the unassign: a Review
 person removed from the table (legal-review-table.share.r.removing-a-review-person-unassigns-their-rows) is told
 of the rows taken back, though the removal itself tells them nothing; the link then shows the table's own message
-(legal-review-table.r.losing-access-closes-the-table-with-its-message). Whether the Undo of the unassign also takes back
-the notice follows the assign's own open question (q.legal-review-row-assign-undo).
+(legal-review-table.r.losing-access-closes-the-table-with-its-message). An Undo of the unassign leaves the notice already
+sent, as an assign's Undo does (legal-review-row.assign.r.undo-gives-the-rows-back, q.legal-review-row-assign-undo).
 
 ## 3. Examples
 

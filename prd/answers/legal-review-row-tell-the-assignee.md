@@ -40,7 +40,7 @@ Whether a person's notification switches cover these notices is open
 #### legal-review-row.tell-the-assignee.r.the-link-opens-the-table-at-their-rows · The notice's link opens the table filtered to their rows
 **When** the person opens the notice's link, from the app, the digest or the email, **the system shall** open the table showing only the rows assigned to them, as the filter Assigned to: Me does (legal-review-view.filter.r.assigned-to-me-is-a-filter), for as long as they may see the table.
 - Status: decided.
-- Uses the test [legal-review-table.c.may-see](../part-10-review-tables/legal-review-table/00-about.md) (may see the table and open it): the person is on the Legal side and one of these holds: legal-review-table.c.is-owner; legal-review-table.c.is-legal-admin; they, or a Legal team they are in, are an item of legal-review-table.f.people with any role; or legal-review-table.f.general-access is everyone-in-legal (as View). While the table is Archived, only the owner and Legal Admins may see it (legal-review-table.r.archived-tables-only-for-owner-and-legal-admins)
+- Uses the test [legal-review-table.c.may-see](../part-10-review-tables/legal-review-table/00-about.md) (may see the table and open it): the person is on the Legal side and one of these holds: legal-review-table.c.is-owner; legal-review-table.c.is-legal-admin; they are an item of legal-review-table.f.people with any role; or legal-review-table.f.general-access is everyone-in-legal (as View). While the table is Archived, only the owner and Legal Admins may see it (legal-review-table.r.archived-tables-only-for-owner-and-legal-admins)
 - Example legal-review-row.tell-the-assignee.x.nina-is-told-three-ways: Given Nina has Review on "Supplier renewals"; her notification switches are on. When Grace assigns 4 rows to her at 14:05. Then Nina's bell shows "Grace Lee assigned you 4 rows in Supplier renewals." at once, and the same email reaches her straight away; her next daily digest lists them in its review-table section, after her requests; neither holds a document's words or an answer; Matt, also on the table, is told nothing; read back: Nina clicks the email's link and the table opens showing only her 4 rows.
 - Example legal-review-row.tell-the-assignee.x.the-table-was-archived: Given Nina was told of 4 rows on Monday; on Tuesday Grace archives the table. When Nina opens Monday's email link. Then she sees "This review table is archived." and not the table; read back: Grace, the owner, opens the same link and sees the table read only.
 
@@ -100,7 +100,7 @@ None: no history rule names this action.
 - **read-cap**: n/a, it reads only the one table, for its name and link.
 - **same-time**: [legal-review-row.tell-the-assignee.r.each-assign-tells-once](../part-10-review-tables/legal-review-row/tell-the-assignee.md) · Each assign tells the person once (decided).
 - **server-check**: [legal-review-row.assign.r.owner-edit-legal-admins-assign-review](../part-10-review-tables/legal-review-row/assign.md) · Only the owner, Edit and Legal Admins assign (decided).
-- **time**: [q.legal-review-row-assign-undo](../part-10-review-tables/legal-review-row/assign.md). Open question: An assign is undone within its 10 seconds. Does Undo also take back the Review the assign gave, and the notice already sent?
+- **time**: [legal-review-row.assign.r.undo-gives-the-rows-back](../part-10-review-tables/legal-review-row/assign.md) · Undo gives the rows back to who had them (decided).
 - **who-may**: n/a, no person starts it; it runs after an assign, which checks who may assign (legal-review-row.assign.r.owner-edit-legal-admins-assign-review).
 - **who-receives**: [legal-review-row.tell-the-assignee.r.in-the-app-at-once-in-the-digest-and-by-email](../part-10-review-tables/legal-review-row/tell-the-assignee.md) · The assignee is told in the app at once, in the digest, and by email (decided).
 
@@ -111,12 +111,12 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-review-row.assign.r.owner-edit-legal-admins-assign-review](../part-10-review-tables/legal-review-row/assign.md) · Only the owner, Edit and Legal Admins assign (decided).
+- [legal-review-row.assign.r.undo-gives-the-rows-back](../part-10-review-tables/legal-review-row/assign.md) · Undo gives the rows back to who had them (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-notices-and-the-switches](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, open): Do a person's notification switches cover review-table notices (assignment, mention, share)? If no answer: wait.
 - [q.legal-review-row-assign-notices-at-once](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, answered): A person is given rows by two assigns close together, or one assign's call is sent twice. How many notices and emails do they get? If no answer: wait.
 - [q.legal-review-row-assigning-yourself](../part-10-review-tables/legal-review-row/tell-the-assignee.md) (one-way door, answered): A person assigns rows to themselves. Are they sent the notice, the email and the digest line? If no answer: wait.
-- [q.legal-review-row-assign-undo](../part-10-review-tables/legal-review-row/assign.md) (two-way door, open): An assign is undone within its 10 seconds. Does Undo also take back the Review the assign gave, and the notice already sent? If no answer: the rows go back to who had them, the Review given is taken back, and the History says so; the email already sent stays sent.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

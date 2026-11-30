@@ -45,4 +45,4 @@ reading writes answers inside the app only and reaches nothing outside it. Nothi
 
 ## 3. Open questions
 None of its own: the kinds are the starts the request names. Who may stop a reading is
-q.legal-review-reading-who-may-stop, on legal-review-reading.stop.
+legal-review-reading.stop.r.who-may-stop: anyone who may run it.

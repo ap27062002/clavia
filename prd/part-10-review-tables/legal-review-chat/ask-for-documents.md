@@ -28,15 +28,16 @@ old_ids: []
 On Home a Legal person names a company that has no documents in the Repository (row 8 of kind.review-home-message),
 or asks to review documents with none attached and nothing to search for (row 10). Clavia says so and asks for the
 documents. After row 10 it highlights the ask box's + until it is used, and the next documents the person sends
-carry on with this request, and a table is made from them (legal-review-table.start-from-sent-documents); whether
-the same follows row 8 is open (legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company). The reply is part-1's message
+carry on with this request, and a table is made from them (legal-review-table.start-from-sent-documents). After
+row 8 Clavia only says so. The + is not highlighted, and documents sent next start a table of their own
+(legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company). The reply is part-1's message
 (chat-thread.ask); this page writes nothing of its own. A Non-legal person's request to review is answered by
 legal-review-chat.answer-a-non-legal-person. Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
 #### legal-review-chat.ask-for-documents.r.a-company-with-no-documents-is-said · A named company with no documents is said, and the documents asked for
-**When** a Legal person's message on Home names a company that has no document in the Repository they may open, **the system shall** reply with legal-review-chat.ask-for-documents.t.no-documents-with-that-company, with the name as they wrote it, and make no table; whether the + is then highlighted and the next documents carry on with the request is legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company.
+**When** a Legal person's message on Home names a company that has no document in the Repository they may open, **the system shall** reply with legal-review-chat.ask-for-documents.t.no-documents-with-that-company, with the name as they wrote it, and make no table; nothing more follows (legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company).
 
 ```rule
 id: legal-review-chat.ask-for-documents.r.a-company-with-no-documents-is-said
@@ -53,8 +54,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "I couldn’t find any documents with <name> in the Repository. Add the documents you want to review from the Repository, your computer, SharePoint or Google Drive, and I’ll set up a review table with one row per document."
 ```
 
-#### legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company · After a company with no documents: the + and the next documents
-**When** Clavia has said a named company has no documents in the Repository (legal-review-chat.ask-for-documents.r.a-company-with-no-documents-is-said), **the system shall** highlight the ask box's + (screen.composer.plus) until it is used, and carry the request on with the next documents sent in the chat, as after a request to review with no documents (legal-review-chat.ask-for-documents.r.the-next-documents-carry-on-the-request).
+#### legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company · After a company with no documents, Clavia only says it
+**When** Clavia has said a named company has no documents in the Repository (legal-review-chat.ask-for-documents.r.a-company-with-no-documents-is-said), **the system shall** do nothing more: it shall not highlight the ask box's + (screen.composer.plus), and documents sent next in the chat start a table of their own, as any documents sent do (legal-review-table.start-from-sent-documents), without carrying on the request that named the company.
 
 ```rule
 id: legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company
@@ -63,17 +64,18 @@ uses: [chat-thread.f.messages]
 cases: [deleted-link]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-chat-after-no-documents-with-a-company]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-chat.ask-for-documents.x.no-documents-with-orion]
 sources:
-  - pm:request-2026-11-30-review-tables.md "The + button is highlighted until used"
-  - pm:request-2026-11-30-review-tables.md "the next documents sent carry on with this request"
+  - pm:request-2026-11-30-review-tables.md "B2.1 What Clavia does with a message on Home: 8"
+  - pm:request-2026-11-30-review-tables.md "No"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-chat-after-no-documents-with-a-company. The request
-gives the highlight and the carry-on in row 10 only; row 8's reply asks for the documents in the same words.
+The PM's answer to q.legal-review-chat-after-no-documents-with-a-company is No: row 8 only says it. The request
+gives the highlight and the carry-on in row 10 only, and they stay there
+(legal-review-chat.ask-for-documents.r.the-next-documents-carry-on-the-request).
 
 #### legal-review-chat.ask-for-documents.r.asks-which-documents-and-highlights-the-plus · A request to review with no documents asks which, and highlights the +
 **When** a Legal person on Home asks to review documents with none attached and nothing to search for, **the system shall** reply with legal-review-chat.ask-for-documents.t.which-documents, adding , showing the <a>, <b> and <c> for each when the request named what to find, and highlight the ask box's + (screen.composer.plus) until it is used.
@@ -128,7 +130,8 @@ when: Grace Coleman, Legal Senior, sends "review the Orion Logistics contracts" 
 then:
   - Clavia replies I couldn’t find any documents with Orion Logistics in the Repository. Add the documents you want to review from the Repository, your computer, SharePoint or Google Drive, and I’ll set up a review table with one row per document.
   - no table is made
-  - whether the + is highlighted, and Grace's next documents carry on with the request, waits on q.legal-review-chat-after-no-documents-with-a-company; with the recommended answer, both
+  - the + is not highlighted
+  - Grace then sends 3 PDFs with no words: a table of 3 rows is made from them as from any documents sent, and the Orion Logistics request is not carried into it
 proof: none
 ```
 
@@ -172,7 +175,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-chat.ask-for-documents.t.no-documents-with-that-company | screen.bot-turn | I couldn’t find any documents with <name> in the Repository. Add the documents you want to review from the Repository, your computer, SharePoint or Google Drive, and I’ll set up a review table with one row per document. | no table is made; the four sources named are the items of the ask box's + (screen.composer.plus), and documents sent next make a table | legal-review-chat.ask-for-documents.r.a-company-with-no-documents-is-said | n/a: no code yet |
+| legal-review-chat.ask-for-documents.t.no-documents-with-that-company | screen.bot-turn | I couldn’t find any documents with <name> in the Repository. Add the documents you want to review from the Repository, your computer, SharePoint or Google Drive, and I’ll set up a review table with one row per document. | no table is made; the four sources named are the items of the ask box's + (screen.composer.plus), which is not highlighted; documents sent next make a table of their own, as any documents sent do (legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company) | legal-review-chat.ask-for-documents.r.a-company-with-no-documents-is-said | n/a: no code yet |
 | legal-review-chat.ask-for-documents.t.which-documents | screen.bot-turn | Which documents would you like to review? Add them from the Repository, your computer, SharePoint or Google Drive, and I’ll set up a review table with one row per document[, showing the <a>, <b> and <c> for each]. | the + (screen.composer.plus) is highlighted until used; the bracket shows only when the request named what to find, and those become the first columns | legal-review-chat.ask-for-documents.r.asks-which-documents-and-highlights-the-plus | n/a: no code yet |
 
 ## 8. Open questions
@@ -188,6 +191,6 @@ default_if_no_answer: yes: the + is highlighted until used, and the next documen
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "No": Hitansh Chandra, 2026-11-30, answering this question in chat; the second option: no: row 8 only says it; documents sent next start a table of their own, as any documents sent do, carried into legal-review-chat.ask-for-documents.r.after-no-documents-with-a-company
 ```

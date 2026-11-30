@@ -8,7 +8,7 @@ feature: feat.review-table-chat-changes.scope.remove-documents
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.composer.send, screen.question-card.option]
 started_by: []
-touches: [legal-review-answer.l.row, legal-review-reading.l.rows, legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-row.l.watched-folder, legal-review-row.l.assignee, legal-review-row.l.added-by]
+touches: [legal-review-answer.l.row, legal-review-reading.l.rows, legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-row.l.watched-folder, legal-review-row.l.assignee]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -94,7 +94,7 @@ sources:
 ```
 
 #### legal-review-row.remove-from-chat.r.no-row-matches-is-said · No row matching the words is said
-**If** no row of the table matches the words, **then the system shall** remove nothing, show no card, and say that no document in the table matches.
+**If** no row of the table matches the words, **then the system shall** remove nothing, show no card, and say There’s no <words> in this table., as for a name not in the table.
 
 ```rule
 id: legal-review-row.remove-from-chat.r.no-row-matches-is-said
@@ -103,12 +103,13 @@ uses: [legal-review-chat.f.open-table]
 cases: [empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-remove-from-chat-none-match]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.remove-from-chat.x.no-acme-rows]
 sources:
   - pm:request-2026-11-30-review-tables.md "There’s no <name> in this table."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 ## 3. Examples
@@ -160,12 +161,11 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-review-row.remove-from-chat~legal-review-answer.l.row | legal-review-answer.l.row | cascade | every answer of each removed row goes with it, with its comments and history; Undo puts them back | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | decided | see legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove-from-chat~legal-review-reading.l.rows | legal-review-reading.l.rows | unknown | a reading over the removed rows: whether it skips them or stops is the question | q.legal-review-reading-a-column-or-row-goes-while-read | unknown | see q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-row.remove-from-chat~legal-review-reading.l.rows | legal-review-reading.l.rows | clear | a reading running or waiting over the removed rows leaves their cells out, its total drops, and it goes on with the rest | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | decided | pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)" |
 | legal-review-row.remove-from-chat~legal-review-row.l.table | legal-review-row.l.table | keep | the table stays, with its other rows and columns | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | decided | see legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 | legal-review-row.remove-from-chat~legal-review-row.l.repository-document | legal-review-row.l.repository-document | keep | the Repository documents stay in the Repository, untouched | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | decided | see legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 | legal-review-row.remove-from-chat~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | the watched folders and their files stay; the folders are still watched | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | decided | see legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 | legal-review-row.remove-from-chat~legal-review-row.l.assignee | legal-review-row.l.assignee | keep | the assignees' user records are not touched; they no longer have those rows | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | decided | see legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
-| legal-review-row.remove-from-chat~legal-review-row.l.added-by | legal-review-row.l.added-by | keep | the user records of who added the rows are not touched | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | decided | see legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
@@ -206,6 +206,6 @@ default_if_no_answer: There’s no <words> in this table., as for a name not in 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: There’s no <words> in this table., as for a name not in the table, carried into legal-review-row.remove-from-chat.r.no-row-matches-is-said
 ```

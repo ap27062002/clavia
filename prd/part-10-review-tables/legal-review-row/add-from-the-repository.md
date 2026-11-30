@@ -141,12 +141,13 @@ uses: [legal-review-row.f.repository-document, legal-repository-document.r.acces
 cases: [deleted-link]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-add-a-document-gone-before-the-add]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.add-from-the-repository.x.one-nda-was-deleted]
 sources:
   - pm:request-2026-11-30-review-tables.md "The Repository picker lists only what the person may open there."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 A table archived or deleted while the picker is open refuses the whole add
@@ -246,6 +247,6 @@ default_if_no_answer: the others are added and the person is told how many were 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: the others are added and the person is told how many were left out, carried into legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out
 ```

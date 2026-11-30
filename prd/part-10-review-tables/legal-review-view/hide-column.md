@@ -91,8 +91,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Sort, filter, search, hide columns, wrap text (for themselves)"
 ```
 
-On an archived table, whether the owner and Legal Admins may still hide columns is
-q.legal-review-view-on-an-archived-table.
+On an archived table the owner and Legal Admins may still hide columns in their own view
+(legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table).
 
 ## 3. Examples
 
@@ -140,16 +140,16 @@ and 5).
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-view.hide-column.k.same-time | same-time | legal-review-view.r.the-latest-change-of-a-setting-holds |
-| legal-review-view.hide-column.k.copy | copy | q.legal-review-view-on-duplicate |
+| legal-review-view.hide-column.k.copy | copy | legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
 | legal-review-view.hide-column.k.outside | outside | n/a: hiding a column sends nothing out of the app |
 | legal-review-view.hide-column.k.who-may | who-may | legal-review-view.hide-column.r.anyone-on-the-table-hides-for-themselves |
 | legal-review-view.hide-column.k.server-check | server-check | legal-review-view.hide-column.r.anyone-on-the-table-hides-for-themselves |
 | legal-review-view.hide-column.k.time | time | legal-review-view.hide-column.r.hidden-for-this-person-only |
 | legal-review-view.hide-column.k.changed-while-open | changed-while-open | legal-review-view.r.the-latest-change-of-a-setting-holds |
 | legal-review-view.hide-column.k.empty-input | empty-input | n/a: Hide acts on the column whose menu is open and takes no input |
-| legal-review-view.hide-column.k.deleted-link | deleted-link | q.legal-review-view-a-removed-column |
+| legal-review-view.hide-column.k.deleted-link | deleted-link | legal-review-view.r.a-removed-column-leaves-every-view |
 | legal-review-view.hide-column.k.read-cap | read-cap | n/a: it reads only the table and the column it hides |
-| legal-review-view.hide-column.k.read-only | read-only | q.legal-review-view-on-an-archived-table |
+| legal-review-view.hide-column.k.read-only | read-only | legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Edit" on Comments and History panel (ours: a comment's ⋯ menu; your own comment only).
 - **Where the code starts it:** `screen.review-side-panel.edit`.
-- **Its own rules:** 4 (3 decided, 1 unknown).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-comment.l.answer → keep; legal-review-comment.l.mentions → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -24,8 +24,8 @@ Each line names where its words come from. The action's own page is [part-10-rev
 In the Comments tab, a comment's ⋯ holds Edit for its author only. Edit turns the comment into a box with its
 words; saving replaces them, and the comment then shows (edited). Nobody else may edit it, the owner and Legal
 Admins included. Editing a comment changes nothing of the answer and verifies nothing (the request: "Editing a
-comment, a column or anything else does not"). Whether a reply can be edited on its own is
-q.legal-review-comment-a-reply-on-its-own. Nothing of it is built (`ours: no-code-yet`).
+comment, a column or anything else does not"). A reply is edited on its own by its author, the same way
+(legal-review-comment.edit.r.a-reply-is-edited-by-its-author). Nothing of it is built (`ours: no-code-yet`).
 
 (from [part-10-review-tables/legal-review-comment/edit.md](../part-10-review-tables/legal-review-comment/edit.md))
 
@@ -35,6 +35,11 @@ q.legal-review-comment-a-reply-on-its-own. Nothing of it is built (`ours: no-cod
 **When** the author edits their comment and saves it, **the system shall** replace its words with the new ones, keep its mentions as the new words hold them, mark it edited so it shows (edited), and leave its author, its time and its thread's state as they were, with no message and no History line.
 - Status: decided.
 - Example legal-review-comment.edit.x.matt-fixes-a-word: Given Matt's open thread on Brightline's Liability cap reads Is the data breach cap in Schedule 2 the one that applies?. When Matt picks ⋯ Edit, changes Schedule 2 to Schedule 3 and saves. Then the comment reads Schedule 3 and shows (edited); no message shows; the answer's value and review state stay as they were, and its History gains no line; read back: Grace reopens the panel; Matt's comment shows the new words with (edited), and its time is the one it was sent at.
+
+#### legal-review-comment.edit.r.a-reply-is-edited-by-its-author · A reply is edited on its own, by its author
+**When** the author of a reply edits it and saves it, **the system shall** replace that reply's words, keep its mentions as the new words hold them and show it (edited), as for a first comment, leaving the first comment and the other replies as they were.
+- Status: decided.
+- Example legal-review-comment.edit.x.lee-fixes-his-reply: Given Matt's thread on Brightline's Liability cap has Lee's reply "cap is 2x fees". When Lee picks ⋯ Edit on his reply, changes it to "cap is 1x fees" and saves. Then his reply reads cap is 1x fees (edited); Matt's comment is unchanged; read back: Grace reopens the thread; Lee's reply shows the new words with (edited).
 
 #### legal-review-comment.edit.r.your-own-comment-only-and-it-shows-edited · Only the author edits a comment
 **If** anyone but a comment's author tries to edit it, the owner and Legal Admins included, or the author tries while the table is archived, **then the system shall** show them no Edit and refuse the call on the server.
@@ -50,7 +55,7 @@ q.legal-review-comment-a-reply-on-its-own. Nothing of it is built (`ours: no-cod
 
 #### legal-review-comment.edit.r.an-empty-edit-is-not-saved · An edit that leaves the comment empty is not saved
 **If** an edit leaves the comment empty or only spaces, **then the system shall** keep Save off and leave the comment as it was; deleting it is Delete (legal-review-comment.delete).
-- Status: unknown; open: q.legal-review-comment-empty-and-long.
+- Status: decided.
 - Example legal-review-comment.edit.x.matt-clears-the-box: Given Matt is editing his comment. When he deletes every word. Then Save stays off; on Escape the comment stays as it was; read back: Grace reopens the panel; Matt's comment is unchanged.
 - Example legal-review-comment.edit.x.matt-fixes-a-word: Given Matt's open thread on Brightline's Liability cap reads Is the data breach cap in Schedule 2 the one that applies?. When Matt picks ⋯ Edit, changes Schedule 2 to Schedule 3 and saves. Then the comment reads Schedule 3 and shows (edited); no message shows; the answer's value and review state stay as they were, and its History gains no line; read back: Grace reopens the panel; Matt's comment shows the new words with (edited), and its time is the one it was sent at.
 
@@ -82,7 +87,7 @@ None: no history rule names this action.
 - **changed-while-open**: n/a, threads show live without a reload (the request's section 29); a reply that arrives while the author edits shows under the comment and leaves the box as typed.
 - **copy**: n/a, a thread is never copied.
 - **deleted-link**: n/a, a comment deleted meanwhile, by the owner or a Legal Admin, is gone from the panel with its Edit; the save is refused as its words are gone.
-- **empty-input**: [legal-review-comment.edit.r.an-empty-edit-is-not-saved](../part-10-review-tables/legal-review-comment/edit.md) · An edit that leaves the comment empty is not saved (unknown; open: q.legal-review-comment-empty-and-long).
+- **empty-input**: [legal-review-comment.edit.r.an-empty-edit-is-not-saved](../part-10-review-tables/legal-review-comment/edit.md) · An edit that leaves the comment empty is not saved (decided).
 - **input-while-busy**: n/a, Save turns off while the call runs; the words stay in the box until it answers.
 - **outside**: [legal-review-comment.edit.r.a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) · A mention added by an edit (decided).
 - **outside-must-not-hold**: [legal-review-comment.tell-the-mentioned.r.what-the-notice-says](../part-10-review-tables/legal-review-comment/tell-the-mentioned.md) · What the notice and the email hold, and never hold (decided).
@@ -105,6 +110,5 @@ None: no history rule names this action.
 ## 10. Open questions on the way
 
 - [q.legal-review-comment-a-mention-added-by-an-edit](../part-10-review-tables/legal-review-comment/edit.md) (one-way door, answered): An author edits a comment and adds an @mention of someone it did not mention before. Is that person told, and asked about first if they can't open the table? If no answer: wait.
-- [q.legal-review-comment-empty-and-long](../part-10-review-tables/legal-review-comment/add.md) (two-way door, open): What may a comment, a reply or an edit hold? An empty one, one of only spaces, and a very long one. If no answer: Send and Save stay off while it is empty or only spaces; spaces at either end are dropped and line breaks kept; no length limit beyond what Intake's comments take, as template comments.
 
 See also: [the legal-review-comment page](../part-10-review-tables/legal-review-comment/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

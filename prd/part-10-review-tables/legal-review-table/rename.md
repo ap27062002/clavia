@@ -76,8 +76,29 @@ sources:
 A name the person already has on another table is kept as typed: names need not be unique, and only
 Clavia numbers a name it gives (legal-review-table.r.names-need-not-unique-clavia-names).
 
+#### legal-review-table.rename.r.two-saves-at-once-the-later-wins · Two saves at once: the later one wins, live
+**If** two people rename the table, or press Done in Share, at the same moment, **then the system shall** keep the later save and show it to the other person live, with no refusal.
+
+```rule
+id: legal-review-table.rename.r.two-saves-at-once-the-later-wins
+ears: unwanted
+uses: [legal-review-table.f.name, legal-review-table.f.people, legal-review-table.f.general-access]
+cases: [same-time]
+states: [legal-review-table.s.active]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-table.rename.x.grace-and-matt-rename-at-once]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Later save wins (Rec.)"
+```
+
+It holds for Share's Done too (legal-review-table.share.r.done-saves-people-roles-and-general-access): the later Done's
+people, roles and General access stand, and only the people it newly adds are told.
+
 #### legal-review-table.rename.r.table-chat-keeps-own-title-unless · The chat's title follows only when it was the old name
-**When** a table is renamed, **the system shall** change its chat's title to the new name only when that title was the table's old name, and keep any other title as it was.
+**When** a table is renamed, **the system shall** change its chat's title to the new name only when that title was the table's old name, and keep any other title as it was; when the chat's title cannot follow (the chat is gone, or its save fails), the table keeps its new name, the chat its old title, and nothing more is said.
 
 ```rule
 id: legal-review-table.rename.r.table-chat-keeps-own-title-unless
@@ -216,6 +237,20 @@ then:
 proof: none
 ```
 
+```example
+id: legal-review-table.rename.x.grace-and-matt-rename-at-once
+rules: [legal-review-table.rename.r.two-saves-at-once-the-later-wins]
+case: same-time
+states: [legal-review-table.s.active]
+given:
+  - Grace and Matt both have "Supplier renewals" open, with Edit
+when: Grace renames it "Renewals 2026" and Matt, a moment later, "Supplier renewals Q1"
+then:
+  - the table is named "Supplier renewals Q1"; Grace sees the name change live, with no error
+  - read back: Grace reloads the list; the table reads "Supplier renewals Q1"
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -229,7 +264,7 @@ proof: none
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-table.rename.k.same-time | same-time | q.legal-review-table-two-saves-at-once |
+| legal-review-table.rename.k.same-time | same-time | legal-review-table.rename.r.two-saves-at-once-the-later-wins |
 | legal-review-table.rename.k.copy | copy | n/a: a rename copies nothing; a duplicate is named "<name> (copy)" by legal-review-table.duplicate |
 | legal-review-table.rename.k.outside | outside | n/a: a rename sends nothing out of the app |
 | legal-review-table.rename.k.who-may | who-may | legal-review-table.rename.r.pencil-beside-table-name-chat-owner |
@@ -239,8 +274,8 @@ proof: none
 | legal-review-table.rename.k.empty-input | empty-input | legal-review-table.rename.x.an-empty-name |
 | legal-review-table.rename.k.numeric-range | numeric-range | legal-review-table.rename.x.a-101st-character |
 | legal-review-table.rename.k.deleted-link | deleted-link | legal-review-table.r.losing-access-closes-the-table-with-its-message |
-| legal-review-table.rename.k.part-done | part-done | q.legal-review-table-rename-and-the-chat-title-apart |
-| legal-review-table.rename.k.call-fails | call-fails | q.legal-review-table-rename-and-the-chat-title-apart |
+| legal-review-table.rename.k.part-done | part-done | legal-review-table.rename.r.table-chat-keeps-own-title-unless |
+| legal-review-table.rename.k.call-fails | call-fails | legal-review-table.rename.r.table-chat-keeps-own-title-unless |
 | legal-review-table.rename.k.locked | locked | legal-review-table.rename.x.no-rename-while-archived |
 
 ## 7. Screen text that must match
@@ -261,8 +296,8 @@ default_if_no_answer: the later save wins, and the other person sees it live
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Later save wins (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the later save wins, and the other person sees it live, carried into legal-review-table.rename.r.two-saves-at-once-the-later-wins
 ```
 
 ```question
@@ -275,6 +310,6 @@ default_if_no_answer: the table keeps its new name and the chat its old title, a
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 6 of the open-question groups, given for every question of the group (owner rule: as the start's answer: keep showing the work while it looks again briefly, keep what was made and offer Try again for the step that failed (or take away a half-made copy), end with one short error in place, keep the person's words, and never make a second copy on a retry); for this question it means the recommended option: the table keeps its new name and the chat its old title, and nothing more is said, carried into legal-review-table.rename.r.table-chat-keeps-own-title-unless
 ```

@@ -43,7 +43,7 @@ part-way states in section 4.
 
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| legal-review-reading.s.stopped | Stopped | a person pressed Stop; what was read is kept, and the row reads Stopped after N of M with Read the other N | `state = stopped` | legal-review-reading.stop, from Reading | n/a: a stopped reading stays stopped; Read the other N starts a new reading (legal-review-reading.read-the-rest) | yes | pm:request-2026-11-30-review-tables.md "Stopped after N of M" |
+| legal-review-reading.s.stopped | Stopped | a person pressed Stop, or the table was archived; what was read is kept, and the row reads Stopped after N of M with Read the other N | `state = stopped` | legal-review-reading.stop, from Reading or from Waiting (legal-review-reading.stop.r.a-waiting-reading-is-dropped); legal-review-table.archive, from either (legal-review-reading.r.archiving-the-table-stops-its-readings) | n/a: a stopped reading stays stopped; Read the other N starts a new reading (legal-review-reading.read-the-rest) | yes | pm:request-2026-11-30-review-tables.md "Stopped after N of M" |
 | legal-review-reading.s.done | Done | every cell it was started for is read; the chat's message turns to the past tense | `state = done` | legal-review-reading.start, from Reading, when the last cell is read | n/a: a finished reading is never run again; a re-run is a new reading | yes | pm:request-2026-11-30-review-tables.md "Done: the message turns to the past tense." |
 
 ## 4. Part-way states
@@ -54,7 +54,7 @@ keep no reach row for it. It holds no person part way through anything.
 
 | id | state | place stored as | how a person enters | how a person leaves | source |
 |---|---|---|---|---|---|
-| legal-review-reading.s.waiting | Waiting | `state = waiting`, with the cells of legal-review-reading.f.columns and legal-review-reading.f.rows still to read | legal-review-reading.start, when another reading of the same table runs (legal-review-reading.c.another-runs-on-the-table); no person enters it | legal-review-reading.start, when the reading before it ends; legal-review-reading.stop, if q.legal-review-reading-stop-a-waiting-reading says yes | pm:request-2026-11-30-review-tables.md "Waiting for the current reading to finish" |
+| legal-review-reading.s.waiting | Waiting | `state = waiting`, with the cells of legal-review-reading.f.columns and legal-review-reading.f.rows still to read | legal-review-reading.start, when another reading of the same table runs (legal-review-reading.c.another-runs-on-the-table); no person enters it | legal-review-reading.start, when the reading before it ends; legal-review-reading.stop, which drops it before it reads anything (legal-review-reading.stop.r.a-waiting-reading-is-dropped); legal-review-table.archive (legal-review-reading.r.archiving-the-table-stops-its-readings) | pm:request-2026-11-30-review-tables.md "Waiting for the current reading to finish" |
 | legal-review-reading.s.running | Reading | `state = running`, with legal-review-reading.f.read of legal-review-reading.f.total read | legal-review-reading.start, from Waiting or at once when no other reading of the table runs; no person enters it | legal-review-reading.start, when the last cell is read; legal-review-reading.stop | pm:request-2026-11-30-review-tables.md "While a column or row is read, its cells show as being read; clicking one says" |
 
 ## 5. Part-way things that reach it
@@ -64,9 +64,9 @@ legal-review-answer.read and legal-review-answer.reread.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-review-reading.l.table | legal-review-table | planned table id on the reading | one | nothing | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | unknown q.legal-review-reading-when-the-table-is-archived | n/a: tables are never merged | n/a: a reading is never copied; a duplicated table starts a reading of its own (legal-review-table.duplicate.r.what-is-copied-and-what-is-not) | pm:request-2026-11-30-review-tables.md "A reading started by one person shows its progress to everyone on the table." |
-| legal-review-reading.l.columns | legal-review-column | planned `columns[]` column ids | many | nothing | id only | unknown q.legal-review-reading-a-column-or-row-goes-while-read | n/a: a column has no archive of its own | n/a: columns are never merged | n/a: a reading is never copied | pm:request-2026-11-30-review-tables.md "A column is read **after** the columns it mentions." |
-| legal-review-reading.l.rows | legal-review-row | planned `rows[]` row ids | many | nothing | id only | unknown q.legal-review-reading-a-column-or-row-goes-while-read | n/a: a row has no archive of its own | n/a: rows are never merged | n/a: a reading is never copied | pm:request-2026-11-30-review-tables.md "the first 5 documents in the table's current order" |
+| legal-review-reading.l.table | legal-review-table | planned table id on the reading | one | nothing | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | clear legal-review-reading.r.archiving-the-table-stops-its-readings | n/a: tables are never merged | n/a: a reading is never copied; a duplicated table starts a reading of its own (legal-review-table.duplicate.r.what-is-copied-and-what-is-not) | pm:request-2026-11-30-review-tables.md "A reading started by one person shows its progress to everyone on the table." |
+| legal-review-reading.l.columns | legal-review-column | planned `columns[]` column ids | many | nothing | id only | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | n/a: a column has no archive of its own | n/a: columns are never merged | n/a: a reading is never copied | pm:request-2026-11-30-review-tables.md "A column is read **after** the columns it mentions." |
+| legal-review-reading.l.rows | legal-review-row | planned `rows[]` row ids | many | nothing | id only | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | n/a: a row has no archive of its own | n/a: rows are never merged | n/a: a reading is never copied | pm:request-2026-11-30-review-tables.md "the first 5 documents in the table's current order" |
 | legal-review-reading.l.started-by | n/a: a platform user of the tenant, which is not a record of this app and has no page (dec.2026-11-02.no-member-records) | planned starter's user id | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a reading is never copied | pm:request-2026-11-30-review-tables.md "A reading started by one person shows its progress to everyone on the table." |
 
 Its two JSON lists hold column and row ids, each path with a link row above; how a reading is stored is open as q.legal-review-table-store.
@@ -81,11 +81,11 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
-| legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-reading.l.columns | unknown | A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? | q.legal-review-reading-a-column-or-row-goes-while-read | [open](../../answers/legal-review-column-discard-preview.md) |
-| legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-reading.l.columns | unknown | A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? | q.legal-review-reading-a-column-or-row-goes-while-read | [open](../../answers/legal-review-column-remove.md) |
-| legal-review-row.remove (Remove documents from a review table) | legal-review-reading.l.rows | unknown | A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? | q.legal-review-reading-a-column-or-row-goes-while-read | [open](../../answers/legal-review-row-remove.md) |
-| legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-reading.l.rows | unknown | A column or a row a reading has not finished is removed while the reading runs. What happens to the reading? | q.legal-review-reading-a-column-or-row-goes-while-read | [open](../../answers/legal-review-row-remove-from-chat.md) |
-| legal-review-table.archive (Archive a review table) | legal-review-reading.l.table | unknown | A table is archived while a reading of it runs or waits. What happens to the reading? | q.legal-review-reading-when-the-table-is-archived | [open](../../answers/legal-review-table-archive.md) |
+| legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-reading.l.columns | clear | A removed column or row leaves the reading | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | [open](../../answers/legal-review-column-discard-preview.md) |
+| legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-reading.l.columns | clear | A removed column or row leaves the reading | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | [open](../../answers/legal-review-column-remove.md) |
+| legal-review-row.remove (Remove documents from a review table) | legal-review-reading.l.rows | clear | A removed column or row leaves the reading | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | [open](../../answers/legal-review-row-remove.md) |
+| legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-reading.l.rows | clear | A removed column or row leaves the reading | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | [open](../../answers/legal-review-row-remove-from-chat.md) |
+| legal-review-table.archive (Archive a review table) | legal-review-reading.l.table | clear | Archiving a table stops its readings | legal-review-reading.r.archiving-the-table-stops-its-readings | [open](../../answers/legal-review-table-archive.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-reading.l.table | cascade | What else goes with a deleted table | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-column.add-first-columns-from-the-card (Ask for a new table's first columns with the question card) | legal-review-reading.l.columns | keep | a reading that waits or runs goes on; the reading this action starts for the column waits its turn | legal-review-reading.start.r.one-reading-at-a-time-per-table | [open](../../answers/legal-review-column-add-first-columns-from-the-card.md) |
 | legal-review-column.add-first-columns-from-the-request (Add a new table's first columns when the request says what to find) | legal-review-reading.l.columns | keep | a reading that waits or runs goes on; the reading this action starts for the column waits its turn | legal-review-reading.start.r.one-reading-at-a-time-per-table | [open](../../answers/legal-review-column-add-first-columns-from-the-request.md) |
@@ -93,14 +93,14 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-column.add-from-templates (Add a review-table template's columns to a table) | legal-review-reading.l.columns | keep | a reading that waits or runs goes on; the reading this action starts for the column waits its turn | legal-review-reading.start.r.one-reading-at-a-time-per-table | [open](../../answers/legal-review-column-add-from-templates.md) |
 | legal-review-column.add-several (Add several columns at once from the Add columns dialog) | legal-review-reading.l.columns | keep | a reading that waits or runs goes on; the reading this action starts for the column waits its turn | legal-review-reading.start.r.one-reading-at-a-time-per-table | [open](../../answers/legal-review-column-add-several.md) |
 | legal-review-column.add (Add one column with + Add column, and read every document for it) | legal-review-reading.l.columns | keep | a reading that waits or runs goes on; the reading this action starts for the column waits its turn | legal-review-reading.start.r.one-reading-at-a-time-per-table | [open](../../answers/legal-review-column-add.md) |
-| legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-reading.l.columns | unknown | a reading that still has the column to read; Discard is off then, but × and Remove are not said | q.legal-review-reading-a-column-or-row-goes-while-read | [open](../../answers/legal-review-column-discard-preview.md) |
-| legal-review-column.edit (Edit a column's prompt, type or options, and re-run it) | legal-review-reading.l.columns | unknown | a reading that still runs on the column goes on or not | q.legal-review-column-changed-while-read | [open](../../answers/legal-review-column-edit.md) |
-| legal-review-column.move (Move a column to another place in the table) | legal-review-reading.l.columns | unknown | a reading that still runs on the column goes on or not | q.legal-review-column-changed-while-read | [open](../../answers/legal-review-column-move.md) |
+| legal-review-column.discard-preview (Discard a preview column, or every preview column) | legal-review-reading.l.columns | clear | while the preview's own reading still has the column's 5 rows to read, Discard, × and Remove are all off (legal-review-column.discard-preview.r.one-preview-column-removed-from-its-menu); any other reading that still has the column to read drops its cells, its total drops, and the rest goes on | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | [open](../../answers/legal-review-column-discard-preview.md) |
+| legal-review-column.edit (Edit a column's prompt, type or options, and re-run it) | legal-review-reading.l.columns | keep | a reading that still runs on the column: it goes on to its end with the prompt it started with; the re-run of the edit then waits its turn | legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs | [open](../../answers/legal-review-column-edit.md) |
+| legal-review-column.move (Move a column to another place in the table) | legal-review-reading.l.columns | keep | a reading that still runs on the column: it goes on to its end; the move changes only the header | legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs | [open](../../answers/legal-review-column-move.md) |
 | legal-review-column.offer-from-a-question (Offer a column for a typed question, and add it on Add column) | legal-review-reading.l.columns | keep | a reading that waits or runs goes on; the reading this action starts for the column waits its turn | legal-review-reading.start.r.one-reading-at-a-time-per-table | [open](../../answers/legal-review-column-offer-from-a-question.md) |
-| legal-review-column.preview-again (Change a preview column and read the same 5 documents again) | legal-review-reading.l.columns | unknown | a reading that still runs on the column goes on or not | q.legal-review-column-changed-while-read | [open](../../answers/legal-review-column-preview-again.md) |
+| legal-review-column.preview-again (Change a preview column and read the same 5 documents again) | legal-review-reading.l.columns | keep | a reading that still runs on the column: it goes on to its end with the prompt it started with; the new preview read then waits its turn | legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs | [open](../../answers/legal-review-column-preview-again.md) |
 | legal-review-column.preview (Preview a new column on the first 5 documents) | legal-review-reading.l.columns | keep | a reading that waits or runs goes on; the reading this action starts for the column waits its turn | legal-review-reading.start.r.one-reading-at-a-time-per-table | [open](../../answers/legal-review-column-preview.md) |
-| legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-reading.l.columns | unknown | a reading that waits or runs with the column still to read | q.legal-review-reading-a-column-or-row-goes-while-read | [open](../../answers/legal-review-column-remove.md) |
-| legal-review-column.rename (Rename a column, and every mention of it) | legal-review-reading.l.columns | unknown | a reading that still runs on the column goes on or not | q.legal-review-column-changed-while-read | [open](../../answers/legal-review-column-rename.md) |
+| legal-review-column.remove (Remove a column and its answers, after asking) | legal-review-reading.l.columns | clear | a reading that waits or runs with the column still to read drops the column's cells, its total drops, and the rest goes on | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | [open](../../answers/legal-review-column-remove.md) |
+| legal-review-column.rename (Rename a column, and every mention of it) | legal-review-reading.l.columns | keep | a reading that still runs on the column: it goes on to its end; the rename changes only the header | legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs | [open](../../answers/legal-review-column-rename.md) |
 | legal-review-column.run-preview (Run a preview column on the rest of the documents) | legal-review-reading.l.columns | keep | a reading that waits or runs goes on; the reading this action starts for the column waits its turn | legal-review-reading.start.r.one-reading-at-a-time-per-table | [open](../../answers/legal-review-column-run-preview.md) |
 | legal-review-row.add-as-rows (Make rows of the documents added to a review table, and read them) | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows are read by a reading of their own, which waits behind it | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows | [open](../../answers/legal-review-row-add-as-rows.md) |
 | legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint or Google Drive) | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
@@ -108,12 +108,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-row.add-from-watched-folders (Add the new files of a table's watched folders, and read them) | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column | [open](../../answers/legal-review-row-add-from-watched-folders.md) |
 | legal-review-row.assign-from-chat (Assign or unassign review table rows by asking Clavia in its chat) | legal-review-reading.l.rows | keep | a reading running or waiting over the rows goes on | legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does | [open](../../answers/legal-review-row-assign-from-chat.md) |
 | legal-review-row.assign (Assign review table rows to a person to review) | legal-review-reading.l.rows | keep | a reading running or waiting over the rows goes on; its answers land on rows that now have their new assignee | legal-review-row.assign.r.row-assignee-time-can-anyone-table | [open](../../answers/legal-review-row-assign.md) |
-| legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-reading.l.rows | unknown | a reading over the removed rows: whether it skips them or stops is the question | q.legal-review-reading-a-column-or-row-goes-while-read | [open](../../answers/legal-review-row-remove-from-chat.md) |
-| legal-review-row.remove (Remove documents from a review table) | legal-review-reading.l.rows | unknown | a reading running or waiting over the row: whether it skips the row or stops is the question | q.legal-review-reading-a-column-or-row-goes-while-read | [open](../../answers/legal-review-row-remove.md) |
+| legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-reading.l.rows | clear | a reading running or waiting over the removed rows leaves their cells out, its total drops, and it goes on with the rest | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | [open](../../answers/legal-review-row-remove-from-chat.md) |
+| legal-review-row.remove (Remove documents from a review table) | legal-review-reading.l.rows | clear | a reading running or waiting over the row leaves its cells out, its total drops, and it goes on with the rest | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | [open](../../answers/legal-review-row-remove.md) |
 | legal-review-row.tell-the-assignee (Tell a person they have been given review table rows) | legal-review-reading.l.rows | keep | a reading over the rows goes on; the notice does not wait for it | legal-review-row.tell-the-assignee.r.in-the-app-at-once-in-the-digest-and-by-email | [open](../../answers/legal-review-row-tell-the-assignee.md) |
 | legal-review-row.unassign (Take review table rows back from the person they are assigned to) | legal-review-reading.l.rows | keep | a reading running or waiting over the rows goes on | legal-review-row.unassign.r.their-edits-verifications-and-comments-stay | [open](../../answers/legal-review-row-unassign.md) |
 | legal-review-row.upload-a-better-copy (Upload a better copy of a review table document Clavia could not read) | legal-review-reading.l.rows | keep | a reading already running or waiting goes on; the row's new reading waits behind it | legal-review-row.upload-a-better-copy.r.upload-better-copy-file-no-text | [open](../../answers/legal-review-row-upload-a-better-copy.md) |
-| legal-review-table.archive (Archive a review table) | legal-review-reading.l.table | unknown | whether a reading running or waiting on the table stops, finishes or waits for Restore | q.legal-review-reading-when-the-table-is-archived | [open](../../answers/legal-review-table-archive.md) |
+| legal-review-table.archive (Archive a review table) | legal-review-reading.l.table | clear | a reading running or waiting on the table stops as a Stop does, keeping what was read; a waiting one never runs | legal-review-reading.r.archiving-the-table-stops-its-readings | [open](../../answers/legal-review-table-archive.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-reading.l.table | cascade | a reading running or waiting on the table stops and goes with it | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
 
 **Its own actions that other things start:**
@@ -125,7 +125,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Save a standing instruction for a table, from its chat (`legal-review-instruction.save`) | legal-review-reading.rerun-after-an-instruction | [open](../../answers/legal-review-reading-rerun-after-an-instruction.md) |
 | the action Change one of a table's instructions, from its chat (`legal-review-instruction.change`) | legal-review-reading.rerun-after-an-instruction | [open](../../answers/legal-review-reading-rerun-after-an-instruction.md) |
 | the Changes answers (bulk edit, re-run, re-run after an instruction, changing a column's prompt or type): the confirm card first, then Undo where it can be undone (bulk edit) kind on How a change by chat is done, at once with Undo or after a confirm card (`kind.review-chat-change.changes-answers`) | legal-review-reading.rerun-from-chat | [open](../../answers/legal-review-reading-rerun-from-chat.md) |
-| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run; Change N answers / Remove / Assign / Re-run (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-reading.rerun-from-chat | [open](../../answers/legal-review-reading-rerun-from-chat.md) |
+| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run, and before drafts to more than 5 counterparties (That’s N drafts. … Go ahead?); Change N answers / Remove / Assign / Re-run / Write N drafts (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-reading.rerun-from-chat | [open](../../answers/legal-review-reading-rerun-from-chat.md) |
 | the 6. Column changes: add, rename, remove, move, re-run (and renaming the table) kind on What Clavia does with each kind of message beside a table (`kind.review-table-message.column-change`) | legal-review-reading.rerun-from-chat | [open](../../answers/legal-review-reading-rerun-from-chat.md) |
 | the A better copy: the new file of an Unreadable row is read for every column; started by legal-review-row.upload-a-better-copy kind on Kinds of reading of a review table (`kind.legal-review-reading.better-copy`) | legal-review-reading.start | [open](../../answers/legal-review-reading-start.md) |
 | the A duplicate: the new table's documents are read again from the start for every column; started by legal-review-table.duplicate kind on Kinds of reading of a review table (`kind.legal-review-reading.duplicate`) | legal-review-reading.start | [open](../../answers/legal-review-reading-start.md) |
@@ -201,16 +201,50 @@ ears: ubiquitous
 uses: [legal-review-reading.f.read, legal-review-reading.f.total]
 cases: [figures]
 states: [legal-review-reading.s.running, legal-review-reading.s.stopped]
-status: unknown
-decision: none
-questions: [q.legal-review-reading-what-n-of-m-counts]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.x.notice-deadline-is-read]
 sources:
   - pm:request-2026-11-30-review-tables.md "Reading N of M"
   - pm:request-2026-11-30-review-tables.md "Reading stopped after N of M."
+  - pm:request-2026-11-30-review-tables.md "Documents (Rec.)"
 ```
+#### legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs · A column changed while it is read: the reading finishes, then the re-run
+**When** a column is edited, renamed or moved while a reading of it still runs (it is being filled in, or a preview's 5 rows are read), **the system shall** let that reading go on to its end with the prompt it started with; the re-run an edit starts then waits its turn and reads the column again; a rename or a move changes only the header.
+
+```rule
+id: legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs
+ears: event
+uses: [legal-review-reading.l.columns, legal-review-column.f.prompt, legal-review-column.f.name, legal-review-column.f.position]
+cases: [in-progress]
+states: [legal-review-reading.s.running]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-reading.x.grace-edits-fees-while-it-is-read]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Finish, then re-run (Rec.)"
+```
+
+```example
+id: legal-review-reading.x.grace-edits-fees-while-it-is-read
+rules: [legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs]
+case: in-progress
+states: [legal-review-reading.s.running]
+given:
+  - the Fees column is being filled in, Reading 40 of 120
+when: Grace edits its prompt and presses Save and re-run
+then:
+  - the running reading goes on to 120 with the old prompt
+  - then the re-run starts and reads Fees again for every row with the new prompt
+  - read back: Grace reloads the table once both end; every Fees answer follows the new prompt
+proof: none
+```
+
 #### legal-review-reading.r.who-started-it-has-no-hold-on-it · Who started a reading has no hold on it
-**The system shall** show a reading's progress to everyone on the table, whoever started it, and give the person who started it no right over it beyond their role on the table; who may press Stop on a reading another person started is q.legal-review-reading-who-may-stop.
+**The system shall** show a reading's progress to everyone on the table, whoever started it, and give the person who started it no right over it beyond their role on the table: anyone who may run that reading (the owner, Edit and Legal Admins) may stop it, whoever started it (legal-review-reading.stop.r.who-may-stop).
 
 ```rule
 id: legal-review-reading.r.who-started-it-has-no-hold-on-it
@@ -219,12 +253,13 @@ uses: [legal-review-reading.f.started-by, legal-review-table.c.may-see]
 cases: [who-may]
 states: [legal-review-reading.s.running]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-who-may-stop]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.x.notice-deadline-is-read]
 sources:
   - pm:request-2026-11-30-review-tables.md "A reading started by one person shows its progress to everyone on the table."
+  - pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)"
 ```
 
 This is the who-may rule of legal-review-reading.f.started-by.
@@ -242,6 +277,76 @@ then:
   - Grace sees Reading 12 of 59 with the bar, as Matt does
 proof: none
 ```
+#### legal-review-reading.r.archiving-the-table-stops-its-readings · Archiving a table stops its readings
+**When** a table is archived while a reading of it runs or waits, **the system shall** stop that reading as a Stop does, keeping every answer it has written, and a waiting reading never runs; its row reads Stopped after N of M.
+
+```rule
+id: legal-review-reading.r.archiving-the-table-stops-its-readings
+ears: event
+uses: [legal-review-reading.l.table, legal-review-reading.f.state, legal-review-table.f.status]
+cases: [archived, in-progress]
+states: [legal-review-reading.s.running, legal-review-reading.s.waiting, legal-review-reading.s.stopped]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-reading.x.grace-archives-while-it-reads]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Stop keeps what was read: "
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
+```
+
+An archived table is read only (legal-review-table.c.is-read-only), so nothing reads it until it is restored; Read
+the other N after Restore starts a new reading of the rest (legal-review-reading.read-the-rest).
+
+```example
+id: legal-review-reading.x.grace-archives-while-it-reads
+rules: [legal-review-reading.r.archiving-the-table-stops-its-readings]
+case: archived
+states: [legal-review-reading.s.running, legal-review-reading.s.waiting]
+given:
+  - Supplier renewals reads Notice deadline, Reading 20 of 59, and a re-run of Fees waits behind it
+when: Grace archives the table
+then:
+  - the reading stops with 20 documents read and their answers kept; its row reads Stopped after 20 of 59
+  - the Fees re-run never runs
+  - read back: Grace restores the table and reloads it; the 20 answers are there and the other 39 Notice deadline cells are empty
+proof: none
+```
+
+#### legal-review-reading.r.a-removed-column-or-row-leaves-the-reading · A removed column or row leaves the reading
+**When** a column or a row whose cells a running or waiting reading has not finished is removed, **the system shall** take those cells out of the reading, so its total drops, and let the reading go on with the rest; it never writes an answer to a removed column or row.
+
+```rule
+id: legal-review-reading.r.a-removed-column-or-row-leaves-the-reading
+ears: event
+uses: [legal-review-reading.l.columns, legal-review-reading.l.rows, legal-review-reading.f.total]
+cases: [deleted-link, in-progress]
+states: [legal-review-reading.s.running, legal-review-reading.s.waiting]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-reading.x.matt-removes-two-rows-while-read]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
+```
+
+```example
+id: legal-review-reading.x.matt-removes-two-rows-while-read
+rules: [legal-review-reading.r.a-removed-column-or-row-leaves-the-reading]
+case: deleted-link
+states: [legal-review-reading.s.running]
+given:
+  - Supplier renewals reads Notice deadline, Reading 10 of 59
+when: Matt removes 2 rows the reading has not reached
+then:
+  - the row reads Reading 10 of 57, and the reading goes on to the end
+  - no answer is written to the 2 removed rows
+  - read back: Matt reloads the table when the reading is done; it ends Done with 57 documents read
+proof: none
+```
+
 ## 10. Actions
 The seven reading pages are rt-reading-writer's in wave 2; the code has none of them, so each says `ours: no-code-yet`.
 
@@ -286,8 +391,8 @@ default_if_no_answer: documents: M is the rows it reads, and a document counts o
 door: two-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Documents (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; N of M counts documents: M is the rows a reading reads, and a document counts once every column of it is read, carried into legal-review-reading.r.progress-counts-documents
 ```
 
 The request's own words count documents (Added the <A> column. Reading stopped after N of M. with Read the other N), but a reading of several columns is not spelled out.
@@ -301,8 +406,8 @@ default_if_no_answer: it stops, and what was read is kept, as a Stop; a waiting 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: it stops, and what was read is kept, as a Stop; a waiting one never runs, carried into legal-review-reading.l.table, and legal-review-reading.r.archiving-the-table-stops-its-readings
 ```
 ```question
 id: q.legal-review-reading-a-column-or-row-goes-while-read
@@ -314,8 +419,8 @@ default_if_no_answer: the removed cells leave the reading and its total drops; t
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: the removed cells leave the reading and its total drops; the rest goes on, carried into legal-review-reading.l.columns, legal-review-reading.l.rows, and legal-review-reading.r.a-removed-column-or-row-leaves-the-reading
 ```
 ```question
 id: q.legal-review-reading-how-long-kept
@@ -326,7 +431,8 @@ recommended: until the table is deleted: it is erased with the table
 default_if_no_answer: until the table is deleted: it is erased with the table
 door: two-way
 level: edge
-who: [engineering, product]
+who: [engineering]
+seen: pm:request-2026-11-30-review-tables.md "Dev team to decide"
 status: open
 answer: none
 ```

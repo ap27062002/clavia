@@ -76,13 +76,13 @@ None: no history rule names this action.
 
 - **copy**: n/a, the file is made and sent; the table is not copied.
 - **deleted-link**: [legal-review-table.email-export.r.access-is-checked-when-the-file-is-made](../part-10-review-tables/legal-review-table/email-export.md) · Who may export is asked again when the file is made (decided).
-- **empty-input**: [q.legal-review-table-export-with-no-rows](../part-10-review-tables/legal-review-table/export.md). Open question: A person's filters leave no row in view (or a Review person has no rows assigned) and nothing is ticked. What does Export do?
+- **empty-input**: [legal-review-table.export.r.rows-ticked-rows-exports-selected-rows](../part-10-review-tables/legal-review-table/export.md) · Which rows: the ticked ones, or those in view, in the shown order (decided).
 - **fails**: [legal-review-table.email-export.r.how-the-file-reaches-the-person](../part-10-review-tables/legal-review-table/email-export.md) · The email holds a private link that lasts 7 days (decided).
 - **outside**: [legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed](../part-10-review-tables/legal-review-table/email-export.md) · Over 10,000 cells, the file is emailed to the person who exported (decided).
 - **outside-must-not-hold**: [legal-review-table.email-export.r.how-the-file-reaches-the-person](../part-10-review-tables/legal-review-table/email-export.md) · The email holds a private link that lasts 7 days (decided).
 - **outside-value**: [legal-review-table.email-export.r.how-the-file-reaches-the-person](../part-10-review-tables/legal-review-table/email-export.md) · The email holds a private link that lasts 7 days (decided).
 - **read-cap**: n/a, the file holds every row and column Export chose; a table holds at most 10,000 documents and 100 columns (legal-review-table.r.the-limits), so the read is bounded and never cut short.
-- **same-time**: [q.legal-review-table-export-while-reading](../part-10-review-tables/legal-review-table/export.md). Open question: A person exports while a reading is still filling cells, or while someone else is changing answers, or presses Export again before the first file is ready. What goes in the file?
+- **same-time**: [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md) · Up to 10,000 cells, the file is handed over at once (decided).
 - **server-check**: [legal-review-table.email-export.r.access-is-checked-when-the-file-is-made](../part-10-review-tables/legal-review-table/email-export.md) · Who may export is asked again when the file is made (decided).
 - **time**: [legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed](../part-10-review-tables/legal-review-table/email-export.md) · Over 10,000 cells, the file is emailed to the person who exported (decided).
 - **who-may**: [legal-review-table.export.r.who-exports-what](../part-10-review-tables/legal-review-table/export.md) · Who exports what (decided).
@@ -94,14 +94,14 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-table.export.r.rows-ticked-rows-exports-selected-rows](../part-10-review-tables/legal-review-table/export.md) · Which rows: the ticked ones, or those in view, in the shown order (decided).
 - [legal-review-table.r.the-limits](../part-10-review-tables/legal-review-table/00-about.md) · The limits of a table (decided).
+- [legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over](../part-10-review-tables/legal-review-table/export.md) · Up to 10,000 cells, the file is handed over at once (decided).
 - [legal-review-table.export.r.who-exports-what](../part-10-review-tables/legal-review-table/export.md) · Who exports what (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-table-email-export-access-lost](../part-10-review-tables/legal-review-table/email-export.md) (one-way door, answered): A person's export is being made for email, and before it is ready they are removed from the table, their role changes, or the table is deleted. Is the file still sent? If no answer: wait.
 - [q.legal-review-table-export-file](../part-10-review-tables/legal-review-table/email-export.md) (one-way door, answered): The emailed export of a large review table: is the file attached, or sent as a link, and how long does it last? What does the person get if it fails? If no answer: wait.
-- [q.legal-review-table-export-while-reading](../part-10-review-tables/legal-review-table/export.md) (two-way door, open): A person exports while a reading is still filling cells, or while someone else is changing answers, or presses Export again before the first file is ready. What goes in the file? If no answer: each answer as it stands when Export is pressed; a cell still being read is exported empty with Status Not yet verified, and each press makes its own file.
-- [q.legal-review-table-export-with-no-rows](../part-10-review-tables/legal-review-table/export.md) (two-way door, open): A person's filters leave no row in view (or a Review person has no rows assigned) and nothing is ticked. What does Export do? If no answer: Export is off, with a hover saying there are no rows to export.
 
 See also: [the legal-review-table page](../part-10-review-tables/legal-review-table/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

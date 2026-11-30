@@ -66,12 +66,13 @@ uses: [legal-review-reading.f.rows, legal-review-reading.f.columns, legal-review
 cases: [deleted-link]
 states: [legal-review-reading.s.running]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-the-rest-after-changes]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.read-the-rest.x.two-rows-removed-meanwhile]
 sources:
   - pm:request-2026-11-30-review-tables.md "with **Read the other N**."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 #### legal-review-reading.read-the-rest.r.for-those-who-may-run-a-reading · Read the other N is for those who may run a reading
@@ -102,12 +103,13 @@ uses: [legal-review-reading.f.state, legal-review-reading.f.rows]
 cases: [same-time]
 states: [legal-review-reading.s.stopped, legal-review-reading.s.running, legal-review-reading.s.done]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-the-rest-after-changes]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.read-the-rest.x.grace-and-matt-both-press]
 sources:
   - pm:request-2026-11-30-review-tables.md "with **Read the other N**."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 The stopped reading's rows and the new reading's rows hold what was asked for; the stored readings, not the
@@ -221,6 +223,6 @@ default_if_no_answer: only the cells still unread by any reading since the Stop,
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: only the cells still unread by any reading since the Stop, rows and columns removed left out; N counts what is left; a second press starts nothing, carried into legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since, legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice
 ```

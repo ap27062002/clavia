@@ -30,8 +30,8 @@ While Clavia reads part of a table, the table's chat shows the reading row, Read
 it has written stays; the cells it had not reached keep what they had. The row becomes Stopped after N of M, and
 Clavia's message offers Read the other N, which starts a new reading of the rest
 (legal-review-reading.read-the-rest). The next reading waiting on the table then runs
-(legal-review-reading.start.r.reading-runs-time-per-table-others). Who may press Stop on a reading another person
-started is open (q.legal-review-reading-who-may-stop). Nothing of it is built (`ours: no-code-yet`).
+(legal-review-reading.start.r.reading-runs-time-per-table-others). The owner, Edit and Legal Admins
+have Stop, not only the starter (legal-review-reading.stop.r.who-may-stop). Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
@@ -90,16 +90,19 @@ uses: [legal-review-reading.f.started-by, legal-review-reading.f.kind, legal-rev
 cases: [who-may, server-check]
 states: [legal-review-reading.s.running]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-who-may-stop]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.stop.x.lena-sees-no-stop, legal-review-reading.stop.x.grace-stops-notice-deadline]
 sources:
   - pm:request-2026-11-30-review-tables.md "A reading started by one person shows its progress to everyone on the table."
+  - pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)"
 ```
 
 The request shows Stop to everyone with the chat and says nothing of who may press it on a reading another
-person started; a Review person has the chat (legal-review-table.c.may-use-the-chat).
+person started. Group 8's answer (q.legal-review-reading-who-may-stop): anyone
+who may run that reading may stop it, the owner, Edit and Legal Admins; a Review person, who has the chat
+(legal-review-table.c.may-use-the-chat), sees the reading row with no Stop.
 
 #### legal-review-reading.stop.r.stop-after-the-end-changes-nothing · A Stop that comes after the end changes nothing
 **If** Stop reaches a reading that has already ended, Done or Stopped, **then the system shall** change nothing, and the row shows the reading's end as it is.
@@ -131,16 +134,17 @@ uses: [legal-review-reading.f.state, legal-review-reading.f.total]
 cases: []
 states: [legal-review-reading.s.waiting, legal-review-reading.s.stopped]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-stop-a-waiting-reading]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.stop.x.matt-drops-a-waiting-rerun]
 sources:
   - pm:request-2026-11-30-review-tables.md "Waiting for the current reading to finish"
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
-The thing's states let only a running reading be stopped (legal-review-reading.s.stopped enters from Reading);
-answering yes adds Waiting to that cell.
+Group 3's answer (q.legal-review-reading-stop-a-waiting-reading) lets a waiting reading be stopped too, so
+legal-review-reading.s.stopped enters from Waiting as well as from Reading.
 
 ## 3. Examples
 
@@ -244,8 +248,8 @@ default_if_no_answer: anyone who may run that reading: the owner, Edit and Legal
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 8 of the open-question groups, given for every question of the group (owner rule: a person keeps only what their role allows: losing Review or the table unassigns their rows; Undo puts back exactly what the act did; anyone who may run a thing may stop it; a Review person reads what everyone may read and changes only their own rows); for this question it means the recommended option: anyone who may run that reading: the owner, Edit and Legal Admins; a Review person sees the row with no Stop, carried into legal-review-reading.r.who-started-it-has-no-hold-on-it, legal-review-reading.stop.r.who-may-stop
 ```
 
 Recommended because a reading belongs to the table, not to the person who started it, and Stop and Read the
@@ -260,6 +264,6 @@ default_if_no_answer: yes: its row shows Waiting for the current reading to fini
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: yes: its row shows Waiting for the current reading to finish with Stop, which drops it before it reads anything, with Read the other M, carried into legal-review-reading.stop.r.a-waiting-reading-is-dropped
 ```

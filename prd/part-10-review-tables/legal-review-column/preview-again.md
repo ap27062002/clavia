@@ -46,17 +46,19 @@ cases: []
 states: [legal-review-column.s.preview]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-column-the-same-5-after-a-sort]
+questions: []
 examples: [legal-review-column.preview-again.x.grace-asks-for-the-amount, legal-review-column.preview-again.x.nina-sees-no-preview-again]
 sources:
   - pm:request-2026-11-30-review-tables.md "- After a preview the footer reads **Preview** (read the same 5 again after changing the prompt, type or options: "
   - pm:request-2026-11-30-review-tables.md "(read the same 5 documents with the changed prompt)."
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
 The 5 answers read again follow the re-run outcomes (legal-review-answer.reread): an answer a person
 verified or edited by hand meanwhile waits for Accept or Reject if it reads differently
 (legal-review-answer.reread.r.a-changed-verified-or-edited-answer-waits). The same 5 are the rows read
-before, even when the person has sorted the table since (q.legal-review-column-the-same-5-after-a-sort).
+before, wherever they now sit, even when the person has sorted the table since (the PM's answer to
+q.legal-review-column-the-same-5-after-a-sort, group 3).
 The server refuses the change from anyone who may not change columns
 (legal-review-table.r.the-server-checks-every-action).
 
@@ -111,9 +113,9 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-column.preview-again~legal-review-view.l.sort-column | legal-review-view.l.sort-column | unknown | a person sorted by the preview column when its answer type changes | q.legal-review-column-a-type-change-and-views | unknown | see q.legal-review-column-a-type-change-and-views |
-| legal-review-column.preview-again~legal-review-view.l.filter-columns | legal-review-view.l.filter-columns | unknown | a person's filter rule on the preview column when its answer type changes | q.legal-review-column-a-type-change-and-views | unknown | see q.legal-review-column-a-type-change-and-views |
-| legal-review-column.preview-again~legal-review-reading.l.columns | legal-review-reading.l.columns | unknown | a reading that still runs on the column goes on or not | q.legal-review-column-changed-while-read | unknown | see q.legal-review-column-changed-while-read |
+| legal-review-column.preview-again~legal-review-view.l.sort-column | legal-review-view.l.sort-column | keep | a person sorted by the preview column when its answer type changes; the sort stays and compares as the new type | legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit | decided | see legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit |
+| legal-review-column.preview-again~legal-review-view.l.filter-columns | legal-review-view.l.filter-columns | clear | a person's filter rule on the preview column when its answer type changes; a rule whose condition the new type lacks is dropped, with Filters cleared | legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit | decided | see legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit |
+| legal-review-column.preview-again~legal-review-reading.l.columns | legal-review-reading.l.columns | keep | a reading that still runs on the column: it goes on to its end with the prompt it started with; the new preview read then waits its turn | legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs | decided | see legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs |
 
 ## 5. People part way through
 None: a column holds nobody part way through anything, and a reading that waits or runs (legal-review-reading section 4) holds no person; what this action does to a reading that waits or runs is the ripple row on legal-review-reading.l.columns.
@@ -121,7 +123,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.preview-again.k.same-time | same-time | q.legal-review-table-two-people-change-columns |
+| legal-review-column.preview-again.k.same-time | same-time | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.preview-again.k.copy | copy | n/a: Preview again copies nothing |
 | legal-review-column.preview-again.k.outside | outside | n/a: the change saves inside the app and sends nothing to anyone; its reading asks Clavia's model only about documents the person may open (dec.2026-11-29.the-model-sees-only-what-the-person-may-open) |
 | legal-review-column.preview-again.k.who-may | who-may | legal-review-column.preview-again.r.preview-reads-the-same-5-again |
@@ -129,7 +131,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.preview-again.k.time | time | n/a: the change takes effect when pressed; nothing waits on a clock |
 | legal-review-column.preview-again.k.empty-input | empty-input | legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list |
 | legal-review-column.preview-again.k.bad-input | bad-input | legal-review-column.edit.r.a-mention-loop-is-refused-on-save |
-| legal-review-column.preview-again.k.deleted-link | deleted-link | q.legal-review-table-two-people-change-columns |
+| legal-review-column.preview-again.k.deleted-link | deleted-link | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.preview-again.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-column.preview-again.k.read-cap | read-cap | n/a: Preview again reads the same 5 rows of one table, never a list that pages |
 | legal-review-column.preview-again.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
@@ -152,6 +154,6 @@ default_if_no_answer: the same 5 rows the preview read, wherever they now sit, s
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: the same 5 rows the preview read, wherever they now sit, so the answers compare, carried into legal-review-column.preview-again.r.preview-reads-the-same-5-again
 ```

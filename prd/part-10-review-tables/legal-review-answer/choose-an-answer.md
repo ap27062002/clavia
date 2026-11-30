@@ -75,7 +75,7 @@ sources:
 ```
 
 #### legal-review-answer.choose-an-answer.r.a-chosen-answer-and-edited-by-hand · Is a chosen answer edited by hand
-**When** an answer is chosen with Use, **the system shall** set or leave legal-review-answer.f.edited-by-hand as q.legal-review-answer-use-counts-as-an-edit settles; either way the answer is Verified, so a later re-run that reads differently waits for Accept or Reject (legal-review-answer.reread.r.a-changed-verified-or-edited-answer-waits).
+**When** an answer is chosen with Use, **the system shall** leave legal-review-answer.f.edited-by-hand as it was, since Use keeps one of Clavia's readings and is no edit by hand; the answer is Verified, so a later re-run that reads differently waits for Accept or Reject (legal-review-answer.reread.r.a-changed-verified-or-edited-answer-waits).
 
 ```rule
 id: legal-review-answer.choose-an-answer.r.a-chosen-answer-and-edited-by-hand
@@ -84,12 +84,13 @@ uses: [legal-review-answer.f.edited-by-hand]
 cases: []
 states: [legal-review-answer.s.verified]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-use-counts-as-an-edit]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-answer.choose-an-answer.x.grace-uses-90-days]
 sources:
   - pm:request-2026-11-30-review-tables.md "- 15.6 Re-run (column, row, answer): A different answer, and the answer was **verified or edited by hand**"
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
 ## 3. Examples
@@ -155,5 +156,5 @@ None: an answer has no part-way state, and no reach row names one (legal-review-
 | legal-review-answer.choose-an-answer.t.history-chose | screen.review-side-panel.tab-history | chose <X> from <clause>, and verified it | History's line for Use: which reading was kept, where in the document it was read, and that it was verified | legal-review-answer.choose-an-answer.r.use-chooses-and-verifies | n/a: no code yet |
 
 ## 8. Open questions
-None on this page. Whether Use counts as an edit by hand is q.legal-review-answer-use-counts-as-an-edit, on
-legal-review-answer/00-about.md.
+None on this page. Use is no edit by hand: group 3's answer to
+q.legal-review-answer-use-counts-as-an-edit, on legal-review-answer/00-about.md.

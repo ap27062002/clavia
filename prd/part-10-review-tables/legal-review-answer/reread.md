@@ -174,16 +174,18 @@ uses: [legal-review-reading.f.reread-verified, legal-review-answer.f.rerun-outco
 cases: [time]
 states: [legal-review-answer.s.verified, legal-review-answer.s.not-yet-verified]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-replaced-verified-outcome-line]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-answer.reread.x.grace-ticks-reread-verified, legal-review-answer.reread.x.ticked-and-it-reads-the-same]
 sources:
   - pm:request-2026-11-30-review-tables.md "  - Ticked: verified answers are read again and **replaced** outright by the new reading, Not yet verified."
   - pm:request-2026-11-30-review-tables.md "(puts the old answer back)"
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-answer-replaced-verified-outcome-line. The re-run
+Group 3's answer settles it to
+q.legal-review-answer-replaced-verified-outcome-line. The re-run
 table's lines fit a replaced answer only in part: Answer remains same is true of its value but not of its state, and
 Undo is given for an answer nobody verified.
 
@@ -224,7 +226,7 @@ sources:
 ```
 
 #### legal-review-answer.reread.r.the-outcome-line-stays-until-another-answer-is-opened · The outcome line stays until another answer is opened
-**When** the person sees an answer's outcome line and then opens the card on another answer, **the system shall** take the line away; a waiting reading's Accept and Reject stay until someone chooses (legal-review-answer.f.waiting-reading); whose screen the line leaves is q.legal-review-answer-whose-outcome-line.
+**When** the person sees an answer's outcome line and then opens the card on another answer, **the system shall** take the line away from that person's screen only: each person sees the line on that answer until they open the card on another answer, so the person who started the re-run and the others each see it once; a waiting reading's Accept and Reject stay until someone chooses (legal-review-answer.f.waiting-reading).
 
 ```rule
 id: legal-review-answer.reread.r.the-outcome-line-stays-until-another-answer-is-opened
@@ -233,13 +235,14 @@ uses: [legal-review-answer.f.rerun-outcome, legal-review-answer.f.waiting-readin
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-whose-outcome-line]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 remembers: legal-review-answer.f.rerun-outcome, until the card is next opened on another answer
 examples: [legal-review-answer.reread.x.matt-reruns-renewal-date]
 sources:
   - pm:request-2026-11-30-review-tables.md "- The outcome line stays until the card is next opened on another answer."
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
 #### legal-review-answer.reread.r.undo-puts-the-old-answer-back · Undo after Answer updated puts the old answer back
@@ -309,7 +312,7 @@ given:
 when: Grace changes the column's prompt in Edit column, ticks Re-read the 1 verified answers too, presses Save and re-run, and the new reading is 1 Apr 2027
 then:
   - the answer reads 1 Apr 2027, Not yet verified, with no one recorded as having verified it
-  - what its card shows under it waits on q.legal-review-answer-replaced-verified-outcome-line; with the recommended answer, Answer updated with Undo, and Undo puts back 1 Mar 2027, Verified by Grace
+  - its card shows Answer updated with Undo, and Undo puts back 1 Mar 2027, Verified by Grace
   - read back: Grace reloads the table; the cell shows 1 Apr 2027 with no Verified mark
 proof: none
 ```
@@ -324,7 +327,7 @@ given:
 when: Grace changes the column's prompt, ticks Re-read the 12 verified answers too, confirms, and 10 of the 12 read the same as before
 then:
   - all 12 are Not yet verified, with no one recorded as having verified them: the 10 keep their dates, the 2 take the new dates
-  - the lines under them wait on q.legal-review-answer-replaced-verified-outcome-line; with the recommended answer, the 10 show Answer remains same with no Undo, and the 2 show Answer updated with Undo
+  - the 10 show Answer remains same with no Undo, and the 2 show Answer updated with Undo
   - read back: Grace reloads the table; the progress line counts none of the 12 as verified
 proof: none
 ```
@@ -376,7 +379,7 @@ who has the card open while the answer is read again sees the change live (legal
 | legal-review-answer.reread.k.who-may | who-may | n/a: no person calls it; a reading started by someone who may re-run starts it (legal-review-reading.start), and Re-run on one answer checks who may (legal-review-answer.rerun-one) |
 | legal-review-answer.reread.k.time | time | legal-review-answer.reread.r.undo-puts-the-old-answer-back |
 | legal-review-answer.reread.k.empty-input | empty-input | n/a: it reads a cell that holds an answer; a cell with none yet is read by legal-review-answer.read, and an empty answer (Not found, Not applicable) is compared like any other |
-| legal-review-answer.reread.k.deleted-link | deleted-link | q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-answer.reread.k.deleted-link | deleted-link | legal-review-answer.read.r.a-cell-whose-row-or-column-goes-is-not-read |
 | legal-review-answer.reread.k.read-cap | read-cap | n/a: it reads one row's whole file, its column, the table's instructions and the mentioned answers of that row; no list of rows is read |
 | legal-review-answer.reread.k.unreadable | unreadable | conv.review-reading.r.scanned-pdfs-read-text-recognition-file |
 
@@ -402,8 +405,8 @@ default_if_no_answer: per person: each person sees the line on that answer until
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: per person: each person sees the line on that answer until they open the card on another answer; the person who started the re-run and the others each see it once, carried into legal-review-answer.reread.r.the-outcome-line-stays-until-another-answer-is-opened
 ```
 
 ```question
@@ -416,6 +419,6 @@ default_if_no_answer: by its value: one that reads differently shows Answer upda
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: by its value: one that reads differently shows Answer updated with Undo, and Undo puts it back Verified by its verifier; one that reads the same shows Answer remains same, with no Undo, and stays Not yet verified, carried into legal-review-answer.reread.r.a-replaced-verified-answers-outcome-line
 ```

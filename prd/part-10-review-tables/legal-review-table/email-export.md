@@ -152,7 +152,7 @@ None: emailing the file writes no link of any thing.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-table.email-export.k.same-time | same-time | q.legal-review-table-export-while-reading |
+| legal-review-table.email-export.k.same-time | same-time | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
 | legal-review-table.email-export.k.copy | copy | n/a: the file is made and sent; the table is not copied |
 | legal-review-table.email-export.k.outside | outside | legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed |
 | legal-review-table.email-export.k.who-receives | who-receives | legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed |
@@ -161,7 +161,7 @@ None: emailing the file writes no link of any thing.
 | legal-review-table.email-export.k.who-may | who-may | legal-review-table.export.r.who-exports-what |
 | legal-review-table.email-export.k.server-check | server-check | legal-review-table.email-export.r.access-is-checked-when-the-file-is-made |
 | legal-review-table.email-export.k.time | time | legal-review-table.email-export.r.over-10000-cells-the-file-is-emailed |
-| legal-review-table.email-export.k.empty-input | empty-input | q.legal-review-table-export-with-no-rows |
+| legal-review-table.email-export.k.empty-input | empty-input | legal-review-table.export.r.rows-ticked-rows-exports-selected-rows |
 | legal-review-table.email-export.k.deleted-link | deleted-link | legal-review-table.email-export.r.access-is-checked-when-the-file-is-made |
 | legal-review-table.email-export.k.read-cap | read-cap | n/a: the file holds every row and column Export chose; a table holds at most 10,000 documents and 100 columns (legal-review-table.r.the-limits), so the read is bounded and never cut short |
 | legal-review-table.email-export.k.fails | fails | legal-review-table.email-export.r.how-the-file-reaches-the-person |

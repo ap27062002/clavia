@@ -125,8 +125,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Filters are the person's own (12): they never change what others see."
 ```
 
-The person's other settings are left as they are. On an archived table, whether the owner and Legal
-Admins may still filter is q.legal-review-view-on-an-archived-table.
+The person's other settings are left as they are. On an archived table the owner and Legal
+Admins may still filter their own view (legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table).
 
 ### Rules and groups
 
@@ -195,12 +195,13 @@ uses: [legal-review-view.f.filters]
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-view-clear-all-applies-at-once]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-view.filter.x.matt-removes-every-rule]
 sources:
   - pm:request-2026-11-30-review-tables.md "Changes apply only on **Apply**."
+  - pm:request-2026-11-30-review-tables.md "New one replaces"
 ```
 
 ### Fields and conditions
@@ -290,7 +291,7 @@ sources:
 Me is the person filtering, so the same saved rule shows each person their own rows.
 
 #### legal-review-view.filter.r.cell-status-matches-row-shown-cell · Cell status matches a row by any shown cell
-**When** a Cell status rule is applied, **the system shall** match a row when any cell of it in a shown column has that state (Is), or when any shown cell lacks it (Is not), the states being those of kinds-legal-review-cell-status.
+**When** a Cell status rule is applied, **the system shall** match a row when any cell of it in a shown column has that state (Is), or when any shown cell lacks it (Is not), the states being those of kinds-legal-review-cell-status; an empty answer (Not found or Not applicable) that a person verified or flagged has both states, and matches for either.
 
 ```rule
 id: legal-review-view.filter.r.cell-status-matches-row-shown-cell
@@ -300,10 +301,11 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-cell-status-of-a-reviewed-empty-answer]
+questions: []
 examples: [legal-review-view.filter.x.flagged-in-a-shown-column]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Cell status** matches a row when **any shown cell** in it has that state;"
+  - pm:request-2026-11-30-review-tables.md "Both (Rec.)"
 ```
 
 #### legal-review-view.filter.r.empty-answers-not-found-not-applicable · Not found, Not applicable and Unreadable count as empty
@@ -402,7 +404,7 @@ sources:
 ### One-click filters
 
 #### legal-review-view.filter.r.the-progress-line-buttons-filter · The progress line's buttons filter to their rows, and a second click takes it off
-**When** a person clicks N need review, N flagged or N assigned to you on the progress line, **the system shall** filter their rows to those it counts, and a second click takes that filter off.
+**When** a person clicks N need review, N flagged or N assigned to you on the progress line, **the system shall** replace their filter rules with that button's filter, so their rows are those it counts, and a second click takes it off, leaving no filter.
 
 ```rule
 id: legal-review-view.filter.r.the-progress-line-buttons-filter
@@ -416,10 +418,13 @@ questions: []
 examples: [legal-review-view.filter.x.nina-clicks-assigned-to-you]
 sources:
   - pm:request-2026-11-30-review-tables.md "are buttons that filter the rows to them (for that person); clicking again takes the filter off."
+  - pm:request-2026-11-30-review-tables.md "New one replaces"
 ```
 
 The counts are the progress line's (legal-review-answer.r.counts-every-answer-columns-shown-person).
-Whether the click replaces the person's other rules or joins them is q.legal-review-view-progress-buttons-and-other-rules.
+The click replaces the person's other rules, as a filter asked of the chat does
+(legal-review-view.change-from-chat.r.a-chat-filter-and-the-rules-already-set): the PM's answer for group 5
+(q.legal-review-view-progress-buttons-and-other-rules), New one replaces.
 
 #### legal-review-view.filter.r.assigned-to-me-is-a-filter · Assigned to: Me is a filter like any other
 **The system shall** treat Assigned to: Me as an ordinary filter rule, the one N assigned to you sets.
@@ -553,10 +558,11 @@ case: happy path
 states: []
 given:
   - Nina has Review and 4 rows, with all 7 columns shown to her; her progress line counts only those rows and reads "12 of 28 answers verified · 6 need review · 4 assigned to you"
+  - her view already has one filter rule, Notice period Equals 30
 when: she clicks 4 assigned to you, then clicks it again
 then:
-  - first her grid shows her 4 rows, and the builder holds Assigned to Is Me
-  - the second click takes that filter off and every row is back
+  - first her grid shows her 4 rows, and the builder holds only Assigned to Is Me: Notice period Equals 30 is gone
+  - the second click takes that filter off, her view has no filter, and every row is back
   - read back: Nina reloads the table after the first click and still sees only her 4 rows
 proof: none
 ```
@@ -575,7 +581,7 @@ and 5).
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-view.filter.k.same-time | same-time | legal-review-view.r.the-latest-change-of-a-setting-holds |
-| legal-review-view.filter.k.copy | copy | q.legal-review-view-on-duplicate |
+| legal-review-view.filter.k.copy | copy | legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
 | legal-review-view.filter.k.outside | outside | n/a: a filter sends nothing out of the app |
 | legal-review-view.filter.k.who-may | who-may | legal-review-view.filter.r.filters-person-own-never-change-others |
 | legal-review-view.filter.k.server-check | server-check | legal-review-view.filter.r.filters-person-own-never-change-others |
@@ -583,9 +589,9 @@ and 5).
 | legal-review-view.filter.k.changed-while-open | changed-while-open | legal-review-view.r.the-latest-change-of-a-setting-holds |
 | legal-review-view.filter.k.empty-input | empty-input | legal-review-view.filter.r.nothing-matches-grid-says-nothing-matches |
 | legal-review-view.filter.k.bad-input | bad-input | legal-review-view.filter.r.drops-unfinished-rules-applies-rest-closes |
-| legal-review-view.filter.k.deleted-link | deleted-link | q.legal-review-view-a-removed-column |
+| legal-review-view.filter.k.deleted-link | deleted-link | legal-review-view.r.a-removed-column-leaves-every-view |
 | legal-review-view.filter.k.read-cap | read-cap | n/a: the filter runs over every row of the table, at most 10,000 (legal-review-table.r.at-most-10000-documents), and N of M counts them all, not only the rows drawn |
-| legal-review-view.filter.k.read-only | read-only | q.legal-review-view-on-an-archived-table |
+| legal-review-view.filter.k.read-only | read-only | legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -609,8 +615,8 @@ default_if_no_answer: it empties the builder; Apply then clears the filters and 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "New one replaces": Hitansh Chandra, 2026-11-30, his answer for group 5 of the open-question groups, given for every question of the group (owner rule: a new filter from a progress-line button or the chat replaces the person's filter rules; the plain view has no wrap, sort, filter or hidden column and standard widths; Clear all empties the builder until Apply; a view is the person's own on any table they can open, archived included); for this question it means the recommended option: it empties the builder; Apply then clears the filters and says Filters cleared, carried into legal-review-view.filter.r.clear-all-empties-the-builder
 ```
 
 ```question
@@ -623,6 +629,6 @@ default_if_no_answer: it joins them as one more rule, and a second click takes o
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "New one replaces": Hitansh Chandra, 2026-11-30, his answer for group 5 of the open-question groups, given for every question of the group (owner rule: a new filter from a progress-line button or the chat replaces the person's filter rules; the plain view has no wrap, sort, filter or hidden column and standard widths; Clear all empties the builder until Apply; a view is the person's own on any table they can open, archived included); for this question it means his own case of the group: a filter from N need review, N flagged or N assigned to you replaces the person's filter rules, and a second click takes it off, which leaves no filter (the second option), carried into legal-review-view.filter.r.the-progress-line-buttons-filter
 ```

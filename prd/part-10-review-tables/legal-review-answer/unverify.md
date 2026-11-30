@@ -91,7 +91,7 @@ sources:
 ```
 
 #### legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify · The Needs review mark after an unverify
-**When** an answer that Clavia had marked Needs review is verified and then unverified, **the system shall** show or not show the mark again as q.legal-review-answer-unverify-and-needs-review settles; the answer is in the review queue only when it carries the mark (legal-review-answer.c.is-in-the-queue).
+**When** an answer that Clavia had marked Needs review is verified and then unverified, **the system shall** not show the mark again, since a person has looked: the answer is Not yet verified with no Needs review mark; the answer is in the review queue only when it carries the mark (legal-review-answer.c.is-in-the-queue).
 
 ```rule
 id: legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify
@@ -100,12 +100,13 @@ uses: [legal-review-answer.f.needs-review, legal-review-answer.c.is-in-the-queue
 cases: []
 states: [legal-review-answer.s.not-yet-verified]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-unverify-and-needs-review]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-answer.unverify.x.the-mark-after-unverify]
 sources:
   - pm:request-2026-11-30-review-tables.md "Needs review is not a fourth state: the answer is still Not yet verified. Verifying, editing or flagging it ends the mark."
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
 ## 3. Examples
@@ -149,7 +150,7 @@ given:
   - Clavia marked Brightline's Liability cap Needs review; Lena verified it, which ended the mark
 when: Matt removes the verification
 then:
-  - on the recommended option, the answer is Not yet verified with no Needs review mark, and it is not in the review queue
+  - the answer is Not yet verified with no Needs review mark, and it is not in the review queue
   - read back: Matt opens review mode; Brightline's Liability cap is not in the queue
 proof: none
 ```
@@ -194,8 +195,8 @@ default_if_no_answer: no: the mark stays ended, since a person has looked; the a
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: no: the mark stays ended, since a person has looked; the answer is Not yet verified with no mark, carried into legal-review-answer.remove-flag.r.no-message-and-no-undo, legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify
 ```
 
 The request says verifying ends the mark and says nothing of an unverify.

@@ -52,7 +52,7 @@ sources:
 ```
 
 #### legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares · Empty answers go last; each type compares its own way
-**While** a person's grid is sorted by a column, **the system shall** put empty answers last in either direction, and compare dates as dates, Number as amounts with periods in days, Currency as amounts within one currency with rules in words after the amounts, text A to Z ignoring case, and pick lists in the order of their options.
+**While** a person's grid is sorted by a column, **the system shall** put empty answers last in either direction, and compare dates as dates, Number as amounts with periods in days, Currency as amounts within one currency, grouped by currency with the most common currency first, each group sorted by amount, then rules in words, then empty answers, text A to Z ignoring case, and pick lists in the order of their options.
 
 ```rule
 id: legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares
@@ -69,8 +69,8 @@ sources:
 ```
 
 Not found, Not applicable and Unreadable count as empty, as they do for filters
-(legal-review-view.filter.r.empty-answers-not-found-not-applicable). Which currency comes first is not
-said: q.legal-review-view-sort-several-currencies.
+(legal-review-view.filter.r.empty-answers-not-found-not-applicable). Amounts are never converted: the
+currencies are grouped, the most common first, group 4's answer (q.legal-review-view-sort-several-currencies).
 
 #### legal-review-view.sort.r.a-sort-is-the-persons-own · A sort changes only the sorter's grid
 **If** a sort comes from someone not on the table, or no longer able to see it, **then the system shall** refuse it; any role that may see the table sorts, and the sort reorders that person's grid alone, saved for them on that table.
@@ -90,8 +90,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "They change only that person's view."
 ```
 
-The other settings of the person's view are left as they are. On an archived table, whether the owner
-and Legal Admins may still sort is q.legal-review-view-on-an-archived-table.
+The other settings of the person's view are left as they are. On an archived table the owner
+and Legal Admins may still sort their own view (legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table).
 
 ## 3. Examples
 
@@ -153,16 +153,16 @@ and 5).
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-view.sort.k.same-time | same-time | legal-review-view.r.the-latest-change-of-a-setting-holds |
-| legal-review-view.sort.k.copy | copy | q.legal-review-view-on-duplicate |
+| legal-review-view.sort.k.copy | copy | legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
 | legal-review-view.sort.k.outside | outside | n/a: a sort sends nothing out of the app |
 | legal-review-view.sort.k.who-may | who-may | legal-review-view.sort.r.a-sort-is-the-persons-own |
 | legal-review-view.sort.k.server-check | server-check | legal-review-view.sort.r.a-sort-is-the-persons-own |
 | legal-review-view.sort.k.time | time | n/a: a sort holds until the person changes it; dates sort as dates, with no time zone in a date answer |
 | legal-review-view.sort.k.changed-while-open | changed-while-open | legal-review-view.r.the-latest-change-of-a-setting-holds |
 | legal-review-view.sort.k.empty-input | empty-input | legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares |
-| legal-review-view.sort.k.deleted-link | deleted-link | q.legal-review-view-a-removed-column |
+| legal-review-view.sort.k.deleted-link | deleted-link | legal-review-view.r.a-removed-column-leaves-every-view |
 | legal-review-view.sort.k.read-cap | read-cap | n/a: the sort orders every row of the table, at most 10,000 (legal-review-table.r.at-most-10000-documents), not only the rows drawn (legal-review-row.r.only-the-rows-in-view-are-drawn) |
-| legal-review-view.sort.k.read-only | read-only | q.legal-review-view-on-an-archived-table |
+| legal-review-view.sort.k.read-only | read-only | legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -183,6 +183,6 @@ default_if_no_answer: grouped by currency, the most common currency first, each 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: grouped by currency, the most common currency first, each group sorted by amount, then rules in words, then empty answers, carried into legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares
 ```

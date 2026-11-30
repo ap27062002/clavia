@@ -72,6 +72,7 @@ recommended: 5 readings at once across the company, 20,000 cells a day, a usual 
 default_if_no_answer: 5 readings at once across the company, 20,000 cells a day, a usual column of 200 documents read in under 10 minutes, a cell under 1 cent
 door: two-way
 level: main
-who: [engineering, product]
+who: [engineering]
+seen: pm:request-2026-11-30-review-tables.md "Dev team to decide"
 status: open
 ```

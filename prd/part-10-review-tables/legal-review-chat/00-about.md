@@ -32,7 +32,7 @@ is built.
 |---|---|---|---|---|---|---|---|---|
 | legal-review-chat.f.chat-thread | conversation | n/a: it is the conversation's own handle (chat-thread.f.id); nothing more is stored | id | yes | no | legal-review-chat.l.chat-thread | the part-1 conversation this is. A table is made in it, so it exists before the table, or legal-review-chat.send-from-the-create-page makes it | pm:request-2026-11-30-review-tables.md "It is the chat the table was made in." |
 | legal-review-chat.f.tables | tables | n/a: worked out from the tables whose legal-review-table.f.chat is this chat; not stored | list | no | no | n/a: worked out, not stored; each table stores the chat's id (legal-review-table.l.chat) | the review tables the chat holds, listed by the switcher above the canvas. A table joins when a table start opens it beside the chat | pm:request-2026-11-30-review-tables.md "A chat can hold several tables. Clavia acts on **the table open beside the chat**; the switcher above it lists the chat’s tables (A10.5)." |
-| legal-review-chat.f.open-table | table open beside the chat | n/a: the canvas's own memory in the browser (canvas.l.review-table); whether it is each person's own is q.legal-review-chat-open-table-per-person | id | no | no | legal-review-chat.l.open-table | the one table Clavia acts on, written by legal-review-chat.open-a-table (the table card, the switcher, the list, a table start). Empty when the chat holds no table or the canvas is closed | pm:request-2026-11-30-review-tables.md "A chat can hold several tables. Clavia acts on **the table open beside the chat**; the switcher above it lists the chat’s tables (A10.5)." |
+| legal-review-chat.f.open-table | table open beside the chat | n/a: the canvas's own memory in the browser (canvas.l.review-table); kept for each person on their own (legal-review-chat.r.the-open-table-is-each-persons-own) | id | no | no | legal-review-chat.l.open-table | the one table Clavia acts on, written by legal-review-chat.open-a-table (the table card, the switcher, the list, a table start). Empty when the chat holds no table or the canvas is closed | pm:request-2026-11-30-review-tables.md "A chat can hold several tables. Clavia acts on **the table open beside the chat**; the switcher above it lists the chat’s tables (A10.5)." |
 
 ## 3. States
 None: what a chat shows of a table that is archived or deleted is the table's state, on legal-review-table/00-about.md.
@@ -46,7 +46,7 @@ None: this thing has no part-way state.
 ## 6. Links it stores
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-review-chat.l.chat-thread | chat-thread | the conversation's own handle | one | nothing | id only | unknown q.legal-review-table-the-chat-is-deleted | n/a: conversations have no archive | n/a: conversations are never merged | n/a: a table's chat is never copied; a duplicated table opens beside a new chat (legal-review-table.duplicate.r.what-is-copied-and-what-is-not) | pm:request-2026-11-30-review-tables.md "It is the chat the table was made in." |
+| legal-review-chat.l.chat-thread | chat-thread | the conversation's own handle | one | nothing | id only | clear legal-review-table.r.a-deleted-chat-leaves-the-table-working | n/a: conversations have no archive | n/a: conversations are never merged | n/a: a table's chat is never copied; a duplicated table opens beside a new chat (legal-review-table.duplicate.r.what-is-copied-and-what-is-not) | pm:request-2026-11-30-review-tables.md "It is the chat the table was made in." |
 | legal-review-chat.l.open-table | legal-review-table | the canvas's memory (canvas.l.review-table) | one | nothing | id only | keep legal-review-table.delete.r.name-deleted-no-undo-table-leaves | keep legal-review-table.archive.r.leaves-everyone-else-list-link-place | n/a: tables are never merged | n/a: a table's chat is never copied | pm:request-2026-11-30-review-tables.md "**Deleted:** the chat stays, the table is replaced by " |
 
 No field is JSON: the chat's own JSON, its messages, is part-1's and is read there.
@@ -61,16 +61,16 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
-| legal-review-table.l.chat | [legal-review-table](../legal-review-table/00-about.md) | id only | unknown q.legal-review-table-the-chat-is-deleted | n/a: a chat has no archive and no archived state | n/a: chats are never merged |
+| legal-review-table.l.chat | [legal-review-table](../legal-review-table/00-about.md) | id only | clear legal-review-table.r.a-deleted-chat-leaves-the-table-working | n/a: a chat has no archive and no archived state | n/a: chats are never merged |
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
 | when someone does | through | answer | what happens | decided by | full answer |
 |---|---|---|---|---|---|
-| chat-thread.remove (Delete a conversation) | legal-review-chat.l.chat-thread | unknown | A review table's chat is deleted from History while the table lives. What happens to the table? | q.legal-review-table-the-chat-is-deleted | [open](../../answers/chat-thread-remove.md) |
+| chat-thread.remove (Delete a conversation) | legal-review-chat.l.chat-thread | clear | A table whose chat is deleted keeps working | legal-review-table.r.a-deleted-chat-leaves-the-table-working | [open](../../answers/chat-thread-remove.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-chat.l.open-table | keep | Their link and their place in the chat say it is archived | legal-review-table.archive.r.leaves-everyone-else-list-link-place | [open](../../answers/legal-review-table-archive.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-chat.l.open-table | keep | After a delete: the message, every list, its chats and its link | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | [open](../../answers/legal-review-table-delete.md) |
-| chat-thread.remove (Delete a conversation) | legal-review-chat.l.chat-thread | unknown | when the deleted chat holds one or more review tables, whether each table keeps working and gets a new chat on its next Edit with Chat, goes with the chat, or the delete is refused while the chat holds a table | q.legal-review-table-the-chat-is-deleted | [open](../../answers/chat-thread-remove.md) |
+| chat-thread.remove (Delete a conversation) | legal-review-chat.l.chat-thread | clear | when the deleted chat holds review tables, each table keeps working, and its next Edit with Chat starts a new chat that becomes its chat | legal-review-table.r.a-deleted-chat-leaves-the-table-working | [open](../../answers/chat-thread-remove.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-chat.l.open-table | keep | a chat that has the table open beside it keeps it; for everyone but the owner and Legal Admins its place reads "This review table is archived." | legal-review-table.archive.r.leaves-everyone-else-list-link-place | [open](../../answers/legal-review-table-archive.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-chat.l.open-table | keep | a chat that had the table open beside it keeps that place, now reading "This review table was deleted." | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-table.l.chat | keep | the chat stays in History; the table's place in it reads "This review table was deleted."; who reads it is legal-review-chat.r.a-deleted-tables-chat-is-read-by-the-people-who-had-it | legal-review-table.delete.r.name-deleted-no-undo-table-leaves | [open](../../answers/legal-review-table-delete.md) |
@@ -107,6 +107,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the 8. A named company that has no documents in the Repository kind on What Clavia does with each kind of message on Home, for review tables (`kind.review-home-message.company-not-in-the-repository`) | legal-review-chat.ask-for-documents | [open](../../answers/legal-review-chat-ask-for-documents.md) |
 | the 10. A request to review documents, with none attached and nothing to search for kind on What Clavia does with each kind of message on Home, for review tables (`kind.review-home-message.review-with-no-documents`) | legal-review-chat.ask-for-documents | [open](../../answers/legal-review-chat-ask-for-documents.md) |
 | the 7. A draft to one counterparty kind on What Clavia does with each kind of message on Home, for review tables (`kind.review-home-message.draft-to-one-counterparty`) | legal-review-chat.draft | [open](../../answers/legal-review-chat-draft.md) |
+| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run, and before drafts to more than 5 counterparties (That’s N drafts. … Go ahead?); Change N answers / Remove / Assign / Re-run / Write N drafts (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-chat.draft | [open](../../answers/legal-review-chat-draft.md) |
 | the 10. A draft kind on What Clavia does with each kind of message beside a table (`kind.review-table-message.draft`) | legal-review-chat.draft | [open](../../answers/legal-review-chat-draft.md) |
 | the 12. Anything else, once no Home job fits either kind on What Clavia does with each kind of message on Home, for review tables (`kind.review-home-message.anything-else`) | legal-review-chat.home-small-talk | [open](../../answers/legal-review-chat-home-small-talk.md) |
 | the 1. A greeting that asks nothing (hi, good morning) kind on What Clavia does with each kind of message on Home, for review tables (`kind.review-home-message.greeting`) | legal-review-chat.home-small-talk | [open](../../answers/legal-review-chat-home-small-talk.md) |
@@ -286,15 +287,16 @@ uses: [legal-review-table.f.people, legal-review-table.c.may-use-the-chat]
 cases: [who-may]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-table-chat-share-and-table-people]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-chat.x.supplier-renewals-chat]
 sources:
   - pm:request-2026-11-30-review-tables.md "Someone in the chat who isn't on one of its tables sees it as "
+  - pm:request-2026-11-30-review-tables.md "Leave; table hidden (Rec.)"
 ```
 #### legal-review-chat.r.the-open-table-is-each-persons-own · Each person has their own table open beside the chat
-**The system shall** keep which of the chat's tables is open beside it for each person on their own, and act on the table open for the person who asks.
+**The system shall** keep which of the chat's tables is open beside it for each person on their own, and read each message with its sender's own context: act on the table the message names, else on the table open for the sender when they sent it, and ask Which table do you mean? when it is unsure which table is meant.
 
 ```rule
 id: legal-review-chat.r.the-open-table-is-each-persons-own
@@ -303,12 +305,13 @@ uses: [legal-review-chat.f.open-table]
 cases: [same-time]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-chat-open-table-per-person]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-chat.x.supplier-renewals-chat]
 sources:
   - pm:request-2026-11-30-review-tables.md "A chat can hold several tables. Clavia acts on **the table open beside the chat**; the switcher above it lists the chat’s tables (A10.5)."
+  - pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context"
 ```
 ```example
 id: legal-review-chat.x.supplier-renewals-chat
@@ -324,7 +327,7 @@ then:
   - Nadia sees the whole chat from its first message, each message with who asked
   - Sam's table opens with no chat, and no chat answer is shown to Sam
   - Helen sees the chat, but each table and its card reads A review table is here. Only the Legal team can open it.; Clavia's citations do not open for her
-  - Matt's question is answered from DPA review and Lena's from Supplier renewals (q.legal-review-chat-open-table-per-person)
+  - Matt's question is answered from DPA review and Lena's from Supplier renewals, each from the table open for its sender
 proof: none
 ```
 ## 10. Actions
@@ -336,7 +339,7 @@ is kind.review-home-message on Home and kind.review-table-message beside a table
 |---|---|---|
 | create | n/a: the conversation is part-1's; it holds a table once a table start opens one beside it (legal-review-chat.open-a-table), and the Create page's send is a domain row below | pm:request-2026-11-30-review-tables.md "It is the chat the table was made in." |
 | update | legal-review-chat.open-a-table | pm:request-2026-11-30-review-tables.md "A chat can hold several tables. Clavia acts on **the table open beside the chat**; the switcher above it lists the chat’s tables (A10.5)." |
-| delete | n/a: deleting the conversation is part-1's chat-thread.remove; what it does to the table is q.legal-review-table-the-chat-is-deleted | pm:request-2026-11-30-review-tables.md "**Deleted:** the chat stays, the table is replaced by " |
+| delete | n/a: deleting the conversation is part-1's chat-thread.remove; the table keeps working and Edit with Chat starts a new chat for it (legal-review-table.r.a-deleted-chat-leaves-the-table-working) | pm:request-2026-11-30-review-tables.md "**Deleted:** the chat stays, the table is replaced by " |
 | archive | n/a: conversations have no archive; an archived table's chat stays | pm:request-2026-11-30-review-tables.md "Its chat stays; asked to change anything there, Clavia says: " |
 | restore | n/a: nothing archives a conversation, so nothing restores it | pm:request-2026-11-30-review-tables.md "Its chat stays; asked to change anything there, Clavia says: " |
 | move | n/a: a table has one chat and never moves to another | pm:request-2026-11-30-review-tables.md "Lives beside **one chat**, the table's chat, shared by the people on the table (B5). A chat can hold several tables (10.5)." |
@@ -403,8 +406,8 @@ default_if_no_answer: removed from the table, they leave its chat unless the cha
 door: two-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Leave; table hidden (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; a person removed from a table leaves its chat unless the chat was shared with them on its own, and chat-only people see each table as A review table you don't have access to, carried into legal-review-chat.r.leaving-the-table-leaves-the-chat
 ```
 ```question
 id: q.legal-review-chat-open-table-per-person
@@ -416,6 +419,6 @@ default_if_no_answer: yes: each person's canvas has its own open table, and each
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context": Hitansh Chandra, 2026-11-30, his answer for group 12 of the open-question groups, given for every question of the group (owner rule: in a shared chat Clavia acts on the table the latest message and its context point to (normally the table open for the sender), and asks which table when it is unsure); for this question it means each message is read with the asker's own context, so the table it acts on is the one the message names or, else, the table open for the asker when they sent it; each person's canvas has its own open table; when Clavia is unsure which table is meant, it asks (the recommended option, with the ask), carried into legal-review-chat.r.the-open-table-is-each-persons-own, legal-review-chat.open-a-table.r.from-history-the-table-comes-back-beside-its-chat, legal-review-chat.open-a-table.r.naming-another-table-switches-to-it, legal-review-chat.f.open-table
 ```

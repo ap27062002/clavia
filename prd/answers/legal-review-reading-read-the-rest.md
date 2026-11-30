@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Read the other N, in Added the <A> column. Reading stopped after N of M." on Reading row in the table's chat (ours: the message under the row, once the reading is stopped).
 - **Where the code starts it:** `screen.review-chat-reading-row.read-the-rest`.
-- **Its own rules:** 4 (2 decided, 2 unknown).
+- **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-review-reading.l.columns → keep; legal-review-reading.l.rows → keep; legal-review-reading.l.started-by → keep; legal-review-reading.l.table → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -39,7 +39,7 @@ Stopped. Nothing of it is built (`ours: no-code-yet`).
 
 #### legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since · Rows removed, or read again, since the Stop are left out
 **When** the rest is read, **the system shall** leave out the rows and columns removed since the Stop, and the cells another reading has written since, so each is read once; N on the button counts what is left at the press.
-- Status: unknown; open: q.legal-review-reading-the-rest-after-changes.
+- Status: decided.
 - Example legal-review-reading.read-the-rest.x.two-rows-removed-meanwhile: Given a reading of Notice deadline stopped after 20 of 59; since then Matt removed 2 of the 39 unread documents and re-ran the Pylon row. When Grace presses Read the other N. Then the button reads Read the other 36, and the reading reads 36 documents, leaving out the 2 removed and Pylon, read since; read back: after it is Done, Pylon's Notice deadline History shows one reading from Matt's re-run and none from this one.
 
 #### legal-review-reading.read-the-rest.r.for-those-who-may-run-a-reading · Read the other N is for those who may run a reading
@@ -53,7 +53,7 @@ Stopped. Nothing of it is built (`ours: no-code-yet`).
 
 #### legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice · A second press reads nothing twice
 **If** Read the other N is pressed again for a stopped reading whose rest is already being read or read, **then the system shall** start no second reading, and the button goes once its rest is read.
-- Status: unknown; open: q.legal-review-reading-the-rest-after-changes.
+- Status: decided.
 - Example legal-review-reading.read-the-rest.x.grace-and-matt-both-press: Given a reading stopped after 20 of 59; Grace and Matt both see Read the other 39. When both press it at the same moment. Then one reading of the 39 starts; the second press starts nothing; read back: when it is Done, each of the 39 answers' History shows one reading.
 
 ## 3. What happens to linked things
@@ -88,20 +88,20 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
+- **call-fails**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - **copy**: n/a, a reading is never copied.
-- **deleted-link**: [legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since](../part-10-review-tables/legal-review-reading/read-the-rest.md) · Rows removed, or read again, since the Stop are left out (unknown; open: q.legal-review-reading-the-rest-after-changes).
-- **empty-input**: [legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since](../part-10-review-tables/legal-review-reading/read-the-rest.md) · Rows removed, or read again, since the Stop are left out (unknown; open: q.legal-review-reading-the-rest-after-changes).
+- **deleted-link**: [legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since](../part-10-review-tables/legal-review-reading/read-the-rest.md) · Rows removed, or read again, since the Stop are left out (decided).
+- **empty-input**: [legal-review-reading.read-the-rest.r.leaves-out-what-is-gone-or-read-since](../part-10-review-tables/legal-review-reading/read-the-rest.md) · Rows removed, or read again, since the Stop are left out (decided).
 - **input-while-busy**: [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
 - **lands-where**: n/a, the new reading is filed on the stopped reading's table; nobody picks another.
-- **lost-answer**: [legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice](../part-10-review-tables/legal-review-reading/read-the-rest.md) · A second press reads nothing twice (unknown; open: q.legal-review-reading-the-rest-after-changes).
-- **numeric-range**: [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (unknown; open: q.legal-review-reading-nothing-to-read).
+- **lost-answer**: [legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice](../part-10-review-tables/legal-review-reading/read-the-rest.md) · A second press reads nothing twice (decided).
+- **numeric-range**: [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (decided).
 - **outside**: [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · Each cell is read by the model, within a cost the book does not yet set (unknown; open: q.legal-review-reading-model-and-cost).
 - **outside-must-not-hold**: [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - **outside-value**: [conv.review-reading.r.follows-column-prompt-answer-type-options](../conventions/review-reading.md) · Clavia follows the column, the instructions and the mentioned answers (decided).
-- **part-done**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
+- **part-done**: [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - **read-cap**: n/a, it reads every cell the stopped reading left, at most a table's 10,000 documents and 100 columns (feat.review-table-documents.scope.limits).
-- **same-time**: [legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice](../part-10-review-tables/legal-review-reading/read-the-rest.md) · A second press reads nothing twice (unknown; open: q.legal-review-reading-the-rest-after-changes).
+- **same-time**: [legal-review-reading.read-the-rest.r.a-second-press-reads-nothing-twice](../part-10-review-tables/legal-review-reading/read-the-rest.md) · A second press reads nothing twice (decided).
 - **server-check**: [legal-review-reading.read-the-rest.r.for-those-who-may-run-a-reading](../part-10-review-tables/legal-review-reading/read-the-rest.md) · Read the other N is for those who may run a reading (decided).
 - **time**: n/a, Read the other N may be pressed any time after the Stop; how long the stopped reading is kept is q.legal-review-reading-how-long-kept.
 - **who-may**: [legal-review-reading.read-the-rest.r.for-those-who-may-run-a-reading](../part-10-review-tables/legal-review-reading/read-the-rest.md) · Read the other N is for those who may run a reading (decided).
@@ -112,9 +112,9 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (unknown; open: q.legal-review-reading-a-cell-fails).
+- [legal-review-reading.start.r.a-cell-that-fails-is-tried-again](../part-10-review-tables/legal-review-reading/start.md) · A cell whose read fails is tried again, then left as it was (decided).
 - [legal-review-reading.start.r.one-reading-at-a-time-per-table](../part-10-review-tables/legal-review-reading/start.md) · A second reading of the same table waits (decided).
-- [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (unknown; open: q.legal-review-reading-nothing-to-read).
+- [legal-review-reading.start.r.a-reading-with-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) · A reading with no cells to read (decided).
 - [legal-review-reading.start.r.each-cell-is-read-by-the-model](../part-10-review-tables/legal-review-reading/start.md) · Each cell is read by the model, within a cost the book does not yet set (unknown; open: q.legal-review-reading-model-and-cost).
 - [conv.review-reading.r.reads-only-that-file](../conventions/review-reading.md) · A cell is answered from its own row's file alone (decided).
 - [conv.review-reading.r.follows-column-prompt-answer-type-options](../conventions/review-reading.md) · Clavia follows the column, the instructions and the mentioned answers (decided).
@@ -122,9 +122,7 @@ None: no history rule names this action.
 ## 10. Open questions on the way
 
 - [q.legal-review-reading-model-and-cost](../part-10-review-tables/legal-review-reading/start.md) (one-way door, open): Which model reads a review table's cells, and what may one reading cost at most? A table may hold 10,000 documents and 100 columns. If no answer: wait.
-- [q.legal-review-reading-a-cell-fails](../part-10-review-tables/legal-review-reading/start.md) (two-way door, open): The model's read of one cell fails or times out during a reading. What happens to that cell and the reading? If no answer: the cell is tried once more; if it fails again it is left as it was, the reading goes on, and the reading row says how many cells could not be read.
 - [q.legal-review-reading-how-long-kept](../part-10-review-tables/legal-review-reading/00-about.md) (two-way door, open): How long is a finished or stopped reading kept, with who started it? If no answer: until the table is deleted: it is erased with the table.
-- [q.legal-review-reading-nothing-to-read](../part-10-review-tables/legal-review-reading/start.md) (two-way door, open): An add or a re-run would read no cell (a column added to a table with no rows). Is a reading made? If no answer: no reading is made and no reading row shows.
-- [q.legal-review-reading-the-rest-after-changes](../part-10-review-tables/legal-review-reading/read-the-rest.md) (two-way door, open): Read the other N is pressed some time after a Stop. Rows may have been removed or read again since, and someone may press it twice. What does it read? If no answer: only the cells still unread by any reading since the Stop, rows and columns removed left out; N counts what is left; a second press starts nothing.
+- [q.legal-review-reading-the-rest-after-changes](../part-10-review-tables/legal-review-reading/read-the-rest.md) (two-way door, answered): Read the other N is pressed some time after a Stop. Rows may have been removed or read again since, and someone may press it twice. What does it read? If no answer: only the cells still unread by any reading since the Stop, rows and columns removed left out; N counts what is left; a second press starts nothing.
 
 See also: [the legal-review-reading page](../part-10-review-tables/legal-review-reading/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

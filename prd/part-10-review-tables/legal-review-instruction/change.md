@@ -46,12 +46,13 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-instruction-numbers-after-a-remove]
+questions: []
 examples: [legal-review-instruction.change.x.grace-changes-the-cap-rule, legal-review-instruction.save.x.lena-asks-for-an-instruction]
 sources:
   - pm:request-2026-11-30-review-tables.md "- **Change:** "
   - pm:request-2026-11-30-review-tables.md "Changed instruction 2 to **<rule>**."
   - pm:request-2026-11-30-review-tables.md "+ the re-run card."
+  - pm:request-2026-11-30-review-tables.md "Renumbered to 2 (Rec.)"
 ```
 
 The new rule is held to what an instruction can change, as a saved one is
@@ -59,7 +60,7 @@ The new rule is held to what an instruction can change, as a saved one is
 legal-review-instruction.save.r.owner-edit-and-legal-admin-only says.
 
 #### legal-review-instruction.change.r.an-instruction-it-cannot-find · An instruction the table does not have
-**If** no instruction of the table has that number or those words, **then the system shall** leave the instructions as they are, using a remove's words for it (legal-review-instruction.remove.t.couldnt-find).
+**If** no instruction of the table has that number or those words, **then the system shall** leave the instructions as they are, using a remove's words for it (legal-review-instruction.remove.t.couldnt-find): I couldn’t find that instruction. Ask “what instructions does this table have?” to see them numbered.
 
 ```rule
 id: legal-review-instruction.change.r.an-instruction-it-cannot-find
@@ -68,12 +69,13 @@ uses: [legal-review-instruction.f.number, legal-review-instruction.remove.t.coul
 cases: [bad-input, deleted-link]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-instruction-change-one-it-cannot-find]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-instruction.change.x.instruction-5, legal-review-instruction.change.x.grace-changes-the-cap-rule]
 sources:
   - pm:request-2026-11-30-review-tables.md "I couldn’t find that instruction. Ask “what instructions does this table have?” to see them numbered."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 ## 3. Examples
@@ -126,7 +128,7 @@ rule it started with (legal-review-instruction.r.they-apply-to-columns-added-or-
 | legal-review-instruction.change.k.empty-input | empty-input | n/a: "change instruction 2" with no new rule is not a change; Clavia asks what it should say (conv.review-table-chat.r.every-choice-uses-the-existing-question-card) |
 | legal-review-instruction.change.k.bad-input | bad-input | legal-review-instruction.change.r.an-instruction-it-cannot-find |
 | legal-review-instruction.change.k.deleted-link | deleted-link | legal-review-instruction.change.r.an-instruction-it-cannot-find |
-| legal-review-instruction.change.k.changed-while-open | changed-while-open | q.legal-review-instruction-numbers-after-a-remove |
+| legal-review-instruction.change.k.changed-while-open | changed-while-open | legal-review-instruction.remove.r.answers-already-in-the-table-dont-change |
 | legal-review-instruction.change.k.input-while-busy | input-while-busy | conv.review-table-chat.r.one-message-is-answered-at-a-time |
 | legal-review-instruction.change.k.read-cap | read-cap | n/a: the change reads one table's instructions and columns, at most 100 columns (legal-review-table.r.at-most-100-columns) |
 
@@ -147,6 +149,6 @@ default_if_no_answer: yes: I couldn’t find that instruction. Ask “what instr
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: yes: I couldn’t find that instruction. Ask “what instructions does this table have?” to see them numbered., carried into legal-review-instruction.change.r.an-instruction-it-cannot-find
 ```

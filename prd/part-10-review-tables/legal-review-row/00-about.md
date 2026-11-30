@@ -40,12 +40,10 @@ and every action page is `ours: no-code-yet`. Where a file is kept is q.legal-re
 | legal-review-row.f.watched-folder | watched folder | planned `watchedFolderId` | id | no | no | legal-review-row.l.watched-folder | the watched folder the row's file came from, for a row added from a picked SharePoint or Google Drive folder (legal-review-row.add-from-a-folder-service) or from its new files (legal-review-row.add-from-watched-folders). Written once. Read by legal-review-watched-folder.notice-changes to tell a changed or removed file of this row | pm:request-2026-11-30-review-tables.md "picking a folder adds every PDF, DOC and DOCX in it and **watches** it (13.5)." |
 | legal-review-row.f.folder-item | file in the folder | planned `folderItemId` | text | no | no | n/a: the provider's own id of the file in SharePoint or Google Drive, not a record of this app | which file in SharePoint or Google Drive the row is, so a new version of it, or its removal, is told apart from a new file. Written once when the row is added from SharePoint or Google Drive | pm:request-2026-11-30-review-tables.md "**Changed file** (a new version of a file already in the table): counts towards" |
 | legal-review-row.f.file-version | file version read | planned `fileVersion` | text | no | no | n/a: the provider's version mark, not an id of a record | the version of a SharePoint or Google Drive file the row was last read from. Written when the row is added and by legal-review-reading.update-changed-files; read by legal-review-watched-folder.notice-changes, which counts the file towards "M changed" while the folder holds a newer version | pm:request-2026-11-30-review-tables.md "**Update** reads the changed files again for every column, as a re-run (15.6)" |
-| legal-review-row.f.no-longer-in-the-folder | No longer in the folder | planned `noLongerInFolder` | bool | no | no | n/a: a yes or no, not an id | true when the row's file has been removed from its watched folder: the row stays with its answers and its name shows "No longer in the folder" (legal-review-row.r.under-name-applies-no-longer-folder). Written by legal-review-watched-folder.notice-changes. What clears it if the file comes back is q.legal-review-row-a-removed-file-comes-back | pm:request-2026-11-30-review-tables.md "**Removed file** (no longer in the folder): its row stays, and its name shows" |
+| legal-review-row.f.no-longer-in-the-folder | No longer in the folder | planned `noLongerInFolder` | bool | no | no | n/a: a yes or no, not an id | true when the row's file has been removed from its watched folder: the row stays with its answers and its name shows "No longer in the folder" (legal-review-row.r.under-name-applies-no-longer-folder). Written by legal-review-watched-folder.notice-changes. When the file is put back in the folder the mark goes and the row is the file's row again (legal-review-watched-folder.notice-changes.r.a-removed-file-put-back-is-its-row-again); a gone folder sets it on each of its rows (legal-review-watched-folder.r.a-gone-folder-changes-nothing) | pm:request-2026-11-30-review-tables.md "**Removed file** (no longer in the folder): its row stays, and its name shows" |
 | legal-review-row.f.unreadable | Unreadable | planned `unreadable` | bool | no | no | n/a: a yes or no, not an id | true when no text could be read from the file, even with text recognition: every cell of the row reads Unreadable and is not reviewed (legal-review-row.r.an-unreadable-row-says-so-under-its-name). Set by the reading of the row (legal-review-answer.read); cleared by legal-review-row.upload-a-better-copy once the better copy is read | pm:request-2026-11-30-review-tables.md "A file that still gives no text becomes a row marked **Unreadable** (13.7)." |
 | legal-review-row.f.assignee | Assigned to | planned `assigneeId` | id | no | yes | legal-review-row.l.assignee | the one person the row is assigned to for review, anyone on the table but View. Written by legal-review-row.assign and legal-review-row.assign-from-chat, cleared by legal-review-row.unassign (started by legal-review-table.share when a Review person is removed). Shown as the assignee's face on the row. Decides a Review person's own rows (legal-review-row.c.is-assigned-to-them, legal-review-row.r.a-review-person-works-only-on-their-rows). Not copied by a duplicate. Marked personal: it names a person | pm:request-2026-11-30-review-tables.md "**A row has one assignee at a time.**" · pm:request-2026-11-30-review-tables.md "On the right: the assignee's face" |
 | legal-review-row.f.position | place | planned `position` | number | yes | no | n/a: a number, not an id | the row's place in the table's own order, which the grid, a preview's first 5 and the export follow when the person has no sort of their own. A new row goes at the end (legal-review-row.add-as-rows.r.documents-become-rows-end-table); no action moves a row after that, so it is fixed after the add | pm:request-2026-11-30-review-tables.md "The documents become rows at the end of the table." |
-| legal-review-row.f.added-on | added on | planned `addedOn` | date | yes | no | n/a: a timestamp, not an id | when the row was added. Written once when the row is added. Which screen or rule reads it is q.legal-review-row-added-by-and-on | pm:request-2026-11-30-review-tables.md "Every change to it — a document added, a column added, an answer read, edited, verified or flagged, a comment — is saved at once" |
-| legal-review-row.f.added-by | added by | planned `addedBy` | id | yes | yes | legal-review-row.l.added-by | the person who added the row, or whose ask added it in the chat. Written once when the row is added. Which screen or rule reads it, and what it lets that person see or do, is q.legal-review-row-added-by-and-on. Marked personal: it names a person | pm:request-2026-11-30-review-tables.md "Every change to it — a document added, a column added, an answer read, edited, verified or flagged, a comment — is saved at once" |
 
 ## 3. States
 None: a row has no status. Unreadable and No longer in the folder are marks on the row
@@ -70,9 +68,8 @@ says what it does to such a reading in its ripple row on legal-review-reading.l.
 |---|---|---|---|---|---|---|---|---|---|---|
 | legal-review-row.l.table | legal-review-table | `tableId` | one | nothing | id only | cascade legal-review-table.delete.r.delete-name-deletes-table-answers-comments | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing | n/a: tables are never merged | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not | pm:request-2026-11-30-review-tables.md "This deletes the table, its answers, comments and history for everyone." |
 | legal-review-row.l.repository-document | legal-repository-document | `repositoryDocumentId` | one | nothing | id only | keep legal-review-row.r.a-gone-repository-document-leaves-the-row-marked | n/a: a Repository document has no archive | n/a: Repository documents are never merged | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not | pm:request-2026-11-30-review-tables.md "Tick the documents to add. Each one becomes a row, read for every column." |
-| legal-review-row.l.watched-folder | legal-review-watched-folder | `watchedFolderId` | one | nothing | id only | n/a: a watched folder is never deleted by itself; it goes only with its table, and its rows with it | n/a: a watched folder has no archive; it pauses with its table (legal-review-watched-folder.s.paused) and its rows keep the link | n/a: watched folders are never merged | unknown q.legal-review-watched-folder-on-duplicate | pm:request-2026-11-30-review-tables.md "There is no list of watched folders and no Stop watching." |
-| legal-review-row.l.assignee | n/a: a platform user of the tenant, which is not a record of this app and has no page | `assigneeId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; what a person whose side changes keeps is q.legal-review-row-assignee-loses-access on the assign page | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | clear legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments | pm:request-2026-11-30-review-tables.md "Not copied: verifications, edits, flags, comments, assignments, sharing, history." |
-| legal-review-row.l.added-by | n/a: a platform user of the tenant, which is not a record of this app and has no page | `addedBy` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | unknown q.legal-review-row-added-by-and-on | pm:request-2026-11-30-review-tables.md "Every change to it — a document added, a column added, an answer read, edited, verified or flagged, a comment — is saved at once" |
+| legal-review-row.l.watched-folder | legal-review-watched-folder | `watchedFolderId` | one | nothing | id only | n/a: a watched folder is never deleted by itself; it goes only with its table, and its rows with it | n/a: a watched folder has no archive; it pauses with its table (legal-review-watched-folder.s.paused) and its rows keep the link | n/a: watched folders are never merged | copy legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | pm:request-2026-11-30-review-tables.md "There is no list of watched folders and no Stop watching." |
+| legal-review-row.l.assignee | n/a: a platform user of the tenant, which is not a record of this app and has no page | `assigneeId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a person who can no longer open the table loses their rows (legal-review-row.assign.r.an-assignee-who-loses-the-table) | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | clear legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments | pm:request-2026-11-30-review-tables.md "Not copied: verifications, edits, flags, comments, assignments, sharing, history." |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -85,7 +82,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
 | legal-review-answer.l.row | [legal-review-answer](../legal-review-answer/00-about.md) | id only | cascade legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | n/a: a row has no archive of its own; archiving the table keeps its answers (legal-review-table.archive.r.keeps-answers-comments-history-sharing) | n/a: rows are never merged; several files are never joined into one row |
-| legal-review-reading.l.rows | [legal-review-reading](../legal-review-reading/00-about.md) | id only | unknown q.legal-review-reading-a-column-or-row-goes-while-read | n/a: a row has no archive of its own | n/a: rows are never merged |
+| legal-review-reading.l.rows | [legal-review-reading](../legal-review-reading/00-about.md) | id only | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading | n/a: a row has no archive of its own | n/a: rows are never merged |
 
 **Everything that reaches me.** Every action on another thing that changes this thing or its members (legal-review-reading). The answer and its rule live on the page in the last column.
 
@@ -109,7 +106,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-row.l.assignee | clear | no row of the copy is assigned; the original's assignee keeps their rows there | legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments | [open](../../answers/legal-review-table-duplicate.md) |
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-row.l.repository-document | copy | a copied Repository row links the same Repository document, which does not change | legal-review-table.duplicate.r.what-is-copied-and-what-is-not | [open](../../answers/legal-review-table-duplicate.md) |
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-row.l.table | copy | each document becomes a row of the copy, in the same order, read fresh | legal-review-table.duplicate.r.what-is-copied-and-what-is-not | [open](../../answers/legal-review-table-duplicate.md) |
-| legal-review-table.duplicate (Duplicate a review table) | legal-review-row.l.watched-folder | unknown | whether a copied row keeps the folder it came from | q.legal-review-watched-folder-on-duplicate | [open](../../answers/legal-review-table-duplicate.md) |
+| legal-review-table.duplicate (Duplicate a review table) | legal-review-row.l.watched-folder | copy | a copied row keeps the folder it came from, now the copy's watched folder | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | [open](../../answers/legal-review-table-duplicate.md) |
 | legal-review-table.share (Share a review table and set who may do what) | legal-review-row.l.assignee | clear | a removed Review person's rows are unassigned; their work on the rows stays | legal-review-table.share.r.removing-a-review-person-unassigns-their-rows | [open](../../answers/legal-review-table-share.md) |
 | legal-review-watched-folder.notice-changes (Notice new, changed and removed files in a watched folder) | legal-review-row.l.watched-folder | keep | a row whose file left the folder keeps its link to the folder and its answers, marked No longer in the folder | legal-review-watched-folder.notice-changes.r.a-removed-file-keeps-its-row | [open](../../answers/legal-review-watched-folder-notice-changes.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-row.s.assigned | keep | a Review person keeps their rows and their work, but loses the table from their list until Restore; a table they had open closes with "This review table is archived." | legal-review-table.archive.r.keeps-answers-comments-history-sharing | [open](../../answers/legal-review-table-archive.md) |
@@ -142,7 +139,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the Repository — picked in Add from Repository, found by a search, or named in the chat; only what the person may open there. The document is read where it is kind on Where a review-table document came from (`kind.legal-review-source.repository`) | legal-review-row.add-from-chat | [open](../../answers/legal-review-row-add-from-chat.md) |
 | the Adds documents by name (Add the MSAs from the Repository): the confirm card first kind on How a change by chat is done, at once with Undo or after a confirm card (`kind.review-chat-change.adds-documents-by-name`) | legal-review-row.add-from-chat | [open](../../answers/legal-review-row-add-from-chat.md) |
 | the Add these to <table>, or start a new table? — documents or a new review request in a chat that has a table; Add to <table> (Recommended), Start a new table; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.add-these-or-start-a-new-table`) | legal-review-row.add-from-chat | [open](../../answers/legal-review-row-add-from-chat.md) |
-| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run; Change N answers / Remove / Assign / Re-run (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-row.add-from-chat | [open](../../answers/legal-review-row-add-from-chat.md) |
+| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run, and before drafts to more than 5 counterparties (That’s N drafts. … Go ahead?); Change N answers / Remove / Assign / Re-run / Write N drafts (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-row.add-from-chat | [open](../../answers/legal-review-row-add-from-chat.md) |
 | the 3. Adding documents by naming them or their source (and removing them) kind on What Clavia does with each kind of message beside a table (`kind.review-table-message.add-documents`) | legal-review-row.add-from-chat | [open](../../answers/legal-review-row-add-from-chat.md) |
 | the Adding rows… / Added rows: N documents to <table> · N rows kind on The Thoughts steps of a review-table turn, and their wording (`kind.review-thoughts-step.added-rows`) | legal-review-row.add-from-chat | [open](../../answers/legal-review-row-add-from-chat.md) |
 | the Searching the Repository… / Searched the Repository: <what> · N results, or No results kind on The Thoughts steps of a review-table turn, and their wording (`kind.review-thoughts-step.searched-the-repository`) | legal-review-row.add-from-chat | [open](../../answers/legal-review-row-add-from-chat.md) |
@@ -158,10 +155,10 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the assigned the row to <name> (on every answer in the row) kind on Answer history events (`kind.legal-review-answer-event.assigned`) | legal-review-row.assign-from-chat | [open](../../answers/legal-review-row-assign-from-chat.md) |
 | the Review — Can review the rows assigned to them: verify, unverify, flag, edit an answer, restore an earlier value, re-run one answer, comment, review mode, Verify all, a bulk edit by chat after the confirm card, and export, on their own rows only; with no rows assigned, the grid and No rows are assigned to you yet kind on Roles a review table is shared with (`kind.legal-review-share-role.review`) | legal-review-row.assign-from-chat | [open](../../answers/legal-review-row-assign-from-chat.md) |
 | the Gives work or access (assign rows, and the Review it may give): the confirm card first, then Undo kind on How a change by chat is done, at once with Undo or after a confirm card (`kind.review-chat-change.gives-work-or-access`) | legal-review-row.assign-from-chat | [open](../../answers/legal-review-row-assign-from-chat.md) |
-| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run; Change N answers / Remove / Assign / Re-run (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-row.assign-from-chat | [open](../../answers/legal-review-row-assign-from-chat.md) |
+| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run, and before drafts to more than 5 counterparties (That’s N drafts. … Go ahead?); Change N answers / Remove / Assign / Re-run / Write N drafts (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-row.assign-from-chat | [open](../../answers/legal-review-row-assign-from-chat.md) |
 | the 5. Assigning rows kind on What Clavia does with each kind of message beside a table (`kind.review-table-message.assign-rows`) | legal-review-row.assign-from-chat | [open](../../answers/legal-review-row-assign-from-chat.md) |
 | the Removes (a column, rows): the confirm card first, then Undo kind on How a change by chat is done, at once with Undo or after a confirm card (`kind.review-chat-change.removes`) | legal-review-row.remove-from-chat | [open](../../answers/legal-review-row-remove-from-chat.md) |
-| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run; Change N answers / Remove / Assign / Re-run (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-row.remove-from-chat | [open](../../answers/legal-review-row-remove-from-chat.md) |
+| the Change N answers in <column>? (the confirm card) — before a bulk edit, a removal, an assignment, or a re-run, and before drafts to more than 5 counterparties (That’s N drafts. … Go ahead?); Change N answers / Remove / Assign / Re-run / Write N drafts (Recommended), Cancel; the changes are listed, 8 shown and N more; needed, fixed kind on Every question card Clavia asks with in Review tables (`kind.review-table-card.confirm-card`) | legal-review-row.remove-from-chat | [open](../../answers/legal-review-row-remove-from-chat.md) |
 | the 3. Adding documents by naming them or their source (and removing them) kind on What Clavia does with each kind of message beside a table (`kind.review-table-message.add-documents`) | legal-review-row.remove-from-chat | [open](../../answers/legal-review-row-remove-from-chat.md) |
 | the action Assign review table rows to a person to review (`legal-review-row.assign`) | legal-review-row.tell-the-assignee | [open](../../answers/legal-review-row-tell-the-assignee.md) |
 | the action Assign or unassign review table rows by asking Clavia in its chat (`legal-review-row.assign-from-chat`) | legal-review-row.tell-the-assignee | [open](../../answers/legal-review-row-tell-the-assignee.md) |
@@ -374,7 +371,7 @@ proof: none
 ```
 
 #### legal-review-row.r.a-gone-repository-document-leaves-the-row-marked · A row whose Repository document is gone stays, marked No longer in the Repository
-**When** the Repository document a row reads is deleted from the Repository (legal-repository-document.delete) or erased after its seven years (legal-repository-document.erase-after-retention), **the system shall** keep the row in every table that holds it, with its answers, their comments and their History, show No longer in the Repository under its name, and no longer open the document from the row or from a citation.
+**When** the Repository document a row reads is deleted from the Repository (legal-repository-document.delete) or erased after its seven years (legal-repository-document.erase-after-retention), **the system shall** keep the row in every table that holds it, with its answers, their comments and their History, show No longer in the Repository under its name, and no longer open the document from the row or from a citation; a later reading (a new column, a re-run) skips the row, so its kept answers stay as they are and a new column's cell on it stays empty.
 
 ```rule
 id: legal-review-row.r.a-gone-repository-document-leaves-the-row-marked
@@ -385,17 +382,18 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked
-questions: [q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading]
+questions: []
 examples: [legal-review-row.x.a-repository-document-is-deleted]
 sources:
   - pm:request-2026-11-30-review-tables.md "Row stays, marked (Rec.)"
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 The row staying, marked, is the PM's pick for q.legal-review-row-repository-document-gone. It is
 marked as a removed watched file is (legal-review-row.r.under-name-applies-no-longer-folder). The words No longer in
 the Repository are ours, after No longer in the folder. Nothing is stored for the mark: it shows while the row's
-Repository document no longer exists. What a later reading (a new column, a re-run) does with such a row, which has
-no file left to read, is q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading.
+Repository document no longer exists. A later reading (a new column, a re-run) skips such a row, which has no file left
+to read: group 2's answer (q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading).
 
 ```example
 id: legal-review-row.x.a-repository-document-is-deleted
@@ -640,6 +638,41 @@ then:
 proof: none
 ```
 
+
+#### legal-review-row.r.who-added-a-row-is-not-recorded · Who added a row, and when, is not recorded
+**The system shall** not record who added a row or when, in this version: a row added through the chat stays visible in the chat, in the ask and Clavia's confirm card and reply, and a row added by hand, from Add files or a watched folder, leaves no record of who added it.
+
+```rule
+id: legal-review-row.r.who-added-a-row-is-not-recorded
+ears: ubiquitous
+uses: [legal-review-row.f.table]
+cases: []
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-30.who-added-a-row-is-not-recorded
+questions: []
+examples: [legal-review-row.x.nobody-is-named-as-adder]
+sources:
+  - pm:request-2026-11-30-review-tables.md "In future we an have the activity at table level as well (for now if it added through chat, it remains in the chat, if added manually then we dont have it recorded)"
+```
+
+Activity at table level, which may say who added what, is later (feat.review-table-documents.scope.table-activity).
+
+```example
+id: legal-review-row.x.nobody-is-named-as-adder
+rules: [legal-review-row.r.who-added-a-row-is-not-recorded]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Grace adds 3 files from Add files; Matt adds 2 Repository documents by asking Clavia in the table's chat
+when: Lena opens the table and its chat
+then:
+  - no row shows or stores who added it or when
+  - the chat still holds Matt's ask and Clavia's card for his 2 documents
+proof: none
+```
+
 ## 10. Actions
 No action of a row is built; each is `ours: no-code-yet` and decided from the request. Ticking rows writes
 nothing: the selection is screen state. An Undo after a remove is a second call that puts back what the
@@ -725,13 +758,13 @@ default_if_no_answer: it skips the row: its kept answers stay as they are, and a
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: it skips the row: its kept answers stay as they are, and a new column's cell on it stays empty with No longer in the Repository on the row, carried into legal-review-row.r.a-gone-repository-document-leaves-the-row-marked
 ```
 
 ```question
 id: q.legal-review-row-added-by-and-on
-blocks: [legal-review-row.f.added-by, legal-review-row.f.added-on, legal-review-row.l.added-by]
+blocks: [legal-review-row.r.who-added-a-row-is-not-recorded]
 ask: Nothing in the request shows who added a row or when. Keep these two fields, and who reads them (and does a duplicate's row name the original adder or the person who duplicated)?
 options: [keep both for the record, shown nowhere in this version and giving no rights; a duplicate's rows name the person who duplicated, at that moment | drop both]
 recommended: keep both for the record, shown nowhere in this version and giving no rights; a duplicate's rows name the person who duplicated, at that moment
@@ -739,8 +772,8 @@ default_if_no_answer: keep both for the record, shown nowhere in this version an
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "In future we an have the activity at table level as well (for now if it added through chat, it remains in the chat, if added manually then we dont have it recorded)": Hitansh Chandra, 2026-11-30, in his own words, nearest the second option (drop both): who added a row and when is not recorded in this version; a row added through the chat stays visible in the chat, a row added by hand is not recorded, and activity at table level is later. Carried by dec.2026-11-30.who-added-a-row-is-not-recorded
 ```
 
 ```question
@@ -753,6 +786,6 @@ default_if_no_answer: the mark goes and the row is the file's row again; a new v
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 9 of the open-question groups, given for every question of the group (owner rule: a watched folder counts only what could become a row, the PDF, DOC and DOCX files directly in it, once each; the table remembers each file's row through removal, return and pauses, and catches up once on Restore; a gone folder changes nothing already in the table); for this question it means the recommended option: the mark goes and the row is the file's row again; a new version counts towards M changed, carried into legal-review-watched-folder.notice-changes.r.a-removed-file-keeps-its-row, legal-review-row.f.no-longer-in-the-folder, and legal-review-watched-folder.notice-changes.r.a-removed-file-put-back-is-its-row-again
 ```

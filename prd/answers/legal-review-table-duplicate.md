@@ -13,18 +13,19 @@ Each line names where its words come from. The action's own page is [part-10-rev
 ## In short
 
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
-- **Started from:** "Duplicate" on Review Tables list (ours: the row ⋯ menu, third, before the divider).
+- **Started from:** "Duplicate" on Review Tables list (ours: the row ⋯ menu, third, before the divider, on an Active table only; an archived table's menu has none (legal-review-table.duplicate.r.an-archived-table-is-restored-first)).
 - **Where the code starts it:** `screen.review-tables-list.row-duplicate`.
-- **Its own rules:** 5 (5 decided).
+- **Its own rules:** 10 (10 decided).
 - **Linked things it reaches:** 20 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-review-column.l.from-template → unknown; legal-review-column.l.mentions → copy; legal-review-column.l.table → copy; legal-review-instruction.l.table → copy; legal-review-row.l.assignee → clear; legal-review-row.l.repository-document → copy; legal-review-row.l.table → copy; legal-review-row.l.watched-folder → unknown; legal-review-table.l.chat → clear; legal-review-table.l.owner → clear; legal-review-table.l.people → clear; legal-review-table.l.templates-used → unknown; legal-review-view.l.filter-columns → unknown; legal-review-view.l.sort-column → unknown; legal-review-view.l.table → unknown; legal-review-watched-folder.l.table → unknown; legal-review-table.l.chat → clear; legal-review-table.l.owner → clear; legal-review-table.l.people → clear; legal-review-table.l.templates-used → unknown; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** legal-review-column.l.from-template → copy; legal-review-column.l.mentions → copy; legal-review-column.l.table → copy; legal-review-instruction.l.table → copy; legal-review-row.l.assignee → clear; legal-review-row.l.repository-document → copy; legal-review-row.l.table → copy; legal-review-row.l.watched-folder → copy; legal-review-table.l.chat → clear; legal-review-table.l.owner → clear; legal-review-table.l.people → clear; legal-review-table.l.templates-used → copy; legal-review-view.l.filter-columns → clear; legal-review-view.l.sort-column → clear; legal-review-view.l.table → clear; legal-review-watched-folder.l.table → copy; legal-review-table.l.chat → clear; legal-review-table.l.owner → clear; legal-review-table.l.people → clear; legal-review-table.l.templates-used → copy; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
-The owner, an Edit person or a Legal Admin picks Duplicate in a table's row ⋯ on the Review Tables
-list. A new Active table is made, named "<name> (copy)" and owned by the person who duplicated it, with
+The owner, an Edit person or a Legal Admin picks Duplicate in an Active table's row ⋯ on the Review Tables
+list; an Archived table is restored first. A new Active table is made, named "<name> (copy)" and owned by the person who duplicated it, with
 the same documents as rows (legal-review-row.add-as-rows), the same columns and the same instructions, and every
-answer is read again from the start (legal-review-reading.start). Nothing of the review is copied: no
+answer is read again from the start (legal-review-reading.start). The copy keeps the templates used and
+watches the same folders; nobody's view is copied. Nothing of the review is copied: no
 verification, edit, flag, comment, assignment, sharing or history. The copy opens beside a new chat
 (legal-review-chat.open-a-table), and the original does not change. Nothing of it is built
 (`ours: no-code-yet`).
@@ -34,11 +35,17 @@ verification, edit, flag, comment, assignment, sharing or history. The copy open
 ## 2. Rules it follows
 
 #### legal-review-table.duplicate.r.list-row-owner-edit-legal-admin · Who duplicates, and what the copy starts with
-**When** the owner, an Edit person or a Legal Admin picks Duplicate in a table's row ⋯, **the system shall** make a new Active table with the same documents, the same columns and the same instructions, and read every answer again from the start; Duplicate shows in the row ⋯ only for those people.
-- Status: decided; open: q.legal-review-table-duplicate-an-archived-table.
-- Uses the test [legal-review-table.c.may-rename-duplicate-and-save](../part-10-review-tables/legal-review-table/00-about.md) (may rename, duplicate and save as template): the person is the owner, a Legal Admin or Edit; rename and Save as template also need the table not read only. Whether Duplicate is offered on an archived table is q.legal-review-table-duplicate-an-archived-table
+**When** the owner, an Edit person or a Legal Admin picks Duplicate in an Active table's row ⋯, **the system shall** make a new Active table with the same documents, the same columns and the same instructions, and read every answer again from the start; Duplicate shows in the row ⋯ only for those people, and only on an Active table (legal-review-table.duplicate.r.an-archived-table-is-restored-first).
+- Status: decided.
+- Uses the test [legal-review-table.c.may-rename-duplicate-and-save](../part-10-review-tables/legal-review-table/00-about.md) (may rename, duplicate and save as template): the person is the owner, a Legal Admin or Edit; rename and Save as template also need the table not read only, and Duplicate needs it Active: an archived table is restored first (legal-review-table.duplicate.r.an-archived-table-is-restored-first)
 - Example legal-review-table.duplicate.x.grace-duplicates-supplier-renewals: Given Matt owns "Supplier renewals": 40 rows, 3 columns, 1 instruction, 25 verified answers, 2 flags, 4 comments, 10 rows assigned to Omar (Review), shared with Grace (Edit). When Grace picks Duplicate in its row ⋯. Then "Duplicated as “Supplier renewals (copy)”" shows, and the copy opens beside a new chat; the copy has the 40 documents, the 3 columns in the same order and instruction 1, and every cell is being read; Grace owns the copy; its Share lists only her as owner, General access Restricted; Omar has no rows in it and no notice; "Supplier renewals" still has its 25 verified answers, its flags, comments and Omar's rows; read back: Grace opens Review Tables; "Supplier renewals (copy)" is listed, Owner Grace (You), Documents 40; once read, its answers all show Not yet verified.
 - Example legal-review-table.duplicate.x.omar-has-no-duplicate: Given Omar has Review on "Supplier renewals"; Nina has View. When each opens its row ⋯ on the list. Then neither sees Duplicate; a duplicate call sent for Omar straight to the server is refused, and no copy is made.
+
+#### legal-review-table.duplicate.r.an-archived-table-is-restored-first · An archived table is not duplicated; it is restored first
+**If** a table is Archived, **then the system shall** offer no Duplicate in its row ⋯, for its owner and Legal Admins too, and refuse on the server a duplicate of it, making no copy; to copy it, its owner or a Legal Admin restores it first (legal-review-table.restore), and then duplicates the Active table.
+- Status: decided.
+- Uses the test [legal-review-table.c.may-rename-duplicate-and-save](../part-10-review-tables/legal-review-table/00-about.md) (may rename, duplicate and save as template): the person is the owner, a Legal Admin or Edit; rename and Save as template also need the table not read only, and Duplicate needs it Active: an archived table is restored first (legal-review-table.duplicate.r.an-archived-table-is-restored-first)
+- Example legal-review-table.duplicate.x.roger-restores-before-he-copies: Given Matt's "Old NDAs" is Archived; Roger is a Legal Admin. When Roger opens its row ⋯ in the Archived view, a duplicate call for it is sent straight to the server, and then Roger picks Restore and, on the Active table's row ⋯, Duplicate. Then the archived row's ⋯ shows no Duplicate; the direct call is refused and no copy is made; after Restore, Duplicate shows and makes "Old NDAs (copy)", Active and owned by Roger; read back: Roger opens Review Tables; "Old NDAs" is Active and "Old NDAs (copy)" is listed once.
 
 #### legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments · Nothing of the review is copied
 **When** a table is duplicated, **the system shall** copy none of its verifications, hand edits, flags, comments, assignments, sharing or history: every answer of the copy is a new reading, Not yet verified, no row of it is assigned, and its people list starts empty.
@@ -51,9 +58,29 @@ verification, edit, flag, comment, assignment, sharing or history. The copy open
 - Example legal-review-table.duplicate.x.grace-duplicates-supplier-renewals: Given Matt owns "Supplier renewals": 40 rows, 3 columns, 1 instruction, 25 verified answers, 2 flags, 4 comments, 10 rows assigned to Omar (Review), shared with Grace (Edit). When Grace picks Duplicate in its row ⋯. Then "Duplicated as “Supplier renewals (copy)”" shows, and the copy opens beside a new chat; the copy has the 40 documents, the 3 columns in the same order and instruction 1, and every cell is being read; Grace owns the copy; its Share lists only her as owner, General access Restricted; Omar has no rows in it and no notice; "Supplier renewals" still has its 25 verified answers, its flags, comments and Omar's rows; read back: Grace opens Review Tables; "Supplier renewals (copy)" is listed, Owner Grace (You), Documents 40; once read, its answers all show Not yet verified.
 
 #### legal-review-table.duplicate.r.what-is-copied-and-what-is-not · What a copy carries over
-**The system shall** carry into a copy exactly three things, the documents, the columns as they are set up, in the same order, and the instructions, and read them fresh; nothing that a person did in reviewing the original is carried over.
-- Status: decided; open: q.legal-review-table-duplicate-keeps-templates-used, q.legal-review-watched-folder-on-duplicate, q.legal-review-view-on-duplicate, q.legal-review-column-a-preview-column-in-a-duplicate.
+**The system shall** carry into a copy the documents, the columns as they are set up, in the same order (a column still in preview becomes an ordinary column, read for every document), and the instructions, and read them fresh, with the templates used and the watched folders as legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders says; nothing that a person did in reviewing the original is carried over, and no one's view (legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults).
+- Status: decided.
 - Example legal-review-table.duplicate.x.grace-duplicates-supplier-renewals: Given Matt owns "Supplier renewals": 40 rows, 3 columns, 1 instruction, 25 verified answers, 2 flags, 4 comments, 10 rows assigned to Omar (Review), shared with Grace (Edit). When Grace picks Duplicate in its row ⋯. Then "Duplicated as “Supplier renewals (copy)”" shows, and the copy opens beside a new chat; the copy has the 40 documents, the 3 columns in the same order and instruction 1, and every cell is being read; Grace owns the copy; its Share lists only her as owner, General access Restricted; Omar has no rows in it and no notice; "Supplier renewals" still has its 25 verified answers, its flags, comments and Omar's rows; read back: Grace opens Review Tables; "Supplier renewals (copy)" is listed, Owner Grace (You), Documents 40; once read, its answers all show Not yet verified.
+
+#### legal-review-table.duplicate.r.each-press-makes-its-own-numbered-copy · Each press of Duplicate makes its own copy, numbered
+**When** Duplicate is pressed twice quickly, or two people duplicate one table at once, **the system shall** make one copy for each press, each owned by the person who pressed, and name a second copy that the same person owns "<name> (copy) (2)", a third "<name> (copy) (3)", and so on.
+- Status: decided.
+- Example legal-review-table.duplicate.x.grace-presses-twice: Given Grace owns Supplier renewals and already owns Supplier renewals (copy). When she picks Duplicate on its row ⋯ twice quickly. Then two new tables are made, Supplier renewals (copy) (2) and Supplier renewals (copy) (3), both owned by Grace; read back: the list shows the original and three copies.
+
+#### legal-review-table.duplicate.r.a-copy-that-fails-part-way-is-taken-away · A copy that fails part way is taken away, with Try again
+**If** a duplicate has made the new table but fails, or gets no answer, while copying its rows, columns or instructions, **then the system shall** take the half-made copy away, leave the original untouched, and say legal-review-table.duplicate.t.couldnt-duplicate with **Try again**, which makes one new copy and never a second one beside a copy that landed.
+- Status: decided.
+- Example legal-review-table.duplicate.x.the-copy-fails-part-way: Given Grace duplicates Supplier renewals (54 rows, 6 columns, 2 instructions). When the copy is made, but copying its columns fails. Then no Supplier renewals (copy) stays in the list; the original is untouched; the message reads Couldn’t duplicate “Supplier renewals”. with Try again; after Try again there is one Supplier renewals (copy), read from the start.
+
+#### legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders · The copy keeps the templates used and watches the same folders
+**When** a table is duplicated, **the system shall** record on the copy the templates the original used, each copied column keeping the template it came from, so Add template shows them as Added; and, when the original watches folders, make the copy watch the same folders, its rows keeping their folder, with its New and Changed marks starting at zero.
+- Status: decided.
+- Example legal-review-table.duplicate.x.the-copy-of-nda-renewals: Given Grace's "NDA renewals" has the NDA basics template's columns, watches the SharePoint folder NDAs 2026 with 2 rows marked New, and Grace sorts it by Renewal date and hides one column. When Grace duplicates it. Then "NDA renewals (copy)" shows NDA basics as Added in Add template, and each of its columns keeps that template; the copy watches NDAs 2026; its rows keep their folder, and it shows no New or Changed mark; Grace sees the copy in the table's own order with nothing hidden; read back: Grace reloads the copy; NDA basics is still Added, the folder is still watched, and her view of the original is unchanged.
+
+#### legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults · Every view of the copy starts from the defaults
+**When** a table is duplicated, **the system shall** copy no one's view of the original, the duplicator's included: everyone sees the copy with the defaults (wrap, widths, nothing hidden, the table's own order, no filters).
+- Status: decided.
+- Example legal-review-table.duplicate.x.the-copy-of-nda-renewals: Given Grace's "NDA renewals" has the NDA basics template's columns, watches the SharePoint folder NDAs 2026 with 2 rows marked New, and Grace sorts it by Renewal date and hides one column. When Grace duplicates it. Then "NDA renewals (copy)" shows NDA basics as Added in Add template, and each of its columns keeps that template; the copy watches NDAs 2026; its rows keep their folder, and it shows no New or Changed mark; Grace sees the copy in the table's own order with nothing hidden; read back: Grace reloads the copy; NDA basics is still Added, the folder is still watched, and her view of the original is unchanged.
 
 #### legal-review-table.duplicate.r.the-copy-points-at-its-own-columns · A copied mention points at the copy's own column
 **When** a column is copied into a duplicate, **the system shall** point each @mention in its prompt at the matching column of the copy, never at the original table's column.
@@ -64,8 +91,8 @@ verification, edit, flag, comment, assignment, sharing or history. The copy open
 
 ### Links this action changes
 
-- **legal-review-column.l.from-template** (legal-review-column → legal-review-template): **unknown**. Whether a copied column keeps the template it came from.
-  - Not decided: [q.legal-review-table-duplicate-keeps-templates-used](../part-10-review-tables/legal-review-table/00-about.md). Open question: Duplicate copies a table's documents, columns and instructions. Does the copy also keep which templates its columns came from, so Add template shows them as Added?
+- **legal-review-column.l.from-template** (legal-review-column → legal-review-template): **copy**. Each copied column keeps the template it came from.
+  - Rule [legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders](../part-10-review-tables/legal-review-table/duplicate.md) · The copy keeps the templates used and watches the same folders (its words are above).
 - **legal-review-column.l.mentions** (legal-review-column → legal-review-column): **copy**. Each mention is copied, pointing at the copy's own column.
   - Rule [legal-review-table.duplicate.r.the-copy-points-at-its-own-columns](../part-10-review-tables/legal-review-table/duplicate.md) · A copied mention points at the copy's own column (its words are above).
 - **legal-review-column.l.table** (legal-review-column → legal-review-table): **copy**. Each column becomes a column of the copy, in the same order.
@@ -78,24 +105,24 @@ verification, edit, flag, comment, assignment, sharing or history. The copy open
   - Rule [legal-review-table.duplicate.r.what-is-copied-and-what-is-not](../part-10-review-tables/legal-review-table/duplicate.md) · What a copy carries over (its words are above).
 - **legal-review-row.l.table** (legal-review-row → legal-review-table): **copy**. Each document becomes a row of the copy, in the same order, read fresh.
   - Rule [legal-review-table.duplicate.r.what-is-copied-and-what-is-not](../part-10-review-tables/legal-review-table/duplicate.md) · What a copy carries over (its words are above).
-- **legal-review-row.l.watched-folder** (legal-review-row → legal-review-watched-folder): **unknown**. Whether a copied row keeps the folder it came from.
-  - Not decided: [q.legal-review-watched-folder-on-duplicate](../part-10-review-tables/legal-review-watched-folder/00-about.md). Open question: A table that watches folders is duplicated. Does the copy watch the same folders?
+- **legal-review-row.l.watched-folder** (legal-review-row → legal-review-watched-folder): **copy**. A copied row keeps the folder it came from, now the copy's watched folder.
+  - Rule [legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders](../part-10-review-tables/legal-review-table/duplicate.md) · The copy keeps the templates used and watches the same folders (its words are above).
 - **legal-review-table.l.chat** (legal-review-table → legal-review-chat): **clear**. The copy lives beside a new chat; the original's chat keeps only the original.
   - Rule [legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns](../part-10-review-tables/legal-review-table/duplicate.md) · The copy's name, owner and chat (its words are above).
 - **legal-review-table.l.owner** (legal-review-table → n/a: a platform user of the tenant, which is not a record of this app and has no page): **clear**. The copy's owner is the person who duplicated it, not the original's owner.
   - Rule [legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns](../part-10-review-tables/legal-review-table/duplicate.md) · The copy's name, owner and chat (its words are above).
-- **legal-review-table.l.people** (legal-review-table → n/a: a platform user or a platform team of the tenant, neither a record of this app): **clear**. The copy is shared with nobody; the original's people keep their roles on the original only.
+- **legal-review-table.l.people** (legal-review-table → n/a: a platform user of the tenant, not a record of this app): **clear**. The copy is shared with nobody; the original's people keep their roles on the original only.
   - Rule [legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments](../part-10-review-tables/legal-review-table/duplicate.md) · Nothing of the review is copied (its words are above).
-- **legal-review-table.l.templates-used** (legal-review-table → legal-review-template): **unknown**. Whether the copy records the templates the original used.
-  - Not decided: [q.legal-review-table-duplicate-keeps-templates-used](../part-10-review-tables/legal-review-table/00-about.md). Open question: Duplicate copies a table's documents, columns and instructions. Does the copy also keep which templates its columns came from, so Add template shows them as Added?
-- **legal-review-view.l.filter-columns** (legal-review-view → legal-review-column): **unknown**. A filter on a column of the original: whether the copy's view filters on the copy's matching column, whose answer type is the same.
-  - Not decided: [q.legal-review-view-on-duplicate](../part-10-review-tables/legal-review-view/00-about.md). Open question: A table is duplicated. Does the person who duplicates it get their view of the original on the copy?
-- **legal-review-view.l.sort-column** (legal-review-view → legal-review-column): **unknown**. A sort on a column of the original: whether the copy's view sorts on the copy's matching column, whose answer type is the same.
-  - Not decided: [q.legal-review-view-on-duplicate](../part-10-review-tables/legal-review-view/00-about.md). Open question: A table is duplicated. Does the person who duplicates it get their view of the original on the copy?
-- **legal-review-view.l.table** (legal-review-view → legal-review-table): **unknown**. Whether each person's view of the original carries to the copy.
-  - Not decided: [q.legal-review-view-on-duplicate](../part-10-review-tables/legal-review-view/00-about.md). Open question: A table is duplicated. Does the person who duplicates it get their view of the original on the copy?
-- **legal-review-watched-folder.l.table** (legal-review-watched-folder → legal-review-table): **unknown**. Whether the copy watches the original's folders.
-  - Not decided: [q.legal-review-watched-folder-on-duplicate](../part-10-review-tables/legal-review-watched-folder/00-about.md). Open question: A table that watches folders is duplicated. Does the copy watch the same folders?
+- **legal-review-table.l.templates-used** (legal-review-table → legal-review-template): **copy**. The copy records the templates the original used, so Add template shows them as Added.
+  - Rule [legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders](../part-10-review-tables/legal-review-table/duplicate.md) · The copy keeps the templates used and watches the same folders (its words are above).
+- **legal-review-view.l.filter-columns** (legal-review-view → legal-review-column): **clear**. A filter on a column of the original is not carried; the copy shows every row.
+  - Rule [legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults](../part-10-review-tables/legal-review-table/duplicate.md) · Every view of the copy starts from the defaults (its words are above).
+- **legal-review-view.l.sort-column** (legal-review-view → legal-review-column): **clear**. A sort on a column of the original is not carried; the copy shows the table's own order.
+  - Rule [legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults](../part-10-review-tables/legal-review-table/duplicate.md) · Every view of the copy starts from the defaults (its words are above).
+- **legal-review-view.l.table** (legal-review-view → legal-review-table): **clear**. No view of the original carries to the copy; everyone starts from the defaults there.
+  - Rule [legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults](../part-10-review-tables/legal-review-table/duplicate.md) · Every view of the copy starts from the defaults (its words are above).
+- **legal-review-watched-folder.l.table** (legal-review-watched-folder → legal-review-table): **copy**. The copy watches the same folders, with its marks starting at zero; the original keeps watching them too.
+  - Rule [legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders](../part-10-review-tables/legal-review-table/duplicate.md) · The copy keeps the templates used and watches the same folders (its words are above).
 
 ### Links the legal-review-table stores, when it is copied
 
@@ -103,10 +130,10 @@ verification, edit, flag, comment, assignment, sharing or history. The copy open
   - Rule [legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns](../part-10-review-tables/legal-review-table/duplicate.md) · The copy's name, owner and chat (its words are above).
 - **legal-review-table.l.owner** (to n/a: a platform user of the tenant, which is not a record of this app and has no page): **clear**. Home: [legal-review-table.l.owner](../part-10-review-tables/legal-review-table/00-about.md).
   - Rule [legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns](../part-10-review-tables/legal-review-table/duplicate.md) · The copy's name, owner and chat (its words are above).
-- **legal-review-table.l.people** (to n/a: a platform user or a platform team of the tenant, neither a record of this app): **clear**. Home: [legal-review-table.l.people](../part-10-review-tables/legal-review-table/00-about.md).
+- **legal-review-table.l.people** (to n/a: a platform user of the tenant, not a record of this app): **clear**. Home: [legal-review-table.l.people](../part-10-review-tables/legal-review-table/00-about.md).
   - Rule [legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments](../part-10-review-tables/legal-review-table/duplicate.md) · Nothing of the review is copied (its words are above).
-- **legal-review-table.l.templates-used** (to legal-review-template): **unknown**. Home: [legal-review-table.l.templates-used](../part-10-review-tables/legal-review-table/00-about.md).
-  - Not decided: [q.legal-review-table-duplicate-keeps-templates-used](../part-10-review-tables/legal-review-table/00-about.md). Open question: Duplicate copies a table's documents, columns and instructions. Does the copy also keep which templates its columns came from, so Add template shows them as Added?
+- **legal-review-table.l.templates-used** (to legal-review-template): **copy**. Home: [legal-review-table.l.templates-used](../part-10-review-tables/legal-review-table/00-about.md).
+  - Rule [legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders](../part-10-review-tables/legal-review-table/duplicate.md) · The copy keeps the templates used and watches the same folders (its words are above).
 
 ## 4. People part way through
 
@@ -129,40 +156,35 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **archived**: [q.legal-review-table-duplicate-an-archived-table](../part-10-review-tables/legal-review-table/00-about.md). Open question: Is Duplicate offered on an archived table's row menu (for its owner and Legal Admins, the only ones who see it)?
-- **call-fails**: [q.legal-review-table-duplicate-stops-part-way](../part-10-review-tables/legal-review-table/duplicate.md). Open question: A duplicate has made the new table but fails while copying its rows, columns or instructions. What is left?
+- **archived**: [legal-review-table.duplicate.r.an-archived-table-is-restored-first](../part-10-review-tables/legal-review-table/duplicate.md) · An archived table is not duplicated; it is restored first (decided).
+- **call-fails**: [legal-review-table.duplicate.r.a-copy-that-fails-part-way-is-taken-away](../part-10-review-tables/legal-review-table/duplicate.md) · A copy that fails part way is taken away, with Try again (decided).
 - **changed-while-open**: [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - **copied-ids**: [legal-review-table.duplicate.r.the-copy-points-at-its-own-columns](../part-10-review-tables/legal-review-table/duplicate.md) · A copied mention points at the copy's own column (decided).
-- **copy**: [legal-review-table.duplicate.r.what-is-copied-and-what-is-not](../part-10-review-tables/legal-review-table/duplicate.md) · What a copy carries over (decided; open: q.legal-review-table-duplicate-keeps-templates-used, q.legal-review-watched-folder-on-duplicate, q.legal-review-view-on-duplicate, q.legal-review-column-a-preview-column-in-a-duplicate).
-- **deleted-link**: [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided; open: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading).
+- **copy**: [legal-review-table.duplicate.r.what-is-copied-and-what-is-not](../part-10-review-tables/legal-review-table/duplicate.md) · What a copy carries over (decided).
+- **deleted-link**: [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided).
 - **empty-input**: n/a, Duplicate takes no input; a table with no rows or no columns is copied as it is.
-- **numeric-range**: [legal-review-table.duplicate.r.what-is-copied-and-what-is-not](../part-10-review-tables/legal-review-table/duplicate.md) · What a copy carries over (decided; open: q.legal-review-table-duplicate-keeps-templates-used, q.legal-review-watched-folder-on-duplicate, q.legal-review-view-on-duplicate, q.legal-review-column-a-preview-column-in-a-duplicate).
+- **numeric-range**: [legal-review-table.duplicate.r.what-is-copied-and-what-is-not](../part-10-review-tables/legal-review-table/duplicate.md) · What a copy carries over (decided).
 - **outside**: n/a, a duplicate sends nothing out of the app and tells nobody.
-- **part-done**: [q.legal-review-table-duplicate-stops-part-way](../part-10-review-tables/legal-review-table/duplicate.md). Open question: A duplicate has made the new table but fails while copying its rows, columns or instructions. What is left?
-- **same-time**: [q.legal-review-table-duplicate-twice](../part-10-review-tables/legal-review-table/duplicate.md). Open question: A person presses Duplicate twice quickly, or two people duplicate one table at once. How many copies, and what are they named?
+- **part-done**: [legal-review-table.duplicate.r.a-copy-that-fails-part-way-is-taken-away](../part-10-review-tables/legal-review-table/duplicate.md) · A copy that fails part way is taken away, with Try again (decided).
+- **same-time**: [legal-review-table.duplicate.r.each-press-makes-its-own-numbered-copy](../part-10-review-tables/legal-review-table/duplicate.md) · Each press of Duplicate makes its own copy, numbered (decided).
 - **server-check**: [legal-review-table.r.the-server-checks-every-action](../part-10-review-tables/legal-review-table/00-about.md) · The server checks every action (decided).
 - **time**: n/a, the copy is made at once and its message has no Undo.
-- **who-may**: [legal-review-table.duplicate.r.list-row-owner-edit-legal-admin](../part-10-review-tables/legal-review-table/duplicate.md) · Who duplicates, and what the copy starts with (decided; open: q.legal-review-table-duplicate-an-archived-table).
+- **who-may**: [legal-review-table.duplicate.r.list-row-owner-edit-legal-admin](../part-10-review-tables/legal-review-table/duplicate.md) · Who duplicates, and what the copy starts with (decided).
 
 ## 8. Where the screen says something else
 
 - screen.review-tables-list.row-duplicate shows: Duplicated as “<name> (copy)”. What really happens: a new Active table of the same documents, columns and instructions, owned by the person who duplicated it, opens beside a new chat and is read from the start; no review work, people or history come with it; this message has no Undo (rule [legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns](../part-10-review-tables/legal-review-table/duplicate.md)).
+- screen.review-tables-list.row-duplicate shows: Couldn’t duplicate “<name>”. Try again. What really happens: the half-made copy is taken away and the original is untouched; Try again makes one new copy (rule [legal-review-table.duplicate.r.a-copy-that-fails-part-way-is-taken-away](../part-10-review-tables/legal-review-table/duplicate.md)).
 
 ## 9. Rules on other pages that decide part of this
 
 - [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
-- [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided; open: q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading).
+- [legal-review-row.r.a-gone-repository-document-leaves-the-row-marked](../part-10-review-tables/legal-review-row/00-about.md) · A row whose Repository document is gone stays, marked No longer in the Repository (decided).
 - [legal-review-table.r.the-server-checks-every-action](../part-10-review-tables/legal-review-table/00-about.md) · The server checks every action (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-column-a-preview-column-in-a-duplicate](../part-10-review-tables/legal-review-column/00-about.md) (two-way door, open): A table is duplicated while one of its columns is still in preview. What does the copy hold? If no answer: the column, as an ordinary column read for every document, since the copy is read again from the start.
-- [q.legal-review-row-a-gone-repository-documents-row-in-a-later-reading](../part-10-review-tables/legal-review-row/00-about.md) (two-way door, open): A row's Repository document was deleted or erased, so the row has no file left to read. A new column is added, or a column is re-run, over the table. What does the reading do with that row? If no answer: it skips the row: its kept answers stay as they are, and a new column's cell on it stays empty with No longer in the Repository on the row.
-- [q.legal-review-table-duplicate-an-archived-table](../part-10-review-tables/legal-review-table/00-about.md) (two-way door, open): Is Duplicate offered on an archived table's row menu (for its owner and Legal Admins, the only ones who see it)? If no answer: yes: the copy is a new Active table and the archived one does not change.
-- [q.legal-review-table-duplicate-keeps-templates-used](../part-10-review-tables/legal-review-table/00-about.md) (two-way door, open): Duplicate copies a table's documents, columns and instructions. Does the copy also keep which templates its columns came from, so Add template shows them as Added? If no answer: yes: the copy keeps the templates used, and each copied column keeps its template.
-- [q.legal-review-table-duplicate-stops-part-way](../part-10-review-tables/legal-review-table/duplicate.md) (two-way door, open): A duplicate has made the new table but fails while copying its rows, columns or instructions. What is left? If no answer: the half-made copy is taken away and the person is told the duplicate failed, with Try again; the original is untouched.
-- [q.legal-review-table-duplicate-twice](../part-10-review-tables/legal-review-table/duplicate.md) (two-way door, open): A person presses Duplicate twice quickly, or two people duplicate one table at once. How many copies, and what are they named? If no answer: each press makes a copy; a second copy the same person owns is named "<name> (copy) (2)".
-- [q.legal-review-view-on-duplicate](../part-10-review-tables/legal-review-view/00-about.md) (two-way door, open): A table is duplicated. Does the person who duplicates it get their view of the original on the copy? If no answer: no: the copy starts with the defaults for everyone.
-- [q.legal-review-watched-folder-on-duplicate](../part-10-review-tables/legal-review-watched-folder/00-about.md) (two-way door, open): A table that watches folders is duplicated. Does the copy watch the same folders? If no answer: yes: the copy watches the same folders, its rows keep their folder, and its marks start at zero.
+- [q.legal-review-table-duplicate-stops-part-way](../part-10-review-tables/legal-review-table/duplicate.md) (two-way door, answered): A duplicate has made the new table but fails while copying its rows, columns or instructions. What is left? If no answer: the half-made copy is taken away and the person is told the duplicate failed, with Try again; the original is untouched.
+- [q.legal-review-table-duplicate-twice](../part-10-review-tables/legal-review-table/duplicate.md) (two-way door, answered): A person presses Duplicate twice quickly, or two people duplicate one table at once. How many copies, and what are they named? If no answer: each press makes a copy; a second copy the same person owns is named "<name> (copy) (2)".
 
 See also: [the legal-review-table page](../part-10-review-tables/legal-review-table/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

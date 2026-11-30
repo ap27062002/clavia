@@ -32,6 +32,5 @@ built (`ours: no-code-yet`).
 | kind.legal-review-export-format.pdf-report | n/a: not stored; `pdf-report` is the format picked | PDF report — each document, then each answer with its status and its clause quoted | planned | legal-review-table.export or legal-review-table.email-export | n/a: a file; it stores no id | yes | n/a: a format is not a trigger | pm:request-2026-11-30-review-tables.md "**PDF report:** each document, then each answer with its status and its clause quoted." |
 
 ## 3. Open questions
-None of its own: the request names the three formats and what each holds. Which status an empty answer
-that was verified shows in the Status column is q.legal-review-cell-status-of-a-reviewed-empty-answer, on
-kind.legal-review-cell-status.
+None of its own: the request names the three formats and what each holds. An empty answer that was
+verified or flagged says Verified (or Flagged) in the Status column (legal-review-table.export.r.excel-csv-document-column-answer-column).

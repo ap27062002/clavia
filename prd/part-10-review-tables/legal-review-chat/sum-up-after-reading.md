@@ -34,7 +34,7 @@ is built (`ours: no-code-yet`).
 ## 2. Rules
 
 #### legal-review-chat.sum-up-after-reading.r.after-first-columns-read-after-large · After the first columns, and a large reading: what was set up, then what stands out, as Clavia's readings
-**When** a reading of a table's first columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card) ends, or a large reading ends, **the system shall** post one message in the table's chat that names the columns set up and how many documents were read, then sums up what stands out, each count taken from the answers and said to be from its readings (From my readings, …), as in legal-review-chat.sum-up-after-reading.x.seven-columns-for-59-agreements and legal-review-chat.sum-up-after-reading.x.three-things-stand-out.
+**When** a reading of a table's first columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card) ends, or a large reading ends (one of 50 documents or more, or of 3 columns or more at once), **the system shall** post one message in the table's chat that names the columns set up and how many documents were read, then sums up what stands out, each count taken from the answers and said to be from its readings (From my readings, …), as in legal-review-chat.sum-up-after-reading.x.seven-columns-for-59-agreements and legal-review-chat.sum-up-after-reading.x.three-things-stand-out.
 
 ```rule
 id: legal-review-chat.sum-up-after-reading.r.after-first-columns-read-after-large
@@ -44,13 +44,15 @@ cases: []
 states: [legal-review-reading.s.done]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-what-is-a-large-reading]
+questions: []
 examples: [legal-review-chat.sum-up-after-reading.x.seven-columns-for-59-agreements, legal-review-chat.sum-up-after-reading.x.three-things-stand-out]
 sources:
   - pm:request-2026-11-30-review-tables.md "- After the first columns are read (B3.1), and after a large reading, Clavia sums up what stands out, and says its counts are **its readings**, then how many need review:"
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
-Which readings count as large the request does not say: q.legal-review-chat-what-is-a-large-reading. A reading that is
+The request does not say which readings are large; one of 50 documents or more, or of 3 columns or more at once, is
+group 3's answer to q.legal-review-chat-what-is-a-large-reading. A reading that is
 stopped is not done, and gets the stop line of legal-review-reading.stop instead.
 
 #### legal-review-chat.sum-up-after-reading.r.it-ends-with-how-many-need-review · It ends with how many are verified and need review, and Start review
@@ -142,6 +144,6 @@ default_if_no_answer: a reading of 50 documents or more, or of 3 columns or more
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: a reading of 50 documents or more, or of 3 columns or more at once, carried into legal-review-chat.sum-up-after-reading.r.after-first-columns-read-after-large
 ```

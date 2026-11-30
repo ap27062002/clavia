@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: no
 status: draft
-old_ids: []
+old_ids: [legal-review-table.r.only-legal-people-and-teams-can-be-added -> legal-review-table.r.only-legal-people-can-be-added]
 ---
 
 # Review table
@@ -43,11 +43,11 @@ q.legal-review-table-store; each `stored as` below names the planned key only.
 | legal-review-table.f.name | Name | planned `name` | text | yes | no | n/a: words, not an id | the table's name, up to 100 characters; names need not be unique (legal-review-table.r.table-name-100-characters-empty-name, legal-review-table.r.names-need-not-unique-clavia-names). Set when the table is made, by Clavia in a fixed order (legal-review-table.r.clavia-names-the-table-in-this-order), or as "<name> (copy)" by legal-review-table.duplicate; changed after by legal-review-table.rename, from the pencil or the chat, by whoever legal-review-table.c.may-rename-duplicate-and-save holds for. Shown on the list, in the header (in full on hover), in the table switcher and on the table card in the chat | pm:request-2026-11-30-review-tables.md "Has a **name**, an **owner**, a **status** (Active or Archived)" · pm:request-2026-11-30-review-tables.md "A table's name is up to 100 characters. An empty name keeps the old one." |
 | legal-review-table.f.owner | Owner | planned `ownerId` | id | yes | yes | legal-review-table.l.owner | the person who made the table: whoever asked for it (legal-review-table.r.the-person-who-asked-owns-it), or whoever duplicated it. Written once by the three start actions (legal-review-table.start-from-sent-documents, .start-from-found-documents, .start-from-a-template) and legal-review-table.duplicate, and by no other action: the owner never changes (legal-review-table.r.the-owner-never-changes). Decides who may archive, restore and delete (legal-review-table.c.is-owner). Marked personal: it names a person | pm:request-2026-11-30-review-tables.md "The person who made the table. The owner never changes." · pm:request-2026-11-30-review-tables.md "The person who asked owns it." |
 | legal-review-table.f.status | Status | planned `status` | choice: active, archived | yes | no | n/a: a choice, not an id | where the table stands: one of the two states in section 3. Set to active when a table is made or duplicated (legal-review-table.r.a-new-table-is-active-and-there-is-no-draft); changed by legal-review-table.archive (to archived) and legal-review-table.restore (to active), by the owner or a Legal Admin only (legal-review-table.c.may-archive-and-delete). A deleted table is gone, not a status. Shown in the list's Status column and read by the status view | pm:request-2026-11-30-review-tables.md "Has a **name**, an **owner**, a **status** (Active or Archived)" · pm:request-2026-11-30-review-tables.md "A new table is Active." |
-| legal-review-table.f.chat | Chat | planned `chatId` | id | yes | no | legal-review-table.l.chat | the one chat the table lives beside, shared by its people (legal-review-table.r.lives-beside-chat-table-chat-shared). Written once when the table is made in a chat: the chat it was asked in, or the new chat Send opens from the Create page; a duplicate opens beside a new chat (legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns). One chat may hold several tables (legal-review-chat.f.tables). No action moves a table to another chat; what the table does when its chat is deleted from History is q.legal-review-table-the-chat-is-deleted | pm:request-2026-11-30-review-tables.md "Lives beside **one chat**, the table's chat, shared by the people on the table (B5). A chat can hold several tables (10.5)." |
-| legal-review-table.f.people | People | planned `people` | list | no | yes | n/a: each item is a Legal person or a Legal team and a role (edit, review or view, kind.legal-review-share-role); the ids are the link legal-review-table.l.people | the people and teams the table is shared with, each with a role on the table: Edit, Review or View (kinds-legal-review-share-role.md). The owner and Legal Admins are not items of it: their roles come from legal-review-table.c.is-owner and legal-review-table.c.is-legal-admin. Written by legal-review-table.share (add, change role, remove access), by legal-review-row.assign when it gives a person Review, and by legal-review-row.assign-from-chat. Only Legal people and Legal teams may be items (legal-review-table.r.only-legal-people-and-teams-can-be-added). Read by every legal-review-table.c.may-* and by the list (legal-review-table.r.who-sees-which-tables-on-the-list). A duplicate carries none of it. Marked personal: it names people | pm:request-2026-11-30-review-tables.md "its **people** (Share, 25)" · pm:request-2026-11-30-review-tables.md "Two things decide what a person can do: their **side and level**" |
+| legal-review-table.f.chat | Chat | planned `chatId` | id | yes | no | legal-review-table.l.chat | the one chat the table lives beside, shared by its people (legal-review-table.r.lives-beside-chat-table-chat-shared). Written once when the table is made in a chat: the chat it was asked in, or the new chat Send opens from the Create page; a duplicate opens beside a new chat (legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns). One chat may hold several tables (legal-review-chat.f.tables). No action moves a table to another chat; when its chat is deleted from History, the table keeps working and the next Edit with Chat writes the new chat here (legal-review-table.r.a-deleted-chat-leaves-the-table-working) | pm:request-2026-11-30-review-tables.md "Lives beside **one chat**, the table's chat, shared by the people on the table (B5). A chat can hold several tables (10.5)." |
+| legal-review-table.f.people | People | planned `people` | list | no | yes | n/a: each item is a Legal person and a role (edit, review or view, kind.legal-review-share-role); the ids are the link legal-review-table.l.people | the Legal people the table is shared with, each with a role on the table: Edit, Review or View (kinds-legal-review-share-role.md). The owner and Legal Admins are not items of it: their roles come from legal-review-table.c.is-owner and legal-review-table.c.is-legal-admin. Written by legal-review-table.share (add, change role, remove access), by legal-review-row.assign when it gives a person Review, and by legal-review-row.assign-from-chat. Only Legal people may be items, never a team (legal-review-table.r.only-legal-people-can-be-added). Read by every legal-review-table.c.may-* and by the list (legal-review-table.r.who-sees-which-tables-on-the-list). A duplicate carries none of it. Marked personal: it names people | pm:request-2026-11-30-review-tables.md "its **people** (Share, 25)" · pm:request-2026-11-30-review-tables.md "Two things decide what a person can do: their **side and level**" |
 | legal-review-table.f.general-access | General access | planned `generalAccess` | choice: restricted, everyone-in-legal | yes | no | n/a: a choice, not an id | who else may open the table: restricted (the default: only the people above) or everyone-in-legal (every Legal person may view it, as View). Set to restricted when a table is made; changed by legal-review-table.share on Done (legal-review-table.share.r.general-access). Read by legal-review-table.c.may-see | pm:request-2026-11-30-review-tables.md "Only the people above can open it" · pm:request-2026-11-30-review-tables.md "Every Legal person can view it" |
-| legal-review-table.f.instructions | Instructions | not stored on the table: each instruction stores this table's id | list | no | no | n/a: each item is a legal-review-instruction, which stores this table's id; the table stores none of theirs | the table's standing rules, set, listed, changed and removed only in the chat (legal-review-instruction.save, .change, .remove). They apply to columns added or re-run afterwards. Copied by legal-review-table.duplicate, and kept by a template saved from the table (legal-review-template.f.instructions) | pm:request-2026-11-30-review-tables.md "its **instructions** (standing rules set in the chat, 15.9)" |
-| legal-review-table.f.templates-used | Templates used | planned `templatesUsed` | list | no | no | n/a: each item is a review-table template id; the ids are the link legal-review-table.l.templates-used | the review-table templates whose columns were added to this table, at the start (legal-review-table.start-from-a-template) or from the toolbar's Add template (legal-review-column.add-from-templates), which writes it. Read by the template picker in the table: a template already used shows Added and can't be ticked (legal-review-column.add-from-templates.r.a-template-already-used-shows-added). Whether a duplicate keeps it is q.legal-review-table-duplicate-keeps-templates-used | pm:request-2026-11-30-review-tables.md "A template already used in this table shows" |
+| legal-review-table.f.instructions | Instructions | not stored on the table: each instruction stores this table's id | list | no | no | n/a: each item is a legal-review-instruction, which stores this table's id; the table stores none of theirs | the table's standing rules, set, listed, changed and removed only in the chat (legal-review-instruction.save, .change, .remove). They apply to columns added or re-run afterwards. Copied by legal-review-table.duplicate; a template saved from the table keeps none of them (dec.2026-11-30.a-review-template-holds-only-its-columns) | pm:request-2026-11-30-review-tables.md "its **instructions** (standing rules set in the chat, 15.9)" |
+| legal-review-table.f.templates-used | Templates used | planned `templatesUsed` | list | no | no | n/a: each item is a review-table template id; the ids are the link legal-review-table.l.templates-used | the review-table templates whose columns were added to this table, at the start (legal-review-table.start-from-a-template) or from the toolbar's Add template (legal-review-column.add-from-templates), which writes it. Read by the template picker in the table: a template already used shows Added and can't be ticked (legal-review-column.add-from-templates.r.a-template-already-used-shows-added). A duplicate keeps it (legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders) | pm:request-2026-11-30-review-tables.md "A template already used in this table shows" |
 | legal-review-table.f.created-on | Created | planned `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the table was made. Written once by the three start actions and legal-review-table.duplicate. Read by the sort that puts a table just made where it belongs and by nothing on screen | pm:request-2026-11-30-review-tables.md "A table just made (by Create, Duplicate or an Undo) is highlighted once." |
 | legal-review-table.f.last-updated | Last updated | planned `lastUpdated` | date | yes | no | n/a: a timestamp, not an id | when anyone last changed anything in the table: documents, columns, answers, review states, comments (legal-review-table.r.last-updated-moves-on-any-change). Set when the table is made; moved by every action of this part that writes the table or a row, column, answer or comment of it. A list column, in the Templates list's date words (legal-review-table.r.dates-in-the-list), the list's default sort (legal-review-table.r.default-last-updated-newest-first) and the only + Add filter field (legal-review-table.r.last-updated-buckets-and-the-custom-range) | pm:request-2026-11-30-review-tables.md "When anyone last changed anything in the table (documents, columns, answers, review states, comments)" |
 
@@ -58,7 +58,7 @@ A deleted table is gone; its link and its place in its chat say so (legal-review
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
 | legal-review-table.s.active | Active | in use: everyone on the table sees it and may change it by their role | `status = active` | legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents, legal-review-table.start-from-a-template and legal-review-table.duplicate (a new table is Active); legal-review-table.restore, from Archived | legal-review-table.archive, to Archived; legal-review-table.delete | no | pm:request-2026-11-30-review-tables.md "A new table is Active." |
-| legal-review-table.s.archived | Archived | kept for the record: only the owner and Legal Admins see and open it, read only for them too; its folders are not watched | `status = archived` | legal-review-table.archive, from Active | legal-review-table.restore, to Active; legal-review-table.delete | no | pm:request-2026-11-30-review-tables.md "No — read only for them too" |
+| legal-review-table.s.archived | Archived | kept for the record: only the owner and Legal Admins see and open it, read only for them too; its folders are not watched; it is not duplicated until it is restored | `status = archived` | legal-review-table.archive, from Active | legal-review-table.restore, to Active; legal-review-table.delete | no | pm:request-2026-11-30-review-tables.md "No — read only for them too" |
 
 ## 4. Part-way states
 None: a table holds nobody part way through anything of its own. The people part way through
@@ -79,9 +79,9 @@ none of theirs. A role is one of three fixed values (kind.legal-review-share-rol
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | legal-review-table.l.owner | n/a: a platform user of the tenant, which is not a record of this app and has no page | `ownerId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays, and Legal Admins still do everything an owner may (legal-review-table.r.a-legal-admin-is-on-every-table) | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | clear legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns | pm:request-2026-11-30-review-tables.md "The person who made the table. The owner never changes." |
-| legal-review-table.l.people | n/a: a platform user or a platform team of the tenant, neither a record of this app | `people[].id` | many | nothing | id only | n/a: the platform's users and teams are not this app's records and no action in this book deletes one; a user who is gone cannot sign in, so sees nothing | n/a: the platform's users and teams have no archive this book can see | n/a: the platform's users are never merged by this app | clear legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments | pm:request-2026-11-30-review-tables.md "its **people** (Share, 25)" |
-| legal-review-table.l.chat | legal-review-chat | `chatId` | one | nothing | id only | unknown q.legal-review-table-the-chat-is-deleted | n/a: a chat has no archive and no archived state | n/a: chats are never merged | clear legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns | pm:request-2026-11-30-review-tables.md "Lives beside **one chat**, the table's chat, shared by the people on the table (B5). A chat can hold several tables (10.5)." |
-| legal-review-table.l.templates-used | legal-review-template | `templatesUsed[]` | many | nothing | id only | n/a: a review-table template has no delete in this version | n/a: a review-table template has no archive | n/a: templates are never merged | unknown q.legal-review-table-duplicate-keeps-templates-used | pm:request-2026-11-30-review-tables.md "There is no page to rename, delete or share templates in this version (31)." |
+| legal-review-table.l.people | n/a: a platform user of the tenant, not a record of this app | `people[].id` | many | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a user who is gone cannot sign in, so sees nothing | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | clear legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments | pm:request-2026-11-30-review-tables.md "its **people** (Share, 25)" |
+| legal-review-table.l.chat | legal-review-chat | `chatId` | one | nothing | id only | clear legal-review-table.r.a-deleted-chat-leaves-the-table-working | n/a: a chat has no archive and no archived state | n/a: chats are never merged | clear legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns | pm:request-2026-11-30-review-tables.md "Lives beside **one chat**, the table's chat, shared by the people on the table (B5). A chat can hold several tables (10.5)." |
+| legal-review-table.l.templates-used | legal-review-template | `templatesUsed[]` | many | nothing | id only | n/a: a review-table template has no delete in this version | n/a: a review-table template has no archive | n/a: templates are never merged | copy legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | pm:request-2026-11-30-review-tables.md "There is no page to rename, delete or share templates in this version (31)." |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -97,7 +97,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-chat.l.open-table | [legal-review-chat](../legal-review-chat/00-about.md) | id only | keep legal-review-table.delete.r.name-deleted-no-undo-table-leaves | keep legal-review-table.archive.r.leaves-everyone-else-list-link-place | n/a: tables are never merged |
 | legal-review-column.l.table | [legal-review-column](../legal-review-column/00-about.md) | id only | cascade legal-review-table.delete.r.delete-name-deletes-table-answers-comments | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing | n/a: tables are never merged |
 | legal-review-instruction.l.table | [legal-review-instruction](../legal-review-instruction/00-about.md) | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | n/a: tables are never merged |
-| legal-review-reading.l.table | [legal-review-reading](../legal-review-reading/00-about.md) | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | unknown q.legal-review-reading-when-the-table-is-archived | n/a: tables are never merged |
+| legal-review-reading.l.table | [legal-review-reading](../legal-review-reading/00-about.md) | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | clear legal-review-reading.r.archiving-the-table-stops-its-readings | n/a: tables are never merged |
 | legal-review-row.l.table | [legal-review-row](../legal-review-row/00-about.md) | id only | cascade legal-review-table.delete.r.delete-name-deletes-table-answers-comments | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing | n/a: tables are never merged |
 | legal-review-view.l.table | [legal-review-view](../legal-review-view/00-about.md) | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-view.r.settings-kept-per-person-per-table | n/a: tables are never merged |
 | legal-review-watched-folder.l.table | [legal-review-watched-folder](../legal-review-watched-folder/00-about.md) | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-table.archive.r.stops-watching-folders | n/a: tables are never merged |
@@ -184,9 +184,9 @@ a Non-legal person holds none of them. The server checks each one on every call
 |---|---|---|---|
 | legal-review-table.c.is-owner | is the owner | the person is the table's owner (legal-review-table.f.owner) | pm:request-2026-11-30-review-tables.md "The person who made the table. The owner never changes." |
 | legal-review-table.c.is-legal-admin | is a Legal Admin | the person is a Legal Admin (dec.2026-11-19.side-and-level-roles-given-by-six-teams). A Legal Admin is on every table without being shared, with everything the owner can | pm:request-2026-11-30-review-tables.md "Every Legal Admin, on every table, without being shared" |
-| legal-review-table.c.may-see | may see the table and open it | the person is on the Legal side and one of these holds: legal-review-table.c.is-owner; legal-review-table.c.is-legal-admin; they, or a Legal team they are in, are an item of legal-review-table.f.people with any role; or legal-review-table.f.general-access is everyone-in-legal (as View). While the table is Archived, only the owner and Legal Admins may see it (legal-review-table.r.archived-tables-only-for-owner-and-legal-admins) | pm:request-2026-11-30-review-tables.md "See the table on the list and open it" · pm:request-2026-11-30-review-tables.md "**Archived tables:** only the owner and Legal Admins (28.3)." |
+| legal-review-table.c.may-see | may see the table and open it | the person is on the Legal side and one of these holds: legal-review-table.c.is-owner; legal-review-table.c.is-legal-admin; they are an item of legal-review-table.f.people with any role; or legal-review-table.f.general-access is everyone-in-legal (as View). While the table is Archived, only the owner and Legal Admins may see it (legal-review-table.r.archived-tables-only-for-owner-and-legal-admins) | pm:request-2026-11-30-review-tables.md "See the table on the list and open it" · pm:request-2026-11-30-review-tables.md "**Archived tables:** only the owner and Legal Admins (28.3)." |
 | legal-review-table.c.may-use-the-chat | may use the table's chat | the person may see the table and is the owner, a Legal Admin, Edit or Review. A Review person's asks act on their own rows only. View has no chat | pm:request-2026-11-30-review-tables.md "Yes (acts on own rows)" |
-| legal-review-table.c.may-change-their-own-view | may sort, filter, search, hide columns and wrap text for themselves | the person may see the table, whatever their role. It changes only their own view (legal-review-view.r.settings-kept-per-person-per-table). Whether it holds on an archived table is q.legal-review-view-on-an-archived-table | pm:request-2026-11-30-review-tables.md "Sort, filter, search, hide columns, wrap text (for themselves)" |
+| legal-review-table.c.may-change-their-own-view | may sort, filter, search, hide columns and wrap text for themselves | the person may see the table, whatever their role. It changes only their own view (legal-review-view.r.settings-kept-per-person-per-table). It holds on an archived table too, for the owner and Legal Admins who see it (legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table) | pm:request-2026-11-30-review-tables.md "Sort, filter, search, hide columns, wrap text (for themselves)" |
 | legal-review-table.c.may-open-a-card | may open a cell's card | the person may see the table, whatever their role. The card is read only for View, for Review on rows not their own, and for everyone while the table is read only: nothing on it can be acted on, not even a citation's hover, but comments (legal-review-table.c.may-comment) | pm:request-2026-11-30-review-tables.md "Yes (read only on other rows)" · pm:request-2026-11-30-review-tables.md "can open a cell card read only — nothing on it can be actioned, not even citation hover" |
 | legal-review-table.c.may-open-a-citation | may hover or open a citation | the person is the owner, a Legal Admin or Edit; or Review, and the row is their own. Never View | pm:request-2026-11-30-review-tables.md "Hover or open a citation" |
 | legal-review-table.c.may-open-the-document | may open the document view and download a document | the person is the owner, a Legal Admin or Edit, for every document in the table; or Review, for the documents of their own rows. Never View | pm:request-2026-11-30-review-tables.md "Open the document view, download a document" · pm:request-2026-11-30-review-tables.md "F2 Owner, Edit, Legal Admins open and download every document in the table; Review only their rows' documents; View none." |
@@ -196,7 +196,7 @@ a Non-legal person holds none of them. The server checks each one on every call
 | legal-review-table.c.may-change-columns | may add, edit, re-run, reorder and remove columns, and set instructions | the table is not read only, and the person is the owner, a Legal Admin or Edit. Never Review or View | pm:request-2026-11-30-review-tables.md "Add, edit, re-run, reorder, remove columns; instructions" |
 | legal-review-table.c.may-change-documents | may add or remove documents and re-run a row | the table is not read only, and the person is the owner, a Legal Admin or Edit. Never Review or View. The same people see the watched-folder marks (legal-review-watched-folder.r.the-marks-show-to-who-may-add-documents) | pm:request-2026-11-30-review-tables.md "Add or remove documents; re-run a row" |
 | legal-review-table.c.may-assign | may assign rows | the table is not read only, and the person is the owner, a Legal Admin or Edit. Review and View can't assign or pass rows on | pm:request-2026-11-30-review-tables.md "P4 Owner, Edit and Legal Admins assign; Review can't assign or pass on." |
-| legal-review-table.c.may-rename-duplicate-and-save | may rename, duplicate and save as template | the person is the owner, a Legal Admin or Edit; rename and Save as template also need the table not read only. Whether Duplicate is offered on an archived table is q.legal-review-table-duplicate-an-archived-table | pm:request-2026-11-30-review-tables.md "Rename, Duplicate, Save as template" |
+| legal-review-table.c.may-rename-duplicate-and-save | may rename, duplicate and save as template | the person is the owner, a Legal Admin or Edit; rename and Save as template also need the table not read only, and Duplicate needs it Active: an archived table is restored first (legal-review-table.duplicate.r.an-archived-table-is-restored-first) | pm:request-2026-11-30-review-tables.md "Rename, Duplicate, Save as template" |
 | legal-review-table.c.may-share | may share | the table is not read only, and the person is the owner, a Legal Admin or Edit. Edit people may give any role, Edit included; nobody may remove or change the owner | pm:request-2026-11-30-review-tables.md "F1 Owner, Edit and Legal Admins share; Legal people only" · pm:request-2026-11-30-review-tables.md "Edit people can give any role, Edit included; nobody can remove or change the owner." |
 | legal-review-table.c.may-export | may export | the owner, a Legal Admin or Edit export the whole table; a Review person exports their own rows only; View never. An archived table can still be exported by the owner and Legal Admins | pm:request-2026-11-30-review-tables.md "F3 Owner, Edit, Legal Admins export the whole table; Review their own rows; View none." · pm:request-2026-11-30-review-tables.md "An archived table can still be exported by the owner and Legal Admins." |
 | legal-review-table.c.may-archive-and-delete | may archive, restore and delete | the person is the owner or a Legal Admin (legal-review-table.c.is-owner, legal-review-table.c.is-legal-admin), in either status. Never Edit, Review or View | pm:request-2026-11-30-review-tables.md "Archive, Restore, Delete" |
@@ -299,6 +299,39 @@ when: he opens that chat
 then:
   - both tables are in the chat's table switcher
   - each table names that one chat as its own
+proof: none
+```
+
+#### legal-review-table.r.a-deleted-chat-leaves-the-table-working · A table whose chat is deleted keeps working
+**When** a review table's chat is deleted from History while the table lives, **the system shall** keep the table working as it was, and Edit with Chat shall then start a new chat for it, which becomes its chat.
+
+```rule
+id: legal-review-table.r.a-deleted-chat-leaves-the-table-working
+ears: event
+uses: [legal-review-table.f.chat, legal-review-table.l.chat, legal-review-chat.l.chat-thread]
+cases: [deleted-link]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-table.x.matt-deletes-the-chat]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Table keeps working (Rec.)"
+```
+
+```example
+id: legal-review-table.x.matt-deletes-the-chat
+rules: [legal-review-table.r.a-deleted-chat-leaves-the-table-working]
+case: deleted-link
+states: []
+given:
+  - "Supplier renewals" lives beside Matt's chat "Renewals"
+when: Matt deletes the chat "Renewals" from History, then picks Edit with Chat in the table's row ⋯
+then:
+  - the table stays on the list with its rows, columns, answers and people
+  - Edit with Chat opens the table beside a new chat, which is now its chat
+  - read back: Grace opens the table; it opens beside the new chat
 proof: none
 ```
 
@@ -656,7 +689,7 @@ proof: none
 ```
 
 #### legal-review-table.r.at-most-100-columns · At most 100 columns in a table
-**If** a table already has 100 columns, **the system shall** add no column and show legal-review-column.add.t.column-limit.
+**If** a table already has 100 columns, columns still in preview counted with the rest, **the system shall** add no column and show legal-review-column.add.t.column-limit.
 
 ```rule
 id: legal-review-table.r.at-most-100-columns
@@ -671,6 +704,7 @@ questions: []
 examples: [legal-review-table.x.the-hundred-and-first]
 sources:
   - pm:request-2026-11-30-review-tables.md "A table can have up to 100 columns. Remove one first."
+  - pm:request-2026-11-30-review-tables.md "Yes, they count (Rec.)"
 ```
 
 ```example
@@ -981,28 +1015,31 @@ then:
 proof: none
 ```
 
-#### legal-review-table.r.only-legal-people-and-teams-can-be-added · Only Legal people and Legal teams can be added
-**The system shall** offer only Legal people and Legal teams in a table's share list.
+#### legal-review-table.r.only-legal-people-can-be-added · Only Legal people can be added
+**The system shall** offer only Legal people in a table's share list, and no teams, in this version.
 
 ```rule
-id: legal-review-table.r.only-legal-people-and-teams-can-be-added
+id: legal-review-table.r.only-legal-people-can-be-added
 ears: ubiquitous
 uses: [legal-review-table.f.people]
 cases: [who-may]
 states: []
 level: edge
 status: decided
-decision: dec.2026-11-30.review-table-roles
+decision: dec.2026-11-30.no-teams-in-review-tables
 questions: []
 examples: [legal-review-table.x.priya-is-not-offered]
 sources:
-  - pm:request-2026-11-30-review-tables.md "A table's share list offers Legal people and Legal teams only."
   - pm:request-2026-11-30-review-tables.md "Share list offers Legal people only"
+  - pm:request-2026-11-30-review-tables.md "No teams concept for now"
 ```
+
+The request's line that a share list also offers Legal teams no longer holds: there are no teams in review
+tables for now (dec.2026-11-30.no-teams-in-review-tables).
 
 ```example
 id: legal-review-table.x.priya-is-not-offered
-rules: [legal-review-table.r.only-legal-people-and-teams-can-be-added]
+rules: [legal-review-table.r.only-legal-people-can-be-added]
 case: who-may
 states: []
 given:
@@ -2451,8 +2488,8 @@ default_if_no_answer: the table keeps working; Edit with Chat starts a new chat 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Table keeps working (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the table keeps working, and Edit with Chat starts a new chat for it, which becomes its chat, carried into legal-review-table.r.a-deleted-chat-leaves-the-table-working
 ```
 
 ```question
@@ -2465,8 +2502,8 @@ default_if_no_answer: yes: the copy keeps the templates used, and each copied co
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, remember (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the copy keeps the templates used, and each copied column keeps its template, carried into legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders
 ```
 
 ```question
@@ -2479,6 +2516,6 @@ default_if_no_answer: yes: the copy is a new Active table and the archived one d
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "No, restore first": Hitansh Chandra, 2026-11-30, answering this question in chat; the second option: no, restore it first, carried into legal-review-table.duplicate.r.an-archived-table-is-restored-first (new), legal-review-table.duplicate.r.list-row-owner-edit-legal-admin, legal-review-table.c.may-rename-duplicate-and-save, legal-review-table.duplicate.k.archived
 ```

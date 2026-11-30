@@ -100,7 +100,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 - **changed-while-open**: [legal-review-row.assign.r.two-assigns-at-once](../part-10-review-tables/legal-review-row/assign.md) · Two assigns of one row at once: the later wins (unknown; open: q.legal-review-row-two-assigns-at-once).
 - **copy**: n/a, a duplicate copies no assignment (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments).
-- **deleted-link**: [legal-review-row.assign.r.an-assignee-who-loses-the-table](../part-10-review-tables/legal-review-row/assign.md) · An assignee who can no longer open the table loses their rows (unknown; open: q.legal-review-row-assignee-loses-access).
+- **deleted-link**: [legal-review-row.assign.r.an-assignee-who-loses-the-table](../part-10-review-tables/legal-review-row/assign.md) · An assignee who can no longer open the table loses their rows (decided).
 - **empty-input**: [legal-review-row.unassign.r.unassign-for-the-rows-that-are-assigned](../part-10-review-tables/legal-review-row/unassign.md) · Unassign is offered for rows that are assigned, and clears them (decided).
 - **input-while-busy**: n/a, nothing is sent out, and the menu closes on Unassign; a second press finds no row assigned.
 - **outside**: [legal-review-row.unassign.r.the-person-is-told-in-the-app-and-by-email](../part-10-review-tables/legal-review-row/unassign.md) · The person whose rows are taken back is told in the app and by email (decided).
@@ -121,12 +121,11 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 - [legal-review-row.assign.r.two-assigns-at-once](../part-10-review-tables/legal-review-row/assign.md) · Two assigns of one row at once: the later wins (unknown; open: q.legal-review-row-two-assigns-at-once).
 - [legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments](../part-10-review-tables/legal-review-table/duplicate.md) · Nothing of the review is copied (decided).
-- [legal-review-row.assign.r.an-assignee-who-loses-the-table](../part-10-review-tables/legal-review-row/assign.md) · An assignee who can no longer open the table loses their rows (unknown; open: q.legal-review-row-assignee-loses-access).
+- [legal-review-row.assign.r.an-assignee-who-loses-the-table](../part-10-review-tables/legal-review-row/assign.md) · An assignee who can no longer open the table loses their rows (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-row-unassign-tells-the-person](../part-10-review-tables/legal-review-row/unassign.md) (one-way door, answered): Rows are taken back from the person they were assigned to. Is that person told? If no answer: wait.
-- [q.legal-review-row-assignee-loses-access](../part-10-review-tables/legal-review-row/assign.md) (two-way door, open): The request unassigns rows only when a Review person is removed, but the owner, an Edit person or a Legal Admin may hold rows too. A person with assigned rows can no longer open the table some other way (an Edit person or Legal Admin taken off the share list, a Legal Admin who is no longer one and is not shared, or a person whose side changes to Non-legal). What happens to their rows? If no answer: their rows are unassigned and they leave the table.
 - [q.legal-review-row-two-assigns-at-once](../part-10-review-tables/legal-review-row/assign.md) (two-way door, open): Two people assign the same row to different people at the same moment. Who has it? If no answer: the later save wins, both see it live, and only the final assignee is told.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -29,7 +29,8 @@ After an answer beside a table, Clavia offers up to 3 suggestions under its late
 questions the table cannot answer yet, each of which would add a column, or follow-ups on the answer just given.
 Pressing one sends it as if typed (part-1's chat-turn.press-a-suggestion); one that adds a column adds it at once
 (legal-review-column.add-from-chat). After a reply that cites unverified answers, Start review is one of them. A
-Review person gets only suggestions about their own rows. No person starts it; the reply pages do. Nothing of it is
+Review person gets only suggestions about their own rows. In a shared chat everyone sees the suggestions, and a press
+is answered with the role of the person who pressed. No person starts it; the reply pages do. Nothing of it is
 built (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -121,8 +122,29 @@ sources:
   - pm:request-2026-11-30-review-tables.md "- For a Review person: only suggestions about their own rows; never one that adds a column."
 ```
 
-In a chat shared by several people the suggestions under the latest message are the asker's; whether others see them
-the request does not say: q.legal-review-chat-whose-suggestions.
+#### legal-review-chat.offer-suggestions.r.everyone-in-the-chat-sees-them-a-press-uses-the-pressers-role · Everyone in the chat sees the suggestions; a press is answered with the presser's role
+**While** several people share a table's chat, **the system shall** show the suggestions under the latest message to everyone in the chat, not only to the person who asked; **when** one of them presses a suggestion, it is sent as the presser's own message, read with their own context (legal-review-chat.r.the-open-table-is-each-persons-own) and answered with the presser's role (conv.review-table-chat.r.beside-table-clavia-acts-asker-role), so a suggestion their role does not allow does nothing and is answered with conv.review-table-chat.r.someone-asks-something-role-doesnt-allow.
+
+```rule
+id: legal-review-chat.offer-suggestions.r.everyone-in-the-chat-sees-them-a-press-uses-the-pressers-role
+ears: state
+uses: [chat-turn.f.suggest, legal-review-chat.r.the-open-table-is-each-persons-own, conv.review-table-chat.r.beside-table-clavia-acts-asker-role, conv.review-table-chat.r.someone-asks-something-role-doesnt-allow]
+cases: [same-time, who-may]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-chat.offer-suggestions.x.lena-presses-matts-suggestion]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Everyone"
+  - pm:request-2026-11-30-review-tables.md "everyone in the chat sees them, and a press is answered with the presser's role"
+```
+
+The suggestions are still made for the person who asked (a Review asker's are about their rows,
+legal-review-chat.offer-suggestions.r.review-person-only-suggestions-own-rows); others see the same ones. This is the
+PM's answer to q.legal-review-chat-whose-suggestions; it fits group 12's answer, as a press is the presser's latest
+message, read with their own context.
 
 ## 3. Examples
 
@@ -166,6 +188,21 @@ then:
 proof: none
 ```
 
+```example
+id: legal-review-chat.offer-suggestions.x.lena-presses-matts-suggestion
+rules: [legal-review-chat.offer-suggestions.r.everyone-in-the-chat-sees-them-a-press-uses-the-pressers-role]
+case: who-may
+states: []
+given:
+  - Matt Rivera (Edit) and Lena Ortiz (Review) share the chat of "Supplier renewals"; Matt asked which renew before June, and Clavia offered What is the governing law? (it would add a column) and Start review
+when: Lena, reading the same chat, sees both suggestions and presses What is the governing law?
+then:
+  - Lena sees the same suggestions Matt sees
+  - her press is sent as her message; no column is added, and Clavia answers in the role words for a Review person
+  - read back: the table has no Governing law column
+proof: none
+```
+
 ## 4. Ripple
 None: suggestions change no link (touches is empty).
 
@@ -175,7 +212,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-chat.offer-suggestions.k.same-time | same-time | q.legal-review-chat-whose-suggestions |
+| legal-review-chat.offer-suggestions.k.same-time | same-time | legal-review-chat.offer-suggestions.r.everyone-in-the-chat-sees-them-a-press-uses-the-pressers-role |
 | legal-review-chat.offer-suggestions.k.copy | copy | n/a: suggestions are part of a reply and are never copied |
 | legal-review-chat.offer-suggestions.k.outside | outside | n/a: suggestions are drawn in the app's own chat; nothing is sent out |
 | legal-review-chat.offer-suggestions.k.who-may | who-may | legal-review-chat.offer-suggestions.r.review-person-only-suggestions-own-rows |
@@ -202,6 +239,6 @@ default_if_no_answer: suggestions show only to the person who asked; others see 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Everyone": Hitansh Chandra, 2026-11-30, answering this question in chat; the second option: everyone in the chat sees them, and a press is answered with the presser's role, carried into legal-review-chat.offer-suggestions.r.everyone-in-the-chat-sees-them-a-press-uses-the-pressers-role (new), legal-review-chat.offer-suggestions.k.same-time
 ```

@@ -9,12 +9,12 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 473. Full grid (every action x every link of its thing, in or out): 2487 pairs, 2121 not answered anywhere. The full grid is only counted.
+Required pairs: 467. Full grid (every action x every link of its thing, in or out): 2473 pairs, 2113 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
 | chat-thread.remove | chat-turn.l.artifact-thread | end-of-life, link in | cascade chat-thread.remove.r.takes-its-turns |
-| chat-thread.remove | legal-review-chat.l.chat-thread | end-of-life, link in | unknown q.legal-review-table-the-chat-is-deleted |
+| chat-thread.remove | legal-review-chat.l.chat-thread | end-of-life, link in | clear legal-review-table.r.a-deleted-chat-leaves-the-table-working |
 | chat-thread.remove | legal-template.l.conversation | end-of-life, link in | clear legal-template.r.a-deleted-conversation-clears-the-link |
 | legal-document.delete | legal-comment.l.document | end-of-life, link in | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-document.delete | legal-email.l.attachment-document | end-of-life, link in | keep legal-email.r.an-email-outlives-its-document |
@@ -31,27 +31,27 @@ Required pairs: 473. Full grid (every action x every link of its thing, in or ou
 | legal-request.delete | legal-repository-document.l.request | end-of-life, link in | cascade legal-request.delete.r.also-deletes-the-repository-copy |
 | legal-review-column.discard-preview | legal-review-answer.l.column | end-of-life, link in | cascade legal-review-column.remove.r.asks-first-and-says-what-goes |
 | legal-review-column.discard-preview | legal-review-column.l.mentions | end-of-life, link in | clear legal-review-column.remove.r.a-mention-becomes-plain-text |
-| legal-review-column.discard-preview | legal-review-reading.l.columns | end-of-life, link in | unknown q.legal-review-reading-a-column-or-row-goes-while-read |
-| legal-review-column.discard-preview | legal-review-view.l.filter-columns | end-of-life, link in | unknown q.legal-review-view-a-removed-column |
-| legal-review-column.discard-preview | legal-review-view.l.hidden-columns | end-of-life, link in | unknown q.legal-review-view-a-removed-column |
-| legal-review-column.discard-preview | legal-review-view.l.sort-column | end-of-life, link in | unknown q.legal-review-view-a-removed-column |
-| legal-review-column.discard-preview | legal-review-view.l.width-columns | end-of-life, link in | unknown q.legal-review-view-a-removed-column |
+| legal-review-column.discard-preview | legal-review-reading.l.columns | end-of-life, link in | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
+| legal-review-column.discard-preview | legal-review-view.l.filter-columns | end-of-life, link in | clear legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.discard-preview | legal-review-view.l.hidden-columns | end-of-life, link in | clear legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.discard-preview | legal-review-view.l.sort-column | end-of-life, link in | clear legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.discard-preview | legal-review-view.l.width-columns | end-of-life, link in | clear legal-review-view.r.a-removed-column-leaves-every-view |
 | legal-review-column.remove | legal-review-answer.l.column | end-of-life, link in | cascade legal-review-column.remove.r.asks-first-and-says-what-goes |
 | legal-review-column.remove | legal-review-column.l.mentions | end-of-life, link in | clear legal-review-column.remove.r.a-mention-becomes-plain-text |
-| legal-review-column.remove | legal-review-reading.l.columns | end-of-life, link in | unknown q.legal-review-reading-a-column-or-row-goes-while-read |
-| legal-review-column.remove | legal-review-view.l.filter-columns | end-of-life, link in | unknown q.legal-review-view-a-removed-column |
-| legal-review-column.remove | legal-review-view.l.hidden-columns | end-of-life, link in | unknown q.legal-review-view-a-removed-column |
-| legal-review-column.remove | legal-review-view.l.sort-column | end-of-life, link in | unknown q.legal-review-view-a-removed-column |
-| legal-review-column.remove | legal-review-view.l.width-columns | end-of-life, link in | unknown q.legal-review-view-a-removed-column |
+| legal-review-column.remove | legal-review-reading.l.columns | end-of-life, link in | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
+| legal-review-column.remove | legal-review-view.l.filter-columns | end-of-life, link in | clear legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.remove | legal-review-view.l.hidden-columns | end-of-life, link in | clear legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.remove | legal-review-view.l.sort-column | end-of-life, link in | clear legal-review-view.r.a-removed-column-leaves-every-view |
+| legal-review-column.remove | legal-review-view.l.width-columns | end-of-life, link in | clear legal-review-view.r.a-removed-column-leaves-every-view |
 | legal-review-row.remove | legal-review-answer.l.row | end-of-life, link in | cascade legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove | legal-review-reading.l.rows | end-of-life, link in | unknown q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-row.remove | legal-review-reading.l.rows | end-of-life, link in | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
 | legal-review-row.remove-from-chat | legal-review-answer.l.row | end-of-life, link in | cascade legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
-| legal-review-row.remove-from-chat | legal-review-reading.l.rows | end-of-life, link in | unknown q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-row.remove-from-chat | legal-review-reading.l.rows | end-of-life, link in | clear legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
 | legal-review-table.archive | canvas.l.review-table | end-of-life, link in | keep legal-review-table.archive.r.leaves-everyone-else-list-link-place |
 | legal-review-table.archive | legal-review-chat.l.open-table | end-of-life, link in | keep legal-review-table.archive.r.leaves-everyone-else-list-link-place |
 | legal-review-table.archive | legal-review-column.l.table | end-of-life, link in | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing |
 | legal-review-table.archive | legal-review-instruction.l.table | end-of-life, link in | keep legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it |
-| legal-review-table.archive | legal-review-reading.l.table | end-of-life, link in | unknown q.legal-review-reading-when-the-table-is-archived |
+| legal-review-table.archive | legal-review-reading.l.table | end-of-life, link in | clear legal-review-reading.r.archiving-the-table-stops-its-readings |
 | legal-review-table.archive | legal-review-row.l.table | end-of-life, link in | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing |
 | legal-review-table.archive | legal-review-view.l.table | end-of-life, link in | keep legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-table.archive | legal-review-watched-folder.l.table | end-of-life, link in | keep legal-review-table.archive.r.stops-watching-folders |
@@ -66,7 +66,7 @@ Required pairs: 473. Full grid (every action x every link of its thing, in or ou
 | legal-review-table.duplicate | legal-review-table.l.chat | copy, link out | clear legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns |
 | legal-review-table.duplicate | legal-review-table.l.owner | copy, link out | clear legal-review-table.duplicate.r.named-name-copy-person-duplicates-owns |
 | legal-review-table.duplicate | legal-review-table.l.people | copy, link out | clear legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments |
-| legal-review-table.duplicate | legal-review-table.l.templates-used | copy, link out | unknown q.legal-review-table-duplicate-keeps-templates-used |
+| legal-review-table.duplicate | legal-review-table.l.templates-used | copy, link out | copy legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders |
 | legal-template-field.delete | legal-template-suggestion.l.field | end-of-life, link in | keep legal-template-suggestion.r.a-suggestion-whose-text-or-field-is-gone |
 | legal-template.archive | canvas.l.template | end-of-life, link in | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere |
 | legal-template.archive | legal-request.l.templates | end-of-life, link in | keep legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere |
@@ -207,30 +207,30 @@ Required pairs: 473. Full grid (every action x every link of its thing, in or ou
 | legal-review-column.add | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-column.add | legal-review-view.l.filter-columns | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-column.add | legal-review-view.l.sort-column | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
-| legal-review-column.edit | legal-review-reading.l.columns | touches | unknown q.legal-review-column-changed-while-read |
-| legal-review-column.edit | legal-review-view.l.filter-columns | touches | unknown q.legal-review-column-a-type-change-and-views |
-| legal-review-column.edit | legal-review-view.l.sort-column | touches | unknown q.legal-review-column-a-type-change-and-views |
-| legal-review-column.move | legal-review-reading.l.columns | touches | unknown q.legal-review-column-changed-while-read |
+| legal-review-column.edit | legal-review-reading.l.columns | touches | keep legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs |
+| legal-review-column.edit | legal-review-view.l.filter-columns | touches | clear legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit |
+| legal-review-column.edit | legal-review-view.l.sort-column | touches | keep legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit |
+| legal-review-column.move | legal-review-reading.l.columns | touches | keep legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs |
 | legal-review-column.offer-from-a-question | legal-review-column.l.mentions | touches | keep legal-review-column.add-from-chat.r.column-clavia-makes-depends-others-deadline |
 | legal-review-column.offer-from-a-question | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-column.offer-from-a-question | legal-review-view.l.filter-columns | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-column.offer-from-a-question | legal-review-view.l.sort-column | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
-| legal-review-column.preview-again | legal-review-reading.l.columns | touches | unknown q.legal-review-column-changed-while-read |
-| legal-review-column.preview-again | legal-review-view.l.filter-columns | touches | unknown q.legal-review-column-a-type-change-and-views |
-| legal-review-column.preview-again | legal-review-view.l.sort-column | touches | unknown q.legal-review-column-a-type-change-and-views |
+| legal-review-column.preview-again | legal-review-reading.l.columns | touches | keep legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs |
+| legal-review-column.preview-again | legal-review-view.l.filter-columns | touches | clear legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit |
+| legal-review-column.preview-again | legal-review-view.l.sort-column | touches | keep legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit |
 | legal-review-column.preview | legal-review-column.l.mentions | touches | keep legal-review-column.r.column-read-after-columns-mentions-column |
 | legal-review-column.preview | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-column.preview | legal-review-view.l.filter-columns | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-column.preview | legal-review-view.l.sort-column | touches | keep legal-review-table.r.preview-reads-the-first-5-in-the-current-order |
 | legal-review-column.rename | legal-review-column.l.mentions | touches | keep legal-review-column.rename.r.renaming-renames-the-mention |
-| legal-review-column.rename | legal-review-reading.l.columns | touches | unknown q.legal-review-column-changed-while-read |
+| legal-review-column.rename | legal-review-reading.l.columns | touches | keep legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs |
 | legal-review-column.run-preview | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-comment.add | legal-review-comment.l.answer | touches | keep legal-review-comment.add.r.a-comment-starts-an-open-thread |
 | legal-review-comment.add | legal-review-comment.l.author | touches | keep legal-review-comment.add.r.a-comment-starts-an-open-thread |
 | legal-review-comment.add | legal-review-comment.l.mentions | touches | keep legal-review-comment.add.r.mentioning-someone-without-access-asks-and-shares-with-view |
-| legal-review-comment.delete | legal-review-comment.l.answer | touches | keep legal-review-comment.delete.r.asks-first-and-replies-stay |
-| legal-review-comment.delete | legal-review-comment.l.author | touches | keep legal-review-comment.delete.r.asks-first-and-replies-stay |
-| legal-review-comment.delete | legal-review-comment.l.mentions | touches | keep legal-review-comment.delete.r.asks-first-and-replies-stay |
+| legal-review-comment.delete | legal-review-comment.l.answer | touches | keep legal-review-comment.delete.r.asks-first-and-the-thread-goes-with-it |
+| legal-review-comment.delete | legal-review-comment.l.author | touches | keep legal-review-comment.delete.r.asks-first-and-the-thread-goes-with-it |
+| legal-review-comment.delete | legal-review-comment.l.mentions | touches | keep legal-review-comment.delete.r.asks-first-and-the-thread-goes-with-it |
 | legal-review-comment.edit | legal-review-comment.l.answer | touches | keep legal-review-comment.edit.r.saving-an-edit-changes-the-words |
 | legal-review-comment.edit | legal-review-comment.l.mentions | touches | keep legal-review-comment.edit.r.a-mention-added-by-an-edit |
 | legal-review-comment.reopen | legal-review-comment.l.answer | touches | keep legal-review-comment.reopen.r.reopening-opens-the-thread-again |
@@ -266,33 +266,27 @@ Required pairs: 473. Full grid (every action x every link of its thing, in or ou
 | legal-review-reading.update-changed-files | legal-review-reading.l.started-by | touches | keep legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun |
 | legal-review-reading.update-changed-files | legal-review-reading.l.table | touches | keep legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun |
 | legal-review-row.add-as-rows | legal-review-reading.l.rows | touches | keep legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
-| legal-review-row.add-as-rows | legal-review-row.l.added-by | touches | keep legal-review-row.add-as-rows.r.documents-become-rows-end-table |
 | legal-review-row.add-as-rows | legal-review-row.l.repository-document | touches | keep legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open |
 | legal-review-row.add-as-rows | legal-review-row.l.table | touches | keep legal-review-row.add-as-rows.r.documents-become-rows-end-table |
 | legal-review-row.add-from-a-folder-service | legal-review-reading.l.rows | touches | keep legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
-| legal-review-row.add-from-a-folder-service | legal-review-row.l.added-by | touches | keep legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker |
 | legal-review-row.add-from-a-folder-service | legal-review-row.l.table | touches | keep legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker |
 | legal-review-row.add-from-a-folder-service | legal-review-row.l.watched-folder | touches | keep legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
 | legal-review-row.add-from-a-folder-service | legal-review-watched-folder.l.table | touches | keep legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
 | legal-review-row.add-from-chat | legal-review-reading.l.rows | touches | keep legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
-| legal-review-row.add-from-chat | legal-review-row.l.added-by | touches | keep legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-chat | legal-review-row.l.repository-document | touches | keep legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-chat | legal-review-row.l.table | touches | keep legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-the-repository | legal-review-row.l.repository-document | touches | keep legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open |
 | legal-review-row.add-from-watched-folders | legal-review-reading.l.rows | touches | keep legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
-| legal-review-row.add-from-watched-folders | legal-review-row.l.added-by | touches | keep legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 | legal-review-row.add-from-watched-folders | legal-review-row.l.table | touches | keep legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 | legal-review-row.add-from-watched-folders | legal-review-row.l.watched-folder | touches | keep legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 | legal-review-row.assign-from-chat | legal-review-reading.l.rows | touches | keep legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does |
 | legal-review-row.assign-from-chat | legal-review-row.l.assignee | touches | keep legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does |
 | legal-review-row.assign | legal-review-reading.l.rows | touches | keep legal-review-row.assign.r.row-assignee-time-can-anyone-table |
 | legal-review-row.assign | legal-review-row.l.assignee | touches | keep legal-review-row.assign.r.row-assignee-time-can-anyone-table |
-| legal-review-row.remove-from-chat | legal-review-row.l.added-by | touches | keep legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 | legal-review-row.remove-from-chat | legal-review-row.l.assignee | touches | keep legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 | legal-review-row.remove-from-chat | legal-review-row.l.repository-document | touches | keep legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 | legal-review-row.remove-from-chat | legal-review-row.l.table | touches | keep legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
 | legal-review-row.remove-from-chat | legal-review-row.l.watched-folder | touches | keep legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
-| legal-review-row.remove | legal-review-row.l.added-by | touches | keep legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
 | legal-review-row.remove | legal-review-row.l.assignee | touches | keep legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
 | legal-review-row.remove | legal-review-row.l.repository-document | touches | keep legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
 | legal-review-row.remove | legal-review-row.l.table | touches | keep legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from |
@@ -306,18 +300,18 @@ Required pairs: 473. Full grid (every action x every link of its thing, in or ou
 | legal-review-table.archive | legal-review-table.l.people | touches | keep legal-review-table.archive.r.keeps-answers-comments-history-sharing |
 | legal-review-table.delete | legal-review-table.l.chat | touches | keep legal-review-table.delete.r.name-deleted-no-undo-table-leaves |
 | legal-review-table.delete | legal-review-table.l.templates-used | touches | keep n/a: a template is never changed by a table it was used in |
-| legal-review-table.duplicate | legal-review-column.l.from-template | touches | unknown q.legal-review-table-duplicate-keeps-templates-used |
+| legal-review-table.duplicate | legal-review-column.l.from-template | touches | copy legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders |
 | legal-review-table.duplicate | legal-review-column.l.mentions | touches | copy legal-review-table.duplicate.r.the-copy-points-at-its-own-columns |
 | legal-review-table.duplicate | legal-review-column.l.table | touches | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not |
 | legal-review-table.duplicate | legal-review-instruction.l.table | touches | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not |
 | legal-review-table.duplicate | legal-review-row.l.assignee | touches | clear legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments |
 | legal-review-table.duplicate | legal-review-row.l.repository-document | touches | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not |
 | legal-review-table.duplicate | legal-review-row.l.table | touches | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not |
-| legal-review-table.duplicate | legal-review-row.l.watched-folder | touches | unknown q.legal-review-watched-folder-on-duplicate |
-| legal-review-table.duplicate | legal-review-view.l.filter-columns | touches | unknown q.legal-review-view-on-duplicate |
-| legal-review-table.duplicate | legal-review-view.l.sort-column | touches | unknown q.legal-review-view-on-duplicate |
-| legal-review-table.duplicate | legal-review-view.l.table | touches | unknown q.legal-review-view-on-duplicate |
-| legal-review-table.duplicate | legal-review-watched-folder.l.table | touches | unknown q.legal-review-watched-folder-on-duplicate |
+| legal-review-table.duplicate | legal-review-row.l.watched-folder | touches | copy legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders |
+| legal-review-table.duplicate | legal-review-view.l.filter-columns | touches | clear legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
+| legal-review-table.duplicate | legal-review-view.l.sort-column | touches | clear legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
+| legal-review-table.duplicate | legal-review-view.l.table | touches | clear legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
+| legal-review-table.duplicate | legal-review-watched-folder.l.table | touches | copy legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders |
 | legal-review-table.rename | legal-review-table.l.chat | touches | keep legal-review-table.rename.r.table-chat-keeps-own-title-unless |
 | legal-review-table.restore | legal-review-table.l.people | touches | keep legal-review-table.restore.r.table-active-again-everyone-gets-role |
 | legal-review-table.restore | legal-review-watched-folder.l.table | touches | keep legal-review-table.restore.r.table-active-again-everyone-gets-role |

@@ -115,10 +115,11 @@ states: []
 remembers: whether a table was open beside the chat and which one, in legal-review-chat.f.open-table for that person, until they open another table, or close it with × Close table
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-open-table-per-person]
+questions: []
 examples: [legal-review-chat.open-a-table.x.back-from-history]
 sources:
   - pm:request-2026-11-30-review-tables.md "- From History in the navigation, opening the table's chat shows the table beside it again if it was open when the person left."
+  - pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context"
 ```
 
 #### legal-review-chat.open-a-table.r.an-archived-table-opens-read-only-for-owner-and-admins · An archived table opens read only for the owner and Legal Admins; others see one line
@@ -231,7 +232,7 @@ sources:
 ```
 
 #### legal-review-chat.open-a-table.r.clavia-always-acts-table-open-beside · A message acts on the table open beside the chat
-**When** a person sends a message, **the system shall** act on the table open beside the chat for them; what a switch made while Clavia is still answering does is legal-review-chat.open-a-table.r.a-switch-mid-answer.
+**When** a person sends a message, **the system shall** act on the table the message and its context point to: the table it names, else the table open beside the chat for them when they sent it; **when** Clavia is unsure which table is meant, it asks Which table do you mean? (kind.review-table-card.which-table-do-you-mean) before acting. What a switch made while Clavia is still answering does is legal-review-chat.open-a-table.r.a-switch-mid-answer.
 
 ```rule
 id: legal-review-chat.open-a-table.r.clavia-always-acts-table-open-beside
@@ -258,16 +259,17 @@ uses: [legal-review-chat.f.open-table]
 cases: [changed-while-open, same-time]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-chat-switch-mid-answer]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-chat.open-a-table.x.switch-while-clavia-answers]
 sources:
   - pm:request-2026-11-30-review-tables.md "- Clavia always acts on the table that is open beside the chat; naming another table in a message switches to it first (B5.3)."
+  - pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-chat-switch-mid-answer: the request does not say what
-a switch mid-answer does.
+Group 12's answer settles it to q.legal-review-chat-switch-mid-answer:
+a message is read with the context it was sent in. The request does not say what a switch mid-answer does.
 
 #### legal-review-chat.open-a-table.r.message-names-another-chat-tables-dpa · A message that names another of the chat's tables switches to it first
 **When** a message names another of the chat's tables ("in the DPA table, which ones…"), **the system shall** switch to it first, say legal-review-chat.open-a-table.t.switched-to, then answer on it; **when** the name fits several of the chat's tables, **the system shall** ask Which table do you mean? (kind.review-table-card.which-table-do-you-mean) with one row per table and Something else, and switch to the one picked.
@@ -298,14 +300,15 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-open-table-per-person]
+questions: []
 examples: [legal-review-chat.open-a-table.x.switch-to-dpa-review]
 sources:
   - pm:request-2026-11-30-review-tables.md "- R3 Clavia acts on the table open beside the chat; a switcher above the canvas lists the chat's tables; naming another table switches to it; a new review request asks "
+  - pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context"
 ```
 
 #### legal-review-chat.open-a-table.r.clavia-acts-on-the-table-open-beside-the-chat · With no table open, Clavia asks which, or acts on the last one open
-**While** a chat holds tables but none is open beside it (closed with × Close table, screen.review-table.close), **when** a message needs a table, **the system shall** act on the table last open beside the chat for the asker, and open it again beside the chat.
+**While** a chat holds tables but none is open beside it (closed with × Close table, screen.review-table.close), **when** a message needs a table, **the system shall** act on the table the message names, else on the table last open beside the chat for the asker, and open it again beside the chat; **when** nothing points to one table (the person had none open in this chat) and the chat holds more than one, it asks Which table do you mean? (kind.review-table-card.which-table-do-you-mean), one row per table and Something else, and acts on the one picked.
 
 ```rule
 id: legal-review-chat.open-a-table.r.clavia-acts-on-the-table-open-beside-the-chat
@@ -314,12 +317,13 @@ uses: [legal-review-chat.f.open-table, legal-review-chat.f.tables]
 cases: [empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-chat-no-table-open]
-examples: [legal-review-chat.open-a-table.x.closed-then-asked]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-chat.open-a-table.x.closed-then-asked, legal-review-chat.open-a-table.x.no-table-ever-open-asks]
 sources:
   - pm:request-2026-11-30-review-tables.md "- R3 Clavia acts on the table open beside the chat; a switcher above the canvas lists the chat's tables; naming another table switches to it; a new review request asks "
+  - pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context"
 ```
 
 #### legal-review-chat.open-a-table.r.a-table-you-are-not-on-shows-one-line · A table of the chat the person is not on shows as one line
@@ -509,7 +513,7 @@ given:
 when: while Clavia is answering, Grace picks DPA review in the switcher
 then:
   - DPA review shows in the canvas
-  - which table the answer under way uses waits on q.legal-review-chat-switch-mid-answer; with the recommended answer, it is about Supplier renewals, and Grace's next message is answered on DPA review
+  - the answer under way is about Supplier renewals, and Grace's next message is answered on DPA review
   - read back: Grace reloads the chat; the switcher shows DPA review open, and the finished answer's chips open cells of Supplier renewals
 proof: none
 ```
@@ -523,8 +527,22 @@ given:
   - Grace closed Supplier renewals with × Close table; the chat holds it and DPA review
 when: Grace asks "which renew in March?"
 then:
-  - the answer is on Supplier renewals, the table last open, and it opens beside the chat again (q.legal-review-chat-no-table-open)
+  - the answer is on Supplier renewals, the table last open for her, and it opens beside the chat again
   - read back: the switcher shows Supplier renewals open
+proof: none
+```
+
+```example
+id: legal-review-chat.open-a-table.x.no-table-ever-open-asks
+rules: [legal-review-chat.open-a-table.r.clavia-acts-on-the-table-open-beside-the-chat]
+case: empty-input
+states: []
+given:
+  - Matt is newly on a shared chat that holds Supplier renewals and DPA review; he has not opened either beside it
+when: Matt asks "which renew in March?"
+then:
+  - Clavia asks Which table do you mean? with Supplier renewals, DPA review and Something else, and answers nothing yet
+  - after he picks DPA review, the answer is on DPA review and it opens beside the chat
 proof: none
 ```
 
@@ -588,8 +606,8 @@ default_if_no_answer: the table last open beside the chat for them, which opens 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context": Hitansh Chandra, 2026-11-30, his answer for group 12 of the open-question groups, given for every question of the group (owner rule: in a shared chat Clavia acts on the table the latest message and its context point to (normally the table open for the sender), and asks which table when it is unsure); for this question it means Clavia acts on the table the message and its context point to: the table it names, else the one last open beside the chat for that person, which opens again; when nothing points to one table and the chat holds more than one, it asks Which table do you mean? on the question card, carried into legal-review-chat.open-a-table.r.clavia-acts-on-the-table-open-beside-the-chat
 ```
 
 ```question
@@ -602,6 +620,6 @@ default_if_no_answer: the table open when the message was sent; the switch is fo
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "If the agent is confused then it should ask, otherwise it should do it according to the latest message and context": Hitansh Chandra, 2026-11-30, his answer for group 12 of the open-question groups, given for every question of the group (owner rule: in a shared chat Clavia acts on the table the latest message and its context point to (normally the table open for the sender), and asks which table when it is unsure); for this question it means the recommended option: the table open when the message was sent; the switch is for the next message, carried into legal-review-chat.open-a-table.r.a-switch-mid-answer
 ```

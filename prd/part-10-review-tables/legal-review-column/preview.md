@@ -59,6 +59,27 @@ sources:
 While the 5 are read the card says "Reading the first 5 documents…", then "Answers are in the first 5
 rows. Run it on the rest when you are happy." (legal-review-column.preview.t.reading-the-first-5).
 
+#### legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole · A table of 5 rows or fewer is read whole, and Run only takes the tag off
+**While** a table has 5 rows or fewer, **when** a person previews a column, **the system shall** read it for every row, keep the column tagged Preview, and on Run read nothing more and only take the Preview tag off.
+
+```rule
+id: legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole
+ears: state
+uses: [legal-review-column.f.preview, legal-review-column.run-preview, legal-review-reading.start]
+cases: [fewer-than-5-rows]
+states: [legal-review-column.s.preview]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-column.preview.x.a-table-of-3]
+sources:
+  - pm:request-2026-11-30-review-tables.md "previewed on 5 documents. Run it when you are happy."
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
+```
+
+It answers q.legal-review-column-a-preview-of-a-small-table (group 3): a reading reads only what it needs to, so Run has nothing left to read.
+
 #### legal-review-column.preview.r.preview-on-5-from-the-dialog · Preview on 5 from the Add columns dialog
 **When** a person presses **Preview on 5** in the Add columns dialog, **the system shall** add every column of its list as a preview column, move the table to them, close the dialog, read each for the same first 5 rows, and show legal-review-column.preview.t.n-columns-previewed.
 
@@ -78,7 +99,9 @@ sources:
 ```
 
 The dialog's own checks of its list hold first
-(legal-review-column.add-several.r.names-must-unique-table-list-already).
+(legal-review-column.add-several.r.names-must-unique-table-list-already): while a Generate draft still has a table
+column's name, Preview on 5 adds nothing until it is renamed or removed. Preview columns count toward the table's
+100 columns (legal-review-table.r.at-most-100-columns).
 
 #### legal-review-column.preview.r.preview-only-from-add-column-and-add-columns · Only the card and the dialog preview
 **The system shall** offer a preview only in + Add column and the toolbar's Add columns; a column added from the chat, a clicked suggestion or the first request is read on every document at once, with no preview.
@@ -139,6 +162,21 @@ The box shows to the people who may change columns (legal-review-table.c.may-cha
 Review and View people see of a preview column is its "···" cells.
 
 ## 3. Examples
+
+```example
+id: legal-review-column.preview.x.a-table-of-3
+rules: [legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole]
+case: fewer-than-5-rows
+states: [legal-review-column.s.preview]
+given:
+  - DPA review has 3 rows; Grace has Edit
+when: she previews Breach notice, then presses Run
+then:
+  - all 3 rows are read by the preview, and the column is tagged Preview
+  - Run reads nothing more and takes the tag off
+  - read back: Grace reloads; Breach notice has 3 answers and no Preview tag
+proof: none
+```
 
 ```example
 id: legal-review-column.preview.x.grace-previews-cap-amount
@@ -202,7 +240,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-column.preview.k.same-time | same-time | legal-review-column.add.x.governing-law-twice |
-| legal-review-column.preview.k.copy | copy | q.legal-review-column-a-preview-column-in-a-duplicate |
+| legal-review-column.preview.k.copy | copy | legal-review-table.duplicate.r.what-is-copied-and-what-is-not |
 | legal-review-column.preview.k.outside | outside | n/a: a preview saves inside the app and sends nothing to anyone; its reading asks Clavia's model only about documents the person may open (dec.2026-11-29.the-model-sees-only-what-the-person-may-open) |
 | legal-review-column.preview.k.who-may | who-may | legal-review-column.add.r.owner-edit-legal-admin-add-column |
 | legal-review-column.preview.k.server-check | server-check | legal-review-table.r.the-server-checks-every-action |
@@ -215,7 +253,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.preview.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
 | legal-review-column.preview.k.call-fails | call-fails | q.legal-review-column-a-lost-or-half-saved-change |
 | legal-review-column.preview.k.lost-answer | lost-answer | q.legal-review-column-a-lost-or-half-saved-change |
-| legal-review-column.preview.k.fewer-than-5-rows | fewer-than-5-rows | q.legal-review-column-a-preview-of-a-small-table |
+| legal-review-column.preview.k.fewer-than-5-rows | fewer-than-5-rows | legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -238,6 +276,6 @@ default_if_no_answer: the preview reads every row, the column stays tagged Previ
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: the preview reads every row, the column stays tagged Preview, and Run has nothing left to read, so it only takes the tag off, carried into legal-review-column.preview.r.a-table-of-5-rows-or-fewer-is-read-whole (new), legal-review-column.preview.k.fewer-than-5-rows
 ```

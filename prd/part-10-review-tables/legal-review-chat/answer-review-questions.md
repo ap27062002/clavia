@@ -87,7 +87,7 @@ sources:
 ```
 
 #### legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers · What is assigned to me: rows, answers left and Review your N
-**When** a person with at least one row assigned asks what is assigned to them or what is left for them, **the system shall** reply with legal-review-chat.answer-review-questions.t.you-have-n-rows, counting the rows assigned to them and the answers in those rows that still need review, and offer Review your N, which opens review mode on those answers; what a person with no row assigned is told is q.legal-review-chat-no-rows-assigned-words.
+**When** a person with at least one row assigned asks what is assigned to them or what is left for them, **the system shall** reply with legal-review-chat.answer-review-questions.t.you-have-n-rows, counting the rows assigned to them and the answers in those rows that still need review, and offer Review your N, which opens review mode on those answers; a person with no row assigned is told No rows are assigned to you in this table.
 
 ```rule
 id: legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers
@@ -104,7 +104,9 @@ sources:
   - pm:request-2026-11-30-review-tables.md " + **Review your 7**."
 ```
 
-What is said to a person with no rows assigned the request does not give: q.legal-review-chat-no-rows-assigned-words.
+The request gives no words for a person with no rows assigned; No rows are assigned to you in this table. is ours,
+after the request's No rows are assigned to you yet. (group 1's answer, to
+q.legal-review-chat-no-rows-assigned-words).
 
 #### legal-review-chat.answer-review-questions.r.verified-pylon-renewal-date-grace-coleman · Who verified an answer: the person, the date and a chip
 **When** a person asks who verified an answer, **the system shall** reply with legal-review-chat.answer-review-questions.t.verified-it-on, naming the person and the date from the answer (legal-review-answer.f.verified-by, .f.verified-on), with a chip to the cell.
@@ -183,7 +185,7 @@ sources:
 The row's Upload a better copy is legal-review-row.upload-a-better-copy (screen.review-table.better-copy-link).
 
 #### legal-review-chat.answer-review-questions.r.many-ndas-table-counted-documents · How many of a kind: counted from the documents
-**When** a person asks how many documents of a kind the table holds ("How many NDAs are in this table?"), **the system shall** count them from the documents, never from a column's answers.
+**When** a person asks how many documents of a kind the table holds ("How many NDAs are in this table?"), **the system shall** count them from the documents, never from a column's answers: a Repository row by the Repository's type, an uploaded or folder row by Clavia's reading of the file.
 
 ```rule
 id: legal-review-chat.answer-review-questions.r.many-ndas-table-counted-documents
@@ -199,8 +201,9 @@ sources:
   - pm:request-2026-11-30-review-tables.md " → counted from the documents."
 ```
 
-How a document's kind is known when the table has no type column (the Repository's type, or Clavia's reading of the
-file) the request does not say: q.legal-review-chat-how-a-documents-kind-is-counted.
+When the table has no type column, a document's kind is the Repository's type for a Repository row and Clavia's
+reading of the file for an uploaded or folder row: group 4's answer to
+q.legal-review-chat-how-a-documents-kind-is-counted.
 
 ## 3. Examples
 
@@ -315,6 +318,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 |---|---|---|---|---|---|
 | legal-review-chat.answer-review-questions.t.n-of-m-verified | screen.bot-turn | 120 of 413 answers are verified. 65 need review and 4 are flagged. | the three counts of the answers the progress line counts, then Start review, which opens review mode (screen.review-table.review-mode) | legal-review-chat.answer-review-questions.r.many-answers-verified-answers-verified-need | n/a: no code yet |
 | legal-review-chat.answer-review-questions.t.you-have-n-rows | screen.bot-turn | You have 12 rows; 7 answers in them still need review. | the rows assigned to the asker and the answers in them that need review; Review your 7 opens review mode on those | legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers | n/a: no code yet |
+| legal-review-chat.answer-review-questions.t.no-rows-assigned | screen.bot-turn | No rows are assigned to you in this table. | the asker has no row assigned in the open table; nothing else is offered | legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers | n/a: no code yet |
 | legal-review-chat.answer-review-questions.t.verified-it-on | screen.bot-turn | Grace Coleman verified it on 26 Oct. | the verifier and the date stored on the answer, with a chip that selects the cell | legal-review-chat.answer-review-questions.r.verified-pylon-renewal-date-grace-coleman | n/a: no code yet |
 | legal-review-chat.answer-review-questions.t.couldnt-be-read | screen.bot-turn | 2 documents couldn’t be read: <chips>. Upload a better copy from each row. | the rows marked unreadable; the last sentence only for those who may change documents, whose row has Upload a better copy (screen.review-table.better-copy-link) | legal-review-chat.answer-review-questions.r.documents-couldnt-read-documents-couldnt-read | n/a: no code yet |
 
@@ -330,8 +334,8 @@ default_if_no_answer: No rows are assigned to you in this table.
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: No rows are assigned to you in this table., carried into legal-review-chat.answer-review-questions.r.assigned-me-left-me-rows-answers
 ```
 
 ```question
@@ -344,6 +348,6 @@ default_if_no_answer: the Repository's type for a Repository row, and Clavia's r
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: the Repository's type for a Repository row, and Clavia's reading of the file for an uploaded or folder row, carried into legal-review-chat.answer-review-questions.r.many-ndas-table-counted-documents
 ```

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Use, under each of two possible answers with its clause and page" on Cell card (ours: the card's answer, when there are two possible answers); "Undo" on Review table messages (ours: the end of a message that offers it, for 10 seconds; Undo calls the act whose message it ends again, to take it back; a delete has none (legal-review-table.delete.r.there-is-no-undo)); the chose <X> from <clause>, and verified it (one of two possible answers) kind on Answer history events; the Verified — a person has checked it against the document kind on Statuses of a review-table cell.
 - **Where the code starts it:** `screen.review-cell-card.use`.
-- **Its own rules:** 3 (2 decided, 1 unknown).
+- **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -42,8 +42,8 @@ choices. Nothing of it is built (`ours: no-code-yet`).
 - Example legal-review-answer.choose-an-answer.x.grace-undoes-the-use: Given Grace has just used 90 days on Brightline's Notice period; Brightline's Renewal date was verified earlier by Matt. When Grace presses Undo. Then the Notice period shows 60 days or 90 days again, each with Use, Not yet verified with Needs review; the Renewal date stays Verified by Matt; read back: Grace reopens the card; both readings and their Use buttons are there, and Verify is off.
 
 #### legal-review-answer.choose-an-answer.r.a-chosen-answer-and-edited-by-hand · Is a chosen answer edited by hand
-**When** an answer is chosen with Use, **the system shall** set or leave legal-review-answer.f.edited-by-hand as q.legal-review-answer-use-counts-as-an-edit settles; either way the answer is Verified, so a later re-run that reads differently waits for Accept or Reject (legal-review-answer.reread.r.a-changed-verified-or-edited-answer-waits).
-- Status: unknown; open: q.legal-review-answer-use-counts-as-an-edit.
+**When** an answer is chosen with Use, **the system shall** leave legal-review-answer.f.edited-by-hand as it was, since Use keeps one of Clavia's readings and is no edit by hand; the answer is Verified, so a later re-run that reads differently waits for Accept or Reject (legal-review-answer.reread.r.a-changed-verified-or-edited-answer-waits).
+- Status: decided.
 - Example legal-review-answer.choose-an-answer.x.grace-uses-90-days: Given Brightline's Notice period holds two possible answers, 60 days (clause 9.1, page 4) and 90 days (Schedule 2, page 18), with Needs review; Verify is off; Notice deadline mentions @Notice period; Brightline's Notice deadline is Not yet verified. When Grace presses Use under 90 days. Then the answer reads 90 days, Verified by Grace; the two choices and the Needs review mark are gone; the message Answer chosen and verified. shows with Undo; History's newest line reads You chose 90 days from Schedule 2, and verified it; Brightline's Notice deadline gets the Needs review mark; read back: Matt reloads the table; Brightline's cell shows 90 days with the Verified mark, not 60 days or 90 days.
 
 ## 3. What happens to linked things
@@ -75,12 +75,12 @@ History types it writes, and the triggers that listen to them:
 
 - **changed-while-open**: [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - **copy**: n/a, Use copies nothing; a duplicated table reads its answers again (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments).
-- **deleted-link**: [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (unknown; open: q.legal-review-answer-an-act-on-a-removed-answer).
+- **deleted-link**: [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (decided).
 - **empty-input**: n/a, Use takes no input; it shows only under one of two readings, and picks that one.
 - **outside**: n/a, it changes one answer in the app; nothing is sent and no one is notified.
 - **read-cap**: n/a, it reads one answer and its one row, to know who may act; no list of rows is read.
 - **read-only**: [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
-- **same-time**: [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (unknown; open: q.legal-review-answer-two-review-acts-at-once).
+- **same-time**: [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (decided).
 - **server-check**: [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
 - **time**: [legal-review-answer.choose-an-answer.r.undo-puts-back-only-that-answer](../part-10-review-tables/legal-review-answer/choose-an-answer.md) · Undo puts back only that answer, with its two choices (decided).
 - **who-may**: [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
@@ -94,14 +94,13 @@ History types it writes, and the triggers that listen to them:
 
 - [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - [legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments](../part-10-review-tables/legal-review-table/duplicate.md) · Nothing of the review is copied (decided).
-- [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (unknown; open: q.legal-review-answer-an-act-on-a-removed-answer).
+- [legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing](../part-10-review-tables/legal-review-answer/00-about.md) · An act on an answer whose row or column is gone (decided).
 - [legal-review-answer.r.only-who-may-review-the-row-acts-on-an-answer](../part-10-review-tables/legal-review-answer/00-about.md) · Only who may review the row acts on its answers (decided).
-- [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (unknown; open: q.legal-review-answer-two-review-acts-at-once).
+- [legal-review-answer.r.two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) · Two review acts on one answer at once (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-answer-an-act-on-a-removed-answer](../part-10-review-tables/legal-review-answer/00-about.md) (two-way door, open): A person presses Verify, Flag, Edit or another review act on an answer just as someone else removes its row or column, or deletes the table. What happens to the act? If no answer: it is refused and nothing is written; the row or column leaves the person's screen live and an open card closes.
-- [q.legal-review-answer-two-review-acts-at-once](../part-10-review-tables/legal-review-answer/00-about.md) (two-way door, open): Two people act on the same answer a moment apart, for example one presses Verify and the other Flag, or both press Verify. Which act stands, and what does History show? If no answer: the later act stands, as for two edits; each act writes its own History line; the earlier person's card changes live to the new state.
-- [q.legal-review-answer-use-counts-as-an-edit](../part-10-review-tables/legal-review-answer/00-about.md) (two-way door, open): A person picks one of two possible answers with Use. Does that count as an answer edited by hand, so that a later re-run that reads differently waits for Accept or Reject? If no answer: no: Use keeps one of Clavia's readings, and the answer is Verified, which already makes a different re-run wait.
+None.
+
 
 See also: [the legal-review-answer page](../part-10-review-tables/legal-review-answer/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

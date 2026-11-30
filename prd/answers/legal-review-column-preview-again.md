@@ -17,7 +17,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Where the code starts it:** `screen.review-column-card.preview-again`.
 - **Its own rules:** 2 (2 decided).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-review-reading.l.columns → unknown; legal-review-view.l.filter-columns → unknown; legal-review-view.l.sort-column → unknown. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **At a glance:** legal-review-reading.l.columns → keep; legal-review-view.l.filter-columns → clear; legal-review-view.l.sort-column → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -35,7 +35,7 @@ of it is built (`ours: no-code-yet`).
 
 #### legal-review-column.preview-again.r.preview-reads-the-same-5-again · Preview again reads the same 5 documents with the change
 **When** a person changes a preview column's prompt, answer type or options and presses **Preview** (or **Preview again**), **the system shall** save the change, read the same 5 rows that the preview read before, with "Updating the 5 answers…" in the card, and keep the column a preview.
-- Status: decided; open: q.legal-review-column-the-same-5-after-a-sort.
+- Status: decided.
 - Uses the test [legal-review-table.c.may-change-columns](../part-10-review-tables/legal-review-table/00-about.md) (may add, edit, re-run, reorder and remove columns, and set instructions): the table is not read only, and the person is the owner, a Legal Admin or Edit. Never Review or View
 - Example legal-review-column.preview-again.x.grace-asks-for-the-amount: Given Liability cap is a Free text preview column read for Acme, Brightline, Cobalt, Delta and Ember. When Grace opens Edit column on its menu, changes the prompt to "What is the liability cap, as an amount?" and the type to Currency, and presses Preview again. Then the card showed Cancel and Preview again, not Save; the card reads "Updating the 5 answers…", and the same 5 rows are read again as Currency answers; read back: Grace reopens Edit column; the prompt and type are the new ones, the column is still tagged Preview, and the other 49 rows still show "···".
 - Example legal-review-column.preview-again.x.nina-sees-no-preview-again: Given Liability cap is a preview column; Nina has View. When Nina opens its menu, and sends a changed prompt straight to the server. Then the menu has no Edit column; the change is refused, and the prompt is as it was.
@@ -49,12 +49,12 @@ of it is built (`ours: no-code-yet`).
 
 ### Links this action changes
 
-- **legal-review-reading.l.columns** (legal-review-reading → legal-review-column): **unknown**. A reading that still runs on the column goes on or not.
-  - Not decided: [q.legal-review-column-changed-while-read](../part-10-review-tables/legal-review-column/edit.md). Open question: A column is edited, renamed or moved while a reading of it still runs (it is being filled in, or a preview's 5 rows are read). What happens to that reading?
-- **legal-review-view.l.filter-columns** (legal-review-view → legal-review-column): **unknown**. A person's filter rule on the preview column when its answer type changes.
-  - Not decided: [q.legal-review-column-a-type-change-and-views](../part-10-review-tables/legal-review-column/edit.md). Open question: A column's answer type changes (Free text to Number) while people sort or filter by it. What happens to their sort and filters?
-- **legal-review-view.l.sort-column** (legal-review-view → legal-review-column): **unknown**. A person sorted by the preview column when its answer type changes.
-  - Not decided: [q.legal-review-column-a-type-change-and-views](../part-10-review-tables/legal-review-column/edit.md). Open question: A column's answer type changes (Free text to Number) while people sort or filter by it. What happens to their sort and filters?
+- **legal-review-reading.l.columns** (legal-review-reading → legal-review-column): **keep**. A reading that still runs on the column: it goes on to its end with the prompt it started with; the new preview read then waits its turn.
+  - Rule [legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs](../part-10-review-tables/legal-review-reading/00-about.md) (decided): **When** a column is edited, renamed or moved while a reading of it still runs (it is being filled in, or a preview's 5 rows are read), **the system shall** let that reading go on to its end with the prompt it started with; the re-run an edit starts then waits its turn and reads the column again; a rename or a move changes only the header.
+- **legal-review-view.l.filter-columns** (legal-review-view → legal-review-column): **clear**. A person's filter rule on the preview column when its answer type changes; a rule whose condition the new type lacks is dropped, with Filters cleared.
+  - Rule [legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit](../part-10-review-tables/legal-review-view/00-about.md) (decided): **When** a column's answer type changes (by an edit, or a preview read again), **the system shall** keep each person's sort on it, now comparing as the new type, and drop from a person's view each filter rule on it whose condition the new type does not have, saying Filters cleared to that person; a rule whose condition the new type has stays.
+- **legal-review-view.l.sort-column** (legal-review-view → legal-review-column): **keep**. A person sorted by the preview column when its answer type changes; the sort stays and compares as the new type.
+  - Rule [legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit](../part-10-review-tables/legal-review-view/00-about.md) · A type change keeps the sort, and drops only the filter rules that no longer fit (its words are above).
 
 ## 4. People part way through
 
@@ -79,15 +79,15 @@ None: no history rule names this action.
 - **call-fails**: [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md). Open question: A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see?
 - **changed-while-open**: [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - **copy**: n/a, Preview again copies nothing.
-- **deleted-link**: [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md). Open question: Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens?
+- **deleted-link**: [legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins](../part-10-review-tables/legal-review-column/move.md) · Two people change the same columns at once: the later save wins (decided).
 - **empty-input**: [legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list](../part-10-review-tables/legal-review-column/edit.md) · An empty prompt, or a Pick list with no options (decided).
 - **outside**: n/a, the change saves inside the app and sends nothing to anyone; its reading asks Clavia's model only about documents the person may open (dec.2026-11-29.the-model-sees-only-what-the-person-may-open).
 - **part-done**: [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md). Open question: A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see?
 - **read-cap**: n/a, Preview again reads the same 5 rows of one table, never a list that pages.
-- **same-time**: [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md). Open question: Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens?
+- **same-time**: [legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins](../part-10-review-tables/legal-review-column/move.md) · Two people change the same columns at once: the later save wins (decided).
 - **server-check**: [legal-review-table.r.the-server-checks-every-action](../part-10-review-tables/legal-review-table/00-about.md) · The server checks every action (decided).
 - **time**: n/a, the change takes effect when pressed; nothing waits on a clock.
-- **who-may**: [legal-review-column.preview-again.r.preview-reads-the-same-5-again](../part-10-review-tables/legal-review-column/preview-again.md) · Preview again reads the same 5 documents with the change (decided; open: q.legal-review-column-the-same-5-after-a-sort).
+- **who-may**: [legal-review-column.preview-again.r.preview-reads-the-same-5-again](../part-10-review-tables/legal-review-column/preview-again.md) · Preview again reads the same 5 documents with the change (decided).
 
 ## 8. Where the screen says something else
 
@@ -95,17 +95,17 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs](../part-10-review-tables/legal-review-reading/00-about.md) · A column changed while it is read: the reading finishes, then the re-run (decided).
+- [legal-review-view.r.a-type-change-keeps-the-sort-and-drops-filters-that-no-longer-fit](../part-10-review-tables/legal-review-view/00-about.md) · A type change keeps the sort, and drops only the filter rules that no longer fit (decided).
 - [legal-review-column.edit.r.a-mention-loop-is-refused-on-save](../part-10-review-tables/legal-review-column/edit.md) · A changed prompt that would loop is refused (decided).
 - [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
+- [legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins](../part-10-review-tables/legal-review-column/move.md) · Two people change the same columns at once: the later save wins (decided).
 - [legal-review-column.edit.r.empty-prompt-keeps-focus-pick-list](../part-10-review-tables/legal-review-column/edit.md) · An empty prompt, or a Pick list with no options (decided).
 - [legal-review-table.r.the-server-checks-every-action](../part-10-review-tables/legal-review-table/00-about.md) · The server checks every action (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-column-a-lost-or-half-saved-change](../part-10-review-tables/legal-review-column/add.md) (two-way door, open): A column add or change saves the column, moves the table's Last updated and starts a reading. If one of these fails, or the answer is lost while the save may still land, what does the person see? If no answer: the column and Last updated save together or not at all; the reading starts only once the save has landed; on a lost answer the card or dialog stays open with its words, the screen looks for the column for 10 seconds, and a second press in that time adds nothing.
-- [q.legal-review-column-a-type-change-and-views](../part-10-review-tables/legal-review-column/edit.md) (two-way door, open): A column's answer type changes (Free text to Number) while people sort or filter by it. What happens to their sort and filters? If no answer: the sort stays and now compares as the new type; a filter rule on the column whose condition the new type does not have is dropped from that person's view, and they see Filters cleared for it.
-- [q.legal-review-column-changed-while-read](../part-10-review-tables/legal-review-column/edit.md) (two-way door, open): A column is edited, renamed or moved while a reading of it still runs (it is being filled in, or a preview's 5 rows are read). What happens to that reading? If no answer: it goes on to its end with the prompt it started with; the re-run of an edit then waits its turn and reads the column again; a rename or a move changes only the header.
-- [q.legal-review-column-the-same-5-after-a-sort](../part-10-review-tables/legal-review-column/preview-again.md) (two-way door, open): A person sorts the table differently after a preview, then presses Preview again. Which 5 rows are read? If no answer: the same 5 rows the preview read, wherever they now sit, so the answers compare.
-- [q.legal-review-table-two-people-change-columns](../part-10-review-tables/legal-review-column/move.md) (two-way door, open): Two people move, edit, run or remove the same columns at the same moment (Grace drags Notice deadline while Matt removes it). What happens? If no answer: the later save wins, and the other sees the change live; a change sent for a column already removed is refused and the person sees the table as it now is.
+- [q.legal-review-column-the-same-5-after-a-sort](../part-10-review-tables/legal-review-column/preview-again.md) (two-way door, answered): A person sorts the table differently after a preview, then presses Preview again. Which 5 rows are read? If no answer: the same 5 rows the preview read, wherever they now sit, so the answers compare.
 
 See also: [the legal-review-column page](../part-10-review-tables/legal-review-column/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

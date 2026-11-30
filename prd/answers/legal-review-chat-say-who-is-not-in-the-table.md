@@ -67,7 +67,7 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **changed-while-open**: [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (unknown; open: q.legal-review-chat-switch-mid-answer).
+- **changed-while-open**: [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (decided).
 - **copy**: n/a, a reply is a chat message; it is copied only with the message's own Copy, which is part-1's.
 - **deleted-link**: [legal-review-chat.say-who-is-not-in-the-table.r.none-couldnt-find-repository-either](../part-10-review-tables/legal-review-chat/say-who-is-not-in-the-table.md) · None in the Repository either: said so, nothing offered (decided).
 - **empty-input**: n/a, it runs only when a message names a counterparty.
@@ -89,7 +89,7 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (unknown; open: q.legal-review-chat-switch-mid-answer).
+- [legal-review-chat.open-a-table.r.a-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) · A switch while Clavia answers is for the next message (decided).
 - [conv.review-table-chat.r.one-message-is-answered-at-a-time](../conventions/review-table-chat.md) · One message is answered at a time; a message sent meanwhile waits in the box (decided).
 - [conv.review-table-chat.r.clavia-reads-only-table-documents-repository](../conventions/review-table-chat.md) · Clavia reads only the table's documents, and the Repository when asked (decided).
 - [conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open](../conventions/review-table-chat.md) · The model is given only what the asker may open (decided).
@@ -97,6 +97,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-review-chat-switch-mid-answer](../part-10-review-tables/legal-review-chat/open-a-table.md) (two-way door, open): A person switches tables in the switcher while Clavia is still answering their question. Which table does the answer use? If no answer: the table open when the message was sent; the switch is for the next message.
+None.
+
 
 See also: [the legal-review-chat page](../part-10-review-tables/legal-review-chat/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

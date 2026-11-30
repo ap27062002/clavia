@@ -70,7 +70,7 @@ sources:
 ```
 
 #### legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter · More than five: the count, then List them or Filter the table
-**When** more than 5 documents match, **the system shall** say legal-review-chat.answer-which-ones.t.column-is-value-for-n-of-m, then ask with the card List them here, or filter the table? (kind.review-table-card.list-them-or-filter), Filter the table recommended; List them gives legal-review-chat.answer-which-ones.t.these-n-numbered, every match numbered with its value; Filter the table filters the asker's view to them (legal-review-view.change-from-chat) and says legal-review-chat.answer-which-ones.t.filtered-to-n, with Undo.
+**When** more than 5 documents match, **the system shall** say legal-review-chat.answer-which-ones.t.column-is-value-for-n-of-m, then ask with the card List them here, or filter the table? (kind.review-table-card.list-them-or-filter), Filter the table recommended; List them gives legal-review-chat.answer-which-ones.t.these-n-numbered, up to 50 matches numbered with their values, then and N more in the table with Filter the table; Filter the table filters the asker's view to them (legal-review-view.change-from-chat) and says legal-review-chat.answer-which-ones.t.filtered-to-n, with Undo.
 
 ```rule
 id: legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter
@@ -88,7 +88,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Filtered the table to the 7. Show all 27"
 ```
 
-How long a List them list may be in one message the request does not say: q.legal-review-chat-how-long-a-list.
+A List them list shows up to 50 matches, then and N more in the table with Filter the table: the PM's answer for
+group 7 to q.legal-review-chat-how-long-a-list. The and N more words are ours.
 
 #### legal-review-chat.answer-which-ones.r.none-none-documents-column-value · None match: said with the column and the value
 **When** no document matches, **the system shall** reply with legal-review-chat.answer-which-ones.t.none-of-the, naming the column and the value asked for.
@@ -108,7 +109,7 @@ sources:
 ```
 
 #### legal-review-chat.answer-which-ones.r.comparisons-amounts-cap-over-more-days · Amounts are compared as numbers, and words that cannot be compared are said
-**When** the question compares amounts ("a cap over $1m", "more than 60 days' notice", "at least 12 months"), **the system shall** compare the answers as numbers in the same currency or unit, and say legal-review-chat.answer-which-ones.t.left-out-in-words for the answers given as a rule in words, with chips to them.
+**When** the question compares amounts ("a cap over $1m", "more than 60 days' notice", "at least 12 months"), **the system shall** compare the answers as numbers in the same currency or unit, and say legal-review-chat.answer-which-ones.t.left-out-in-words for the answers given as a rule in words, with chips to them; amounts in another currency are never converted: they are left out and said in the same way.
 
 ```rule
 id: legal-review-chat.answer-which-ones.r.comparisons-amounts-cap-over-more-days
@@ -118,14 +119,16 @@ cases: [bad input]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-amounts-in-another-currency]
+questions: []
 examples: [legal-review-chat.answer-which-ones.x.caps-over-a-million]
 sources:
   - pm:request-2026-11-30-review-tables.md "): compared as numbers, in the same currency; answers in words that can't be compared are said: "
   - pm:request-2026-11-30-review-tables.md "3 give the cap as a rule in words, so I left them out: <chips>."
+  - pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)"
 ```
 
-What happens to an amount in another currency the request does not say: q.legal-review-chat-amounts-in-another-currency.
+Amounts in another currency are never converted; they are left out and said, as answers in words are: the PM's answer
+for group 4 to q.legal-review-chat-amounts-in-another-currency.
 
 #### legal-review-chat.answer-which-ones.r.pick-lists-yes-no-counted-option · Pick lists and yes-or-no are counted by option
 **When** the question is about a pick list or a yes-or-no column, **the system shall** count the answers by option, the option asked about first (legal-review-chat.answer-which-ones.t.counted-by-option).
@@ -295,7 +298,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | legal-review-chat.answer-which-ones.k.deleted-link | deleted-link | conv.review-table-chat.r.deleted-chat-stays-table-replaced-review |
 | legal-review-chat.answer-which-ones.k.changed-while-open | changed-while-open | legal-review-chat.open-a-table.r.a-switch-mid-answer |
 | legal-review-chat.answer-which-ones.k.input-while-busy | input-while-busy | conv.review-table-chat.r.one-message-is-answered-at-a-time |
-| legal-review-chat.answer-which-ones.k.read-cap | read-cap | q.legal-review-chat-how-long-a-list |
+| legal-review-chat.answer-which-ones.k.read-cap | read-cap | legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter |
 | legal-review-chat.answer-which-ones.k.outside-value | outside-value | conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open |
 | legal-review-chat.answer-which-ones.k.outside-must-not-hold | outside-must-not-hold | conv.review-table-chat.r.the-model-is-given-only-what-the-asker-may-open |
 
@@ -304,7 +307,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 |---|---|---|---|---|---|
 | legal-review-chat.answer-which-ones.t.these-n | screen.bot-turn | These 4: <chips with values>. | 5 or fewer matches, each a chip that selects its cell | legal-review-chat.answer-which-ones.r.five-fewer-listed-chat-these-chips | n/a: no code yet |
 | legal-review-chat.answer-which-ones.t.column-is-value-for-n-of-m | screen.bot-turn | <Column> is 60 days for 7 of the 27 documents. | said before the card when more than 5 match; the card is kind.review-table-card.list-them-or-filter | legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter | n/a: no code yet |
-| legal-review-chat.answer-which-ones.t.these-n-numbered | screen.bot-turn | These 7: 1. <document> · <value> … | after List them: every match numbered with its value | legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter | n/a: no code yet |
+| legal-review-chat.answer-which-ones.t.these-n-numbered | screen.bot-turn | These 7: 1. <document> · <value> … | after List them: up to 50 matches numbered with their values; past 50, and N more in the table with Filter the table | legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter | n/a: no code yet |
 | legal-review-chat.answer-which-ones.t.filtered-to-n | screen.bot-turn | Filtered the table to the 7. Show all 27 | after Filter the table: the asker's view only is filtered (legal-review-view.change-from-chat); Show all 27 clears it, and Undo (screen.review-toast.undo) takes the filter back | legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter | n/a: no code yet |
 | legal-review-chat.answer-which-ones.t.none-of-the | screen.bot-turn | None of the 27 documents has a <Column> that is <value>. | no document matches; nothing is filtered | legal-review-chat.answer-which-ones.r.none-none-documents-column-value | n/a: no code yet |
 | legal-review-chat.answer-which-ones.t.left-out-in-words | screen.bot-turn | 3 give the cap as a rule in words, so I left them out: <chips>. | answers that are a rule in words, not a figure, are not compared; their chips let the person check them | legal-review-chat.answer-which-ones.r.comparisons-amounts-cap-over-more-days | n/a: no code yet |
@@ -324,8 +327,8 @@ default_if_no_answer: up to 50 numbered, then and N more in the table with Filte
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Do what fits": Hitansh Chandra, 2026-11-30, his answer for group 7 of the open-question groups, given for every question of the group (owner rule: past a limit, do as much as fits within it and say what was left out, never refuse the whole step; a long list shows the first part and says how many more; a control with nothing to act on is off with its reason on hover); for this question it means the recommended option: up to 50 numbered, then and N more in the table with Filter the table, carried into legal-review-chat.answer-which-ones.r.more-than-5-asks-list-or-filter
 ```
 
 ```question
@@ -338,6 +341,6 @@ default_if_no_answer: not converted: they are left out and said, as answers in w
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: not converted: they are left out and said, as answers in words are, carried into legal-review-chat.answer-which-ones.r.comparisons-amounts-cap-over-more-days
 ```

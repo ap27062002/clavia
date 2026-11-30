@@ -284,4 +284,5 @@ None: a column holds nobody part way through anything, and a reading that waits 
 
 ## 8. Open questions
 None: the request settles a column asked for by name. Several columns asked for that would take the table
-past 100 is q.legal-review-column-several-past-100.
+past 100 add the ones that fit and name the rest (legal-review-column.add-several.r.past-100-the-columns-that-fit-are-added,
+the PM's answer to q.legal-review-column-several-past-100).

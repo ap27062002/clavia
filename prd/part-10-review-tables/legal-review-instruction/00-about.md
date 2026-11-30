@@ -22,17 +22,18 @@ read again. Instructions are saved, listed, changed and removed only in the chat
 legal-review-chat.list-instructions lists them); the table screen has no control for them
 (legal-review-instruction.r.set-listed-changed-and-removed-only-in-the-chat).
 
-A review-table template keeps the same shape: Save as template copies the table's instructions into it, and a
-table made from a template starts with them (legal-review-template). Nothing of it is built.
+A review-table template holds no instructions: Save as template keeps only the table's columns, and a table made
+from a template starts with none of the first table's instructions (dec.2026-11-30.a-review-template-holds-only-its-columns). A duplicated table keeps its own
+copy of them (legal-review-table.duplicate.r.what-is-copied-and-what-is-not). Nothing of it is built.
 
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | legal-review-instruction.f.table | table | planned `instruction_table` | id | yes | no | legal-review-instruction.l.table | the table the rule stands for. Written once by legal-review-instruction.save, or by legal-review-table.duplicate and the table starts that copy a template's instructions | pm:request-2026-11-30-review-tables.md "its **instructions** (standing rules set in the chat, 15.9)" |
-| legal-review-instruction.f.number | number | planned `instruction_number` | number | yes | no | n/a: a place in the list, not an id | the instruction's number in the table's list, by which a person changes or removes it (instruction 2). Set by legal-review-instruction.save; what happens to the numbers after a remove is q.legal-review-instruction-numbers-after-a-remove | pm:request-2026-11-30-review-tables.md "change instruction 2 to …" |
+| legal-review-instruction.f.number | number | planned `instruction_number` | number | yes | no | n/a: a place in the list, not an id | the instruction's number in the table's list, by which a person changes or removes it (instruction 2). Set by legal-review-instruction.save; after a remove the list is numbered again, so it always reads 1, 2, 3 (legal-review-instruction.remove.r.answers-already-in-the-table-dont-change) | pm:request-2026-11-30-review-tables.md "change instruction 2 to …" |
 | legal-review-instruction.f.rule | rule | planned `instruction_rule` | text | yes | no | n/a: words, not an id | the rule in the words Clavia saved it in. Written by legal-review-instruction.save and legal-review-instruction.change. What it may say is legal-review-instruction.r.what-an-instruction-can-change. Not marked personal: it is a rule about how contracts are read | pm:request-2026-11-30-review-tables.md "Saved as an instruction for this table: **<rule>**. New columns, and columns read again, will follow it." |
-| legal-review-instruction.f.made-by | saved by | planned `instruction_made_by` | id | yes | yes | legal-review-instruction.l.made-by | who asked for the instruction. Written once by legal-review-instruction.save. Marked personal: it names a person. It gives that person no right of their own (legal-review-instruction.r.the-maker-has-no-rights-of-their-own); who reads it is q.legal-review-instruction-who-reads-who-saved-it | pm:request-2026-11-30-review-tables.md "Owner, Edit, Legal Admin. Others: " |
-| legal-review-instruction.f.made-on | saved on | planned `instruction_made_on` | date | yes | no | n/a: a timestamp, not an id | when the instruction was saved. Written once by legal-review-instruction.save; legal-review-instruction.change leaves it. Who reads it is q.legal-review-instruction-who-reads-who-saved-it | pm:request-2026-11-30-review-tables.md "Saved as an instruction for this table: **<rule>**. New columns, and columns read again, will follow it." |
+| legal-review-instruction.f.made-by | saved by | planned `instruction_made_by` | id | yes | yes | legal-review-instruction.l.made-by | who asked for the instruction. Written once by legal-review-instruction.save. Marked personal: it names a person. It gives that person no right of their own (legal-review-instruction.r.the-maker-has-no-rights-of-their-own). Read by legal-review-chat.list-instructions, which says who saved each instruction and when; a copy in a duplicate or a template keeps it | pm:request-2026-11-30-review-tables.md "Owner, Edit, Legal Admin. Others: " |
+| legal-review-instruction.f.made-on | saved on | planned `instruction_made_on` | date | yes | no | n/a: a timestamp, not an id | when the instruction was saved. Written once by legal-review-instruction.save; legal-review-instruction.change leaves it. Read by legal-review-chat.list-instructions; a copy in a duplicate or a template keeps it | pm:request-2026-11-30-review-tables.md "Saved as an instruction for this table: **<rule>**. New columns, and columns read again, will follow it." |
 
 ## 3. States
 None: an instruction is either on the table or removed (legal-review-instruction.remove takes it off); it has no state between.
@@ -47,7 +48,7 @@ None: this thing has no part-way state.
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | legal-review-instruction.l.table | legal-review-table | planned table id on the instruction | one | nothing | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | n/a: tables are never merged | copy legal-review-table.duplicate.r.what-is-copied-and-what-is-not | pm:request-2026-11-30-review-tables.md "Makes a new Active table with the same documents, columns and instructions, **read again from the start**." |
-| legal-review-instruction.l.made-by | n/a: a platform user of the tenant, which is not a record of this app and has no page (dec.2026-11-02.no-member-records) | planned saver's user id | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: what a copy of an instruction keeps of who saved it is q.legal-review-instruction-who-reads-who-saved-it | pm:request-2026-11-30-review-tables.md "Owner, Edit, Legal Admin. Others: " |
+| legal-review-instruction.l.made-by | n/a: a platform user of the tenant, which is not a record of this app and has no page (dec.2026-11-02.no-member-records) | planned saver's user id | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; the id stays | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | copy legal-review-chat.list-instructions.r.lists-them-numbered | pm:request-2026-11-30-review-tables.md "Owner, Edit, Legal Admin. Others: " |
 
 No field of an instruction is JSON, and no inventory row names one, since no code makes one.
 
@@ -64,7 +65,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-table.archive (Archive a review table) | legal-review-instruction.l.table | keep | Nothing changes an archived table until it is restored | legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | [open](../../answers/legal-review-table-archive.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-instruction.l.table | cascade | What else goes with a deleted table | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-instruction.l.table | keep | every instruction stays, and none can be changed while the table is archived | legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | [open](../../answers/legal-review-table-archive.md) |
-| legal-review-table.delete (Delete a review table for good) | legal-review-instruction.l.table | cascade | the table's instructions go at once and for good (a template saved from it keeps its own copy) | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
+| legal-review-table.delete (Delete a review table for good) | legal-review-instruction.l.table | cascade | the table's instructions go at once and for good; a template saved from it never held them (dec.2026-11-30.a-review-template-holds-only-its-columns) | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
 | legal-review-table.duplicate (Duplicate a review table) | legal-review-instruction.l.table | copy | each instruction becomes an instruction of the copy, with the same number and words, so "instruction 2" names the same rule in both | legal-review-table.duplicate.r.what-is-copied-and-what-is-not | [open](../../answers/legal-review-table-duplicate.md) |
 
 **Its own actions that other things start:**
@@ -180,10 +181,10 @@ rt-column-writer writes these three pages in wave 2, from the request alone and 
 | create | legal-review-instruction.save | pm:request-2026-11-30-review-tables.md "Saved as an instruction for this table: **<rule>**. New columns, and columns read again, will follow it." |
 | update | legal-review-instruction.change | pm:request-2026-11-30-review-tables.md "change instruction 2 to …" |
 | delete | legal-review-instruction.remove | pm:request-2026-11-30-review-tables.md "Answers already in the table don’t change." |
-| archive | n/a: an instruction has no archive; an archived table keeps its instructions read only | pm:request-2026-11-30-review-tables.md "Instructions are saved with a template (A27.1)." |
-| restore | n/a: nothing archives an instruction, so nothing restores it | pm:request-2026-11-30-review-tables.md "Instructions are saved with a template (A27.1)." |
+| archive | n/a: an instruction has no archive; an archived table keeps its instructions read only | pm:request-2026-11-30-review-tables.md "its **instructions** (standing rules set in the chat, 15.9)" |
+| restore | n/a: nothing archives an instruction, so nothing restores it | pm:request-2026-11-30-review-tables.md "its **instructions** (standing rules set in the chat, 15.9)" |
 | move | n/a: an instruction belongs to its one table | pm:request-2026-11-30-review-tables.md "its **instructions** (standing rules set in the chat, 15.9)" |
-| copy | n/a: an instruction has no copy action of its own; a duplicated table and a template each get their own copy of the table's instructions (legal-review-table.duplicate, legal-review-template.create) | pm:request-2026-11-30-review-tables.md "Instructions are saved with a template (A27.1)." |
+| copy | n/a: an instruction has no copy action of its own; a duplicated table gets its own copy of the table's instructions (legal-review-table.duplicate), and a template gets none (dec.2026-11-30.a-review-template-holds-only-its-columns) | pm:request-2026-11-30-review-tables.md "Template save only carries the question" |
 | merge | n/a: instructions are never merged | pm:request-2026-11-30-review-tables.md "its **instructions** (standing rules set in the chat, 15.9)" |
 
 ## 11. History rule
@@ -211,8 +212,8 @@ default_if_no_answer: instruction 2: the list is counted again after a remove, s
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Renumbered to 2 (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: instruction 2: the list is counted again after a remove, so it always reads 1, 2, 3, carried into legal-review-instruction.change.r.change-by-number-or-by-words, legal-review-instruction.remove.r.answers-already-in-the-table-dont-change, legal-review-instruction.f.number
 ```
 ```question
 id: q.legal-review-instruction-who-reads-who-saved-it
@@ -224,6 +225,6 @@ default_if_no_answer: the chat's list says who saved each one and when; a copy i
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Show who and when (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option, asked a second time after he asked what the chat's list was; the chat's list of instructions says who saved each one and when, and a copy in a duplicate or a template keeps them; carried into legal-review-chat.list-instructions.r.lists-them-numbered. Since dec.2026-11-30.a-review-template-holds-only-its-columns, a template holds no instructions, so the template half no longer applies; a duplicate still keeps them
 ```

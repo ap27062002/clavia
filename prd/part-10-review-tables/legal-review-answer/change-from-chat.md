@@ -224,6 +224,28 @@ sources:
   - pm:request-2026-11-30-review-tables.md "- Change: each answer is set, verified by the asker, any flag removed, History "
 ```
 
+#### legal-review-answer.change-from-chat.r.answers-changed-before-confirm-are-left-out · Answers changed before the confirm are left out
+**If** some answers the confirm card lists were changed by someone else before the person presses Change N answers, **then the system shall** change only the answers still as the card showed them, leave the others as they now are, and add to the reply legal-review-answer.change-from-chat.t.left-out-changed.
+
+```rule
+id: legal-review-answer.change-from-chat.r.answers-changed-before-confirm-are-left-out
+ears: unwanted
+uses: [legal-review-answer.f.value]
+cases: [changed-while-open]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-answer.change-from-chat.x.one-answer-changed-before-confirm]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Change N answers in <column>?"
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
+```
+
+Group 2's answer to q.legal-review-answer-bulk-edit-changed-before-confirm.
+The added line's words are ours, after the request's N verified answers are left as they are. (group 1's answer).
+
 ## 3. Examples
 
 ```example
@@ -330,6 +352,20 @@ then:
 proof: none
 ```
 
+```example
+id: legal-review-answer.change-from-chat.x.one-answer-changed-before-confirm
+rules: [legal-review-answer.change-from-chat.r.answers-changed-before-confirm-are-left-out]
+case: changed-while-open
+states: []
+given:
+  - Grace's confirm card lists 4 Notice period answers to change to 90 days; before she presses, Matt edits Ridge's to 45 days
+when: Grace presses Change 4 answers
+then:
+  - 3 answers become 90 days, Verified by Grace; Ridge's stays 45 days
+  - the reply adds 1 answer changed since I asked, so it was left as it is.
+proof: none
+```
+
 ## 4. Ripple
 None: a bulk edit changes only answers' own fields and no link (legal-review-answer, section 6).
 
@@ -348,7 +384,7 @@ None: an answer has no part-way state, and no reach row names one (legal-review-
 | legal-review-answer.change-from-chat.k.empty-input | empty-input | legal-review-answer.change-from-chat.r.no-documents-named-card-documents-should |
 | legal-review-answer.change-from-chat.k.bad-input | bad-input | legal-review-answer.change-from-chat.r.value-checked-like-cell-edit-enter |
 | legal-review-answer.change-from-chat.k.deleted-link | deleted-link | legal-review-answer.r.an-act-on-a-removed-answer-changes-nothing |
-| legal-review-answer.change-from-chat.k.changed-while-open | changed-while-open | q.legal-review-answer-bulk-edit-changed-before-confirm |
+| legal-review-answer.change-from-chat.k.changed-while-open | changed-while-open | legal-review-answer.change-from-chat.r.answers-changed-before-confirm-are-left-out |
 | legal-review-answer.change-from-chat.k.confirm-first | confirm-first | legal-review-answer.change-from-chat.r.confirm-card-change-answers-column-document |
 | legal-review-answer.change-from-chat.k.part-done | part-done | legal-review-answer.change-from-chat.r.all-the-changes-land-or-none |
 | legal-review-answer.change-from-chat.k.call-fails | call-fails | legal-review-answer.change-from-chat.x.one-write-fails |
@@ -365,6 +401,7 @@ None: an answer has no part-way state, and no reach row names one (legal-review-
 | legal-review-answer.change-from-chat.t.change-n-answers | screen.question-card.option | Change N answers in <Column>? | the confirm card: one row per answer it will change, with the old and new value; nothing has changed yet | legal-review-answer.change-from-chat.r.confirm-card-change-answers-column-document | n/a: no code yet |
 | legal-review-answer.change-from-chat.t.confirm-note | screen.question-card.option | They’ll show as changed by you and verified. The old answers stay in History. | each changed answer will be Verified by the asker and say in History what Clavia had read, with Restore under it | legal-review-answer.change-from-chat.r.change-answer-set-verified-asker-flag | n/a: no code yet |
 | legal-review-answer.change-from-chat.t.changed | screen.question-card.option | Changed <Column> to 90 days for <names / N documents>. | each listed answer holds the new value, Verified by the asker, with any flag removed; Undo for 10 seconds puts every one back | legal-review-answer.change-from-chat.r.change-answer-set-verified-asker-flag | n/a: no code yet |
+| legal-review-answer.change-from-chat.t.left-out-changed | screen.question-card.option | N answers changed since I asked, so they were left as they are. (1 answer changed since I asked, so it was left as it is. for one) | answers changed by someone else after the confirm card was shown are not changed; the rest are | legal-review-answer.change-from-chat.r.answers-changed-before-confirm-are-left-out | n/a: no code yet |
 | legal-review-answer.change-from-chat.t.undone | screen.review-toast.undo | Undone; the old answers are back. | every answer the bulk edit changed is back as it was, with its review state and flag | legal-review-answer.change-from-chat.r.undo-puts-the-old-answers-back | n/a: no code yet |
 | legal-review-answer.change-from-chat.t.cancelled | screen.question-card.option | Cancelled. Nothing was changed. | the card was cancelled; no answer changed | legal-review-answer.change-from-chat.r.confirm-card-change-answers-column-document | n/a: no code yet |
 | legal-review-answer.change-from-chat.t.mentioning-marked | screen.question-card.option | <Other> uses <Column>, so N of its answers are marked Needs review. | the mentioning column's answers on the changed rows that were not verified now carry the Needs review mark; none was read again | legal-review-answer.change-from-chat.r.answers-columns-mention-column-marked-needs | n/a: no code yet |
@@ -381,6 +418,6 @@ default_if_no_answer: it changes only the answers still as the card showed them,
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: it changes only the answers still as the card showed them, leaves the others, and the reply says how many were left out because they changed, carried into legal-review-answer.change-from-chat.k.changed-while-open
 ```

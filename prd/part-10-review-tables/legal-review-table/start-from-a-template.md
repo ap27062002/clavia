@@ -28,7 +28,7 @@ old_ids: []
 A Legal person picks one or more review-table templates in "Review table templates" (New Review Table ›
 Start from a template), or names one in their words ("use my NDA renewal template"). Each chosen
 template is a chip on the Create page; Send opens a new chat (legal-review-chat.send-from-the-create-page)
-and Clavia makes the table: the templates' columns and instructions first, read for every document
+and Clavia makes the table: the templates' columns first (a template holds no instructions, dec.2026-11-30.a-review-template-holds-only-its-columns), read for every document
 (legal-review-column.add-from-templates), then the request's own topics without repeating a column
 (legal-review-column.add-first-columns-from-the-request). With no documents yet, Clavia asks for them first. The table is
 made, owned and opened as any start makes it
@@ -58,22 +58,26 @@ A chip's × takes its template off before Send (legal-review-chat.send-from-the-
 only the templates still chipped at Send are used.
 
 #### legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first · The templates' columns come first, then the request's own
-**When** a table is made from a start that names templates, **the system shall** add the templates' columns and instructions first and read them for every document (legal-review-column.add-from-templates), record the templates as used (legal-review-table.f.templates-used), then add the request's own topics after them without repeating a column that is already there (legal-review-column.add-first-columns-from-the-request); the table is owned, Active and restricted as any start makes it (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens).
+**When** a table is made from a start that names templates, **the system shall** add the templates' columns first, and no instructions (a template holds none), and read them for every document (legal-review-column.add-from-templates), record the templates as used (legal-review-table.f.templates-used), then add the request's own topics after them without repeating a column that is already there (legal-review-column.add-first-columns-from-the-request); the table is owned, Active and restricted as any start makes it (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens).
 
 ```rule
 id: legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first
 ears: event
-uses: [legal-review-table.f.templates-used, legal-review-template.f.columns, legal-review-template.f.instructions, legal-review-table.f.owner, legal-review-table.f.status, legal-review-table.f.general-access, legal-review-table.f.people, legal-review-table.f.chat]
+uses: [legal-review-table.f.templates-used, legal-review-template.f.columns, legal-review-table.f.owner, legal-review-table.f.status, legal-review-table.f.general-access, legal-review-table.f.people, legal-review-table.f.chat]
 cases: [lands-where]
 states: [legal-review-table.s.active]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.a-review-template-holds-only-its-columns
 questions: []
 examples: [legal-review-table.start-from-a-template.x.nda-renewals-and-dpas, legal-review-table.start-from-a-template.x.template-and-its-own-topic]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Start from a template:** the templates' columns are added first and read (A27.3); the request's own topics are added after them, without repeating a column."
-  - pm:request-2026-11-30-review-tables.md "Instructions are saved with a template (A27.1)."
+  - pm:request-2026-11-30-review-tables.md "Template save only carries the question"
 ```
+
+The request said a template's instructions come with it; the PM took instructions out of templates
+(dec.2026-11-30.a-review-template-holds-only-its-columns). Instructions the person's words ask for are saved on the new table as any instruction is
+(legal-review-instruction.save).
 
 Two chosen templates that hold a column of the same name add it once, as Add template does
 (legal-review-column.add-from-templates.r.their-columns-are-added-and-read-not-twice).
@@ -87,16 +91,17 @@ ears: event
 uses: [legal-review-template.f.columns]
 cases: [empty-input]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-review-table-template-start-with-no-documents]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-table.start-from-a-template.x.no-documents-yet]
 sources:
   - pm:request-2026-11-30-review-tables.md "With no documents yet, Clavia asks for them:"
+  - pm:request-2026-11-30-review-tables.md "After documents (Rec.)"
 ```
 
 The request says Send "makes the table with their columns" and also that Clavia asks for documents
-first; whether the table is made before the documents come is q.legal-review-table-template-start-with-no-documents.
+first; the table is made only once the documents come (q.legal-review-table-template-start-with-no-documents, answered).
 
 #### legal-review-table.start-from-a-template.r.template-named-words-use-my-nda · A template named in a new request is used as a chosen one
 **When** the words of a new request on Home or the Create page name one of the person's templates, **the system shall** use it as if it had been chosen in the picker (legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first).
@@ -123,12 +128,12 @@ rules: [legal-review-table.start-from-a-template.r.each-chosen-template-becomes-
 case: happy path
 states: [legal-review-table.s.active]
 given:
-  - Grace has two templates: "NDA renewals" (Renewal date, Notice period, Governing law, and one instruction) and "DPA basics" (Governing law, Sub-processors)
+  - Grace has two templates: "NDA renewals" (Renewal date, Notice period, Governing law) and "DPA basics" (Governing law, Sub-processors)
 when: she ticks both, presses Use 2 templates, adds 6 NDAs from the Repository on the Create page and presses Send
 then:
   - the Create page showed a chip for each template and "6 documents from the Repository"
   - the table has 6 rows and the columns Renewal date, Notice period, Governing law and Sub-processors, Governing law only once, all being read
-  - the template's instruction is the table's instruction 1
+  - the table has no instruction: neither template holds one
   - read back: Grace opens Add template in the table; both templates show "Added" and can't be ticked
 proof: none
 ```
@@ -199,11 +204,11 @@ proof: none
 | legal-review-table.start-from-a-template.k.time | time | n/a: the table is made at once; no date or timer changes what it does |
 | legal-review-table.start-from-a-template.k.empty-input | empty-input | legal-review-table.start-from-a-template.r.with-no-documents-clavia-asks-for-them |
 | legal-review-table.start-from-a-template.k.deleted-link | deleted-link | n/a: a review-table template can't be deleted in this version, so a chipped template is still there at Send |
-| legal-review-table.start-from-a-template.k.part-done | part-done | q.legal-review-table-start-stops-part-way |
-| legal-review-table.start-from-a-template.k.call-fails | call-fails | q.legal-review-table-start-stops-part-way |
+| legal-review-table.start-from-a-template.k.part-done | part-done | legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table |
+| legal-review-table.start-from-a-template.k.call-fails | call-fails | legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table |
 | legal-review-table.start-from-a-template.k.lands-where | lands-where | legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first |
-| legal-review-table.start-from-a-template.k.lost-answer | lost-answer | q.legal-review-table-start-answer-lost |
-| legal-review-table.start-from-a-template.k.read-cap | read-cap | n/a: it reads only the templates chipped or named, one by one; the picker's list is legal-review-template.r.the-picker-rows |
+| legal-review-table.start-from-a-template.k.lost-answer | lost-answer | legal-review-table.start-from-sent-documents.r.a-lost-answer-keeps-clavia-working |
+| legal-review-table.start-from-a-template.k.read-cap | read-cap | n/a: it reads only the templates chipped or named, one by one; the picker lists the first 50 (legal-review-template.r.the-picker-lists-the-first-50-newest-first) |
 | legal-review-table.start-from-a-template.k.too-many-columns | too-many-columns | legal-review-table.r.at-most-100-columns |
 
 ## 7. Screen text that must match
@@ -223,7 +228,7 @@ default_if_no_answer: only once documents are sent: Clavia asks for them, and th
 door: two-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "After documents (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the table is made only once documents are sent: Clavia asks for them, and the next documents sent make the table with the templates' columns, carried into legal-review-table.start-from-a-template.r.with-no-documents-clavia-asks-for-them
 ```
 

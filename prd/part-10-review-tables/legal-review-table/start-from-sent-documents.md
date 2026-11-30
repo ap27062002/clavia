@@ -69,7 +69,7 @@ cases: [empty-input]
 states: []
 status: decided
 decision: dec.2026-11-30.only-pdf-doc-and-docx-become-rows
-questions: [q.legal-review-table-files-left-out-words]
+questions: []
 examples: [legal-review-table.start-from-sent-documents.x.a-png-is-left-out, legal-review-table.start-from-sent-documents.x.a-spreadsheet-sent-to-a-table]
 sources:
   - pm:request-2026-11-30-review-tables.md "Home still takes any type; when Clavia makes a table only PDF, DOC and DOCX become rows and Clavia says how many files it left out"
@@ -77,7 +77,7 @@ sources:
 
 The plan check's rows-only answer holds wherever sent files become rows, so it holds on Add to <table>
 too (legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new).
-The words of that line are not in the request: q.legal-review-table-files-left-out-words. Home's box
+The words of that line are the PM's (q.legal-review-table-files-left-out-words, answered). Home's box
 itself still takes any type (dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling stands); the
 Create page's + and the table's Add files refuse other types before upload
 (legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else).
@@ -91,18 +91,18 @@ ears: event
 uses: [legal-review-row.f.file-kind]
 cases: [empty-input, empty-files]
 states: []
-status: unknown
-decision: none
-questions: [q.legal-review-table-no-sent-file-can-be-a-row]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-table.start-from-sent-documents.x.only-images-sent]
 sources:
   - pm:request-2026-11-30-review-tables.md "Home still takes any type; when Clavia makes a table only PDF, DOC and DOCX become rows and Clavia says how many files it left out"
   - pm:request-2026-11-30-review-tables.md "The table is made at once (B2.7); there is no"
+  - pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-table-no-sent-file-can-be-a-row. B2.6 makes
-the table at once, and the plan check's rows-only answer leaves it no row; the request does not say whether an
-empty table is made, so the outcome waits on the question.
+Group 14's answer settles it (q.legal-review-table-no-sent-file-can-be-a-row), the same as Home: B2.6 makes the table at once, but with no file that
+can be a row no table is made, and Clavia asks for PDF, DOC or DOCX.
 
 #### legal-review-table.start-from-sent-documents.r.sent-home-new-chat-named-words · Sent from Home: a new chat, and the table at once
 **When** a Legal person sends documents from Home, **the system shall** open a new chat named from the words sent, cut short, or "New Review Table" when no words were sent, and make the table at once, with no card asking "Put these documents in a review table?" first; unless none of the files sent is a PDF, DOC or DOCX, which is legal-review-table.start-from-sent-documents.r.no-sent-file-can-be-a-row.
@@ -226,6 +226,48 @@ sources:
   - pm:request-2026-11-30-review-tables.md "**Start from the Repository:** the chosen documents become the rows; the first columns follow B3, after any template's."
 ```
 
+#### legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table · A start that fails part way keeps the table and offers to try that step again
+**If** Clavia has made a new table but a later step of the start fails (its rows, a template's columns or the first columns can't be added), **then the system shall** keep the table with what was added, and Clavia shall say what failed and offer to try that step again, with Try again.
+
+```rule
+id: legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table
+ears: unwanted
+uses: [legal-review-table.f.chat, legal-review-table.f.owner]
+cases: [part-done, call-fails]
+states: [legal-review-table.s.active]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-table.start-from-sent-documents.x.the-first-columns-fail]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Keep + Try again (Rec.)"
+```
+
+It holds for every start: from documents sent, from a search and from a template. The words of what failed are
+ours: they name the step, as "I made the table, but couldn't add its first columns.".
+
+#### legal-review-table.start-from-sent-documents.r.a-lost-answer-keeps-clavia-working · A lost answer keeps Clavia working, then one short error with Try again
+**If** the answer to a start is lost (a timeout, a 502 or 504) while the table may still be made, **then the system shall** keep the reply showing Clavia working (its Thoughts) while it looks again for up to 30 seconds; show the table's card if the table lands; and only if it has not, end the reply with one short error in place, with Try again there, keeping the person's message as sent, as the chat apps of large models (Claude, ChatGPT) do.
+
+```rule
+id: legal-review-table.start-from-sent-documents.r.a-lost-answer-keeps-clavia-working
+ears: unwanted
+uses: [legal-review-table.f.chat]
+cases: [lost-answer]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-table.start-from-sent-documents.x.a-504-then-the-table-lands]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Your recommendation, and we should take inspiration from hiow big LLMs like Claude / GPT does it"
+```
+
+The error's words are ours ("I couldn't set up the table."); Try again sends the same start again, and never makes a
+second table when the first one landed meanwhile.
+
 ## 3. Examples
 
 ```example
@@ -269,7 +311,7 @@ given:
 when: she sends them
 then:
   - no row can be made from either photo; both stay in the chat as she sent them
-  - whether a table is made waits on q.legal-review-table-no-sent-file-can-be-a-row; with the recommended answer, no table is made, Clavia says it left 2 files out and asks "Which documents would you like to review?" with the rest of B2.1 row 10's line
+  - no table is made, Clavia says it left 2 files out and asks "Which documents would you like to review?" with the rest of B2.1 row 10's line
   - read back: Grace reloads the chat; both photos are in it as she sent them, and no row was made of either
 proof: none
 ```
@@ -406,6 +448,36 @@ then:
 proof: none
 ```
 
+```example
+id: legal-review-table.start-from-sent-documents.x.the-first-columns-fail
+rules: [legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table]
+case: part-done
+states: [legal-review-table.s.active]
+given:
+  - Matt sends three NDAs on Home; the table is made with its 3 rows, and adding the first columns fails
+when: Clavia's reply ends
+then:
+  - the table stays, beside the chat, with its 3 rows and no columns
+  - Clavia says it couldn't add the first columns, with Try again
+  - read back: Matt presses Try again; the first columns are added, and reloading shows one table, not two
+proof: none
+```
+
+```example
+id: legal-review-table.start-from-sent-documents.x.a-504-then-the-table-lands
+rules: [legal-review-table.start-from-sent-documents.r.a-lost-answer-keeps-clavia-working]
+case: lost-answer
+states: []
+given:
+  - Matt sends three NDAs on Home and the start's answer comes back as a 504, while the table is still being made
+when: the table lands 12 seconds later
+then:
+  - the reply keeps showing Clavia working, with no error, until the table's card shows
+  - had nothing landed in 30 seconds, the reply would end with one short error and Try again, and Matt's message would stay as sent
+  - read back: Matt reloads the chat; it holds one table card and his message
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -428,10 +500,10 @@ proof: none
 | legal-review-table.start-from-sent-documents.k.empty-input | empty-input | legal-review-table.start-from-sent-documents.x.no-words-sent |
 | legal-review-table.start-from-sent-documents.k.empty-files | empty-files | legal-review-table.start-from-sent-documents.r.no-sent-file-can-be-a-row |
 | legal-review-table.start-from-sent-documents.k.deleted-link | deleted-link | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
-| legal-review-table.start-from-sent-documents.k.part-done | part-done | q.legal-review-table-start-stops-part-way |
-| legal-review-table.start-from-sent-documents.k.call-fails | call-fails | q.legal-review-table-start-stops-part-way |
+| legal-review-table.start-from-sent-documents.k.part-done | part-done | legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table |
+| legal-review-table.start-from-sent-documents.k.call-fails | call-fails | legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table |
 | legal-review-table.start-from-sent-documents.k.lands-where | lands-where | legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens |
-| legal-review-table.start-from-sent-documents.k.lost-answer | lost-answer | q.legal-review-table-start-answer-lost |
+| legal-review-table.start-from-sent-documents.k.lost-answer | lost-answer | legal-review-table.start-from-sent-documents.r.a-lost-answer-keeps-clavia-working |
 | legal-review-table.start-from-sent-documents.k.read-cap | read-cap | n/a: it reads only which tables the one chat already holds, a handful, to ask the card; no list is paged |
 | legal-review-table.start-from-sent-documents.k.too-many | too-many | legal-review-table.r.at-most-10000-documents |
 | legal-review-table.start-from-sent-documents.k.non-legal | non-legal | conv.review-table-chat.r.never-for-a-non-legal-person |
@@ -440,7 +512,7 @@ proof: none
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-review-table.start-from-sent-documents.t.added-n-documents-to | screen.question-card.option | Added N documents to <table>. I’m filling in every column for them now. | every PDF, DOC and DOCX sent becomes a row at the end of the table open beside the chat, N counting those rows (a file already in the table is added again), any other file is left out and said (legal-review-table.start-from-sent-documents.t.files-left-out), and a reading of every existing column starts for the new rows only | legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new | n/a: no code yet |
-| legal-review-table.start-from-sent-documents.t.files-left-out | screen.composer.send | N files weren’t added: only PDF, DOC and DOCX can be rows. (the recommended words of q.legal-review-table-files-left-out-words) | the table is made, or the rows added, from the PDF, DOC and DOCX files alone; each other file stays in the chat as it was sent, and N counts those files | legal-review-table.start-from-sent-documents.r.only-pdf-doc-and-docx-become-rows | n/a: no code yet |
+| legal-review-table.start-from-sent-documents.t.files-left-out | screen.composer.send | N files weren’t added: only PDF, DOC and DOCX can be rows. | the table is made, or the rows added, from the PDF, DOC and DOCX files alone; each other file stays in the chat as it was sent, and N counts those files | legal-review-table.start-from-sent-documents.r.only-pdf-doc-and-docx-become-rows | n/a: no code yet |
 
 ## 8. Open questions
 
@@ -454,8 +526,8 @@ default_if_no_answer: N files weren’t added: only PDF, DOC and DOCX can be row
 door: two-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "N weren't added (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; Clavia says N files weren’t added: only PDF, DOC and DOCX can be rows., carried into legal-review-table.start-from-sent-documents.t.files-left-out
 ```
 
 ```question
@@ -468,8 +540,8 @@ default_if_no_answer: no table is made and no row added; Clavia says it left the
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 14 of the open-question groups, given for every question of the group (owner rule: the PDF, DOC and DOCX files are taken and the rest left out and counted, in the N weren't added words; when none can be a row nothing is made and Clavia asks for PDF, DOC or DOCX; other types never count as new in a folder); for this question it means the recommended option: no table is made and no row added; Clavia says it left the N files out and asks for PDF, DOC or DOCX documents with B2.1 row 10's line, carried into legal-review-table.start-from-sent-documents.r.no-sent-file-can-be-a-row
 ```
 
 ```question
@@ -482,8 +554,8 @@ default_if_no_answer: the table stays with what was added, and Clavia says what 
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Keep + Try again (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the table stays with what was added, and Clavia says what failed and offers to try that step again, carried into legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table
 ```
 
 ```question
@@ -496,6 +568,6 @@ default_if_no_answer: Clavia keeps working in Thoughts and looks again for up to
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Your recommendation, and we should take inspiration from hiow big LLMs like Claude / GPT does it": Hitansh Chandra, 2026-11-30, the recommended option, taking after how the chat apps of large models (Claude, ChatGPT) show a lost answer: the reply keeps showing Clavia working while it looks again for up to 30 seconds, a table that lands shows its card, and on final failure one short error with Try again in place, the person's message kept; carried into legal-review-table.start-from-sent-documents.r.a-lost-answer-keeps-clavia-working
 ```

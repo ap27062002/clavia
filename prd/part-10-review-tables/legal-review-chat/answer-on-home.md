@@ -52,7 +52,7 @@ sources:
 ```
 
 #### legal-review-chat.answer-on-home.r.document-counterparty-family-counterparty-documents-several · A counterparty's family: how many, then up to 3 documents with their answers
-**When** the question is about one counterparty that has several documents, **the system shall** begin with legal-review-chat.answer-on-home.t.has-n-documents, then give, for up to 3 of its documents, the document's name and the answer with its clause (Renewal date: 31 Jan 2027 · Clause 12.2), each read from the document.
+**When** the question is about one counterparty that has several documents, **the system shall** begin with legal-review-chat.answer-on-home.t.has-n-documents, then give, for up to 3 of its documents, the ones that answer the question best by Clavia's reading, the document's name and the answer with its clause (Renewal date: 31 Jan 2027 · Clause 12.2), each read from the document.
 
 ```rule
 id: legal-review-chat.answer-on-home.r.document-counterparty-family-counterparty-documents-several
@@ -68,12 +68,14 @@ sources:
   - pm:request-2026-11-30-review-tables.md "<Counterparty> has N documents with us."
   - pm:request-2026-11-30-review-tables.md " (when several), then for up to 3 documents the name and the answer with its clause: "
   - pm:request-2026-11-30-review-tables.md ". Read from the document; no column, no table."
+  - pm:request-2026-11-30-review-tables.md "Best fit"
 ```
 
-Which 3 documents of a family come first the request does not say: q.legal-review-chat-which-3-documents-first.
+Which 3 documents of a family Clavia answers from is the PM's answer to q.legal-review-chat-which-3-documents-first:
+the up to 3 that answer the question best, by Clavia's reading, not the main agreement first or the newest.
 
 #### legal-review-chat.answer-on-home.r.summary-documents-name-few-sentences-type · A summary gives up to 3 documents, each in a few sentences, then the rest by type
-**When** a Legal person asks for a summary of one counterparty or one document, **the system shall** give, for up to 3 documents, the name and a few sentences in the shape of legal-review-chat.answer-on-home.t.summary, filled from the document, leaving out a sentence whose value the document does not give; then, when there are more, legal-review-chat.answer-on-home.t.and-n-more with the rest counted by type.
+**When** a Legal person asks for a summary of one counterparty or one document, **the system shall** give, for up to 3 documents, those that fit the ask best by Clavia's reading, the name and a few sentences in the shape of legal-review-chat.answer-on-home.t.summary, filled from the document, leaving out a sentence whose value the document does not give; then, when there are more, legal-review-chat.answer-on-home.t.and-n-more with the rest counted by type.
 
 ```rule
 id: legal-review-chat.answer-on-home.r.summary-documents-name-few-sentences-type
@@ -89,13 +91,14 @@ sources:
   - pm:request-2026-11-30-review-tables.md "- **Summary:** for up to 3 documents, the name and a few sentences: "
   - pm:request-2026-11-30-review-tables.md "A <type> between us and <counterparty>, where we are the customer. It started on <date> for an initial term of N months, and renews automatically on <date> unless notice is given N days before. Liability is capped at <cap>, and the law of <law> governs it. Annual fees are <amount>."
   - pm:request-2026-11-30-review-tables.md "And N more: 4 amendments, 4 order forms and 7 others."
+  - pm:request-2026-11-30-review-tables.md "Best fit"
 ```
 
 Leaving out a sentence the document gives no value for follows conv.review-table-chat.r.make-value-clause-column-count-claim:
 Clavia never states a figure it did not read.
 
 #### legal-review-chat.answer-on-home.r.compare-more-counterparties-topic-compare-topic · A comparison of named counterparties on a topic, each with its clause
-**When** a Legal person asks to compare two or more counterparties on a topic, **the system shall** reply with legal-review-chat.answer-on-home.t.how-they-compare, then for each counterparty its main document, the answer and its clause; **when** no topic is named, **the system shall** ask with the card What should I compare them on? (kind.review-table-card.what-to-compare-on).
+**When** a Legal person asks to compare two or more counterparties on a topic, **the system shall** reply with legal-review-chat.answer-on-home.t.how-they-compare, then for each counterparty its main document, the one that answers the topic best by Clavia's reading, the answer and its clause; **when** no topic is named, **the system shall** ask with the card What should I compare them on? (kind.review-table-card.what-to-compare-on).
 
 ```rule
 id: legal-review-chat.answer-on-home.r.compare-more-counterparties-topic-compare-topic
@@ -110,9 +113,11 @@ examples: [legal-review-chat.answer-on-home.x.compare-brightline-and-kestrel]
 sources:
   - pm:request-2026-11-30-review-tables.md "Here’s how they compare on <topic>:"
   - pm:request-2026-11-30-review-tables.md " then for each, the main document, the answer and its clause. Without a topic Clavia asks, on the question card, what to compare (its suggestions are the common topics: liability cap, renewal and notice, termination, governing law; Something else)."
+  - pm:request-2026-11-30-review-tables.md "Best fit"
 ```
 
-Which document is a counterparty's main one the request does not say: q.legal-review-chat-which-3-documents-first asks it too.
+A counterparty's main document in a comparison is the one that answers the topic best, by Clavia's reading: the PM's
+answer to q.legal-review-chat-which-3-documents-first.
 
 #### legal-review-chat.answer-on-home.r.counterparty-named-but-not-found-said · A counterparty named but not found is said, never dropped
 **If** a counterparty named in a summary, comparison or question has no document in the Repository the person may open, **then the system shall** say legal-review-chat.answer-on-home.t.couldnt-find-name for it, and answer the rest; it is never dropped silently.
@@ -160,7 +165,7 @@ given:
   - Kestrel Freight has 5 documents in the Repository: its supplier agreement, 2 amendments and 2 order forms
 when: Grace Coleman sends "When does the Kestrel agreement renew?" on Home
 then:
-  - Clavia replies Kestrel Freight has 5 documents with us. then up to 3 lines like Kestrel Freight – Supplier Agreement · Renewal date: 31 Jan 2027 · Clause 12.2
+  - Clavia replies Kestrel Freight has 5 documents with us. then up to 3 lines like Kestrel Freight – Supplier Agreement · Renewal date: 31 Jan 2027 · Clause 12.2, for the documents that answer when it renews best (an order form that says nothing of renewal is left out)
   - no table and no column are made; Thoughts says Read the documents: Kestrel Freight – Supplier Agreement
 proof: none
 ```
@@ -235,7 +240,7 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | legal-review-chat.answer-on-home.t.has-n-documents | screen.bot-turn | <Counterparty> has N documents with us. | shown only when the counterparty has several documents; N counts the documents the person may open | legal-review-chat.answer-on-home.r.document-counterparty-family-counterparty-documents-several | n/a: no code yet |
 | legal-review-chat.answer-on-home.t.summary | screen.bot-turn | A <type> between us and <counterparty>, where we are the customer. It started on <date> for an initial term of N months, and renews automatically on <date> unless notice is given N days before. Liability is capped at <cap>, and the law of <law> governs it. Annual fees are <amount>. | filled from the document for each of up to 3 documents; where we are the customer follows our side in the document | legal-review-chat.answer-on-home.r.summary-documents-name-few-sentences-type | n/a: no code yet |
 | legal-review-chat.answer-on-home.t.and-n-more | screen.bot-turn | And N more: 4 amendments, 4 order forms and 7 others. | the counterparty's other documents the person may open, counted by type | legal-review-chat.answer-on-home.r.summary-documents-name-few-sentences-type | n/a: no code yet |
-| legal-review-chat.answer-on-home.t.how-they-compare | screen.bot-turn | Here’s how they compare on <topic>: | then one line per counterparty: its main document, the answer and its clause | legal-review-chat.answer-on-home.r.compare-more-counterparties-topic-compare-topic | n/a: no code yet |
+| legal-review-chat.answer-on-home.t.how-they-compare | screen.bot-turn | Here’s how they compare on <topic>: | then one line per counterparty: its main document (the one that answers the topic best), the answer and its clause | legal-review-chat.answer-on-home.r.compare-more-counterparties-topic-compare-topic | n/a: no code yet |
 | legal-review-chat.answer-on-home.t.couldnt-find-name | screen.bot-turn | I couldn’t find <name> in the Repository. | the rest of the answer is still given; the name is never dropped | legal-review-chat.answer-on-home.r.counterparty-named-but-not-found-said | n/a: no code yet |
 
 ## 8. Open questions
@@ -250,6 +255,6 @@ default_if_no_answer: the master or main agreement first, then the newest amendm
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Best fit": Hitansh Chandra, 2026-11-30, answering this question in chat; the third option: the 3 that answer the question best, by Clavia's reading, and the main document in a comparison the one that answers the topic best, carried into legal-review-chat.answer-on-home.r.document-counterparty-family-counterparty-documents-several, legal-review-chat.answer-on-home.r.summary-documents-name-few-sentences-type, legal-review-chat.answer-on-home.r.compare-more-counterparties-topic-compare-topic
 ```

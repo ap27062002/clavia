@@ -34,18 +34,18 @@ never in the document view. Nothing of it is built.
 | legal-review-comment.f.author | author | planned `comment_author` on `legal_comment` | id | yes | yes | legal-review-comment.l.author | who wrote the first comment. The author may edit it and resolve, reopen or delete the thread (legal-review-comment.r.what-the-author-may-do). Written once by legal-review-comment.add. Marked personal: it names a person | pm:request-2026-11-30-review-tables.md "**⋯ Edit** — your own comment only; it then shows " |
 | legal-review-comment.f.words | comment | planned `comment_words` on `legal_comment` | text | yes | yes | n/a: words, not an id | the first comment, as typed, with its @names. Written by legal-review-comment.add, changed by legal-review-comment.edit, removed by legal-review-comment.delete. Marked personal: free text a person wrote, which may name people | pm:request-2026-11-30-review-tables.md "A comment box at the foot: " |
 | legal-review-comment.f.mentions | people mentioned | planned `comment_mentions` on `legal_comment` | json | no | yes | legal-review-comment.l.mentions | the people the first comment @mentions, by user id, each a Legal person; written by legal-review-comment.add and legal-review-comment.edit. Each is told (legal-review-comment.tell-the-mentioned) and may read the thread (legal-review-comment.r.a-mentioned-person-may-read-the-thread). Marked personal: it names people | pm:request-2026-11-30-review-tables.md "**Notices:** a mention notifies in the app and by email." |
-| legal-review-comment.f.replies | replies | planned `comment_replies` on `legal_comment` | json | no | yes | legal-review-comment.l.reply-author, legal-review-comment.l.reply-mentions | the replies under the first comment, oldest first, each with its author's user id, its words with @names, the people it mentions, when it was sent and whether it was edited. Written by legal-review-comment.reply; whether one reply is edited or deleted on its own is q.legal-review-comment-a-reply-on-its-own. Marked personal: each holds a person's id and free text they wrote | pm:request-2026-11-30-review-tables.md "Clicking a thread opens it: its replies and a reply box " |
+| legal-review-comment.f.replies | replies | planned `comment_replies` on `legal_comment` | json | no | yes | legal-review-comment.l.reply-author, legal-review-comment.l.reply-mentions | the replies under the first comment, oldest first, each with its author's user id, its words with @names, the people it mentions, when it was sent and whether it was edited. Written by legal-review-comment.reply; a reply is edited (legal-review-comment.edit) or deleted (legal-review-comment.delete) on its own by its author, and goes with the thread when the first comment is deleted. Marked personal: each holds a person's id and free text they wrote | pm:request-2026-11-30-review-tables.md "Clicking a thread opens it: its replies and a reply box " |
 | legal-review-comment.f.flag-reason | sent as the flag's reason | planned `comment_flag_reason` on `legal_comment` | bool | yes | no | n/a: true or false, not an id | true when the first comment was sent from the comment box that Flag opened, so the thread shows the tag Flagged and review mode shows it with the flagged answer (legal-review-answer.r.flagged-answer-shown-flag-comment). Written once by legal-review-comment.add | pm:request-2026-11-30-review-tables.md " A comment sent then is shown in the thread with the tag " |
 | legal-review-comment.f.edited | edited | planned `comment_edited` on `legal_comment` | bool | yes | no | n/a: true or false, not an id | true once the author edited the first comment; the comment then shows (edited). Written by legal-review-comment.edit | pm:request-2026-11-30-review-tables.md "**⋯ Edit** — your own comment only; it then shows " |
-| legal-review-comment.f.deleted | first comment deleted | planned `comment_deleted` on `legal_comment` | bool | yes | no | n/a: true or false, not an id | true once the first comment is deleted while the thread has replies: its words are gone for everyone and the replies stay in the thread. Written by legal-review-comment.delete; what a delete of a thread with no replies leaves is q.legal-review-comment-a-reply-on-its-own | pm:request-2026-11-30-review-tables.md "It is removed for everyone. Replies stay in the thread." |
+| legal-review-comment.f.deleted | deleted, waiting out Undo | planned `comment_deleted` on `legal_comment` | bool | yes | no | n/a: true or false, not an id | true while a deleted thread waits out its 10-second Undo, hidden from everyone; once Undo passes, the thread and all its replies are erased (dec.2026-11-30.deleting-a-first-comment-deletes-its-replies). A deleted reply is held the same way in its own entry of the replies. Written by legal-review-comment.delete | pm:request-2026-11-30-review-tables.md "comment delete = deleting the first comment deletes the thread and all replies, as in Word and Google Docs; a reply can be edited or deleted on its own by its author" |
 | legal-review-comment.f.made-on | made on | planned `comment_made_on` on `legal_comment` | date | yes | no | n/a: a timestamp, not an id | when the thread was started; shown as its time (Today, 14:17). Written once | pm:request-2026-11-30-review-tables.md "**Recent comment**: the newest thread with face, name (" |
 | legal-review-comment.f.state | state | planned `comment_state` on `legal_comment` | choice: open, resolved | yes | no | n/a: a choice, not an id | Open or Resolved, the two states in section 3. Open when added; set by legal-review-comment.resolve and legal-review-comment.reopen | pm:request-2026-11-30-review-tables.md "**Resolve** / **Reopen** — the thread's author, the owner, Edit and Legal Admins: " |
 
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| legal-review-comment.s.open | Open | the point is not settled. Counted on the cell's comment mark and under Open | `state = open` | legal-review-comment.add; legal-review-comment.reopen, from Resolved | legal-review-comment.resolve; legal-review-comment.delete | no | pm:request-2026-11-30-review-tables.md "A comment mark in its corner (hover: " |
-| legal-review-comment.s.resolved | Resolved | the point is settled. Listed faded, and under Resolved | `state = resolved` | legal-review-comment.resolve, from Open | legal-review-comment.reopen; legal-review-comment.delete | no | pm:request-2026-11-30-review-tables.md "Every thread on this answer, newest first; resolved threads are faded." |
+| legal-review-comment.s.open | Open | the point is not settled. Counted on the cell's comment mark and under Open | `state = open` | legal-review-comment.add; legal-review-comment.reopen, from Resolved; legal-review-comment.reply, from Resolved (legal-review-comment.reply.r.a-reply-on-a-resolved-thread) | legal-review-comment.resolve; legal-review-comment.delete | no | pm:request-2026-11-30-review-tables.md "A comment mark in its corner (hover: " |
+| legal-review-comment.s.resolved | Resolved | the point is settled. Listed faded, and under Resolved | `state = resolved` | legal-review-comment.resolve, from Open | legal-review-comment.reopen; legal-review-comment.reply; legal-review-comment.delete | no | pm:request-2026-11-30-review-tables.md "Every thread on this answer, newest first; resolved threads are faded." |
 
 ## 4. Part-way states
 None: a thread holds nobody part way through anything.
@@ -82,6 +82,7 @@ Nothing on another thing reaches it.
 | the View — Can look at the table: open it, sort, filter, search, hide columns and wrap text for themselves, open a card read only, and comment and reply; no chat, no citations, no document view and no export. The default role for new people kind on Roles a review table is shared with (`kind.legal-review-share-role.view`) | legal-review-comment.add | [open](../../answers/legal-review-comment-add.md) |
 | the deleted a comment (never the comment's words) kind on Answer history events (`kind.legal-review-answer-event.deleted-a-comment`) | legal-review-comment.delete | [open](../../answers/legal-review-comment-delete.md) |
 | the reopened a comment kind on Answer history events (`kind.legal-review-answer-event.reopened-a-comment`) | legal-review-comment.reopen | [open](../../answers/legal-review-comment-reopen.md) |
+| the reopened a comment kind on Answer history events (`kind.legal-review-answer-event.reopened-a-comment`) | legal-review-comment.reply | [open](../../answers/legal-review-comment-reply.md) |
 | the replied (a link that opens the Comments tab at that reply; never the reply's words) kind on Answer history events (`kind.legal-review-answer-event.replied`) | legal-review-comment.reply | [open](../../answers/legal-review-comment-reply.md) |
 | the resolved a comment kind on Answer history events (`kind.legal-review-answer-event.resolved-a-comment`) | legal-review-comment.resolve | [open](../../answers/legal-review-comment-resolve.md) |
 | the action Comment on an answer of a review table, and @mention people (`legal-review-comment.add`) | legal-review-comment.tell-the-mentioned | [open](../../answers/legal-review-comment-tell-the-mentioned.md) |
@@ -237,7 +238,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "then the tabs **Comments** (with the count) | **History**."
 ```
 #### legal-review-comment.r.the-comments-tab-counts-open-threads · What the Comments tab counts
-**The system shall** show on the Comments tab the number of the answer's open threads, as the cell's comment mark counts them.
+**The system shall** show on the Comments tab the number of the answer's open threads, as the cell's comment mark counts them; resolved threads are not counted and are seen under the Resolved filter, as Google Docs does.
 
 ```rule
 id: legal-review-comment.r.the-comments-tab-counts-open-threads
@@ -246,12 +247,13 @@ uses: [legal-review-comment.f.state]
 cases: [figures]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-comment-which-count]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-comment.x.three-threads]
 sources:
   - pm:request-2026-11-30-review-tables.md "then the tabs **Comments** (with the count) | **History**."
+  - pm:request-2026-11-30-review-tables.md "the count is the open threads only"
 ```
 #### legal-review-comment.r.can-resized-dragging-edge · The panel can be resized
 **When** a person drags the panel's edge, or presses ← or → on it, **the system shall** resize the panel.
@@ -386,7 +388,7 @@ source, so each carries `ours: no-code-yet`.
 | update | legal-review-comment.resolve | pm:request-2026-11-30-review-tables.md "**Resolve** / **Reopen** — the thread's author, the owner, Edit and Legal Admins: " |
 | update | legal-review-comment.reopen | pm:request-2026-11-30-review-tables.md "**Resolve** / **Reopen** — the thread's author, the owner, Edit and Legal Admins: " |
 | update | legal-review-comment.edit | pm:request-2026-11-30-review-tables.md "**⋯ Edit** — your own comment only; it then shows " |
-| delete | legal-review-comment.delete | pm:request-2026-11-30-review-tables.md "It is removed for everyone. Replies stay in the thread." |
+| delete | legal-review-comment.delete | pm:request-2026-11-30-review-tables.md "comment delete = deleting the first comment deletes the thread and all replies, as in Word and Google Docs; a reply can be edited or deleted on its own by its author" |
 | archive | n/a: a thread has no archive; resolving it is its settled state, and an archived table keeps it read only | pm:request-2026-11-30-review-tables.md "keeps its answers, comments, history and sharing." |
 | restore | n/a: nothing archives a thread, so nothing restores it; Reopen undoes a resolve | pm:request-2026-11-30-review-tables.md "keeps its answers, comments, history and sharing." |
 | move | n/a: a thread belongs to the one answer it was made on | pm:request-2026-11-30-review-tables.md "Every thread on this answer, newest first; resolved threads are faded." |
@@ -434,8 +436,8 @@ default_if_no_answer: yes: ⋯ Edit and ⋯ Delete are on every comment, the fir
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "On deleting a comment, everything under that comment like all the replies shiould go right (hoe does it happen in word or google docs)": Hitansh Chandra, 2026-11-30, not one of the options as written; read (and told to him in chat) as: deleting the first comment deletes the thread and all its replies, as in Word and Google Docs, and a reply can be edited or deleted on its own by its author. Carried by dec.2026-11-30.deleting-a-first-comment-deletes-its-replies
 ```
 ```question
 id: q.legal-review-comment-which-count
@@ -447,6 +449,6 @@ default_if_no_answer: open threads, as the cell's comment mark
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "the count is the open threads only": Hitansh Chandra, 2026-11-30, answering this question in chat; with his words pm:request-2026-11-30-review-tables.md "How does google docs or words solve it, replicate that" and the coordinator's reading told to him: as Google Docs, the Comments tab counts open threads only, and resolved threads are seen under the Resolved filter (the recommended option), carried into legal-review-comment.r.the-comments-tab-counts-open-threads
 ```

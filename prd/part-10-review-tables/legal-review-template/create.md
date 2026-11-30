@@ -9,10 +9,10 @@ who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-save-template-dialog.save]
 started_by: []
 touches: [legal-review-template.l.owner]
-writes_fields: [legal-review-template.f.name, legal-review-template.f.owner, legal-review-template.f.all-legal, legal-review-template.f.columns, legal-review-template.f.instructions, legal-review-template.f.made-on]
+writes_fields: [legal-review-template.f.name, legal-review-template.f.owner, legal-review-template.f.all-legal, legal-review-template.f.columns, legal-review-template.f.made-on]
 writes_history: []
 edits_kinds: []
-reads: [legal-review-table, legal-review-column, legal-review-instruction]
+reads: [legal-review-table, legal-review-column]
 ours: no-code-yet
 status: draft
 old_ids: []
@@ -27,8 +27,8 @@ old_ids: []
 ## 1. What it does
 The owner, an Edit person or a Legal Admin picks Save › Save as template in the table's header. "Save as
 template" asks for a Name ("e.g. NDA renewals"); a Legal Admin also sees Available to all Legal. On Save
-template, what the table asks of its documents (its columns as they are set up, and its instructions) is
-saved as a template owned by that person, and nothing of its documents or answers
+template, what the table asks of its documents (its columns as they are set up, and never its instructions,
+dec.2026-11-30.a-review-template-holds-only-its-columns) is saved as a template owned by that person, and nothing of its documents or answers
 (legal-review-template.r.what-a-template-keeps), and "Saved template “<name>”" shows with Undo. The
 template is then offered in the template picker to its owner, or to every Legal person when made
 available to all Legal (legal-review-template.r.which-templates-a-person-sees). Nothing of it is built
@@ -57,7 +57,7 @@ The server refuses a save from anyone else (legal-review-table.r.the-server-chec
 never saves a template (conv.review-table-chat.r.share-change-roles-export-save-template).
 
 #### legal-review-template.create.r.the-name-and-available-to-all-legal · The Name box, and Available to all Legal for a Legal Admin
-**When** a person opens "Save as template", **the system shall** ask for a Name (with "e.g. NDA renewals" in the empty box), save on Enter or Save template, keep the focus in the box while it is empty, close on Cancel with nothing saved, and show a Legal Admin, and only a Legal Admin, the tick Available to all Legal, off by default.
+**When** a person opens "Save as template", **the system shall** ask for a Name (with "e.g. NDA renewals" in the empty box), save on Enter or Save template, keep the focus in the box while it is empty, close on Cancel with nothing saved, and show a Legal Admin, and only a Legal Admin, the tick Available to all Legal, off by default; a name the person already sees in the picker (their own template, or one available to all Legal) is saved as typed, and the picker then shows both, each with its column count.
 
 ```rule
 id: legal-review-template.create.r.the-name-and-available-to-all-legal
@@ -74,30 +74,55 @@ sources:
   - pm:request-2026-11-30-review-tables.md "**Save template**. Then"
 ```
 
-A template named as another one the person sees is saved as typed: the request gives no rule for a
-name taken already (q.legal-review-template-a-name-taken-already).
+A template named as another one the person sees is saved as typed, and the picker tells them apart by their column
+counts: the PM's answer to q.legal-review-template-a-name-taken-already (group 4).
 
-#### legal-review-template.create.r.who-saves · Save template keeps the columns and instructions, owned by the person who saved it
-**When** a person presses Save template, **the system shall** save the table's columns, in the table's order, and its instructions as a new template (legal-review-template.r.what-a-template-keeps), owned by that person, available to all Legal only when a Legal Admin ticked it, and show legal-review-template.create.t.saved-template with Undo; the table itself does not change.
+#### legal-review-template.create.r.who-saves · Save template keeps the columns only, owned by the person who saved it
+**When** a person presses Save template, **the system shall** save the table's columns, in the table's order, a preview column among them like any other, and never its instructions, as a new template (legal-review-template.r.what-a-template-keeps), owned by that person, available to all Legal only when a Legal Admin ticked it, and show legal-review-template.create.t.saved-template with Undo; the table itself does not change.
 
 ```rule
 id: legal-review-template.create.r.who-saves
 ears: event
-uses: [legal-review-template.f.owner, legal-review-template.f.all-legal, legal-review-template.f.columns, legal-review-template.f.instructions, legal-review-template.r.what-a-template-keeps]
+uses: [legal-review-template.f.owner, legal-review-template.f.all-legal, legal-review-template.f.columns, legal-review-template.r.what-a-template-keeps]
 cases: [lands-where]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-30.a-review-template-holds-only-its-columns
 questions: []
 examples: [legal-review-template.create.x.grace-saves-nda-renewals, legal-review-template.create.x.matt-makes-it-available-to-all]
 sources:
   - pm:request-2026-11-30-review-tables.md "F4 Save as template kept (design being updated): owner and Edit; saves column names, prompts, types, options, instructions;"
   - pm:request-2026-11-30-review-tables.md "Then"
+  - pm:request-2026-11-30-review-tables.md "Template save only carries the question"
 ```
 
 The decisions log's F4 names the owner and Edit; the description adds Legal Admins and is the later word
-(legal-review-template.create.r.save-save-template-owner-edit-legal). A preview column not yet run on
-every document is saved like any other column of the table (q.legal-review-template-a-preview-column).
+(legal-review-template.create.r.save-save-template-owner-edit-legal). F4 and the request put the table's instructions in
+the template too; the PM took them out (Template save only carries the question, dec.2026-11-30.a-review-template-holds-only-its-columns). A preview column not
+yet run on every document is saved like any other column of the table: the PM's answer to
+q.legal-review-template-a-preview-column (group 10).
+
+#### legal-review-template.create.r.one-press-makes-one-template · One press of Save template makes one template
+**While** a Save template press waits for its answer, **the system shall** keep Save template off, so a second press makes nothing; **if** the answer is lost, **then** it shall look again for up to 10 seconds whether the template was saved, show legal-review-template.create.t.saved-template if it was, and else keep the box open with the name and say legal-review-template.create.t.couldnt-save, so a new press makes one template.
+
+```rule
+id: legal-review-template.create.r.one-press-makes-one-template
+ears: state
+uses: [legal-review-template.f.name, legal-review-template.create.t.saved-template, legal-review-template.create.t.couldnt-save]
+cases: [same-time, lost-answer]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-template.create.x.the-save-answer-is-lost]
+sources:
+  - pm:request-2026-11-30-review-tables.md "**Save template**. Then"
+  - pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)"
+```
+
+It answers q.legal-review-template-saved-twice-or-lost (group 6): keep showing the work while it looks again briefly, never make a second copy on a retry. The
+words of the failure line are ours (group 1).
 
 #### legal-review-template.create.r.undo-takes-the-template-back · Undo takes the template back
 **When** the person presses Undo on "Saved template “<name>”" within 10 seconds, **the system shall** take the template back, so it is offered in no picker (legal-review-table.r.undo-stays-10-seconds).
@@ -120,6 +145,21 @@ sources:
 ## 3. Examples
 
 ```example
+id: legal-review-template.create.x.the-save-answer-is-lost
+rules: [legal-review-template.create.r.one-press-makes-one-template]
+case: lost-answer
+states: []
+given:
+  - Grace typed "NDA renewals" in Save as template
+when: she presses Save template twice, and the answer of the first press is lost, though the save landed
+then:
+  - the second press does nothing, since Save template is off while the first waits
+  - after looking again, "Saved template “NDA renewals”" shows with Undo
+  - read back: the template picker lists one "NDA renewals", not two
+proof: none
+```
+
+```example
 id: legal-review-template.create.x.grace-saves-nda-renewals
 rules: [legal-review-template.create.r.save-save-template-owner-edit-legal, legal-review-template.create.r.the-name-and-available-to-all-legal, legal-review-template.create.r.who-saves]
 case: happy path
@@ -129,7 +169,7 @@ given:
 when: she picks Save › Save as template, types "NDA renewals" and presses Enter
 then:
   - "Saved template “NDA renewals”" shows with Undo; she sees no Available to all Legal tick
-  - "NDA review" still has its 31 rows and answers
+  - "NDA review" still has its 31 rows and answers, and its instruction; the template holds no instruction
   - read back: Grace opens New Review Table › Start from a template; "NDA renewals" is listed with "3 columns", and its chevron shows the 3 columns with their types; Nina, another Legal person, does not see it
 proof: none
 ```
@@ -200,7 +240,7 @@ None: a template has no part-way state and nothing part way reaches it; saving o
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-template.create.k.same-time | same-time | q.legal-review-template-saved-twice-or-lost |
+| legal-review-template.create.k.same-time | same-time | legal-review-template.create.r.one-press-makes-one-template |
 | legal-review-template.create.k.copy | copy | n/a: a template is never copied; it is used, which copies its columns into a table (legal-review-column.add-from-templates) |
 | legal-review-template.create.k.outside | outside | n/a: saving a template sends nothing out and tells nobody, even when it is made available to all Legal |
 | legal-review-template.create.k.who-may | who-may | legal-review-template.create.r.save-save-template-owner-edit-legal |
@@ -209,14 +249,15 @@ None: a template has no part-way state and nothing part way reaches it; saving o
 | legal-review-template.create.k.empty-input | empty-input | legal-review-template.create.x.an-empty-name |
 | legal-review-template.create.k.deleted-link | deleted-link | legal-review-table.r.losing-access-closes-the-table-with-its-message |
 | legal-review-template.create.k.lands-where | lands-where | legal-review-template.create.r.who-saves |
-| legal-review-template.create.k.lost-answer | lost-answer | q.legal-review-template-saved-twice-or-lost |
-| legal-review-template.create.k.read-cap | read-cap | n/a: it reads the one table's columns and instructions, at most 100 columns (legal-review-table.r.at-most-100-columns) |
-| legal-review-template.create.k.name-taken | name-taken | q.legal-review-template-a-name-taken-already |
+| legal-review-template.create.k.lost-answer | lost-answer | legal-review-template.create.r.one-press-makes-one-template |
+| legal-review-template.create.k.read-cap | read-cap | n/a: it reads the one table's columns, at most 100 (legal-review-table.r.at-most-100-columns) |
+| legal-review-template.create.k.name-taken | name-taken | legal-review-template.create.r.the-name-and-available-to-all-legal |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-template.create.t.saved-template | screen.review-save-template-dialog.save | Saved template “<name>” | the table's columns and instructions are saved as a template owned by this person, with no documents or answers; Undo, for 10 seconds, takes it back | legal-review-template.create.r.who-saves | n/a: no code yet |
+| legal-review-template.create.t.saved-template | screen.review-save-template-dialog.save | Saved template “<name>” | the table's columns are saved as a template owned by this person, with no instructions, documents or answers (dec.2026-11-30.a-review-template-holds-only-its-columns); Undo, for 10 seconds, takes it back | legal-review-template.create.r.who-saves | n/a: no code yet |
+| legal-review-template.create.t.couldnt-save | screen.review-save-template-dialog.save | Couldn’t save the template. Try again. | no template was saved; the box stays open with the name, and Save template is on again | legal-review-template.create.r.one-press-makes-one-template | n/a: no code yet |
 
 ## 8. Open questions
 
@@ -230,8 +271,8 @@ default_if_no_answer: the box turns Save template off until the answer comes; a 
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 6 of the open-question groups, given for every question of the group (owner rule: as the start's answer: keep showing the work while it looks again briefly, keep what was made and offer Try again for the step that failed (or take away a half-made copy), end with one short error in place, keep the person's words, and never make a second copy on a retry); for this question it means the recommended option: the box turns Save template off until the answer comes; a lost answer looks again for up to 10 seconds and then says it couldn't save, and one press makes one template, carried into legal-review-template.create.r.one-press-makes-one-template (new), legal-review-template.create.k.same-time, legal-review-template.create.k.lost-answer
 ```
 
 ```question
@@ -244,8 +285,8 @@ default_if_no_answer: it is saved as typed; the picker shows both, each with its
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: it is saved as typed; the picker shows both, each with its column count, carried into legal-review-template.create.r.the-name-and-available-to-all-legal
 ```
 
 ```question
@@ -258,6 +299,6 @@ default_if_no_answer: yes: it is saved like any other column
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Template save only carries the question": Hitansh Chandra, 2026-11-30, his answer for group 10 of the open-question groups, given for every question of the group (owner rule: a template carries only the questions, the columns with their prompts, types and options; a duplicate keeps the old rule, the documents, columns and instructions read fresh, nothing of the review); for this question it means a template carries the questions, and a preview column is one: it is saved like any other column (the recommended option), carried into legal-review-template.create.r.who-saves
 ```

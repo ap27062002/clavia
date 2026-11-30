@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Give Review and assign" on Assign menu (ours: the Give Review ask, second); "a person, with (you); for one row the current assignee ticked" on Assign menu (ours: the assign menu: who can review every row or is on the table as Review, then under Will get Review every other Legal person; a person without Review opens the Give Review ask first); "Undo" on Review table messages (ours: the end of a message that offers it, for 10 seconds; Undo calls the act whose message it ends again, to take it back; a delete has none (legal-review-table.delete.r.there-is-no-undo)); the assigned the row to <name> (on every answer in the row) kind on Answer history events; the Review — Can review the rows assigned to them: verify, unverify, flag, edit an answer, restore an earlier value, re-run one answer, comment, review mode, Verify all, a bulk edit by chat after the confirm card, and export, on their own rows only; with no rows assigned, the grid and No rows are assigned to you yet kind on Roles a review table is shared with.
 - **Where the code starts it:** `screen.review-assign-menu.person`, `screen.review-assign-menu.give-review-confirm`.
-- **Its own rules:** 13 (10 decided, 3 unknown).
+- **Its own rules:** 13 (12 decided, 1 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.assignee → keep; people in legal-review-row.s.assigned → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -89,8 +89,8 @@ answers each record the assignment in their History, and the person is told
 - Example legal-review-row.assign.x.grace-assigns-the-brightline-rows: Given Grace owns "Supplier renewals"; her filter shows the 5 Brightline Hosting rows; one of them is assigned to Matt; Nina has Review. When with nothing ticked, Grace presses the toolbar's Assign, reads "Assign 5 rows to", and picks Nina. Then 4 rows become Nina's; Matt's row stays his; "4 rows assigned to Nina Shah." shows with "One row already assigned to someone else was left as it was." and Undo; every answer of the 4 rows has a History line "assigned the row to Nina Shah"; read back: Nina opens the table and her progress line reads 4 assigned to you.
 
 #### legal-review-row.assign.r.undo-gives-the-rows-back · Undo gives the rows back to who had them
-**When** the person presses Undo on an assign's message within its 10 seconds, **the system shall** give each row back to the assignee it had before, or none, take back the Review the assign gave, and write that in each answer's History.
-- Status: unknown; open: q.legal-review-row-assign-undo.
+**When** the person presses Undo on an assign's message within its 10 seconds, **the system shall** give each row back to the assignee it had before, or none, take back the Review the assign gave, and write that in each answer's History; the notice and the email already sent stay sent.
+- Status: decided.
 - Example legal-review-row.assign.x.grace-undoes: Given Grace assigned rows 3 and 4, which were Matt's, to Priya, which gave Priya Review. When she presses Undo within 10 seconds. Then rows 3 and 4 are Matt's again and Priya no longer has Review; read back: Priya reopens the table and has no rows to review.
 
 #### legal-review-row.assign.r.two-assigns-at-once · Two assigns of one row at once: the later wins
@@ -100,10 +100,10 @@ answers each record the assignment in their History, and the person is told
 
 #### legal-review-row.assign.r.an-assignee-who-loses-the-table · An assignee who can no longer open the table loses their rows
 **If** an assignee can no longer open the table other than as a removed Review person (an Edit person or a Legal Admin taken off the share list, a Legal Admin who is no longer one and is not shared, or a person whose side changes to Non-legal), **then the system shall** unassign their rows (legal-review-row.unassign), as legal-review-table.share.r.removing-a-review-person-unassigns-their-rows does for a Review person, leaving their edits, verifications and comments, and take them off the table.
-- Status: unknown; open: q.legal-review-row-assignee-loses-access.
-- Uses the test [legal-review-table.c.may-see](../part-10-review-tables/legal-review-table/00-about.md) (may see the table and open it): the person is on the Legal side and one of these holds: legal-review-table.c.is-owner; legal-review-table.c.is-legal-admin; they, or a Legal team they are in, are an item of legal-review-table.f.people with any role; or legal-review-table.f.general-access is everyone-in-legal (as View). While the table is Archived, only the owner and Legal Admins may see it (legal-review-table.r.archived-tables-only-for-owner-and-legal-admins)
-- Example legal-review-row.assign.x.lena-moves-to-finance: Given Lena has Review with rows 8 and 9; her side changes from Legal to Finance. When Grace next opens the table. Then Lena's list has no Review Tables item (legal-review-table.r.non-legal-people-never-see-a-table); what rows 8 and 9 show waits on q.legal-review-row-assignee-loses-access; with the recommended answer, they have no assignee and Lena is no longer on the table.
-- Example legal-review-row.assign.x.omar-loses-edit: Given Omar has Edit on "Supplier renewals" and 6 rows assigned to him. When Grace removes his access in Share and presses Done. Then the table leaves Omar's list at once (legal-review-table.share.r.removing-person-takes-table-off-list); what his 6 rows show waits on q.legal-review-row-assignee-loses-access; with the recommended answer, they have no assignee, Assign's menu ticks nobody for them, and his edits and comments stay.
+- Status: decided.
+- Uses the test [legal-review-table.c.may-see](../part-10-review-tables/legal-review-table/00-about.md) (may see the table and open it): the person is on the Legal side and one of these holds: legal-review-table.c.is-owner; legal-review-table.c.is-legal-admin; they are an item of legal-review-table.f.people with any role; or legal-review-table.f.general-access is everyone-in-legal (as View). While the table is Archived, only the owner and Legal Admins may see it (legal-review-table.r.archived-tables-only-for-owner-and-legal-admins)
+- Example legal-review-row.assign.x.lena-moves-to-finance: Given Lena has Review with rows 8 and 9; her side changes from Legal to Finance. When Grace next opens the table. Then Lena's list has no Review Tables item (legal-review-table.r.non-legal-people-never-see-a-table); rows 8 and 9 have no assignee and Lena is no longer on the table.
+- Example legal-review-row.assign.x.omar-loses-edit: Given Omar has Edit on "Supplier renewals" and 6 rows assigned to him. When Grace removes his access in Share and presses Done. Then the table leaves Omar's list at once (legal-review-table.share.r.removing-person-takes-table-off-list); his 6 rows have no assignee, Assign's menu ticks nobody for them, and his edits and comments stay.
 
 ## 3. What happens to linked things
 
@@ -145,7 +145,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - **changed-while-open**: [legal-review-row.assign.r.two-assigns-at-once](../part-10-review-tables/legal-review-row/assign.md) · Two assigns of one row at once: the later wins (unknown; open: q.legal-review-row-two-assigns-at-once).
 - **confirm-first**: [legal-review-row.assign.r.a-person-without-review-is-asked-about-and-given-it](../part-10-review-tables/legal-review-row/assign.md) · A Legal person without Review is given it, after asking (decided).
 - **copy**: n/a, a duplicate copies no assignment (legal-review-table.duplicate.r.not-copied-verifications-edits-flags-comments).
-- **deleted-link**: [legal-review-row.assign.r.an-assignee-who-loses-the-table](../part-10-review-tables/legal-review-row/assign.md) · An assignee who can no longer open the table loses their rows (unknown; open: q.legal-review-row-assignee-loses-access).
+- **deleted-link**: [legal-review-row.assign.r.an-assignee-who-loses-the-table](../part-10-review-tables/legal-review-row/assign.md) · An assignee who can no longer open the table loses their rows (decided).
 - **empty-input**: [legal-review-row.assign.r.no-one-matches](../part-10-review-tables/legal-review-row/assign.md) · The menu says when no one matches the search (decided).
 - **input-while-busy**: n/a, the assign sends nothing out (its outside case is n/a); the menu closes on a pick.
 - **outside**: n/a, the assign sends nothing itself; the in-app notice, the digest and the email are legal-review-row.tell-the-assignee.
@@ -153,7 +153,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - **read-cap**: n/a, with nothing ticked the toolbar's Assign takes every row in the person's view, at most 10,000 (legal-review-table.r.at-most-10000-documents), not only the rows drawn on screen.
 - **same-time**: [legal-review-row.assign.r.two-assigns-at-once](../part-10-review-tables/legal-review-row/assign.md) · Two assigns of one row at once: the later wins (unknown; open: q.legal-review-row-two-assigns-at-once).
 - **server-check**: [legal-review-row.assign.r.owner-edit-legal-admins-assign-review](../part-10-review-tables/legal-review-row/assign.md) · Only the owner, Edit and Legal Admins assign (decided).
-- **time**: [legal-review-row.assign.r.undo-gives-the-rows-back](../part-10-review-tables/legal-review-row/assign.md) · Undo gives the rows back to who had them (unknown; open: q.legal-review-row-assign-undo).
+- **time**: [legal-review-row.assign.r.undo-gives-the-rows-back](../part-10-review-tables/legal-review-row/assign.md) · Undo gives the rows back to who had them (decided).
 - **who-may**: [legal-review-row.assign.r.owner-edit-legal-admins-assign-review](../part-10-review-tables/legal-review-row/assign.md) · Only the owner, Edit and Legal Admins assign (decided).
 
 ## 8. Where the screen says something else
@@ -171,8 +171,8 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 10. Open questions on the way
 
-- [q.legal-review-row-assign-undo](../part-10-review-tables/legal-review-row/assign.md) (two-way door, open): An assign is undone within its 10 seconds. Does Undo also take back the Review the assign gave, and the notice already sent? If no answer: the rows go back to who had them, the Review given is taken back, and the History says so; the email already sent stays sent.
-- [q.legal-review-row-assignee-loses-access](../part-10-review-tables/legal-review-row/assign.md) (two-way door, open): The request unassigns rows only when a Review person is removed, but the owner, an Edit person or a Legal Admin may hold rows too. A person with assigned rows can no longer open the table some other way (an Edit person or Legal Admin taken off the share list, a Legal Admin who is no longer one and is not shared, or a person whose side changes to Non-legal). What happens to their rows? If no answer: their rows are unassigned and they leave the table.
+- [q.legal-review-row-assign-undo](../part-10-review-tables/legal-review-row/assign.md) (two-way door, answered): An assign is undone within its 10 seconds. Does Undo also take back the Review the assign gave, and the notice already sent? If no answer: the rows go back to who had them, the Review given is taken back, and the History says so; the email already sent stays sent.
+- [q.legal-review-row-assignee-loses-access](../part-10-review-tables/legal-review-row/assign.md) (two-way door, answered): The request unassigns rows only when a Review person is removed, but the owner, an Edit person or a Legal Admin may hold rows too. A person with assigned rows can no longer open the table some other way (an Edit person or Legal Admin taken off the share list, a Legal Admin who is no longer one and is not shared, or a person whose side changes to Non-legal). What happens to their rows? If no answer: their rows are unassigned and they leave the table.
 - [q.legal-review-row-two-assigns-at-once](../part-10-review-tables/legal-review-row/assign.md) (two-way door, open): Two people assign the same row to different people at the same moment. Who has it? If no answer: the later save wins, both see it live, and only the final assignee is told.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

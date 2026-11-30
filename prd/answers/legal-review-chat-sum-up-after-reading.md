@@ -30,8 +30,8 @@ is built (`ours: no-code-yet`).
 ## 2. Rules it follows
 
 #### legal-review-chat.sum-up-after-reading.r.after-first-columns-read-after-large · After the first columns, and a large reading: what was set up, then what stands out, as Clavia's readings
-**When** a reading of a table's first columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card) ends, or a large reading ends, **the system shall** post one message in the table's chat that names the columns set up and how many documents were read, then sums up what stands out, each count taken from the answers and said to be from its readings (From my readings, …), as in legal-review-chat.sum-up-after-reading.x.seven-columns-for-59-agreements and legal-review-chat.sum-up-after-reading.x.three-things-stand-out.
-- Status: decided; open: q.legal-review-chat-what-is-a-large-reading.
+**When** a reading of a table's first columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card) ends, or a large reading ends (one of 50 documents or more, or of 3 columns or more at once), **the system shall** post one message in the table's chat that names the columns set up and how many documents were read, then sums up what stands out, each count taken from the answers and said to be from its readings (From my readings, …), as in legal-review-chat.sum-up-after-reading.x.seven-columns-for-59-agreements and legal-review-chat.sum-up-after-reading.x.three-things-stand-out.
+- Status: decided.
 - Example legal-review-chat.sum-up-after-reading.x.seven-columns-for-59-agreements: Given Grace Coleman's request made a table of 59 supplier master agreements, whose seven first columns were read. When the reading of the seven columns ends. Then Clavia posts I’ve set up seven columns for the review: Liability cap, Cap amount, Notice deadline, Notice period, Termination rights, Exit without cause and Change of control, and read all 59 agreements..
 - Example legal-review-chat.sum-up-after-reading.x.three-things-stand-out: Given after the reading, 4 notice deadlines fall in the next 90 days, 35 of 59 have no exit without cause, 14 need consent on a change of control; no answer is verified and 65 need review. When the same message goes on. Then it says From my readings, three things stand out. 4 agreements have their renewal notice deadline in the next 90 days, so those decisions are due now. 35 of the 59 give us no way to end early without cause (we can walk away on notice from 15), so for most suppliers the renewal notice is our main lever. And 14 suppliers need our consent before a change of control, so a sale of any of them would come to us first.; it ends None of these answers is verified yet, and 65 need review. with Start review.
 
@@ -62,7 +62,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, a message is copied only with its own Copy, which is part-1's.
-- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- **deleted-link**: [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - **empty-input**: n/a, it has no input; a reading with nothing found still names its columns and counts.
 - **outside**: n/a, the message is posted in the app's own chat; nothing is sent out.
 - **read-cap**: n/a, it counts every answer the reading wrote, at most 10,000 rows by 100 columns (conv.review-table-chat.r.clavia-never-hangs-limit-100-columns).
@@ -77,13 +77,12 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided; open: q.conv-review-table-chat-deleted-table-reply).
+- [conv.review-table-chat.r.deleted-chat-stays-table-replaced-review](../conventions/review-table-chat.md) · A deleted table leaves its chat, and Clavia says it was deleted (decided).
 - [conv.review-table-chat.r.clavia-never-hangs-limit-100-columns](../conventions/review-table-chat.md) · At 100 columns or 10,000 documents, Clavia says so and stops (decided).
 - [legal-review-chat.r.a-review-tables-chat-is-read-by-its-tables-people](../part-10-review-tables/legal-review-chat/00-about.md) · A review table's chat is read by the table's people (decided).
 
 ## 10. Open questions on the way
 
-- [q.conv-review-table-chat-deleted-table-reply](../conventions/review-table-chat.md) (two-way door, open): Asked about a table of the chat that was deleted, what exactly does Clavia say? If no answer: <table> was deleted, so I can't answer from it..
-- [q.legal-review-chat-what-is-a-large-reading](../part-10-review-tables/legal-review-chat/sum-up-after-reading.md) (two-way door, open): Clavia sums up after the first columns and after a large reading. Which readings are large? If no answer: a reading of 50 documents or more, or of 3 columns or more at once.
+- [q.legal-review-chat-what-is-a-large-reading](../part-10-review-tables/legal-review-chat/sum-up-after-reading.md) (two-way door, answered): Clavia sums up after the first columns and after a large reading. Which readings are large? If no answer: a reading of 50 documents or more, or of 3 columns or more at once.
 
 See also: [the legal-review-chat page](../part-10-review-tables/legal-review-chat/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

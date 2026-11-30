@@ -55,6 +55,27 @@ sources:
 The server refuses a move from anyone who may not change columns, and on a read-only table
 (legal-review-table.r.the-server-checks-every-action).
 
+#### legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins · Two people change the same columns at once: the later save wins
+**When** two people move, rename, edit, run, preview again, discard or remove the same columns a moment apart, **the system shall** save each change as it lands, so the later save wins, show the result live to both, and refuse a change sent for a column already removed, showing that person the table as it now is.
+
+```rule
+id: legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins
+ears: event
+uses: [legal-review-column.f.position, legal-review-column.f.name, legal-review-table.r.changes-by-others-show-live, legal-review-table.c.may-change-columns]
+cases: [same-time, deleted-link]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-column.move.x.grace-and-matt-at-once]
+sources:
+  - pm:request-2026-11-30-review-tables.md "- **Reorder** (owner, Edit, Legal Admin): drag a header to another place. The order is the same for everyone."
+  - pm:request-2026-11-30-review-tables.md "Yes, everywhere (Rec.)"
+```
+
+It answers q.legal-review-table-two-people-change-columns (group 13), as rename and Share already had it (legal-review-table.rename.r.two-saves-at-once-the-later-wins).
+
 #### legal-review-column.move.r.move-left-and-right-from-the-menu · Move left and Move right, the keyboard way
 **When** a person picks **Move left** or **Move right** on a column's menu, **the system shall** swap the column with the one beside it on that side; Move left is off on the first column after Name, and Move right on the last.
 
@@ -79,6 +100,21 @@ a question column and never moves (legal-review-column.move.r.the-order-is-the-s
 first).
 
 ## 3. Examples
+
+```example
+id: legal-review-column.move.x.grace-and-matt-at-once
+rules: [legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins]
+case: same-time
+states: []
+given:
+  - Grace and Matt both have Edit on Supplier renewals and both have it open
+when: Grace drags Notice deadline before Renewal date while Matt, a moment later, removes Notice deadline; then Grace renames Notice deadline from the menu she had open
+then:
+  - Matt's remove is the later save: Notice deadline leaves both screens live
+  - Grace's rename is refused, and she sees the table as it now is, without Notice deadline
+  - read back: both reload; the table has no Notice deadline column
+proof: none
+```
 
 ```example
 id: legal-review-column.move.x.grace-drags-the-deadline
@@ -125,7 +161,7 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-column.move~legal-review-reading.l.columns | legal-review-reading.l.columns | unknown | a reading that still runs on the column goes on or not | q.legal-review-column-changed-while-read | unknown | see q.legal-review-column-changed-while-read |
+| legal-review-column.move~legal-review-reading.l.columns | legal-review-reading.l.columns | keep | a reading that still runs on the column: it goes on to its end; the move changes only the header | legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs | decided | see legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs |
 
 ## 5. People part way through
 None: a column holds nobody part way through anything, and a reading that waits or runs (legal-review-reading section 4) holds no person; what this action does to a reading that waits or runs is the ripple row on legal-review-reading.l.columns.
@@ -133,14 +169,14 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.move.k.same-time | same-time | q.legal-review-table-two-people-change-columns |
+| legal-review-column.move.k.same-time | same-time | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.move.k.copy | copy | n/a: a move copies nothing |
 | legal-review-column.move.k.outside | outside | n/a: a move saves inside the app and sends nothing out |
 | legal-review-column.move.k.who-may | who-may | legal-review-column.move.r.the-order-is-the-same-for-everyone |
 | legal-review-column.move.k.server-check | server-check | legal-review-column.move.r.the-order-is-the-same-for-everyone |
 | legal-review-column.move.k.time | time | n/a: a move takes effect when the header is dropped or the menu item picked |
 | legal-review-column.move.k.empty-input | empty-input | n/a: a move takes no typed input; a drop back on the column's own place changes nothing |
-| legal-review-column.move.k.deleted-link | deleted-link | q.legal-review-table-two-people-change-columns |
+| legal-review-column.move.k.deleted-link | deleted-link | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.move.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-column.move.k.read-cap | read-cap | n/a: a move reads one table's columns, at most 100 (legal-review-table.r.at-most-100-columns) |
 | legal-review-column.move.k.numeric-range | numeric-range | legal-review-column.move.r.move-left-and-right-from-the-menu |
@@ -163,6 +199,6 @@ default_if_no_answer: the later save wins, and the other sees the change live; a
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 13 of the open-question groups, given for every question of the group (owner rule: the later save wins and both see it live; each act writes its own History line; two presses of the same thing do it once, except Duplicate, where each press makes its own numbered copy); for this question it means the recommended option: the later save wins, and the other sees the change live; a change sent for a column already removed is refused and the person sees the table as it now is, carried into legal-review-column.move.r.the-order-is-the-same-for-everyone, legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins (new), and the same-time and deleted-link case rows of the column actions
 ```

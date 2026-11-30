@@ -52,11 +52,11 @@ sources:
 ```
 
 A verification the flag removed does not come back (legal-review-answer.flag.r.flagging-verified-answer-removes-verification-state).
-Whether a Needs review mark comes back is the same open choice as for an unverify
-(legal-review-answer.remove-flag.r.no-message-and-no-undo names it).
+A Needs review mark does not come back, as after an unverify
+(legal-review-answer.unverify.r.the-needs-review-mark-after-an-unverify).
 
 #### legal-review-answer.remove-flag.r.no-message-and-no-undo · Removing a flag shows no message
-**When** a flag is removed, **the system shall** show no message and offer no Undo, as for a flag, the card showing Flag again at once; whether a Needs review mark Clavia had put on the answer shows again is q.legal-review-answer-unverify-and-needs-review.
+**When** a flag is removed, **the system shall** show no message and offer no Undo, as for a flag, the card showing Flag again at once; a Needs review mark Clavia had put on the answer does not show again, since a person has looked.
 
 ```rule
 id: legal-review-answer.remove-flag.r.no-message-and-no-undo
@@ -65,16 +65,19 @@ uses: [legal-review-answer.f.review-state, legal-review-answer.f.needs-review]
 cases: [time]
 states: [legal-review-answer.s.not-yet-verified]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-unverify-and-needs-review, q.legal-review-answer-remove-flag-message]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-answer.remove-flag.x.grace-removes-matts-flag]
 sources:
   - pm:request-2026-11-30-review-tables.md "History: "
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 The request's message table has a row for Verify and Unverify and none for the flag, and section 19.3 says a
-flag shows no message; it does not say so for removing one (q.legal-review-answer-remove-flag-message).
+flag shows no message; it does not say so for removing one. Removing one shows none either, by the PM's answer for
+group 1 to q.legal-review-answer-remove-flag-message.
 
 ## 3. Examples
 
@@ -87,7 +90,7 @@ given:
   - Brightline's Liability cap is Flagged by Matt, with his thread the cap looks wrong tagged Flagged
 when: Grace hovers Flagged on its card (Flagged · click to remove the flag) and clicks it
 then:
-  - the card shows Flag and Verify again; the answer reads as before; on the recommended options no message shows and no Needs review mark comes back
+  - the card shows Flag and Verify again; the answer reads as before; no message shows and no Needs review mark comes back
   - Matt's thread stays, with its tag
   - read back: Matt reloads the table; the cell shows the answer with no Flagged mark, History's newest line reads Grace removed the flag, and the progress line counts one fewer flagged
 proof: none
@@ -132,6 +135,6 @@ default_if_no_answer: no message and no Undo, as for a flag; the card shows Flag
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: no message and no Undo, as for a flag; the card shows Flag again at once, carried into legal-review-answer.remove-flag.r.no-message-and-no-undo
 ```

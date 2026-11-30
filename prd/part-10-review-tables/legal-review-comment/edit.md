@@ -28,8 +28,8 @@ old_ids: []
 In the Comments tab, a comment's ⋯ holds Edit for its author only. Edit turns the comment into a box with its
 words; saving replaces them, and the comment then shows (edited). Nobody else may edit it, the owner and Legal
 Admins included. Editing a comment changes nothing of the answer and verifies nothing (the request: "Editing a
-comment, a column or anything else does not"). Whether a reply can be edited on its own is
-q.legal-review-comment-a-reply-on-its-own. Nothing of it is built (`ours: no-code-yet`).
+comment, a column or anything else does not"). A reply is edited on its own by its author, the same way
+(legal-review-comment.edit.r.a-reply-is-edited-by-its-author). Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
@@ -54,6 +54,26 @@ sources:
 The answer's History lists commented, replied, resolved a comment, reopened a comment and deleted a comment, and
 no edit of a comment (kinds-legal-review-answer-event.md). The message list has none for it either. Who is told
 of a mention the edit adds is legal-review-comment.edit.r.a-mention-added-by-an-edit.
+
+#### legal-review-comment.edit.r.a-reply-is-edited-by-its-author · A reply is edited on its own, by its author
+**When** the author of a reply edits it and saves it, **the system shall** replace that reply's words, keep its mentions as the new words hold them and show it (edited), as for a first comment, leaving the first comment and the other replies as they were.
+
+```rule
+id: legal-review-comment.edit.r.a-reply-is-edited-by-its-author
+ears: event
+uses: [legal-review-comment.f.replies]
+cases: []
+states: [legal-review-comment.s.open, legal-review-comment.s.resolved]
+status: decided
+decision: dec.2026-11-30.deleting-a-first-comment-deletes-its-replies
+questions: []
+examples: [legal-review-comment.edit.x.lee-fixes-his-reply]
+sources:
+  - pm:request-2026-11-30-review-tables.md "comment delete = deleting the first comment deletes the thread and all replies, as in Word and Google Docs; a reply can be edited or deleted on its own by its author"
+```
+
+Only the reply's author edits it (legal-review-comment.edit.r.your-own-comment-only-and-it-shows-edited holds for a
+reply too).
 
 #### legal-review-comment.edit.r.your-own-comment-only-and-it-shows-edited · Only the author edits a comment
 **If** anyone but a comment's author tries to edit it, the owner and Legal Admins included, or the author tries while the table is archived, **then the system shall** show them no Edit and refuse the call on the server.
@@ -106,12 +126,13 @@ uses: [legal-review-comment.f.words]
 cases: [empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-comment-empty-and-long]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-comment.edit.x.matt-clears-the-box, legal-review-comment.edit.x.matt-fixes-a-word]
 sources:
   - pm:request-2026-11-30-review-tables.md "**⋯ Edit** — your own comment only; it then shows "
+  - pm:request-2026-11-30-review-tables.md "No limit (Rec.)"
 ```
 
 ## 3. Examples
@@ -128,6 +149,20 @@ then:
   - the comment reads Schedule 3 and shows (edited); no message shows
   - the answer's value and review state stay as they were, and its History gains no line
   - read back: Grace reopens the panel; Matt's comment shows the new words with (edited), and its time is the one it was sent at
+proof: none
+```
+
+```example
+id: legal-review-comment.edit.x.lee-fixes-his-reply
+rules: [legal-review-comment.edit.r.a-reply-is-edited-by-its-author]
+case: happy path
+states: [legal-review-comment.s.open]
+given:
+  - Matt's thread on Brightline's Liability cap has Lee's reply "cap is 2x fees"
+when: Lee picks ⋯ Edit on his reply, changes it to "cap is 1x fees" and saves
+then:
+  - his reply reads cap is 1x fees (edited); Matt's comment is unchanged
+  - read back: Grace reopens the thread; Lee's reply shows the new words with (edited)
 proof: none
 ```
 

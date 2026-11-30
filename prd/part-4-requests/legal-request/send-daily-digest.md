@@ -665,7 +665,7 @@ door: one-way
 level: edge
 who: [product]
 status: open
-seen: pm:request-2026-11-30-review-tables.md "Its yet to be decided how would the daily digest feature work, so we can skip that and keep it for later"
+seen: pm:request-2026-11-30-review-tables.md "Keep parked" (Hitansh Chandra, 2026-11-30, shown the recommendation again in the last answers in chat, kept it parked again); earlier: pm:request-2026-11-30-review-tables.md "Its yet to be decided how would the daily digest feature work, so we can skip that and keep it for later"
 answer: none
 ```
 

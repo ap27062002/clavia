@@ -54,7 +54,7 @@ shows, with no Undo. Undo of an archive calls this action too. Nothing of it is 
 
 ### Links this action changes
 
-- **legal-review-table.l.people** (legal-review-table → n/a: a platform user or a platform team of the tenant, neither a record of this app): **keep**. Everyone on the table has their role again, as it was before the archive.
+- **legal-review-table.l.people** (legal-review-table → n/a: a platform user of the tenant, not a record of this app): **keep**. Everyone on the table has their role again, as it was before the archive.
   - Rule [legal-review-table.restore.r.table-active-again-everyone-gets-role](../part-10-review-tables/legal-review-table/restore.md) · Restore makes it Active, gives every role back and watches its folders again (its words are above).
 - **legal-review-watched-folder.l.table** (legal-review-watched-folder → legal-review-table): **keep**. Each folder is watched again, and the files that arrived meanwhile count as new.
   - Rule [legal-review-table.restore.r.table-active-again-everyone-gets-role](../part-10-review-tables/legal-review-table/restore.md) · Restore makes it Active, gives every role back and watches its folders again (its words are above).
@@ -80,7 +80,7 @@ None: no history rule names this action.
 - **call-fails**: [q.legal-review-table-status-and-folders-apart](../part-10-review-tables/legal-review-table/archive.md). Open question: An archive or a restore saves the table's status, but pausing or restarting its watched folders fails. What is left?
 - **changed-while-open**: [legal-review-table.restore.r.only-an-archived-table-is-restored](../part-10-review-tables/legal-review-table/restore.md) · Only an Archived table is restored (decided).
 - **copy**: n/a, a restore copies nothing; it changes the status of the one table.
-- **deleted-link**: [q.legal-review-watched-folder-the-folder-is-gone](../part-10-review-tables/legal-review-watched-folder/00-about.md). Open question: A watched folder is deleted in SharePoint or Google Drive, or the company connection loses access to it. What does the table do?
+- **deleted-link**: [legal-review-watched-folder.r.a-gone-folder-changes-nothing](../part-10-review-tables/legal-review-watched-folder/00-about.md) · A folder that is gone changes nothing already in the table (decided).
 - **empty-input**: n/a, Restore takes no input; it acts on the one table whose row ⋯ or note it is on.
 - **outside**: n/a, a restore sends nothing out and tells nobody; the folders are watched again, which reads SharePoint or Google Drive and changes nothing there.
 - **part-done**: [q.legal-review-table-status-and-folders-apart](../part-10-review-tables/legal-review-table/archive.md). Open question: An archive or a restore saves the table's status, but pausing or restarting its watched folders fails. What is left?
@@ -96,11 +96,11 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
+- [legal-review-watched-folder.r.a-gone-folder-changes-nothing](../part-10-review-tables/legal-review-watched-folder/00-about.md) · A folder that is gone changes nothing already in the table (decided).
 - [legal-review-table.r.the-server-checks-every-action](../part-10-review-tables/legal-review-table/00-about.md) · The server checks every action (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-table-status-and-folders-apart](../part-10-review-tables/legal-review-table/archive.md) (two-way door, open): An archive or a restore saves the table's status, but pausing or restarting its watched folders fails. What is left? If no answer: the status and the folders are saved together: if either fails, nothing changes and the person is told to try again.
-- [q.legal-review-watched-folder-the-folder-is-gone](../part-10-review-tables/legal-review-watched-folder/00-about.md) (two-way door, open): A watched folder is deleted in SharePoint or Google Drive, or the company connection loses access to it. What does the table do? If no answer: nothing changes in the table; each of its rows reads No longer in the folder, and nothing new is counted.
 
 See also: [the legal-review-table page](../part-10-review-tables/legal-review-table/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

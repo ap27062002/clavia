@@ -36,7 +36,7 @@ from the request, and its action page is `ours: no-code-yet`.
 |---|---|---|---|---|---|---|---|---|
 | legal-review-watched-folder.f.table | table | planned `tableId` | id | yes | no | legal-review-watched-folder.l.table | the table that took documents from the folder and watches it. Written once by legal-review-row.add-from-a-folder-service when a folder is picked, and never changed | pm:request-2026-11-30-review-tables.md "When documents are added from a **SharePoint or Google Drive folder**, the table **remembers the folder**" |
 | legal-review-watched-folder.f.provider | provider | planned `provider` | choice: sharepoint, google-drive | yes | no | n/a: a choice, not an id | which outside service holds the folder, through the company's one connection to it (dec.2026-11-12.one-company-connection). Set once when the folder is picked | pm:request-2026-11-30-review-tables.md "Watched: SharePoint and Google Drive folders only." |
-| legal-review-watched-folder.f.folder | folder | planned `folder` | text | yes | no | n/a: the provider's own id and path of the folder, not a record of this app | which folder in SharePoint or Google Drive is watched. Set once when the folder is picked; never shown in a list or managed (legal-review-watched-folder.r.no-list-watched-folders-show-manage). What the table does when the folder is gone or no longer reachable is q.legal-review-watched-folder-the-folder-is-gone | pm:request-2026-11-30-review-tables.md "The table remembers the folders it fetched from." |
+| legal-review-watched-folder.f.folder | folder | planned `folder` | text | yes | no | n/a: the provider's own id and path of the folder, not a record of this app | which folder in SharePoint or Google Drive is watched. Set once when the folder is picked; never shown in a list or managed (legal-review-watched-folder.r.no-list-watched-folders-show-manage). A folder that is gone or no longer reachable changes nothing already in the table (legal-review-watched-folder.r.a-gone-folder-changes-nothing); a folder picked again stays one (legal-review-watched-folder.r.a-folder-picked-again-is-watched-once) | pm:request-2026-11-30-review-tables.md "The table remembers the folders it fetched from." |
 | legal-review-watched-folder.f.new-files | new files | planned `newFiles` | list | no | no | n/a: each item is the provider's own id of a file in the folder that is not yet a row, not a record of this app | the PDF, DOC and DOCX files that arrived in the folder and are not rows yet (another type is legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type): they count towards "N new" on the list and the bar. Written by legal-review-watched-folder.notice-changes (a new file joins it; files that arrived while the table was archived join it on Restore); emptied by legal-review-row.add-from-watched-folders, which makes them rows | pm:request-2026-11-30-review-tables.md "**New file** in the folder: counts towards" |
 | legal-review-watched-folder.f.changed-files | changed files | planned `changedFiles` | list | no | no | n/a: each item is the provider's own id of a file that is a row and has a newer version in the folder, not a record of this app | the files already in the table that have a new version in the folder: they count towards "M changed". Written by legal-review-watched-folder.notice-changes; emptied by legal-review-reading.update-changed-files (Update), which reads them again as a re-run | pm:request-2026-11-30-review-tables.md "**Changed file** (a new version of a file already in the table): counts towards" |
 | legal-review-watched-folder.f.watching | watching | planned `watching` | bool | yes | no | n/a: a yes or no, not an id | true while the folder is watched (legal-review-watched-folder.s.watching), false while its table is archived (legal-review-watched-folder.s.paused). Set true when the folder is picked; set false by legal-review-table.archive and true again by legal-review-table.restore (legal-review-watched-folder.r.archived-tables-stop-watching) | pm:request-2026-11-30-review-tables.md "Archived tables stop watching; Restore starts again, and any files that arrived meanwhile show as new." |
@@ -61,7 +61,7 @@ this app. A row stores the id of the folder it came from (legal-review-row.l.wat
 
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| legal-review-watched-folder.l.table | legal-review-table | `tableId` | one | nothing | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-table.archive.r.stops-watching-folders | n/a: tables are never merged | unknown q.legal-review-watched-folder-on-duplicate | pm:request-2026-11-30-review-tables.md "A folder is watched until the table is archived or deleted." |
+| legal-review-watched-folder.l.table | legal-review-table | `tableId` | one | nothing | id only | cascade legal-review-table.delete.r.what-else-goes-with-the-table | keep legal-review-table.archive.r.stops-watching-folders | n/a: tables are never merged | copy legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | pm:request-2026-11-30-review-tables.md "A folder is watched until the table is archived or deleted." |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -85,11 +85,11 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint or Google Drive) | legal-review-watched-folder.l.table | keep | the table gains a watched folder; what is in SharePoint or Google Drive is not changed | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
 | legal-review-row.add-from-watched-folders (Add the new files of a table's watched folders, and read them) | legal-review-row.l.watched-folder | keep | each new row points at the folder it came from; the folder goes on being watched and its new-file count is 0 | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column | [open](../../answers/legal-review-row-add-from-watched-folders.md) |
 | legal-review-row.remove-from-chat (Remove documents from a review table by asking Clavia in its chat) | legal-review-row.l.watched-folder | keep | the watched folders and their files stay; the folders are still watched | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo | [open](../../answers/legal-review-row-remove-from-chat.md) |
-| legal-review-row.remove (Remove documents from a review table) | legal-review-row.l.watched-folder | keep | the watched folder and its file stay; the folder is still watched; whether the file then counts as new is q.legal-review-row-a-removed-watched-file | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove.md) |
+| legal-review-row.remove (Remove documents from a review table) | legal-review-row.l.watched-folder | keep | the watched folder and its file stay; the folder is still watched; the file does not count as new again, only a new version of it counts, as M changed (legal-review-row.remove.r.a-removed-watched-file-is-not-new-again) | legal-review-row.remove.r.asks-first-and-the-document-stays-where-it-came-from | [open](../../answers/legal-review-row-remove.md) |
 | legal-review-table.archive (Archive a review table) | legal-review-watched-folder.l.table | keep | each folder stays the table's, paused; Restore watches it again | legal-review-table.archive.r.stops-watching-folders | [open](../../answers/legal-review-table-archive.md) |
 | legal-review-table.delete (Delete a review table for good) | legal-review-watched-folder.l.table | cascade | the table's watched folders go at once and for good; the folder and its files stay in SharePoint or Google Drive | legal-review-table.delete.r.what-else-goes-with-the-table | [open](../../answers/legal-review-table-delete.md) |
-| legal-review-table.duplicate (Duplicate a review table) | legal-review-row.l.watched-folder | unknown | whether a copied row keeps the folder it came from | q.legal-review-watched-folder-on-duplicate | [open](../../answers/legal-review-table-duplicate.md) |
-| legal-review-table.duplicate (Duplicate a review table) | legal-review-watched-folder.l.table | unknown | whether the copy watches the original's folders | q.legal-review-watched-folder-on-duplicate | [open](../../answers/legal-review-table-duplicate.md) |
+| legal-review-table.duplicate (Duplicate a review table) | legal-review-row.l.watched-folder | copy | a copied row keeps the folder it came from, now the copy's watched folder | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | [open](../../answers/legal-review-table-duplicate.md) |
+| legal-review-table.duplicate (Duplicate a review table) | legal-review-watched-folder.l.table | copy | the copy watches the same folders, with its marks starting at zero; the original keeps watching them too | legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders | [open](../../answers/legal-review-table-duplicate.md) |
 | legal-review-table.restore (Restore an archived review table) | legal-review-watched-folder.l.table | keep | each folder is watched again, and the files that arrived meanwhile count as new | legal-review-table.restore.r.table-active-again-everyone-gets-role | [open](../../answers/legal-review-table-restore.md) |
 | legal-review-row.add-as-rows (Make rows of the documents added to a review table, and read them) | legal-review-row.s.assigned | keep | people's assigned rows stay theirs; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | [open](../../answers/legal-review-row-add-as-rows.md) |
 | legal-review-row.add-from-a-folder-service (Add files or a folder to a review table from SharePoint or Google Drive) | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | [open](../../answers/legal-review-row-add-from-a-folder-service.md) |
@@ -134,7 +134,7 @@ legal-review-table.c.may-change-documents.
 ### Which folders are watched
 
 #### legal-review-watched-folder.r.documents-added-sharepoint-google-drive-folder · Documents added from a folder make the table remember it
-**When** documents are added to a table from a SharePoint or Google Drive folder, **the system shall** have the table remember that folder and watch it while the table is Active, unless the folder was named in words and only its matching files were added, which waits on q.legal-review-table-search-folder-is-watched.
+**When** documents are added to a table from a SharePoint or Google Drive folder, **the system shall** have the table remember that folder and watch it while the table is Active when the whole folder was brought in (picked in the picker, or named in words with all its files added); a folder from which only some files were brought in, by their names, is not watched.
 
 ```rule
 id: legal-review-watched-folder.r.documents-added-sharepoint-google-drive-folder
@@ -144,10 +144,12 @@ cases: []
 states: [legal-review-watched-folder.s.watching]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-table-search-folder-is-watched]
+questions: []
 examples: [legal-review-watched-folder.x.renewals-folder]
 sources:
   - pm:request-2026-11-30-review-tables.md "When documents are added from a **SharePoint or Google Drive folder**, the table **remembers the folder** and keeps watching it while the table is Active (13.5)."
+  - pm:request-2026-11-30-review-tables.md "So basically for Google Drive and Sharepoint, the only way to match user queries is via the name f the file and  folders, so agent should fetch via that only. Only in case of folders bought in, we should watch that folder for ny new updates / changes in the folder"
+  - pm:request-2026-11-30-review-tables.md "folder match = SharePoint/Drive matched by file and folder names only; a folder is watched only when the whole folder is brought in"
 ```
 
 ```example
@@ -473,6 +475,74 @@ then:
 proof: none
 ```
 
+#### legal-review-watched-folder.r.a-folder-picked-again-is-watched-once · A folder picked again stays one watched folder
+**When** a SharePoint or Google Drive folder that a table already watches is picked again for that table, **the system shall** keep it one watched folder, and add its files again as rows, as the same file added twice makes two rows (legal-review-row.r.same-file-can-added-twice-makes).
+
+```rule
+id: legal-review-watched-folder.r.a-folder-picked-again-is-watched-once
+ears: event
+uses: [legal-review-watched-folder.f.folder, legal-review-watched-folder.f.table]
+cases: [same-time]
+states: [legal-review-watched-folder.s.watching]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-watched-folder.x.renewals-picked-again]
+sources:
+  - pm:request-2026-11-30-review-tables.md "The table remembers the folders it fetched from."
+  - pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)"
+```
+
+```example
+id: legal-review-watched-folder.x.renewals-picked-again
+rules: [legal-review-watched-folder.r.a-folder-picked-again-is-watched-once]
+case: same-time
+states: [legal-review-watched-folder.s.watching]
+given:
+  - "Supplier renewals" watches the SharePoint folder Renewals 2027, whose 12 PDFs are rows
+when: Matt picks Renewals 2027 again in Add files
+then:
+  - the 12 files are added again, as 12 more rows
+  - the table still watches Renewals 2027 once: a new file dropped there counts once towards "1 new"
+  - read back: Matt reloads the table; it has 24 rows from the folder, and the list row shows "1 new" after the next drop
+proof: none
+```
+
+#### legal-review-watched-folder.r.a-gone-folder-changes-nothing · A folder that is gone changes nothing already in the table
+**If** a watched folder is deleted in SharePoint or Google Drive, or the company connection loses access to it, **then the system shall** change nothing in the table: each row that came from it keeps its answers and reads No longer in the folder (legal-review-row.f.no-longer-in-the-folder), and nothing new is counted for it.
+
+```rule
+id: legal-review-watched-folder.r.a-gone-folder-changes-nothing
+ears: unwanted
+uses: [legal-review-watched-folder.f.folder, legal-review-row.f.no-longer-in-the-folder, legal-review-watched-folder.f.new-files]
+cases: [deleted-link]
+states: [legal-review-watched-folder.s.watching]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-watched-folder.x.renewals-folder-deleted]
+sources:
+  - pm:request-2026-11-30-review-tables.md "**Removed file** (no longer in the folder): its row stays, and its name shows"
+  - pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)"
+```
+
+```example
+id: legal-review-watched-folder.x.renewals-folder-deleted
+rules: [legal-review-watched-folder.r.a-gone-folder-changes-nothing]
+case: deleted-link
+states: [legal-review-watched-folder.s.watching]
+given:
+  - "Supplier renewals" watches Renewals 2027, whose 12 PDFs are rows with answers
+when: someone deletes Renewals 2027 in SharePoint
+then:
+  - the 12 rows stay with every answer, each reading No longer in the folder under its name
+  - the list row shows no new or changed mark for the folder
+  - read back: Grace reopens the table; the 12 rows and their answers are there, marked No longer in the folder
+proof: none
+```
+
 ## 10. Actions
 The folder's one action is the watcher's notice, and it is not built (`ours: no-code-yet`). The other
 rows below are actions of other things that make, pause, restart or empty a folder.
@@ -489,8 +559,8 @@ rows below are actions of other things that make, pause, restart or empty a fold
 | archive | n/a: a folder has no archive of its own; it pauses with its table (legal-review-watched-folder.s.paused) | pm:request-2026-11-30-review-tables.md "Archived tables stop watching;" |
 | restore | n/a: a folder has no archive of its own; its table's Restore watches it again | pm:request-2026-11-30-review-tables.md "Restore starts again, and any files that arrived meanwhile show as new." |
 | move | n/a: a folder belongs to one table and never moves | pm:request-2026-11-30-review-tables.md "The table remembers the folders it fetched from." |
-| copy | n/a: whether a duplicate watches its original's folders is q.legal-review-watched-folder-on-duplicate | pm:request-2026-11-30-review-tables.md "Makes a new Active table with the same documents, columns and instructions, **read again from the start**." |
-| merge | n/a: folders are never merged; a folder picked twice is q.legal-review-watched-folder-picked-twice | pm:request-2026-11-30-review-tables.md "There is no list of watched folders and no Stop watching." |
+| copy | n/a: a duplicate watches its original's folders, with its marks at zero (legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders) | pm:request-2026-11-30-review-tables.md "Makes a new Active table with the same documents, columns and instructions, **read again from the start**." |
+| merge | n/a: folders are never merged; a folder picked twice stays one watched folder (legal-review-watched-folder.r.a-folder-picked-again-is-watched-once) | pm:request-2026-11-30-review-tables.md "There is no list of watched folders and no Stop watching." |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
@@ -520,8 +590,8 @@ default_if_no_answer: yes: the copy watches the same folders, its rows keep thei
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, watches too (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; the copy watches the same folders, its rows keep their folder, and its marks start at zero, carried into legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders
 ```
 
 ```question
@@ -534,8 +604,8 @@ default_if_no_answer: nothing changes in the table; each of its rows reads No lo
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 9 of the open-question groups, given for every question of the group (owner rule: a watched folder counts only what could become a row, the PDF, DOC and DOCX files directly in it, once each; the table remembers each file's row through removal, return and pauses, and catches up once on Restore; a gone folder changes nothing already in the table); for this question it means the recommended option: nothing changes in the table; each of its rows reads No longer in the folder, and nothing new is counted, carried into legal-review-watched-folder.f.folder, and legal-review-watched-folder.r.a-gone-folder-changes-nothing
 ```
 
 ```question
@@ -548,6 +618,6 @@ default_if_no_answer: no: it stays one watched folder; its files are added again
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Count rows-to-be, remember (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 9 of the open-question groups, given for every question of the group (owner rule: a watched folder counts only what could become a row, the PDF, DOC and DOCX files directly in it, once each; the table remembers each file's row through removal, return and pauses, and catches up once on Restore; a gone folder changes nothing already in the table); for this question it means the recommended option: no: it stays one watched folder; its files are added again as rows, as the same file twice is, carried into legal-review-watched-folder.f.folder, and legal-review-watched-folder.r.a-folder-picked-again-is-watched-once
 ```

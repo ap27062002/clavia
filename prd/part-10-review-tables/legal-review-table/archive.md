@@ -250,7 +250,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "**Archive** or **Restore** — owner, Legal Admin (28.3, 28.4)."
 ```
 
-The row ⋯ offers Archive only on an Active table and Restore only on an Archived one, so a second
+The row ⋯ offers Archive only on an Active table and Restore only on an Archived one, and no Duplicate on an
+Archived one (legal-review-table.duplicate.r.an-archived-table-is-restored-first), so a second
 archive can come only from a list that has not caught up (legal-review-table.r.changes-by-others-show-live).
 
 ## 3. Examples
@@ -380,7 +381,7 @@ proof: none
 | legal-review-table.archive~legal-review-watched-folder.l.table | legal-review-watched-folder.l.table | keep | each folder stays the table's, paused; Restore watches it again | legal-review-table.archive.r.stops-watching-folders | decided | see legal-review-table.archive.r.stops-watching-folders |
 | legal-review-table.archive~legal-review-view.l.table | legal-review-view.l.table | keep | each person's sort, filters, hidden columns, wrap and widths are kept for when the table is back | legal-review-view.r.settings-kept-per-person-per-table | decided | see legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-table.archive~legal-review-instruction.l.table | legal-review-instruction.l.table | keep | every instruction stays, and none can be changed while the table is archived | legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it | decided | see legal-review-table.archive.r.read-only-and-only-owner-and-admins-see-it |
-| legal-review-table.archive~legal-review-reading.l.table | legal-review-reading.l.table | unknown | whether a reading running or waiting on the table stops, finishes or waits for Restore | q.legal-review-reading-when-the-table-is-archived | unknown | see q.legal-review-reading-when-the-table-is-archived |
+| legal-review-table.archive~legal-review-reading.l.table | legal-review-reading.l.table | clear | a reading running or waiting on the table stops as a Stop does, keeping what was read; a waiting one never runs | legal-review-reading.r.archiving-the-table-stops-its-readings | decided | pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)" |
 | legal-review-table.archive~legal-review-chat.l.open-table | legal-review-chat.l.open-table | keep | a chat that has the table open beside it keeps it; for everyone but the owner and Legal Admins its place reads "This review table is archived." | legal-review-table.archive.r.leaves-everyone-else-list-link-place | decided | see legal-review-table.archive.r.leaves-everyone-else-list-link-place |
 | legal-review-table.archive~canvas.l.review-table | canvas.l.review-table | keep | a canvas that holds the table beside a chat keeps it; for everyone but the owner and Legal Admins its place reads "This review table is archived." | legal-review-table.archive.r.leaves-everyone-else-list-link-place | decided | see legal-review-table.archive.r.leaves-everyone-else-list-link-place |
 

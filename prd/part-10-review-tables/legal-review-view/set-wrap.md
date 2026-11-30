@@ -27,8 +27,8 @@ old_ids: []
 ## 1. What it does
 **Wrap text** on the toolbar turns wrapping of answers on or off in the person's own grid: on, every
 answer shows in full; off, a long answer is cut at its last whole word with "…" and shows in full on
-hover. It is kept per person per table. What it is before the first press is
-q.legal-review-view-defaults. Nothing of it is built (`ours: no-code-yet`).
+hover. It is kept per person per table. Before the first press it is off
+(legal-review-view.r.the-plain-view-before-any-change). Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
@@ -111,16 +111,16 @@ and 5).
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-view.set-wrap.k.same-time | same-time | legal-review-view.r.the-latest-change-of-a-setting-holds |
-| legal-review-view.set-wrap.k.copy | copy | q.legal-review-view-on-duplicate |
+| legal-review-view.set-wrap.k.copy | copy | legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
 | legal-review-view.set-wrap.k.outside | outside | n/a: wrapping sends nothing out of the app |
 | legal-review-view.set-wrap.k.who-may | who-may | legal-review-view.set-wrap.r.wrap-is-each-persons-own |
 | legal-review-view.set-wrap.k.server-check | server-check | legal-review-view.set-wrap.r.wrap-is-each-persons-own |
 | legal-review-view.set-wrap.k.time | time | n/a: the setting holds until the person presses Wrap text again |
 | legal-review-view.set-wrap.k.changed-while-open | changed-while-open | legal-review-view.r.the-latest-change-of-a-setting-holds |
-| legal-review-view.set-wrap.k.empty-input | empty-input | q.legal-review-view-defaults |
+| legal-review-view.set-wrap.k.empty-input | empty-input | legal-review-view.r.the-plain-view-before-any-change |
 | legal-review-view.set-wrap.k.deleted-link | deleted-link | n/a: wrap names no column or row; a deleted table takes the view with it (legal-review-view.l.table) |
 | legal-review-view.set-wrap.k.read-cap | read-cap | n/a: it reads only the table it is set on |
-| legal-review-view.set-wrap.k.read-only | read-only | q.legal-review-view-on-an-archived-table |
+| legal-review-view.set-wrap.k.read-only | read-only | legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

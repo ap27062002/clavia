@@ -58,7 +58,7 @@ The server refuses a rename from anyone who may not change columns
 own copy of the columns (legal-review-template.r.what-a-template-keeps).
 
 #### legal-review-column.rename.r.a-taken-or-empty-name · A name the table has, or no name
-**If** the new name is already another column's name in the table (legal-review-column.add.r.a-name-already-in-the-table-is-refused), **then the system shall** save no rename, keep the old name and show legal-review-column.add.t.name-taken; a name left empty keeps the old one (q.legal-review-column-rename-to-nothing).
+**If** the new name is already another column's name in the table (legal-review-column.add.r.a-name-already-in-the-table-is-refused), **then the system shall** save no rename, keep the old name and show legal-review-column.add.t.name-taken; a name left empty keeps the old one (the PM's answer to q.legal-review-column-rename-to-nothing).
 
 ```rule
 id: legal-review-column.rename.r.a-taken-or-empty-name
@@ -67,12 +67,13 @@ uses: [legal-review-column.f.name, legal-review-column.add.t.name-taken, legal-r
 cases: [bad-input, empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-column-rename-to-nothing]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-column.rename.x.two-governing-laws, legal-review-column.rename.x.renewal-date-becomes-end-date]
 sources:
   - pm:request-2026-11-30-review-tables.md "is already a column in this table. Give this one another name."
+  - pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)"
 ```
 
 ## 3. Examples
@@ -123,7 +124,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-review-column.rename~legal-review-column.l.mentions | legal-review-column.l.mentions | keep | each column that mentions the renamed one keeps the mention, which now reads the new name; its answers are not read again | legal-review-column.rename.r.renaming-renames-the-mention | decided | see legal-review-column.rename.r.renaming-renames-the-mention |
-| legal-review-column.rename~legal-review-reading.l.columns | legal-review-reading.l.columns | unknown | a reading that still runs on the column goes on or not | q.legal-review-column-changed-while-read | unknown | see q.legal-review-column-changed-while-read |
+| legal-review-column.rename~legal-review-reading.l.columns | legal-review-reading.l.columns | keep | a reading that still runs on the column: it goes on to its end; the rename changes only the header | legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs | decided | see legal-review-reading.r.a-column-changed-while-read-finishes-then-re-runs |
 
 ## 5. People part way through
 None: a column holds nobody part way through anything, and a reading that waits or runs (legal-review-reading section 4) holds no person; what this action does to a reading that waits or runs is the ripple row on legal-review-reading.l.columns.
@@ -131,7 +132,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.rename.k.same-time | same-time | q.legal-review-table-two-people-change-columns |
+| legal-review-column.rename.k.same-time | same-time | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.rename.k.copy | copy | n/a: a rename copies nothing |
 | legal-review-column.rename.k.outside | outside | n/a: a rename saves inside the app and sends nothing out |
 | legal-review-column.rename.k.who-may | who-may | legal-review-column.rename.r.renaming-renames-the-mention |
@@ -139,7 +140,7 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.rename.k.time | time | n/a: the rename takes effect when saved |
 | legal-review-column.rename.k.empty-input | empty-input | legal-review-column.rename.r.a-taken-or-empty-name |
 | legal-review-column.rename.k.bad-input | bad-input | legal-review-column.rename.r.a-taken-or-empty-name |
-| legal-review-column.rename.k.deleted-link | deleted-link | q.legal-review-table-two-people-change-columns |
+| legal-review-column.rename.k.deleted-link | deleted-link | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.rename.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-column.rename.k.read-cap | read-cap | n/a: a rename reads one table's columns, at most 100 (legal-review-table.r.at-most-100-columns) |
 | legal-review-column.rename.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
@@ -161,6 +162,6 @@ default_if_no_answer: the old name stays, as an empty table name keeps the old o
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: the old name stays, as an empty table name keeps the old one, carried into legal-review-column.rename.r.a-taken-or-empty-name
 ```

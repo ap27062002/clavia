@@ -106,16 +106,17 @@ uses: [legal-review-view.f.filters]
 cases: [changed-while-open]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-view-chat-filter-replaces]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-view.change-from-chat.x.grace-already-filters-to-flagged]
 sources:
   - pm:request-2026-11-30-review-tables.md "Filtered the table to the 7: Notice period is 30 days. Show all 27"
+  - pm:request-2026-11-30-review-tables.md "New one replaces"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-view-chat-filter-replaces: the request gives
-the message, not what happens to rules already set.
+Group 5's answer settles it (q.legal-review-view-chat-filter-replaces): a new filter from the chat replaces the person's rules, as a progress-line
+button's does (legal-review-view.filter.r.the-progress-line-buttons-filter). The request gives the message.
 
 #### legal-review-view.change-from-chat.r.show-only-named-documents-show-only · Show only named documents filters to them
 **When** a person asks to see only named documents ("show only Brightline and Kestrel"), **the system shall** filter their view to those documents' rows and say legal-review-view.change-from-chat.t.filtered-to with Show all and Undo; filter rules they already had are legal-review-view.change-from-chat.r.a-chat-filter-and-the-rules-already-set, and a name not in the table is said by legal-review-chat.say-who-is-not-in-the-table.
@@ -292,8 +293,8 @@ given:
   - Grace's view has one filter rule, Review state is Flagged; 7 of the 27 rows have a Notice period of 30 days
 when: Grace types "show only the ones with 30 days' notice"
 then:
-  - waits on q.legal-review-view-chat-filter-replaces; with the recommended answer her filters hold only Notice period Equals 30, and Undo puts Review state is Flagged back
-  - read back: with the recommended answer, Grace opens the filter builder and sees only the rule Notice period Equals 30
+  - her filters hold only Notice period Equals 30, and Undo puts Review state is Flagged back
+  - read back: Grace opens the filter builder and sees only the rule Notice period Equals 30
 proof: none
 ```
 
@@ -342,7 +343,7 @@ and 5).
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-view.change-from-chat.k.same-time | same-time | legal-review-view.r.the-latest-change-of-a-setting-holds |
-| legal-review-view.change-from-chat.k.copy | copy | q.legal-review-view-on-duplicate |
+| legal-review-view.change-from-chat.k.copy | copy | legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults |
 | legal-review-view.change-from-chat.k.outside | outside | n/a: the view change sends nothing out; Clavia reads the ask as every chat turn does |
 | legal-review-view.change-from-chat.k.who-may | who-may | legal-review-view.change-from-chat.r.everyone-chat-change-only-asker-view |
 | legal-review-view.change-from-chat.k.server-check | server-check | legal-review-view.change-from-chat.r.everyone-chat-change-only-asker-view |
@@ -351,9 +352,9 @@ and 5).
 | legal-review-view.change-from-chat.k.input-while-busy | input-while-busy | conv.review-table-chat.r.one-message-is-answered-at-a-time |
 | legal-review-view.change-from-chat.k.empty-input | empty-input | legal-review-view.change-from-chat.r.an-unknown-column-is-said |
 | legal-review-view.change-from-chat.k.bad-input | bad-input | legal-review-view.change-from-chat.r.sort-sort-column-soonest-first-highest |
-| legal-review-view.change-from-chat.k.deleted-link | deleted-link | q.legal-review-view-a-removed-column |
+| legal-review-view.change-from-chat.k.deleted-link | deleted-link | legal-review-view.r.a-removed-column-leaves-every-view |
 | legal-review-view.change-from-chat.k.read-cap | read-cap | n/a: the sort and filter run over every row of the table, at most 10,000 (legal-review-table.r.at-most-10000-documents), and the counts in the message count them all |
-| legal-review-view.change-from-chat.k.read-only | read-only | q.legal-review-view-on-an-archived-table |
+| legal-review-view.change-from-chat.k.read-only | read-only | legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -378,6 +379,6 @@ default_if_no_answer: it replaces them, and Undo puts the old rules back
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "New one replaces": Hitansh Chandra, 2026-11-30, his answer for group 5 of the open-question groups, given for every question of the group (owner rule: a new filter from a progress-line button or the chat replaces the person's filter rules; the plain view has no wrap, sort, filter or hidden column and standard widths; Clear all empties the builder until Apply; a view is the person's own on any table they can open, archived included); for this question it means the recommended option: it replaces them, and Undo puts the old rules back, carried into legal-review-view.change-from-chat.r.a-chat-filter-and-the-rules-already-set
 ```

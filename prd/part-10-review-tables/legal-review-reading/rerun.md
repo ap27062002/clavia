@@ -171,12 +171,13 @@ uses: [legal-review-row.f.unreadable, legal-review-reading.f.rows, legal-review-
 cases: [deleted-link]
 states: [legal-review-reading.s.running]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-rerun-an-unreadable-row]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.rerun.x.matt-reruns-four-ticked-rows]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Re-run** — this answer only (15.6); not on an unreadable row."
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
 The request keeps the card's Re-run off an unreadable row and gives Upload a better copy to read it
@@ -300,6 +301,6 @@ default_if_no_answer: no: unreadable rows are left out and stay Unreadable; Uplo
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: no: unreadable rows are left out and stay Unreadable; Upload a better copy is the way to read them, carried into legal-review-reading.rerun.r.unreadable-rows-are-left-out
 ```

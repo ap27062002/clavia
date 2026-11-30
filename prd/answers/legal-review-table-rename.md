@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Send (the aria-label), and it is off until there is something to send, and, in a template's chat, while Clavia is still working (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box)" on The ask box (bottom right of the box; in a review table's chat, and on Home for review-table work, the message also starts the review-table flow its words fit (kind.review-table-message, kind.review-home-message)); "Rename, or Enter" on Rename table dialog (ours: the dialog's footer, last); "Undo" on Review table messages (ours: the end of a message that offers it, for 10 seconds; Undo calls the act whose message it ends again, to take it back; a delete has none (legal-review-table.delete.r.there-is-no-undo)); the 6. Column changes: add, rename, remove, move, re-run (and renaming the table) kind on What Clavia does with each kind of message beside a table.
 - **Where the code starts it:** `screen.review-rename-dialog.rename`, `screen.composer.send`.
-- **Its own rules:** 4 (4 decided).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-review-table.l.chat → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -35,7 +35,7 @@ Nothing of it is built (`ours: no-code-yet`).
 #### legal-review-table.rename.r.pencil-beside-table-name-chat-owner · Who renames, and from where
 **The system shall** show the pencil beside the table's name, and act on a rename by chat, only for the table's owner, an Edit person and a Legal Admin, and only while the table is Active.
 - Status: decided.
-- Uses the test [legal-review-table.c.may-rename-duplicate-and-save](../part-10-review-tables/legal-review-table/00-about.md) (may rename, duplicate and save as template): the person is the owner, a Legal Admin or Edit; rename and Save as template also need the table not read only. Whether Duplicate is offered on an archived table is q.legal-review-table-duplicate-an-archived-table
+- Uses the test [legal-review-table.c.may-rename-duplicate-and-save](../part-10-review-tables/legal-review-table/00-about.md) (may rename, duplicate and save as template): the person is the owner, a Legal Admin or Edit; rename and Save as template also need the table not read only, and Duplicate needs it Active: an archived table is restored first (legal-review-table.duplicate.r.an-archived-table-is-restored-first)
 - Uses the test [legal-review-table.c.is-read-only](../part-10-review-tables/legal-review-table/00-about.md) (is read only): the table is Archived (legal-review-table.s.archived). Then nothing in it changes, for the owner and Legal Admins too, until it is restored; reading, opening and exporting still work for them
 - Example legal-review-table.rename.x.nina-has-no-pencil: Given Nina has View on "Supplier renewals"; Omar has Review on it. When each opens the table. Then neither sees the pencil beside the name; a rename call sent for Nina straight to the server is refused, and the name stays "Supplier renewals".
 - Example legal-review-table.rename.x.grace-renames-from-the-pencil: Given "Supplier renewals" is Active; its chat's title is also "Supplier renewals"; Grace has Edit; Nina has View. When Grace presses the pencil, types "Supplier renewals 2027" and presses Enter. Then "Renamed" shows, and the header reads "Supplier renewals 2027"; the chat's title in History is now "Supplier renewals 2027"; Share still lists Nina with View, and the Owner and Status cells do not change; read back: Nina opens Review Tables; the row reads "Supplier renewals 2027".
@@ -48,8 +48,13 @@ Nothing of it is built (`ours: no-code-yet`).
 - Example legal-review-table.rename.x.an-empty-name: Given Grace opens "Rename table" on "Supplier renewals". When she clears the box and presses Rename. Then the table keeps the name "Supplier renewals"; read back: Grace reloads the table; the header still reads "Supplier renewals".
 - Example legal-review-table.rename.x.a-101st-character: Given Grace has typed a name of 100 characters in "Rename table". When she types one more character. Then the box takes no 101st character, and a name of exactly 100 characters saves whole.
 
+#### legal-review-table.rename.r.two-saves-at-once-the-later-wins · Two saves at once: the later one wins, live
+**If** two people rename the table, or press Done in Share, at the same moment, **then the system shall** keep the later save and show it to the other person live, with no refusal.
+- Status: decided.
+- Example legal-review-table.rename.x.grace-and-matt-rename-at-once: Given Grace and Matt both have "Supplier renewals" open, with Edit. When Grace renames it "Renewals 2026" and Matt, a moment later, "Supplier renewals Q1". Then the table is named "Supplier renewals Q1"; Grace sees the name change live, with no error; read back: Grace reloads the list; the table reads "Supplier renewals Q1".
+
 #### legal-review-table.rename.r.table-chat-keeps-own-title-unless · The chat's title follows only when it was the old name
-**When** a table is renamed, **the system shall** change its chat's title to the new name only when that title was the table's old name, and keep any other title as it was.
+**When** a table is renamed, **the system shall** change its chat's title to the new name only when that title was the table's old name, and keep any other title as it was; when the chat's title cannot follow (the chat is gone, or its save fails), the table keeps its new name, the chat its old title, and nothing more is said.
 - Status: decided.
 - Example legal-review-table.rename.x.grace-renames-from-the-pencil: Given "Supplier renewals" is Active; its chat's title is also "Supplier renewals"; Grace has Edit; Nina has View. When Grace presses the pencil, types "Supplier renewals 2027" and presses Enter. Then "Renamed" shows, and the header reads "Supplier renewals 2027"; the chat's title in History is now "Supplier renewals 2027"; Share still lists Nina with View, and the Owner and Status cells do not change; read back: Nina opens Review Tables; the row reads "Supplier renewals 2027".
 - Example legal-review-table.rename.x.chat-keeps-its-title: Given the chat is titled "MSAs renewing in the next 90 days" and holds the table "MSA review". When Grace renames the table to "MSA review Q1". Then the chat keeps the title "MSAs renewing in the next 90 days"; read back: Grace opens History; the chat's title has not changed.
@@ -87,7 +92,7 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [q.legal-review-table-rename-and-the-chat-title-apart](../part-10-review-tables/legal-review-table/rename.md). Open question: A rename saves the table's name, but the chat's title can't follow (the chat is gone, or its save fails). What is left?
+- **call-fails**: [legal-review-table.rename.r.table-chat-keeps-own-title-unless](../part-10-review-tables/legal-review-table/rename.md) · The chat's title follows only when it was the old name (decided).
 - **changed-while-open**: [legal-review-table.r.changes-by-others-show-live](../part-10-review-tables/legal-review-table/00-about.md) · Changes by others show live (decided).
 - **copy**: n/a, a rename copies nothing; a duplicate is named "<name> (copy)" by legal-review-table.duplicate.
 - **deleted-link**: [legal-review-table.r.losing-access-closes-the-table-with-its-message](../part-10-review-tables/legal-review-table/00-about.md) · Losing access closes the table with its message (decided).
@@ -95,8 +100,8 @@ None: no history rule names this action.
 - **locked**: [legal-review-table.rename.x.no-rename-while-archived](../part-10-review-tables/legal-review-table/rename.md). Given Matt owns "Old NDAs", which is Archived. When Matt opens it and looks for the pencil that starts legal-review-table.rename. Then no pencil shows beside the name; asked in the chat to rename it, Clavia says "This table is archived. Restore it to change it.".
 - **numeric-range**: [legal-review-table.rename.x.a-101st-character](../part-10-review-tables/legal-review-table/rename.md). Given Grace has typed a name of 100 characters in "Rename table". When she types one more character. Then the box takes no 101st character, and a name of exactly 100 characters saves whole.
 - **outside**: n/a, a rename sends nothing out of the app.
-- **part-done**: [q.legal-review-table-rename-and-the-chat-title-apart](../part-10-review-tables/legal-review-table/rename.md). Open question: A rename saves the table's name, but the chat's title can't follow (the chat is gone, or its save fails). What is left?
-- **same-time**: [q.legal-review-table-two-saves-at-once](../part-10-review-tables/legal-review-table/rename.md). Open question: Two people rename a table, or press Done in Share, at the same moment. Which change stands?
+- **part-done**: [legal-review-table.rename.r.table-chat-keeps-own-title-unless](../part-10-review-tables/legal-review-table/rename.md) · The chat's title follows only when it was the old name (decided).
+- **same-time**: [legal-review-table.rename.r.two-saves-at-once-the-later-wins](../part-10-review-tables/legal-review-table/rename.md) · Two saves at once: the later one wins, live (decided).
 - **server-check**: [legal-review-table.r.the-server-checks-every-action](../part-10-review-tables/legal-review-table/00-about.md) · The server checks every action (decided).
 - **time**: [legal-review-table.rename.r.rename-by-chat](../part-10-review-tables/legal-review-table/rename.md) · Rename by chat, with Undo (decided).
 - **who-may**: [legal-review-table.rename.r.pencil-beside-table-name-chat-owner](../part-10-review-tables/legal-review-table/rename.md) · Who renames, and from where (decided).
@@ -114,7 +119,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-review-table-rename-and-the-chat-title-apart](../part-10-review-tables/legal-review-table/rename.md) (two-way door, open): A rename saves the table's name, but the chat's title can't follow (the chat is gone, or its save fails). What is left? If no answer: the table keeps its new name and the chat its old title, and nothing more is said.
-- [q.legal-review-table-two-saves-at-once](../part-10-review-tables/legal-review-table/rename.md) (two-way door, open): Two people rename a table, or press Done in Share, at the same moment. Which change stands? If no answer: the later save wins, and the other person sees it live.
+- [q.legal-review-table-rename-and-the-chat-title-apart](../part-10-review-tables/legal-review-table/rename.md) (two-way door, answered): A rename saves the table's name, but the chat's title can't follow (the chat is gone, or its save fails). What is left? If no answer: the table keeps its new name and the chat its old title, and nothing more is said.
+- [q.legal-review-table-two-saves-at-once](../part-10-review-tables/legal-review-table/rename.md) (two-way door, answered): Two people rename a table, or press Done in Share, at the same moment. Which change stands? If no answer: the later save wins, and the other person sees it live.
 
 See also: [the legal-review-table page](../part-10-review-tables/legal-review-table/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

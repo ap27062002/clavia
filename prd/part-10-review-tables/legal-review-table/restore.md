@@ -160,7 +160,7 @@ proof: none
 | legal-review-table.restore.k.time | time | n/a: a restore takes effect at once and its message has no Undo |
 | legal-review-table.restore.k.changed-while-open | changed-while-open | legal-review-table.restore.r.only-an-archived-table-is-restored |
 | legal-review-table.restore.k.empty-input | empty-input | n/a: Restore takes no input; it acts on the one table whose row ⋯ or note it is on |
-| legal-review-table.restore.k.deleted-link | deleted-link | q.legal-review-watched-folder-the-folder-is-gone |
+| legal-review-table.restore.k.deleted-link | deleted-link | legal-review-watched-folder.r.a-gone-folder-changes-nothing |
 | legal-review-table.restore.k.part-done | part-done | q.legal-review-table-status-and-folders-apart |
 | legal-review-table.restore.k.call-fails | call-fails | q.legal-review-table-status-and-folders-apart |
 
@@ -170,6 +170,6 @@ proof: none
 | legal-review-table.restore.t.restored | screen.review-tables-list.row-restore | <name> is restored. | the table is Active again for everyone on it, with their roles, and its folders are watched again; the same words follow Restore on the archived note (screen.review-table.archived-restore); no Undo | legal-review-table.restore.r.table-active-again-everyone-gets-role | n/a: no code yet |
 
 ## 8. Open questions
-None of its own: what a reading does across an archive and a restore is
-q.legal-review-reading-when-the-table-is-archived, and a status saved apart from its folders is
-q.legal-review-table-status-and-folders-apart, both asked once on the pages that hold them.
+None of its own: a status saved apart from its folders is q.legal-review-table-status-and-folders-apart, asked once
+on the page that holds it. An archive stops a reading of the table, keeping what was read
+(legal-review-reading.r.archiving-the-table-stops-its-readings); Restore starts none by itself.

@@ -15,9 +15,9 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Google Drive; with no company connection the item is off, reading Connect Google Drive in Settings, its hover saying the platform team connects it until Settings can" on Add files menu (ours: the Add files menu, fourth); "SharePoint; with no company connection the item is off, reading Connect SharePoint in Settings, its hover saying the platform team connects it until Settings can" on Add files menu (ours: the Add files menu, third); the Google Drive — files or a folder picked in Google Drive's own picker, through the company's connection; a folder adds every PDF, DOC and DOCX in it and is watched. The file is kept in the table only kind on Where a review-table document came from; the SharePoint — files or a folder picked in SharePoint's own picker, through the company's connection; a folder adds every PDF, DOC and DOCX in it and is watched. The file is kept in the table only kind on Where a review-table document came from; Google Drive picker (outside); SharePoint picker (outside).
 - **Where the code starts it:** `screen.review-add-files-menu.sharepoint`, `screen.review-add-files-menu.google-drive`.
-- **Its own rules:** 8 (5 decided, 3 unknown).
-- **Linked things it reaches:** 5 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.added-by → keep; legal-review-row.l.table → keep; legal-review-row.l.watched-folder → keep; legal-review-watched-folder.l.table → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Its own rules:** 8 (7 decided, 1 unknown).
+- **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
+- **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.table → keep; legal-review-row.l.watched-folder → keep; legal-review-watched-folder.l.table → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -52,13 +52,13 @@ the item shows, off. Nothing of it is built (`ours: no-code-yet`).
 - Example legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals-folder: Given Google Drive is connected; the folder "Commercial / Renewals 2027" holds 12 PDFs, 3 DOCX, 2 spreadsheets and a subfolder "Old" with 4 PDFs. When Grace picks Add files › Google Drive and picks the folder. Then 15 rows are made; the spreadsheets and the subfolder's files are not added, and Grace is told 2 files were left out; the table now watches "Commercial / Renewals 2027"; read back: next morning a new PDF is put in the folder, and Grace's list shows "1 new" beside the table's name.
 
 #### legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out · A folder's other files are left out, and the person is told
-**When** a picked folder also holds files that are not PDF, DOC or DOCX, **the system shall** leave them out and say how many were left out.
-- Status: unknown; open: q.legal-review-row-folder-other-files.
+**When** a picked folder also holds files that are not PDF, DOC or DOCX, **the system shall** leave them out and say how many were left out, as on Home; and when the folder holds no PDF, DOC or DOCX file at all, say No PDF, DOC or DOCX files in this folder. and add and watch nothing.
+- Status: decided.
 - Example legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals-folder: Given Google Drive is connected; the folder "Commercial / Renewals 2027" holds 12 PDFs, 3 DOCX, 2 spreadsheets and a subfolder "Old" with 4 PDFs. When Grace picks Add files › Google Drive and picks the folder. Then 15 rows are made; the spreadsheets and the subfolder's files are not added, and Grace is told 2 files were left out; the table now watches "Commercial / Renewals 2027"; read back: next morning a new PDF is put in the folder, and Grace's list shows "1 new" beside the table's name.
 
 #### legal-review-row.add-from-a-folder-service.r.what-a-folder-holds · Which files of a folder are its files
 **When** a folder is picked, **the system shall** take as its files only the files directly in it, not those in its subfolders.
-- Status: unknown; open: q.legal-review-row-folder-subfolders.
+- Status: decided.
 - Example legal-review-row.add-from-a-folder-service.x.grace-picks-the-renewals-folder: Given Google Drive is connected; the folder "Commercial / Renewals 2027" holds 12 PDFs, 3 DOCX, 2 spreadsheets and a subfolder "Old" with 4 PDFs. When Grace picks Add files › Google Drive and picks the folder. Then 15 rows are made; the spreadsheets and the subfolder's files are not added, and Grace is told 2 files were left out; the table now watches "Commercial / Renewals 2027"; read back: next morning a new PDF is put in the folder, and Grace's list shows "1 new" beside the table's name.
 
 #### legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off · With no company connection, the item shows off
@@ -83,8 +83,6 @@ the item shows, off. Nothing of it is built (`ours: no-code-yet`).
 
 - **legal-review-reading.l.rows** (legal-review-reading → legal-review-row): **keep**. A reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it.
   - Rule [legal-review-row.add-as-rows.r.every-existing-column-read-new-rows](../part-10-review-tables/legal-review-row/add-as-rows.md) (decided): **When** rows are added to a table that has columns, **the system shall** start one reading of every column for the new rows only (legal-review-reading.start), show their cells as being read, and leave every answer already in the table as it is.
-- **legal-review-row.l.added-by** (legal-review-row → n/a: a platform user of the tenant, which is not a record of this app and has no page): **keep**. The person's user record is not touched; the rows keep their id as who added them.
-  - Rule [legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · SharePoint and Google Drive open their own picker (its words are above).
 - **legal-review-row.l.table** (legal-review-row → legal-review-table): **keep**. The table gains rows at its end; its other rows, columns and people stay.
   - Rule [legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · SharePoint and Google Drive open their own picker (its words are above).
 - **legal-review-row.l.watched-folder** (legal-review-row → legal-review-watched-folder): **keep**. Each row from a picked folder points at that folder's watched-folder record, made with it.
@@ -115,11 +113,11 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **bad-input**: [legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · A folder's other files are left out, and the person is told (unknown; open: q.legal-review-row-folder-other-files).
+- **bad-input**: [legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · A folder's other files are left out, and the person is told (decided).
 - **call-fails**: [legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · A fetch that fails part way adds none (unknown; open: q.legal-review-row-folder-fetch-fails-part-way).
-- **copy**: n/a, a row is copied only by legal-review-table.duplicate; whether its watched folder goes with it is q.legal-review-watched-folder-on-duplicate.
-- **deleted-link**: [q.legal-review-watched-folder-the-folder-is-gone](../part-10-review-tables/legal-review-watched-folder/00-about.md). Open question: A watched folder is deleted in SharePoint or Google Drive, or the company connection loses access to it. What does the table do?
-- **empty-input**: [q.legal-review-row-folder-other-files](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md). Open question: A picked folder holds files that are not PDF, DOC or DOCX (or none at all that are). What is the person told?
+- **copy**: n/a, a row is copied only by legal-review-table.duplicate; its watched folder goes with it (legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders).
+- **deleted-link**: [legal-review-watched-folder.r.a-gone-folder-changes-nothing](../part-10-review-tables/legal-review-watched-folder/00-about.md) · A folder that is gone changes nothing already in the table (decided).
+- **empty-input**: [legal-review-row.add-from-a-folder-service.r.a-folders-other-files-are-left-out](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · A folder's other files are left out, and the person is told (decided).
 - **input-while-busy**: [q.legal-review-row-folder-fetch-fails-part-way](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md). Open question: Fetching picked SharePoint or Google Drive files fails part way, or its answer is lost. What does the table keep, and what does the screen show while the files come?
 - **lands-where**: [legal-review-row.add-as-rows.r.documents-become-rows-end-table](../part-10-review-tables/legal-review-row/add-as-rows.md) · The documents become rows at the end of the table (decided).
 - **lost-answer**: [legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · A fetch that fails part way adds none (unknown; open: q.legal-review-row-folder-fetch-fails-part-way).
@@ -129,7 +127,7 @@ None: no history rule names this action.
 - **outside-value**: [legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · The picker shows only what the person may read there (decided).
 - **part-done**: [legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · A fetch that fails part way adds none (unknown; open: q.legal-review-row-folder-fetch-fails-part-way).
 - **read-cap**: [legal-review-table.r.at-most-10000-documents](../part-10-review-tables/legal-review-table/00-about.md) · At most 10,000 documents in a table (decided).
-- **same-time**: [q.legal-review-watched-folder-picked-twice](../part-10-review-tables/legal-review-watched-folder/00-about.md). Open question: The same SharePoint or Google Drive folder is picked again for a table that already watches it. Is it watched twice?
+- **same-time**: [legal-review-watched-folder.r.a-folder-picked-again-is-watched-once](../part-10-review-tables/legal-review-watched-folder/00-about.md) · A folder picked again stays one watched folder (decided).
 - **server-check**: [legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) · Only the owner, Edit and Legal Admins pick from SharePoint or Google Drive (decided).
 - **time**: n/a, the files are fetched when picked; the folder is watched from then on, while the table is Active (legal-review-watched-folder.r.archived-tables-stop-watching).
 - **too-many**: [legal-review-table.r.at-most-10000-documents](../part-10-review-tables/legal-review-table/00-about.md) · At most 10,000 documents in a table (decided).
@@ -144,18 +142,18 @@ None: no history rule names this action.
 
 - [legal-review-row.add-as-rows.r.every-existing-column-read-new-rows](../part-10-review-tables/legal-review-row/add-as-rows.md) · Every existing column is read for the new rows only (decided).
 - [legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified](../part-10-review-tables/legal-review-row/add-as-rows.md) · New rows start Not yet verified, with no assignee (decided).
+- [legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders](../part-10-review-tables/legal-review-table/duplicate.md) · The copy keeps the templates used and watches the same folders (decided).
+- [legal-review-watched-folder.r.a-gone-folder-changes-nothing](../part-10-review-tables/legal-review-watched-folder/00-about.md) · A folder that is gone changes nothing already in the table (decided).
 - [legal-review-row.add-as-rows.r.documents-become-rows-end-table](../part-10-review-tables/legal-review-row/add-as-rows.md) · The documents become rows at the end of the table (decided).
 - [legal-review-table.r.at-most-10000-documents](../part-10-review-tables/legal-review-table/00-about.md) · At most 10,000 documents in a table (decided).
+- [legal-review-watched-folder.r.a-folder-picked-again-is-watched-once](../part-10-review-tables/legal-review-watched-folder/00-about.md) · A folder picked again stays one watched folder (decided).
 - [legal-review-watched-folder.r.archived-tables-stop-watching](../part-10-review-tables/legal-review-watched-folder/00-about.md) · Archived tables stop watching; Restore starts again (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-review-row-folder-service-whose-access](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) (one-way door, answered): The pickers work through the company's one connection. Does a person see every file the company connection may read, or only the files they may read themselves in SharePoint or Google Drive? If no answer: wait.
 - [q.legal-review-row-folder-fetch-fails-part-way](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) (two-way door, open): Fetching picked SharePoint or Google Drive files fails part way, or its answer is lost. What does the table keep, and what does the screen show while the files come? If no answer: nothing: no row and no watched folder until every file is fetched; while fetching, Add files is off and the grid says it is fetching N files.
-- [q.legal-review-row-folder-other-files](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) (two-way door, open): A picked folder holds files that are not PDF, DOC or DOCX (or none at all that are). What is the person told? If no answer: the others are left out and Clavia says how many, as on Home; a folder with none says No PDF, DOC or DOCX files in this folder. and adds and watches nothing.
-- [q.legal-review-row-folder-subfolders](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) (two-way door, open): A picked folder has subfolders. Are their files added and watched too? If no answer: no: only the files directly in the folder.
-- [q.legal-review-watched-folder-on-duplicate](../part-10-review-tables/legal-review-watched-folder/00-about.md) (two-way door, open): A table that watches folders is duplicated. Does the copy watch the same folders? If no answer: yes: the copy watches the same folders, its rows keep their folder, and its marks start at zero.
-- [q.legal-review-watched-folder-picked-twice](../part-10-review-tables/legal-review-watched-folder/00-about.md) (two-way door, open): The same SharePoint or Google Drive folder is picked again for a table that already watches it. Is it watched twice? If no answer: no: it stays one watched folder; its files are added again as rows, as the same file twice is.
-- [q.legal-review-watched-folder-the-folder-is-gone](../part-10-review-tables/legal-review-watched-folder/00-about.md) (two-way door, open): A watched folder is deleted in SharePoint or Google Drive, or the company connection loses access to it. What does the table do? If no answer: nothing changes in the table; each of its rows reads No longer in the folder, and nothing new is counted.
+- [q.legal-review-row-folder-other-files](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) (two-way door, answered): A picked folder holds files that are not PDF, DOC or DOCX (or none at all that are). What is the person told? If no answer: the others are left out and Clavia says how many, as on Home; a folder with none says No PDF, DOC or DOCX files in this folder. and adds and watches nothing.
+- [q.legal-review-row-folder-subfolders](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) (two-way door, answered): A picked folder has subfolders. Are their files added and watched too? If no answer: no: only the files directly in the folder.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

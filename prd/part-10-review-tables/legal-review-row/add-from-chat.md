@@ -8,14 +8,14 @@ feature: feat.review-table-chat-changes.scope.add-documents
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.composer.send, screen.question-card.option]
 started_by: []
-touches: [legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-row.l.added-by, legal-review-reading.l.rows]
-writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.repository-document, legal-review-row.f.position, legal-review-row.f.added-on, legal-review-row.f.added-by]
+touches: [legal-review-row.l.table, legal-review-row.l.repository-document, legal-review-reading.l.rows]
+writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.repository-document, legal-review-row.f.position]
 writes_history: []
 edits_kinds: []
 reads: [legal-review-table, legal-review-chat, legal-repository-document]
 ours: no-code-yet
 status: draft
-old_ids: []
+old_ids: [legal-review-row.add-from-chat.r.a-named-folder-is-checked-and-only-matches-added -> legal-review-row.add-from-chat.r.a-named-folder-is-matched-by-file-names, legal-review-row.add-from-chat.r.a-named-folder-is-watched -> legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched]
 ---
 
 # Add documents to a review table by asking Clavia in its chat
@@ -80,7 +80,7 @@ As with every add, the rows are nobody's to review yet
 (legal-review-row.add-as-rows.r.only-pdf-doc-and-docx).
 
 #### legal-review-row.add-from-chat.r.cancel-adds-nothing · Cancel adds nothing
-**When** the person picks Cancel on the confirm card, **the system shall** add nothing and leave the table as it was.
+**When** the person picks Cancel on the confirm card, **the system shall** add nothing, leave the table as it was, and say Cancelled. No documents were added.
 
 ```rule
 id: legal-review-row.add-from-chat.r.cancel-adds-nothing
@@ -89,12 +89,13 @@ uses: [legal-review-row.f.table]
 cases: [confirm-first]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-add-from-chat-cancel-words]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.add-from-chat.x.matt-cancels]
 sources:
   - pm:request-2026-11-30-review-tables.md "— **Add N documents** (Recommended) · **Cancel**."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 That Cancel adds nothing is the card's own; what Clavia says after it is the question.
@@ -158,11 +159,11 @@ sources:
 
 Not now adds nothing.
 
-#### legal-review-row.add-from-chat.r.a-named-folder-is-checked-and-only-matches-added · A named SharePoint or Google Drive folder is checked, and only the matches are added
-**When** the words name a SharePoint or Google Drive folder, **the system shall** open it through the company connection, say "I found the folder. Its N documents will be checked, and only those that match will be kept.", list only the matching documents on the card, and on Add N documents add them; whether the table then watches the folder is legal-review-row.add-from-chat.r.a-named-folder-is-watched.
+#### legal-review-row.add-from-chat.r.a-named-folder-is-matched-by-file-names · A named SharePoint or Google Drive folder is matched by file names only
+**When** the words name a SharePoint or Google Drive folder, **the system shall** find it by its name through the company connection, say "I found the folder. Its N documents will be checked, and only those that match will be kept.", match its files to the words by their file names only, never by what the files hold, list only the files whose names match on the card, and on Add N documents add them; when the words ask for the whole folder, every PDF, DOC and DOCX in it is listed.
 
 ```rule
-id: legal-review-row.add-from-chat.r.a-named-folder-is-checked-and-only-matches-added
+id: legal-review-row.add-from-chat.r.a-named-folder-is-matched-by-file-names
 ears: event
 uses: [legal-review-watched-folder.f.folder, dec.2026-11-12.one-company-connection]
 cases: [outside]
@@ -171,34 +172,38 @@ level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-review-row.add-from-chat.x.the-renewals-folder]
+examples: [legal-review-row.add-from-chat.x.the-renewals-folder, legal-review-row.add-from-chat.x.the-whole-renewals-folder]
 sources:
   - pm:request-2026-11-30-review-tables.md "I found the folder. Its N documents will be checked, and only those that match will be kept."
   - pm:request-2026-11-30-review-tables.md "add the order forms in the Renewals folder on Google Drive"
+  - pm:request-2026-11-30-review-tables.md "So basically for Google Drive and Sharepoint, the only way to match user queries is via the name f the file and  folders, so agent should fetch via that only. Only in case of folders bought in, we should watch that folder for ny new updates / changes in the folder"
+  - pm:request-2026-11-30-review-tables.md "folder match = SharePoint/Drive matched by file and folder names only; a folder is watched only when the whole folder is brought in"
 ```
 
-#### legal-review-row.add-from-chat.r.a-named-folder-is-watched · A folder named in the chat is then watched
-**When** documents are added from a SharePoint or Google Drive folder named in the chat (legal-review-row.add-from-chat.r.a-named-folder-is-checked-and-only-matches-added), **the system shall** watch the folder as a picked folder is watched (legal-review-watched-folder.r.documents-added-sharepoint-google-drive-folder).
+The request's line says the folder's documents "will be checked"; the PM's answer makes that check a match of
+file and folder names only, so no file in SharePoint or Google Drive is read to choose it (only rows are read, once
+added). The words of the line stay as the request has them.
+
+#### legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched · A folder brought in whole is watched; files brought in by name are not
+**When** a table takes rows from a folder that was named in words, at its start or in its chat (legal-review-row.add-from-chat.r.a-named-folder-is-matched-by-file-names), **the system shall** watch that folder, as a picked folder is watched, (legal-review-watched-folder.r.documents-added-sharepoint-google-drive-folder) only when the whole folder was brought in; when only the files whose names matched were added, the folder is not watched and those rows are plain rows.
 
 ```rule
-id: legal-review-row.add-from-chat.r.a-named-folder-is-watched
+id: legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched
 ears: event
 uses: [legal-review-watched-folder.f.folder, legal-review-row.f.watched-folder]
 cases: [outside]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-table-search-folder-is-watched]
-examples: [legal-review-row.add-from-chat.x.the-renewals-folder]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-row.add-from-chat.x.the-renewals-folder, legal-review-row.add-from-chat.x.the-whole-renewals-folder]
 sources:
-  - pm:request-2026-11-30-review-tables.md "I found the folder. Its N documents will be checked, and only those that match will be kept."
+  - pm:request-2026-11-30-review-tables.md "So basically for Google Drive and Sharepoint, the only way to match user queries is via the name f the file and  folders, so agent should fetch via that only. Only in case of folders bought in, we should watch that folder for ny new updates / changes in the folder"
+  - pm:request-2026-11-30-review-tables.md "folder match = SharePoint/Drive matched by file and folder names only; a folder is watched only when the whole folder is brought in"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-table-search-folder-is-watched, the one question for a folder named in words, at a
-table's start (legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order) or in a table's
-chat. The request says a table remembers every folder documents were added from; it does not say whether a folder
-whose files were added only in part, by a match, counts.
+The same holds for a folder named at a table's start (legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order).
 
 ## 3. Examples
 
@@ -276,17 +281,31 @@ proof: none
 
 ```example
 id: legal-review-row.add-from-chat.x.the-renewals-folder
-rules: [legal-review-row.add-from-chat.r.a-named-folder-is-checked-and-only-matches-added, legal-review-row.add-from-chat.r.a-named-folder-is-watched]
+rules: [legal-review-row.add-from-chat.r.a-named-folder-is-matched-by-file-names, legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched]
 case: outside
 states: []
 given:
-  - Google Drive is connected; its folder "Renewals" holds 40 files, 12 of them order forms
+  - Google Drive is connected; its folder "Renewals" holds 40 files, 12 of them with "Order form" in their file names
 when: Grace types "add the order forms in the Renewals folder on Google Drive" and picks Add 12 documents
 then:
   - Clavia first says "I found the folder. Its 40 documents will be checked, and only those that match will be kept."
-  - 12 rows are added and read
-  - read back: Grace reopens the table and has the 12 order form rows
-  - whether a new file put in the folder later shows as N new waits on q.legal-review-table-search-folder-is-watched; with the recommended answer, the folder is watched and it does
+  - the card lists the 12 files whose names match; no file is opened to choose them
+  - 12 rows are added and read; the folder is not watched, as only some of its files were brought in
+  - read back: Grace reopens the table and has the 12 order form rows; a new file put in the folder later shows no N new
+proof: none
+```
+
+```example
+id: legal-review-row.add-from-chat.x.the-whole-renewals-folder
+rules: [legal-review-row.add-from-chat.r.a-named-folder-is-matched-by-file-names, legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched]
+case: outside
+states: []
+given:
+  - Google Drive is connected; its folder "Renewals" holds 40 PDFs
+when: Grace types "add the whole Renewals folder on Google Drive" and picks Add 40 documents
+then:
+  - 40 rows are added and read, and the table watches "Renewals"
+  - read back: a new PDF is put in the folder; the table shows 1 new
 proof: none
 ```
 
@@ -295,7 +314,6 @@ proof: none
 |---|---|---|---|---|---|---|
 | legal-review-row.add-from-chat~legal-review-row.l.table | legal-review-row.l.table | keep | the table open beside the chat gains rows at its end; nothing else of it changes | legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them | decided | see legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-chat~legal-review-row.l.repository-document | legal-review-row.l.repository-document | keep | each Repository document found is read where it is and not changed | legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them | decided | see legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
-| legal-review-row.add-from-chat~legal-review-row.l.added-by | legal-review-row.l.added-by | keep | the asker's user record is not touched; the rows keep their id as who added them | legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them | decided | see legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-chat~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows | decided | see legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
 
 ## 5. People part way through
@@ -345,6 +363,6 @@ default_if_no_answer: Cancelled. No documents were added.
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: Cancelled. No documents were added., carried into legal-review-row.add-from-chat.r.cancel-adds-nothing
 ```

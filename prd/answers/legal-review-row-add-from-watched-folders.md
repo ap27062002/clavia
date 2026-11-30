@@ -15,9 +15,9 @@ Each line names where its words come from. The action's own page is [part-10-rev
 - **Who may:** Legal admin (`actor.legal-admin`), Lawyer (`actor.lawyer`).
 - **Started from:** "Add and read them, in N new files in the folders this table uses." on The review table (ours: the watched-folder bar above the grid); the Google Drive — files or a folder picked in Google Drive's own picker, through the company's connection; a folder adds every PDF, DOC and DOCX in it and is watched. The file is kept in the table only kind on Where a review-table document came from; the SharePoint — files or a folder picked in SharePoint's own picker, through the company's connection; a folder adds every PDF, DOC and DOCX in it and is watched. The file is kept in the table only kind on Where a review-table document came from.
 - **Where the code starts it:** `screen.review-table.watched-bar-add`.
-- **Its own rules:** 4 (2 decided, 2 unknown).
-- **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.added-by → keep; legal-review-row.l.table → keep; legal-review-row.l.watched-folder → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Its own rules:** 4 (3 decided, 1 unknown).
+- **Linked things it reaches:** 3 rows. **People part way through:** 1 rows.
+- **At a glance:** legal-review-reading.l.rows → keep; legal-review-row.l.table → keep; legal-review-row.l.watched-folder → keep; people in legal-review-row.s.assigned → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -48,7 +48,7 @@ column is read for them only, and the "N new" mark goes. Nothing is added by its
 
 #### legal-review-row.add-from-watched-folders.r.a-new-file-gone-is-left-out · A new file gone from the folder by the time of the click is left out
 **If** a file counted as new has left its folder, or can no longer be read, when Add and read them is pressed, **then the system shall** add the other new files and leave that one out, with no row for it.
-- Status: unknown; open: q.legal-review-row-a-new-file-gone-before-the-add.
+- Status: decided.
 - Example legal-review-row.add-from-watched-folders.x.one-file-was-taken-out: Given the bar says 3 new files; someone then deletes one of them from SharePoint. When Matt presses Add and read them. Then 2 rows are made; the deleted file has none; read back: Grace reopens the table and has the 2 new rows, and no N new mark.
 
 #### legal-review-row.add-from-watched-folders.r.two-presses-add-each-file-once · Two presses at once add each new file once
@@ -61,8 +61,6 @@ column is read for them only, and the "N new" mark goes. Nothing is added by its
 ### Links this action changes
 
 - **legal-review-reading.l.rows** (legal-review-reading → legal-review-row): **keep**. A reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it.
-  - Rule [legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) · Add and read them adds the new files and reads every column for them (its words are above).
-- **legal-review-row.l.added-by** (legal-review-row → n/a: a platform user of the tenant, which is not a record of this app and has no page): **keep**. The person's user record is not touched; the rows keep their id as who added them.
   - Rule [legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) · Add and read them adds the new files and reads every column for them (its words are above).
 - **legal-review-row.l.table** (legal-review-row → legal-review-table): **keep**. The table gains rows at its end; its other rows, columns and people stay.
   - Rule [legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) · Add and read them adds the new files and reads every column for them (its words are above).
@@ -93,8 +91,8 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [q.legal-review-row-folder-fetch-fails-part-way](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md). Open question: Fetching picked SharePoint or Google Drive files fails part way, or its answer is lost. What does the table keep, and what does the screen show while the files come?
-- **copy**: n/a, the rows it makes are copied only by legal-review-table.duplicate; whether the folder goes too is q.legal-review-watched-folder-on-duplicate.
-- **deleted-link**: [legal-review-row.add-from-watched-folders.r.a-new-file-gone-is-left-out](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) · A new file gone from the folder by the time of the click is left out (unknown; open: q.legal-review-row-a-new-file-gone-before-the-add).
+- **copy**: n/a, the rows it makes are copied only by legal-review-table.duplicate; the copy watches the same folder and its rows keep it (legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders).
+- **deleted-link**: [legal-review-row.add-from-watched-folders.r.a-new-file-gone-is-left-out](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) · A new file gone from the folder by the time of the click is left out (decided).
 - **empty-input**: n/a, the bar and its Add and read them show only while a watched folder has new files (legal-review-watched-folder.r.the-bar-words).
 - **input-while-busy**: [legal-review-row.add-from-watched-folders.r.two-presses-add-each-file-once](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) · Two presses at once add each new file once (unknown; open: q.legal-review-row-add-and-read-them-twice).
 - **lands-where**: [legal-review-row.add-as-rows.r.documents-become-rows-end-table](../part-10-review-tables/legal-review-row/add-as-rows.md) · The documents become rows at the end of the table (decided).
@@ -118,6 +116,7 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified](../part-10-review-tables/legal-review-row/add-as-rows.md) · New rows start Not yet verified, with no assignee (decided).
+- [legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders](../part-10-review-tables/legal-review-table/duplicate.md) · The copy keeps the templates used and watches the same folders (decided).
 - [legal-review-watched-folder.r.the-bar-words](../part-10-review-tables/legal-review-watched-folder/00-about.md) · The bar's words and buttons (decided).
 - [legal-review-row.add-as-rows.r.documents-become-rows-end-table](../part-10-review-tables/legal-review-row/add-as-rows.md) · The documents become rows at the end of the table (decided).
 - [legal-review-table.r.at-most-10000-documents](../part-10-review-tables/legal-review-table/00-about.md) · At most 10,000 documents in a table (decided).
@@ -126,9 +125,8 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.legal-review-row-a-new-file-gone-before-the-add](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) (two-way door, open): A file counted as new leaves its watched folder (or can no longer be read) before Add and read them is pressed. What happens? If no answer: the other new files are added; that one is left out with no word, and the count goes.
+- [q.legal-review-row-a-new-file-gone-before-the-add](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) (two-way door, answered): A file counted as new leaves its watched folder (or can no longer be read) before Add and read them is pressed. What happens? If no answer: the other new files are added; that one is left out with no word, and the count goes.
 - [q.legal-review-row-add-and-read-them-twice](../part-10-review-tables/legal-review-row/add-from-watched-folders.md) (two-way door, open): Two people press Add and read them at once (or one presses twice before the rows show). Are the new files added once? If no answer: yes: each new file is added once; the later press is told there is nothing new to add.
 - [q.legal-review-row-folder-fetch-fails-part-way](../part-10-review-tables/legal-review-row/add-from-a-folder-service.md) (two-way door, open): Fetching picked SharePoint or Google Drive files fails part way, or its answer is lost. What does the table keep, and what does the screen show while the files come? If no answer: nothing: no row and no watched folder until every file is fetched; while fetching, Add files is off and the grid says it is fetching N files.
-- [q.legal-review-watched-folder-on-duplicate](../part-10-review-tables/legal-review-watched-folder/00-about.md) (two-way door, open): A table that watches folders is duplicated. Does the copy watch the same folders? If no answer: yes: the copy watches the same folders, its rows keep their folder, and its marks start at zero.
 
 See also: [the legal-review-row page](../part-10-review-tables/legal-review-row/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

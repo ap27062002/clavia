@@ -150,7 +150,7 @@ sources:
 ```rule
 id: legal-review-row.assign.r.who-the-menu-lists
 ears: ubiquitous
-uses: [legal-review-table.f.people, legal-review-row.f.assignee, legal-review-table.r.only-legal-people-and-teams-can-be-added]
+uses: [legal-review-table.f.people, legal-review-row.f.assignee, legal-review-table.r.only-legal-people-can-be-added]
 cases: [who-may]
 states: []
 status: decided
@@ -222,7 +222,7 @@ sources:
 The History line keeps the person by id, for as long as the answer (dec.2026-11-30.answer-history-lives-as-long-as-the-answer).
 
 #### legal-review-row.assign.r.undo-gives-the-rows-back · Undo gives the rows back to who had them
-**When** the person presses Undo on an assign's message within its 10 seconds, **the system shall** give each row back to the assignee it had before, or none, take back the Review the assign gave, and write that in each answer's History.
+**When** the person presses Undo on an assign's message within its 10 seconds, **the system shall** give each row back to the assignee it had before, or none, take back the Review the assign gave, and write that in each answer's History; the notice and the email already sent stay sent.
 
 ```rule
 id: legal-review-row.assign.r.undo-gives-the-rows-back
@@ -231,12 +231,13 @@ uses: [legal-review-row.f.assignee, legal-review-table.f.people, legal-review-ta
 cases: [time]
 states: [legal-review-row.s.assigned]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-assign-undo]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.assign.x.grace-undoes]
 sources:
   - pm:request-2026-11-30-review-tables.md "All with Undo."
+  - pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)"
 ```
 
 #### legal-review-row.assign.r.two-assigns-at-once · Two assigns of one row at once: the later wins
@@ -267,19 +268,20 @@ uses: [legal-review-row.f.assignee, legal-review-table.r.non-legal-people-never-
 cases: [deleted-link, role-changed]
 states: [legal-review-row.s.assigned]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-assignee-loses-access]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.assign.x.lena-moves-to-finance, legal-review-row.assign.x.omar-loses-edit]
 sources:
   - pm:request-2026-11-30-review-tables.md "Non-legal people never see the nav item or any table."
   - pm:request-2026-11-30-review-tables.md "It can be anyone on the table except View: the owner, an Edit person, a Legal Admin, or a Review person."
   - pm:request-2026-11-30-review-tables.md "Removing a Review person from the table (25.3) unassigns their rows."
+  - pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-row-assignee-loses-access. The request unassigns
-rows only when a Review person is removed, though any person on the table but View may hold rows; it does not say
-what an Edit person's or a Legal Admin's rows do when they lose the table.
+Group 8's answer settles it (q.legal-review-row-assignee-loses-access):
+a person keeps only what their role allows. The request unassigns rows only when a Review person is removed, though
+any person on the table but View may hold rows; the same follows for an Edit person or a Legal Admin who loses the table.
 
 ## 3. Examples
 
@@ -395,7 +397,7 @@ given:
 when: Grace next opens the table
 then:
   - Lena's list has no Review Tables item (legal-review-table.r.non-legal-people-never-see-a-table)
-  - what rows 8 and 9 show waits on q.legal-review-row-assignee-loses-access; with the recommended answer, they have no assignee and Lena is no longer on the table
+  - rows 8 and 9 have no assignee and Lena is no longer on the table
 proof: none
 ```
 
@@ -409,7 +411,7 @@ given:
 when: Grace removes his access in Share and presses Done
 then:
   - the table leaves Omar's list at once (legal-review-table.share.r.removing-person-takes-table-off-list)
-  - what his 6 rows show waits on q.legal-review-row-assignee-loses-access; with the recommended answer, they have no assignee, Assign's menu ticks nobody for them, and his edits and comments stay
+  - his 6 rows have no assignee, Assign's menu ticks nobody for them, and his edits and comments stay
 proof: none
 ```
 
@@ -477,8 +479,8 @@ default_if_no_answer: their rows are unassigned and they leave the table
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 8 of the open-question groups, given for every question of the group (owner rule: a person keeps only what their role allows: losing Review or the table unassigns their rows; Undo puts back exactly what the act did; anyone who may run a thing may stop it; a Review person reads what everyone may read and changes only their own rows); for this question it means the recommended option: their rows are unassigned and they leave the table, carried into legal-review-row.assign.r.an-assignee-who-loses-the-table
 ```
 
 ```question
@@ -491,8 +493,8 @@ default_if_no_answer: the rows go back to who had them, the Review given is take
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Only what the role allows (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 8 of the open-question groups, given for every question of the group (owner rule: a person keeps only what their role allows: losing Review or the table unassigns their rows; Undo puts back exactly what the act did; anyone who may run a thing may stop it; a Review person reads what everyone may read and changes only their own rows); for this question it means the recommended option: the rows go back to who had them, the Review given is taken back, and the History says so; the email already sent stays sent, carried into legal-review-row.assign.r.undo-gives-the-rows-back
 ```
 
 ```question

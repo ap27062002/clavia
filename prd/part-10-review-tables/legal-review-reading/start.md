@@ -58,8 +58,8 @@ sources:
 ```
 
 The person is kept so the reading reads only what they may open (conv.review-reading.r.reads-only-that-file);
-it gives them no hold on the reading (legal-review-reading.r.who-started-it-has-no-hold-on-it). How N of M
-counts is q.legal-review-reading-what-n-of-m-counts.
+it gives them no hold on the reading (legal-review-reading.r.who-started-it-has-no-hold-on-it). N of M
+counts documents (legal-review-reading.r.progress-counts-documents).
 
 #### legal-review-reading.start.r.one-reading-at-a-time-per-table · A second reading of the same table waits
 **While** another reading of the same table runs (legal-review-reading.c.another-runs-on-the-table), **when** a reading starts, **the system shall** make it wait, and say Waiting for the current reading to finish where its reading row would be; a reading of another table runs at once.
@@ -92,12 +92,13 @@ uses: [legal-review-reading.f.state, legal-review-reading.c.another-runs-on-the-
 cases: [same-time]
 states: [legal-review-reading.s.waiting, legal-review-reading.s.running, legal-review-reading.s.done, legal-review-reading.s.stopped]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-waiting-order]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.start.x.grace-reruns-while-matt-adds]
 sources:
   - pm:request-2026-11-30-review-tables.md "One reading runs at a time per table; others wait ("
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
 The request says the others wait, not in what order they then run.
@@ -251,12 +252,13 @@ uses: [legal-review-reading.f.read, legal-review-reading.f.total]
 cases: [call-fails, part-done]
 states: [legal-review-reading.s.running]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-a-cell-fails]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.start.x.a-cell-call-fails]
 sources:
   - pm:request-2026-11-30-review-tables.md "Clavia never hangs on a limit: at 100 columns or 10,000 documents it says so and stops (B14)."
+  - pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)"
 ```
 
 The request says what a file with no text gives (conv.review-reading.r.scanned-pdfs-read-text-recognition-file)
@@ -272,12 +274,13 @@ uses: [legal-review-reading.f.rows, legal-review-reading.f.columns, legal-review
 cases: [empty-input, numeric-range]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-reading-nothing-to-read]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-reading.start.x.a-column-on-an-empty-table]
 sources:
   - pm:request-2026-11-30-review-tables.md "A table with no rows: "
+  - pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)"
 ```
 
 #### legal-review-reading.start.r.the-sum-up-after-reading · A finished reading hands over to the message after reading
@@ -403,12 +406,12 @@ None: legal-review-reading has no reach row (its section 5).
 | legal-review-reading.start.k.call-fails | call-fails | legal-review-reading.start.r.a-cell-that-fails-is-tried-again |
 | legal-review-reading.start.k.empty-input | empty-input | legal-review-reading.start.r.a-reading-with-nothing-to-read |
 | legal-review-reading.start.k.numeric-range | numeric-range | legal-review-reading.start.r.a-reading-with-nothing-to-read |
-| legal-review-reading.start.k.deleted-link | deleted-link | q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-reading.start.k.deleted-link | deleted-link | legal-review-reading.r.a-removed-column-or-row-leaves-the-reading |
 | legal-review-reading.start.k.read-cap | read-cap | n/a: a reading reads every row and column it names; a table holds at most 10,000 documents and 100 columns (feat.review-table-documents.scope.limits, feat.review-table-columns.scope.limits), and no page size stops it short |
 | legal-review-reading.start.k.outside-value | outside-value | conv.review-reading.r.follows-column-prompt-answer-type-options |
 | legal-review-reading.start.k.outside-must-not-hold | outside-must-not-hold | conv.review-reading.r.reads-only-that-file |
 | legal-review-reading.start.k.lands-where | lands-where | n/a: a reading is filed on the table whose action started it; nobody picks another |
-| legal-review-reading.start.k.archived | archived | q.legal-review-reading-when-the-table-is-archived |
+| legal-review-reading.start.k.archived | archived | legal-review-reading.r.archiving-the-table-stops-its-readings |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -448,8 +451,8 @@ default_if_no_answer: in the order they were started
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: in the order they were started, carried into legal-review-reading.start.r.reading-runs-time-per-table-others
 ```
 ```question
 id: q.legal-review-reading-a-cell-fails
@@ -461,8 +464,8 @@ default_if_no_answer: the cell is tried once more; if it fails again it is left 
 door: two-way
 level: edge
 who: [engineering, product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 6 of the open-question groups, given for every question of the group (owner rule: as the start's answer: keep showing the work while it looks again briefly, keep what was made and offer Try again for the step that failed (or take away a half-made copy), end with one short error in place, keep the person's words, and never make a second copy on a retry); for this question it means the recommended option: the cell is tried once more; if it fails again it is left as it was, the reading goes on, and the reading row says how many cells could not be read, carried into legal-review-reading.start.r.a-cell-that-fails-is-tried-again
 ```
 
 Unreadable is for a file with no text, so it would say something false of a readable file.
@@ -476,6 +479,6 @@ default_if_no_answer: no reading is made and no reading row shows
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Read only what's needed (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 3 of the open-question groups, given for every question of the group (owner rule: a reading reads only what it can and needs to, in the order it was asked, says nothing when there is nothing to read, never retries an Unreadable file (Upload a better copy does), and its outcome shows to the person who looks, once; a verified answer stays verified unless a person changes it); for this question it means the recommended option: no reading is made and no reading row shows, carried into legal-review-reading.start.r.a-reading-with-nothing-to-read
 ```

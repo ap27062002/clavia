@@ -400,7 +400,7 @@ sources:
 ```
 
 #### legal-review-answer.edit.r.an-edit-while-choices-wait · An edit of an answer with choices waiting
-**When** a person edits an answer that holds two possible answers, or whose re-run reading waits for Accept or Reject, **the system shall** do with the choices what q.legal-review-answer-edit-while-choices-wait settles.
+**When** a person edits an answer that holds two possible answers, or whose re-run reading waits for Accept or Reject, **the system shall** let the edit settle them: the two possible answers are dropped, and a waiting re-run reading is dropped as a Reject would drop it.
 
 ```rule
 id: legal-review-answer.edit.r.an-edit-while-choices-wait
@@ -409,12 +409,13 @@ uses: [legal-review-answer.f.two-answers, legal-review-answer.f.waiting-reading]
 cases: []
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-edit-while-choices-wait]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-answer.edit.x.grace-edits-brightlines-two-answers]
 sources:
   - pm:request-2026-11-30-review-tables.md "- Saving a changed answer: the new answer replaces it, is **Verified** by the person, and any flag is removed."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 ## 3. Examples
@@ -603,7 +604,7 @@ given:
   - Brightline's Notice period holds two possible answers, 60 days or 90 days
 when: Grace edits it and saves 75 days
 then:
-  - on the recommended option, the answer is 75 days, Verified by Grace, and the two choices are gone
+  - the answer is 75 days, Verified by Grace, and the two choices are gone
   - read back: Grace reopens the card; it shows 75 days with no Use buttons
 proof: none
 ```
@@ -658,6 +659,6 @@ default_if_no_answer: the edit settles them: the two choices are dropped, and a 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: the edit settles them: the two choices are dropped, and a waiting re-run reading is dropped as a Reject would, carried into legal-review-answer.edit.r.an-edit-while-choices-wait
 ```

@@ -38,6 +38,6 @@ nothing outside the app. Nothing of it is built (`ours: no-code-yet`).
 | kind.legal-review-answer-type.clause-text | `clause-text` | Clause text — holds the clause's own words, as written; edited as text; filtered as text; sorted A–Z, upper and lower case the same | planned | n/a: a type calls nothing; it is set when a column is made and changed by legal-review-column.edit | n/a: a value on the column; it stores no id | no | n/a: a type is not a trigger | pm:request-2026-11-30-review-tables.md "The clause's own words, as written" · pm:request-2026-11-30-review-tables.md "D1 Types: Free text, Date, Number, Currency, Pick list (one), Pick list (many), Clause text." |
 
 ## 3. Open questions
-None of its own: the request names the seven types and how each is edited, filtered and sorted. How a
-sort orders amounts in several currencies is q.legal-review-view-sort-several-currencies, on
-legal-review-view.sort.
+None of its own: the request names the seven types and how each is edited, filtered and sorted. A sort
+groups amounts in several currencies by currency, never converting them
+(legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares).

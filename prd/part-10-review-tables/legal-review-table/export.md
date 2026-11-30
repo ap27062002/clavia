@@ -125,7 +125,7 @@ sources:
 ```
 
 #### legal-review-table.export.r.rows-ticked-rows-exports-selected-rows · Which rows: the ticked ones, or those in view, in the shown order
-**When** a person exports, **the system shall** put in the file the ticked rows, saying legal-review-table.export.t.exports-the-selected-rows, or, with none ticked, the rows in view after the person's own filters, in the order shown.
+**When** a person exports, **the system shall** put in the file the ticked rows, saying legal-review-table.export.t.exports-the-selected-rows, or, with none ticked, the rows in view after the person's own filters, in the order shown; with no row in view and none ticked, Export is off, with a hover saying there are no rows to export.
 
 ```rule
 id: legal-review-table.export.r.rows-ticked-rows-exports-selected-rows
@@ -135,11 +135,12 @@ cases: [scope]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-table-export-with-no-rows]
+questions: []
 examples: [legal-review-table.export.x.three-ticked-rows, legal-review-table.export.x.grace-exports-to-excel]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Rows:** the ticked rows ("
   - pm:request-2026-11-30-review-tables.md "otherwise the rows in view after the person's filters, in the shown order."
+  - pm:request-2026-11-30-review-tables.md "Do what fits"
 ```
 
 #### legal-review-table.export.r.columns-shown-columns-shown-order · Which columns: those shown, in the shown order
@@ -160,7 +161,7 @@ sources:
 ```
 
 #### legal-review-table.export.r.excel-csv-document-column-answer-column · Excel and CSV: Document, then answer, Status and Citation for each column
-**When** the format is Excel or CSV, **the system shall** write a Document column, then for each answer column the answer, its Status (Verified, Needs review, Flagged, Not yet verified, Not found, Not applicable or Unreadable) and its Citation ("<clause heading>, p. N: “<quote>”"); in Excel each citation links to that clause in Clavia, which opens for people with access only.
+**When** the format is Excel or CSV, **the system shall** write a Document column, then for each answer column the answer, its Status (Verified, Needs review, Flagged, Not yet verified, Not found, Not applicable or Unreadable) and its Citation ("<clause heading>, p. N: “<quote>”"); in Excel each citation links to that clause in Clavia, which opens for people with access only; an empty answer's Status says Verified (or Flagged) once a person has reviewed it, and Not found or Not applicable until then.
 
 ```rule
 id: legal-review-table.export.r.excel-csv-document-column-answer-column
@@ -170,11 +171,12 @@ cases: [outside-value]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-cell-status-of-a-reviewed-empty-answer]
+questions: []
 examples: [legal-review-table.export.x.grace-exports-to-excel]
 sources:
   - pm:request-2026-11-30-review-tables.md "**Excel and CSV:** a **Document** column, then for each answer column: the answer, its **Status** (Verified, Needs review, Flagged, Not yet verified, Not found, Not applicable, Unreadable) and its **Citation** ("
   - pm:request-2026-11-30-review-tables.md "In Excel each citation links to that clause in Clavia, which opens for people with access."
+  - pm:request-2026-11-30-review-tables.md "Both (Rec.)"
 ```
 
 #### legal-review-table.export.r.pdf-report-document-answer-status-clause · PDF report: each document, then each answer with its status and clause
@@ -216,7 +218,7 @@ They wait for a later version (feat.review-table-share-and-export.scope.comments
 feat.review-table-share-and-export.scope.document-source).
 
 #### legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over · Up to 10,000 cells, the file is handed over at once
-**When** an export holds 10,000 cells (rows × columns) or fewer, **the system shall** hand the file to the person at once and say legal-review-table.export.t.exported-to-excel-or-csv or legal-review-table.export.t.exported-to-a-pdf-report, adding legal-review-table.export.t.not-verified-yet when some of its answers are not verified; over 10,000 cells it is emailed (legal-review-table.email-export).
+**When** an export holds 10,000 cells (rows × columns) or fewer, **the system shall** hand the file to the person at once and say legal-review-table.export.t.exported-to-excel-or-csv or legal-review-table.export.t.exported-to-a-pdf-report, adding legal-review-table.export.t.not-verified-yet when some of its answers are not verified; over 10,000 cells it is emailed (legal-review-table.email-export). Each answer goes in as it stands when Export is pressed: a cell still being read is exported empty with Status Not yet verified, and each press makes its own file.
 
 ```rule
 id: legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over
@@ -232,8 +234,9 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Up to 10,000 cells:"
 ```
 
-Each Status, Needs review included, is read as the answer stands at the moment Export is pressed;
-whether an answer still being read counts is q.legal-review-table-export-while-reading.
+Each Status, Needs review included, is read as the answer stands at the moment Export is pressed; a cell still
+being read goes in empty, Not yet verified, and each press makes its own file: group 6's answer (q.legal-review-table-export-while-reading). Export with no row to export is off, with its reason
+on hover: group 7 (q.legal-review-table-export-with-no-rows).
 
 ## 3. Examples
 
@@ -350,7 +353,7 @@ None: an export reads the table and changes nothing; it writes no link of any th
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-table.export.k.same-time | same-time | q.legal-review-table-export-while-reading |
+| legal-review-table.export.k.same-time | same-time | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
 | legal-review-table.export.k.copy | copy | n/a: an export is a file handed over; the table itself is not copied |
 | legal-review-table.export.k.outside | outside | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
 | legal-review-table.export.k.outside-value | outside-value | legal-review-table.export.r.excel-csv-document-column-answer-column |
@@ -358,9 +361,9 @@ None: an export reads the table and changes nothing; it writes no link of any th
 | legal-review-table.export.k.who-may | who-may | legal-review-table.export.r.who-exports-what |
 | legal-review-table.export.k.server-check | server-check | legal-review-table.export.r.who-exports-what |
 | legal-review-table.export.k.time | time | n/a: a file of up to 10,000 cells is handed over at once; a larger one is emailed (legal-review-table.email-export) |
-| legal-review-table.export.k.changed-while-open | changed-while-open | q.legal-review-table-export-while-reading |
-| legal-review-table.export.k.input-while-busy | input-while-busy | q.legal-review-table-export-while-reading |
-| legal-review-table.export.k.empty-input | empty-input | q.legal-review-table-export-with-no-rows |
+| legal-review-table.export.k.changed-while-open | changed-while-open | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
+| legal-review-table.export.k.input-while-busy | input-while-busy | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
+| legal-review-table.export.k.empty-input | empty-input | legal-review-table.export.r.rows-ticked-rows-exports-selected-rows |
 | legal-review-table.export.k.deleted-link | deleted-link | n/a: the file is made from the table as it stands when Export is pressed; a row or column removed before that is simply not in it |
 | legal-review-table.export.k.read-cap | read-cap | legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over |
 | legal-review-table.export.k.numeric-range | numeric-range | legal-review-table.export.x.exactly-10000-cells |
@@ -386,8 +389,8 @@ default_if_no_answer: each answer as it stands when Export is pressed; a cell st
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 6 of the open-question groups, given for every question of the group (owner rule: as the start's answer: keep showing the work while it looks again briefly, keep what was made and offer Try again for the step that failed (or take away a half-made copy), end with one short error in place, keep the person's words, and never make a second copy on a retry); for this question it means the recommended option: each answer as it stands when Export is pressed; a cell still being read is exported empty with Status Not yet verified, and each press makes its own file, carried into legal-review-table.export.r.up-to-10000-cells-the-file-is-handed-over
 ```
 
 ```question
@@ -400,6 +403,6 @@ default_if_no_answer: Export is off, with a hover saying there are no rows to ex
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Do what fits": Hitansh Chandra, 2026-11-30, his answer for group 7 of the open-question groups, given for every question of the group (owner rule: past a limit, do as much as fits within it and say what was left out, never refuse the whole step; a long list shows the first part and says how many more; a control with nothing to act on is off with its reason on hover); for this question it means the recommended option: Export is off, with a hover saying there are no rows to export, carried into legal-review-table.export.r.rows-ticked-rows-exports-selected-rows
 ```

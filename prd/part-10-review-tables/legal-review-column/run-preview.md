@@ -148,14 +148,14 @@ None: a column holds nobody part way through anything, and a reading that waits 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-column.run-preview.k.same-time | same-time | q.legal-review-table-two-people-change-columns |
+| legal-review-column.run-preview.k.same-time | same-time | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.run-preview.k.copy | copy | n/a: a run copies nothing |
 | legal-review-column.run-preview.k.outside | outside | n/a: a run saves inside the app and sends nothing to anyone; its reading asks Clavia's model only about documents the person may open (dec.2026-11-29.the-model-sees-only-what-the-person-may-open) |
 | legal-review-column.run-preview.k.who-may | who-may | legal-review-column.run-preview.r.run-keeps-the-5-and-reads-the-rest |
 | legal-review-column.run-preview.k.server-check | server-check | legal-review-table.r.the-server-checks-every-action |
 | legal-review-column.run-preview.k.time | time | n/a: Run takes effect when pressed; nothing waits on a clock |
 | legal-review-column.run-preview.k.empty-input | empty-input | n/a: Run takes no input; it acts on the preview column it sits under, or on every preview column for Run all |
-| legal-review-column.run-preview.k.deleted-link | deleted-link | q.legal-review-table-two-people-change-columns |
+| legal-review-column.run-preview.k.deleted-link | deleted-link | legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins |
 | legal-review-column.run-preview.k.changed-while-open | changed-while-open | legal-review-table.r.changes-by-others-show-live |
 | legal-review-column.run-preview.k.read-cap | read-cap | n/a: a run reads one table's rows, at most 10,000 (legal-review-table.r.at-most-10000-documents), and never a list that pages |
 | legal-review-column.run-preview.k.part-done | part-done | q.legal-review-column-a-lost-or-half-saved-change |
@@ -168,5 +168,6 @@ None: a column holds nobody part way through anything, and a reading that waits 
 | legal-review-column.run-preview.t.filled-in | screen.review-column-card.run | <name> is filled in for every document. | the same words as Add's (legal-review-column.add.t.filled-in), shown when the last row is read | legal-review-column.run-preview.r.run-keeps-the-5-and-reads-the-rest | yes |
 
 ## 8. Open questions
-None: the request settles a run. Two people acting on the same preview column at once is
-q.legal-review-table-two-people-change-columns, on legal-review-column.move.
+None: the request settles a run. Two people acting on the same preview column at once follow
+legal-review-column.move.r.two-people-change-columns-at-once-the-later-wins (the PM's answer to
+q.legal-review-table-two-people-change-columns, on legal-review-column.move).

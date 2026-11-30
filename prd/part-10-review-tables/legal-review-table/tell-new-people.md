@@ -57,7 +57,7 @@ later is newly added and told again. Whether a
 person's notification switches turn these off is q.legal-review-notices-and-the-switches.
 
 #### legal-review-table.tell-new-people.r.a-team-added-tells-each-member · A team added tells each of its people
-**When** Done saves a Legal team that was not on the table, **the system shall** tell each person of the team who was not already on the table, once.
+**When** Done saves a Legal team that was not on the table, **the system shall** tell each person of the team who was not already on the table, once. Removed: there are no teams in review tables for now (dec.2026-11-30.no-teams-in-review-tables), so no team is ever added.
 
 ```rule
 id: legal-review-table.tell-new-people.r.a-team-added-tells-each-member
@@ -65,13 +65,13 @@ ears: event
 uses: [legal-review-table.f.people]
 cases: [who-receives]
 states: []
-status: decided
-decision: dec.2026-11-30.a-team-added-tells-each-new-member
+status: removed
+decision: dec.2026-11-30.no-teams-in-review-tables
 questions: []
-examples: [legal-review-table.tell-new-people.x.commercial-legal-added]
+examples: []
 sources:
   - pm:request-2026-11-30-review-tables.md "Each new member (Rec.)"
-  - pm:request-2026-11-30-review-tables.md "**Only people newly added** are told: in the app and by email,"
+  - pm:request-2026-11-30-review-tables.md "No teams concept for now"
 ```
 
 #### legal-review-table.tell-new-people.r.what-the-notice-holds · What the notice and the email hold
@@ -126,20 +126,6 @@ then:
 proof: none
 ```
 
-```example
-id: legal-review-table.tell-new-people.x.commercial-legal-added
-rules: [legal-review-table.tell-new-people.r.a-team-added-tells-each-member]
-case: who-receives
-states: []
-given:
-  - the Legal team Commercial Legal has 6 people; Nina, one of them, already has View on the table
-when: Grace adds Commercial Legal and presses Done
-then:
-  - the 5 people not already on the table are each told once; Nina is not told again
-  - read back: each of the 5 has one new notice for the table
-proof: none
-```
-
 ## 4. Ripple
 None: telling people writes no link of any thing; the people it tells are read from legal-review-table.f.people as Share saved them.
 
@@ -151,7 +137,7 @@ None: telling people writes no link of any thing; the people it tells are read f
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-table.tell-new-people.k.same-time | same-time | q.legal-review-table-two-saves-at-once |
+| legal-review-table.tell-new-people.k.same-time | same-time | legal-review-table.rename.r.two-saves-at-once-the-later-wins |
 | legal-review-table.tell-new-people.k.copy | copy | n/a: a notice is not copied; a duplicate tells nobody |
 | legal-review-table.tell-new-people.k.outside | outside | legal-review-table.tell-new-people.r.only-people-newly-added-are-told |
 | legal-review-table.tell-new-people.k.outside-value | outside-value | legal-review-table.tell-new-people.r.what-the-notice-holds |
@@ -182,7 +168,7 @@ door: one-way
 level: main
 who: [product]
 status: answered
-answer: pm:request-2026-11-30-review-tables.md "Each new member (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; each person of the team who was not already on the table is told once. Carried by dec.2026-11-30.a-team-added-tells-each-new-member
+answer: pm:request-2026-11-30-review-tables.md "Each new member (Rec.)": Hitansh Chandra, 2026-11-30, the recommended option; each person of the team who was not already on the table is told once. First carried by a decision that dec.2026-11-30.no-teams-in-review-tables now replaces; moot: there are no teams in review tables for now, pm:request-2026-11-30-review-tables.md "No teams concept for now"
 ```
 
 ```question

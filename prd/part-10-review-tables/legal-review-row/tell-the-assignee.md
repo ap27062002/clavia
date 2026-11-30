@@ -265,7 +265,7 @@ proof: none
 | legal-review-row.tell-the-assignee.k.who-receives | who-receives | legal-review-row.tell-the-assignee.r.in-the-app-at-once-in-the-digest-and-by-email |
 | legal-review-row.tell-the-assignee.k.who-may | who-may | n/a: no person starts it; it runs after an assign, which checks who may assign (legal-review-row.assign.r.owner-edit-legal-admins-assign-review) |
 | legal-review-row.tell-the-assignee.k.server-check | server-check | legal-review-row.assign.r.owner-edit-legal-admins-assign-review |
-| legal-review-row.tell-the-assignee.k.time | time | q.legal-review-row-assign-undo |
+| legal-review-row.tell-the-assignee.k.time | time | legal-review-row.assign.r.undo-gives-the-rows-back |
 | legal-review-row.tell-the-assignee.k.empty-input | empty-input | n/a: it runs only when an assign gave a person at least one row |
 | legal-review-row.tell-the-assignee.k.deleted-link | deleted-link | legal-review-row.tell-the-assignee.r.the-link-opens-the-table-at-their-rows |
 | legal-review-row.tell-the-assignee.k.read-cap | read-cap | n/a: it reads only the one table, for its name and link |
@@ -288,7 +288,7 @@ door: one-way
 level: main
 who: [product]
 status: open
-seen: pm:request-2026-11-30-review-tables.md "This part we would cover later"
+seen: pm:request-2026-11-30-review-tables.md "Keep parked" (Hitansh Chandra, 2026-11-30, shown the recommendation again in the last answers in chat, kept it parked again); earlier: pm:request-2026-11-30-review-tables.md "This part we would cover later"
 answer: none
 ```
 

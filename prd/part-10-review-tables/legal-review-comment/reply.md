@@ -9,8 +9,8 @@ who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.review-side-panel.reply-send]
 started_by: []
 touches: [legal-review-comment.l.answer, legal-review-comment.l.reply-author, legal-review-comment.l.reply-mentions]
-writes_fields: [legal-review-comment.f.replies]
-writes_history: [kind.legal-review-answer-event.replied]
+writes_fields: [legal-review-comment.f.replies, legal-review-comment.f.state]
+writes_history: [kind.legal-review-answer-event.replied, kind.legal-review-answer-event.reopened-a-comment]
 edits_kinds: []
 reads: [legal-review-answer, legal-review-table]
 ours: no-code-yet
@@ -29,7 +29,8 @@ A thread opened in the Comments tab of the side panel shows its replies with a r
 (legal-review-comment.r.every-thread-newest-first). Anyone who may comment on the table may reply, whatever their
 role and whoever started the thread. The reply joins the thread under the replies before it; its @mentions follow
 the same rules as a new comment's, and each person mentioned is told (legal-review-comment.tell-the-mentioned).
-The answer's History gains a replied line, and Reply sent shows. Nothing of it is built (`ours: no-code-yet`).
+The answer's History gains a replied line, and Reply sent shows. A reply on a Resolved thread reopens it
+(legal-review-comment.reply.r.a-reply-on-a-resolved-thread). Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
@@ -78,26 +79,29 @@ sources:
 The decisions log's E6 lets only the author, the owner, Edit and Legal Admins reply; the description, the later
 word, lets anyone who may comment reply (legal-review-comment.r.what-the-author-may-do says so too).
 
-#### legal-review-comment.reply.r.a-reply-on-a-resolved-thread · A reply on a resolved thread
-**When** a person replies to a Resolved thread, **the system shall** add the reply and leave the thread Resolved, faded, until someone with the right reopens it.
+#### legal-review-comment.reply.r.a-reply-on-a-resolved-thread · A reply on a resolved thread reopens it
+**When** a person replies to a Resolved thread, **the system shall** add the reply and set the thread Open again, as Reopen does: shown unfaded under Open, counted again on the cell's comment mark, and reopened a comment written in the answer's History after replied; the message is Reply sent, with no Undo.
 
 ```rule
 id: legal-review-comment.reply.r.a-reply-on-a-resolved-thread
 ears: event
 uses: [legal-review-comment.f.state, legal-review-comment.f.replies]
 cases: []
-states: [legal-review-comment.s.resolved]
+states: [legal-review-comment.s.resolved, legal-review-comment.s.open]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-comment-reply-to-a-resolved-thread]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-comment.reply.x.sam-replies-to-a-resolved-thread]
 sources:
   - pm:request-2026-11-30-review-tables.md "Every thread on this answer, newest first; resolved threads are faded."
+  - pm:request-2026-11-30-review-tables.md "Yes, reopens (Rec.)"
 ```
 
-The request lets anyone who may comment reply, while only the author, the owner, Edit and Legal Admins reopen
-(legal-review-comment.reopen.r.who-reopens); a reply that reopened would let anyone reopen.
+The PM's answer (q.legal-review-comment-reply-to-a-resolved-thread) is that a reply
+reopens the thread. So anyone who may comment reopens a thread by replying to it, while the Resolved mark itself
+stays a button only for the author, the owner, Edit and Legal Admins (legal-review-comment.reopen.r.who-reopens).
+The History line is Reopen's own (legal-review-comment.reopen.r.reopening-opens-the-thread-again).
 
 #### legal-review-comment.reply.r.a-reply-to-a-thread-gone · A reply to a thread deleted meanwhile
 **If** the thread a reply is sent to was removed while the box was open, **then the system shall** refuse the reply, keep its words in the box, and say the thread was deleted.
@@ -109,17 +113,17 @@ uses: [legal-review-comment.f.deleted, legal-review-comment.f.replies]
 cases: [deleted-link]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-comment-a-reply-on-its-own]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-comment.reply.x.roger-deletes-while-lena-types]
 sources:
-  - pm:request-2026-11-30-review-tables.md "It is removed for everyone. Replies stay in the thread."
+  - pm:request-2026-11-30-review-tables.md "On deleting a comment, everything under that comment like all the replies shiould go right (hoe does it happen in word or google docs)"
+  - pm:request-2026-11-30-review-tables.md "comment delete = deleting the first comment deletes the thread and all replies, as in Word and Google Docs; a reply can be edited or deleted on its own by its author"
 ```
 
-A first comment deleted while it has replies leaves the thread and its replies, so a reply still joins it
-(legal-review-comment.delete.r.asks-first-and-replies-stay); what a delete of a thread with no replies leaves is
-q.legal-review-comment-a-reply-on-its-own, on the thread's page.
+A first comment deleted takes its whole thread with it, replies or none
+(legal-review-comment.delete.r.asks-first-and-the-thread-goes-with-it), so a reply typed meanwhile has no thread to join.
 
 ## 3. Examples
 
@@ -162,8 +166,9 @@ given:
   - Grace's thread on Kestrel's Notice period is Resolved; Sam has View
 when: Sam replies I still see 60 days in clause 14.
 then:
-  - the reply is added; the thread stays Resolved and faded, under Resolved
-  - read back: Grace opens the Resolved filter; the thread shows with Sam's reply, and Open still counts it out
+  - the reply is added and the thread is Open again, unfaded, under Open, and the cell's comment mark counts it
+  - the answer's History gains Sam replied and Sam reopened a comment
+  - read back: Grace opens the Open filter; the thread shows with Sam's reply
 proof: none
 ```
 
@@ -227,6 +232,6 @@ default_if_no_answer: no: the reply is added and the thread stays Resolved; Reop
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, reopens (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; a reply on a Resolved thread reopens it (the second option), carried into legal-review-comment.reply.r.a-reply-on-a-resolved-thread
 ```

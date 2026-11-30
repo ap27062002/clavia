@@ -82,16 +82,18 @@ uses: [legal-review-table.c.may-share, legal-review-table.c.may-rename-duplicate
 cases: [who-may]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-chat-share-or-save-words-for-review]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-chat.point-to-the-control.x.lena-asks-to-share-and-save]
 sources:
   - pm:request-2026-11-30-review-tables.md "- Can't add columns, documents or instructions, rename, share or assign (B1.1)."
   - pm:request-2026-11-30-review-tables.md "Only people who can edit this table can <add columns / add documents / change its columns / change its instructions>. <Owner> or someone with Edit can."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-chat-share-or-save-words-for-review. A Review person
+Group 1's answer settles it to
+q.legal-review-chat-share-or-save-words-for-review. A Review person
 sees neither Share nor Save (the Share box shows them the Export tab only), so the pointer words would send them to
 a control they cannot reach; B14's role words name only the column, document and instruction jobs.
 
@@ -161,15 +163,17 @@ uses: [legal-review-table.c.may-archive-and-delete, legal-review-table.f.status]
 cases: [who-may]
 states: [legal-review-table.s.archived]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-chat-restore-pointer-words]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-chat.point-to-the-control.x.grace-asks-to-restore]
 sources:
   - pm:request-2026-11-30-review-tables.md "Use ⋯ on this table’s row in the Review Tables list: Archive or Delete."
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
-The rule's sentence is the recommended answer of q.legal-review-chat-restore-pointer-words. Only the owner and Legal
+Group 1's answer settles it to
+q.legal-review-chat-restore-pointer-words. Only the owner and Legal
 Admins can open an archived table and its chat, so nobody who may not restore can ask.
 
 #### legal-review-chat.point-to-the-control.r.accept-or-reject-is-the-persons · Accept or reject a re-run: the person's choice, on the answer
@@ -280,7 +284,7 @@ given:
 when: Lena sends "share this with Omar", then "save this as a template"
 then:
   - Clavia never replies Use Share at the top of the table to add Omar. or Use Save › Save as template at the top of the table.
-  - what it replies waits on q.legal-review-chat-share-or-save-words-for-review; with the recommended answer, Only people who can edit this table can share it. Grace Coleman or someone with Edit can., then the same with save it as a template
+  - it replies Only people who can edit this table can share it. Grace Coleman or someone with Edit can., then the same with save it as a template
   - Omar is not added and no template is saved
 proof: none
 ```
@@ -295,7 +299,7 @@ given:
 when: Grace opens it with its chat and sends "restore this table"
 then:
   - the table stays Archived
-  - the words wait on q.legal-review-chat-restore-pointer-words; with the recommended answer, Use ⋯ on this table’s row in the Review Tables list: Restore or Delete.
+  - it replies Use ⋯ on this table’s row in the Review Tables list: Restore or Delete.
 proof: none
 ```
 
@@ -375,8 +379,8 @@ default_if_no_answer: B14's role words with the job named: Only people who can e
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: B14's role words with the job named: Only people who can edit this table can share it (or save it as a template). <Owner> or someone with Edit can., carried into legal-review-chat.point-to-the-control.r.share-or-save-asked-by-who-may-not
 ```
 
 ```question
@@ -389,6 +393,6 @@ default_if_no_answer: Use ⋯ on this table’s row in the Review Tables list: R
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: Use ⋯ on this table’s row in the Review Tables list: Restore or Delete., carried into legal-review-chat.point-to-the-control.r.restore-asked-of-an-archived-table
 ```

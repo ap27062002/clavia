@@ -123,7 +123,7 @@ sources:
 ```
 
 #### legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says · An answer drafted from that is not verified is said, with its clause
-**When** an answer a draft is made from is not verified, **the system shall** say so in the message with the clause to check (legal-review-chat.draft.t.not-verified-check-the-clause), one sentence for each such answer; **when** every answer it drafts from is verified, it says nothing of it.
+**When** an answer a draft is made from is not verified, **the system shall** say so in the message with the clause to check (legal-review-chat.draft.t.not-verified-check-the-clause), one sentence for each such answer, and for a term read straight from the document with no column, I read <term> from clause <n>; it isn’t in the table, so nobody has verified it.; **when** every answer it drafts from is verified, it says nothing of it.
 
 ```rule
 id: legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says
@@ -140,10 +140,11 @@ sources:
 ```
 
 An answer read from the document with no cell (legal-review-chat.draft.r.table-chat-draft-reads-answers-needs) has no
-review state and is never verified; the request does not say whether the message says so: q.legal-review-chat-draft-from-a-document-not-a-cell.
+review state and is never verified; the message says so in our words, after the request's not-verified line (the PM's
+answer for group 1, Hitansh Chandra, 2026-11-30, to q.legal-review-chat-draft-from-a-document-not-a-cell).
 
 #### legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due · A draft to several: one per counterparty, up to 5; more asks first
-**When** a draft is asked for several counterparties ("a renewal reminder for the ones due in December"), **the system shall** write one draft per counterparty for up to 5; **if** there are more than 5, **then the system shall** first ask legal-review-chat.draft.t.n-drafts on a fixed card (Write N drafts, Cancel), and write them one per counterparty in this chat only after Write N drafts.
+**When** a draft is asked for several counterparties ("a renewal reminder for the ones due in December"), **the system shall** write one draft per counterparty for up to 5; **if** there are more than 5, **then the system shall** first ask legal-review-chat.draft.t.n-drafts on a confirm card (kind.review-table-card.confirm-card: Write N drafts (Recommended), Cancel), and write them one per counterparty in this chat only after Write N drafts; Cancel says Cancelled. No drafts were written. and writes none.
 
 ```rule
 id: legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due
@@ -154,12 +155,13 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-chat-draft-many-card-kind]
+questions: []
 examples: [legal-review-chat.draft.x.fourteen-due-in-december]
 sources:
   - pm:request-2026-11-30-review-tables.md ": one draft per counterparty, up to 5; more: "
   - pm:request-2026-11-30-review-tables.md "That’s 14 drafts. I’ll write them one per counterparty in this chat. Go ahead?"
   - pm:request-2026-11-30-review-tables.md " (card: Write 14 drafts"
+  - pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)"
 ```
 
 #### legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example · No counterparty named: Clavia asks which contract
@@ -300,7 +302,9 @@ None: the chat holds no part-way state (legal-review-chat, sections 4 and 5).
 | legal-review-chat.draft.t.notice-letter | screen.bot-turn | Subject: Notice of non-renewal – <document type> / Dear <counterparty> team, / We refer to the <type> between us and <counterparty> dated <start>. In accordance with clause <n>, we give notice that we do not wish the agreement to renew at the end of the current term, on <renewal date>. / Please confirm that you have received this notice. / Kind regards, <your name> | filled from the counterparty's answers and signed with the asker's name; our own notice deadline is never in it | legal-review-chat.draft.r.notice-notice-non-renewal-counterparty-under | n/a: no code yet |
 | legal-review-chat.draft.t.a-draft-to | screen.bot-turn | Here is a draft to <counterparty>. Edit it before you send it. | the lead line over an email: Subject, greeting, the points with their clauses, a closing; nothing is sent | legal-review-chat.draft.r.email-draft-counterparty-edit-before-send | n/a: no code yet |
 | legal-review-chat.draft.t.not-verified-check-the-clause | screen.bot-turn | The renewal date isn’t verified yet; check clause 14.2 before you send it. | one such sentence per answer drafted from that is not verified, with that answer's clause | legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says | n/a: no code yet |
-| legal-review-chat.draft.t.n-drafts | screen.question-card | That’s 14 drafts. I’ll write them one per counterparty in this chat. Go ahead? | asked before more than 5 drafts, on a fixed card with Write 14 drafts and Cancel; Cancel writes none | legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due | n/a: no code yet |
+| legal-review-chat.draft.t.n-drafts | screen.question-card | That’s 14 drafts. I’ll write them one per counterparty in this chat. Go ahead? | asked before more than 5 drafts, on a confirm card with Write 14 drafts (Recommended) and Cancel; Cancel writes none | legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due | n/a: no code yet |
+| legal-review-chat.draft.t.drafts-cancelled | screen.question-card | Cancelled. No drafts were written. | Cancel on the That’s N drafts card; no draft is written | legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due | n/a: no code yet |
+| legal-review-chat.draft.t.not-in-the-table | screen.bot-turn | I read the governing law from clause 18; it isn’t in the table, so nobody has verified it. | one such sentence per term the draft read straight from the document with no column | legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says | n/a: no code yet |
 | legal-review-chat.draft.t.which-contract | screen.bot-turn | Which contract is this about? Name the counterparty, for example “Draft an email to Kestrel Freight about the liability cap”, and I’ll write it from that contract. | no draft is written until a counterparty is named | legal-review-chat.draft.r.no-counterparty-contract-name-counterparty-example | n/a: no code yet |
 
 ## 8. Open questions
@@ -315,8 +319,8 @@ default_if_no_answer: it is the confirm card's kind: Write N drafts (Recommended
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: it is the confirm card's kind: Write N drafts (Recommended) and Cancel; Cancel says Cancelled. No drafts were written., carried into legal-review-chat.draft.r.draft-several-renewal-reminder-ones-due
 ```
 
 ```question
@@ -329,6 +333,6 @@ default_if_no_answer: yes: I read <term> from clause <n>; it isn’t in the tabl
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Yes, model it (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 1 of the open-question groups, given for every question of the group (owner rule: where the request has no message for a case, the book writes the words after the nearest line of the request and names the case; an act the request gives no message keeps none, and gets no Undo unless it can be put back); for this question it means the recommended option: yes: I read <term> from clause <n>; it isn’t in the table, so nobody has verified it., carried into legal-review-chat.draft.r.answer-drafts-isnt-verified-message-says
 ```

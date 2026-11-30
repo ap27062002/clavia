@@ -31,14 +31,14 @@ documents in a review table?" (kind.review-table-card.put-these-documents-in-a-r
 documents (Recommended) and Choose other documents. On Use these documents it makes the table with the found
 documents as rows, as a table made from documents sent is made
 (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens). A named SharePoint or
-Google Drive folder is opened and, when the table is made, only its matching files are kept. A Non-legal person
+Google Drive folder is found by its name, and when the table is made only its files whose names match are kept. A Non-legal person
 is never asked and never given a table (legal-review-chat.answer-a-non-legal-person). Nothing of it is built
 (`ours: no-code-yet`). The removed page legal-review-table.start-from-a-search keeps what the whole page said.
 
 ## 2. Rules
 
-#### legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order · A named SharePoint or Google Drive folder is opened and checked
-**When** the words name a SharePoint or Google Drive folder ("our order forms in Google Drive"), **the system shall** open that folder through the company connection, say legal-review-table.start-from-found-documents.t.found-the-folder, and, when the table is made, make rows only of the files that match the search, leave the rest out and say how many it left out (legal-review-table.start-from-found-documents.t.folder-files-left-out).
+#### legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order · A named SharePoint or Google Drive folder is found and matched by names
+**When** the words name a SharePoint or Google Drive folder ("our order forms in Google Drive"), **the system shall** find that folder by its name through the company connection, say legal-review-table.start-from-found-documents.t.found-the-folder, and, when the table is made, make rows only of the files whose names match the search (never by what the files hold), leave the rest out and say how many it left out (legal-review-table.start-from-found-documents.t.folder-files-left-out).
 
 ```rule
 id: legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order
@@ -48,17 +48,18 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-review-table-search-folder-is-watched]
+questions: []
 examples: [legal-review-table.start-from-found-documents.x.order-forms-in-google-drive]
 sources:
   - pm:request-2026-11-30-review-tables.md "**A named SharePoint or Google Drive folder** ("
   - pm:request-2026-11-30-review-tables.md "Clavia opens that folder through the company connection and says"
   - pm:request-2026-11-30-review-tables.md "When the table is made, the files that don't match are left out, and Clavia says how many ("
+  - pm:request-2026-11-30-review-tables.md "So basically for Google Drive and Sharepoint, the only way to match user queries is via the name f the file and  folders, so agent should fetch via that only. Only in case of folders bought in, we should watch that folder for ny new updates / changes in the folder"
+  - pm:request-2026-11-30-review-tables.md "folder match = SharePoint/Drive matched by file and folder names only; a folder is watched only when the whole folder is brought in"
 ```
 
-Whether a folder found this way is then watched, as a folder picked in the picker is
-(legal-review-watched-folder.r.documents-added-sharepoint-google-drive-folder), is
-q.legal-review-table-search-folder-is-watched. With no company connection to that service, the folder
+Whether the folder is then watched is legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched. The
+request's "checked" is a match of names only (the PM's answer to q.legal-review-table-search-folder-is-watched). With no company connection to that service, the folder
 cannot be opened (legal-review-row.add-from-a-folder-service.r.without-a-company-connection-the-item-is-off).
 
 #### legal-review-table.start-from-found-documents.r.a-legal-person-is-asked-with-the-card · A Legal person is asked on the card; a Non-legal person never is
@@ -148,11 +149,12 @@ rules: [legal-review-table.start-from-found-documents.r.named-sharepoint-google-
 case: happy path
 states: []
 given:
-  - the company's Google Drive connection is set up; the folder Commercial / Order forms holds 40 files, 12 of them order forms renewing in 2027
+  - the company's Google Drive connection is set up; the folder Commercial / Order forms holds 40 files, 12 of them with "2027" in their file names
 when: Grace sends "our order forms in Google Drive that renew in 2027" and picks Use these documents
 then:
   - Clavia says "I found the folder. Its 40 documents will be checked, and only those that match will be kept."
-  - the table has 12 rows, and Clavia says "12 of the 40 files in the folder matched; the other 28 were left out."
+  - the table has 12 rows, chosen by their file names, and Clavia says "12 of the 40 files in the folder matched; the other 28 were left out."
+  - the folder is not watched, as only some of its files were brought in
   - read back: Grace reopens the table; it still has 12 rows
 proof: none
 ```
@@ -208,25 +210,25 @@ proof: none
 | legal-review-table.start-from-found-documents.k.time | time | legal-review-table.search-for-documents.x.renewals-with-no-window |
 | legal-review-table.start-from-found-documents.k.empty-input | empty-input | legal-review-table.search-for-documents.r.nothing-found |
 | legal-review-table.start-from-found-documents.k.deleted-link | deleted-link | legal-review-row.r.a-gone-repository-document-leaves-the-row-marked |
-| legal-review-table.start-from-found-documents.k.part-done | part-done | q.legal-review-table-start-stops-part-way |
-| legal-review-table.start-from-found-documents.k.call-fails | call-fails | q.legal-review-table-start-stops-part-way |
+| legal-review-table.start-from-found-documents.k.part-done | part-done | legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table |
+| legal-review-table.start-from-found-documents.k.call-fails | call-fails | legal-review-table.start-from-sent-documents.r.a-start-that-fails-part-way-keeps-the-table |
 | legal-review-table.start-from-found-documents.k.lands-where | lands-where | legal-review-table.start-from-found-documents.r.use-these-documents-table-made |
-| legal-review-table.start-from-found-documents.k.lost-answer | lost-answer | q.legal-review-table-start-answer-lost |
+| legal-review-table.start-from-found-documents.k.lost-answer | lost-answer | legal-review-table.start-from-sent-documents.r.a-lost-answer-keeps-clavia-working |
 | legal-review-table.start-from-found-documents.k.read-cap | read-cap | legal-review-table.search-for-documents.r.over-10000-found-no-card |
-| legal-review-table.start-from-found-documents.k.search-folder-watched | search-folder-watched | q.legal-review-table-search-folder-is-watched |
+| legal-review-table.start-from-found-documents.k.search-folder-watched | search-folder-watched | legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-review-table.start-from-found-documents.t.found-the-folder | screen.composer.send | I found the folder. Its N documents will be checked, and only those that match will be kept. | the named SharePoint or Google Drive folder is opened through the company connection; N counts its files, and only those matching the search become rows once the table is made | legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order | n/a: no code yet |
-| legal-review-table.start-from-found-documents.t.folder-files-left-out | screen.question-card.option | 12 of the 40 files in the folder matched; the other 28 were left out. | said when the table is made from a named folder: the first number is the rows made, the second the folder's files, the third the files left in the folder and not added | legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order | n/a: no code yet |
+| legal-review-table.start-from-found-documents.t.found-the-folder | screen.composer.send | I found the folder. Its N documents will be checked, and only those that match will be kept. | the named SharePoint or Google Drive folder is found by its name through the company connection; N counts its files, and only those whose file names match the search become rows once the table is made; no file is read to choose it | legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order | n/a: no code yet |
+| legal-review-table.start-from-found-documents.t.folder-files-left-out | screen.question-card.option | 12 of the 40 files in the folder matched; the other 28 were left out. | said when the table is made from a named folder: the first number is the rows made, the second the folder's files, the third the files left in the folder and not added; files are matched by their names only | legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order | n/a: no code yet |
 | legal-review-table.start-from-found-documents.t.added-n-other-documents | screen.question-card.option | Added N other documents | the card's answer after Choose other documents: N counts the documents sent next, which become the rows in place of those found | legal-review-table.start-from-found-documents.r.choose-other-documents | n/a: no code yet |
 
 ## 8. Open questions
 
 ```question
 id: q.legal-review-table-search-folder-is-watched
-blocks: [legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order, legal-review-row.add-from-chat.r.a-named-folder-is-watched, legal-review-watched-folder.r.documents-added-sharepoint-google-drive-folder]
+blocks: [legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order, legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched, legal-review-watched-folder.r.documents-added-sharepoint-google-drive-folder]
 ask: A SharePoint or Google Drive folder is named in words, at a table's start or in a table's chat, and only its files that match become rows. Is that folder then watched, as a picked folder is, and do new files in it count as N new even when they would not match?
 options: [yes: the folder is watched as a picked folder is, and every new PDF, DOC or DOCX in it counts as new (recommended) | yes, but only new files that match the search count | no: a folder found by a search is not watched]
 recommended: yes: the folder is watched as a picked folder is, and every new PDF, DOC or DOCX in it counts as new
@@ -234,6 +236,6 @@ default_if_no_answer: yes: the folder is watched as a picked folder is, and ever
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "So basically for Google Drive and Sharepoint, the only way to match user queries is via the name f the file and  folders, so agent should fetch via that only. Only in case of folders bought in, we should watch that folder for ny new updates / changes in the folder": Hitansh Chandra, 2026-11-30, not one of the options as written; read (and told to him in chat) as pm:request-2026-11-30-review-tables.md "folder match = SharePoint/Drive matched by file and folder names only; a folder is watched only when the whole folder is brought in": SharePoint and Google Drive files are matched to a request by file and folder names only, never by what they hold; a folder is watched only when the whole folder is brought in, and files brought in by name leave it unwatched. Carried into legal-review-row.add-from-chat.r.a-named-folder-is-matched-by-file-names, legal-review-row.add-from-chat.r.a-folder-brought-in-whole-is-watched, legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order and legal-review-watched-folder.r.documents-added-sharepoint-google-drive-folder
 ```

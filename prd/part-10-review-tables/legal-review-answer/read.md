@@ -147,7 +147,7 @@ sources:
 ```
 
 #### legal-review-answer.read.r.when-the-call-to-read-fails · When Clavia cannot get an answer for a cell
-**If** Clavia's call to read a cell fails or never answers (not a file with no text), **then the system shall** do what q.legal-review-answer-read-call-fails settles.
+**If** Clavia's call to read a cell fails or never answers (not a file with no text), **then the system shall** try the cell once more; if that fails too, the cell holds no answer and counts as not read, the reading goes on, and its message at the end offers to read the rest, as after a Stop.
 
 ```rule
 id: legal-review-answer.read.r.when-the-call-to-read-fails
@@ -156,13 +156,36 @@ uses: [legal-review-reading.f.read, legal-review-answer.f.value]
 cases: [call-fails]
 states: [legal-review-reading.s.running]
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-answer-read-call-fails]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-answer.read.x.a-call-times-out, legal-review-answer.read.x.clavia-reads-supplier-renewals]
 sources:
   - pm:request-2026-11-30-review-tables.md "- Clavia never states a figure it didn't read or work out from read figures."
+  - pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)"
 ```
+
+#### legal-review-answer.read.r.a-cell-whose-row-or-column-goes-is-not-read · A cell whose row or column goes is left out of the reading
+**If** a row or a column is removed while a reading still has its cells to read, **then the system shall** leave those cells out of the reading, take them off its total, write no answer for them, and go on with the rest.
+
+```rule
+id: legal-review-answer.read.r.a-cell-whose-row-or-column-goes-is-not-read
+ears: unwanted
+uses: [legal-review-reading.l.rows, legal-review-reading.l.columns, legal-review-answer.f.value]
+cases: [deleted-link]
+states: [legal-review-reading.s.running]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-review-answer.read.x.a-row-goes-mid-reading]
+sources:
+  - pm:request-2026-11-30-review-tables.md "Changes by others — answers read, edited, verified, flagged; comments; columns and documents added or removed; assignments; sharing — show **live**, without reloading."
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
+```
+
+Group 2's answer to q.legal-review-reading-a-column-or-row-goes-while-read: a
+reading never writes to something gone, and the rest goes on.
 
 ## 3. Examples
 
@@ -207,8 +230,22 @@ given:
   - a reading of 54 documents; Clavia's call for Ridge DPA's cell never answers
 when: the reading goes on
 then:
-  - on the recommended option, the cell is tried once more; if it fails again it holds no answer and shows as not read, and the chat's reading message offers to read the rest, as after a Stop
+  - the cell is tried once more; if it fails again it holds no answer and shows as not read, and the chat's reading message offers to read the rest, as after a Stop
   - read back: Grace reloads the table; Ridge's cell shows no answer and no made-up value
+proof: none
+```
+
+```example
+id: legal-review-answer.read.x.a-row-goes-mid-reading
+rules: [legal-review-answer.read.r.a-cell-whose-row-or-column-goes-is-not-read]
+case: deleted-link
+states: [legal-review-reading.s.running]
+given:
+  - a reading of Notice period on 54 documents has read 20; Grace removes Ridge DPA, not yet read
+when: the reading goes on
+then:
+  - Ridge DPA's cell is left out, the reading's total drops to 53, and the other 33 are read
+  - read back: Matt reloads the table; Ridge DPA is gone and no answer was written for it
 proof: none
 ```
 
@@ -233,7 +270,7 @@ reading's own states are on legal-review-reading.
 | legal-review-answer.read.k.who-may | who-may | n/a: no person calls it; the reading that starts it checks who may start it (legal-review-reading.start), and the model sees only the row's own file |
 | legal-review-answer.read.k.time | time | n/a: an answer is written when its cell is read; no timer or date changes it, and a date in it is read from the document (conv.review-reading.r.how-a-date-answer-is-written) |
 | legal-review-answer.read.k.empty-input | empty-input | legal-review-answer.read.r.an-empty-answer-is-not-found-or-not-applicable |
-| legal-review-answer.read.k.deleted-link | deleted-link | q.legal-review-reading-a-column-or-row-goes-while-read |
+| legal-review-answer.read.k.deleted-link | deleted-link | legal-review-answer.read.r.a-cell-whose-row-or-column-goes-is-not-read |
 | legal-review-answer.read.k.lands-where | lands-where | legal-review-answer.read.r.a-reading-writes-one-answer-per-cell |
 | legal-review-answer.read.k.read-cap | read-cap | n/a: it reads one row's whole file, its column, the table's instructions and the mentioned answers of that row; no list of rows is read. A table holds at most 10,000 documents and 100 columns (legal-review-table.r.the-limits) |
 | legal-review-answer.read.k.call-fails | call-fails | legal-review-answer.read.r.when-the-call-to-read-fails |
@@ -260,8 +297,8 @@ default_if_no_answer: the cell is tried once more; if that fails too it holds no
 door: two-way
 level: edge
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same everywhere (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 6 of the open-question groups, given for every question of the group (owner rule: as the start's answer: keep showing the work while it looks again briefly, keep what was made and offer Try again for the step that failed (or take away a half-made copy), end with one short error in place, keep the person's words, and never make a second copy on a retry); for this question it means the recommended option: the cell is tried once more; if that fails too it holds no answer and counts as not read, the reading goes on, and its message at the end offers to read the rest as after a Stop, carried into legal-review-answer.read.r.when-the-call-to-read-fails
 ```
 
 The request settles only a file with no text (Unreadable) and a Stop; a failed call is neither, and Clavia never

@@ -65,12 +65,13 @@ uses: [chat-turn.f.suggest, legal-repository-document.c.may-use]
 cases: [empty-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-chat-home-no-counterparty-to-suggest]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-chat.home-small-talk.x.grace-says-good-morning, legal-review-chat.home-small-talk.x.a-new-admin-with-no-documents]
 sources:
   - pm:request-2026-11-30-review-tables.md "Summarise the <counterparty> agreement"
+  - pm:request-2026-11-30-review-tables.md "Leave it out (Rec.)"
 ```
 
 #### legal-review-chat.home-small-talk.r.an-open-ask-is-the-greeting-without-hi · An open ask gets the greeting without its Hi
@@ -201,7 +202,7 @@ given:
   - the company's Repository is empty; Nadia, Legal Admin, has just joined
 when: Nadia sends "hi" on Home
 then:
-  - the greeting shows, with two suggestions; no Summarise suggestion names a made-up counterparty (q.legal-review-chat-home-no-counterparty-to-suggest)
+  - the greeting shows, with two suggestions, Analyse my files in a review table and Which contracts renew in the next 90 days?; no Summarise suggestion shows, with a made-up counterparty or with none
 proof: none
 ```
 
@@ -303,6 +304,6 @@ default_if_no_answer: leave that suggestion out; the greeting offers the other t
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Leave it out (Rec.)": Hitansh Chandra, 2026-11-30, answering this question in chat; the recommended option: leave that suggestion out; the greeting offers the other two, carried into legal-review-chat.home-small-talk.r.the-counterparty-suggestion-is-one-they-may-open
 ```

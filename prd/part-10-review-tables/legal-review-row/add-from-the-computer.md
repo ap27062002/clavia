@@ -83,12 +83,13 @@ uses: [legal-review-row.f.file-kind]
 cases: [bad-input]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-add-a-mixed-pick]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.add-from-the-computer.x.a-txt-is-refused]
 sources:
   - pm:request-2026-11-30-review-tables.md "Anything else is refused before upload"
+  - pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)"
 ```
 
 #### legal-review-row.add-from-the-computer.r.files-added-computer-sharepoint-google-drive · An added file never goes into the Repository
@@ -203,6 +204,6 @@ default_if_no_answer: yes: they are added, and the others are refused with Only 
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Same as Home (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 14 of the open-question groups, given for every question of the group (owner rule: the PDF, DOC and DOCX files are taken and the rest left out and counted, in the N weren't added words; when none can be a row nothing is made and Clavia asks for PDF, DOC or DOCX; other types never count as new in a folder); for this question it means the recommended option: yes: they are added, and the others are refused with Only PDF, DOC and DOCX files can be added., carried into legal-review-row.add-from-the-computer.r.a-mixed-pick-adds-the-rest
 ```

@@ -88,7 +88,7 @@ sources:
 ```
 
 #### legal-review-table.search-for-documents.r.date-window-words-renewing-expiring-ending · How a date window is read
-**When** the words are about renewing, expiring, ending or being due, **the system shall** read a date window from them ("in the next 90 days", "within 6 months", "between January and June 2027", "in March", "next year", "this year", "in 2027", "next month", "next quarter", and "soon" as 90 days), and shall read "renewals" or "expiring" with no window as the next 90 days and say so in the reply.
+**When** the words are about renewing, expiring, ending or being due, **the system shall** read a date window from them ("in the next 90 days", "within 6 months", "between January and June 2027", "in March", "next year", "this year", "in 2027", "next month", "next quarter", and "soon" as 90 days), and shall read "renewals" or "expiring" with no window as the next 90 days and say so in the reply; a window counts from the asker's own day in their time zone, and a quarter is a calendar quarter.
 
 ```rule
 id: legal-review-table.search-for-documents.r.date-window-words-renewing-expiring-ending
@@ -105,8 +105,8 @@ sources:
   - pm:request-2026-11-30-review-tables.md "means the next 90 days, and the reply says so."
 ```
 
-Which day "today" is for a window, and in which time zone, follows the person's own day as the rest of
-the chat does (q.legal-review-table-search-window-day).
+"Today" for a window is the person's own day in their time zone, and a quarter is a calendar quarter, as the rest
+of the chat does: group 4's answer (q.legal-review-table-search-window-day).
 
 #### legal-review-table.search-for-documents.r.clause-topics-change-control-liability-caps · Clause topics are kept as what to find
 **When** the words name clause topics ("change of control", "liability caps", "termination rights"), **the system shall** keep every one of them as what to find for the first columns (legal-review-column.add-first-columns-from-the-request), alongside any search words, and never keep one topic in place of the whole request.
@@ -387,6 +387,6 @@ default_if_no_answer: the person's own day in their time zone, and calendar quar
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Asker's day, no FX (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 4 of the open-question groups, given for every question of the group (owner rule: the asker's own day in their time zone and calendar quarters; amounts are never converted; names compare without capitals or extra spaces, an option or column is followed by its key, and an empty name keeps the old one); for this question it means the recommended option: the person's own day in their time zone, and calendar quarters, carried into legal-review-table.search-for-documents.r.date-window-words-renewing-expiring-ending
 ```

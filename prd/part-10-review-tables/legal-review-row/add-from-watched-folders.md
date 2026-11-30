@@ -8,8 +8,8 @@ feature: feat.review-table-documents.scope.watched-folders
 who_may: [actor.legal-admin, actor.lawyer]
 started_from: [screen.review-table.watched-bar-add]
 started_by: []
-touches: [legal-review-row.l.table, legal-review-row.l.watched-folder, legal-review-row.l.added-by, legal-review-reading.l.rows]
-writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.watched-folder, legal-review-row.f.folder-item, legal-review-row.f.file-version, legal-review-row.f.position, legal-review-row.f.added-on, legal-review-row.f.added-by, legal-review-watched-folder.f.new-files]
+touches: [legal-review-row.l.table, legal-review-row.l.watched-folder, legal-review-reading.l.rows]
+writes_fields: [legal-review-row.f.table, legal-review-row.f.name, legal-review-row.f.file, legal-review-row.f.file-kind, legal-review-row.f.source, legal-review-row.f.watched-folder, legal-review-row.f.folder-item, legal-review-row.f.file-version, legal-review-row.f.position, legal-review-watched-folder.f.new-files]
 writes_history: []
 edits_kinds: []
 reads: [legal-review-table, legal-review-watched-folder, legal-review-column]
@@ -86,12 +86,13 @@ uses: [legal-review-watched-folder.f.new-files, legal-review-row.f.folder-item]
 cases: [deleted-link]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-review-row-a-new-file-gone-before-the-add]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
 examples: [legal-review-row.add-from-watched-folders.x.one-file-was-taken-out]
 sources:
   - pm:request-2026-11-30-review-tables.md "**New file** in the folder: counts towards **"
+  - pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)"
 ```
 
 #### legal-review-row.add-from-watched-folders.r.two-presses-add-each-file-once · Two presses at once add each new file once
@@ -192,7 +193,6 @@ proof: none
 |---|---|---|---|---|---|---|
 | legal-review-row.add-from-watched-folders~legal-review-row.l.table | legal-review-row.l.table | keep | the table gains rows at its end; its other rows, columns and people stay | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column | decided | see legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 | legal-review-row.add-from-watched-folders~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | each new row points at the folder it came from; the folder goes on being watched and its new-file count is 0 | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column | decided | see legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
-| legal-review-row.add-from-watched-folders~legal-review-row.l.added-by | legal-review-row.l.added-by | keep | the person's user record is not touched; the rows keep their id as who added them | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column | decided | see legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 | legal-review-row.add-from-watched-folders~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column | decided | see legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 
 ## 5. People part way through
@@ -204,7 +204,7 @@ proof: none
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-review-row.add-from-watched-folders.k.same-time | same-time | legal-review-row.add-from-watched-folders.r.two-presses-add-each-file-once |
-| legal-review-row.add-from-watched-folders.k.copy | copy | n/a: the rows it makes are copied only by legal-review-table.duplicate; whether the folder goes too is q.legal-review-watched-folder-on-duplicate |
+| legal-review-row.add-from-watched-folders.k.copy | copy | n/a: the rows it makes are copied only by legal-review-table.duplicate; the copy watches the same folder and its rows keep it (legal-review-table.duplicate.r.the-copy-keeps-its-templates-and-watches-its-folders) |
 | legal-review-row.add-from-watched-folders.k.outside | outside | legal-review-row.add-from-watched-folders.x.three-new-ndas |
 | legal-review-row.add-from-watched-folders.k.outside-value | outside-value | legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read |
 | legal-review-row.add-from-watched-folders.k.outside-must-not-hold | outside-must-not-hold | legal-review-row.add-from-a-folder-service.r.only-what-the-person-may-read |
@@ -239,8 +239,8 @@ default_if_no_answer: the other new files are added; that one is left out with n
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: pm:request-2026-11-30-review-tables.md "Re-check on landing (Rec.)": Hitansh Chandra, 2026-11-30, his answer for group 2 of the open-question groups, given for every question of the group (owner rule: when an act, card, reading or add lands after its target changed or went, it is checked again: it acts on what is still as the person saw it, leaves out what is gone or changed and says how many, lets the rest go on, and never writes to something gone; an open card or edit closes live as its thing goes); for this question it means the recommended option: the other new files are added; that one is left out with no word, and the count goes, carried into legal-review-row.add-from-watched-folders.r.a-new-file-gone-is-left-out
 ```
 
 ```question

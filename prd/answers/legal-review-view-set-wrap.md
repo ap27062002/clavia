@@ -23,8 +23,8 @@ Each line names where its words come from. The action's own page is [part-10-rev
 
 **Wrap text** on the toolbar turns wrapping of answers on or off in the person's own grid: on, every
 answer shows in full; off, a long answer is cut at its last whole word with "…" and shows in full on
-hover. It is kept per person per table. What it is before the first press is
-q.legal-review-view-defaults. Nothing of it is built (`ours: no-code-yet`).
+hover. It is kept per person per table. Before the first press it is off
+(legal-review-view.r.the-plain-view-before-any-change). Nothing of it is built (`ours: no-code-yet`).
 
 (from [part-10-review-tables/legal-review-view/set-wrap.md](../part-10-review-tables/legal-review-view/set-wrap.md))
 
@@ -38,7 +38,7 @@ q.legal-review-view-defaults. Nothing of it is built (`ours: no-code-yet`).
 #### legal-review-view.set-wrap.r.wrap-is-each-persons-own · Wrap text changes only the person's own grid
 **If** Wrap text is changed in the name of someone who may not see the table, **then the system shall** refuse it; anyone on the table turns wrapping on or off in their own grid only, kept in their view, every role alike.
 - Status: decided.
-- Uses the test [legal-review-table.c.may-change-their-own-view](../part-10-review-tables/legal-review-table/00-about.md) (may sort, filter, search, hide columns and wrap text for themselves): the person may see the table, whatever their role. It changes only their own view (legal-review-view.r.settings-kept-per-person-per-table). Whether it holds on an archived table is q.legal-review-view-on-an-archived-table
+- Uses the test [legal-review-table.c.may-change-their-own-view](../part-10-review-tables/legal-review-table/00-about.md) (may sort, filter, search, hide columns and wrap text for themselves): the person may see the table, whatever their role. It changes only their own view (legal-review-view.r.settings-kept-per-person-per-table). It holds on an archived table too, for the owner and Legal Admins who see it (legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table)
 - Example legal-review-view.set-wrap.x.grace-wraps: Given Liability cap reads "Capped at the fees paid in the 12 months before the claim, except for breach of confidentiality" on row 4; Grace's wrap is off and her grid shows "Capped at the fees paid in the 12…". When Grace presses Wrap text. Then row 4 shows the whole answer over several lines in her grid; Matt's grid still cuts it; pressing Wrap text again cuts it again at its last whole word, with the whole answer on hover; read back: Grace turns it on, opens the table the next day, and answers still show in full.
 - Example legal-review-view.set-wrap.x.a-call-for-priya: Given Priya, a Legal Junior, is not on "Supplier renewals". When a wrap change is sent in her name. Then the call is refused and no view is written; read back: Grace's view is as it was.
 
@@ -65,12 +65,12 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 ## 7. Other cases
 
 - **changed-while-open**: [legal-review-view.r.the-latest-change-of-a-setting-holds](../part-10-review-tables/legal-review-view/00-about.md) · The latest change of a setting holds (unknown; open: q.legal-review-view-two-places-at-once).
-- **copy**: [q.legal-review-view-on-duplicate](../part-10-review-tables/legal-review-view/00-about.md). Open question: A table is duplicated. Does the person who duplicates it get their view of the original on the copy?
+- **copy**: [legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults](../part-10-review-tables/legal-review-table/duplicate.md) · Every view of the copy starts from the defaults (decided).
 - **deleted-link**: n/a, wrap names no column or row; a deleted table takes the view with it (legal-review-view.l.table).
-- **empty-input**: [q.legal-review-view-defaults](../part-10-review-tables/legal-review-view/00-about.md). Open question: What does a person's view show before they change anything?
+- **empty-input**: [legal-review-view.r.the-plain-view-before-any-change](../part-10-review-tables/legal-review-view/00-about.md) · Before any change, a person's view is the plain view (decided).
 - **outside**: n/a, wrapping sends nothing out of the app.
 - **read-cap**: n/a, it reads only the table it is set on.
-- **read-only**: [q.legal-review-view-on-an-archived-table](../part-10-review-tables/legal-review-view/00-about.md). Open question: An archived table is read only for its owner and Legal Admins. May they still sort, filter, hide columns, wrap and resize on it for themselves?
+- **read-only**: [legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table](../part-10-review-tables/legal-review-view/00-about.md) · A view stays the person's own on an archived table (decided).
 - **same-time**: [legal-review-view.r.the-latest-change-of-a-setting-holds](../part-10-review-tables/legal-review-view/00-about.md) · The latest change of a setting holds (unknown; open: q.legal-review-view-two-places-at-once).
 - **server-check**: [legal-review-view.set-wrap.r.wrap-is-each-persons-own](../part-10-review-tables/legal-review-view/set-wrap.md) · Wrap text changes only the person's own grid (decided).
 - **time**: n/a, the setting holds until the person presses Wrap text again.
@@ -83,12 +83,12 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 ## 9. Rules on other pages that decide part of this
 
 - [legal-review-view.r.the-latest-change-of-a-setting-holds](../part-10-review-tables/legal-review-view/00-about.md) · The latest change of a setting holds (unknown; open: q.legal-review-view-two-places-at-once).
+- [legal-review-table.duplicate.r.every-view-of-the-copy-starts-from-the-defaults](../part-10-review-tables/legal-review-table/duplicate.md) · Every view of the copy starts from the defaults (decided).
+- [legal-review-view.r.the-plain-view-before-any-change](../part-10-review-tables/legal-review-view/00-about.md) · Before any change, a person's view is the plain view (decided).
+- [legal-review-view.r.a-view-stays-the-persons-own-on-an-archived-table](../part-10-review-tables/legal-review-view/00-about.md) · A view stays the person's own on an archived table (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-review-view-defaults](../part-10-review-tables/legal-review-view/00-about.md) (two-way door, open): What does a person's view show before they change anything? If no answer: wrap off, no sort (the table's own order), no filters, no hidden columns and the standard widths.
-- [q.legal-review-view-on-an-archived-table](../part-10-review-tables/legal-review-view/00-about.md) (two-way door, open): An archived table is read only for its owner and Legal Admins. May they still sort, filter, hide columns, wrap and resize on it for themselves? If no answer: yes: a person's view changes nothing anyone else sees, so it stays open on an archived table.
-- [q.legal-review-view-on-duplicate](../part-10-review-tables/legal-review-view/00-about.md) (two-way door, open): A table is duplicated. Does the person who duplicates it get their view of the original on the copy? If no answer: no: the copy starts with the defaults for everyone.
 - [q.legal-review-view-two-places-at-once](../part-10-review-tables/legal-review-view/00-about.md) (two-way door, open): A person changes the same setting of their view in two places close together (two tabs, or the toolbar and the chat). Which change holds? If no answer: the one made last, shown in both places.
 
 See also: [the legal-review-view page](../part-10-review-tables/legal-review-view/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).
