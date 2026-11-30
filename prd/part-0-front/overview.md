@@ -10,7 +10,7 @@ status: draft
 ## In one paragraph
 Legal Brain is the legal team's front door and workbench. Anyone in the company asks legal for something from wherever they already work — Slack, Teams, Outlook, Salesforce, or Legal Brain itself — and every ask becomes one tracked **request** with an owner, a due date and a status. Clavia, the product's AI, does the first pass on each one: it reads the ask, fills in the details, chases the ones still missing, routes it to the right person and often drafts the first document. Legal works the request on its own page, and the person who asked follows it on a page of their own that needs no seat.
 
-Legal keeps the company's own paper in **Templates**: approved wording with named blanks, made with Clavia from a description, existing files or signed contracts, published by its owner or a Legal Admin, and drafted from in Intake and with Use Template.
+Legal keeps the company's own paper in **Templates**: approved wording with named blanks, made with Clavia from a description, existing files or signed contracts, published by its owner or a Legal Admin, and drafted from in Intake, with Use Template and in Clavia's main chat.
 
 Legal reviews many contracts at once in **Review tables**: each document is a row and each question a column, Clavia reads every document and fills in every cell with the clause it took the answer from, and people verify, edit, flag and comment on the answers, beside a chat with Clavia. It is for Legal people only, in the rail after the Repository (dec.2026-11-30.review-tables-is-in-the-rail).
 

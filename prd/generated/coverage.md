@@ -9,16 +9,16 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3289 (conflict 6, decided 2584, removed 228, today 210, unknown 261). Ripple rows: 400. Part-way rows: 73. Questions: 1595.
+Things: 42. Actions: 358. Rules: 3289 (conflict 6, decided 2585, removed 228, today 210, unknown 260). Ripple rows: 400. Part-way rows: 73. Questions: 1598.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 292 | 57 | 214 |
+| part-1-chat | 292 | 57 | 217 |
 | part-2-playbooks | 195 | 7 | 96 |
-| part-3-templates | 510 | 2 | 136 |
+| part-3-templates | 510 | 1 | 136 |
 | part-4-requests | 832 | 62 | 623 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
@@ -34,6 +34,7 @@ Things: 42. Actions: 358. Rules: 3289 (conflict 6, decided 2584, removed 228, to
 | part-0-front/features.md | 0 | 0 | 30 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/feature-chat-composer.md | 0 | 0 | 31 |
+| part-1-chat/kinds-chat-job.md | 0 | 0 | 3 |
 | part-1-chat/kinds-panel-surface.md | 0 | 0 | 1 |
 | part-1-chat/canvas/00-about.md | 22 | 1 | 44 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
@@ -140,7 +141,7 @@ Things: 42. Actions: 358. Rules: 3289 (conflict 6, decided 2584, removed 228, to
 | part-3-templates/legal-template/describe-run-the-steps.md | 7 | 0 | 1 |
 | part-3-templates/legal-template/describe-use-the-question-sets.md | 7 | 0 | 0 |
 | part-3-templates/legal-template/download-filled.md | 3 | 0 | 1 |
-| part-3-templates/legal-template/download.md | 6 | 1 | 2 |
+| part-3-templates/legal-template/download.md | 6 | 0 | 2 |
 | part-3-templates/legal-template/edit-with-chat-answer-other-asks.md | 10 | 0 | 1 |
 | part-3-templates/legal-template/edit-with-chat-change-wording-and-fields.md | 10 | 0 | 0 |
 | part-3-templates/legal-template/edit-with-chat-land-the-change.md | 11 | 0 | 3 |

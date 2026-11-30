@@ -45,7 +45,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
 | [What a card under a reply leads to](part-1-chat/kinds-chat-artifact.md) | kind.chat-artifact | kinds | draft | 0 | 0 | 0 |
-| [The jobs Chat does, and the surface each one ends in](part-1-chat/kinds-chat-job.md) | kind.chat-job | kinds | draft | 0 | 0 | 0 |
+| [The jobs Chat does, and the surface each one ends in](part-1-chat/kinds-chat-job.md) | kind.chat-job | kinds | draft | 0 | 0 | 3 |
 | [What the panel beside the chat can be](part-1-chat/kinds-panel-surface.md) | kind.panel-surface | kinds | draft | 0 | 0 | 1 |
 | [Where a step, a result row or a citation says it went](part-1-chat/kinds-trace-source.md) | kind.trace-source | kinds | draft | 0 | 0 | 0 |
 | [Canvas](part-1-chat/canvas/00-about.md) | canvas | thing | draft | 22 | 1 | 44 |
@@ -183,7 +183,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Use Describe's question sets, and what their answers set](part-3-templates/legal-template/describe-use-the-question-sets.md) | legal-template.describe-use-the-question-sets | action | draft | 7 | 0 | 0 |
 | [Describe a template and let Clavia draft it](part-3-templates/legal-template/describe.md) | legal-template.describe | action | removed | 0 | 0 | 0 |
 | [Download the filled document from Use Template](part-3-templates/legal-template/download-filled.md) | legal-template.download-filled | action | removed | 3 | 0 | 1 |
-| [Download a template as a .docx](part-3-templates/legal-template/download.md) | legal-template.download | action | draft | 6 | 1 | 2 |
+| [Download a template as a .docx](part-3-templates/legal-template/download.md) | legal-template.download | action | draft | 6 | 0 | 2 |
 | [Answer the other asks in a template's conversation](part-3-templates/legal-template/edit-with-chat-answer-other-asks.md) | legal-template.edit-with-chat-answer-other-asks | action | draft | 10 | 0 | 1 |
 | [Change a template's wording, fields or name by asking Clavia](part-3-templates/legal-template/edit-with-chat-change-wording-and-fields.md) | legal-template.edit-with-chat-change-wording-and-fields | action | draft | 10 | 0 | 0 |
 | [Land Clavia's change in the template beside the chat](part-3-templates/legal-template/edit-with-chat-land-the-change.md) | legal-template.edit-with-chat-land-the-change | action | draft | 11 | 0 | 3 |
@@ -1164,6 +1164,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The daily digest gains a section for the review-table rows assigned to the person, after their requests](decisions/dec.2026-11-30.the-daily-digest-has-a-review-table-section.md) | dec.2026-11-30.the-daily-digest-has-a-review-table-section | decision | agreed | 0 | 0 | 0 |
 | [The link name box may show a dash at the end while typing, and Publish trims it](decisions/dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing.md) | dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing | decision | agreed | 0 | 0 | 0 |
 | [The owner's first publish carries the link name, and claims it before any version is written](decisions/dec.2026-11-30.the-link-name-rides-on-the-publish.md) | dec.2026-11-30.the-link-name-rides-on-the-publish | decision | agreed | 0 | 0 | 0 |
+| [Clavia's main chat may draft a document from a published template, the same way Intake does](decisions/dec.2026-11-30.the-main-chat-may-draft-from-a-published-template.md) | dec.2026-11-30.the-main-chat-may-draft-from-a-published-template | decision | agreed | 0 | 0 | 0 |
 | [The SharePoint and Google Drive pickers show only what the person may read themselves](decisions/dec.2026-11-30.the-picker-shows-only-the-persons-own-files.md) | dec.2026-11-30.the-picker-shows-only-the-persons-own-files | decision | agreed | 0 | 0 | 0 |
 | [The server refuses anyone but the owner, a Legal Admin included, who sets who can view a playbook or its link name](decisions/dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view.md) | dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view | decision | agreed | 0 | 0 | 0 |
 | [The server shapes a link name, claims it before a first publish writes the version, and never replaces a stored one](decisions/dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name.md) | dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name | decision | agreed | 0 | 0 | 0 |

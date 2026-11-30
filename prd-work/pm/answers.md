@@ -1000,3 +1000,5 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.chat-composer-at-menu-people-in-other-boxes | Harshal Kotti | 2026-11-30 | no |
 | q.chat-composer-write-with-ai-fills-the-name | Harshal Kotti | 2026-11-30 | no |
 | q.chat-composer-items-newest-first | Harshal Kotti | 2026-11-30 | yes all tabs items sorted by newest first |
+| q.legal-template-a-download-on-the-template-page-in-clavia-mode | Hitansh Chandra | 2026-11-30 | the header keeps a Download button of its own in Clavia mode, for everyone who may see the template, a Commenter included, as the row's Download |
+| q.chat-job-draft-from-a-template-in-the-main-chat | Hitansh Chandra | 2026-11-30 | Chat may draft from a published template too, the same way Intake does |
