@@ -109,9 +109,8 @@ const PI = {
   context: '<circle cx="12" cy="12" r="3.1"/><path d="M15.1 9.2v3.6a2.3 2.3 0 0 0 4.6 0V12a7.7 7.7 0 1 0-3.2 6.25"/>',
   improve: '<path d="M4 6.5h11M4 11h6M4 15.5h4"/><path d="M16.8 10.2c.4 2.9 1.5 4 4.4 4.4-2.9.4-4 1.5-4.4 4.4-.4-2.9-1.5-4-4.4-4.4 2.9-.4 4-1.5 4.4-4.4Z"/>',
 } as const
-const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope' }
 /** the Add menu's mark for a tool (the pill keeps its own) */
-const TOOL_MENU_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'research' }
+const TOOL_MENU_ICON: Record<ComposerTool, IconKey> = { webSearch: 'web', deepResearch: 'research' }
 
 /**
  * Dictation in the chat boxes. Off: QA asked for the mic to go from every chat box (LB-316). The

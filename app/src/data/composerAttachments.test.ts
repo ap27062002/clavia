@@ -86,13 +86,16 @@ describe('sending', () => {
   it('sends defaultTools only while a tool is on, with web search off', () => {
     expect(defaultToolsOf(new Set())).toBeUndefined()
     expect(defaultToolsOf(new Set(['deepResearch']))).toEqual({ webSearch: false, deepResearch: true, documentVision: false, enableKnowledge: false, generateImageTool: false })
+    expect(defaultToolsOf(new Set(['webSearch']))).toEqual({ webSearch: true, deepResearch: false, documentVision: false, enableKnowledge: false, generateImageTool: false })
   })
 })
 
 describe('which tools the menu offers', () => {
   it('offers Deep Research unless the agent turns it off, and nothing else', () => {
     expect(toolsOffered(undefined)).toEqual([])
-    expect(toolsOffered({ webSearch: true, generateImageTool: true })).toEqual(['deepResearch'])
+    expect(toolsOffered({ webSearch: true, generateImageTool: true })).toEqual(['webSearch', 'deepResearch'])
+    expect(toolsOffered({ webSearch: false })).toEqual(['deepResearch'])
+    expect(toolsOffered({})).toEqual(['deepResearch'])
     expect(toolsOffered({ deepResearch: false })).toEqual([])
   })
 })

@@ -305,33 +305,36 @@ export function sentFilesLayout(files: readonly SentFile[]): { tiles: boolean; u
 
 // ─── tools ────────────────────────────────────────────────────────────────
 
-export type ComposerTool = 'deepResearch'
+export type ComposerTool = 'webSearch' | 'deepResearch'
 
 export const TOOL_LABEL: Record<ComposerTool, { menu: string; pill: string }> = {
+  webSearch: { menu: 'Web search', pill: 'Web search' },
   deepResearch: { menu: 'Deep research', pill: 'Research' },
 }
 
 /**
  * Which tools the menu offers for an agent, by its standard-action records (name → enabled),
- * as toolDefinitions.ts decides: Deep Research stays on unless a record turns it off. Its
- * other tools (Create Image and the rest) are not wanted here.
+ * in the prototype's order: Web search, then Deep research
+ * (chat-thread.tag-in-an-ask.r.web-is-not-a-kind-to-tag). Deep Research stays on unless a record
+ * turns it off, as toolDefinitions.ts decides; Web search shows only when the agent has its record
+ * switched on. Its other tools (Create Image and the rest) are not wanted here.
  */
 export function toolsOffered(records: Readonly<Record<string, boolean>> | undefined): ComposerTool[] {
   if (!records) return []
   const out: ComposerTool[] = []
+  if (records.webSearch === true) out.push('webSearch')
   if (records.deepResearch !== false) out.push('deepResearch')
   return out
 }
 
 /**
  * The create-case `defaultTools` for the tools that are on (getCreateCaseParams.ts): absent
- * while none is, so a plain message asks for what it always did. Web search is off on the
- * enterprise chat's Homepage composer, so it goes as false.
+ * while none is, so a plain message asks for what it always did.
  */
 export function defaultToolsOf(on: ReadonlySet<ComposerTool>) {
   if (!on.size) return undefined
   return {
-    webSearch: false,
+    webSearch: on.has('webSearch'),
     deepResearch: on.has('deepResearch'),
     documentVision: false,
     enableKnowledge: false,

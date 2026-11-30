@@ -54,10 +54,10 @@ describe('fileChips', () => {
 })
 
 describe('toolChips', () => {
-  it('Deep research by its Add menu name, Web search after when on', () => {
+  it('each tool by its Add menu name, in the order turned on', () => {
     expect(toolChips(new Set(['deepResearch'] as const))).toEqual([{ key: 'tool:deep', kind: 'tool', label: 'Deep research' }])
-    expect(toolChips([], true)).toEqual([{ key: 'tool:web', kind: 'tool', label: 'Web search' }])
-    expect(toolChips(['deepResearch'], true).map((c) => c.key)).toEqual(['tool:deep', 'tool:web'])
+    expect(toolChips(['webSearch'])).toEqual([{ key: 'tool:web', kind: 'tool', label: 'Web search' }])
+    expect(toolChips(['deepResearch', 'webSearch']).map((c) => c.key)).toEqual(['tool:deep', 'tool:web'])
   })
 })
 
@@ -81,8 +81,7 @@ describe('chipsFrom', () => {
     const keys = chipsFrom({
       files: [file('u1', 'a.pdf'), file('u2', 'b.pdf')],
       skills: [{ label: '/Review', skillId: 's1' }],
-      tools: ['deepResearch'],
-      web: true,
+      tools: ['deepResearch', 'webSearch'],
     }).map((c) => c.key)
     expect(keys).toEqual(['tool:deep', 'tool:web', 'skill:s1', 'u1', 'u2'])
   })
@@ -95,7 +94,7 @@ describe('chipsFrom', () => {
 describe('chipTarget', () => {
   it('reads each key back to what it removes', () => {
     expect(chipTarget('tool:deep')).toEqual({ kind: 'tool', tool: 'deepResearch' })
-    expect(chipTarget('tool:web')).toEqual({ kind: 'web' })
+    expect(chipTarget('tool:web')).toEqual({ kind: 'tool', tool: 'webSearch' })
     expect(chipTarget('skill:s1')).toEqual({ kind: 'skill', skillId: 's1' })
     expect(chipTarget('uppy-a.pdf-123')).toEqual({ kind: 'file', id: 'uppy-a.pdf-123' })
   })

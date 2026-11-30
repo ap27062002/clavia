@@ -19,9 +19,7 @@ export interface ChipSkill {
   description?: string
 }
 
-const TOOL_KEY: Record<ComposerTool, string> = { deepResearch: 'tool:deep' }
-/** The prototype's Web search chip, by its Add menu row's name. */
-export const WEB_CHIP: ContextChip = { key: 'tool:web', kind: 'tool', label: 'Web search' }
+const TOOL_KEY: Record<ComposerTool, string> = { webSearch: 'tool:web', deepResearch: 'tool:deep' }
 
 /**
  * One chip per attached file, in the order added. A folder went up as `<folder>.zip`: its chip is
@@ -44,11 +42,9 @@ export function fileChips(files: readonly ChipFile[], notes: FolderNotes = {}): 
   })
 }
 
-/** One chip per tool that is on, named as the Add menu names it ("Deep research"); Web search after, when on. */
-export function toolChips(on: Iterable<ComposerTool>, web = false): ContextChip[] {
-  const out: ContextChip[] = [...on].map((t) => ({ key: TOOL_KEY[t], kind: 'tool', label: TOOL_LABEL[t].menu }))
-  if (web) out.push(WEB_CHIP)
-  return out
+/** One chip per tool that is on, in the order turned on, named as the Add menu names it ("Web search"). */
+export function toolChips(on: Iterable<ComposerTool>): ContextChip[] {
+  return [...on].map((t) => ({ key: TOOL_KEY[t], kind: 'tool', label: TOOL_LABEL[t].menu }))
 }
 
 /**
@@ -67,23 +63,20 @@ export function skillChips(pills: readonly ChipSkill[]): ContextChip[] {
 /** The whole row: tools, then skills, then files in the order added, as the prototype appends. */
 export function chipsFrom(src: {
   tools?: Iterable<ComposerTool>
-  web?: boolean
   skills?: readonly ChipSkill[]
   files?: readonly ChipFile[]
   notes?: FolderNotes
 }): ContextChip[] {
-  return [...toolChips(src.tools ?? [], src.web), ...skillChips(src.skills ?? []), ...fileChips(src.files ?? [], src.notes)]
+  return [...toolChips(src.tools ?? []), ...skillChips(src.skills ?? []), ...fileChips(src.files ?? [], src.notes)]
 }
 
 /** What a chip's key points back at, so one onRemove can take off a file, a tool or a skill. */
 export type ChipTarget =
   | { kind: 'tool'; tool: ComposerTool }
-  | { kind: 'web' }
   | { kind: 'skill'; skillId: string }
   | { kind: 'file'; id: string }
 
 export function chipTarget(key: string): ChipTarget {
-  if (key === WEB_CHIP.key) return { kind: 'web' }
   const tool = (Object.keys(TOOL_KEY) as ComposerTool[]).find((t) => TOOL_KEY[t] === key)
   if (tool) return { kind: 'tool', tool }
   if (key.startsWith('skill:')) return { kind: 'skill', skillId: key.slice(6) }

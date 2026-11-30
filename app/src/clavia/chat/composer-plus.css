@@ -132,6 +132,10 @@
    (r.the-bar-keeps-its-order-and-send-never-moves, dec.2026-11-29.tag-moves-to-the-docked-line-with-add). `.ask.ask-mini` outranks clavia.css's own. */
 .ask.ask-mini { align-items: flex-end; }
 .ask.ask-mini textarea { order: -3; flex: 1 1 0; min-width: 0; margin-right: 0; }
+/* where an agent answers the words sit in the rich box, not a textarea, and the chips above it take
+   their own full line, so Send still ends the words' line at the right */
+.ask.ask-mini .ri-box { order: -3; flex: 1 1 0; min-width: 0; }
+.ask.ask-mini .ctx-chips { order: -4; flex: 0 0 100%; }
 .ask.ask-mini .dict-anchor, .ask.ask-mini .dict-row { order: -2; }
 .ask.ask-mini .send { order: -1; }
 .ask.ask-mini::after { content: ''; order: 0; flex: 0 0 100%; height: 0; }
