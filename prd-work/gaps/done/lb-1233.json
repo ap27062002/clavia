@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once.lb-1233",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once",
+  "part": "part-2-playbooks",
+  "target_says": "[decided] Two copies with one name at once each get a key of their own: If two copies with the same name are made at the same moment, then the system shall give the second one the next free key, with -2, so both copies exist.",
+  "code_does": "Each run picks a free key from the keys it read before writing; two copies with one name made at once both pick the same key, and the second create fails on the platform's duplicate key error, so the second copy is lost (Atlas LB-1233). The key read also took every playbook, so on QA (more than 500 playbooks) every copy was refused",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_29.json \"while (usedKeys.contains(newKey) && suffix < 200) {\"",
+  "severity": "normal",
+  "slice": "slice.lb-1233-two-copies-at-once",
+  "feature": "feat.playbooks-archive-and-delete.scope.duplicate",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed: LB-1233 built and deployed on QA on 2026-11-30 by engineering (Harshal Kotti): LB | playbook.duplicate v29, exported in slice.lb-1233-two-copies-at-once (2026-11-30)",
+  "found_by": "build-loop LB-1233",
+  "hint": "",
+  "keep_near": ""
+ }
+]

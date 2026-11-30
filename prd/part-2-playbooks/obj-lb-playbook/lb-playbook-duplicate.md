@@ -140,9 +140,12 @@ sources:
 ```
 
 The new key is the copy's name in lower case with dashes, and a number added when it is taken
-(live:playbook.duplicate.v2.ts "A key the caller gave is taken as it is"). The key read takes at
-most 500 playbooks, and refuses beyond that; the clause read takes at most 500 clauses. Both are code
-caps for the findings owner, not rules.
+(live:playbook.duplicate.v2.ts "A key the caller gave is taken as it is"). Since version 29 the key
+read takes only the playbooks whose key starts with the copy's key
+(be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_29.json "Read the keys already in use that start with the copy's key, so the new one is free"),
+at most 500 of them, and refuses beyond that; before it read every playbook, so the QA tenant, which
+holds more playbooks than that cap, refused every copy (seen on 30 Nov 2026). The clause read takes at most 500 clauses.
+Both are code caps for the findings owner, not rules.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-copy-gets-version-1 · The copy gets one version row, version 1
 **When** a playbook is copied, **the system shall** write one version row for the copy, number 1, named "Copied from <name>" (with " version <n>" when copied from a version), holding a snapshot of the copied clauses.
@@ -347,11 +350,17 @@ proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
   - live:playbook.duplicate.v2.ts "Read the keys already in use, so the new one is free"
+  - be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_29.json "Pick the next free key, with -2, -3 and so on"
 ```
 
-Today both runs read the keys in use before either writes, so both pick the same key, and the key
-is the row's primary key (be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "primaryKeyField"). What
-the platform does with the second create is not in the code, so this is a gap to prove.
+Both runs read the keys in use before either writes, so both can pick the same key, and the key is
+the row's primary key (be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json "primaryKeyField"), so the
+platform refuses the second create (LB-1233, QA: a duplicate key error). Since version 29 on QA the
+second run then reads the keys again
+(be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_29.json "Read the keys in use again, now that another copy took the planned one"),
+counts the key it lost as taken, and creates the copy, its clauses and its version 1 under the next
+free key, once. If that create fails too, or no free key is left, the run writes nothing and answers
+in its own words (be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_29.json "Refused: another copy took").
 
 ## 3. Examples
 

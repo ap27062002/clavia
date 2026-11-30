@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**755 confirmed, 0 still to check, 583 dropped.**
+**755 confirmed, 0 still to check, 584 dropped.**
 
 ## Counts
 
@@ -1262,7 +1262,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:screen-request-page-tab-comments-the | rule-differs | screen.request-page.tab-comments | The document switcher's list opens below its button, or above it when it does not fit below and there is more room above; it never runs past the edge of the window, and past 320 pixels, or past the room it has, it scrolls inside itself | On origin/main PopMenu flips the list above its button whenever it does not fit below (const flip = innerHeight - r.bottom < m.offsetHeight + 16), whatever the room above, and sets its top to r.top - m.offsetHeight - 6 with no height cap; the .menu style has no max-height and the cmtdoc PopMenu passes none, so a request with many documents pushes the list off the top of the window. | fe:clavia/chat/PopMenu.tsx "const r = anchor.getBoundingClientRect()" | slice.lb-920-chat-boxes-grow |
 | seed:f-2026-11-21-a-deleted | rule-differs | legal-document.delete.k.changed-while-open | n/a: the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab | After Legal Document \| Change answers ok, doDeleteDoc only marks the documents read stale (refresh, a React Query invalidate of the gated Legal Intake \| List Documents read); nothing takes the deleted document out of what the tab shows. The tab draws only the rows of that re-read, so a re-read that still returns the row (as QA saw in R-20) keeps it on screen, and a re-read that fails keeps the old rows, the deleted one included, under an error line (docsView: rows?.length gives kind list with a reason). | fe:clavia/intake/RequestPage.tsx "refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)" | slice.legal-document-delete |
 
-## Dropped (583)
+## Dropped (584)
 
 | id | reason |
 |---|---|
@@ -1457,6 +1457,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.the-copy-gets-version-1 | code does what the target says: one version row, number 1, named Copied from <name>, with the snapshot, at be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json "Record the starting version". |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy | code does what the target says: the list's Duplicate and Clone both send the name made by fe:clavia/playbooks/useClonePlaybook.ts "export const clonedName = (name: string \| undefined) => `${(name ?? '').trim() \|\| 'Untitled playbook'} copy`". |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone | code does what the target says: the title menu, on the canvas and on the link page, holds no Clone, fe:clavia/playbooks/playbookTitleMenu.ts "export type TitleMenuItem = 'rename' \| 'versions' \| 'restore-version' \| 'archive' \| 'restore' \| 'delete'". |
+| rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once.lb-1233 | fixed: LB-1233 built and deployed on QA on 2026-11-30 by engineering (Harshal Kotti): LB \| playbook.duplicate v29, exported in slice.lb-1233-two-copies-at-once (2026-11-30) |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.t.clone-failed | code does what the target says: rule a-copy-that-fails-says-so gives these words after Clone, at fe:clavia/playbooks/useClonePlaybook.ts "Couldn't clone this artifact. Try again.". The match no on the text row is book work; the dropped reason is in rule-differs:screen.playbook-artifact.not-ok-answer. |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.t.list-item | same as seed:obj-lb-playbook-the-list-row |
 | rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name | the target row is a book question, not a code gap: the rule is unknown and waits on q.obj-lb-playbook-import-first-taken-name. |
