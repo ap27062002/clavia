@@ -1,0 +1,37 @@
+{
+ "build items": 0,
+ "data moves": 0,
+ "layers": 0,
+ "rows to cover": 26,
+ "rows that need no build": 0,
+ "rows to build": 26,
+ "proofs": 3,
+ "feature": "feat.intake-submit",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 3,
+ "range": [
+  12,
+  32
+ ],
+ "moves": [
+  {
+   "range": [
+    3,
+    6
+   ],
+   "changed": {
+    "rows that need no build": [
+     0,
+     26
+    ],
+    "rows to build": [
+     26,
+     0
+    ]
+   },
+   "why": "every row of this slice needs no build: the code fix is words in Clavia's intake-drafting skill, which section 2 names no inventory item for, so the 26 rows ride on the 3 proof test tasks as re-checks (section 4)"
+  }
+ ]
+}

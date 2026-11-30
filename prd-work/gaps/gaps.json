@@ -20882,6 +20882,24 @@
    ]
   },
   {
+   "id": "rule-differs:legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given.lb-1311",
+   "kind": "rule-differs",
+   "book_id": "legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given",
+   "part": "part-9-settings",
+   "target_says": "A name the person gave is kept as they gave it, never swapped for a company a lookup found: If the person says the company they named is not one of the companies a lookup found, then the system shall keep their words as the draft's counterparty — the name they gave, and the legal name where they gave one — and shall not match, substitute or store any company the lookup found in their place.",
+   "code_does": "a name the person gave that a web lookup did not find is swapped for one of the companies the lookup offered, so the draft's counterparty is not the person's own words (Atlas LB-1311)",
+   "source": "be:.claude/skills/intake-drafting/SKILL.md \"store the name they gave word for word\"",
+   "severity": "normal",
+   "slice": "slice.lb-1311-name-kept-as-given",
+   "feature": "feat.intake-submit.scope.key-and-draft",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1311: read on origin/main 3d6ee2dfa; a code error found by the build loop from the ticket. Severity normal.",
+   "found_by": "build-loop LB-1311",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
    "kind": "rule-differs",
    "book_id": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",

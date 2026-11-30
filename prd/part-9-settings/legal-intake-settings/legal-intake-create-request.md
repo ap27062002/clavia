@@ -468,6 +468,48 @@ filled a draft in the browser and showed a number that was gone on reload — wh
 obj-lb-request.lb-intake-create-request.r.conversation-stores-nothing records on the retired page.
 The number a person is now shown is the one this run claimed off the counter.
 
+#### legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given · A name the person gave is kept as they gave it, never swapped for a company a lookup found
+**When** the person says the company they named is not one of the companies a lookup found, **the system shall** keep their words as the draft's counterparty — the name they gave, and the legal name where they gave one — and **shall not** match, substitute or store any company the lookup found in their place.
+
+```rule
+id: legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given
+ears: event
+uses: [legal-request.f.counterparty, legal-request.f.counterparty-name]
+cases: [empty-input]
+states: [legal-request.s.draft]
+status: decided
+decision: dec.2026-11-30.a-name-the-person-gave-is-kept-as-given
+questions: []
+examples: [legal-intake-settings.legal-intake-create-request.x.a-company-no-lookup-found]
+proofs: []
+sources:
+  - be:.claude/skills/intake-drafting/SKILL.md "store the name they gave word for word"
+  - be:entities/ai_agent/clavia_agent_2919.json "Store names, email addresses, dates and numbers exactly as the person gave them"
+```
+
+**The companies a lookup found are the options Clavia asks with, not the answer.** Clavia's
+`intake-drafting` skill looks the other party up on the web before it asks anything about it, and
+the companies it finds are what the question offers (`be:.claude/skills/intake-drafting/SKILL.md "One registered company fits: store it."`).
+A name the lookup did not find is the person's own answer, and it is what the draft's counterparty
+holds; the requirement is the same one the agent's own instructions carry
+(`be:entities/ai_agent/clavia_agent_2919.json "Store names, email addresses, dates and numbers exactly as the person gave them"`).
+It is the free-text counterparty dec.2026-11-15.counterparty-is-free-text-on-each-document settled
+for the Repository, read onto the chat's draft.
+
+```question
+id: q.legal-intake-settings-create-request-what-an-unmatched-name-holds
+blocks: [legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given]
+ask: Clavia looks the other side up on the web when the person names it, and the companies a lookup finds become the options its question offers. When the person says their company is not one of them, what does the draft's counterparty hold — their own words, the closest company the lookup found, or both?
+options: [the words the person gave, kept as they gave them, with no company the lookup found matched or stored in their place; the closest company the lookup found, stored as the counterparty, with Clavia saying which one it used; the person's words and the company the lookup found, stored side by side]
+recommended: the words the person gave, kept as they gave them, with no company the lookup found matched or stored in their place
+default_if_no_answer: the words the person gave, kept as they gave them, with no company the lookup found matched or stored in their place
+door: two-way
+level: edge
+who: [engineering]
+status: answered
+answer: the first option, decided by engineering (Harshal Kotti) on 2026-11-30: the words the person gave are kept as they gave them, and no company the lookup found is matched or stored in their place. Carried by dec.2026-11-30.a-name-the-person-gave-is-kept-as-given
+```
+
 #### legal-intake-settings.legal-intake-create-request.r.a-self-serve-nda-is-drafted-and-a-person-presses-send · On a self-serve NDA the run goes as far as the finished draft and stops there
 **When** an ask meets every self-serve test — a mutual NDA on our own paper, the other side already on the register, no file of theirs, and a matched rule that lets Clavia finish alone — **the system shall** carry out every step up to the send, filling the template in, putting the draft on the request, recording how far Clavia took it and leaving the request open with the draft ready, and **shall not** put that draft out for signature, which waits on a person pressing Send, so that no contract leaves the company without somebody having looked at it.
 
@@ -1155,6 +1197,21 @@ then:
   - one request is made, holding all three asks in the words the person wrote
   - no second or third request is made, and nothing records siblings, because the column for them is written by nothing
   - read back: the Intake list shows one new request for the email, not three
+proof: none
+```
+
+```example
+id: legal-intake-settings.legal-intake-create-request.x.a-company-no-lookup-found
+rules: [legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given]
+case: empty-input
+states: [legal-request.s.draft]
+given:
+  - Priya asks in a Submit with AI chat for an NDA with a company called Kestrel Freight, and Clavia's web lookup finds no registered company of that name
+when: Priya says the company is not one of the companies the lookup found
+then:
+  - the request is with Kestrel Freight, the words Priya gave, and nothing else
+  - no company the lookup found is matched to it or stored in its place, and no name is changed to fit one
+  - read back: reopening the chat's draft shows its Counterparty as Kestrel Freight, the name Priya wrote
 proof: none
 ```
 

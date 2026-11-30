@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 351. Rules: 3273 (conflict 6, decided 2565, removed 227, today 215, unknown 260). Ripple rows: 395. Part-way rows: 72. Questions: 1570.
+Things: 42. Actions: 351. Rules: 3274 (conflict 6, decided 2566, removed 227, today 215, unknown 260). Ripple rows: 395. Part-way rows: 72. Questions: 1571.
 
 ## Per part
 
@@ -22,7 +22,7 @@ Things: 42. Actions: 351. Rules: 3273 (conflict 6, decided 2565, removed 227, to
 | part-4-requests | 831 | 62 | 621 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
-| part-9-settings | 110 | 28 | 70 |
+| part-9-settings | 111 | 28 | 71 |
 | part-10-review-tables | 832 | 108 | 200 |
 | screens | 0 | 0 | 9 |
 | conventions | 218 | 1 | 20 |
@@ -321,7 +321,7 @@ Things: 42. Actions: 351. Rules: 3273 (conflict 6, decided 2565, removed 227, to
 | part-9-settings/legal-intake-settings/connect-slack.md | 15 | 13 | 17 |
 | part-9-settings/legal-intake-settings/connect-teams.md | 6 | 0 | 4 |
 | part-9-settings/legal-intake-settings/disconnect-channel.md | 3 | 3 | 2 |
-| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 8 |
+| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 23 | 1 | 9 |
 | part-9-settings/legal-intake-settings/let-a-channel-caller-create.md | 1 | 1 | 0 |
 | part-9-settings/legal-intake-settings/save-company.md | 6 | 1 | 0 |
 | part-9-settings/legal-intake-settings/set-template-edit-mode.md | 6 | 0 | 2 |

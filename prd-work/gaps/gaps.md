@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**738 confirmed, 0 still to check, 571 dropped.**
+**739 confirmed, 0 still to check, 571 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 723 |
+| normal | 724 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 367 |
+| rule-differs | 368 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -136,6 +136,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1279-a-refused-publish-says-why | 3 |
 | slice.lb-1283-playbooks-tabs-fill-and-start-at-top | 3 |
 | slice.lb-1299-link-name-rides-on-publish | 2 |
+| slice.lb-1311-name-kept-as-given | 1 |
 | slice.lb-1316-upload-md-no-description | 1 |
 | slice.lb-1348-cancelled-request-hides-tracker | 1 |
 | slice.lb-1354-back-lists-the-new-draft | 1 |
@@ -472,7 +473,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-3-templates | 154 |
 | part-4-requests | 213 |
 | part-6-vault | 101 |
-| part-9-settings | 31 |
+| part-9-settings | 32 |
 | screens | 54 |
 | unplaced | 1 |
 
@@ -506,7 +507,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (723)
+## Confirmed: normal (724)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -1164,6 +1165,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox.after-turn-off | rule-differs | legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox | When a legal admin finishes connecting Gmail, the system shall make the Gmail connection signed in as legal's mailbox, deploy Clavia to it, save the one deployment record that joins Clavia, the connection and the listener. | Once Gmail has been disconnected, its Connect button resumes the old record over the old connection (turnOn) and never opens the Google sign-in, so an admin cannot connect Gmail again signed in as a different or re-authorised mailbox. | fe:clavia/settings/DeploymentsModal.tsx "turnedOff ? void turnOn(turnedOff) : connectInPopup('gmail')" | slice.legal-intake-settings-channel-deploy |
 | rule-differs:legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace.after-turn-off | rule-differs | legal-intake-settings.connect-slack.r.connect-deploys-clavia-to-the-workspace | When a legal admin finishes connecting Slack, the system shall make the Slack connection, deploy Clavia to it, save the one deployment record that joins Clavia, the connection and the listener. | Once Slack's deployment has been turned off with the header switch, the switch only resumes that old record (resumeChannel) over its old connection; the token step counts as done for the turned-off record and has no edit button, so an admin cannot paste new bot and user tokens and connect Slack again. A revoked or wrong token can no longer be replaced from the app. | fe:clavia/settings/DeploymentsModal.tsx "void turnOn(view.off)" | slice.legal-intake-settings-channel-deploy |
 | rule-differs:legal-intake-settings.connect-slack.r.one-deployment-per-channel | rule-differs | legal-intake-settings.connect-slack.r.one-deployment-per-channel | One deployment of Clavia per channel: if Slack already has a deployment of Clavia (made from the app, made on the platform as QA's Clavia Slack was, or made by another legal admin or a retry at the same moment), never leave two listeners on one workspace, which would answer every ask twice. The same holds for one mailbox (legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox). | The only guard is in the browser: connectChannel reads the deployment records with a search (findLiveDeployment) and then deploys if none is live. Nothing on the platform holds the second deploy back, so two legal admins, or two tabs, that press connect at the same moment both read no live record and both deploy, leaving two listeners on one workspace or mailbox. The read is a search as the signed-in admin, so it also finds only records that admin's search returns. | fe:data/channelDeploy.ts "const existing = await findLiveDeployment(channel)" | slice.legal-intake-settings-channel-deploy |
+| rule-differs:legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given.lb-1311 | rule-differs | legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given | A name the person gave is kept as they gave it, never swapped for a company a lookup found: If the person says the company they named is not one of the companies a lookup found, then the system shall keep their words as the draft's counterparty — the name they gave, and the legal name where they gave one — and shall not match, substitute or store any company the lookup found in their place. | a name the person gave that a web lookup did not find is swapped for one of the companies the lookup offered, so the draft's counterparty is not the person's own words (Atlas LB-1311) | be:.claude/skills/intake-drafting/SKILL.md "store the name they gave word for word" | slice.lb-1311-name-kept-as-given |
 | rule-differs:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once | rule-differs | legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once | [decided] a request somebody on the Legal team raises is stored with them as its owner, whoever the submitter is, and no routing rule picks an owner for it (pm:answers.md, Atlas LB-867) | every request was routed: the gated Create Request always called Route Request, and the owner came only from a rule's assign_to, so a lawyer's own request could wait in Unassigned | be:6ae307518ca2527ac1dab5bb "Stored cleanly, so route it?" | slice.lb-867-legal-raises-its-own |
 | rule-differs:legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing | rule-differs | legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing | [decided] no routing rule runs over a request legal raised: no due date, handling or rule name from a rule, no routing line, no triaged mark (pm:answers.md, Atlas LB-867) | Route Request wrote the matched rule's handling, due date, rule name and triaged on every request | be:6ae3110f56c6807dc1e6dbdf "triaged && !onPurpose" | slice.lb-867-legal-raises-its-own |
 | rule-differs:screen.deployments.slack-tokens.each-message-under-its-box | rule-differs | screen.deployments.slack-tokens | Bot token and User token, each with its hint; The bot token should start with xoxb- and The user token should start with xoxp- | Save tokens with both tokens wrong shows only the bot message, as one line under the User token box; the User token box is not marked wrong (Atlas LB-1200, QA run 2026-11-28) | fe:clavia/settings/DeploymentsModal.tsx "const wrong = b && !b.startsWith('xoxb-') ? DEPLOY_TEXT.step3.botWrong : u && !u.startsWith('xoxp-') ? DEPLOY_TEXT.step3.userWrong : ''" | slice.slack-token-messages-under-own-box |

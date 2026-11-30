@@ -1,0 +1,15 @@
+{
+  "slice": "slice.lb-1311-name-kept-as-given",
+  "decision": "full",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "changes an automation with 2 or more callers: {'Legal Intake | Create Request': 7}",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:legal-intake-settings.legal-intake-create-request.r.a-name-the-person-gave-is-kept-as-given.lb-1311"
+  ],
+  "gap_row_count": 1
+}
