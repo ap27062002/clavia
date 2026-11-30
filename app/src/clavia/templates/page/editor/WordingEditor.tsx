@@ -9,13 +9,20 @@
 // who may change the draft in Clavia mode (`can('suggestion-create')`); while on, a paragraph's typing is kept apart as
 // a waiting suggestion (area D's createSuggestion, drawn by SuggestionMarks) and the draft stays as it was.
 // Which other Word features the editor has the book does not list (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features).
+// LB-1550: a template the server read draws its draft's wording from the template's doc (api/editorDoc.ts), read here
+// when the page opens and again when the doc changes; while it is read, or when it cannot be, the page says so and
+// never draws the in-memory stand-in's words. Who may type is the server's rights (pageRead.ts rightsSay).
 import './editor.css'
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { useTemplateStore } from '@/clavia/data/templateStore'
+import EmptyState from '@/clavia/shared/EmptyState'
+import { RingWords } from '@/clavia/shared/Ring'
 import { drawPlaceholder, textOf, type TemplateBlock } from '@/clavia/data/templates'
 import { addField, fieldKeyFor, insertBlockAfter, renameTemplate, updateBlock } from '@/clavia/templates/api/editor'
+import { CHANGED_FIRST, FIXED_PART, fixedBlock, isClash, noteTyping, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
+import { TemplateError } from '@/clavia/templates/api/_shared'
 import { createSuggestion, trackedChange } from '@/clavia/templates/api/review'
 import { usePage } from '@/clavia/templates/page/context'
 import { SAVE_AFTER_MS, flushAll, hideHint, hintHidden, savers, useEditorUi } from '@/clavia/templates/page/editor/editorUi'
@@ -91,22 +98,40 @@ interface BlockProps {
   onKey: (e: React.KeyboardEvent) => boolean
   onCheck: () => void
   onCaret: (r: Range) => void
+  /** words typed in it and not yet sent (on), or sent (off): a read of the doc meanwhile keeps them */
+  typing: (b: TemplateBlock, on: boolean) => void
+  /** why it cannot be typed into, when it is drawn as it is */
+  note?: string
 }
 
 /** One heading or paragraph, typed into where it is read. React does not own its children: the typing does. */
-function Block({ b, index, rkey, editable, tracking, label, resolve, save, commits, onEnter, onKey, onCheck, onCaret }: BlockProps) {
+function Block({ b, index, rkey, editable, tracking, label, resolve, save, commits, onEnter, onKey, onCheck, onCaret, typing, note }: BlockProps) {
   const ref = useRef<HTMLElement>(null)
   const isH = 'h' in b
   const shown = useRef<string | null>(null)
   const pending = useRef<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [, redraw] = useReducer((x: number) => x + 1, 0)
-  const latest = useRef({ b, save, tracking, label })
-  latest.current = { b, save, tracking, label }
+  const latest = useRef({ b, save, tracking, label, typing })
+  latest.current = { b, save, tracking, label, typing }
 
   const revert = useCallback((e: unknown) => {
+    if (isClash(e) && pending.current != null) {
+      // someone else changed this paragraph first: words still waiting here were typed on the old words too, so they
+      // are let go (said back, never sent over theirs) and the paragraph shows their words
+      clearTimeout(timer.current)
+      const lost = pending.current
+      pending.current = null
+      shown.current = null
+      say(new TemplateError('failed', `${CHANGED_FIRST} What you typed: “${lost.trim()}”`))
+      latest.current.typing(latest.current.b, false)
+      redraw()
+      return
+    }
     say(e)
-    pending.current = null
+    // newer typing waiting to be saved stays as typed (a send sets pending to null before it goes, so anything here
+    // was typed after the refused words); only with none does the paragraph show the saved words again
+    if (pending.current != null) return
     shown.current = null
     redraw()
   }, [])
@@ -133,9 +158,11 @@ function Block({ b, index, rkey, editable, tracking, label, resolve, save, commi
     const text = pending.current
     if (text == null) return
     pending.current = null
-    const { b: now, save: send, tracking: kept } = latest.current
+    const { b: now, save: send, tracking: kept, typing: typed } = latest.current
     if (kept) backToDraft(text)
-    await send(now, text).catch(revert)
+    await send(now, text)
+      .catch(revert)
+      .finally(() => pending.current == null && typed(now, false))
   }, [revert, backToDraft])
 
   const commit = useCallback<Commit>(
@@ -143,9 +170,12 @@ function Block({ b, index, rkey, editable, tracking, label, resolve, save, commi
       clearTimeout(timer.current)
       pending.current = null
       shown.current = text
-      const { b: now, save: send, tracking: kept } = latest.current
+      const { b: now, save: send, tracking: kept, typing: typed } = latest.current
       if (kept) backToDraft(text)
-      void send(now, text, placed).catch(revert)
+      typed(now, true)
+      void send(now, text, placed)
+        .catch(revert)
+        .finally(() => pending.current == null && typed(now, false))
     },
     [revert, backToDraft],
   )
@@ -187,6 +217,7 @@ function Block({ b, index, rkey, editable, tracking, label, resolve, save, commi
     'data-ph': editable ? (isH ? 'Heading' : 'Write here') : undefined,
     'data-block-id': b.id ?? `i${index}`,
     'data-index': index,
+    ...(note ? { title: note, 'data-fixed': '' } : {}),
     onInput: () => {
       const el = ref.current!
       // legal-template-field.add.r.a-closing-bracket-makes-the-placeholder
@@ -202,6 +233,7 @@ function Block({ b, index, rkey, editable, tracking, label, resolve, save, commi
       const text = read(el)
       shown.current = text
       pending.current = text
+      latest.current.typing(latest.current.b, true)
       clearTimeout(timer.current)
       timer.current = setTimeout(() => void flush(), SAVE_AFTER_MS)
       onCheck()
@@ -391,8 +423,28 @@ export function EditorTools() {
   )
 }
 
+/** A server draft's wording, read from its doc: null while there is nothing to wait for (a store-only template, a published-only viewer, an older version on show). */
+function useDraftWording(id: string, onServer: boolean, older: boolean) {
+  useTemplateDocCalls()
+  const server = useServerDrafts((s) => (onServer ? s.byId[id] : undefined))
+  const wording = useServerDrafts((s) => s.wording[id])
+  const reads = !!server?.seeDraft && !older
+  const artifactId = server?.artifactId
+  // read on opening, shown as loading until it lands: never what an earlier visit read, painted as ready
+  useEffect(() => {
+    if (reads && artifactId) void rereadWording(id).catch(() => undefined)
+  }, [id, reads, artifactId])
+  if (!onServer || older) return null
+  // the Read answer has not been remembered yet
+  if (!server) return { kind: 'loading' as const }
+  if (!reads) return null
+  if (!artifactId) return { kind: 'none' as const }
+  return wording ?? { kind: 'loading' as const }
+}
+
 export default function WordingEditor() {
   const { t, shown, can, lit, setLit, caret, sheet, viewing, selection, setSelection } = usePage()
+  const draft = useDraftWording(t.id, !!t.serverKey, !!viewing)
   const docScroll = useRef<HTMLDivElement>(null)
   const editable = can('update')
   // legal-template.update.r.tracked-changes-in-the-clavia-editor: only who may suggest, and only while they may
@@ -424,7 +476,11 @@ export default function WordingEditor() {
   const save = async (b: TemplateBlock, text: string, placed?: Placed) => {
     const now = useTemplateStore.getState().templates.find((x) => x.id === t.id)
     const index = b.id && now ? now.blocks.findIndex((x) => x.id === b.id) : shown.blocks.indexOf(b)
-    if (index < 0) return
+    if (index < 0) {
+      // the paragraph went (read again from the server) while its words waited: say so, with the words
+      if (text.trim() && text !== textOf(b)) say(new TemplateError('not-found', `That paragraph is not there any more, so this was not saved: “${text.trim()}”`))
+      return
+    }
     if (tracking) {
       // legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion: kept apart, the draft as it was; a new
       // placeholder's field comes with the suggestion when it is accepted (r.how-much-is-one-suggestion)
@@ -604,6 +660,67 @@ export default function WordingEditor() {
   }
   const closeBox = useCallback(() => setBox(null), [])
 
+  // the name takes typing even while the wording is read or cannot be (legal-template.update.r.typing-in-the-title-renames)
+  const titleBox = (
+    <textarea
+      className="mx-doc-title"
+      rows={1}
+      placeholder="Untitled template"
+      aria-label="Template name"
+      value={title ?? shown.name}
+      readOnly={!titleEditable}
+      onFocus={() => (atFocus.current = t.name)}
+      onChange={(e) => {
+        if (!titleEditable) return
+        const v = e.target.value.replace(/\n/g, ' ')
+        setTitle(v)
+        clearTimeout(titleTimer.current)
+        if (v.trim()) titleTimer.current = setTimeout(() => void renameTemplate(t.id, v).catch(refused), SAVE_AFTER_MS)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          // legal-template.update.r.enter-in-the-title-and-in-a-paragraph: Enter moves to the first paragraph
+          e.preventDefault()
+          if (!titleEditable) return
+          // leaving the title saves it (onBlur)
+          sheet.current?.querySelector<HTMLElement>(EDITABLE)?.focus()
+        } else if (e.key === 'Escape' && title != null) {
+          // Escape puts the old name back (legal-template.update.r.typing-in-the-title-renames)
+          e.preventDefault()
+          e.stopPropagation()
+          clearTimeout(titleTimer.current)
+          putBack()
+          setTitle(null)
+          e.currentTarget.blur()
+        }
+      }}
+      onBlur={() => void finishTitle()}
+    />
+  )
+
+  if (draft && draft.kind !== 'ready')
+    return (
+      <div className="mx-tpl-doc" ref={docScroll}>
+        <article className="mx-doc">
+          {titleBox}
+          {draft.kind === 'loading' ? (
+            <RingWords label="Loading wording…" />
+          ) : (
+            // never an empty sheet that reads as a template with no words, and never the stand-in's
+            <EmptyState
+              size="box"
+              icon="doc"
+              className="mx-tpl-no-wording"
+              title={draft.kind === 'none' ? 'The wording is not shown here yet' : "Couldn't load the wording"}
+              line={draft.kind === 'none' ? 'This template has no wording document on the server yet.' : draft.why}
+              actions={draft.kind === 'failed' ? [{ label: 'Try again', primary: true, onClick: () => void rereadWording(t.id).catch(() => undefined) }] : undefined}
+            />
+          )}
+        </article>
+        <RenameBox />
+      </div>
+    )
+
   return (
     <div className="mx-tpl-doc" ref={docScroll}>
       <EditorTools />
@@ -622,40 +739,7 @@ export default function WordingEditor() {
           }, 0)
         }
       >
-        <textarea
-          className="mx-doc-title"
-          rows={1}
-          placeholder="Untitled template"
-          aria-label="Template name"
-          value={title ?? shown.name}
-          readOnly={!titleEditable}
-          onFocus={() => (atFocus.current = t.name)}
-          onChange={(e) => {
-            if (!titleEditable) return
-            const v = e.target.value.replace(/\n/g, ' ')
-            setTitle(v)
-            clearTimeout(titleTimer.current)
-            if (v.trim()) titleTimer.current = setTimeout(() => void renameTemplate(t.id, v).catch(refused), SAVE_AFTER_MS)
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              // legal-template.update.r.enter-in-the-title-and-in-a-paragraph: Enter moves to the first paragraph
-              e.preventDefault()
-              if (!titleEditable) return
-              // leaving the title saves it (onBlur)
-              sheet.current?.querySelector<HTMLElement>(EDITABLE)?.focus()
-            } else if (e.key === 'Escape' && title != null) {
-              // Escape puts the old name back (legal-template.update.r.typing-in-the-title-renames)
-              e.preventDefault()
-              e.stopPropagation()
-              clearTimeout(titleTimer.current)
-              putBack()
-              setTitle(null)
-              e.currentTarget.blur()
-            }
-          }}
-          onBlur={() => void finishTitle()}
-        />
+        {titleBox}
         <div className="mx-doc-body">
           {shown.blocks
             .map((b, i) => ({ b, i }))
@@ -668,7 +752,9 @@ export default function WordingEditor() {
                   rkey={rkey}
                   b={b}
                   index={i}
-                  editable={editable}
+                  editable={editable && !fixedBlock(t.id, b.id)}
+                  note={fixedBlock(t.id, b.id) ? FIXED_PART : undefined}
+                  typing={(blk, on) => blk.id && noteTyping(t.id, blk.id, on)}
                   tracking={tracking}
                   label={label}
                   resolve={resolve}
@@ -678,6 +764,7 @@ export default function WordingEditor() {
                     if (!editable) return
                     const now = useTemplateStore.getState().templates.find((x) => x.id === t.id)
                     const index = blk.id && now ? now.blocks.findIndex((x) => x.id === blk.id) : i
+                    // the new paragraph is on the page at once (a server draft's under the page's own id), so it takes the caret
                     void insertBlockAfter(t.id, index).catch(say)
                     requestAnimationFrame(() => sheet.current?.querySelector<HTMLElement>(`[data-index="${index + 1}"]`)?.focus())
                   }}

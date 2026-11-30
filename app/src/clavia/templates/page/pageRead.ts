@@ -1,6 +1,7 @@
 // SHELL — opening a template page (LB-1544): Legal Template | Read, op get, by the key in the page address.
 // The answer becomes the template the page draws (the store row the unwired areas still work on), and the
-// server's rights decide the controls W1 wires (archive, restore, delete, clone).
+// server's rights decide the controls W1 wires (archive, restore, delete, clone) and the editor's (LB-1550: the
+// wording, the name, fields, placeholders, the placeholder style). The draft's doc is remembered for the editor.
 // Book: legal-template.r.the-template-page-has-its-own-address, legal-template.r.a-deleted-templates-link-says-so,
 // legal-template.r.a-draft-you-may-not-see-says-ask-the-owner, legal-template.r.the-server-checks-every-action.
 import { useEffect } from 'react'
@@ -8,6 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTemplateStore, type TemplateStore } from '@/clavia/data/templateStore'
 import type { ContractType, PlaceholderStyle, Template, TemplateBlock, TemplateField, TemplateStatus } from '@/clavia/data/templates'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
+import { rememberServerTemplate } from '@/clavia/templates/api/editorDoc'
 import type { TemplateAction } from '@/clavia/templates/who'
 import { LEGAL_TEMPLATE_READ } from '@/data/callables'
 import { TEMPLATE_READS, callTemplate, templateRetry } from '@/data/templateCall'
@@ -124,7 +126,7 @@ export const hasWording = (answer: GetAnswer) => Array.isArray(answer.published?
 /**
  * Who may do what on a template the server read, from its rights alone (legal-template.r.every-control-shows-only-to-who-may).
  * Only the actions wired to a call are offered (W1: archive, restore, delete, clone; LB-1546: publish, restore a
- * version, set a detail); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
+ * version, set a detail; LB-1550: the editor's); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
  */
 export function serverMay(action: TemplateAction, rights: PageRights | undefined, status: TemplateStatus): boolean {
   if (!rights) return false
@@ -133,7 +135,19 @@ export function serverMay(action: TemplateAction, rights: PageRights | undefined
 
 /** The wired actions the server's rights decide on the page; every other control keeps the stand-in's rule. */
 export function rightsSay(action: TemplateAction, rights: PageRights, status: TemplateStatus): boolean | undefined {
+  // the wording and what is in it: never read only, never in Word mode (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia)
+  const content = !!rights.editContent && !rights.readOnly && !rights.wordMode && status !== 'archived'
   switch (action) {
+    case 'update':
+    case 'field-add':
+    case 'field-rename':
+    case 'field-delete':
+    case 'field-delete-placeholder':
+    case 'set-placeholder-style':
+      return content
+    case 'rename':
+      // the name works in Word mode too (legal-template.update.r.renaming-in-word-mode)
+      return !!rights.change && !rights.readOnly && status !== 'archived'
     case 'archive':
       return !!rights.manage && status !== 'archived'
     case 'restore':
@@ -198,6 +212,8 @@ export function useTemplatePage(asked: string | undefined): PageRead {
     const next = templateOf(data, asked, before)
     if (before) s.update(before.id, next)
     else s.add(next)
+    // the editor reads and writes the draft's doc (LB-1550); a published-only viewer has none to read
+    rememberServerTemplate(next.id, { key: data.template?.key, artifactId: data.template?.artifactId, seeDraft: !!data.rights?.seeDraft && !hasWording(data) })
   }, [data, asked, refused])
   useEffect(() => {
     if (!refused || !asked) return

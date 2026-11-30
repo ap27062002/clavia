@@ -4,6 +4,7 @@
 // Named after the proof rows whose screen and stored parts they check.
 import { act, createElement, useRef, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { textOf, type TemplateVersion } from '@/clavia/data/templates'
@@ -54,7 +55,8 @@ function Page({ id, viewing }: { id: string; viewing?: TemplateVersion }) {
 }
 
 const draw = async (id: string, viewing?: TemplateVersion) => {
-  await act(async () => root.render(createElement(Page, { id, viewing })))
+  // the editor binds the template doc caller to the provider (LB-1550)
+  await act(async () => root.render(createElement(QueryClientProvider, { client: new QueryClient() }, createElement(Page, { id, viewing }))))
 }
 const q = <T extends HTMLElement = HTMLElement>(sel: string) => document.body.querySelector<T>(sel)
 const trackButton = () => [...document.body.querySelectorAll<HTMLButtonElement>('.mx-tool')].find((b) => b.textContent?.includes('Track changes'))

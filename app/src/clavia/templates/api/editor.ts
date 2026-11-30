@@ -4,10 +4,48 @@
 //
 // The stored wording names a blank as `{{key}}` (see data/templates.ts); a rename or a style change never
 // rewrites the wording.
+//
+// LB-1550: on a template the server read (`serverKey`, pageRead.ts) each function is the wiring guide's call, and
+// the server decides who may, what is kept and what Activity says; a refusal comes back as a TemplateError in the
+// server's own words. The wording goes to the template's doc through Legal Template | Doc (editorDoc.ts); the name,
+// the fields, the placeholders and the style through Legal Template | Change. After each Change every Templates read
+// is read again. A template only the in-memory store holds (made by an area not wired yet) keeps the stand-in below.
+//   keep in UI: nextFieldKey, fieldKeyFor (display only: the server makes the key on field-add, and data.key wins).
+//   not built:  setFieldExample (no op changes an example after the field is made): refused on a server template,
+//               and the page offers no control for it.
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { PLACEHOLDER_STYLES, textOf, type PlaceholderStyle, type Template, type TemplateBlock, type TemplateField } from '@/clavia/data/templates'
 import { TemplateError, allow, latency, logActivity, nameIsFree, need, store, touch, uid } from '@/clavia/templates/api/_shared'
+import { docPlaceOf, isClash, pageIdAt, queued, readWording, writeAllBlocks, writeBlock, writeBlockAfter, writeBlockById } from '@/clavia/templates/api/editorDoc'
 import { fieldNamed } from '@/clavia/templates/page/placeholders/chips'
+import type { LegalTemplateChangeInput } from '@/data/automationTypes'
+import { LEGAL_TEMPLATE_CHANGE } from '@/data/callables'
+import { backendCodeOf, callTemplate, templateWritten } from '@/data/templateCall'
+
+/* ------------------------------------------------------------------ the server's template */
+
+/** The template the server read, or undefined for one only the in-memory store holds. */
+const serverRow = (id: string) => store().templates.find((x) => x.id === id && !x.deleted && !!x.serverKey)
+
+/** A server template's row, or the book's words for a gone one. */
+function needServer(id: string): Template {
+  const t = serverRow(id)
+  if (!t) throw new TemplateError('not-found', 'This template has been deleted.', 'legal-template.r.a-deleted-templates-link-says-so')
+  return t
+}
+
+/** One Change call; every Templates read is read again once it lands. */
+async function change<T>(input: LegalTemplateChangeInput): Promise<T> {
+  const data = await callTemplate<T>(LEGAL_TEMPLATE_CHANGE, input)
+  templateWritten()
+  return data
+}
+
+/** Rename and field-rename answer `conflict` when the name is taken (the guide's Errors table). */
+const takenOr = (e: unknown, rule: string) => (backendCodeOf(e) === 'conflict' && e instanceof Error ? new TemplateError('name-taken', e.message, rule) : e)
+
+/** A field as the server sends it back. */
+const fieldFrom = (f: TemplateField): TemplateField => ({ key: f.key, name: f.name, example: f.example ?? '', ...(f.from ? { from: f.from } : {}) })
 
 const setText = (b: TemplateBlock, text: string) => {
   if ('h' in b) b.h = text
@@ -23,6 +61,7 @@ const lastActivityId = () => store().activity[0]?.id
  * (legal-template.update.r.a-save-and-its-suggestion-marks-land-together).
  */
 export async function updateBlock(id: string, index: number, text: string): Promise<void> {
+  if (serverRow(id)) return writeBlock(id, index, text)
   const t = need(id)
   allow('update', t)
   const b = t.blocks[index]
@@ -45,6 +84,7 @@ export async function updateBlock(id: string, index: number, text: string): Prom
 
 /** legal-template.update.r.enter-in-the-title-and-in-a-paragraph: Enter starts a new paragraph after this one. */
 export async function insertBlockAfter(id: string, index: number, block: TemplateBlock = { p: '' }): Promise<void> {
+  if (serverRow(id)) return writeBlockAfter(id, index, block)
   const t = need(id)
   allow('update', t)
   store().edit(id, (x) => void x.blocks.splice(index + 1, 0, { id: uid('b'), ...block }))
@@ -54,6 +94,7 @@ export async function insertBlockAfter(id: string, index: number, block: Templat
 
 /** Replaces the whole draft wording (the .docx editor's save). */
 export async function replaceBlocks(id: string, blocks: TemplateBlock[]): Promise<void> {
+  if (serverRow(id)) return writeAllBlocks(id, blocks)
   const t = need(id)
   allow('update', t)
   store().update(id, { blocks: structuredClone(blocks) })
@@ -67,6 +108,7 @@ export async function replaceBlocks(id: string, blocks: TemplateBlock[]): Promis
  * (legal-template.update.r.when-a-new-name-is-checked).
  */
 export async function renameTemplate(id: string, name: string): Promise<string> {
+  if (serverRow(id)) return renameOnServer(id, name)
   const t = need(id)
   allow('rename', t)
   const next = name.replace(/\n/g, ' ')
@@ -78,6 +120,20 @@ export async function renameTemplate(id: string, name: string): Promise<string> 
   touch(id)
   await latency()
   return next
+}
+
+/** Change rename: a Published template's taken name is refused by the server (conflict); a draft's waits for Publish. */
+async function renameOnServer(id: string, name: string): Promise<string> {
+  const t = needServer(id)
+  const next = name.replace(/\n/g, ' ')
+  if (!next.trim()) return t.name // legal-template.update.r.a-blank-name-puts-the-old-one-back
+  if (next === t.name) return t.name
+  const data = await change<{ name?: string; same?: boolean }>({ op: 'rename', templateId: id, name: next }).catch((e) => {
+    throw takenOr(e, 'legal-template.update.r.renaming-a-published-template')
+  })
+  const kept = data.same ? t.name : (data.name ?? next)
+  store().update(id, { name: kept })
+  return kept
 }
 
 /** A key no field of this template has yet. */
@@ -106,6 +162,7 @@ export function fieldKeyFor(t: Pick<Template, 'fields'>, name: string): string {
  * Returns the key placed and whether a field was made.
  */
 export async function addField(id: string, field: { key?: string; name: string; example?: string }, place?: { index: number; text: string }): Promise<string> {
+  if (serverRow(id)) return addFieldOnServer(id, field, place)
   const t = need(id)
   allow('field-add', t)
   const name = field.name.trim()
@@ -128,8 +185,51 @@ export async function addField(id: string, field: { key?: string; name: string; 
   return key
 }
 
+/**
+ * Change field-add, then the placeholder written into its paragraph with a Doc op. The server makes the key
+ * (`data.key`; `existed` when a field already has that name), so the `{{key}}` the page put in the paragraph is
+ * swapped for it before the paragraph is written.
+ */
+async function addFieldOnServer(id: string, field: { key?: string; name: string; example?: string }, place?: { index: number; text: string }): Promise<string> {
+  const t = needServer(id)
+  const name = field.name.trim()
+  if (!name) throw new TemplateError('empty', 'A field needs a name.', 'legal-template-field.add.r.empty-brackets-and-two-at-once')
+  // the paragraph, by the page's id: a paragraph added above while the call goes must not move the placeholder
+  const blocks = t.blocks
+  const at = place ? place.index : blocks.map((b, i) => ({ b, i })).filter(({ b }) => 'p' in b).pop()?.i
+  const pageId = at === undefined ? undefined : pageIdAt(id, at)
+  const data = await queued(id, () => change<{ key?: string; name?: string; existed?: boolean }>({ op: 'field-add', templateId: id, name, ...(field.example ? { example: field.example } : {}) }))
+  const key = data.key || field.key || fieldKeyFor(t, name)
+  const has = store().templates.find((x) => x.id === id)?.fields.some((f) => f.key === key)
+  if (!data.existed && !has) store().edit(id, (x) => void x.fields.push({ key, name: data.name ?? name, example: field.example ?? '' }))
+  const asked = field.key ?? key
+  const words = (now: string) => (place ? place.text.split(`{{${asked}}}`).join(`{{${key}}}`) : `${now} {{${key}}}`)
+  if (!pageId) {
+    await writeAllBlocks(id, [{ p: `{{${key}}}` }])
+    return key
+  }
+  const now = place ? '' : textOf(blocks[at!]!)
+  try {
+    await writeBlockById(id, pageId, words(now)).catch((e) => {
+      // tried once more, unless someone else's newer words are in that paragraph now
+      if (isClash(e)) throw e
+      return writeBlockById(id, pageId, words(now))
+    })
+  } catch (e) {
+    // the field is made; only its place is missing. Retry puts it at the end of that paragraph as it is now.
+    const retry = () => {
+      const b = store().templates.find((x) => x.id === id)?.blocks.find((y) => y.id === pageId)
+      if (!b) return Promise.reject(new TemplateError('not-found', 'That paragraph is not there any more.'))
+      return writeBlockById(id, pageId, `${textOf(b)} {{${key}}}`)
+    }
+    throw Object.assign(new TemplateError('failed', `The field “${data.name ?? name}” was added but not placed in the wording. ${e instanceof Error ? e.message : ''}`.trim()), { retry })
+  }
+  return key
+}
+
 /** legal-template-field.rename: renames every placeholder, keeps the key and the example. Refuses an empty name and one another field has. */
 export async function renameField(id: string, key: string, name: string): Promise<void> {
+  if (serverRow(id)) return renameFieldOnServer(id, key, name)
   const t = need(id)
   allow('field-rename', t)
   const f = t.fields.find((x) => x.key === key)
@@ -145,11 +245,30 @@ export async function renameField(id: string, key: string, name: string): Promis
   await latency()
 }
 
+/** Change field-rename: the key and the example stay; an empty name is refused here, a taken one by the server. */
+async function renameFieldOnServer(id: string, key: string, name: string): Promise<void> {
+  const t = needServer(id)
+  const f = t.fields.find((x) => x.key === key)
+  if (!f) throw new TemplateError('not-found', 'That field is not there any more.')
+  const next = name.replace(/\s*\n\s*/g, ' ').trim()
+  if (!next) throw new TemplateError('empty', 'A field needs a name.', 'legal-template-field.rename.r.a-taken-or-empty-name')
+  if (next === f.name) return
+  await change({ op: 'field-rename', templateId: id, key, name: next }).catch((e) => {
+    throw takenOr(e, 'legal-template-field.rename.r.a-taken-or-empty-name')
+  })
+  store().edit(id, (x) => {
+    const y = x.fields.find((z) => z.key === key)
+    if (y) y.name = next
+  })
+}
+
 /**
  * A field's example. Not offered on the template page: the book names no action that edits an example after
  * Clavia set it (legal-template-field.r.a-field-is-a-name-and-an-example-only). Kept for Clavia's own flows.
  */
 export async function setFieldExample(id: string, key: string, example: string): Promise<void> {
+  // not built on the server (the wiring guide's backend follow-up field-example): never the stand-in on a server template
+  if (serverRow(id)) throw new TemplateError('not-built', 'Changing a field’s example is not built yet.', 'TODO(field-example)')
   const t = need(id)
   allow('field-rename', t)
   store().edit(id, (x) => {
@@ -165,10 +284,13 @@ export interface FieldUndo {
   blocks: { index: number; before: string; after: string }[]
   fields: { at: number; field: TemplateField }[]
   activityId?: string
+  /** a server template's undo: sent back to Change exactly as the delete answered it */
+  server?: { op: 'field-delete-undo' | 'placeholder-delete-undo'; undo: Record<string, unknown> }
 }
 
 /** legal-template-field.delete: each placeholder goes back to plain words (the field's name). No dialog; the screen offers Undo. */
 export async function deleteField(id: string, key: string): Promise<FieldUndo> {
+  if (serverRow(id)) return deleteFieldOnServer(id, key)
   const t = need(id)
   allow('field-delete', t)
   const at = t.fields.findIndex((x) => x.key === key)
@@ -191,6 +313,20 @@ export async function deleteField(id: string, key: string): Promise<FieldUndo> {
   return undo
 }
 
+/** Change field-delete: the server turns each placeholder into the field's name and keeps the undo; the wording is read again. */
+async function deleteFieldOnServer(id: string, key: string): Promise<FieldUndo> {
+  const t = needServer(id)
+  if (!t.fields.some((x) => x.key === key)) throw new TemplateError('not-found', 'That field is not there any more.')
+  const data = await queued(id, async () => {
+    const answer = await change<{ fieldDeleted?: boolean; undo?: Record<string, unknown> }>({ op: 'field-delete', templateId: id, key })
+    // the server rewrote the paragraphs: read them before any later write goes
+    await readWording(id).catch(() => undefined)
+    return answer
+  })
+  store().edit(id, (x) => void (x.fields = x.fields.filter((y) => y.key !== key)))
+  return { blocks: [], fields: [], ...(data.undo ? { server: { op: 'field-delete-undo' as const, undo: data.undo } } : {}) }
+}
+
 /** The sentence closes up where a placeholder came out: no double space, no space before a stop. */
 function closeUp(before: string, after: string): string {
   if (/ $/.test(before) && /^[ ,.;:)”’]/.test(after)) return before.slice(0, -1) + after
@@ -202,6 +338,7 @@ function closeUp(before: string, after: string): string {
  * (legal-template-field.delete-placeholder.r.the-last-place-takes-the-field). `occurrence` counts from 0 within the paragraph.
  */
 export async function deletePlaceholder(id: string, index: number, key: string, occurrence = 0): Promise<FieldUndo & { fieldGone: boolean }> {
+  if (serverRow(id)) return deletePlaceholderOnServer(id, index, key, occurrence)
   const t = need(id)
   allow('field-delete-placeholder', t)
   const b = t.blocks[index]
@@ -226,12 +363,38 @@ export async function deletePlaceholder(id: string, index: number, key: string, 
   return undo
 }
 
+/** Change placeholder-delete, by the doc's block id and the placeholder's place in it; the field goes with its last one. */
+async function deletePlaceholderOnServer(id: string, index: number, key: string, occurrence: number): Promise<FieldUndo & { fieldGone: boolean }> {
+  needServer(id)
+  const pageId = pageIdAt(id, index)
+  const data = await queued(id, async () => {
+    const answer = await change<{ fieldDeleted?: boolean; undo?: Record<string, unknown> }>({ op: 'placeholder-delete', templateId: id, key, ...docPlaceOf(id, pageId, key, occurrence) })
+    await readWording(id).catch(() => undefined)
+    return answer
+  })
+  const fieldGone = !!data.fieldDeleted
+  if (fieldGone) store().edit(id, (x) => void (x.fields = x.fields.filter((y) => y.key !== key)))
+  return { blocks: [], fields: [], fieldGone, ...(data.undo ? { server: { op: 'placeholder-delete-undo' as const, undo: data.undo } } : {}) }
+}
+
 /**
  * Undo on "Field deleted", "Placeholder deleted" and "Placeholder and its field deleted": puts the paragraphs
  * back that nobody has typed in since, the fields that went (unless a field of that name came back meanwhile),
  * and takes back the Activity line the delete wrote.
  */
 export async function undoFieldChange(id: string, undo: FieldUndo): Promise<void> {
+  if (serverRow(id)) {
+    if (!undo.server) throw new TemplateError('failed', 'This can no longer be undone.')
+    const back = undo.server
+    const data = await queued(id, async () => {
+      const answer = await change<{ restored?: number; field?: TemplateField }>({ op: back.op, templateId: id, undo: back.undo })
+      await readWording(id).catch(() => undefined)
+      return answer
+    })
+    const f = data.field
+    if (f?.key && !store().templates.find((x) => x.id === id)?.fields.some((y) => y.key === f.key)) store().edit(id, (x) => void x.fields.push(fieldFrom(f)))
+    return
+  }
   const t = need(id)
   allow('field-delete', t)
   store().edit(id, (x) => {
@@ -250,6 +413,15 @@ export async function undoFieldChange(id: string, undo: FieldUndo): Promise<void
 
 /** legal-template.set-placeholder-style: restyles every placeholder (the wording keeps `{{key}}`). Two picks at once: the later stays. */
 export async function setPlaceholderStyle(id: string, style: PlaceholderStyle): Promise<void> {
+  if (serverRow(id)) {
+    const t = needServer(id)
+    if (!PLACEHOLDER_STYLES.some((s) => s.value === style)) throw new TemplateError('not-found', 'That style is not one of the five.')
+    if (t.placeholderStyle === style) return
+    // only the row changes: the wording keeps {{key}}, and the page draws the style
+    await change({ op: 'set-style', templateId: id, style })
+    store().update(id, { placeholderStyle: style })
+    return
+  }
   const t = need(id)
   allow('set-placeholder-style', t)
   const label = PLACEHOLDER_STYLES.find((s) => s.value === style)?.label

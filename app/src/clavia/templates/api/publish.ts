@@ -22,6 +22,7 @@ import { blockOf, type GetAnswer, type ServerBlock, type ServerTemplate } from '
 import type { LegalTemplateChangeInput, LegalTemplateManageInput, LegalTemplateReadInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_CHANGE, LEGAL_TEMPLATE_MANAGE, LEGAL_TEMPLATE_READ } from '@/data/callables'
 import { backendCodeOf, callTemplate, isNoAnswer, templateWritten, type TemplateSendOptions } from '@/data/templateCall'
+import { rereadWording } from '@/clavia/templates/api/editorDoc'
 
 /* ------------------------------------------------------------------ read off Read get (no call) */
 
@@ -145,6 +146,8 @@ export interface Published {
  */
 export async function publish(templateId: string): Promise<Published> {
   const data = await write<{ version?: number; made?: boolean; nothing?: boolean }>(LEGAL_TEMPLATE_MANAGE, { op: 'publish', templateId })
+  // the editor reads the draft's wording again, as the server has it now (LB-1550)
+  void rereadWording(templateId).catch(() => undefined)
   return { number: data.version ?? 0, made: !!data.made && !data.nothing }
 }
 
@@ -154,6 +157,8 @@ export async function publish(templateId: string): Promise<Published> {
  */
 export async function restoreAVersion(templateId: string, n: number): Promise<{ artifactId?: string }> {
   const data = await write<{ artifactId?: string; version?: number }>(LEGAL_TEMPLATE_MANAGE, { op: 'restore-version', templateId, n })
+  // the draft is a new doc now: the editor reads its wording from it at once (LB-1550)
+  void rereadWording(templateId, data.artifactId).catch(() => undefined)
   return { artifactId: data.artifactId }
 }
 

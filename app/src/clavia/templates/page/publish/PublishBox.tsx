@@ -16,6 +16,7 @@ import type { GetAnswer } from '@/clavia/templates/page/pageRead'
 import { lookAgain } from '@/clavia/templates/page/publish/lookAgain'
 import { isNoAnswer, templateWritten } from '@/data/templateCall'
 import './publish.css'
+import { rereadWording } from '@/clavia/templates/api/editorDoc'
 
 type Phase = { kind: 'idle' } | { kind: 'publishing' } | { kind: 'looking' } | { kind: 'refused'; words: string }
 
@@ -43,6 +44,7 @@ export default function PublishBox({ t, server, anchor, onClose }: { t: Template
       const made = await lookAgain(t.id, number)
       // either way the page reads again: the header, Details and the list show the template as the server has it
       templateWritten()
+      void rereadWording(t.id).catch(() => undefined)
       if (made) {
         toast(`v${number} is published.`)
         onClose()

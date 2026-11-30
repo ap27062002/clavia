@@ -102,18 +102,37 @@ describe('the page controls the server rights decide (legal-template.r.every-con
     // LB-1546: publish, restore a version and set a detail follow rights too
     expect(rightsSay('publish', manage, 'draft')).toBe(false)
     expect(rightsSay('restore-a-version', manage, 'draft')).toBe(true)
-    expect(rightsSay('update', manage, 'draft')).toBeUndefined()
+    expect(rightsSay('comment', manage, 'draft')).toBeUndefined()
+  })
+
+  it('LB-1550: the wording, fields, placeholders and style need editContent, never read only or in Word mode; the name needs change, Word mode or not', () => {
+    const edit = { change: true, editContent: true }
+    for (const a of ['update', 'field-add', 'field-rename', 'field-delete', 'field-delete-placeholder', 'set-placeholder-style'] as const) {
+      expect(rightsSay(a, edit, 'draft')).toBe(true)
+      expect(rightsSay(a, { change: true }, 'draft')).toBe(false)
+      expect(rightsSay(a, { ...edit, wordMode: true }, 'draft')).toBe(false)
+      expect(rightsSay(a, { ...edit, readOnly: true }, 'draft')).toBe(false)
+      expect(rightsSay(a, edit, 'archived')).toBe(false)
+    }
+    expect(rightsSay('rename', { change: true, wordMode: true }, 'published')).toBe(true)
+    expect(rightsSay('rename', { change: true, readOnly: true }, 'published')).toBe(false)
+    expect(rightsSay('rename', { editContent: true }, 'draft')).toBe(false)
   })
 })
 
 describe('a server template: its rights alone, and only what W1 wires (legal-template.r.every-control-shows-only-to-who-may)', () => {
   const all = DRAFT_READER.rights
-  it('archive, restore, delete, clone, publish, restore a version and set a detail follow rights; edit, share, comment, rename, word and use are offered to no one yet', () => {
+  it('archive, restore, delete, clone, publish, restore a version, set a detail and the editor follow rights; share, comment, word and use are offered to no one yet', () => {
     expect(serverMay('archive', all, 'published')).toBe(true)
     expect(serverMay('clone', all, 'published')).toBe(true)
     // LB-1546
     for (const a of ['publish', 'restore-a-version', 'set-detail'] as const) expect(serverMay(a, all, 'draft')).toBe(true)
-    for (const a of ['update', 'rename', 'field-add', 'share', 'comment', 'open-in-editor', 'download', 'use', 'edit-with-chat'] as const)
+    // LB-1550 wires the editor
+    expect(serverMay('update', all, 'draft')).toBe(!!all?.editContent)
+    expect(serverMay('rename', all, 'draft')).toBe(!!all?.change)
+    // Track changes is a suggestion: not wired yet
+    expect(serverMay('suggestion-create', all, 'draft')).toBe(false)
+    for (const a of ['share', 'comment', 'open-in-editor', 'download', 'use', 'edit-with-chat'] as const)
       expect(serverMay(a, all, 'draft')).toBe(false)
   })
   it('no rights in the answer offers nothing, never the stand-in rule', () => {

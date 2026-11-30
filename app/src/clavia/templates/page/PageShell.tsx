@@ -34,7 +34,6 @@ export default function PageShell(props: { templateId?: string } = {}) {
   const t = useTemplateStore((s) => (read.kind === 'ready' ? findTemplate(s, read.id) : undefined))
   const rights = read.kind === 'ready' ? read.rights : undefined
   const server = read.kind === 'ready' && read.server
-  const wording = read.kind === 'ready' ? read.wording : true
   const serverRead = read.kind === 'ready' ? read.answer : undefined
   const storeViewer = useViewer()
   // a template the server read is decided by its rights alone: the in-memory viewer (a seeded Legal Admin) is no one
@@ -69,8 +68,9 @@ export default function PageShell(props: { templateId?: string } = {}) {
       readOnly: isReadOnly(t, older),
       readOnlyForMe: !mayChangeRole(t, viewer.person) || isReadOnly(t, older),
       wordMode: isWordMode(viewer.settings),
-      // a server template: its rights, for what W1 wires only (archive, restore, delete, clone); nothing else has a
-      // server call yet, so nothing else is offered (legal-template.r.every-control-shows-only-to-who-may).
+      // a server template: its rights, for what has a server call (W1: archive, restore, delete, clone; LB-1546: publish,
+      // restore a version, set a detail; LB-1550: the
+      // wording, the name, fields, placeholders, the style); nothing else is offered (legal-template.r.every-control-shows-only-to-who-may).
       // A template only the store holds keeps the stand-in's rule.
       can: (action) => (server ? !older && serverMay(action, rights, t.status) : canDo(action, t, viewer, older)),
       // the latest draft for who may see it, the published version for everyone else; an older version on show wins
@@ -120,25 +120,8 @@ export default function PageShell(props: { templateId?: string } = {}) {
           <PageHeader />
           <VersionBand />
           <WordModeBanner />
-          {/* an older version on show draws its own wording, which Read version brought (LB-1546) */}
-          {wording || ctx.viewing ? (
-            <WordingEditor />
-          ) : (
-            // the draft's wording is in the template's doc, which this page does not read yet (LB-1544 W1): say so,
-            // never draw an empty sheet that reads as a template with no words
-            <div className="mx-tpl-doc">
-              <article className="mx-doc">
-                <h1 className="mx-doc-title">{ctx.shown.name || 'Untitled template'}</h1>
-                <EmptyState
-                  size="box"
-                  icon="doc"
-                  className="mx-tpl-no-wording"
-                  title="The wording is not shown here yet"
-                  line="This template's wording opens here once the editor reads it from the server."
-                />
-              </article>
-            </div>
-          )}
+          {/* a server draft's wording is read from its doc by the editor itself (LB-1550) */}
+          <WordingEditor />
           <SuggestionMarks />
         </div>
         <CommentsPane />
