@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Template } from '@/clavia/data/templates'
 import { blockOf, hasWording, rightsSay, serverMay, templateOf, type GetAnswer } from '@/clavia/templates/page/pageRead'
+import { headerMay, wordButtonKind } from '@/clavia/templates/page/word/wordLines'
 
 const DRAFT_READER: GetAnswer = {
   template: {
@@ -155,5 +156,30 @@ describe('a server template: its rights alone, and only what W1 wires (legal-tem
   })
   it('the row a server read wrote carries the key it was read by', () => {
     expect(templateOf(DRAFT_READER, 'asked').serverKey).toBe('tpl-6b0c9f')
+  })
+})
+
+describe('LB-1552 the header in Clavia mode (legal-template.download.r.the-header-download-in-clavia-mode, screen.template-page.download)', () => {
+  // the page's `can` on a server template while an older version is on show: every action says no
+  const olderOnShow = () => false
+  const COMMENTER: Pick<GetAnswer, 'rights'> = { rights: { seeDraft: false, comment: true, role: 'commenter' } }
+  it('Download for everyone who may see the template, a Commenter included, in any status, with no Open in Word', () => {
+    for (const status of ['draft', 'published', 'archived'] as const)
+      for (const answer of [DRAFT_READER, COMMENTER]) {
+        const may = headerMay((a) => serverMay(a, answer.rights, status), answer, status)
+        expect(wordButtonKind(false, may)).toBe('download')
+      }
+  })
+  it('an older version on show keeps the header Download, as the row Download', () => {
+    expect(wordButtonKind(false, headerMay(olderOnShow, DRAFT_READER, 'published'))).toBe('download')
+    expect(wordButtonKind(false, headerMay(olderOnShow, COMMENTER, 'published'))).toBe('download')
+  })
+  it('no rights in the answer: no Download; a store-only template keeps the page rule', () => {
+    expect(wordButtonKind(false, headerMay(olderOnShow, {}, 'published'))).toBeNull()
+    expect(wordButtonKind(false, headerMay(() => true, undefined, 'published'))).toBe('download')
+  })
+  it('Word mode on a server template: Open in Word has no server call, so nothing is drawn (not built yet)', () => {
+    const may = headerMay((a) => serverMay(a, DRAFT_READER.rights, 'draft'), DRAFT_READER, 'draft')
+    expect(wordButtonKind(true, may)).toBeNull()
   })
 })

@@ -1,5 +1,5 @@
 // SHELL — the template page's header row, left to right (feat.template-page.scope.header): status, type and
-// version; Name ▾; Edit with Chat (F); Share and Comments (D); Open in Word (E); Publish (B); Use Template (E).
+// version; Name ▾; Edit with Chat (F); Share and Comments (D); Download in Clavia mode, Open in Word in Word mode (E); Publish (B); Use Template (E).
 // Each control is its area's own component and shows only to who may use it.
 import { useNavigate } from 'react-router-dom'
 import { typeLabel, versionNumber } from '@/clavia/data/templates'

@@ -1,4 +1,6 @@
 // Area E — the pure parts of the Word screens, kept apart so tests run them without a DOM.
+import type { TemplateStatus } from '@/clavia/data/templates'
+import { serverMay, type GetAnswer } from '@/clavia/templates/page/pageRead'
 import type { WordPara } from '@/clavia/templates/page/word/types-word'
 
 /**
@@ -9,6 +11,20 @@ import type { WordPara } from '@/clavia/templates/page/word/types-word'
 export function wordButtonKind(live: boolean, can: (a: 'open-in-editor' | 'download') => boolean): 'open' | 'download' | null {
   if (live) return can('open-in-editor') ? 'open' : null
   return can('download') ? 'download' : null
+}
+
+/**
+ * What the header asks before it draws that button: the page's `can`, except Download on a template the server read,
+ * which the server's rights alone decide, as the row's Download does (legal-template.download.r.who-may). So an older
+ * version on show does not take the header's Download away: the file is still the draft or the published version
+ * (legal-template.download.r.the-header-download-in-clavia-mode, r.who-gets-which-version), never the older one.
+ */
+export function headerMay(
+  can: (a: 'open-in-editor' | 'download') => boolean,
+  serverRead: Pick<GetAnswer, 'rights'> | undefined,
+  status: TemplateStatus,
+): (a: 'open-in-editor' | 'download') => boolean {
+  return (a) => (a === 'download' && serverRead ? serverMay('download', serverRead.rights, status) : can(a))
 }
 
 /** "You have it open in Word" / "Grace Coleman has it open in Word" / "You and Grace Coleman have it open in Word". */
