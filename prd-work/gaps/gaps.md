@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**759 confirmed, 0 still to check, 585 dropped.**
+**760 confirmed, 0 still to check, 585 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 744 |
+| normal | 745 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 388 |
+| rule-differs | 389 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -143,6 +143,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1282-playbooks-empty-view-lines | 2 |
 | slice.lb-1283-playbooks-tabs-fill-and-start-at-top | 3 |
 | slice.lb-1299-link-name-rides-on-publish | 2 |
+| slice.lb-1302-playbook-tab-runs-from-the-row | 1 |
 | slice.lb-1303-skills-search-no-match-on-empty-list | 1 |
 | slice.lb-1311-name-kept-as-given | 1 |
 | slice.lb-1316-upload-md-no-description | 1 |
@@ -484,7 +485,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 98 |
 | part-2-playbooks | 101 |
 | part-3-templates | 154 |
-| part-4-requests | 217 |
+| part-4-requests | 218 |
 | part-6-vault | 101 |
 | part-9-settings | 33 |
 | screens | 54 |
@@ -520,7 +521,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (744)
+## Confirmed: normal (745)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -1005,6 +1006,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.run-playbook.r.one-run-at-a-time.other-rerun-controls-stay-on | rule-differs | legal-document.run-playbook.r.one-run-at-a-time | While a run of a document is going in a person's pane, the system shall keep Run and Re-run off in that pane | the merged fix (commit d45be65e, B4.1) keeps the "Run a playbook" sheet's and the Library's own Run/Re-run off, with the reason, while a run goes; ReviewHead's own Re-run icon button is disabled only by this screen's own playbook's run (isRunning), not by whether a DIFFERENT playbook's run is going in the pane, and the inline "Run" button and the "Re-run playbook" failure action PlaybookReviewScreen.tsx renders directly are never disabled at all; pressing any of the three while another run goes is a silent no-op (the session's own mayRerun guard still refuses it), with no reason shown | fe:review/parts/ReviewHead.tsx "disabled={isRunning}" | slice.b4-1-one-run-at-a-time |
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.clock-estimate-not-finished-count | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total | the pill's N came from an estimate of the clock (about how long a typical run takes), not a count of the clauses the analysis had actually finished judging (Atlas LB-842) | fe:review/logic/runProgress.ts "Before LB-842, N was an estimate from the clock" | slice.lb-842-finished-clause-count |
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.gateway-answer-with-a-body | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | while a run goes, the pane shows the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, the pane shows 'Couldn't run the playbook' with the reason | on QA, a run longer than about 4 minutes (RUN_TIMEOUT_MS) hit a gateway that answered 502, 503 or 504 with its own HTML page; the pane took that answer as the run failing, so the whole list, Added cards and their Undo too, was replaced by "Couldn't run the playbook: <html><head><title>504 Gateway Time-out..." even though the analysis was still writing its review on the server; a 58-clause run took 6 to 7 minutes and the pane gave up at 4 while the run went on (Atlas LB-897, QA, 16 Nov 2026: 'We are facing timeout issues for a long playbook. When this issue occurs it take 2-3 reruns') | fe:review/session/run.ts "GATEWAY_STATUSES.has(failure.status)) return true" | slice.lb-897-a-lost-run-answer-keeps-the-list |
+| rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.lb-1302 | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | The pane's states are the Word add-in's: While a request document's Playbook tab is open, the system shall show the Word add-in's states and no others: before a run, the chosen playbook's clauses with the line "These are the playbook’s clauses. Run it to check your document against them." and Run; while a run goes, the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; and a search or filter with nothing in it says so, with a way back to all clauses. | each playbook row carries its own Run, so a run starts from the row with no step before it (Atlas LB-1302) | fe:review/parts/PlaybookRow.tsx "{ press: onRun && (() => { onRun(playbook.id) }), Icon: Play, kind: 'run', label: 'Run'" | slice.lb-1302-playbook-tab-runs-from-the-row |
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.sheet-over-page | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | the Playbook tab in a request document's side pane is the Word add-in's pane, its sheets included: in Word a sheet covers the pane | the review's sheets (View playbook clause, Run a playbook) opened across the whole browser window with the whole page dimmed, not inside the side pane (LB-541) | fe:review/parts/ReviewSheet.tsx "word-rv-sheet word-review-portal" | slice.legal-document-review-sheet-in-pane |
 | rule-differs:legal-document.track-changes.r.every-edit-is-marked.colour | rule-differs | legal-document.track-changes.r.every-edit-is-marked | each person's mark is drawn green when inserted and red, struck through, when deleted, naming the person and the moment | each person's mark was drawn in one blue, inserted and deleted alike, while Clavia's were green and red; a comparison's differences, written as people's marks, showed blue | fe:clavia/clavia.css ".rqp-live ins.tc { color: #1F6E46;" | slice.legal-document-people-marks-red-green |
 | rule-differs:legal-document.undo-suggestion.r.a-changed-clause-is-not-undone.comment-anchor-read-as-a-changed-word | rule-differs | legal-document.undo-suggestion.r.a-changed-clause-is-not-undone | if the applied words changed after the apply (someone typed in them, or accepted or rejected the tracked change), then the system shall refuse the undo with the Doc API's paragraph guard, overwrite nothing, and the card shall say the clause changed since and offer Re-run | the Word add-in's own changed-since guard (built by slice.b1-11-a-changed-clause-is-refused, PR #721) normalised a paragraph's text with squash(invisible(...)) before comparing it, which did not strip the control character (\u0005) Word writes at a comment's anchor point. Adding a second comment to an applied clause ('Add comment' on the applied card) wrote a second anchor character into the paragraph, so the paragraph's text no longer matched the apply's recorded keys, and Undo refused it as 'changed since' though no word had changed (QA, real Word on the web, 16 Nov 2026, v113, NDA copy C, clause 2.1, found by the Addin test session for Sujal). The same guard, used by Apply, would have refused a repeat Apply for the same reason | fe:word/engine/apply/run/locatePhase.ts "a comment added since changes no word: its anchor characters are left out on both sides" | slice.late-comment-undo |

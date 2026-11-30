@@ -56,7 +56,7 @@ sources:
 ```
 
 #### legal-document.run-playbook.r.the-pane-shows-words-states · The pane's states are the Word add-in's
-**While** a request document's Playbook tab is open, **the system shall** show the Word add-in's states and no others: before a run, the chosen playbook's clauses with the line "These are the playbook’s clauses. Run it to check your document against them." and Run; while a run goes, the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; and a search or filter with nothing in it says so, with a way back to all clauses.
+**While** a request document's Playbook tab is open, **the system shall** show the Word add-in's states and no others: before a run, the playbooks this person may see, each row with Run, which starts that playbook's run at once with no step before it (dec.2026-11-29.playbook-tab-runs-from-the-row); while a run goes, the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; and a search or filter with nothing in it says so, with a way back to all clauses.
 
 ```rule
 id: legal-document.run-playbook.r.the-pane-shows-words-states
@@ -375,10 +375,10 @@ case: n/a: the main path, not a case
 states: [legal-document.s.live]
 given:
   - nobody has run a playbook on the Northwind NDA in Ana's pane
-when: Ana picks the NDA playbook in the Playbook tab
+when: Ana picks the NDA playbook's row in the Playbook tab
 then:
-  - the pane lists the playbook's clauses with "These are the playbook’s clauses. Run it to check your document against them." and Run
-  - read back: nothing is written until Ana presses Run
+  - the pane lists the playbooks Ana may see, the NDA playbook's row among them with Run, and no step or line before Run asks her to run it
+  - read back: nothing is written until Ana presses Run on the row
 proof: none
 ```
 

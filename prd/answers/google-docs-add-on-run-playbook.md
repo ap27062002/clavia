@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-7-cont
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Re-run playbook" on Clavia sidebar in Google Docs (target, no code yet: the pane, after a run or when a run failed); "Run" on Clavia sidebar in Google Docs (target, no code yet: under the picked playbook); "Run another playbook" on Clavia sidebar in Google Docs (target, no code yet: the pane, after a run or when a run failed).
+- **Started from:** "Re-run playbook" on Clavia sidebar in Google Docs (target, no code yet: the pane, after a run or when a run failed); "Run" on Clavia sidebar in Google Docs (target, no code yet: on each playbook's row in the sidebar's Playbook pane); "Run another playbook" on Clavia sidebar in Google Docs (target, no code yet: the pane, after a run or when a run failed).
 - **Where the code starts it:** `screen.google-docs-sidebar.run`, `screen.google-docs-sidebar.rerun`.
 - **Its own rules:** 9 (9 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -38,7 +38,7 @@ the closest Google has to Word's current reviewed text.
 ## 2. Rules it follows
 
 #### google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does · A run checks each clause and lists them, as the Word pane does
-**When** a person who may run picks a playbook in the sidebar and presses Run, **the system shall** read the open document's text from Google, with suggestions shown as accepted, check it against the playbook, and list the clauses with their cards as the Word pane's Playbook tab does, in its states, words and behaviour, with only the four Google differences: the sidebar does not follow the cursor, it counts section numbers itself, Go to clause selects the clause, and the text is read with suggestions shown as accepted.
+**When** a person who may run presses Run on a playbook's row in the sidebar, **the system shall** read the open document's text from Google, with suggestions shown as accepted, check it against the playbook, and list the clauses with their cards as the Word pane's Playbook tab does, in its states, words and behaviour, with only the four Google differences: the sidebar does not follow the cursor, it counts section numbers itself, Go to clause selects the clause, and the text is read with suggestions shown as accepted.
 - Status: decided.
 - Example google-docs-add-on.run-playbook.x.ana-runs-the-nda-playbook: Given Ana is signed in to the Clavia sidebar beside the Northwind NDA in Google Docs, and may run the Mutual NDA playbook. When Ana picks the Mutual NDA playbook and presses Run. Then the sidebar lists the NDA's clauses, each with its section number and a suggestion card; Ana presses Go to clause on the Liability card, and Google Docs selects the Liability clause; read back: the NDA's own text in Google Docs is unchanged by the run.
 

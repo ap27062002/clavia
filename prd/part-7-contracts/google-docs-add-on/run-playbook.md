@@ -41,7 +41,7 @@ the closest Google has to Word's current reviewed text.
 ## 2. Rules
 
 #### google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does · A run checks each clause and lists them, as the Word pane does
-**When** a person who may run picks a playbook in the sidebar and presses Run, **the system shall** read the open document's text from Google, with suggestions shown as accepted, check it against the playbook, and list the clauses with their cards as the Word pane's Playbook tab does, in its states, words and behaviour, with only the four Google differences: the sidebar does not follow the cursor, it counts section numbers itself, Go to clause selects the clause, and the text is read with suggestions shown as accepted.
+**When** a person who may run presses Run on a playbook's row in the sidebar, **the system shall** read the open document's text from Google, with suggestions shown as accepted, check it against the playbook, and list the clauses with their cards as the Word pane's Playbook tab does, in its states, words and behaviour, with only the four Google differences: the sidebar does not follow the cursor, it counts section numbers itself, Go to clause selects the clause, and the text is read with suggestions shown as accepted.
 
 ```rule
 id: google-docs-add-on.run-playbook.r.a-run-checks-the-document-as-word-does

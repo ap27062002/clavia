@@ -15405,6 +15405,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.lb-1302",
+   "kind": "rule-differs",
+   "book_id": "legal-document.run-playbook.r.the-pane-shows-words-states",
+   "part": "part-4-requests",
+   "target_says": "The pane's states are the Word add-in's: While a request document's Playbook tab is open, the system shall show the Word add-in's states and no others: before a run, the chosen playbook's clauses with the line \"These are the playbook’s clauses. Run it to check your document against them.\" and Run; while a run goes, the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, \"Couldn't run the playbook\" with the reason, Re-run playbook and Run another playbook; and a search or filter with nothing in it says so, with a way back to all clauses.",
+   "code_does": "each playbook row carries its own Run, so a run starts from the row with no step before it (Atlas LB-1302)",
+   "source": "fe:review/parts/PlaybookRow.tsx \"{ press: onRun && (() => { onRun(playbook.id) }), Icon: Play, kind: 'run', label: 'Run'\"",
+   "severity": "normal",
+   "slice": "slice.lb-1302-playbook-tab-runs-from-the-row",
+   "feature": "feat.request-doc-playbook-ask.scope.playbook-tab",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1302: read on origin/main 3d6ee2dfa; a code error found by the build loop from the ticket. Severity normal.",
+   "found_by": "build-loop LB-1302",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.sheet-over-page",
    "kind": "rule-differs",
    "book_id": "legal-document.run-playbook.r.the-pane-shows-words-states",
