@@ -1,0 +1,64 @@
+{
+ "slice": "slice.obj-lb-playbook-version-rules",
+ "book": "prd",
+ "inventory": ".loop/inv/inventory.json",
+ "made_at": "2026-11-29T17:45:25Z",
+ "seeds": [
+  "obj-lb-playbook-version.f.author",
+  "obj-lb-playbook-version.r.the-author-is-the-platform-stamp",
+  "canvas.set-version.t.version-row"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of canvas.set-version.t.version-row"
+   ]
+  },
+  {
+   "id": "canvas.set-version",
+   "kind": "action",
+   "page": "part-1-chat/canvas/set-version.md",
+   "why": [
+    "action of canvas.set-version.t.version-row"
+   ]
+  },
+  {
+   "id": "canvas.set-version.t.version-row",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/set-version.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook-version/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook-version.f.author",
+    "thing of obj-lb-playbook-version.r.the-author-is-the-platform-stamp"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.f.author",
+   "kind": "field",
+   "page": "part-2-playbooks/obj-lb-playbook-version/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-version.r.the-author-is-the-platform-stamp",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook-version/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

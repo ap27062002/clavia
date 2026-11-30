@@ -32,7 +32,7 @@ Every redline control on the web Review screen, with the one action it calls. Be
 | screen.canvas.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
 | screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | [answers/canvas-set-width.md](../answers/canvas-set-width.md) |
 | screen.canvas.route-change | no words: nobody presses it | [answers/canvas-close.md](../answers/canvas-close.md) |
-| screen.canvas.version-pick | one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.canvas.version-pick | one version: v<n>, its own title, the day and time it was taken or Latest on the newest, and who wrote it | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
 | screen.composer.add | Add files (the tooltip; the control is a + with no label); until Atlas LB-1562 the tooltip said Add (pm:answers.md "the + reads Add files and the @ control reads Add context") | [answers/chat-thread-attach-context.md](../answers/chat-thread-attach-context.md) |
 | screen.composer.enter | Enter, without Shift | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.composer.improve | Improve Prompt (the tooltip; the control is a pencil with no label), never disabled, and Cmd+J does the same | [answers/chat-thread-improve-an-ask.md](../answers/chat-thread-improve-an-ask.md) |

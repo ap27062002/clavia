@@ -121,9 +121,9 @@ function NameField({ pb, onRename, autoFocus, onDone }: { pb: Playbook; onRename
 /**
  * The versions, newest first (the enterprise chat's VersionMenu and VersionMenuRow): the
  * number; the version's own title; the day it was taken and the time, or "Latest" on the
- * newest. The one on screen is marked.
+ * newest, and who wrote it (obj-lb-playbook-version.f.author). The one on screen is marked.
  */
-function VersionRows({ versions, current, onPick, role }: { versions: PlaybookVersion[]; current: number; onPick: (i: number) => void; role?: 'menuitem' }) {
+export function VersionRows({ versions, current, onPick, role }: { versions: PlaybookVersion[]; current: number; onPick: (i: number) => void; role?: 'menuitem' }) {
   const last = versions.length - 1
   return (
     <>
@@ -139,6 +139,8 @@ function VersionRows({ versions, current, onPick, role }: { versions: PlaybookVe
                   {at?.date}
                   {at ? ' • ' : null}
                   {i === last ? <span className="ver-row-latest">Latest</span> : at?.time}
+                  {(at || i === last) && v.by ? ' • ' : null}
+                  {v.by}
                 </span>
               </span>
             </button>

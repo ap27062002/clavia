@@ -352,7 +352,7 @@ nobody's wait.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| canvas.set-version.t.version-row | screen.canvas.version-pick | v\<number\>, the version's own title, and the day and time it was taken, or Latest on the newest | true. The list is newest first and the version on screen is marked. Nothing on an older version says it is read-only; the editor simply takes no typing | canvas.set-version.r.an-older-version-is-read-only | yes |
+| canvas.set-version.t.version-row | screen.canvas.version-pick | v\<number\>, the version's own title, the day and time it was taken or Latest on the newest, and who wrote it | true. The list is newest first and the version on screen is marked. Nothing on an older version says it is read-only; the editor simply takes no typing | canvas.set-version.r.an-older-version-is-read-only | yes |
 | canvas.set-version.t.open-failed | screen.canvas.version-pick | Couldn't open this version | true: the canvas stays on the version it was reading | canvas.set-version.r.an-unreadable-version-is-not-opened | yes |
 | canvas.set-version.t.chat-says-a-new-version | screen.canvas.version-pick | the version tag on the header, which reads v\<number\> of the version being read | after a turn in a playbook's conversation changes a clause, the tag goes back to the latest, and the turn says the change is saved and not yet published rather than naming a new version. The tag and the turn agree, because the turn makes no version | canvas.set-version.r.the-chat-puts-it-back-to-the-latest | yes |
 
