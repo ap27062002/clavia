@@ -295,6 +295,42 @@ export function useChatCase(caseId: string | undefined) {
   return { record, missing: isSuccess && !record, reading: !!caseId && !isSuccess && !isError, refetch }
 }
 
+/**
+ * The words a failed delete says when the chat it was aimed at is already gone, instead of the
+ * platform's raw failure sentence. Said by the row menus (the rail and the History page) and by the
+ * chat header's own Delete (chat-thread.r.deleting-a-listed-chat-is-for-ever, LB-1189).
+ */
+export const CHAT_ALREADY_GONE = 'This chat is already gone.'
+
+/** A lookup's answer read as "there is no such chat any more". */
+export function caseIsGone(answer: unknown): boolean {
+  return !caseRecordOf(answer)
+}
+
+/**
+ * Is this chat already gone? Read the case again by the id it is given — a call of its own, not the
+ * state-driven `useChatCase`, whose record the Delete question's own close leaves empty — and answer
+ * true only when the read lands and finds no case. A read that fails, or one that answers a case,
+ * says false, so a real refusal keeps the platform's own sentence.
+ */
+export function useChatCaseGone() {
+  const { byType } = useCaseAutomations()
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  return useCallback(
+    async (caseId: string): Promise<boolean> => {
+      const automationId = byType[CASE_AUTOMATION.lookup]
+      if (!automationId) return false
+      try {
+        const answer = await mutateAsync({ data: callAutomation(automationId, caseLookupParameters(caseId)) })
+        return caseIsGone(answer)
+      } catch {
+        return false
+      }
+    },
+    [byType, mutateAsync],
+  )
+}
+
 /** One read of a rail list, for one tag. Left disabled, it reads nothing and is not loading. */
 function useCaseListRead(input: { pinned: boolean; limit?: number; chatSource?: string }, enabled = true) {
   const { byType } = useCaseAutomations()

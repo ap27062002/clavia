@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**751 confirmed, 0 still to check, 582 dropped.**
+**752 confirmed, 0 still to check, 582 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 736 |
+| normal | 737 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 380 |
+| rule-differs | 381 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -124,6 +124,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1047-signed-card-filing-line | 1 |
 | slice.lb-1151-a-gone-playbook-keeps-its-way-back | 1 |
 | slice.lb-1173-chat-dock-refuses-a-send-while-a-reply-runs | 2 |
+| slice.lb-1189-chat-delete-already-gone | 1 |
 | slice.lb-1192-saving-an-unchanged-name-writes-nothing | 1 |
 | slice.lb-1193-paste-over-four-mb-refused | 2 |
 | slice.lb-1205-clear-filters-goes-to-the-top | 1 |
@@ -475,7 +476,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 94 |
+| part-1-chat | 95 |
 | part-2-playbooks | 98 |
 | part-3-templates | 154 |
 | part-4-requests | 216 |
@@ -514,7 +515,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (736)
+## Confirmed: normal (737)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -582,6 +583,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:chat-thread.playbook-thread.t.edit-with-chat.hint-text | rule-differs | chat-thread.playbook-thread.t.edit-with-chat | Edit with chat shows the text Open the conversation and change this | the Edit with chat button has no title and no hint (Atlas LB-1224, QA run 2026-11-28) | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={editWithChat}>" | slice.edit-with-chat-hint |
 | rule-differs:chat-thread.r.a-chats-age-is-said-short.rename-keeps-the-old-age | rule-differs | chat-thread.r.a-chats-age-is-said-short | show how long ago the conversation last moved: Just now under a whole minute, and after that the distance with ago | the History page's age is the last message's time alone (caseAt takes lastFanMessageTime first), and a rename writes properties.subject and moves only modifiedTime, so a renamed chat keeps its old age instead of reading Just now (Atlas LB-1191, QA run 2026-11-29, case qa.flow.chat-threads.rename-after-age-and-place) | fe:data/chatCase.ts "export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime" | slice.chat-thread-rename-after-age-and-place |
 | rule-differs:chat-thread.r.a-history-row-opens-where-its-conversation-lives.same-playbook-switch | rule-differs | chat-thread.r.a-history-row-opens-where-its-conversation-lives | a click on a rail History or Pinned row opens that conversation where it lives; a playbook's conversation beside its playbook, on that conversation (/chat/pb-ses-<playbook>?case=<case>) | a click from one playbook conversation to another on the same playbook address (two Build with AI chats, both pb-ses-new) never settled: the copilot still mounted said its own chat again because its report re-ran when onChat changed with the address, sending ?case= back to it; the next copilot sent it forward again, so the screen flipped between the two chats every 1 to 2 seconds with the turns never drawn (Atlas LB-624) | fe:clavia/playbooks/PlaybookAgentThread.tsx "if (params.get('case') !== id) navigate(`${pathname}?case=${id}`, { replace: true, state: null })" | slice.playbook-chat-switch-settles |
+| rule-differs:chat-thread.r.deleting-a-listed-chat-is-for-ever.lb-1189 | rule-differs | chat-thread.r.deleting-a-listed-chat-is-for-ever | Delete chat erases the conversation and its messages for good, and an already-gone chat is said to be gone: When somebody confirms `Delete chat` on a listed conversation — the question reads `This will permanently delete this chat and its messages. This can’t be undone.`, and the same question is the open conversation's own title-menu Delete on the playbook, request and home chats — the system shall delete the platform case behind it, say `Chat deleted.`, read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat; when the delete comes back as a failure and a read of that chat finds no case, because another tab deleted it first, the system shall say `This chat is already gone.` instead, read every list again and move off the conversation, while a read that finds the chat, or one that fails, shall leave the platform's own failure sentence; Cancel, Escape or a click outside the question shall delete nothing. | a delete of a chat another tab already deleted shows the platform's raw failure line (an internal URL and a request id), because neither delete path reads the chat again and neither reads the lists again or leaves the conversation (Atlas LB-1189) | fe:data/chatCase.ts "export const CHAT_ALREADY_GONE = 'This chat is already gone.'" | slice.lb-1189-chat-delete-already-gone |
 | rule-differs:chat-thread.r.history-shows-no-sample-conversations.lists-sample-chats | rule-differs | chat-thread.r.history-shows-no-sample-conversations | History, in the rail and on the History page, lists only the person's own conversations; the chat store starts empty and no sample conversation is listed | the chat store starts with five written sample conversations from the prototype, and the rail's History lists them under the person's own | fe:clavia/chat/chatStore.ts "threads: SEED_THREADS," | slice.lb-625-no-sample-chats |
 | rule-differs:chat-thread.r.newest-first.word-ask-pane-history | rule-differs | chat-thread.r.newest-first | a conversation just written to is the first row of the History list; the rule names the web rail's History and the History page only, and the book has no page for the Word add-in's Ask pane or its Chat History drawer | the Word Ask pane mounted the SDK's CopilotHistory once, when the pane opened, and only slid the drawer in and out; the list was never read again, so a chat just had in Word was missing from Chat History until the pane was opened again (QA TC23) | fe:word/ask/AskScreen.tsx "const [historyOpen, setHistoryOpen] = useState(false)" | slice.chat-thread-word-pane-history-refetch |
 | rule-differs:chat-thread.r.the-screens-follow-the-persons-own-access.a-switch-widens-the-screens | rule-differs | chat-thread.r.the-screens-follow-the-persons-own-access | every screen is drawn from the teams and access the person's own account was given; the rail has no switch to act as a legal admin | the rail's foot has a Legal admin switch that widens the session's teams and access with the Legal team and the Admin ones, so the screens draw a legal admin's controls for whoever turns it on | fe:clavia/Shell.tsx "const toggleMimic = useMimicLegalAdmin((s) => s.toggle)" | slice.lb-622-no-legal-admin-switch |

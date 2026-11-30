@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { failureMessage } from '@/data'
-import { unmark, useChatCase, useChatCaseActions, usePinnedCases } from '@/data/chatCase'
+import { CHAT_ALREADY_GONE, unmark, useChatCase, useChatCaseActions, useChatCaseGone, usePinnedCases, useRereadCaseLists } from '@/data/chatCase'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { useCaseAccess, type ChatCapabilities } from '@/data/chatShare'
 
@@ -57,6 +57,8 @@ export function useCaseControls(
   const access = useCaseAccess(caseId)
   const { cases: pinnedCases } = usePinnedCases()
   const actions = useChatCaseActions()
+  const isGone = useChatCaseGone()
+  const reread = useRereadCaseLists()
   const { run } = useOneAtATime()
   const [confirming, setConfirming] = useState(false)
   // the menu answers at once; the list read again afterwards settles it
@@ -74,13 +76,15 @@ export function useCaseControls(
   if (!caseId) return undefined
   const pinned = pinnedNow ?? listed
 
-  const act = (work: () => Promise<void>, done: string, failed: string) =>
+  /** `whenFailed` may replace the failure line: it answers the words to say instead, or nothing. */
+  const act = (work: () => Promise<void>, done: string, failed: string, whenFailed?: () => Promise<string | undefined>) =>
     run(async () => {
       try {
         await work()
         toast(done)
       } catch (e) {
-        toast(failureMessage(e, failed))
+        const said = whenFailed ? await whenFailed() : undefined
+        toast(said ?? failureMessage(e, failed))
         throw e
       }
     }).catch(() => {})
@@ -141,6 +145,13 @@ export function useCaseControls(
               },
               'Chat deleted.',
               'This chat could not be deleted.',
+              // already gone (another tab deleted it): say that, read the lists again and leave
+              async () => {
+                if (!(await isGone(caseId))) return undefined
+                await reread()
+                onGone()
+                return CHAT_ALREADY_GONE
+              },
             )
           }
           onClose={() => setConfirming(false)}

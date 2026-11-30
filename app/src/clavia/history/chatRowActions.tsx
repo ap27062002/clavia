@@ -10,7 +10,7 @@ import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { failureMessage } from '@/data'
-import { mayDo, useChatCaseActions, type RailConversation } from '@/data/chatCase'
+import { CHAT_ALREADY_GONE, mayDo, useChatCaseActions, useChatCaseGone, useRereadCaseLists, type RailConversation } from '@/data/chatCase'
 import { useCaseAccess, type ChatCapabilities } from '@/data/chatShare'
 
 export const DELETE_CHAT_TITLE = 'Delete chat'
@@ -47,6 +47,8 @@ const held = (right: RowRight, items: Extract<MenuEntry, { label: string }>[]): 
  */
 export function useChatRowMenu({ withPin = false, onGone }: { withPin?: boolean; onGone?: (caseId: string) => void } = {}) {
   const actions = useChatCaseActions()
+  const isGone = useChatCaseGone()
+  const reread = useRereadCaseLists()
   const [menu, setMenu] = useState<{ row: RailConversation; anchor: HTMLElement } | null>(null)
   const [renaming, setRenaming] = useState<RailConversation | null>(null)
   const [deleting, setDeleting] = useState<RailConversation | null>(null)
@@ -54,7 +56,8 @@ export function useChatRowMenu({ withPin = false, onGone }: { withPin?: boolean;
   // the open row's own grant on its chat: what its Rename and Delete follow
   const access = useCaseAccess(menu?.row.caseId)
 
-  const act = async (work: () => Promise<void>, done: string, failed: string) => {
+  /** `whenFailed` may replace the failure line: it answers the words to say instead, or nothing. */
+  const act = async (work: () => Promise<void>, done: string, failed: string, whenFailed?: () => Promise<string | undefined>) => {
     // one change at a time; a second is said to wait, never dropped as if it had worked
     if (busy.current) return void toast('Another change to a chat is still being saved. Try again in a moment.')
     busy.current = true
@@ -62,10 +65,24 @@ export function useChatRowMenu({ withPin = false, onGone }: { withPin?: boolean;
       await work()
       toast(done)
     } catch (e) {
-      toast(failureMessage(e, failed))
+      const said = whenFailed ? await whenFailed() : undefined
+      toast(said ?? failureMessage(e, failed))
     } finally {
       busy.current = false
     }
+  }
+
+  /**
+   * A delete that came back with a failure: when a second read of that id lands and finds no case,
+   * the chat was already gone (another tab deleted it), so the failure line is replaced by that, the
+   * lists are read again and `onGone` takes the screen off the chat. A read that finds the case, or
+   * one that fails, keeps the platform's own sentence (LB-1189).
+   */
+  const whenDeleteFailed = (caseId: string) => async () => {
+    if (!(await isGone(caseId))) return undefined
+    await reread()
+    onGone?.(caseId)
+    return CHAT_ALREADY_GONE
   }
 
   const entries = (row: RailConversation): MenuEntry[] => {
@@ -105,16 +122,19 @@ export function useChatRowMenu({ withPin = false, onGone }: { withPin?: boolean;
           lead={DELETE_CHAT_LEAD}
           action="Delete"
           onClose={() => setDeleting(null)}
-          onConfirm={() =>
+          onConfirm={() => {
+            // the id is captured here: the question closes itself as the delete starts
+            const caseId = deleting.caseId
             void act(
               async () => {
-                await actions.remove(deleting.caseId)
-                onGone?.(deleting.caseId)
+                await actions.remove(caseId)
+                onGone?.(caseId)
               },
               'Chat deleted.',
               'This chat could not be deleted.',
+              whenDeleteFailed(caseId),
             )
-          }
+          }}
         />
       )}
     </>

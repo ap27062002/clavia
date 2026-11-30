@@ -1,0 +1,30 @@
+{
+ "slice": "slice.lb-1189-chat-delete-already-gone",
+ "book": "prd",
+ "inventory": "prd-work/inventory-2026-11-26/inventory.json",
+ "made_at": "2026-11-30T14:30:29Z",
+ "seeds": [
+  "chat-thread.r.deleting-a-listed-chat-is-for-ever",
+  "chat-thread.r.deleting-a-listed-chat-is-for-ever"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of chat-thread.r.deleting-a-listed-chat-is-for-ever"
+   ]
+  },
+  {
+   "id": "chat-thread.r.deleting-a-listed-chat-is-for-ever",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

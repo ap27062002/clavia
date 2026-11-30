@@ -785,33 +785,47 @@ menu leaves Pin out, to match the enterprise chat's page. A second write refused
 nothing, so a second press looks lost. A rename from a row is the same dialog as the header's, and
 renames the case (chat-thread.rename.r.the-menu-item-only-opens-the-box).
 
-#### chat-thread.r.deleting-a-listed-chat-is-for-ever · Delete chat erases the conversation and its messages for good
-**When** somebody confirms `Delete chat` on a listed conversation — the question reads `This will permanently delete this chat and its messages. This can’t be undone.` — **the system shall** delete the platform case behind it, say `Chat deleted.`, read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat; Cancel, Escape or a click outside the question **shall** delete nothing.
+#### chat-thread.r.deleting-a-listed-chat-is-for-ever · Delete chat erases the conversation and its messages for good, and an already-gone chat is said to be gone
+**When** somebody confirms `Delete chat` on a listed conversation — the question reads `This will permanently delete this chat and its messages. This can’t be undone.`, and the same question is the open conversation's own title-menu Delete on the playbook, request and home chats — **the system shall** delete the platform case behind it, say `Chat deleted.`, read every list again, and, when it was deleted from the rail while it was the conversation on screen, move to New Chat; when the delete comes back as a failure and a read of that chat finds no case, because another tab deleted it first, **the system shall** say `This chat is already gone.` instead, read every list again and move off the conversation, while a read that finds the chat, or one that fails, **shall** leave the platform's own failure sentence; Cancel, Escape or a click outside the question **shall** delete nothing.
 
 ```rule
 id: chat-thread.r.deleting-a-listed-chat-is-for-ever
 ears: event
 uses: []
-cases: []
+cases: [deleted-link]
 states: []
-status: today
-decision: none
+status: decided
+decision: dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so
 questions: [q.chat-history-delete-is-permanent]
 examples: [chat-thread.x.deleting-a-listed-chat-is-for-ever]
-proofs: []
+proofs: [proof.chat-delete-a-chat-already-gone-says-so]
 sources:
   - fe:clavia/history/chatRowActions.tsx "export const DELETE_CHAT_TITLE = 'Delete chat'"
   - fe:clavia/history/chatRowActions.tsx "export const DELETE_CHAT_LEAD = 'This will permanently delete this chat and its messages. This can’t be undone.'"
-  - fe:clavia/history/chatRowActions.tsx "await actions.remove(deleting.caseId)"
+  - fe:clavia/history/chatRowActions.tsx "await actions.remove(caseId)"
   - fe:clavia/history/chatRowActions.tsx "'Chat deleted.',"
+  - fe:clavia/history/chatRowActions.tsx "return CHAT_ALREADY_GONE"
+  - fe:clavia/chat/caseControls.tsx "await actions.remove(caseId)"
+  - fe:data/chatCase.ts "export const CHAT_ALREADY_GONE = 'This chat is already gone.'"
   - fe:data/chatCase.ts "export const deleteParameters = (caseId: string) => ({ object_type: CASE_OBJECT, entityId: caseId })"
 ```
 
 The PM did not say a chat's delete is for good; the enterprise chat's is, and the code copies it.
-Deleting data is a one-way door, so it is asked as q.chat-history-delete-is-permanent. The two
-delete decisions in this book, dec.2026-10-28.delete-is-a-hard-delete and
-dec.2026-10-30.delete-is-reversible-for-now, are about a request, not a chat, and neither reaches
-this.
+Deleting data is a one-way door, so it is asked as q.chat-history-delete-is-permanent, and the
+answer she gave on 2026-11-18 settles it. The two delete decisions in this book,
+dec.2026-10-28.delete-is-a-hard-delete and dec.2026-10-30.delete-is-reversible-for-now, are about a
+request, not a chat, and neither reaches this.
+
+**What the screen says when the chat is already gone** is
+dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so, engineering's call on 2026-11-30: a
+conversation whose row another tab already deleted leaves a stale row behind, and a second delete of
+it comes back as a failure, whose raw platform words name an internal URL and a request id instead of
+what happened. Both delete paths read the chat again by the id they were aimed at and say
+`This chat is already gone.` when that read lands and finds no case, read every list again and leave
+the conversation; a read that finds the chat, or one that fails, keeps the platform's own sentence,
+which is the refusal a person may really have earned.
+conv.deleted-link.r.a-deleted-link-reads-as-deleted is the PM answer behind this, and
+qa.flow.chat-threads.delete-not-found-stale-row is the case that checks it.
 
 #### chat-thread.r.the-lists-are-read-again · The lists are read again when a conversation may have moved
 **When** the browser window comes back into focus, the agent starts or stops answering, a conversation is opened that the rail's lists do not hold yet, or a pin, rename or delete has been written, **the system shall** read the rail's lists and the History page's again, so a conversation just started or just written to takes its place at the top; for a conversation opened and not listed it **shall** do this once, so a read that still lacks it does not repeat.
