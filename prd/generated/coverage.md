@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2591, removed 228, today 207, unknown 260). Ripple rows: 400. Part-way rows: 73. Questions: 1598.
+Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2592, removed 228, today 207, unknown 259). Ripple rows: 400. Part-way rows: 73. Questions: 1598.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 294 | 57 | 217 |
+| part-1-chat | 294 | 56 | 217 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 510 | 1 | 136 |
 | part-4-requests | 832 | 62 | 623 |
@@ -54,7 +54,7 @@ Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2591, removed 228, to
 | part-1-chat/canvas/switch-show-or-track-changes.md | 3 | 0 | 0 |
 | part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
 | part-1-chat/chat-thread/00-about.md | 31 | 1 | 22 |
-| part-1-chat/chat-thread/ask.md | 22 | 10 | 4 |
+| part-1-chat/chat-thread/ask.md | 22 | 9 | 4 |
 | part-1-chat/chat-thread/attach-context.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/build-a-renewal-calendar.md | 2 | 0 | 16 |

@@ -1,6 +1,6 @@
 # QA cases
 
-Made by `qa_cases.py index` on 2026-11-30 15:25 UTC. Do not edit by hand.
+Made by `qa_cases.py index` on 2026-11-30 16:50 UTC. Do not edit by hand.
 2476 cases over 40 features.
 
 ## Ask Clavia (`feat.chat-ask`, part-1-chat)
@@ -44,7 +44,7 @@ Made by `qa_cases.py index` on 2026-11-30 15:25 UTC. Do not edit by hand.
 | qa.flow.chat-ask.linked-gone-skill-detached-before-send | flow | linked-gone | A skill chip whose skill was taken off Clavia's agent after it was picked | actor.lawyer | pm | Normal | active |
 | qa.flow.chat-ask.not-found-slash-matches-no-skill | flow | not-found | Typing / and letters no skill holds: what the menu shows, and what Enter does | actor.lawyer | pm | Normal | active |
 | qa.flow.chat-ask.same-time-send-before-the-panel-is-drawn | flow | same-time | Enter pressed in New Chat before the copilot's input panel is drawn keeps the words and sends nothing | actor.lawyer | bug | Normal | active |
-| qa.flow.chat-ask.same-time-target-follow-up-while-a-reply-runs | flow | same-time | Target: a follow-up pressed under an older reply while a newer reply runs | actor.lawyer | pm | Normal | active |
+| qa.flow.chat-ask.same-time-target-follow-up-while-a-reply-runs | flow | same-time | Target: only the newest reply shows follow-ups, and they go when the next message is sent | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-ask.same-time-typed-message-while-new-chat-answers | flow | same-time | Typing and sending while Clavia is still answering in New Chat: refused, words kept, and the line says why | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-ask.too-many-target-follow-up-count | flow | too-many | Target: every finished reply ends with between two and six follow-ups, and a press sends one as the person's own message | actor.lawyer | bug | Normal | active |
 | qa.flow.chat-ask.too-many-two-skill-chips | flow | too-many | Two skill chips in one message: do both ride with it | actor.lawyer | pm | Normal | active |

@@ -1856,8 +1856,8 @@
       "feature": "feat.chat-ask",
       "action": "chat-turn.press-a-suggestion",
       "state": "same-time",
-      "title": "Target: a follow-up pressed under an older reply while a newer reply runs",
-      "description": "press-a-suggestion's same-time row points at chat-thread.ask.r.one-typed-message-at-a-time, decided on 2026-11-29, whose words speak of Enter and Send in the box, not of a press on a follow-up; chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs says the opposite for the chat store and is unknown. So which one holds for a follow-up is the PM's.",
+      "title": "Target: only the newest reply shows follow-ups, and they go when the next message is sent",
+      "description": "press-a-suggestion's same-time row now points at chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs, decided by engineering on 2026-11-29 (dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs): only the newest reply shows follow-ups, and they go when the next message is sent. The 2026-11-28 run saw exactly that — one Suggestions list under the latest reply before the send, none a second after it — so the case now checks the decided behaviour instead of asking which reading holds.",
       "actor": "actor.lawyer",
       "preconditions": [
         "signed in as a lawyer (actor.lawyer) through the driver's login command"
@@ -1866,24 +1866,26 @@
         "open /",
         "type 'QA test only - chat-ask - 32 what should I check in an NDA?' and press Enter",
         "wait until the reply ends and its follow-ups show (look every 5 seconds, up to 2 minutes); note the first follow-up's words",
+        "read the conversation and count the 'Suggestions' lists",
         "type 'QA test only - chat-ask - 33 and the term?' and press Enter",
-        "within 2 seconds, while that reply runs, press the first follow-up under the first reply",
-        "read the conversation and any toast"
+        "within 2 seconds, read the conversation and count the 'Suggestions' lists again, and try to press a follow-up under the first reply"
       ],
       "expected": [
-        "screen: either no third message of the person's is added and a toast reads exactly 'Clavia is still answering — send that once it lands.', or exactly one third message of the person's reads the follow-up's words, drawn on the person's side, and a second reply starts under it",
-        "fail if: the follow-up is sent but drawn as Clavia's words, it is sent twice, or pressing it adds nothing and shows nothing"
+        "screen: before the new send the conversation shows exactly 1 'Suggestions' list, under the latest reply only, and the earlier reply shows none",
+        "screen: 1 s after the new message is sent the conversation shows 0 'Suggestions' lists, the newest reply's set having gone with the send",
+        "screen: with no follow-up under the first reply there is nothing there to press, so no third message of the person's is added and no second reply starts",
+        "fail if: an earlier reply still shows a 'Suggestions' list while a newer reply runs, a press under an earlier reply adds a turn or starts a second reply, or the newest reply's follow-ups are still on screen after the next message is sent"
       ],
       "oracle": [
         {
           "kind": "book",
-          "ref": "chat-turn.press-a-suggestion.k.same-time",
-          "quote": "chat-thread.ask.r.one-typed-message-at-a-time"
+          "ref": "chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs",
+          "quote": "only the newest reply shows its own set and that set goes when the next message is sent"
         },
         {
           "kind": "book",
-          "ref": "chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs",
-          "quote": "A suggestion under an older reply is taken even while a newer one runs"
+          "ref": "chat-turn.press-a-suggestion.k.same-time",
+          "quote": "chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs"
         },
         {
           "kind": "book",
@@ -1891,9 +1893,11 @@
           "quote": "presses Enter or Send from the box under it"
         }
       ],
-      "covers_proof": [],
+      "covers_proof": [
+        "proof.a-suggestion-is-taken-even-while-a-newer-reply-runs"
+      ],
       "severity": "Normal",
-      "review": "pm",
+      "review": "bug",
       "automatable": true,
       "data": "none",
       "status": "active",
@@ -1908,6 +1912,13 @@
         "model": "claude-opus-5-5",
         "changes": [
           "gave the case a known start (route, messages) and named both outcomes with their values; stays pm (the book holds two readings)"
+        ]
+      },
+      "decided": {
+        "by": "dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs",
+        "at": "2026-11-30",
+        "changes": [
+          "engineering decided on Atlas LB-1148 that only the newest reply shows follow-ups and they go when the next message is sent; the expected now reads the decided behaviour, and review goes from pm to bug"
         ]
       }
     },

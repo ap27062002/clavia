@@ -341,8 +341,8 @@ shows the line; the box docked under a chat refuses the press and shows nothing,
 it into line. The template chats' rule above has an id of its own. The press is taken and then
 refused, so send looks on; the template chats' rule keeps send off instead.
 
-#### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · A suggestion under an older reply is taken even while a newer one runs
-**While** a reply in the open conversation is still running, **when** somebody presses a suggestion under an earlier reply whose own set has not been pressed before, **then the system shall** take it, send it as the next message and start a second reply, because the refusal is in the box and not in the action.
+#### chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs · Only the newest reply shows follow-ups, and they go when the next message is sent
+**While** a reply in the open conversation is still running, **when** somebody looks at an earlier reply, **then the system shall** show no follow-ups under it, since only the newest reply shows its own set and that set goes when the next message is sent, so no press under an older reply can start a second reply.
 
 ```rule
 id: chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs
@@ -350,23 +350,27 @@ ears: complex
 uses: [chat-turn.f.suggest, chat-turn.f.thinking]
 cases: [same-time]
 states: [chat-turn.s.running]
-status: unknown
-decision: none
-questions: [q.chat-ask-no-screen-reaches-the-chat-store-flows]
+status: decided
+decision: dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs
+questions: []
 examples: [chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs]
 proofs: []
 sources:
+  - fe:clavia/chat/ThreadScreen.tsx "const [suggestUsed, setSuggestUsed] = useState(false)"
+  - fe:clavia/chat/ThreadScreen.tsx "{m.suggest?.length && !suggestUsed ? ("
+  - fe:clavia/chat/ThreadScreen.tsx "setSuggestUsed(true)"
   - fe:clavia/chat/ThreadScreen.tsx "const onAsk = (t: string) => {"
   - fe:clavia/chat/ThreadScreen.tsx "if (thread) ask(thread.id, t)"
-  - fe:clavia/chat/ThreadScreen.tsx "{m.suggest?.length && !suggestUsed ? ("
 ```
 
-Suggestions are not cleared from older replies when a newer turn starts: each reply keeps its own
-set until one of that set is pressed, and then the whole set goes. So what bounds the number of
-replies that can run together is not how many chips are on screen but how many **earlier replies
-still have an unpressed set** — one extra run per reply, never two from the same one. The timed runs
-then draw into different positions of the same list at once, which nothing prevents and nothing
-explains on screen.
+This is a target, and it keeps the id it always had: engineering decided on Atlas LB-1148 on
+2026-11-29 that only the newest reply shows follow-ups and that they go when the next message is
+sent, which is what the reachable chat already does (the automated QA run of 2026-11-28 saw one
+Suggestions list under the latest reply before a send and none a second after it). The store's own
+reply draws its set per reply and takes the whole set away when one of it is pressed, so a build
+that reaches this conversation brings it in line with the box's own refusal
+(chat-thread.ask.r.one-typed-message-at-a-time): one reply runs at a time, and no press under an
+older reply can start a second one.
 
 #### chat-thread.ask.r.the-pace-is-a-display-decision · The reply is spread out on a clock that starts nothing
 **When** the written planner answers a turn, **the system shall** space the reply out on four fixed waits — before the first step goes out, while it is out, after it lands, and before the answer — and **shall** do nothing at each wait but draw the next line, since there is nothing running for it to wait on.
@@ -802,15 +806,15 @@ rules: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs]
 case: same-time
 states: [chat-turn.s.running]
 given:
-  - Ana's conversation has an earlier reply whose two suggestions are still on screen
+  - Ana's conversation has an earlier reply that once offered two suggestions
   - she has just sent a new message, and its reply is running
-when: Ana presses one of the older reply's suggestions
+when: Ana looks at the earlier reply
 then:
-  - it is taken, added as the next turn, and a second reply starts under it
-  - two replies are now running in the same conversation, drawing into two different positions
-  - the box would have refused the same words, and the suggestion did not
-  - read back: once both replies land, the conversation opened again from History holds the suggestion as a turn of its own, with a finished reply under each message
-proof: none
+  - it shows no Suggestions list, so there is nothing under it to press
+  - the newest reply is the only one with a set of its own, and that set goes when the next message is sent
+  - one reply is running, and no second one can be started from an older reply
+  - read back: the conversation opened again from History shows the same turns, with no follow-ups under the earlier reply
+proof: proof.the-newest-replys-follow-ups-go-when-the-next-message-is-sent
 ```
 
 ```example
@@ -1002,7 +1006,7 @@ chat-thread.l.draft, is written when the conversation is made and never again, s
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| chat-thread.ask~chat-turn.s.running | chat-turn.s.running | block | in a template's chat, somebody who types while the reply is still running keeps their words in the box, with send off until the reply ends. In a chat of the store a typed message is refused and they are told to wait (chat-thread.ask.r.one-typed-message-at-a-time), while the same words pressed as a suggestion under an older reply are taken, and two replies then run together | chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box | decided | see chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box |
+| chat-thread.ask~chat-turn.s.running | chat-turn.s.running | block | in a template's chat, somebody who types while the reply is still running keeps their words in the box, with send off until the reply ends. In a chat of the store a typed message is refused and they are told to wait (chat-thread.ask.r.one-typed-message-at-a-time), and only the newest reply shows follow-ups, so no press under an older reply starts a second run (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs) | chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box | decided | see chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -1029,7 +1033,7 @@ of them had already fired — with the one certainty that the reply they were dr
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | shown by the box while a reply runs (chat-thread.ask.r.one-typed-message-at-a-time), in the chat screen's own box and in the box docked under a chat. True of the box, and not of the conversation: a suggestion under an older reply is taken at that same moment and starts a second reply (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs). A template's chat shows no message at all: send is off (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). | chat-thread.ask.r.one-typed-message-at-a-time | yes |
+| chat-thread.ask.t.still-answering | screen.composer.send | Clavia is still answering — send that once it lands. | shown by the box while a reply runs (chat-thread.ask.r.one-typed-message-at-a-time), in the chat screen's own box and in the box docked under a chat. True of the box, and true of the conversation too: only the newest reply shows follow-ups, and they go when the next message is sent, so nothing under an older reply can be pressed at that same moment (chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs). A template's chat shows no message at all: send is off (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). | chat-thread.ask.r.one-typed-message-at-a-time | yes |
 | chat-thread.ask.t.apps-connected | screen.composer.apps | {n} connected | a count of ticks in one menu in one box, which is forgotten when the box is thrown away. Nothing is connected, and four of the five arrive ticked Both the menu and this count go with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so nothing will claim a connection at all. | chat-thread.ask.r.the-apps-menu-connects-nothing | no |
 | chat-thread.ask.t.submitted-is-with-legal | screen.composer.send | Submitted. {id} is with legal now | the request is added to a store in the page. No record is written anywhere, nothing reaches legal, and after a reload neither the request nor the conversation that claimed it exists. It is filed for the developers as the finding that Submit with AI reports a success it did not have. No person reaches this text this phase | q.chat-ask-no-screen-reaches-the-chat-store-flows | no |
 | chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing The picker goes with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so no name will be shown and no choice offered. | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
@@ -1116,8 +1120,8 @@ the company's connections.
 
 ```question
 id: q.chat-ask-no-screen-reaches-the-chat-store-flows
-blocks: [canvas.set-version.r.with-nothing-open-it-changes-nothing, chat-thread.ask.r.one-typed-message-at-a-time, chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs, chat-thread.ask.r.a-project-or-template-conversation-has-no-flow, chat-thread.ask.r.the-intake-flow-renames-the-conversation, chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead, chat-thread.ask.r.the-fallback-says-it-found-nothing, chat-thread.ask.r.the-pace-is-a-display-decision, chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches, chat-thread.ask.r.the-trace-is-written-into-the-code, chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever, chat-thread.r.meta-is-the-word-now-for-ever]
-ask: These 12 rules say what a conversation of the chat store does, and what its playbook turn does to a closed canvas: its written planner, its intake flow, its playbook-turn branch, the time it says a time, and how its box and its suggestions behave while a reply runs. No screen reaches them this phase. chat-thread.start is removed, so nothing makes a conversation of the store from a message. chat-thread.seed is started only from Templates and Projects, which are hidden. Nothing hands out an `rq-ses-` handle since LB-99. A `pb-ses-` address draws the agent's chat, not the store's. The agent's chats from New Chat run on other code, and this page does not say whether they refuse a second message while a reply runs. So no proof row can test them. Should they stay in the book's target?
+blocks: [canvas.set-version.r.with-nothing-open-it-changes-nothing, chat-thread.ask.r.one-typed-message-at-a-time, chat-thread.ask.r.a-project-or-template-conversation-has-no-flow, chat-thread.ask.r.the-intake-flow-renames-the-conversation, chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead, chat-thread.ask.r.the-fallback-says-it-found-nothing, chat-thread.ask.r.the-pace-is-a-display-decision, chat-thread.ask.r.the-plan-is-the-first-written-one-that-matches, chat-thread.ask.r.the-trace-is-written-into-the-code, chat-thread.ask.r.a-playbook-turn-with-no-playbook-leaves-the-reply-running-for-ever, chat-thread.r.meta-is-the-word-now-for-ever]
+ask: These 11 rules say what a conversation of the chat store does, and what its playbook turn does to a closed canvas: its written planner, its intake flow, its playbook-turn branch, the time it says a time, and how its box behaves while a reply runs. No screen reaches them this phase. chat-thread.start is removed, so nothing makes a conversation of the store from a message. chat-thread.seed is started only from Templates and Projects, which are hidden. Nothing hands out an `rq-ses-` handle since LB-99. A `pb-ses-` address draws the agent's chat, not the store's. The agent's chats from New Chat run on other code, and this page does not say whether they refuse a second message while a reply runs. So no proof row can test them. Should they stay in the book's target?
 options: [take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them | keep them as the target, and name the screen that reaches the chat store again, so a proof row can run | keep them unknown until a screen reaches the chat store again]
 recommended: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them
 default_if_no_answer: take them out of the book's target: mark them removed, keep them as the record of what the code does, and no proof row tests them

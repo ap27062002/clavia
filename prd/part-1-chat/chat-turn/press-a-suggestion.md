@@ -154,7 +154,7 @@ None: it acts in one person's own panel, and nobody else is part way through it.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| chat-turn.press-a-suggestion.k.same-time | same-time | chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-turn.press-a-suggestion.k.same-time | same-time | chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs |
 | chat-turn.press-a-suggestion.k.copy | copy | n/a: a follow-up makes no record of its own |
 | chat-turn.press-a-suggestion.k.outside | outside | n/a: it sends a message inside the app |
 | chat-turn.press-a-suggestion.k.who-may | who-may | q.chat-thread-who-may-run-a-job |

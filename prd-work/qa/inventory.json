@@ -1,6 +1,6 @@
 {
- "made_at": "2026-11-30T15:16:04Z",
- "commit": "1882a2dd5",
+ "made_at": "2026-11-30T16:50:16Z",
+ "commit": "5f862d454",
  "features": [
   {
    "id": "feat.part-0-front-screens",
@@ -77,9 +77,9 @@
     },
     {
      "id": "feat.chat-ask.scope.two-at-once",
-     "in_or_out": "in",
+     "in_or_out": "out",
      "what": "that two replies can be running at once",
-     "source": "fe:clavia/chat/ThreadScreen.tsx \"toast('Clavia is still answering — send that once it lands.')\" · fe:clavia/chat/ThreadScreen.tsx \"onAsk(t)\""
+     "source": "fe:clavia/chat/ThreadScreen.tsx \"toast('Clavia is still answering — send that once it lands.')\" · fe:clavia/chat/ThreadScreen.tsx \"{m.suggest?.length && !suggestUsed ? (\""
     },
     {
      "id": "feat.chat-ask.scope.nothing-survives",
@@ -231,6 +231,11 @@
     },
     {
      "id": "proof.a-suggestion-is-taken-even-while-a-newer-reply-runs",
+     "status": "draft",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.the-newest-replys-follow-ups-go-when-the-next-message-is-sent",
      "status": "draft",
      "last_run": "not run"
     },
@@ -1287,6 +1292,12 @@
      "source": "pm:request-2026-11-18-chat-prd.md \"R-2.1 Build four artifacts from the redline as it stands\""
     },
     {
+     "id": "feat.chat-flows.scope.job-draft-from-a-template",
+     "in_or_out": "in",
+     "what": "the draft job: a document drafted from a published template in the main chat, the same way Intake does (kind.chat-job.draft-from-a-template); what the draft becomes waits on q.chat-job-draft-from-a-template-what-it-writes, how its blanks are filled on q.chat-job-draft-from-a-template-how-blanks-are-filled, and no action is written for it yet",
+     "source": "pm:answers.md \"Chat may draft from a published template too, the same way Intake does\""
+    },
+    {
      "id": "feat.chat-flows.scope.job-edit-a-document",
      "in_or_out": "in",
      "what": "the edit job: a document opened as uploaded, and a person's instruction turned into proposals to apply or skip (chat-thread.edit-a-document)",
@@ -1550,6 +1561,11 @@
     {
      "id": "proof.pack-reply-holds-four-things-that-agree",
      "status": "agreed",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.pack-with-nothing-to-build-from-says-so",
+     "status": "draft",
      "last_run": "not run"
     },
     {
@@ -1891,6 +1907,11 @@
      "last_run": "not run"
     },
     {
+     "id": "proof.chat-rename-an-unchanged-name-writes-nothing-and-says-nothing",
+     "status": "draft",
+     "last_run": "not run"
+    },
+    {
      "id": "proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload",
      "status": "agreed",
      "last_run": "not run"
@@ -1970,6 +1991,7 @@
     "clavia/chat/RenameChatDialog.tsx",
     "clavia/chat/ThreadScreen.tsx",
     "clavia/chat/Trace.tsx",
+    "clavia/chat/caseControls.tsx",
     "clavia/history/HistoryScreen.tsx",
     "clavia/history/chatRowActions.tsx",
     "clavia/home/HomeScreen.tsx",
@@ -11284,6 +11306,7 @@
     "App.tsx",
     "clavia/artifact/viewers/RequestDocumentArtifact.tsx",
     "clavia/intake/CommentsPane.tsx",
+    "clavia/intake/IntakeListScreen.tsx",
     "clavia/intake/RequestArtifact.tsx",
     "clavia/intake/RequestForm.tsx",
     "clavia/intake/documentEditing.ts",
@@ -15819,7 +15842,7 @@
     },
     {
      "id": "chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs",
-     "title": "A suggestion under an older reply is taken even while a newer one runs"
+     "title": "Only the newest reply shows follow-ups, and they go when the next message is sent"
     },
     {
      "id": "chat-thread.ask.r.the-pace-is-a-display-decision",
@@ -18656,7 +18679,7 @@
     {
      "id": "chat-turn.press-a-suggestion.k.same-time",
      "case": "same-time",
-     "answer": "chat-thread.ask.r.one-typed-message-at-a-time"
+     "answer": "chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs"
     },
     {
      "id": "chat-turn.press-a-suggestion.k.copy",
@@ -49366,7 +49389,7 @@
    ],
    "started_from": [
     "screen.templates-list.row-download",
-    "screen.template-page.open-in-word"
+    "screen.template-page.download"
    ],
    "touches": [],
    "writes_fields": [],
@@ -49383,7 +49406,7 @@
     },
     {
      "id": "legal-template.download.r.the-header-download-in-clavia-mode",
-     "title": "In Clavia mode the header's Download is offered to everyone who may download"
+     "title": "In Clavia mode the header keeps a Download of its own, for everyone who may download"
     },
     {
      "id": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
@@ -62226,7 +62249,7 @@
     }
    ],
    "states": {
-    "normal": "proof.ana-opens-the-skill-library-in-new-chat; proof.ana-asks-new-chat-with-the-nda-skill; proof.new-chat-pills-flatten-while-the-skill-rides-as-its-own-chip; proof.new-chat-skill-library-lists-live-and-not-capped; proof.refuses-a-second-typed-message-while-a-reply-runs; proof.pack-reply-holds-four-things-that-agree; proof.pack-email-gives-the-high-risk-points-and-the-export-reminder; proof.a-suggestion-is-taken-even-while-a-newer-reply-runs; proof.create-document-pill-adds-words-and-makes-nothing; proof.pills-alone-send-as-the-pill-line-and-a-dash; proof.apps-ticks-change-only-the-count; proof.model-pick-changes-only-the-button; proof.composer-the-bar-keeps-its-order-and-nothing-moves-while-typing; proof.composer-every-origin-lands-as-one-chip-and-backspace-takes-the-last; proof.library-a-pinned-prompt-fills-the-box-and-selects-its-first-placeholder; proof.library-a-restricted-prompt-is-set-in-one-window-and-shared-to-use-only",
+    "normal": "proof.ana-opens-the-skill-library-in-new-chat; proof.ana-asks-new-chat-with-the-nda-skill; proof.new-chat-pills-flatten-while-the-skill-rides-as-its-own-chip; proof.new-chat-skill-library-lists-live-and-not-capped; proof.refuses-a-second-typed-message-while-a-reply-runs; proof.the-newest-replys-follow-ups-go-when-the-next-message-is-sent; proof.pack-reply-holds-four-things-that-agree; proof.pack-email-gives-the-high-risk-points-and-the-export-reminder; proof.a-suggestion-is-taken-even-while-a-newer-reply-runs; proof.create-document-pill-adds-words-and-makes-nothing; proof.pills-alone-send-as-the-pill-line-and-a-dash; proof.apps-ticks-change-only-the-count; proof.model-pick-changes-only-the-button; proof.composer-the-bar-keeps-its-order-and-nothing-moves-while-typing; proof.composer-every-origin-lands-as-one-chip-and-backspace-takes-the-last; proof.library-a-pinned-prompt-fills-the-box-and-selects-its-first-placeholder; proof.library-a-restricted-prompt-is-set-in-one-window-and-shared-to-use-only",
     "empty": "proof.the-new-chat-skill-library-has-nothing-to-show; proof.improve-prompt-is-never-greyed-shakes-and-says-why-and-undoes; proof.composer-a-group-heading-takes-its-whole-group-and-shows-a-dash; proof.library-a-restricted-prompt-is-set-in-one-window-and-shared-to-use-only",
     "error": "proof.the-new-chat-skill-library-cannot-be-read; proof.improve-prompt-is-never-greyed-shakes-and-says-why-and-undoes; proof.library-a-reply-to-a-shared-prompt-names-what-the-reader-could-not-open",
     "deleted-item": "n/a: no row of this feature opens the composer on a conversation about a thing that has been deleted; for feat.chat-composer, a chip and a tag hold no id the composer reads again (chat-thread.attach-context.k.deleted-link, chat-thread.tag-in-an-ask.k.deleted-link), and no decided rule of this feature says what the box or the library shows for a linked thing that is gone; the library's deleted-link case is a playbook the reader may not open, which proof.library-a-reply-to-a-shared-prompt-names-what-the-reader-could-not-open holds as the error state",
@@ -62294,7 +62317,7 @@
     {
      "id": "screen.delete-chat.confirm",
      "words": "",
-     "answer": "no action: deletes the platform case behind the listed conversation for good, says Chat deleted. and reads the lists again (chat-thread.r.deleting-a-listed-chat-is-for-ever). No action page of this book describes the platform case's delete"
+     "answer": "no action: deletes the platform case behind the listed conversation for good, says Chat deleted. and reads the lists again, and, when the chat is already gone, says This chat is already gone., reads the lists again and moves off it, the same for a row's Delete and for the open conversation's own title-menu Delete (chat-thread.r.deleting-a-listed-chat-is-for-ever, dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so). No action page of this book describes the platform case's delete"
     },
     {
      "id": "screen.delete-chat.k.before-first-answer",
@@ -62315,8 +62338,8 @@
    "states": {
     "normal": "proof.delete-chat-asks-erases-it-and-goes-to-new-chat",
     "empty": "n/a: the question reads nothing and shows no list or count; it only asks about the one conversation whose menu opened it",
-    "error": "n/a: no rule says what the question shows when the platform refuses or fails the delete, so no row can check it",
-    "deleted-item": "n/a: the question dims the page behind it and names only the conversation it was opened on; no rule says what happens when that conversation is deleted elsewhere while it is open",
+    "error": "n/a: no rule says what the question shows when the platform refuses the delete, other than the line a chat that is already gone gets (proof.chat-delete-a-chat-already-gone-says-so), so no other row can check it",
+    "deleted-item": "proof.chat-delete-a-chat-already-gone-says-so",
     "long-content": "n/a: the question shows only fixed words, the title Delete chat and its fixed line, and no name of the conversation, so nothing in it grows with the data"
    },
    "proto_files": [
@@ -62331,6 +62354,7 @@
     "clavia/chat/RenameChatDialog.tsx",
     "clavia/chat/ThreadScreen.tsx",
     "clavia/chat/Trace.tsx",
+    "clavia/chat/caseControls.tsx",
     "clavia/history/chatRowActions.tsx",
     "clavia/home/HomeScreen.tsx",
     "clavia/shared/ClaviaConfirm.tsx",
@@ -63259,7 +63283,7 @@
    ],
    "states": {
     "normal": "proof.playbook-delete-owner-erases-a-published-contract-used-playbook; proof.playbook-delete-legal-admin-sees-and-deletes; proof.playbook-delete-confirm-dialog-words; proof.canvas-from-the-list-opens-full-screen-and-back-returns-to-the-list; proof.canvas-a-viewer-sees-every-version-read-only",
-    "empty": "n/a: these rows need a playbook to delete; the list's own empty state belongs to the Playbooks list's own rows",
+    "empty": "proof.playbook-list-empty-views-second-lines",
     "error": "proof.playbook-delete-lawyer-neither-owner-nor-admin-is-refused",
     "deleted-item": "proof.playbook-delete-owner-erases-a-published-contract-used-playbook",
     "long-content": "proof.playbook-delete-confirm-dialog-words"
@@ -63761,7 +63785,7 @@
     }
    ],
    "states": {
-    "normal": "proof.chat-rename-menu-item-opens-the-dialog-and-writes-nothing; proof.chat-rename-sets-the-name-without-the-spaces; proof.chat-rename-every-way-out-saves-nothing",
+    "normal": "proof.chat-rename-menu-item-opens-the-dialog-and-writes-nothing; proof.chat-rename-sets-the-name-without-the-spaces; proof.chat-rename-an-unchanged-name-writes-nothing-and-says-nothing; proof.chat-rename-every-way-out-saves-nothing",
     "empty": "proof.chat-rename-a-blank-name-is-refused",
     "error": "proof.chat-rename-a-blank-name-is-refused; proof.chat-rename-on-an-agent-chat-that-fails",
     "deleted-item": "n/a: the dialog names only the conversation it was opened on, and it dims the page behind it, so that conversation cannot be deleted while the dialog is open (chat-thread.rename.k.changed-while-open)",
@@ -63901,6 +63925,11 @@
      "id": "screen.template-page.detail-version",
      "words": "",
      "answer": "no action: shows the version (legal-template.r.the-version-detail)"
+    },
+    {
+     "id": "screen.template-page.download",
+     "words": "",
+     "answer": "legal-template.download"
     },
     {
      "id": "screen.template-page.edit-with-chat",
@@ -64295,7 +64324,7 @@
    ],
    "states": {
     "normal": "proof.refuses-a-second-typed-message-while-a-reply-runs; proof.a-suggestion-is-taken-even-while-a-newer-reply-runs; proof.pack-reply-holds-four-things-that-agree; proof.pack-counts-a-change-as-the-panel-holds-it-not-as-the-chat-said; proof.pack-stays-as-built-when-two-more-changes-are-accepted; proof.pack-table-has-one-row-per-change-with-the-issues-list-columns; proof.pack-table-on-a-two-change-redline-has-two-rows-and-no-sample; proof.pack-deck-is-five-slides-in-the-fixed-order; proof.pack-memo-sums-up-where-the-review-stands; proof.pack-email-gives-the-high-risk-points-and-the-export-reminder; proof.redline-card-shows-the-stored-playbooks-position-not-the-chats; proof.a-playbook-the-person-may-not-see-is-never-handed; proof.output-opens-beside-the-chat-and-a-card-opens-it-again; proof.issues-list-opens-as-a-table-with-six-columns-and-a-redline-card; proof.issues-table-takes-two-columns-then-only-high-risks-then-exports-what-it-shows; proof.issues-list-is-emailed-as-a-draft-and-nothing-is-sent; proof.summary-has-its-shape-two-cards-and-the-contracts-own-term; proof.a-question-is-answered-from-its-clause-and-added-to-the-summary; proof.summary-is-drafted-to-the-person-named-and-nothing-is-sent; proof.memo-takes-the-format-files-banner-and-headings; proof.redline-reply-counts-groups-and-the-editor-names-its-source; proof.redline-follow-ups-offer-the-next-jobs-and-send-as-her-message; proof.a-chat-edit-lands-as-the-next-numbered-change; proof.a-file-with-no-playbook-is-asked-about-with-one-press; proof.edit-opens-untouched-and-three-proposals-wait; proof.an-applied-revision-is-a-tracked-change-and-a-comment-a-margin-note; proof.comparison-puts-northwinds-edits-on-our-version; proof.reviewing-their-version-runs-the-redline-on-it-and-names-what-is-missing; proof.calendar-tiles-grid-and-the-clause-behind-a-date; proof.calendar-covers-only-contracts-the-person-may-open; proof.inbox-holds-only-asks-she-could-read; proof.inbox-reply-counts-merges-and-groups-by-due; proof.retry-and-edit-show-a-message-and-change-nothing; proof.apply-all-takes-every-proposal-and-skip-all-takes-none; proof.a-redline-reply-has-its-five-parts-in-order; proof.one-thread-holds-three-outputs-and-each-card-opens-its-own; proof.canvas-a-turn-puts-the-canvas-back-to-the-latest; proof.request-submit-with-ai-shows-the-working-card-then-the-draft",
-    "empty": "n/a: no row of this feature opens a conversation with no turns on it; both rows of this feature that open screen.thread-screen start from an already-running reply; the deal review pack rows start from a built redline, and what a pack asked for with no review shows waits on q.chat-thread-build-a-deal-review-pack-nothing-to-build-from",
+    "empty": "n/a: no row of this feature opens a conversation with no turns on it; both rows of this feature that open screen.thread-screen start from an already-running reply; the deal review pack rows start from a built redline; a pack asked for with no review draws no card, its reply says there is nothing to build a pack from and names the review or comparison to run first (chat-thread.build-a-deal-review-pack.k.empty-input, dec.2026-11-30.a-pack-with-nothing-to-build-from-says-so), and proof.pack-with-nothing-to-build-from-says-so shows it",
     "error": "n/a: no row of this feature shows a conversation that failed to load; no decided rule says what the reply shows when a pack's tool call fails, so the pack rows show none",
     "deleted-item": "n/a: no row of this feature opens a conversation about a thing that has been deleted; what a pack does when its redline is gone waits on q.chat-thread-a-job-input-is-gone",
     "long-content": "n/a: no row of this feature reads screen.thread-screen's own long content; these rows only press a composer control or an existing suggestion; the pack rows read the reply's cards and the open memo, but no decided rule says what name each of a pack's cards shows (chat-turn.f.artifact holds a name, and no rule of chat-thread.build-a-deal-review-pack or the four chat-turn output actions sets it), and the clause names come from the test's own file and the redline, so no row can set a name longer than its box on purpose"
@@ -68173,6 +68202,7 @@
     "clavia/artifact/viewers/ChatRequestArtifact.tsx",
     "clavia/artifact/viewers/RequestDocumentArtifact.tsx",
     "clavia/intake/CommentsPane.tsx",
+    "clavia/intake/IntakeListScreen.tsx",
     "clavia/intake/RequestArtifact.tsx",
     "clavia/intake/RequestForm.tsx",
     "data/draftCardEdit.ts"
@@ -68268,6 +68298,7 @@
     "ask/clauseCard/ClauseCard.tsx",
     "clavia/artifact/viewers/RequestDocumentArtifact.tsx",
     "clavia/intake/CommentsPane.tsx",
+    "clavia/intake/IntakeListScreen.tsx",
     "clavia/intake/RequestArtifact.tsx",
     "clavia/intake/RequestForm.tsx",
     "review/PlaybookReviewScreen.tsx",
@@ -68406,6 +68437,7 @@
     "ask/clauseCard/ClauseCard.tsx",
     "clavia/artifact/viewers/RequestDocumentArtifact.tsx",
     "clavia/intake/CommentsPane.tsx",
+    "clavia/intake/IntakeListScreen.tsx",
     "clavia/intake/RequestArtifact.tsx",
     "clavia/intake/RequestForm.tsx",
     "review/PlaybookReviewScreen.tsx",
@@ -68514,6 +68546,7 @@
     "App.tsx",
     "clavia/artifact/viewers/RequestDocumentArtifact.tsx",
     "clavia/intake/CommentsPane.tsx",
+    "clavia/intake/IntakeListScreen.tsx",
     "clavia/intake/RequestArtifact.tsx",
     "clavia/intake/RequestForm.tsx",
     "clavia/intake/documentEditing.ts",
@@ -68643,6 +68676,7 @@
     "App.tsx",
     "clavia/artifact/viewers/RequestDocumentArtifact.tsx",
     "clavia/intake/CommentsPane.tsx",
+    "clavia/intake/IntakeListScreen.tsx",
     "clavia/intake/RequestArtifact.tsx",
     "clavia/intake/RequestForm.tsx",
     "clavia/intake/requestFormPicker.ts"
@@ -69227,6 +69261,7 @@
     "clavia/clavia.css",
     "clavia/intake/CommentsPane.tsx",
     "clavia/intake/EmailWithOutlook.tsx",
+    "clavia/intake/IntakeListScreen.tsx",
     "clavia/intake/LiveDocEditor.tsx",
     "clavia/intake/RequestArtifact.tsx",
     "clavia/intake/RequestForm.tsx",
@@ -69360,6 +69395,7 @@
     "App.tsx",
     "clavia/artifact/viewers/RequestDocumentArtifact.tsx",
     "clavia/intake/CommentsPane.tsx",
+    "clavia/intake/IntakeListScreen.tsx",
     "clavia/intake/RequestArtifact.tsx",
     "clavia/intake/RequestForm.tsx",
     "clavia/intake/RequesterPortal.tsx"
@@ -74009,6 +74045,7 @@
   "feat.chat-flows.scope.the-intake-flow-has-no-door": "prd/part-1-chat/feature-chat-flows.md",
   "feat.chat-flows.scope.job-playbook-redline": "prd/part-1-chat/feature-chat-flows.md",
   "feat.chat-flows.scope.job-deal-review-pack": "prd/part-1-chat/feature-chat-flows.md",
+  "feat.chat-flows.scope.job-draft-from-a-template": "prd/part-1-chat/feature-chat-flows.md",
   "feat.chat-flows.scope.job-edit-a-document": "prd/part-1-chat/feature-chat-flows.md",
   "feat.chat-flows.scope.job-summarise-a-contract": "prd/part-1-chat/feature-chat-flows.md",
   "feat.chat-flows.scope.job-memo-from-a-document": "prd/part-1-chat/feature-chat-flows.md",
@@ -74097,6 +74134,9 @@
   "kind.chat-job.template-from-precedents": "prd/part-1-chat/kinds-chat-job.md",
   "kind.chat-job.renewal-calendar": "prd/part-1-chat/kinds-chat-job.md",
   "kind.chat-job.my-actionables": "prd/part-1-chat/kinds-chat-job.md",
+  "q.chat-job-draft-from-a-template-in-the-main-chat": "prd/part-1-chat/kinds-chat-job.md",
+  "q.chat-job-draft-from-a-template-what-it-writes": "prd/part-1-chat/kinds-chat-job.md",
+  "q.chat-job-draft-from-a-template-how-blanks-are-filled": "prd/part-1-chat/kinds-chat-job.md",
   "kind.panel-surface": "prd/part-1-chat/kinds-panel-surface.md",
   "kind.panel-surface.document-editor": "prd/part-1-chat/kinds-panel-surface.md",
   "kind.panel-surface.table": "prd/part-1-chat/kinds-panel-surface.md",
@@ -78977,6 +79017,8 @@
   "obj-lb-playbook.x.a-refused-read-says-why": "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
   "obj-lb-playbook.x.many-clauses-are-all-counted": "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
   "obj-lb-playbook.x.a-cut-count-shows-dashes": "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
+  "obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it": "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
+  "obj-lb-playbook.x.an-archived-view-with-nothing-in-it": "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
   "obj-lb-playbook.r.live-names-are-unique": "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
   "obj-lb-playbook.x.a-second-live-nda-is-refused": "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
   "obj-lb-playbook.r.the-agent-tools-read-live-playbooks": "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
@@ -88126,6 +88168,7 @@
   "proof.chat-rename-a-blank-name-is-refused": "prd/proofs.md",
   "proof.chat-rename-every-way-out-saves-nothing": "prd/proofs.md",
   "proof.chat-rename-sets-the-name-without-the-spaces": "prd/proofs.md",
+  "proof.chat-rename-an-unchanged-name-writes-nothing-and-says-nothing": "prd/proofs.md",
   "proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload": "prd/proofs.md",
   "proof.chat-rename-on-an-agent-chat-waits-for-the-save": "prd/proofs.md",
   "proof.chat-rename-on-an-agent-chat-that-fails": "prd/proofs.md",
@@ -88395,6 +88438,7 @@
   "proof.send-to-clavia-reload-does-not-resend": "prd/proofs.md",
   "proof.new-chat-composer-stays-one-row-at-two-widths": "prd/proofs.md",
   "proof.a-suggestion-is-taken-even-while-a-newer-reply-runs": "prd/proofs.md",
+  "proof.the-newest-replys-follow-ups-go-when-the-next-message-is-sent": "prd/proofs.md",
   "proof.submit-the-request-sends-it-as-a-typed-message": "prd/proofs.md",
   "proof.create-document-pill-adds-words-and-makes-nothing": "prd/proofs.md",
   "proof.pills-alone-send-as-the-pill-line-and-a-dash": "prd/proofs.md",
@@ -88410,6 +88454,7 @@
   "proof.a-history-row-opens-where-its-conversation-lives": "prd/proofs.md",
   "proof.row-menu-pins-unpins-and-the-page-menu-has-no-pin": "prd/proofs.md",
   "proof.delete-chat-asks-erases-it-and-goes-to-new-chat": "prd/proofs.md",
+  "proof.chat-delete-a-chat-already-gone-says-so": "prd/proofs.md",
   "proof.lists-are-read-again-after-an-answer-and-on-focus": "prd/proofs.md",
   "proof.a-chats-age-reads-short-on-the-history-page": "prd/proofs.md",
   "proof.history-page-pinned-table-and-recents-thirty-at-a-time": "prd/proofs.md",
@@ -88467,6 +88512,7 @@
   "proof.skill-create-labels-show-a-required-mark": "prd/proofs.md",
   "proof.connectors-sharepoint-and-docusign-ask-the-admin-outlook-offers-connect": "prd/proofs.md",
   "proof.connectors-ana-connects-her-own-outlook": "prd/proofs.md",
+  "proof.skills-search-no-match-on-an-empty-list": "prd/proofs.md",
   "proof.chat-connect-sharepoint-opens-settings-on-the-sharepoint-row": "prd/proofs.md",
   "proof.repository-sharepoint-picks-through-the-organization-connection": "prd/proofs.md",
   "proof.repository-status-dropdown-offers-three-and-no-undo": "prd/proofs.md",
@@ -88515,6 +88561,7 @@
   "proof.playbook-chat-sharer-sees-a-draft-on-list-and-link": "prd/proofs.md",
   "proof.playbook-list-row-menu-admin-archive-restore": "prd/proofs.md",
   "proof.playbook-list-row-menu-chat-contributor-edits": "prd/proofs.md",
+  "proof.playbook-list-empty-views-second-lines": "prd/proofs.md",
   "proof.playbook-list-row-menu-owner-archive-restore": "prd/proofs.md",
   "proof.repository-details-empty-counterparty-reads-set-and-sets-one-name": "prd/proofs.md",
   "proof.repository-details-no-add-counterparty-beside-names": "prd/proofs.md",
@@ -88522,6 +88569,7 @@
   "proof.repository-details-counterparty-cross-removes-one-then-the-last": "prd/proofs.md",
   "proof.repository-details-renewal-is-a-custom-field-only-when-the-document-says": "prd/proofs.md",
   "proof.pack-reply-holds-four-things-that-agree": "prd/proofs.md",
+  "proof.pack-with-nothing-to-build-from-says-so": "prd/proofs.md",
   "proof.pack-counts-a-change-as-the-panel-holds-it-not-as-the-chat-said": "prd/proofs.md",
   "proof.pack-stays-as-built-when-two-more-changes-are-accepted": "prd/proofs.md",
   "proof.pack-table-has-one-row-per-change-with-the-issues-list-columns": "prd/proofs.md",
@@ -89512,6 +89560,7 @@
   "screen.template-page.detail-language-option": "prd/screens/part-1-chat.md",
   "screen.template-page.detail-status-option": "prd/screens/part-1-chat.md",
   "screen.template-page.detail-type-option": "prd/screens/part-1-chat.md",
+  "screen.template-page.download": "prd/screens/part-1-chat.md",
   "screen.template-page.edit-with-chat": "prd/screens/part-1-chat.md",
   "screen.template-page.field-list-create": "prd/screens/part-1-chat.md",
   "screen.template-page.field-menu-delete": "prd/screens/part-1-chat.md",
@@ -91709,6 +91758,7 @@
   "dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list": "prd/decisions/dec.2026-11-29.a-playbook-opened-by-its-link-closes-to-the-playbooks-list.md",
   "dec.2026-11-29.a-read-only-playbook-shows-its-version": "prd/decisions/dec.2026-11-29.a-read-only-playbook-shows-its-version.md",
   "dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask": "prd/decisions/dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask.md",
+  "dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs": "prd/decisions/dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs.md",
   "dec.2026-11-29.a-template-owner-with-no-name-reads-unknown-user": "prd/decisions/dec.2026-11-29.a-template-owner-with-no-name-reads-unknown-user.md",
   "dec.2026-11-29.a-template-version-is-its-own-row": "prd/decisions/dec.2026-11-29.a-template-version-is-its-own-row.md",
   "dec.2026-11-29.backspace-takes-off-the-chip-added-last": "prd/decisions/dec.2026-11-29.backspace-takes-off-the-chip-added-last.md",
@@ -91762,12 +91812,14 @@
   "dec.2026-11-30.a-better-copy-stays-in-the-table": "prd/decisions/dec.2026-11-30.a-better-copy-stays-in-the-table.md",
   "dec.2026-11-30.a-browser-files-as-the-signed-in-person": "prd/decisions/dec.2026-11-30.a-browser-files-as-the-signed-in-person.md",
   "dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows": "prd/decisions/dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows.md",
+  "dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so": "prd/decisions/dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so.md",
   "dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once": "prd/decisions/dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once.md",
   "dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it": "prd/decisions/dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it.md",
   "dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked": "prd/decisions/dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked.md",
   "dec.2026-11-30.a-mention-added-by-an-edit-is-a-new-mention": "prd/decisions/dec.2026-11-30.a-mention-added-by-an-edit-is-a-new-mention.md",
   "dec.2026-11-30.a-mention-notice-holds-no-comment-words": "prd/decisions/dec.2026-11-30.a-mention-notice-holds-no-comment-words.md",
   "dec.2026-11-30.a-name-the-person-gave-is-kept-as-given": "prd/decisions/dec.2026-11-30.a-name-the-person-gave-is-kept-as-given.md",
+  "dec.2026-11-30.a-pack-with-nothing-to-build-from-says-so": "prd/decisions/dec.2026-11-30.a-pack-with-nothing-to-build-from-says-so.md",
   "dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them": "prd/decisions/dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them.md",
   "dec.2026-11-30.a-review-table-chat-waits-as-every-chat": "prd/decisions/dec.2026-11-30.a-review-table-chat-waits-as-every-chat.md",
   "dec.2026-11-30.a-review-table-delete-is-for-good": "prd/decisions/dec.2026-11-30.a-review-table-delete-is-for-good.md",
@@ -91790,6 +91842,7 @@
   "dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes": "prd/decisions/dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes.md",
   "dec.2026-11-30.only-those-who-may-share-share-by-mention": "prd/decisions/dec.2026-11-30.only-those-who-may-share-share-by-mention.md",
   "dec.2026-11-30.playbook-history-rows-live-in-their-own-object": "prd/decisions/dec.2026-11-30.playbook-history-rows-live-in-their-own-object.md",
+  "dec.2026-11-30.playbooks-list-empty-state-second-lines": "prd/decisions/dec.2026-11-30.playbooks-list-empty-state-second-lines.md",
   "dec.2026-11-30.removing-the-assignee-clears-the-stored-name": "prd/decisions/dec.2026-11-30.removing-the-assignee-clears-the-stored-name.md",
   "dec.2026-11-30.review-table-chat-lives-in-part-10": "prd/decisions/dec.2026-11-30.review-table-chat-lives-in-part-10.md",
   "dec.2026-11-30.review-table-notices": "prd/decisions/dec.2026-11-30.review-table-notices.md",
@@ -91798,6 +91851,7 @@
   "dec.2026-11-30.review-tables-depth": "prd/decisions/dec.2026-11-30.review-tables-depth.md",
   "dec.2026-11-30.review-tables-is-in-the-rail": "prd/decisions/dec.2026-11-30.review-tables-is-in-the-rail.md",
   "dec.2026-11-30.review-tables-is-written-from-the-request": "prd/decisions/dec.2026-11-30.review-tables-is-written-from-the-request.md",
+  "dec.2026-11-30.saving-an-unchanged-name-writes-nothing": "prd/decisions/dec.2026-11-30.saving-an-unchanged-name-writes-nothing.md",
   "dec.2026-11-30.teams-boxes-only-what-slack-boxes": "prd/decisions/dec.2026-11-30.teams-boxes-only-what-slack-boxes.md",
   "dec.2026-11-30.teams-follows-every-slack-change": "prd/decisions/dec.2026-11-30.teams-follows-every-slack-change.md",
   "dec.2026-11-30.the-check-your-email-card-names-its-resend-control": "prd/decisions/dec.2026-11-30.the-check-your-email-card-names-its-resend-control.md",
@@ -91805,6 +91859,7 @@
   "dec.2026-11-30.the-daily-digest-has-a-review-table-section": "prd/decisions/dec.2026-11-30.the-daily-digest-has-a-review-table-section.md",
   "dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing": "prd/decisions/dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing.md",
   "dec.2026-11-30.the-link-name-rides-on-the-publish": "prd/decisions/dec.2026-11-30.the-link-name-rides-on-the-publish.md",
+  "dec.2026-11-30.the-main-chat-may-draft-from-a-published-template": "prd/decisions/dec.2026-11-30.the-main-chat-may-draft-from-a-published-template.md",
   "dec.2026-11-30.the-picker-shows-only-the-persons-own-files": "prd/decisions/dec.2026-11-30.the-picker-shows-only-the-persons-own-files.md",
   "dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view": "prd/decisions/dec.2026-11-30.the-server-refuses-a-legal-admin-on-who-can-view.md",
   "dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name": "prd/decisions/dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name.md",
@@ -92445,10 +92500,14 @@
   "chg.2026-11-27.slack-edited-message": "prd/changes/open/chg.2026-11-27.slack-edited-message.md",
   "journey.priya-asks-for-a-request-and-uses-the-slack-form": "prd/changes/open/chg.2026-11-27.slack-edited-message.md",
   "chg.2026-11-28.slack-message-formats": "prd/changes/open/chg.2026-11-28.slack-message-formats.md",
+  "chg.2026-11-29.lb-1148-newest-reply-only-follow-ups": "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md",
   "chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version": "prd/changes/open/chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version.md",
   "chg.2026-11-29.playbook-chat-header-opens-its-playbook": "prd/changes/open/chg.2026-11-29.playbook-chat-header-opens-its-playbook.md",
+  "chg.2026-11-30.lb-1186-pack-with-nothing-to-build-from-says-so": "prd/changes/open/chg.2026-11-30.lb-1186-pack-with-nothing-to-build-from-says-so.md",
+  "chg.2026-11-30.lb-1192-saving-an-unchanged-name-writes-nothing": "prd/changes/open/chg.2026-11-30.lb-1192-saving-an-unchanged-name-writes-nothing.md",
   "chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row": "prd/changes/open/chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row.md",
   "chg.2026-11-30.lb-1296-link-name-trailing-dash": "prd/changes/open/chg.2026-11-30.lb-1296-link-name-trailing-dash.md",
+  "chg.2026-11-30.playbooks-empty-view-second-lines": "prd/changes/open/chg.2026-11-30.playbooks-empty-view-second-lines.md",
   "chg.2026-11-30.review-tables-feature": "prd/changes/open/chg.2026-11-30.review-tables-feature.md",
   "conv.review-reading.r.reasoning-says-what-where-and-how": "prd/changes/open/chg.2026-11-30.review-tables-feature.md",
   "legal-review-chat.answer-which-ones.r.5-fewer-listed-chat-these-chips": "prd/changes/open/chg.2026-11-30.review-tables-feature.md",
@@ -96739,10 +96798,12 @@
   ],
   "chat-thread.ask~chat-turn.s.running": [
    "prd/part-1-chat/chat-thread/ask.md",
-   "prd/changes/open/chg.2026-11-26.templates-feature.md"
+   "prd/changes/open/chg.2026-11-26.templates-feature.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "chat-thread.ask.k.same-time": [
-   "prd/part-1-chat/chat-thread/ask.md"
+   "prd/part-1-chat/chat-thread/ask.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "chat-thread.ask.k.copy": [
    "prd/part-1-chat/chat-thread/ask.md"
@@ -96761,10 +96822,12 @@
    "prd/part-1-chat/chat-thread/ask.md"
   ],
   "chat-thread.ask.k.changed-while-open": [
-   "prd/part-1-chat/chat-thread/ask.md"
+   "prd/part-1-chat/chat-thread/ask.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "chat-thread.ask.k.input-while-busy": [
-   "prd/part-1-chat/chat-thread/ask.md"
+   "prd/part-1-chat/chat-thread/ask.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "chat-thread.ask.k.empty-input": [
    "prd/part-1-chat/chat-thread/ask.md",
@@ -96776,7 +96839,8 @@
   ],
   "chat-thread.ask.t.still-answering": [
    "prd/part-1-chat/chat-thread/ask.md",
-   "prd/changes/open/chg.2026-11-26.templates-feature.md"
+   "prd/changes/open/chg.2026-11-26.templates-feature.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "chat-thread.ask.t.apps-connected": [
    "prd/part-1-chat/chat-thread/ask.md"
@@ -96846,7 +96910,8 @@
   "chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs": [
    "prd/part-1-chat/chat-thread/ask.md",
    "prd/answers/chat-thread-ask.md",
-   "prd/changes/open/chg.2026-11-20.chat-rules-no-proof-can-test.md"
+   "prd/changes/open/chg.2026-11-20.chat-rules-no-proof-can-test.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "chat-thread.ask.r.the-pace-is-a-display-decision": [
    "prd/part-1-chat/chat-thread/ask.md",
@@ -96932,7 +96997,8 @@
    "prd/part-1-chat/chat-thread/ask.md"
   ],
   "chat-thread.ask.x.a-suggestion-is-not-refused-while-a-reply-runs": [
-   "prd/part-1-chat/chat-thread/ask.md"
+   "prd/part-1-chat/chat-thread/ask.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "chat-thread.ask.x.the-pace-is-a-display-decision": [
    "prd/part-1-chat/chat-thread/ask.md"
@@ -97131,7 +97197,8 @@
   "chat-thread.build-a-deal-review-pack.r.a-deal-review-pack-is-four-things-from-one-redline": [
    "prd/part-1-chat/chat-thread/build-a-deal-review-pack.md",
    "prd/answers/chat-thread-build-a-deal-review-pack.md",
-   "prd/changes/done/chg.2026-11-19.one-action-per-chat-job.md"
+   "prd/changes/done/chg.2026-11-19.one-action-per-chat-job.md",
+   "prd/changes/open/chg.2026-11-30.lb-1186-pack-with-nothing-to-build-from-says-so.md"
   ],
   "chat-thread.build-a-deal-review-pack.r.a-packs-four-things-are-built-from-one-review-state": [
    "prd/part-1-chat/chat-thread/build-a-deal-review-pack.md",
@@ -97153,7 +97220,8 @@
   ],
   "q.chat-thread-build-a-deal-review-pack-nothing-to-build-from": [
    "prd/part-1-chat/chat-thread/build-a-deal-review-pack.md",
-   "prd/changes/done/chg.2026-11-19.chat-prototype-details.md"
+   "prd/changes/done/chg.2026-11-19.chat-prototype-details.md",
+   "prd/changes/open/chg.2026-11-30.lb-1186-pack-with-nothing-to-build-from-says-so.md"
   ],
   "q.chat-thread-build-a-deal-review-pack-from-a-comparison": [
    "prd/part-1-chat/chat-thread/build-a-deal-review-pack.md",
@@ -98119,7 +98187,8 @@
   "chat-thread.rename.r.sets-the-name": [
    "prd/part-1-chat/chat-thread/rename.md",
    "prd/answers/chat-thread-rename.md",
-   "prd/changes/done/chg.2026-10-31.chat-history-parity.md"
+   "prd/changes/done/chg.2026-10-31.chat-history-parity.md",
+   "prd/changes/open/chg.2026-11-30.lb-1192-saving-an-unchanged-name-writes-nothing.md"
   ],
   "chat-thread.rename.r.a-blank-name-is-not-saved": [
    "prd/part-1-chat/chat-thread/rename.md",
@@ -98150,7 +98219,8 @@
   ],
   "chat-thread.rename.x.sets-the-name": [
    "prd/part-1-chat/chat-thread/rename.md",
-   "prd/changes/open/chg.2026-11-20.chat-rules-no-proof-can-test.md"
+   "prd/changes/open/chg.2026-11-20.chat-rules-no-proof-can-test.md",
+   "prd/changes/open/chg.2026-11-30.lb-1192-saving-an-unchanged-name-writes-nothing.md"
   ],
   "chat-thread.rename.x.a-blank-name-is-not-saved": [
    "prd/part-1-chat/chat-thread/rename.md"
@@ -99790,7 +99860,8 @@
   ],
   "chat-turn.press-a-suggestion.k.same-time": [
    "prd/part-1-chat/chat-turn/press-a-suggestion.md",
-   "prd/changes/done/chg.2026-11-19.chat-panel-actions.md"
+   "prd/changes/done/chg.2026-11-19.chat-panel-actions.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "chat-turn.press-a-suggestion.k.copy": [
    "prd/part-1-chat/chat-turn/press-a-suggestion.md",
@@ -100404,7 +100475,8 @@
    "prd/part-1-chat/feature-chat-ask.md"
   ],
   "feat.chat-ask.scope.two-at-once": [
-   "prd/part-1-chat/feature-chat-ask.md"
+   "prd/part-1-chat/feature-chat-ask.md",
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
   ],
   "feat.chat-ask.scope.nothing-survives": [
    "prd/part-1-chat/feature-chat-ask.md"
@@ -100829,6 +100901,9 @@
    "prd/part-1-chat/feature-chat-flows.md",
    "prd/changes/done/chg.2026-11-19.one-action-per-chat-job.md"
   ],
+  "feat.chat-flows.scope.job-draft-from-a-template": [
+   "prd/part-1-chat/feature-chat-flows.md"
+  ],
   "feat.chat-flows.scope.job-edit-a-document": [
    "prd/part-1-chat/feature-chat-flows.md",
    "prd/changes/done/chg.2026-11-19.one-action-per-chat-job.md"
@@ -101130,6 +101205,15 @@
   "kind.chat-job.my-actionables": [
    "prd/part-1-chat/kinds-chat-job.md",
    "prd/changes/done/chg.2026-11-19.one-action-per-chat-job.md"
+  ],
+  "q.chat-job-draft-from-a-template-in-the-main-chat": [
+   "prd/part-1-chat/kinds-chat-job.md"
+  ],
+  "q.chat-job-draft-from-a-template-what-it-writes": [
+   "prd/part-1-chat/kinds-chat-job.md"
+  ],
+  "q.chat-job-draft-from-a-template-how-blanks-are-filled": [
+   "prd/part-1-chat/kinds-chat-job.md"
   ],
   "kind.panel-surface": [
    "prd/part-1-chat/kinds-panel-surface.md"
@@ -121083,6 +121167,14 @@
   ],
   "obj-lb-playbook.x.a-cut-count-shows-dashes": [
    "prd/part-2-playbooks/obj-lb-playbook/00-about.md"
+  ],
+  "obj-lb-playbook.r.an-empty-playbooks-view-says-what-would-fill-it": [
+   "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
+   "prd/changes/open/chg.2026-11-30.playbooks-empty-view-second-lines.md"
+  ],
+  "obj-lb-playbook.x.an-archived-view-with-nothing-in-it": [
+   "prd/part-2-playbooks/obj-lb-playbook/00-about.md",
+   "prd/changes/open/chg.2026-11-30.playbooks-empty-view-second-lines.md"
   ],
   "obj-lb-playbook.r.live-names-are-unique": [
    "prd/part-2-playbooks/obj-lb-playbook/00-about.md"
@@ -154615,6 +154707,9 @@
   "proof.chat-rename-sets-the-name-without-the-spaces": [
    "prd/proofs.md"
   ],
+  "proof.chat-rename-an-unchanged-name-writes-nothing-and-says-nothing": [
+   "prd/proofs.md"
+  ],
   "proof.chat-rename-a-long-typed-name-is-kept-whole-after-a-reload": [
    "prd/proofs.md"
   ],
@@ -155423,6 +155518,9 @@
   "proof.a-suggestion-is-taken-even-while-a-newer-reply-runs": [
    "prd/proofs.md"
   ],
+  "proof.the-newest-replys-follow-ups-go-when-the-next-message-is-sent": [
+   "prd/proofs.md"
+  ],
   "proof.submit-the-request-sends-it-as-a-typed-message": [
    "prd/proofs.md"
   ],
@@ -155466,6 +155564,9 @@
    "prd/proofs.md"
   ],
   "proof.delete-chat-asks-erases-it-and-goes-to-new-chat": [
+   "prd/proofs.md"
+  ],
+  "proof.chat-delete-a-chat-already-gone-says-so": [
    "prd/proofs.md"
   ],
   "proof.lists-are-read-again-after-an-answer-and-on-focus": [
@@ -155640,6 +155741,9 @@
   "proof.connectors-ana-connects-her-own-outlook": [
    "prd/proofs.md"
   ],
+  "proof.skills-search-no-match-on-an-empty-list": [
+   "prd/proofs.md"
+  ],
   "proof.chat-connect-sharepoint-opens-settings-on-the-sharepoint-row": [
    "prd/proofs.md"
   ],
@@ -155784,6 +155888,9 @@
   "proof.playbook-list-row-menu-chat-contributor-edits": [
    "prd/proofs.md"
   ],
+  "proof.playbook-list-empty-views-second-lines": [
+   "prd/proofs.md"
+  ],
   "proof.playbook-list-row-menu-owner-archive-restore": [
    "prd/proofs.md"
   ],
@@ -155803,6 +155910,9 @@
    "prd/proofs.md"
   ],
   "proof.pack-reply-holds-four-things-that-agree": [
+   "prd/proofs.md"
+  ],
+  "proof.pack-with-nothing-to-build-from-says-so": [
    "prd/proofs.md"
   ],
   "proof.pack-counts-a-change-as-the-panel-holds-it-not-as-the-chat-said": [
@@ -161418,6 +161528,16 @@
    "prd/screens/part-9-settings.md",
    "prd/changes/open/chg.2026-11-26.templates-feature.md"
   ],
+  "screen.template-page.download": [
+   "prd/screens/part-1-chat.md",
+   "prd/screens/part-10-review-tables.md",
+   "prd/screens/part-2-playbooks.md",
+   "prd/screens/part-3-templates.md",
+   "prd/screens/part-4-requests.md",
+   "prd/screens/part-6-vault.md",
+   "prd/screens/part-7-contracts.md",
+   "prd/screens/part-9-settings.md"
+  ],
   "screen.template-page.edit-with-chat": [
    "prd/screens/part-1-chat.md",
    "prd/screens/part-10-review-tables.md",
@@ -164738,7 +164858,8 @@
   ],
   "screen.playbooks-list-screen": [
    "prd/screens/part-2-playbooks.md",
-   "prd/changes/done/chg.2026-11-03.playbooks-list-not-ok-answers.md"
+   "prd/changes/done/chg.2026-11-03.playbooks-list-not-ok-answers.md",
+   "prd/changes/open/chg.2026-11-30.playbooks-empty-view-second-lines.md"
   ],
   "screen.new-playbook-menu": [
    "prd/screens/part-2-playbooks.md"
@@ -166430,7 +166551,8 @@
    "prd/changes/open/chg.2026-11-19.side-and-level-access.md"
   ],
   "screen.intake-list": [
-   "prd/screens/part-4-requests.md"
+   "prd/screens/part-4-requests.md",
+   "prd/changes/open/chg.2026-11-30.playbooks-empty-view-second-lines.md"
   ],
   "screen.request-form": [
    "prd/screens/part-4-requests.md"
@@ -169721,6 +169843,9 @@
   "dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask": [
    "prd/decisions/dec.2026-11-29.a-rewrite-keeps-the-persons-own-ask.md"
   ],
+  "dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs": [
+   "prd/decisions/dec.2026-11-29.a-suggestion-is-not-refused-while-a-reply-runs.md"
+  ],
   "dec.2026-11-29.a-template-owner-with-no-name-reads-unknown-user": [
    "prd/decisions/dec.2026-11-29.a-template-owner-with-no-name-reads-unknown-user.md"
   ],
@@ -169880,6 +170005,9 @@
   "dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows": [
    "prd/decisions/dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows.md"
   ],
+  "dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so": [
+   "prd/decisions/dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so.md"
+  ],
   "dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once": [
    "prd/decisions/dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once.md"
   ],
@@ -169897,6 +170025,9 @@
   ],
   "dec.2026-11-30.a-name-the-person-gave-is-kept-as-given": [
    "prd/decisions/dec.2026-11-30.a-name-the-person-gave-is-kept-as-given.md"
+  ],
+  "dec.2026-11-30.a-pack-with-nothing-to-build-from-says-so": [
+   "prd/decisions/dec.2026-11-30.a-pack-with-nothing-to-build-from-says-so.md"
   ],
   "dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them": [
    "prd/decisions/dec.2026-11-30.a-person-who-leaves-a-table-takes-their-view-and-the-filters-naming-them.md"
@@ -169972,6 +170103,9 @@
   "dec.2026-11-30.playbook-history-rows-live-in-their-own-object": [
    "prd/decisions/dec.2026-11-30.playbook-history-rows-live-in-their-own-object.md"
   ],
+  "dec.2026-11-30.playbooks-list-empty-state-second-lines": [
+   "prd/decisions/dec.2026-11-30.playbooks-list-empty-state-second-lines.md"
+  ],
   "dec.2026-11-30.removing-the-assignee-clears-the-stored-name": [
    "prd/decisions/dec.2026-11-30.removing-the-assignee-clears-the-stored-name.md"
   ],
@@ -170002,6 +170136,9 @@
    "prd/decisions/dec.2026-11-30.review-tables-is-written-from-the-request.md",
    "prd/changes/open/chg.2026-11-30.review-tables-feature.md"
   ],
+  "dec.2026-11-30.saving-an-unchanged-name-writes-nothing": [
+   "prd/decisions/dec.2026-11-30.saving-an-unchanged-name-writes-nothing.md"
+  ],
   "dec.2026-11-30.teams-boxes-only-what-slack-boxes": [
    "prd/decisions/dec.2026-11-30.teams-boxes-only-what-slack-boxes.md"
   ],
@@ -170023,6 +170160,9 @@
   ],
   "dec.2026-11-30.the-link-name-rides-on-the-publish": [
    "prd/decisions/dec.2026-11-30.the-link-name-rides-on-the-publish.md"
+  ],
+  "dec.2026-11-30.the-main-chat-may-draft-from-a-published-template": [
+   "prd/decisions/dec.2026-11-30.the-main-chat-may-draft-from-a-published-template.md"
   ],
   "dec.2026-11-30.the-picker-shows-only-the-persons-own-files": [
    "prd/decisions/dec.2026-11-30.the-picker-shows-only-the-persons-own-files.md"
@@ -171960,17 +172100,29 @@
   "chg.2026-11-28.slack-message-formats": [
    "prd/changes/open/chg.2026-11-28.slack-message-formats.md"
   ],
+  "chg.2026-11-29.lb-1148-newest-reply-only-follow-ups": [
+   "prd/changes/open/chg.2026-11-29.lb-1148-newest-reply-only-follow-ups.md"
+  ],
   "chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version": [
    "prd/changes/open/chg.2026-11-29.lb-1277-read-only-playbook-shows-its-version.md"
   ],
   "chg.2026-11-29.playbook-chat-header-opens-its-playbook": [
    "prd/changes/open/chg.2026-11-29.playbook-chat-header-opens-its-playbook.md"
   ],
+  "chg.2026-11-30.lb-1186-pack-with-nothing-to-build-from-says-so": [
+   "prd/changes/open/chg.2026-11-30.lb-1186-pack-with-nothing-to-build-from-says-so.md"
+  ],
+  "chg.2026-11-30.lb-1192-saving-an-unchanged-name-writes-nothing": [
+   "prd/changes/open/chg.2026-11-30.lb-1192-saving-an-unchanged-name-writes-nothing.md"
+  ],
   "chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row": [
    "prd/changes/open/chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row.md"
   ],
   "chg.2026-11-30.lb-1296-link-name-trailing-dash": [
    "prd/changes/open/chg.2026-11-30.lb-1296-link-name-trailing-dash.md"
+  ],
+  "chg.2026-11-30.playbooks-empty-view-second-lines": [
+   "prd/changes/open/chg.2026-11-30.playbooks-empty-view-second-lines.md"
   ],
   "chg.2026-11-30.review-tables-feature": [
    "prd/changes/open/chg.2026-11-30.review-tables-feature.md"

@@ -7,11 +7,11 @@ Made by `qa_cases.py index`. Do not edit by hand.
 | feature | part | ui | flow | access | api | proofs (agreed) | steps | actions |
 |---|---|---|---|---|---|---|---|---|
 | feat.part-0-front-screens | part-0-front | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 |
-| feat.chat-ask | part-1-chat | 23 | 20 | 16 | 3 | 6/17 | 7 | 4 |
+| feat.chat-ask | part-1-chat | 23 | 20 | 16 | 3 | 6/18 | 7 | 4 |
 | feat.chat-canvas | part-1-chat | 13 | 16 | 15 | 1 | 0/35 | 16 | 15 |
 | feat.chat-composer | part-1-chat | 28 | 21 | 13 | 4 | 40/40 | 6 | 5 |
-| feat.chat-flows | part-1-chat | 18 | 25 | 20 | 2 | 36/36 | 9 | 30 |
-| feat.chat-threads | part-1-chat | 29 | 17 | 15 | 8 | 8/9 | 4 | 2 |
+| feat.chat-flows | part-1-chat | 18 | 25 | 20 | 2 | 36/37 | 9 | 30 |
+| feat.chat-threads | part-1-chat | 29 | 17 | 15 | 8 | 8/10 | 4 | 2 |
 | feat.part-1-chat-screens | part-1-chat | 37 | 0 | 10 | 0 | 0/0 | 0 | 0 |
 | feat.review-table-access | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 2 | 2 |
 | feat.review-table-assign | part-10-review-tables | 0 | 0 | 0 | 0 | 0/0 | 4 | 3 |

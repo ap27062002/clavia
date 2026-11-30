@@ -78,7 +78,7 @@ None: no history rule names this action.
 - **empty-input**: [q.chat-turn-every-reply-offers-follow-ups](../part-1-chat/chat-turn/00-about.md). Open question: chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts says every reply outside the template flows ends with two to six suggestions. In the shared Chat prototype a reply with nothing to work on has none: a redline with no changes, a comparison of two versions that are the same, and a reply that only asks a question. Which holds for those replies? The template flows are settled apart, by the Templates request: up to three, and none rather than filler when Clavia has just asked a question, its last step failed or nothing is worth suggesting (conv.template-drafting.r.up-to-three-suggestions, conv.template-drafting.r.none-rather-than-filler), whatever this question's answer.
 - **input-while-busy**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat's box refuses a typed message while the reply runs, and says so (decided).
 - **outside**: n/a, it sends a message inside the app.
-- **same-time**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat's box refuses a typed message while the reply runs, and says so (decided).
+- **same-time**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · Only the newest reply shows follow-ups, and they go when the next message is sent (decided).
 - **server-check**: [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md). Open question: Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too?
 - **time**: n/a, nothing turns on a date or a timer.
 - **who-may**: [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md). Open question: The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison?
@@ -90,6 +90,7 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat's box refuses a typed message while the reply runs, and says so (decided).
+- [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · Only the newest reply shows follow-ups, and they go when the next message is sent (decided).
 
 ## 10. Open questions on the way
 
