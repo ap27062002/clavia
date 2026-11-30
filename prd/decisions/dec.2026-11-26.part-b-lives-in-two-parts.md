@@ -27,4 +27,4 @@ may_change_if: another part needs the question card with words of its own, which
 ```
 
 ## 3. Why
-The part-1 rows it changes are the question card's rules, the failed-step rule, and the template card and canvas kinds. One typed message at a time (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box) and the canvas taking a template (canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card) moved under the same answer and stand on the request's own lines. Their template words, such as the count of questions and Draft It, stay on conv.template-drafting.
+The part-1 rows it changes are the question card's rules, the failed-step rule, and the template card and canvas kinds. One typed message at a time (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box) and the canvas taking a template (canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card) moved under the same answer and stand on the request's own lines. Their template words, such as the count of questions and Draft It, stay on conv.template-drafting.

@@ -46,7 +46,7 @@ From the Templates list a template opens as that page at its own address, not in
 ```rule
 id: canvas.open-template.r.a-template-opens-beside-the-conversation
 ears: event
-uses: [canvas.f.kind, canvas.f.id, canvas.f.route, legal-template.f.key, canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card]
+uses: [canvas.f.kind, canvas.f.id, canvas.f.route, legal-template.f.key, canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card]
 cases: []
 states: [canvas.s.beside]
 status: decided

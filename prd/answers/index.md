@@ -83,6 +83,160 @@ Thing page: [part-1-chat/chat-turn/00-about.md](../part-1-chat/chat-turn/00-abou
 - [Upload the firm's PowerPoint template that every deck is built on](chat-turn-upload-the-deck-template.md) (`chat-turn.upload-the-deck-template`)
 - [Write the memo or document a chat job asks for, as the platform's own document beside the chat](chat-turn-write-a-document.md) (`chat-turn.write-a-document`)
 
+## legal-review-answer
+
+Thing page: [part-10-review-tables/legal-review-answer/00-about.md](../part-10-review-tables/legal-review-answer/00-about.md)
+
+- [Accept a re-run's different answer](legal-review-answer-accept-rerun.md) (`legal-review-answer.accept-rerun`)
+- [Change many answers by chat (bulk edit)](legal-review-answer-change-from-chat.md) (`legal-review-answer.change-from-chat`)
+- [Choose one of two possible answers](legal-review-answer-choose-an-answer.md) (`legal-review-answer.choose-an-answer`)
+- [Edit an answer by hand](legal-review-answer-edit.md) (`legal-review-answer.edit`)
+- [Flag an answer](legal-review-answer-flag.md) (`legal-review-answer.flag`)
+- [Mark an answer Needs review when an answer it mentions changes](legal-review-answer-mark-a-mentioning-answer.md) (`legal-review-answer.mark-a-mentioning-answer`)
+- [Read a document and write its answer](legal-review-answer-read.md) (`legal-review-answer.read`)
+- [Reject a re-run's different answer](legal-review-answer-reject-rerun.md) (`legal-review-answer.reject-rerun`)
+- [Remove the flag from an answer](legal-review-answer-remove-flag.md) (`legal-review-answer.remove-flag`)
+- [Read an answer again in a re-run](legal-review-answer-reread.md) (`legal-review-answer.reread`)
+- [Re-run one answer](legal-review-answer-rerun-one.md) (`legal-review-answer.rerun-one`)
+- [Restore an earlier answer from History](legal-review-answer-restore.md) (`legal-review-answer.restore`)
+- [Take the verification off an answer](legal-review-answer-unverify.md) (`legal-review-answer.unverify`)
+- [Verify an answer](legal-review-answer-verify.md) (`legal-review-answer.verify`)
+- [Verify every answer left in a document](legal-review-answer-verify-all.md) (`legal-review-answer.verify-all`)
+
+## legal-review-chat
+
+Thing page: [part-10-review-tables/legal-review-chat/00-about.md](../part-10-review-tables/legal-review-chat/00-about.md)
+
+- [Answer a Non-legal person's request across documents, in the chat itself](legal-review-chat-answer-a-non-legal-person.md) (`legal-review-chat.answer-a-non-legal-person`)
+- [Answer questions about dates, order and date windows, and sort the table](legal-review-chat-answer-dates-and-order.md) (`legal-review-chat.answer-dates-and-order`)
+- [Answer a question from the table's answers, citing cells](legal-review-chat-answer-from-the-table.md) (`legal-review-chat.answer-from-the-table`)
+- [Answer a one-document question, a summary or a comparison on Home, with no table](legal-review-chat-answer-on-home.md) (`legal-review-chat.answer-on-home`)
+- [Answer about one document from the document, with no column; say who can add one](legal-review-chat-answer-one-document.md) (`legal-review-chat.answer-one-document`)
+- [Answer review questions beside a table (what is verified, flagged, mine, who verified, what changed)](legal-review-chat-answer-review-questions.md) (`legal-review-chat.answer-review-questions`)
+- [Answer a which ones question, and list or filter the documents that match](legal-review-chat-answer-which-ones.md) (`legal-review-chat.answer-which-ones`)
+- [Ask for the documents to review, on Home](legal-review-chat-ask-for-documents.md) (`legal-review-chat.ask-for-documents`)
+- [Draft a notice or an email from a contract's answers, on Home or beside a table](legal-review-chat-draft.md) (`legal-review-chat.draft`)
+- [Reply to a greeting, an open ask, thanks or anything else on Home](legal-review-chat-home-small-talk.md) (`legal-review-chat.home-small-talk`)
+- [List a table's instructions, numbered](legal-review-chat-list-instructions.md) (`legal-review-chat.list-instructions`)
+- [Offer up to three suggestions under Clavia's latest reply](legal-review-chat-offer-suggestions.md) (`legal-review-chat.offer-suggestions`)
+- [Open a review table beside its chat, from the list, a link, History, the card or the switcher](legal-review-chat-open-a-table.md) (`legal-review-chat.open-a-table`)
+- [Say where the control is, for what Clavia does not do (verify, flag, share, export, save, archive, delete)](legal-review-chat-point-to-the-control.md) (`legal-review-chat.point-to-the-control`)
+- [Say a counterparty is not in the table, and offer its Repository documents](legal-review-chat-say-who-is-not-in-the-table.md) (`legal-review-chat.say-who-is-not-in-the-table`)
+- [Send from the Create page, which opens a new chat for the table](legal-review-chat-send-from-the-create-page.md) (`legal-review-chat.send-from-the-create-page`)
+- [Reply to small talk and off-topic messages beside a review table](legal-review-chat-small-talk.md) (`legal-review-chat.small-talk`)
+- [Sum up what stands out after the first columns, or a large reading, are read](legal-review-chat-sum-up-after-reading.md) (`legal-review-chat.sum-up-after-reading`)
+- [Summarise a document or compare documents beside a table](legal-review-chat-summarise-and-compare.md) (`legal-review-chat.summarise-and-compare`)
+
+## legal-review-column
+
+Thing page: [part-10-review-tables/legal-review-column/00-about.md](../part-10-review-tables/legal-review-column/00-about.md)
+
+- [Add one column with + Add column, and read every document for it](legal-review-column-add.md) (`legal-review-column.add`)
+- [Add a new table's first columns, from the request or the question card](legal-review-column-add-first-columns.md) (`legal-review-column.add-first-columns`)
+- [Add columns asked for by name in the table's chat](legal-review-column-add-from-chat.md) (`legal-review-column.add-from-chat`)
+- [Add a review-table template's columns to a table](legal-review-column-add-from-templates.md) (`legal-review-column.add-from-templates`)
+- [Add several columns at once from the Add columns dialog](legal-review-column-add-several.md) (`legal-review-column.add-several`)
+- [Rename, move, remove or change a column by asking the chat](legal-review-column-change-from-chat.md) (`legal-review-column.change-from-chat`)
+- [Discard a preview column, or every preview column](legal-review-column-discard-preview.md) (`legal-review-column.discard-preview`)
+- [Edit a column's prompt, type or options, and re-run it](legal-review-column-edit.md) (`legal-review-column.edit`)
+- [Draft columns from a description with Generate with Clavia](legal-review-column-generate-drafts.md) (`legal-review-column.generate-drafts`)
+- [Move a column to another place in the table](legal-review-column-move.md) (`legal-review-column.move`)
+- [Offer a column for a typed question, and add it on Add column](legal-review-column-offer-from-a-question.md) (`legal-review-column.offer-from-a-question`)
+- [Preview a new column on the first 5 documents](legal-review-column-preview.md) (`legal-review-column.preview`)
+- [Change a preview column and read the same 5 documents again](legal-review-column-preview-again.md) (`legal-review-column.preview-again`)
+- [Remove a column and its answers, after asking](legal-review-column-remove.md) (`legal-review-column.remove`)
+- [Rename a column, and every mention of it](legal-review-column-rename.md) (`legal-review-column.rename`)
+- [Run a preview column on the rest of the documents](legal-review-column-run-preview.md) (`legal-review-column.run-preview`)
+
+## legal-review-comment
+
+Thing page: [part-10-review-tables/legal-review-comment/00-about.md](../part-10-review-tables/legal-review-comment/00-about.md)
+
+- [Comment on an answer of a review table, and @mention people](legal-review-comment-add.md) (`legal-review-comment.add`)
+- [Delete a comment on a review-table answer](legal-review-comment-delete.md) (`legal-review-comment.delete`)
+- [Edit your own comment on a review-table answer](legal-review-comment-edit.md) (`legal-review-comment.edit`)
+- [Reopen a resolved comment thread on a review-table answer](legal-review-comment-reopen.md) (`legal-review-comment.reopen`)
+- [Reply to a comment thread on a review-table answer](legal-review-comment-reply.md) (`legal-review-comment.reply`)
+- [Resolve a comment thread on a review-table answer](legal-review-comment-resolve.md) (`legal-review-comment.resolve`)
+- [Tell each person a review-table comment mentions, in the app and by email](legal-review-comment-tell-the-mentioned.md) (`legal-review-comment.tell-the-mentioned`)
+
+## legal-review-instruction
+
+Thing page: [part-10-review-tables/legal-review-instruction/00-about.md](../part-10-review-tables/legal-review-instruction/00-about.md)
+
+- [Change one of a table's instructions, from its chat](legal-review-instruction-change.md) (`legal-review-instruction.change`)
+- [Remove one of a table's instructions, from its chat](legal-review-instruction-remove.md) (`legal-review-instruction.remove`)
+- [Save a standing instruction for a table, from its chat](legal-review-instruction-save.md) (`legal-review-instruction.save`)
+
+## legal-review-reading
+
+Thing page: [part-10-review-tables/legal-review-reading/00-about.md](../part-10-review-tables/legal-review-reading/00-about.md)
+
+- [Read the other N after a reading was stopped](legal-review-reading-read-the-rest.md) (`legal-review-reading.read-the-rest`)
+- [Re-run a column, a row or the ticked rows of a review table](legal-review-reading-rerun.md) (`legal-review-reading.rerun`)
+- [Re-run the columns a new or changed instruction affects](legal-review-reading-rerun-after-an-instruction.md) (`legal-review-reading.rerun-after-an-instruction`)
+- [Ask Clavia in the table's chat to re-run a column, a row or one answer](legal-review-reading-rerun-from-chat.md) (`legal-review-reading.rerun-from-chat`)
+- [A reading of a review table starts, waits its turn, shows its progress and ends](legal-review-reading-start.md) (`legal-review-reading.start`)
+- [Stop a reading of a review table, keeping what was read](legal-review-reading-stop.md) (`legal-review-reading.stop`)
+- [Update a review table with the new versions of changed files in its watched folders](legal-review-reading-update-changed-files.md) (`legal-review-reading.update-changed-files`)
+
+## legal-review-row
+
+Thing page: [part-10-review-tables/legal-review-row/00-about.md](../part-10-review-tables/legal-review-row/00-about.md)
+
+- [Add documents to a review table from the computer or the Repository](legal-review-row-add.md) (`legal-review-row.add`)
+- [Add files or a folder to a review table from SharePoint or Google Drive](legal-review-row-add-from-a-folder-service.md) (`legal-review-row.add-from-a-folder-service`)
+- [Add documents to a review table by asking Clavia in its chat](legal-review-row-add-from-chat.md) (`legal-review-row.add-from-chat`)
+- [Add the new files of a table's watched folders, and read them](legal-review-row-add-from-watched-folders.md) (`legal-review-row.add-from-watched-folders`)
+- [Assign review table rows to a person to review](legal-review-row-assign.md) (`legal-review-row.assign`)
+- [Assign or unassign review table rows by asking Clavia in its chat](legal-review-row-assign-from-chat.md) (`legal-review-row.assign-from-chat`)
+- [Remove documents from a review table](legal-review-row-remove.md) (`legal-review-row.remove`)
+- [Remove documents from a review table by asking Clavia in its chat](legal-review-row-remove-from-chat.md) (`legal-review-row.remove-from-chat`)
+- [Tell a person they have been given review table rows](legal-review-row-tell-the-assignee.md) (`legal-review-row.tell-the-assignee`)
+- [Take review table rows back from the person they are assigned to](legal-review-row-unassign.md) (`legal-review-row.unassign`)
+- [Upload a better copy of a review table document Clavia could not read](legal-review-row-upload-a-better-copy.md) (`legal-review-row.upload-a-better-copy`)
+
+## legal-review-table
+
+Thing page: [part-10-review-tables/legal-review-table/00-about.md](../part-10-review-tables/legal-review-table/00-about.md)
+
+- [Archive a review table](legal-review-table-archive.md) (`legal-review-table.archive`)
+- [Delete a review table for good](legal-review-table-delete.md) (`legal-review-table.delete`)
+- [Duplicate a review table](legal-review-table-duplicate.md) (`legal-review-table.duplicate`)
+- [Email a large export when it is ready](legal-review-table-email-export.md) (`legal-review-table.email-export`)
+- [Export a review table to Excel, CSV or a PDF report](legal-review-table-export.md) (`legal-review-table.export`)
+- [Rename a review table](legal-review-table-rename.md) (`legal-review-table.rename`)
+- [Restore an archived review table](legal-review-table-restore.md) (`legal-review-table.restore`)
+- [Share a review table and set who may do what](legal-review-table-share.md) (`legal-review-table.share`)
+- [Search the Repository and put what is found in a review table](legal-review-table-start-from-a-search.md) (`legal-review-table.start-from-a-search`)
+- [Start a review table from one or more templates](legal-review-table-start-from-a-template.md) (`legal-review-table.start-from-a-template`)
+- [Make a review table from documents sent in the chat](legal-review-table-start-from-sent-documents.md) (`legal-review-table.start-from-sent-documents`)
+- [Tell the people newly added to a review table](legal-review-table-tell-new-people.md) (`legal-review-table.tell-new-people`)
+
+## legal-review-template
+
+Thing page: [part-10-review-tables/legal-review-template/00-about.md](../part-10-review-tables/legal-review-template/00-about.md)
+
+- [Save a review table as a template](legal-review-template-create.md) (`legal-review-template.create`)
+
+## legal-review-view
+
+Thing page: [part-10-review-tables/legal-review-view/00-about.md](../part-10-review-tables/legal-review-view/00-about.md)
+
+- [Sort, filter, hide or show a review table's columns by asking Clavia](legal-review-view-change-from-chat.md) (`legal-review-view.change-from-chat`)
+- [Filter a review table's rows, for yourself](legal-review-view-filter.md) (`legal-review-view.filter`)
+- [Hide a column of a review table, for yourself](legal-review-view-hide-column.md) (`legal-review-view.hide-column`)
+- [Resize a column of a review table, for yourself](legal-review-view-resize-column.md) (`legal-review-view.resize-column`)
+- [Turn Wrap text on or off for a review table, for yourself](legal-review-view-set-wrap.md) (`legal-review-view.set-wrap`)
+- [Show a hidden column of a review table again](legal-review-view-show-column.md) (`legal-review-view.show-column`)
+- [Sort a review table by a column, for yourself](legal-review-view-sort.md) (`legal-review-view.sort`)
+
+## legal-review-watched-folder
+
+Thing page: [part-10-review-tables/legal-review-watched-folder/00-about.md](../part-10-review-tables/legal-review-watched-folder/00-about.md)
+
+- [Notice new, changed and removed files in a watched folder](legal-review-watched-folder-notice-changes.md) (`legal-review-watched-folder.notice-changes`)
+
 ## obj-lb-playbook-clause
 
 Thing page: [part-2-playbooks/obj-lb-playbook-clause/00-about.md](../part-2-playbooks/obj-lb-playbook-clause/00-about.md)

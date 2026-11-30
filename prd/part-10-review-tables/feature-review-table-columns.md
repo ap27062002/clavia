@@ -1,0 +1,83 @@
+---
+id: feat.review-table-columns
+kind: feature
+title: Columns
+part: part-10-review-tables
+depth: full
+status: draft
+actors: [actor.legal-admin, actor.lawyer, actor.clavia]
+load: [q.feat-review-table-columns-load-and-cost]
+cost: [q.feat-review-table-columns-load-and-cost]
+---
+
+# Columns
+
+## 1. Job
+When I want the same thing found in every document, I want to add a column with its question and answer type, try it on 5 documents first, have Clavia draft several from my words, and edit, reorder or remove columns, so the table asks exactly the questions my review needs.
+
+## 2. In and out
+| id | in or out | what | reason | source |
+|---|---|---|---|---|
+| feat.review-table-columns.scope.answer-types | in | the seven answer types, Free text, Date, Number, Currency, Pick list (one), Pick list (many), Clause text, each with what an answer holds and how it is edited (kinds-legal-review-answer-type) | an answer is filtered, sorted and checked by its type | pm:request-2026-11-30-review-tables.md "It has a **name**, a **prompt** (what Clavia should find) and an **answer type** (2.4)." |
+| feat.review-table-columns.scope.header-cell | in | the header cell is one button that opens the column's menu; it shows the type's icon, the name and the marks for sort, Filtered, Preview and reading; it resizes by its right edge and reorders by drag for who may; + Add column sits after the last column | the header says what the column is and what is happening to it | pm:request-2026-11-30-review-tables.md "The whole header is a button that opens the column's menu (15.2)." |
+| feat.review-table-columns.scope.column-menu | in | the column menu in its order, each item only for who may: Edit column, Re-run column, Sort ascending and descending and Clear sort, Filter, Move left and right, Show hidden columns, Hide, Remove; ↑ and ↓ move, Escape closes | every act on one column in one menu | pm:request-2026-11-30-review-tables.md "In order, each only for who may:" |
+| feat.review-table-columns.scope.add-column | in | + Add column opens the column card at the right of the table: Column name (optional, made from the prompt when left blank), Answer type, Options with colours for a pick list, the Prompt with @, and Add, which adds the column at the end and reads every document | one column, written by the person | pm:request-2026-11-30-review-tables.md "adds the column at the end and reads every document." |
+| feat.review-table-columns.scope.preview | in | Preview adds the column tagged Preview and reads only the first 5 documents in the table's order; then Preview again, Run, a Run under each preview column, the toolbar box N columns in preview with Discard and Run all, and removing a preview column from its menu | a prompt is tried before it is paid for on every document | pm:request-2026-11-30-review-tables.md "reads **only the first 5 documents in the table's current order**" |
+| feat.review-table-columns.scope.add-columns-dialog | in | the Add columns dialog: two tabs, Generate with Clavia and Write it yourself, over one list of columns to add, each with its tag, prompt, type, Edit and Remove; names unique in the table and the list; Preview on 5 and Add N columns; closing with columns in the list asks first | several columns set up at once | pm:request-2026-11-30-review-tables.md "Each column is a question Clavia asks of every document." |
+| feat.review-table-columns.scope.generate | in | Generate with Clavia drafts columns from the words, matched by meaning with small typos forgiven, at most 6 at a time, tagged Clavia, even when the table already has such a column; nothing usable is said, and Clavia never makes up columns from noise | Clavia proposes, the person decides in the list | pm:request-2026-11-30-review-tables.md "S10 Generate adds what it finds even if the table already has that column (tagged Clavia)." · pm:request-2026-11-30-review-tables.md "Clavia never makes up columns from noise." |
+| feat.review-table-columns.scope.edit-column | in | Edit column opens the same card: Save for a name or colours only, Save and re-run when the prompt, type or options change, with Re-read the N verified answers too when there are verified answers; a renamed column renames its mentions | a column's question can be improved after reading | pm:request-2026-11-30-review-tables.md "S7 Re-runs follow the design" · pm:request-2026-11-30-review-tables.md "Renaming a mentioned column renames the mention." |
+| feat.review-table-columns.scope.reorder | in | drag a header to another place, or Move left and Move right from its menu, for the owner, Edit and Legal Admin; the order is the same for everyone | the columns read in the order the review needs | pm:request-2026-11-30-review-tables.md "The order is the same for everyone." |
+| feat.review-table-columns.scope.remove | in | Remove asks first, saying how many answers go, verified ones included, and naming the columns that mention it, whose mention becomes plain text; then Undo | a column's answers may hold review work | pm:request-2026-11-30-review-tables.md "This removes the column and its N answers from this table, verified ones included." |
+| feat.review-table-columns.scope.mentions | in | @ in a prompt lists the table's columns; Clavia uses the mentioned column's answer from that row; a column is read after the columns it mentions, never mentions itself or one that mentions it; a changed mentioned answer marks the mentioning answer Needs review unless it is verified | a worked-out answer depends on other answers | pm:request-2026-11-30-review-tables.md "A column is read **after** the columns it mentions." · pm:request-2026-11-30-review-tables.md "**A verified answer stays verified.**" |
+| feat.review-table-columns.scope.instructions | in | instructions, the table's standing rules, are set, listed, changed and removed only in the chat, with no control on the table screen; they apply to columns added or re-run afterwards, and Clavia offers to re-run the columns they affect | a rule for the whole table is said once | pm:request-2026-11-30-review-tables.md "There is no control for them on the table screen." |
+| feat.review-table-columns.scope.limits | in | a table has up to 100 columns; adding one more is refused with the limit's words, in the card and in the chat | a table stays readable | pm:request-2026-11-30-review-tables.md "A table can have up to 100 columns. Remove one first." |
+| feat.review-table-columns.scope.calculated-columns | out | calculated columns: a worked-out answer is asked for in the prompt and read like any answer | the request's own no (dec.2026-11-30.review-tables-is-written-from-the-request) | pm:request-2026-11-30-review-tables.md "There are **no calculated columns**" |
+| feat.review-table-columns.scope.repository-columns | out | columns copied from the Repository's own fields | the request's own no: every column is read by Clavia from the documents (dec.2026-11-30.review-tables-is-written-from-the-request) | pm:request-2026-11-30-review-tables.md "**no columns copied from the Repository**" |
+| feat.review-table-columns.scope.yes-no-type | out | a Yes/No answer type: a yes-or-no question is a Pick list (one) with Yes and No | the request's own no (dec.2026-11-30.review-tables-is-written-from-the-request) | pm:request-2026-11-30-review-tables.md "There is no Yes/No type" |
+| feat.review-table-columns.scope.lock | out | locking a column | the request's own no, in its decisions log (dec.2026-11-30.review-tables-is-written-from-the-request) | pm:request-2026-11-30-review-tables.md "D5 No Lock." |
+| feat.review-table-columns.scope.playbooks | out | playbooks in review tables: checking answers against a playbook | later: section 31 of the request, Planned for later (dec.2026-11-30.review-tables-is-written-from-the-request) | pm:request-2026-11-30-review-tables.md "Review tables do **not** use playbooks in this version (31)." |
+
+## 3. How a user does it
+| id | step | screen control | action |
+|---|---|---|---|
+| feat.review-table-columns.step.open-the-card | open the column card with + Add column | screen.review-table.add-column | n/a: it opens the card |
+| feat.review-table-columns.step.add | add a column and read every document | screen.review-column-card.add | legal-review-column.add |
+| feat.review-table-columns.step.preview | preview a column on the first 5 documents | screen.review-column-card.preview | legal-review-column.preview |
+| feat.review-table-columns.step.preview-again | read the same 5 again after changing the prompt | screen.review-column-card.preview-again | legal-review-column.preview-again |
+| feat.review-table-columns.step.run-all | run every preview column on the rest | screen.review-table.preview-box-run-all | legal-review-column.run-preview |
+| feat.review-table-columns.step.discard | discard the preview columns | screen.review-table.preview-box-discard | legal-review-column.discard-preview |
+| feat.review-table-columns.step.generate | generate columns from words in Add columns | screen.review-add-columns-dialog.generate | legal-review-column.generate-drafts |
+| feat.review-table-columns.step.add-several | add the list's columns | screen.review-add-columns-dialog.add-n-columns | legal-review-column.add-several |
+| feat.review-table-columns.step.edit | change a column's prompt and save and re-run | screen.review-column-card.save-and-rerun | legal-review-column.edit |
+| feat.review-table-columns.step.move | move a column left from its menu | screen.review-column-menu.move-left | legal-review-column.move |
+| feat.review-table-columns.step.remove | remove a column, after the dialog | screen.review-remove-column-dialog.remove | legal-review-column.remove |
+
+## 4. Work with no screen
+| id | what | actor | action |
+|---|---|---|---|
+| feat.review-table-columns.work.mentioning-answers | an answer whose mentioned answer changed is marked Needs review, unless it is verified | actor.clavia | legal-review-answer.mark-a-mentioning-answer |
+
+## 5. Targets
+| target | why it matters here |
+|---|---|
+| target.review-table-columns-limit | a column over it is refused |
+| target.review-table-preview-size | a preview reads that many documents and no more |
+
+## 6. Slices
+None: no slice exists for review tables yet.
+
+## 7. Questions about scope
+Depth: full (dec.2026-11-30.review-tables-depth).
+
+```question
+id: q.feat-review-table-columns-load-and-cost
+blocks: [feat.review-table-columns]
+ask: How many columns are added, previewed, edited and generated at once and a day, and what may one Generate cost? Adding, editing and removing a column writes a row; Generate is a model call over the words typed; reading a column for every document is the reading feature's cost. The request gives no number.
+options: [10 people changing columns at once, 300 column changes and 100 Generates a day, a plain change under 0.1 cent and a Generate under 3 cents; 50 people changing columns at once, 1500 column changes and 500 Generates a day, a plain change under 0.5 cent and a Generate under 10 cents]
+recommended: 10 people changing columns at once, 300 column changes and 100 Generates a day, a plain change under 0.1 cent and a Generate under 3 cents
+default_if_no_answer: 10 people changing columns at once, 300 column changes and 100 Generates a day, a plain change under 0.1 cent and a Generate under 3 cents
+door: two-way
+level: main
+who: [engineering]
+status: open
+```

@@ -83,6 +83,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | link | held by | depends on | if I am deleted | if I am archived | if I am merged |
 |---|---|---|---|---|---|
 | chat-turn.l.artifact-thread | [chat-turn](../chat-turn/00-about.md) | id only | cascade chat-thread.remove.r.takes-its-turns | n/a: a conversation has no archive and no archived state; Archive on a conversation of the chat store is drawn off with a reason and cannot be picked | n/a: conversations are never merged; no action folds two into one |
+| legal-review-chat.l.chat-thread | [legal-review-chat](../../part-10-review-tables/legal-review-chat/00-about.md) | id only | unknown q.legal-review-table-the-chat-is-deleted | n/a: conversations have no archive | n/a: conversations are never merged |
 | legal-template.l.conversation | [legal-template](../../part-3-templates/legal-template/00-about.md) | id only | clear legal-template.r.a-deleted-conversation-clears-the-link | n/a: a conversation has no archive and no archived state | n/a: conversations are never merged |
 
 **Everything that reaches me.** Every action on another thing that changes this thing or its members (chat-turn, legal-template). The answer and its rule live on the page in the last column.
@@ -117,7 +118,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 |---|---|---|
 | the redline, then build the issues table, the deck, the memo and the email from it — the memo in the document editor, the other three in their own surfaces kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.deal-review-pack`) | chat-thread.build-a-deal-review-pack | [open](../../answers/chat-thread-build-a-deal-review-pack.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.build-a-deal-review-pack | [open](../../answers/chat-thread-build-a-deal-review-pack.md) |
-| the read term, renewal, notice and option clauses and lay the dates out — the calendar kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.renewal-calendar`) | chat-thread.build-a-renewal-calendar | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
+| the read term, renewal, notice and option clauses and lay the dates out — the calendar; never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.renewal-calendar`) | chat-thread.build-a-renewal-calendar | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.build-a-renewal-calendar | [open](../../answers/chat-thread-build-a-renewal-calendar.md) |
 | the diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.compare-two-versions`) | chat-thread.compare-two-versions | [open](../../answers/chat-thread-compare-two-versions.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.compare-two-versions | [open](../../answers/chat-thread-compare-two-versions.md) |
@@ -125,7 +126,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.edit-a-document | [open](../../answers/chat-thread-edit-a-document.md) |
 | the gather the asks that mention the person, wherever they came from — the actionables inbox kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.my-actionables`) | chat-thread.gather-my-actionables | [open](../../answers/chat-thread-gather-my-actionables.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.gather-my-actionables | [open](../../answers/chat-thread-gather-my-actionables.md) |
-| the pull the issues out of a document into a table — the table, with a redline card beside it kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.issues-list`) | chat-thread.pull-an-issues-list | [open](../../answers/chat-thread-pull-an-issues-list.md) |
+| the pull the issues out of a document into a table — the table, with a redline card beside it; for one document, and never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.issues-list`) | chat-thread.pull-an-issues-list | [open](../../answers/chat-thread-pull-an-issues-list.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.pull-an-issues-list | [open](../../answers/chat-thread-pull-an-issues-list.md) |
 | the redline a contract against a playbook, and flag what is off-position — the document editor kind on The jobs Chat does, and the surface each one ends in (`kind.chat-job.playbook-redline`) | chat-thread.redline-against-a-playbook | [open](../../answers/chat-thread-redline-against-a-playbook.md) |
 | the action Send a message in a conversation, and get the turn it runs (`chat-thread.ask`) | chat-thread.redline-against-a-playbook | [open](../../answers/chat-thread-redline-against-a-playbook.md) |
@@ -288,7 +289,7 @@ price all wait on (chat-turn.r.a-turn-has-no-id); and whether a second person ca
 access, which the ownership rule below now requires a mechanism for.
 
 #### chat-thread.r.only-the-starter-may-read-it · Only the person who started a conversation may read it, and only they can let anybody else in, outside a template's conversation
-**The system shall** let only the person who started a conversation read it, and **shall** give nobody else any route to it — no role, no seat and no membership of the legal team — unless that person has shared it with them; a template's conversation is read as chat-thread.r.a-templates-conversation-is-read-by-its-templates-people says.
+**The system shall** let only the person who started a conversation read it, and **shall** give nobody else any route to it — no role, no seat and no membership of the legal team — unless that person has shared it with them; a template's conversation is read as chat-thread.r.a-templates-conversation-is-read-by-its-templates-people says, and a review table's chat as legal-review-chat.r.a-review-tables-chat-is-read-by-its-tables-people says.
 
 ```rule
 id: chat-thread.r.only-the-starter-may-read-it
@@ -305,6 +306,7 @@ sources:
   - pm:answers.md "only the person who started a conversation may read it"
   - pm:answers.md "sharing is a grant the starter makes"
   - pm:answers.md "on a template's conversation the Templates request holds: the template's owner, Legal Admins and the people on its one share list read it, and the owner, Legal Admins and the Editors send as B1.1 says; every other conversation keeps the starter-only rule"
+  - pm:request-2026-11-30-review-tables.md "A table has **one chat**, shared by the owner, Edit, Legal Admins and Review people on it."
 ```
 
 **The second half is the sharper half.** Sharing is a grant the starter makes, so being in the legal
@@ -359,6 +361,10 @@ into a playbook's chat (obj-lb-playbook.r.a-legal-admin-does-everything-on-every
 delete the template's share list is erased with it, so the conversation keeps its own list of the
 people who had it at that moment; a Legal Admin made after the delete is not on it and does not read it. Who may
 open it from the template is chat-thread.template-thread.r.who-may.
+
+**A conversation that holds a review table is also a review table chat** (part-10's legal-review-chat):
+who reads and sends in it is legal-review-chat.r.a-review-tables-chat-is-read-by-its-tables-people, and
+what a Non-legal person it is shared with sees is legal-review-chat.r.a-table-in-a-chat-shared-with-non-legal-shows-one-line.
 
 #### chat-thread.r.pin-unread-and-archive-are-real · Pinning, marking unread and archiving all work, and all survive a reload
 **The system shall** let a person pin a conversation, mark one as unread and archive one, and **shall** keep all three on the record so each survives a reload — leaving how each is stored, and how pinning and archiving change the order and the contents of the rail, to whoever builds it.

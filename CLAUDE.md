@@ -107,7 +107,7 @@ names. Each one maps to an Atlas Area option in `product-book.json`, so a new na
 Area option and a new row there.
 
 `part-0-front` · `part-1-chat` · `part-2-playbooks` · `part-3-templates` · `part-4-requests` ·
-`part-5-agents` · `part-6-vault` · `part-7-contracts` · `part-8-projects` · `part-9-settings`
+`part-5-agents` · `part-6-vault` · `part-7-contracts` · `part-8-projects` · `part-9-settings` · `part-10-review-tables`
 
 **Check before you finish a book change.** From the repo root:
 

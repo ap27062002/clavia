@@ -235,6 +235,59 @@ It is the most truthful reply in the part, and it is still a written one: the th
 claim a search of the company's own paper, a search of the web and a piece of reasoning, and the
 playbook it names is always the same one.
 
+#### chat-thread.ask.r.review-table-paths-join-home-for-legal-people · On Home, a Legal person's message can take a review-table path as well as a Home job
+**While** the person sending on Home is a Legal person, **when** they send a message, **the system shall** try it against Home's own chat jobs (kind.chat-job) and the review-table paths of kind.review-home-message alike, run whichever fits, never let a review-table path keep a Home job from running, and answer with the review-table can't-help line, the last row of that list, only when neither fits, in place of chat-thread.ask.r.the-fallback-says-it-found-nothing.
+
+```rule
+id: chat-thread.ask.r.review-table-paths-join-home-for-legal-people
+ears: complex
+uses: [chat-thread.f.messages, legal-review-chat.home-small-talk.r.cant-help-only-when-nothing-else-fits, chat-thread.ask.r.the-fallback-says-it-found-nothing]
+cases: [scope]
+states: []
+status: decided
+decision: dec.2026-11-30.home-adds-the-review-table-paths
+questions: []
+examples: [chat-thread.ask.x.grace-on-home-gets-both]
+proofs: []
+sources:
+  - pm:request-2026-11-30-review-tables.md "Home keeps its other jobs; B2.1 adds the review-table paths"
+  - pm:request-2026-11-30-review-tables.md " line is said only when nothing else fits."
+```
+
+**What this rule adds, and what it leaves alone.** It adds paths and replaces none: the renewal
+calendar and the issues list stay their own jobs (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs),
+and the order within the review-table paths is that list's own
+(conv.review-table-chat.r.messages-are-tested-in-order-first-fit-wins). A Non-legal person on Home gets
+no review-table path and is told nothing of review tables
+(legal-review-chat.home-small-talk.r.a-non-legal-greeting-leaves-out-review-tables); otherwise Home answers
+them as it does today, the fallback included (legal-review-chat.home-small-talk.r.a-non-legal-persons-home-messages,
+Hitansh Chandra's answer of 30 Nov). The words of the fallback rule and of
+chat-thread.ask.r.one-typed-message-at-a-time are not changed; for a Legal person on Home this rule's can't-help
+line answers in the fallback's place. Every other
+chat keeps the fallback as it was. These two rules are part-1's cross-part rows for Home, which the plan check
+leaves in part-1 (dec.2026-11-30.review-table-chat-lives-in-part-10); Clavia's review-table replies stay in part-10.
+Which one runs when a Home job and a
+review-table path both fit the same words is chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit.
+
+#### chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit · When a Home job and a review-table path both fit, the Home job runs
+**If** a Legal person's message on Home fits one of Home's own chat jobs and also a review-table path (a summary of one contract, a draft to one counterparty), **then the system shall** run the Home job and not the review-table path.
+
+```rule
+id: chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit
+ears: unwanted
+uses: [chat-thread.f.messages]
+cases: [scope]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.chat-thread-ask-a-home-job-and-a-review-table-path-both-fit]
+examples: [chat-thread.ask.x.a-summary-both-could-answer]
+proofs: []
+sources:
+  - pm:request-2026-11-30-review-tables.md "Home keeps its other jobs; B2.1 adds the review-table paths"
+```
+
 #### chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box · In a template's chat, a typed message waits in the box with send off until the reply ends
 **While** Clavia is still working on a reply in a chat a template flow runs in (Describe, Upload, Extract, or a template's conversation), **when** somebody types a message, **the system shall** not send it: the words stay in the box, and the send button stays off until the reply ends, when it comes on again with the words still there.
 
@@ -670,6 +723,36 @@ proof: none
 ```
 
 ```example
+id: chat-thread.ask.x.grace-on-home-gets-both
+rules: [chat-thread.ask.r.review-table-paths-join-home-for-legal-people]
+case: scope
+states: []
+given:
+  - Grace is a Legal Senior on Home; the Repository holds 233 contracts that end or renew in the next 90 days
+when: Grace sends Which contracts renew in the next 90 days?, then in a new chat Build a renewal calendar for all our contracts, then in a third Write me a poem about autumn
+then:
+  - the first is a search: Clavia says it found 233 contracts and asks with the card Put these documents in a review table?
+  - the second runs the renewal calendar job, and no review table is offered
+  - the third gets the line I can’t help with that one, but I can find documents in the Repository, answer questions about them, and draft from what they say., not the fallback that names a playbook
+  - read back: History lists the three chats, and only the first holds the question card
+proof: none
+```
+
+```example
+id: chat-thread.ask.x.a-summary-both-could-answer
+rules: [chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit]
+case: scope
+states: []
+given:
+  - Grace is a Legal Senior on Home, and the Repository holds the Kestrel MSA
+when: Grace sends Summarise the Kestrel agreement
+then:
+  - the summary job of Home runs, and Clavia does not answer with the review-table summary of up to 3 documents
+  - read back: the chat holds one reply, the Home job's summary
+proof: none
+```
+
+```example
 id: chat-thread.ask.x.a-template-chat-keeps-a-typed-message-in-the-box
 rules: [chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box]
 case: same-time
@@ -952,6 +1035,20 @@ of them had already fired — with the one certainty that the reply they were dr
 | chat-thread.ask.t.model-name | screen.composer.model | Claude Sonnet 5 | the name of whichever of the six models was last picked, which nothing reads. The description beside each one — hardest thinking, stays inside your own network, fastest at high volume — describes a choice that reaches nothing The picker goes with the old composer under dec.2026-11-28.the-new-composer-replaces-the-old-one, so no name will be shown and no choice offered. | chat-thread.ask.r.the-model-choice-never-reaches-the-turn | no |
 
 ## 8. Open questions
+
+```question
+id: q.chat-thread-ask-a-home-job-and-a-review-table-path-both-fit
+blocks: [chat-thread.ask.r.a-message-both-a-home-job-and-a-review-table-path-fit]
+ask: On Home, Home keeps its own chat jobs and the review-table paths are added. Some words fit both, such as a summary of one contract or a draft to one counterparty, which are Home jobs and also rows 5 to 7 of the review-table list. Which one answers?
+options: [the Home job runs, since Home keeps its jobs | the review-table path runs, since it is the newer and more exact reply | Clavia asks on the question card which one the person wants]
+recommended: the Home job runs, since Home keeps its jobs
+default_if_no_answer: the Home job runs, since Home keeps its jobs
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
 
 ```question
 id: q.chat-model-picker-does-nothing

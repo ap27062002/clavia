@@ -8,7 +8,7 @@ feature: feat.repository-download-and-delete.scope.delete
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.repository-delete-dialog.delete]
 started_by: []
-touches: [legal-repository-import.l.document]
+touches: [legal-repository-import.l.document, legal-review-row.l.repository-document]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -431,6 +431,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-repository-document.delete~legal-repository-import.l.document | legal-repository-import.l.document | cascade | the import the document came from is deleted with it, for good; a Clavia document's certificate goes too, as its own file and not by this link (dec.2026-11-19.legal-repository-document-delete-erases-the-certificate) | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | decided | see legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.delete~legal-review-row.l.repository-document | legal-review-row.l.repository-document | unknown | when the deleted document is a row of one or more review tables, whether each row stays with its answers, marked as no longer in the Repository, goes with its answers, or the delete is refused while a table holds the document | q.legal-review-row-repository-document-gone | unknown | see q.legal-review-row-repository-document-gone |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |

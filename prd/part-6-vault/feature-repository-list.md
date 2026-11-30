@@ -36,6 +36,7 @@ When I need a contract the company has signed, I want to find it among every sig
 | feat.repository-list.scope.export | out | exporting the list, as filtered, to a CSV file | not for now, kept in the plan for later (Atlas LB-795) | pm:request-2026-11-14-repository-hitansh-answers.md "A: not for now. Keep it in the plan for later." |
 | feat.repository-list.scope.bulk-row-actions | out | picking several rows to delete, download, or set a type or counterparty on all of them at once | not for now; a group's .zip already covers downloading many at once (Atlas LB-796) | pm:request-2026-11-14-repository-hitansh-answers.md "A" |
 | feat.repository-list.scope.phones | out | the Repository drawn for a phone screen | computer screens only, like Intake, as a scope row rather than a miss (Atlas LB-799) | pm:request-2026-11-14-repository-hitansh-answers.md "A" |
+| feat.repository-list.scope.review-in-a-table | out | Review in a table from the Repository list: documents ticked there start a new review table | later: section 31 of the Review tables request; until then a table takes Repository documents from its own Create page and Add from Repository (part-10) | pm:request-2026-11-30-review-tables.md "from the Repository list (documents ticked there start a new table)." |
 
 ## 3. How a user does it
 | id | step | screen control | action |

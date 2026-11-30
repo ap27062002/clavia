@@ -29,6 +29,7 @@ There is one part per main menu item, in menu order:
 | `part-7-contracts` | Contracts |
 | `part-8-projects` | Projects |
 | `part-9-settings` | Settings |
+| `part-10-review-tables` | Review Tables (new on 2026-11-30, in the rail after Repository, for Legal people only; Hitansh Chandra: "you first have to create a new part for the review tables feature") |
 
 Each part maps to an Atlas Area option in `product-book.json`. A new part needs a new Area option.
 
@@ -59,6 +60,7 @@ Five alias names have a fixed meaning: `pm` (the PM team's answer rows and the r
 
 - `pm` decides behaviour. A rule becomes `decided` only when it quotes a PM answer row.
 - `proto` shows screens only: which screens exist, their buttons, what starts an action, and the text on screen. It never decides behaviour on its own (check K67). Its sample data is never a rule.
+  Review tables (part-10-review-tables, 2026-11-30) quotes the PM request only for now: its design lives in `prototype/review-tables/` and `prototype/src/review-tables.js` on the prototype branch, not yet in this book's branch, so no part-10 page has a `proto:` source yet. Where that design says Vault, the book says the Repository (dec.2026-11-30.vault-reads-as-the-repository).
 - `be` and `fe` are code. They say what runs now, so they and `live` below are the only aliases that make a rule `today`. They never make a rule `decided`: what the code does is a candidate for a PM question, not a fact about what the app must do.
 - `live` is code too: the TypeScript of six automations, read from the tenant on 2026-11-02 with the automation tool. It is newer than `backend/entities`, so where both exist a page quotes `live`. Like `be` and `fe`, it may make a rule `today`.
 

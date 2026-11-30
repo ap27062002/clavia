@@ -222,7 +222,7 @@
   {
    "id": "seed:the-code-has-5-canvas-kinds",
    "kind": "rule-differs",
-   "book_id": "canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card",
+   "book_id": "canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card",
    "part": "unplaced",
    "target_says": "A turn can card five kinds of thing; the canvas takes three of them: a playbook, a request and a template",
    "code_does": "The code has 5 canvas kinds (fe:clavia/artifact/types.ts also lists ChatRequest, RequestDocument and PlaybookIncoming, each with a viewer), but canvas.f.kind and canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card say the canvas takes two kinds.",

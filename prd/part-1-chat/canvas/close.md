@@ -63,7 +63,7 @@ the five kinds a turn can card, following the card costs the canvas and the conv
 (chat-turn.r.two-card-kinds-leave-the-chat). Nothing on screen says it will. A template card no
 longer does so under the Templates request of 2026-11-26: it opens beside the conversation
 (canvas.open-template), though today's code still sends it to the template's page and so through this
-rule. See canvas.r.it-takes-three-of-the-five-kinds-a-turn-can-card and
+rule. See canvas.r.it-takes-four-of-the-six-kinds-a-turn-can-card and
 q.canvas-which-card-kinds-open-beside-the-conversation.
 
 The test is a comparison of two strings and nothing else, so two conversations about the same

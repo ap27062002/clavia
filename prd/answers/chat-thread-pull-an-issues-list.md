@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`).
-- **Started from:** the pull the issues out of a document into a table — the table, with a redline card beside it kind on The jobs Chat does, and the surface each one ends in; the action Send a message in a conversation, and get the turn it runs.
+- **Started from:** the pull the issues out of a document into a table — the table, with a redline card beside it; for one document, and never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) kind on The jobs Chat does, and the surface each one ends in; the action Send a message in a conversation, and get the turn it runs.
 - **Where the code starts it:** `screen.composer.send`.
 - **Its own rules:** 2 (1 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
@@ -61,7 +61,7 @@ None: it changes no link, and no end-of-life or copy answer applies.
 
 Kinds that run this action:
 
-- pull the issues out of a document into a table — the table, with a redline card beside it (kind.chat-job.issues-list): the pull the issues out of a document into a table — the table, with a redline card beside it kind on The jobs Chat does, and the surface each one ends in. Home: [kind.chat-job.issues-list](../part-1-chat/kinds-chat-job.md).
+- pull the issues out of a document into a table — the table, with a redline card beside it; for one document, and never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) (kind.chat-job.issues-list): the pull the issues out of a document into a table — the table, with a redline card beside it; for one document, and never made into a review table (conv.review-table-chat.r.the-renewal-calendar-and-issues-list-stay-their-own-jobs, dec.2026-11-30.home-adds-the-review-table-paths) kind on The jobs Chat does, and the surface each one ends in. Home: [kind.chat-job.issues-list](../part-1-chat/kinds-chat-job.md).
 
 ## 6. History rows it writes
 

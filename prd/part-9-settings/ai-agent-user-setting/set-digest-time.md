@@ -169,6 +169,14 @@ The digest's switch is read by legal-request.send-daily-digest.r.who-gets-a-dige
 message's by legal-activity.tell-the-assignee.r.only-while-the-message-is-on. Where the two on or
 off values are stored goes with q.ai-agent-user-setting-where-the-digest-time-is-kept.
 
+**Review tables add two notices to these switches, and whether the switches reach them is open.** Their
+rows join each digest (legal-request.send-daily-digest.r.a-section-for-review-table-rows), and a person given rows is told in
+the app and by email (legal-review-row.tell-the-assignee). Whether the digest switch covers that
+section and the assignment switch the review-table assignment, or those notices are always sent, or a
+switch of their own is added, is legal-review-row.tell-the-assignee.r.the-switches-may-turn-it-off,
+waiting on q.legal-review-notices-and-the-switches. Until it is answered this page offers the same two
+switches, and no switch of its own for review tables.
+
 #### ai-agent-user-setting.set-digest-time.r.who-has-notification-settings · Who has notification settings
 **When** a person opens Clavia's Settings, **the system shall** show the notification settings to anyone signed in, a person on the Non-Legal side too.
 
