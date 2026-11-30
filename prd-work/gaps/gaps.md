@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**747 confirmed, 0 still to check, 582 dropped.**
+**748 confirmed, 0 still to check, 582 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 732 |
+| normal | 733 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 376 |
+| rule-differs | 377 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -138,6 +138,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1279-a-refused-publish-says-why | 3 |
 | slice.lb-1283-playbooks-tabs-fill-and-start-at-top | 3 |
 | slice.lb-1299-link-name-rides-on-publish | 2 |
+| slice.lb-1303-skills-search-no-match-on-empty-list | 1 |
 | slice.lb-1311-name-kept-as-given | 1 |
 | slice.lb-1316-upload-md-no-description | 1 |
 | slice.lb-1348-cancelled-request-hides-tracker | 1 |
@@ -477,7 +478,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-3-templates | 154 |
 | part-4-requests | 215 |
 | part-6-vault | 101 |
-| part-9-settings | 32 |
+| part-9-settings | 33 |
 | screens | 54 |
 | unplaced | 1 |
 
@@ -511,7 +512,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (732)
+## Confirmed: normal (733)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -1186,6 +1187,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.settings.connectors-connected.always-on | rule-differs | screen.settings.connectors-connected | Connectors has three rows, Outlook, SharePoint and DocuSign; a row shows Connected only when its connection is really there: the organization's Outlook or DocuSign connection the settings row names, active, or the person's own active SharePoint connection. Outlook and DocuSign not connected read Not connected with Ask your admin to set this up. | the first row, Microsoft SharePoint Graph, is drawn as connected whatever the workspace holds, and no other row reads any connection | fe:clavia/settings/SettingsTabs.tsx "Access SharePoint data via Microsoft Graph." | slice.settings-connectors-real-state |
 | rule-differs:screen.settings.skills-create-submit.lb-1379 | rule-differs | screen.settings.skills-create-submit | control (words shown): Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`) and Description, each label followed by a red required mark *, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes; where: a dialog over Settings; action: skill.create-skill; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:clavia/settings/SkillsTab.tsx "Give your skill a name and help agents understand when to use it." · pm:answers.md "they should surely have the asterisk mark" | the Skill name and Description boxes stop at 100 and 1024 characters with no line saying the text was cut (Atlas LB-1379) | fe:clavia/settings/SkillsTab.tsx "maxLength={NAME_MAX}" | slice.lb-1379-skill-name-and-description-counts |
 | rule-differs:screen.settings.skills-search.escape-empties-the-box | rule-differs | screen.settings.skills-search | the search box filters the list as the person types; Escape empties the box | the Settings modal takes Escape on the window before the box sees it, so Escape with words in the box closes all of Settings instead of emptying the box (Atlas LB-1407, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "if (e.key === 'Escape' && query) {" | slice.settings-skills-search-escape |
+| rule-differs:screen.settings.skills-search.lb-1303 | rule-differs | screen.settings.skills-search | control (words shown): Search skills (the aria-label), a magnifier; once clicked, a box Search skills; where: Skills, at the top right; action: no action: filters the list as the person types, every word in any order in a skill's name or description; No skills match your search when none does. Escape empties the box; who sees it: actor.lawyer, actor.legal-admin, actor.requester; source: fe:clavia/settings/SkillsTab.tsx "No skills match your search" · fe:data/skills.ts "The search box: every word, in any order, in the name or the description." | with no skills at all and words in the search box, the empty cell shows 'No skills yet' instead of 'No skills match your search' (Atlas LB-1303) | fe:clavia/settings/SkillsTab.tsx "skills.length === 0 ? 'No skills yet' : 'No skills match your search'" | slice.lb-1303-skills-search-no-match-on-empty-list |
 | rule-differs:skill.create-skill.r.length-limits.lb-1379 | rule-differs | skill.create-skill.r.length-limits | A name is at most 100 characters, a description 1024, the whole skill 100,000: If the name is longer than 100 characters, the description longer than 1024, or the body longer than 100,000, then the system shall refuse with a sentence that names the limit and ends "Nothing was saved.", and write nothing. | the Skill name and Description boxes stop at 100 and 1024 characters with no line saying the text was cut (Atlas LB-1379) | fe:clavia/settings/SkillsTab.tsx "maxLength={NAME_MAX}" | slice.lb-1379-skill-name-and-description-counts |
 | rule-differs:skill.create-skill.r.upload-a-md-file.front-matter-with-no-description-fills-it | rule-differs | skill.create-skill.r.upload-a-md-file | take the name and the description from its front matter, or, with none, the name from the file name and the description from its first line of text; and if the file gives no name or no description, then the system shall open "Create a skill" filled with what it has instead | skillFromFile falls back to the body's first line for the description and to the file name for the name even when the file HAS front matter, so a file whose front matter gives a name and no description is added at once instead of opening Create a skill with the name filled and the description empty (Atlas LB-1316, QA run 2026-11-28) | fe:data/skills.ts "description: parsed.description \|\| firstLine.slice(0, 1024)" | slice.lb-1316-upload-md-no-description |
 | rule-differs:skill.delete-skill.r.a-skill-already-gone.call-drops-browser-words | rule-differs | skill.delete-skill.r.a-skill-already-gone | say ... in red in the question | a delete whose call never lands shows the browser's 'Failed to fetch' in the question, in grey rgb(106,102,98), not the fallback 'The skill was not deleted. Try again.' in red (Atlas LB-1241, QA run 2026-11-28) | fe:clavia/settings/SkillsTab.tsx "setFailed(failureMessage(e, 'The skill was not deleted. Try again.'))" | slice.lb-1241-skill-call-fails-says-our-words |

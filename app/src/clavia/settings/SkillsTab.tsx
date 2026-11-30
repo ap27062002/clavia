@@ -604,7 +604,7 @@ export function SkillsTab() {
             ) : shown.length === 0 ? (
               <tr>
                 <td colSpan={4} className="sm-table-empty">
-                  {skills.length === 0 ? 'No skills yet' : 'No skills match your search'}
+                  {query ? 'No skills match your search' : 'No skills yet'}
                 </td>
               </tr>
             ) : (

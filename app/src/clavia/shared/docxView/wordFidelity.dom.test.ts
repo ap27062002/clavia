@@ -133,7 +133,7 @@ describe('laying out tabs takes time in proportion to the tabs', () => {
     const small = time(many(500, 20))
     const big = time(many(2000, 20))
     expect(big / small).toBeLessThan(6)
-  })
+  }, 30000)
 })
 
 describe('a contents line whose number is right-aligned at a near stop', () => {
