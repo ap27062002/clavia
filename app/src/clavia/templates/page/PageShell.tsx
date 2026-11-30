@@ -93,7 +93,13 @@ export default function PageShell(props: { templateId?: string } = {}) {
 
   // a gone template's page says so, with the way back to the list (legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends,
   // legal-template.r.a-deleted-templates-link-says-so)
-  if (read.kind === 'loading') return <RingWords label="Loading template…" />
+  // the one ring in the middle of the page while it waits, as every page waits (LB-571)
+  if (read.kind === 'loading')
+    return (
+      <div className="pb-loading">
+        <RingWords size="md" label="Loading template…" />
+      </div>
+    )
   if (read.kind === 'failed')
     return <EmptyState size="page" icon="doc" className="mx-tpl-gone" title="Couldn't load" actions={[{ label: 'Try again', primary: true, onClick: read.retry }]} />
   // a draft the person may not see shows nothing of it, not even its name (legal-template.r.a-draft-you-may-not-see-says-ask-the-owner)

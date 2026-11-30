@@ -455,7 +455,13 @@ export default function TemplatesListScreen() {
 
   // ── the body ──
   const body = (() => {
-    if (list.loading) return <RingWords label="Loading templates…" />
+    // the one ring in the middle of the room under the toolbar, as a list waits (LB-571)
+    if (list.loading)
+      return (
+        <div className="pb-loading">
+          <RingWords size="md" label="Loading templates…" />
+        </div>
+      )
     // the first piece failed (screen.templates-list.k.piece-fails → screen.intake-list.k.piece-fails); the Templates
     // words are not in the book yet (6.1 F.13), so these follow Intake's
     if (list.failed)
