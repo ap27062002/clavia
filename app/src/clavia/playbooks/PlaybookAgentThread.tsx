@@ -323,9 +323,15 @@ function PlaybookCopilot({
   // version, which counts the agent's saves, not ours (PB-07: "v1" beside a playbook at v2)
   // no person words: pbLatestVersion reads only the version numbers, never the owner or an author
   const version = playbook ? pbLatestVersion(toPlaybook(playbook, [], versions, () => '')) : undefined
+  // An archived playbook takes no change, and this chat is how one is asked for (LB-1359)
+  const archived = !isNew && playbook?.status === 'archived'
   const reread = useRereadCaseLists()
   const [canSend, setCanSend] = useState(true)
   const [generating, setGenerating] = useState(false)
+  // What the box's place says, when the composer goes: an archived playbook first, else a person
+  // the chat lets read but not write (LB-1359). Read here and in this order, so a Commenter on an
+  // archived playbook reads the archived line.
+  const shut = archived ? ARCHIVED_CHAT : !canSend ? COMMENTER_CHAT : undefined
   // only when a reply starts or ends: the copilot calls this after every render (see generatingChange).
   // A playbook's conversation carries no tag, so only the untagged reads can have moved: the
   // New Chat reads are left alone, and each list is read again once, not once per tag.
@@ -432,9 +438,30 @@ function PlaybookCopilot({
         )}
         {/* our composer, with the + menu, dictation and the model picker (LB-229); none for a
             person the chat lets read but not write, and none while access is still being
-            checked, unknown, or could not be checked (fails closed, same as the body above) */}
-        <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
-        {brief ? <SendOnce key={briefKey} sentKey={briefKey} text={brief} extra={briefExtra} host={host} /> : null}
+            checked, unknown, or could not be checked (fails closed, same as the body above).
+            An archived playbook takes no change, so its chat says so in the box's place and
+            offers no message at all (chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message,
+            LB-1359) — the shape the templates' chat already uses. A person the chat lets read but
+            not write (a Commenter) is told why in the same place
+            (chat-thread.playbook-thread.r.a-commenter-reads-and-cannot-send, the templates
+            sibling's words). Both follow the composer they replace, down to the access check
+            that hides it (`hidden={!canSend || hiding}` below): while that check is still
+            running, or has failed closed, the box's place says nothing rather than claim
+            `hiding` on an answer nobody has (fi. code.3). */}
+        {shut && !hiding ? (
+          <div className="thread-dock lb-copilot-dock">
+            <div className="pb-shut" role="status">
+              {shut}
+            </div>
+          </div>
+        ) : (
+          <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
+        )}
+        {/* the brief goes only where there is a box to take it: an archived playbook's chat has
+            none (LB-1359), and the copilot's own input panel is only hidden by CSS, so SendOnce
+            would still find its textarea and send — the one route the shut box leaves open. A
+            person the chat lets read but not write has no box either, so theirs does not go. */}
+        {!archived && canSend && brief ? <SendOnce key={briefKey} sentKey={briefKey} text={brief} extra={briefExtra} host={host} /> : null}
         <Report onChat={onChat} />
         <ImportAgentPlaybook playbookKey={playbookKey} mountedOn={chatId} generating={generating} openCard={openCard} />
       </CopilotProvider>
@@ -446,6 +473,13 @@ function PlaybookCopilot({
 /** What the access-check failure above says (LB-913 round 4): fails closed, never a guess —
  *  the exact line the coordinator's grid asked for. */
 const ACCESS_CHECK_FAILED = 'This chat could not be checked.'
+/** What an archived playbook's chat says in its box's place (LB-1359): the same sentence the
+ *  templates' chat uses for an archived template, and the playbook cannot be changed until it is
+ *  restored to a draft (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only). */
+const ARCHIVED_CHAT = 'This playbook is archived. Restore it to a draft to change it.'
+/** What the chat of a person who may read but not send says in its box's place (LB-1359):
+ *  the templates' sibling's words (legal-template.start-editing-with-chat.t.commenter-box). */
+const COMMENTER_CHAT = 'You can comment on this playbook but not change it.'
 
 const PLAYBOOK_ADDONS: CopilotProps['addOns'] = {
   responseActions: {

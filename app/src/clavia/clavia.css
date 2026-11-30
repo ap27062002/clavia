@@ -6192,6 +6192,20 @@ button.pbp-scope:hover { background: var(--cv-hover); }
 .pb-blocked-t { margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--text); }
 .pb-blocked-p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--text-soft); }
 
+/* ── An archived playbook's chat, in the composer's place (LB-1359) ──
+   The chat takes no message, so the box's own shape is drawn shut and says so, the way the
+   templates' chat does (templates/chat/chat.css, .tc-shut). */
+.pb-shut {
+  max-width: var(--lb-col-w, 760px);
+  margin-inline: auto;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-soft);
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
 .pb-tab { white-space: nowrap; }
 
 /* the card of what is open beside the chat (the enterprise chat highlights its active thumbnail) */

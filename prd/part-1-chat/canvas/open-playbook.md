@@ -136,7 +136,7 @@ questions: []
 examples: [canvas.open-playbook.x.edit-with-chat-moves-the-canvas-to-the-conversation]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!canOpenChat) return"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!canOpenChat || archived) return"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const id = playbookThread(pb)"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const route = `/chat/${id}`"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "openArtifact(playbookArtifact(pb.id), { route })"

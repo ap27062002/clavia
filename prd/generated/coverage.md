@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3290 (conflict 6, decided 2588, removed 228, today 208, unknown 260). Ripple rows: 400. Part-way rows: 73. Questions: 1598.
+Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2590, removed 228, today 208, unknown 260). Ripple rows: 400. Part-way rows: 73. Questions: 1598.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 292 | 57 | 217 |
+| part-1-chat | 294 | 57 | 217 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 510 | 1 | 136 |
 | part-4-requests | 832 | 62 | 623 |
@@ -62,7 +62,7 @@ Things: 42. Actions: 358. Rules: 3290 (conflict 6, decided 2588, removed 228, to
 | part-1-chat/chat-thread/edit-a-document.md | 1 | 0 | 6 |
 | part-1-chat/chat-thread/gather-my-actionables.md | 3 | 1 | 17 |
 | part-1-chat/chat-thread/improve-an-ask.md | 3 | 0 | 0 |
-| part-1-chat/chat-thread/playbook-thread.md | 7 | 0 | 0 |
+| part-1-chat/chat-thread/playbook-thread.md | 9 | 0 | 0 |
 | part-1-chat/chat-thread/pull-an-issues-list.md | 2 | 1 | 5 |
 | part-1-chat/chat-thread/redline-against-a-playbook.md | 4 | 0 | 7 |
 | part-1-chat/chat-thread/remove.md | 4 | 1 | 0 |

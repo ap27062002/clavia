@@ -315,9 +315,11 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const jumpTo = (key: string) =>
     document.querySelector(`.pbv-cl[data-id="${CSS.escape(key)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   // Send to Clavia: the owner's chat on this playbook, started with the thread as its brief —
-  // opening the chat, never a bare Legal Admin (`canOpenChat`)
+  // opening the chat, never a bare Legal Admin (`canOpenChat`). An archived playbook's chat takes
+  // no message at all (chat-thread.playbook-thread.r.an-archived-playbooks-chat-takes-no-message,
+  // LB-1359), so there is nothing to send a thread into and the control is not offered.
   const sendToClavia = (brief: string) => {
-    if (!canOpenChat) return
+    if (!canOpenChat || archived) return
     const route = `/chat/${playbookThread(pb)}`
     navigate(route, { state: { brief } })
     openArtifact(playbookArtifact(pb.id), { route })
@@ -729,8 +731,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             version={viewVersion}
             newest={viewNewest}
             // gates Send to Clavia, which opens the playbook's own chat — never a bare Legal
-            // Admin (`canOpenChat`)
-            isOwner={canOpenChat}
+            // Admin (`canOpenChat`), and never on an archived playbook, whose chat takes no
+            // message (LB-1359)
+            isOwner={canOpenChat && !archived}
             editing={editable}
             draft={commentDraft}
             onDraft={setCommentDraft}
