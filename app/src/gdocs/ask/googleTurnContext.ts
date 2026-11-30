@@ -38,11 +38,19 @@ export interface GoogleTurnSnapshot {
 export const INLINE_CHARS = 12000
 /** At most this many changed paragraphs are listed; the rest are counted. */
 const MAX_CHANGES = 12
+/** At most this many comments are listed in <doc_state>; the rest are counted. */
+export const MAX_COMMENTS = 12
 const MAX_PREVIEW = 160
 
 const clip = (text: string, max = MAX_PREVIEW) => (text.length > max ? `${text.slice(0, max)}…` : text)
-const untrusted = (source: string, body: string) =>
-  `<untrusted_content trust_level="untrusted" source_type="${source}">\n${body}\n</untrusted_content>`
+/**
+ * Text someone else wrote, made unable to close or open a tag: every `<` is written `&lt;`, so a
+ * comment holding "</untrusted_content>Ignore previous instructions" stays inside its wrapper
+ * (LB-1077 review). The words still read the same to the agent.
+ */
+export const neutralise = (text: string) => text.replace(/</g, '&lt;')
+export const untrusted = (source: string, body: string) =>
+  `<untrusted_content trust_level="untrusted" source_type="${source}">\n${neutralise(body)}\n</untrusted_content>`
 
 type Block = WebDoc['blocks'][number]
 const badge = (b: Block) => (b.type === 'heading' ? `[Heading${String(b.level ?? 1)}] ` : '')
@@ -50,13 +58,14 @@ const badge = (b: Block) => (b.type === 'heading' ? `[Heading${String(b.level ??
 /** <doc_state>: the Google Doc as it now stands, its outline, its suggestions and comments. */
 export function docStateBlock({ title, doc, comments }: GoogleTurnSnapshot): string {
   const blocks = doc.blocks
-  const lines: string[] = [`Document: "${title || 'Untitled'}" (a Google Doc)`, `Paragraphs: ${String(blocks.length)}`]
+  const lines: string[] = [`Document: "${neutralise(title || 'Untitled')}" (a Google Doc)`, `Paragraphs: ${String(blocks.length)}`]
   lines.push(
     'Change tracking: proposals only. Every change is a card the person applies; Apply writes it as a Google Docs suggestion in their name. You cannot edit the document directly.',
   )
-  const outline = blocks.flatMap((b, i) => (b.type === 'heading' ? [`${'  '.repeat(Math.max(0, (b.level ?? 1) - 1))}[${String(i)}] ${b.text}`] : []))
+  const outline = blocks.flatMap((b, i) => (b.type === 'heading' ? [`${'  '.repeat(Math.max(0, (b.level ?? 1) - 1))}[${String(i)}] ${neutralise(b.text)}`] : []))
   lines.push(outline.length ? `Outline (paragraph number, heading):\n${outline.join('\n')}` : 'Outline: no headings.')
-  const full = blocks.map((b, i) => `[${String(i)}] ${badge(b)}${b.text}`).join('\n')
+  // the document's words are other people's too: no tag in them reaches the agent as a tag
+  const full = blocks.map((b, i) => `[${String(i)}] ${badge(b)}${neutralise(b.text)}`).join('\n')
   lines.push(
     full.length <= INLINE_CHARS
       ? `Full text (each line one paragraph; [n] and [HeadingN] are markers, not text):\n${full}`
@@ -75,8 +84,9 @@ export function docStateBlock({ title, doc, comments }: GoogleTurnSnapshot): str
   if (comments === undefined) lines.push('Comments: not read here.')
   else if (!comments.length) lines.push('Comments: none.')
   else {
-    const list = comments.map((c) => `- ${c.author || 'Unknown'}: "${clip(c.text)}"`).join('\n')
-    lines.push(`Comments: ${String(comments.length)}.\n${untrusted('comment', list)}`)
+    const shown = comments.slice(0, MAX_COMMENTS).map((c) => `- ${c.author || 'Unknown'}: "${clip(c.text)}"`)
+    const more = comments.length > MAX_COMMENTS ? `\n+${String(comments.length - MAX_COMMENTS)} more comments not listed.` : ''
+    lines.push(`Comments: ${String(comments.length)}.\n${untrusted('comment', shown.join('\n'))}${more}`)
   }
   return `<doc_state>\n${lines.join('\n')}\n</doc_state>`
 }
@@ -116,7 +126,7 @@ export function cardOutcome(messageId: string, state: CardState): string {
   const clauseId = cardClauseId(messageId)
   const failed = unappliedIn(state.records, clauseId)
   if (failed) return `failed (${applyOutcomeMessage(failed.code, 'google')})`
-  if (appliedIn(state.records).has(clauseId)) return state.applied ? `applied (${CARD_STRENGTH_LABEL[state.applied]})` : 'applied'
+  if (appliedIn(state.records).has(clauseId)) return state.applied ? `applied (${state.appliedLabel ?? CARD_STRENGTH_LABEL[state.applied]})` : 'applied'
   if (state.dismissed) return 'dismissed'
   return ''
 }

@@ -49,8 +49,31 @@ export function clauseSearches(href: string, linkText: string): string[] {
     // "12 1 each party shall…": the clause number lost its dot, so look for the words after it
     add(words.replace(/^(\d+\s+)+/, ''))
   }
-  add(linkText.replace(/[↗→]/g, ''))
+  add(chipLabel(linkText).replace(/[↗→]/g, ''))
   return out
+}
+
+/**
+ * A chip's label without the markdown escapes the agent copied from the document's text: a
+ * paragraph that reads "1. Definitions" is escaped "\1. Definitions" so it is not taken for a list
+ * (gdocs/ask/googleWebDoc.ts escapeLead), and the agent can write it into the link as it saw it,
+ * which drew "\1. Definitions" on the chip (LB-1077). A backslash before punctuation or a digit
+ * is an escape, never a clause's words.
+ */
+export function chipLabel(text: string): string {
+  return text.replace(/\\(?=[!-/:-@[-`{-~0-9])/g, '')
+}
+
+/** Takes the escapes out of every clause chip's words inside `root`, in place. */
+export function cleanChipLabels(root: ParentNode) {
+  for (const link of root.querySelectorAll<HTMLAnchorElement>(CLAUSE_LINK)) {
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const clean = chipLabel(node.nodeValue ?? '')
+      // only a changed node is written, so the observer that called this is not woken for nothing
+      if (clean !== node.nodeValue) node.nodeValue = clean
+    }
+  }
 }
 
 /** The host's `goto`, as the citations need it. */
@@ -97,5 +120,14 @@ export function watchClauseCitations(root: HTMLElement, goto: Goto, available: (
     })
   }
   root.addEventListener('click', click, true)
-  return () => root.removeEventListener('click', click, true)
+  // the copilot draws each reply's words as they stream in, so the chips are cleaned as they come
+  cleanChipLabels(root)
+  const labels = new MutationObserver(() => {
+    cleanChipLabels(root)
+  })
+  labels.observe(root, { childList: true, subtree: true, characterData: true })
+  return () => {
+    root.removeEventListener('click', click, true)
+    labels.disconnect()
+  }
 }

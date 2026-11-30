@@ -178,6 +178,21 @@ describe('handing the tools to the copilot', () => {
     stop()
   })
 
+  // LB-1077: the Google sidebar keys the cards a proposal gives by the call, so it gets the call's id
+  it('hands each run the id of the call it answers', async () => {
+    const seen: (string | undefined)[] = []
+    const echo = { name: 'echo', description: '', inputSchema: {}, run: async (_i: unknown, _d: unknown, call?: { toolCallId?: string }) => {
+      seen.push(call?.toolCallId)
+      return { success: true as const, result: null }
+    } }
+    const stop = startClientTools(access(), [echo])
+    fire(CLIENT_TOOL_EVENTS.ready, { source: 'unifyapps', copilotId: 'cp-1' })
+    fire(CLIENT_TOOL_EVENTS.invoke, { source: 'unifyapps', copilotId: 'cp-1', data: { toolCallId: 'call-7', name: 'echo', input: {} } })
+    await settle()
+    expect(seen).toEqual(['call-7'])
+    stop()
+  })
+
   it('leaves another copilot alone, and answers a replayed call the same way', async () => {
     const stop = startClientTools(access())
     fire(CLIENT_TOOL_EVENTS.ready, { source: 'unifyapps', copilotId: 'cp-1' })

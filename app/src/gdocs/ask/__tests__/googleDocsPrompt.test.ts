@@ -65,6 +65,13 @@ describe('the Google Docs Ask prompt', () => {
     expect(sent).toMatch(/Google Docs suggestion in their name/)
   })
 
+  // LB-1077: a failed read is told with Google's own reason and the fix, never a vague "not responding"
+  it('has the agent pass on Google’s reason for a failed read, with the fix', () => {
+    expect(sent).toContain('Could not read the document from Google Docs: <Google\'s reason>')
+    expect(sent).toMatch(/reopen Clavia from the Extensions menu/)
+    expect(sent).toMatch(/Google Workspace admin/)
+  })
+
   it('carries the private-context rules, never naming a tag, and the rest of the Word behaviours', () => {
     for (const tag of ['<doc_state>', '<user_selection>', '<user_changes>', '<user_reviewed_edits>']) expect(sent).toContain(tag)
     expect(sent).toMatch(/Never name a tag in a reply/)

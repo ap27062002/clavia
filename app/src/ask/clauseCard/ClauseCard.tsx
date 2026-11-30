@@ -32,8 +32,9 @@ import type { ApplyMode, RedlineSpan } from '@/review/types'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
 import { applyCardStateFor, applyOutcomeMessage, unappliedIn } from '@/word/unapplied/unapplied'
 
-import { CARD_STRENGTH_LABEL, type CardOption, type CardStrength, type ClauseCardModel, reasoningFor } from './cardModel'
+import { type CardOption, type CardStrength, type ClauseCardModel, optionLabel, reasoningFor } from './cardModel'
 import { readCard, updateCard, useCardState } from './cardStore'
+import { isProposalCard } from './proposalCards'
 import { cardClauseId, engineClauseFor, optionRedline } from './clauseDiff'
 
 /** Why Apply is off outside Word, in the review's words for the same fact. */
@@ -72,7 +73,13 @@ export default function ClauseCard({
       ...(commentText === undefined ? {} : { commentText }),
     })
     // `applied` is set whatever the answer: a write that stopped part way is undone from it too
-    updateCard(card.messageId, () => ({ records: outcome.records, applied: option.strength, pending: false, subject: card.subject }))
+    updateCard(card.messageId, () => ({
+      records: outcome.records,
+      applied: option.strength,
+      appliedLabel: option.label,
+      pending: false,
+      subject: card.subject,
+    }))
     return applyCardStateFor(outcome.code) === undefined
   }
 
@@ -237,7 +244,11 @@ function ProposalBody({
       <div className="word-ask-card-body word-cp-redline-in" key={selected?.strength ?? 'none'}>
         {selected ? (
           <>
-            {selected.isDeletion ? <p className="word-ask-card-note" data-tone="delete">Deletes the clause.</p> : null}
+            {selected.isDeletion ? (
+              <p className="word-ask-card-note" data-tone="delete">
+                {isProposalCard(card.messageId) ? 'Deletes these words.' : 'Deletes the clause.'}
+              </p>
+            ) : null}
             <p className="word-cp-redline">
               {optionRedline(card.originalText, selected).map((span, index) => (
                 <RedlineText key={`${String(index)}-${span.text}`} span={span} />
@@ -345,11 +356,13 @@ function StrengthChip({
   onSelect: (strength: CardStrength) => void
 }) {
   const [isOpen, setIsOpen] = useState(false)
+  const picked = options.find((option) => option.strength === selected)
+  const label = picked ? optionLabel(picked) : ''
   if (options.length < 2) {
     return (
       <span className="word-cp-chip">
         <StrengthMark strength={selected} />
-        <span className="word-cp-chip-label">{CARD_STRENGTH_LABEL[selected]}</span>
+        <span className="word-cp-chip-label">{label}</span>
       </span>
     )
   }
@@ -357,13 +370,13 @@ function StrengthChip({
     <DropdownMenu onOpenChange={setIsOpen} open={isOpen}>
       <DropdownMenuTrigger asChild disabled={disabled}>
         <button
-          aria-label={`Wording strength: ${CARD_STRENGTH_LABEL[selected]}`}
+          aria-label={`Wording strength: ${label}`}
           className="word-cp-chip"
           data-open={isOpen}
           type="button"
         >
           <StrengthMark strength={selected} />
-          <span className="word-cp-chip-label">{CARD_STRENGTH_LABEL[selected]}</span>
+          <span className="word-cp-chip-label">{label}</span>
           <ChevronDown aria-hidden className="word-cp-chip-chevron" />
         </button>
       </DropdownMenuTrigger>
@@ -379,7 +392,7 @@ function StrengthChip({
             >
               <span className="word-cp-menu-label" data-gap="md">
                 <StrengthMark size="sm" strength={option.strength} />
-                <span className="word-cp-menu-text">{CARD_STRENGTH_LABEL[option.strength]}</span>
+                <span className="word-cp-menu-text">{optionLabel(option)}</span>
               </span>
               {isActive ? <Check aria-hidden className="word-cp-menu-check" /> : null}
             </DropdownMenuItem>

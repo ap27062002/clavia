@@ -18,6 +18,8 @@ export interface CardState {
   selected?: CardStrength
   /** The option last applied. The undo is built from it, whatever the switch shows by then. */
   applied?: CardStrength
+  /** That option's own name, when it has one (a proposal card's), for telling the agent what was applied. */
+  appliedLabel?: string
   /** What this card's applies and undos left in the document: the engine's records. */
   records: ClauseRecords
   /** A write is running in Word. */

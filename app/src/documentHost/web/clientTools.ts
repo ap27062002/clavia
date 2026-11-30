@@ -90,7 +90,9 @@ export function startClientTools(
     const id = call.toolCallId
     const name = call.name
     const ask = () =>
-      runAskTool(name, call.input, doc, tools).then((answer) => ({
+      // the call's id goes with it, so a tool that keeps what it answered (the Google sidebar's
+      // proposal cards, LB-1077) keys it by the call, and a second ask of the same call is the same
+      runAskTool(name, call.input, doc, tools, { toolCallId: id }).then((answer) => ({
         toolCallId: id,
         isError: answer.success === false,
         content: [{ type: 'text', text: JSON.stringify(answer) }],

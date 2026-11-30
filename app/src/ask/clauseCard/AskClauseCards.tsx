@@ -28,8 +28,12 @@
 // or one that draws something of its own there), a card with no row after a short wait is listed
 // after the thread, just above the composer, in a slot of ours placed beside the composer's dock.
 // A card is never lost because the copilot changed shape.
+//
+// PROPOSALS. The edits `propose_doc_edits` passed in the Google sidebar (./proposalCards.ts) are
+// cards too, but no message of the thread is theirs, so they go straight to that slot above the
+// composer, with no wait (LB-1077, google-docs-add-on.ask-clavia.r.edits-come-as-clause-cards).
 
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { useReadConversation } from '@/data/copilotCase'
@@ -37,6 +41,7 @@ import { useEventCallback } from '@/review/session/useEventCallback'
 
 import { cardsIn, type ClauseCardModel, mergeCards } from './cardModel'
 import ClauseCard from './ClauseCard'
+import { isProposalCard, useProposalCards } from './proposalCards'
 
 /** How long after a reply ends the conversation is read again, for a card that lands late. */
 const LATE_READ_MS = 1500
@@ -65,7 +70,9 @@ export default function AskClauseCards({
   /** why Apply is off, in the host's words (LB-542 0B) */
   cannotWriteWhy?: string
 }) {
-  const cards = useConversationCards(caseId, agentId, isGenerating)
+  const fromChat = useConversationCards(caseId, agentId, isGenerating)
+  const proposals = useProposalCards(caseId)
+  const cards = useMemo(() => [...fromChat, ...proposals], [fromChat, proposals])
   const { slots, fallback } = useCardSlots(root, cards)
 
   return (
@@ -176,7 +183,8 @@ function useCardSlots(root: RefObject<HTMLElement | null>, cards: ClauseCardMode
 
       const now = Date.now()
       missing.forEach((id) => {
-        if (!missingSince.has(id)) missingSince.set(id, now)
+        // a proposal never gets a row: it is placed at once
+        if (!missingSince.has(id)) missingSince.set(id, isProposalCard(id) ? 0 : now)
       })
       const lost = missing.filter((id) => now - (missingSince.get(id) ?? now) >= PLACE_GRACE_MS)
       const slot = lost.length ? fallbackSlot(el) : undefined

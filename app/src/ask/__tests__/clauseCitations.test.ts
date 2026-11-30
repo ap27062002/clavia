@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { clauseSearches, goToClause } from '../clauseCitations'
+import { chipLabel, clauseSearches, goToClause } from '../clauseCitations'
 
 describe('clauseSearches', () => {
   it('reads the encoded form word for word, punctuation and numbers kept, then the heading', () => {
@@ -25,6 +25,20 @@ describe('clauseSearches', () => {
   it('leaves out empties and repeats', () => {
     expect(clauseSearches('#clause:Term', 'term')).toEqual(['Term'])
     expect(clauseSearches('#clause', '  ')).toEqual([])
+  })
+})
+
+// LB-1077: the agent copies a paragraph's markdown escape ("\\1. Definitions") into the chip
+describe('chipLabel', () => {
+  it('takes out the escapes before punctuation or a digit, and nothing else', () => {
+    expect(chipLabel('\\1. Definitions')).toBe('1. Definitions')
+    expect(chipLabel('\\# Term and \\- dash')).toBe('# Term and - dash')
+    expect(chipLabel('Indemnification ↗')).toBe('Indemnification ↗')
+    expect(chipLabel('C:\\path')).toBe('C:\\path')
+  })
+
+  it('the search by the chip’s words is made without the escape', () => {
+    expect(clauseSearches('#clause', '\\1. Definitions')).toEqual(['1. Definitions'])
   })
 })
 

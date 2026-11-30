@@ -31,6 +31,7 @@ import { startClientToolWatchdog } from '@/word/bridge/clientToolWatchdog'
 import { openDocument, whenOfficeReady } from '@/word/office'
 import { WORD_CHAT_KEY, keepOnlyThisDocumentsChat, readSavedChatId, realChatId, saveChatId } from './savedChat'
 import AskClauseCards from './clauseCard/AskClauseCards'
+import { clearProposalCards } from './clauseCard/proposalCards'
 import { WordGreeting } from './WordGreeting'
 import { watchClauseCitations } from './clauseCitations'
 import { watchSkillTooltipKeyboard } from './skillTooltipKeyboard'
@@ -233,6 +234,8 @@ function AskLayout({
   const startNewChat = () => {
     newChat()
     saveChatId(undefined, place.chatIdKey, place.chatFor)
+    // the last chat's proposal cards (the Google sidebar's, LB-1077) are not this one's
+    clearProposalCards()
     onNewChat()
     setHistoryOpen(false)
   }
