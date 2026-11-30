@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**737 confirmed, 0 still to check, 568 dropped.**
+**737 confirmed, 0 still to check, 569 dropped.**
 
 ## Counts
 
@@ -1232,7 +1232,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:screen-request-page-tab-comments-the | rule-differs | screen.request-page.tab-comments | The document switcher's list opens below its button, or above it when it does not fit below and there is more room above; it never runs past the edge of the window, and past 320 pixels, or past the room it has, it scrolls inside itself | On origin/main PopMenu flips the list above its button whenever it does not fit below (const flip = innerHeight - r.bottom < m.offsetHeight + 16), whatever the room above, and sets its top to r.top - m.offsetHeight - 6 with no height cap; the .menu style has no max-height and the cmtdoc PopMenu passes none, so a request with many documents pushes the list off the top of the window. | fe:clavia/chat/PopMenu.tsx "const r = anchor.getBoundingClientRect()" | slice.lb-920-chat-boxes-grow |
 | seed:f-2026-11-21-a-deleted | rule-differs | legal-document.delete.k.changed-while-open | n/a: the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab | After Legal Document \| Change answers ok, doDeleteDoc only marks the documents read stale (refresh, a React Query invalidate of the gated Legal Intake \| List Documents read); nothing takes the deleted document out of what the tab shows. The tab draws only the rows of that re-read, so a re-read that still returns the row (as QA saw in R-20) keeps it on screen, and a re-read that fails keeps the old rows, the deleted one included, under an error line (docsView: rows?.length gives kind list with a reason). | fe:clavia/intake/RequestPage.tsx "refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)" | slice.legal-document-delete |
 
-## Dropped (568)
+## Dropped (569)
 
 | id | reason |
 |---|---|
@@ -1448,6 +1448,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version.lb-1360 | built: LB-1360, LB-1376 (2026-11-30) on QA, v37 (QA deploy 22); test runs 6b0c924e91f33f70ab7e035b, 6b0c9284a101da58109d278a (updated_at unchanged), 6b0c9290a101da58109d4fec (rename still stamps); slice slice.lb-1360-playbook-server-guards-and-history |
 | rule-differs:obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view.lb-1360 | built: LB-1294, LB-1344, LB-1356 (2026-11-30) on QA, v37 (QA deploy 22); test runs 6b0c922191f33f70ab7df9a7 (owner ok), 6b0c9261a101da58109d0155 and 6b0c926291f33f70ab7e0587 (non-owner refused); the Legal Admin path is checked by code only; slice slice.lb-1360-playbook-server-guards-and-history |
 | rule-differs:obj-lb-playbook.set-link-name.r.the-link-name-is-set-once.lb-1360 | built: LB-1175 (2026-11-30) on QA, v37 (QA deploy 22); test runs 6b0c924fa101da58109cfe1a (same name ok) and 6b0c9251a101da58109cfe3e (different refused); slice slice.lb-1360-playbook-server-guards-and-history |
+| rule-differs:obj-lb-playbook.set-link-name.r.the-link-name-shape.lb-1296 | the book was silent, not the code: the rule said dashes at the end go "when it is set" and never said which moment sets the name, so whether the box may show a dash while typing was unstated. Engineering decided on 2026-11-30 (Harshal Kotti) that the box keeps it and Publish trims it: the book gains that line through chg.2026-11-30.lb-1296-link-name-trailing-dash and dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing, and the code keeps doing what it already did (Atlas LB-1296). Was: rule-differs on the rule's wording about the moment |
 | rule-differs:obj-lb-playbook.set-link-name.r.the-link-name-shape.lb-1360 | built: LB-1176 (2026-11-30) on QA, v37 (QA deploy 22); test runs 6b0c922291f33f70ab7df9c2 and 6b0c925f91f33f70ab7e0557; slice slice.lb-1360-playbook-server-guards-and-history |
 | rule-differs:obj-lb-playbook.set-link-name.r.unique-across-every-kind-of-artifact.lb-1360 | built: LB-1299 (2026-11-30) on QA, v33 (QA deploy 15), backend half; test runs 6b0c927991f33f70ab7e0b23, 6b0c9271a101da58109d03fd, 6b0c927691f33f70ab7e0afa, race 6b0c928591f33f70ab7e0f1b won and 6b0c928691f33f70ab7e0f1c lost (draft, 0 versions); the Publish dialog sending link_name is a separate pull request; slice slice.lb-1360-playbook-server-guards-and-history |
 | rule-differs:screen.new-playbook-menu.how-records-open | the menu names no record: its two rows are Build with AI and Build manually, at fe:clavia/playbooks/NewPlaybookDialog.tsx "name: 'Build with AI'," |

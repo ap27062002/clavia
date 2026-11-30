@@ -90,7 +90,7 @@ sources:
 ```
 
 #### obj-lb-playbook.set-link-name.r.the-link-name-shape · A link name is lower case letters, numbers and single dashes, at most 40
-**When** the owner types a link name, **the system shall** keep it lower case, turn every run of other characters into one dash, drop dashes at the start and, when it is set, at the end, and cut it at 40; an emptied name goes back to the offered one, which is the title cut to fit, a dash and the last six characters of the key. The server shapes a name it is sent the same way before it stores it, so a direct call with capitals or spaces stores the shaped name (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name).
+**When** the owner types a link name, **the system shall** keep it lower case, turn every run of other characters into one dash, drop dashes at the start and, when it is set, at the end, and cut it at 40; the box may show a dash at the end while the name is being typed, and Publish's own moment of setting it is what drops that dash, so the name that is written carries none, as dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing says; an emptied name goes back to the offered one, which is the title cut to fit, a dash and the last six characters of the key. The server shapes a name it is sent the same way before it stores it, so a direct call with capitals or spaces stores the shaped name (dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name).
 
 ```rule
 id: obj-lb-playbook.set-link-name.r.the-link-name-shape
@@ -102,12 +102,14 @@ status: decided
 decision: dec.2026-11-30.the-server-shapes-claims-and-keeps-the-link-name
 questions: [q.obj-lb-playbook-server-keeps-todays-details]
 examples: [obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa]
-proofs: []
+proofs: [proof.playbook-link-name-keeps-the-dash-at-the-end-while-typing]
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
+  - pm:engineering-2026-11-30-lb-1296.md "box may show trailing - while typing, Publish trims it"
   - fe:data/playbookAccess.ts ".replace(/[^a-z0-9-]+/g, SEP)"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json "shaped as the browser does it: lower case,"
   - fe:data/playbookAccess.ts "export const LINK_NAME_MAX = 40"
+  - fe:data/playbookAccess.ts "typing; `linkCandidate` drops it when the name is committed"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "const committed = linkCandidate(raw) || defaultName"
 ```
 

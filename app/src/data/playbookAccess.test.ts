@@ -215,6 +215,41 @@ describe('the link name', () => {
     expect(linkCandidate('my-')).toBe('my')
     expect(linkCandidate('my---')).toBe('my')
   })
+  // obj-lb-playbook.set-link-name.r.the-link-name-shape, decided 2026-11-30
+  // (dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing): the box may show a dash at the
+  // end while the name is being typed, and Publish's own moment of setting it drops that dash, so
+  // the name that is written carries none.
+  it('the box may show a dash at the end while typing, and the committed name carries none', () => {
+    // while typing, the dash at the end stays in the box
+    expect(normalizeLinkInput('vendor-')).toBe('vendor-')
+    expect(normalizeLinkInput('vendor msa!')).toBe('vendor-msa-')
+    // the moment the name is set — Publish's commit — takes it away
+    expect(linkCandidate(normalizeLinkInput('vendor-'))).toBe('vendor')
+    expect(linkCandidate(normalizeLinkInput('vendor msa!'))).toBe('vendor-msa')
+  })
+  // proof.playbook-link-name-keeps-the-dash-at-the-end-while-typing: the whole chain the row
+  // states — while the name is being typed the box shows vendor-msa-, the name set at Publish is
+  // vendor-msa, and the link the playbook carries is /playbooks/vendor-msa/details
+  it("while typing, the box shows the dash at the end: 'Vendor MSA!' reads vendor-msa-", () => {
+    expect(normalizeLinkInput('Vendor MSA!')).toBe('vendor-msa-')
+  })
+  it('when the name is set at Publish, the dash at the end is gone: vendor-msa', () => {
+    expect(linkCandidate(normalizeLinkInput('Vendor MSA!'))).toBe('vendor-msa')
+  })
+  it('the link the playbook carries is /playbooks/vendor-msa/details, with no dash at the end', () => {
+    expect(detailsPath(linkCandidate(normalizeLinkInput('Vendor MSA!')))).toBe('/playbooks/vendor-msa/details')
+  })
+  it('bad input: a run of other characters is one dash while typing, and the set name is clean', () => {
+    expect(normalizeLinkInput('Vendor  MSA!')).toBe('vendor-msa-')
+    expect(linkCandidate(normalizeLinkInput('Vendor  MSA!'))).toBe('vendor-msa')
+    expect(normalizeLinkInput('--a--b')).toBe('a-b')
+  })
+  it('empty input: an emptied name goes back to the offered one, and a dash at the end is never an error', () => {
+    expect(linkCandidate(normalizeLinkInput('   '))).toBe('')
+    expect(defaultLinkName('Vendor MSA!', 'playbook-a1b2c3')).toBe('vendor-msa-a1b2c3')
+    expect(linkStatusOf({ name: '-', settled: '-', checking: false, available: true })).toBe('empty')
+    expect(linkStatusOf({ name: 'my-nda-', settled: 'my-nda', checking: false, available: true })).toBe('available')
+  })
   it('opens /playbooks/<name>/details', () => {
     expect(detailsPath('my-nda-1z26lt')).toBe('/playbooks/my-nda-1z26lt/details')
   })

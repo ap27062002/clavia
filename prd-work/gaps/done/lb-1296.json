@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.set-link-name.r.the-link-name-shape.lb-1296",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.set-link-name.r.the-link-name-shape",
+  "part": "part-2-playbooks",
+  "target_says": "A link name is lower case letters, numbers and single dashes, at most 40: When the owner types a link name, the system shall keep it lower case, turn every run of other characters into one dash, drop dashes at the start and, when it is set, at the end, and cut it at 40; an emptied name goes back to the offered one, which is the title cut to fit, a dash and the last six characters of the key.",
+  "code_does": "the rule reads as if every dash at the end goes the moment it is typed; the box keeps a trailing dash while typing and the commit drops it (Atlas LB-1296)",
+  "source": "fe:data/playbookAccess.ts \"typing; `linkCandidate` drops it when the name is committed\"",
+  "severity": "normal",
+  "slice": "slice.lb-1296-link-name-trailing-dash",
+  "feature": "feat.playbooks-publish.scope.set-link-name",
+  "level": "",
+  "status": "dropped",
+  "reason": "the book was silent, not the code: the rule said dashes at the end go \"when it is set\" and never said which moment sets the name, so whether the box may show a dash while typing was unstated. Engineering decided on 2026-11-30 (Harshal Kotti) that the box keeps it and Publish trims it: the book gains that line through chg.2026-11-30.lb-1296-link-name-trailing-dash and dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing, and the code keeps doing what it already did (Atlas LB-1296). Was: rule-differs on the rule's wording about the moment",
+  "found_by": "build-loop LB-1296",
+  "hint": "",
+  "keep_near": ""
+ }
+]
