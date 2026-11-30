@@ -1,0 +1,41 @@
+{
+ "build items": 8,
+ "data moves": 1,
+ "layers": 3,
+ "rows to cover": 175,
+ "rows that need no build": 107,
+ "rows to build": 68,
+ "proofs": 99,
+ "feature": "feat.templates-list",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-3-templates",
+ "rows per task at most": 3,
+ "range": [
+  123,
+  397
+ ],
+ "moves": [
+  {
+   "range": [
+    123,
+    394
+   ],
+   "changed": {
+    "build items": [
+     8,
+     7
+    ],
+    "rows that need no build": [
+     107,
+     108
+    ],
+    "rows to build": [
+     68,
+     67
+    ]
+   },
+   "why": "size check round 1: Legal Document Add is out of this slice (its row moves to section 4, so one automation item goes), and the two-agent proofs now get both test tasks"
+  }
+ ]
+}
