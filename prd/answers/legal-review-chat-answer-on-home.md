@@ -23,7 +23,7 @@ Each line names where its words come from. The action's own page is [part-10-rev
 On Home a Legal person asks about one document or one counterparty's documents, or asks for a summary, a comparison
 or an explanation of one or a few named counterparties (rows 5 and 6 of kind.review-home-message). Clavia answers in
 the chat from those Repository documents, each fact with its clause, and makes no table and no column. A question
-across documents of more than one family is a search instead (legal-review-table.start-from-a-search). The reply is
+across documents of more than one family is a search instead (legal-review-table.search-for-documents). The reply is
 part-1's message (chat-thread.ask); this page writes nothing of its own. Nothing of it is built (`ours: no-code-yet`).
 
 (from [part-10-review-tables/legal-review-chat/answer-on-home.md](../part-10-review-tables/legal-review-chat/answer-on-home.md))
@@ -61,9 +61,9 @@ part-1's message (chat-thread.ask); this page writes nothing of its own. Nothing
 - Example legal-review-chat.answer-on-home.x.compare-brightline-and-kestrel: Given Brightline Hosting and Kestrel Freight are in the Repository; Zenith Ltd is not. When Grace sends "compare Brightline, Kestrel and Zenith", answers Liability cap on the card that asks What should I compare them on?. Then Clavia replies Here’s how they compare on liability cap: then Brightline's and Kestrel's main documents, each answer and its clause; and I couldn’t find Zenith in the Repository..
 
 #### legal-review-chat.answer-on-home.r.several-documents-question-across-more-family · A question across more than one family is a search, not an answer here
-**If** a question on Home goes across several documents of more than one counterparty family, **then the system shall** not answer it here, and treat it as a search across documents (row 9 of kind.review-home-message, legal-review-table.start-from-a-search).
+**If** a question on Home goes across several documents of more than one counterparty family, **then the system shall** not answer it here, and treat it as a search across documents (row 9 of kind.review-home-message, legal-review-table.search-for-documents).
 - Status: decided.
-- Example legal-review-chat.answer-on-home.x.which-ndas-let-them-assign: Given the Repository holds 40 signed NDAs with 33 counterparties. When Grace sends "which NDAs let the other side assign?". Then it is not answered as a one-document answer; Clavia searches and asks Put these documents in a review table? (legal-review-table.start-from-a-search).
+- Example legal-review-chat.answer-on-home.x.which-ndas-let-them-assign: Given the Repository holds 40 signed NDAs with 33 counterparties. When Grace sends "which NDAs let the other side assign?". Then it is not answered as a one-document answer; Clavia searches and asks Put these documents in a review table? (legal-review-table.search-for-documents).
 - Example legal-review-chat.answer-on-home.x.when-does-kestrel-renew: Given Kestrel Freight has 5 documents in the Repository: its supplier agreement, 2 amendments and 2 order forms. When Grace Coleman sends "When does the Kestrel agreement renew?" on Home. Then Clavia replies Kestrel Freight has 5 documents with us. then up to 3 lines like Kestrel Freight – Supplier Agreement · Renewal date: 31 Jan 2027 · Clause 12.2; no table and no column are made; Thoughts says Read the documents: Kestrel Freight – Supplier Agreement.
 
 ## 3. What happens to linked things

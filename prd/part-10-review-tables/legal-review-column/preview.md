@@ -86,7 +86,7 @@ The dialog's own checks of its list hold first
 ```rule
 id: legal-review-column.preview.r.preview-only-from-add-column-and-add-columns
 ears: ubiquitous
-uses: [legal-review-column.add-from-chat, legal-review-column.add-first-columns, legal-review-column.offer-from-a-question]
+uses: [legal-review-column.add-from-chat, legal-review-column.add-first-columns-from-the-request, legal-review-column.add-first-columns-from-the-card, legal-review-column.offer-from-a-question]
 cases: []
 states: []
 status: decided

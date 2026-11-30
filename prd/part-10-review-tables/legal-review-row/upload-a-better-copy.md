@@ -72,7 +72,7 @@ sources:
 ```
 
 #### legal-review-row.upload-a-better-copy.r.another-type-is-refused · A better copy of another type is refused
-**If** the file chosen is not PDF, DOC or DOCX, **then the system shall** refuse it before upload with legal-review-row.add.t.only-pdf-doc-and-docx and leave the row as it was.
+**If** the file chosen is not PDF, DOC or DOCX, **then the system shall** refuse it before upload with legal-review-row.add-from-the-computer.t.only-pdf-doc-and-docx and leave the row as it was.
 
 ```rule
 id: legal-review-row.upload-a-better-copy.r.another-type-is-refused

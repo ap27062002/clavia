@@ -284,7 +284,8 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
-| legal-review-column.add-first-columns~legal-review-reading.l.columns | keep | legal-review-reading.start.r.one-reading-at-a-time-per-table |
+| legal-review-column.add-first-columns-from-the-card~legal-review-reading.l.columns | keep | legal-review-reading.start.r.one-reading-at-a-time-per-table |
+| legal-review-column.add-first-columns-from-the-request~legal-review-reading.l.columns | keep | legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-column.add-from-chat~legal-review-reading.l.columns | keep | legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-column.add-from-templates~legal-review-reading.l.columns | keep | legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-column.add-several~legal-review-reading.l.columns | keep | legal-review-reading.start.r.one-reading-at-a-time-per-table |
@@ -298,10 +299,10 @@ Actions of other things that change links this thing holds:
 | legal-review-column.remove~legal-review-reading.l.columns | unknown | q.legal-review-reading-a-column-or-row-goes-while-read |
 | legal-review-column.rename~legal-review-reading.l.columns | unknown | q.legal-review-column-changed-while-read |
 | legal-review-column.run-preview~legal-review-reading.l.columns | keep | legal-review-reading.start.r.one-reading-at-a-time-per-table |
-| legal-review-row.add-from-a-folder-service~legal-review-reading.l.rows | keep | legal-review-row.add.r.every-existing-column-read-new-rows |
-| legal-review-row.add-from-chat~legal-review-reading.l.rows | keep | legal-review-row.add.r.every-existing-column-read-new-rows |
+| legal-review-row.add-as-rows~legal-review-reading.l.rows | keep | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
+| legal-review-row.add-from-a-folder-service~legal-review-reading.l.rows | keep | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
+| legal-review-row.add-from-chat~legal-review-reading.l.rows | keep | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
 | legal-review-row.add-from-watched-folders~legal-review-reading.l.rows | keep | legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
-| legal-review-row.add~legal-review-reading.l.rows | keep | legal-review-row.add.r.every-existing-column-read-new-rows |
 | legal-review-row.assign-from-chat~legal-review-reading.l.rows | keep | legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does |
 | legal-review-row.assign~legal-review-reading.l.rows | keep | legal-review-row.assign.r.row-assignee-time-can-anyone-table |
 | legal-review-row.remove-from-chat~legal-review-reading.l.rows | unknown | q.legal-review-reading-a-column-or-row-goes-while-read |
@@ -337,10 +338,10 @@ Actions that reach people in this thing's part-way states:
 
 | part-way row | answer | rule |
 |---|---|---|
-| legal-review-row.add-from-a-folder-service~legal-review-row.s.assigned | keep | legal-review-row.add.r.new-rows-start-not-yet-verified |
-| legal-review-row.add-from-chat~legal-review-row.s.assigned | keep | legal-review-row.add.r.new-rows-start-not-yet-verified |
-| legal-review-row.add-from-watched-folders~legal-review-row.s.assigned | keep | legal-review-row.add.r.new-rows-start-not-yet-verified |
-| legal-review-row.add~legal-review-row.s.assigned | keep | legal-review-row.add.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-as-rows~legal-review-row.s.assigned | keep | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-a-folder-service~legal-review-row.s.assigned | keep | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-chat~legal-review-row.s.assigned | keep | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-watched-folders~legal-review-row.s.assigned | keep | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
 | legal-review-row.assign-from-chat~legal-review-row.s.assigned | clear | legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does |
 | legal-review-row.assign~legal-review-row.s.assigned | clear | legal-review-row.assign.r.one-assignee-per-row |
 | legal-review-row.remove-from-chat~legal-review-row.s.assigned | clear | legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
@@ -355,9 +356,10 @@ Actions that reach people in this thing's part-way states:
 | legal-review-table.export~legal-review-row.s.assigned | keep | legal-review-table.export.r.owner-edit-legal-admins-export-whole |
 | legal-review-table.rename~legal-review-row.s.assigned | keep | n/a: a rename leaves every row and its assignee as they were |
 | legal-review-table.restore~legal-review-row.s.assigned | keep | legal-review-table.restore.r.table-active-again-everyone-gets-role |
+| legal-review-table.search-for-documents~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.share~legal-review-row.s.assigned | clear | legal-review-table.share.r.removing-a-review-person-unassigns-their-rows |
-| legal-review-table.start-from-a-search~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.start-from-a-template~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
+| legal-review-table.start-from-found-documents~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.start-from-sent-documents~legal-review-row.s.assigned | keep | n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.tell-new-people~legal-review-row.s.assigned | keep | n/a: telling people changes no row or assignee |
 
@@ -392,8 +394,10 @@ Actions of other things that change links this thing holds:
 
 | ripple row | answer | rule |
 |---|---|---|
-| legal-review-column.add-first-columns~legal-review-view.l.filter-columns | keep | legal-review-view.r.settings-kept-per-person-per-table |
-| legal-review-column.add-first-columns~legal-review-view.l.sort-column | keep | legal-review-view.r.settings-kept-per-person-per-table |
+| legal-review-column.add-first-columns-from-the-card~legal-review-view.l.filter-columns | keep | legal-review-view.r.settings-kept-per-person-per-table |
+| legal-review-column.add-first-columns-from-the-card~legal-review-view.l.sort-column | keep | legal-review-view.r.settings-kept-per-person-per-table |
+| legal-review-column.add-first-columns-from-the-request~legal-review-view.l.filter-columns | keep | legal-review-view.r.settings-kept-per-person-per-table |
+| legal-review-column.add-first-columns-from-the-request~legal-review-view.l.sort-column | keep | legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-column.add-from-chat~legal-review-view.l.filter-columns | keep | legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-column.add-from-chat~legal-review-view.l.sort-column | keep | legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-column.add-from-templates~legal-review-view.l.filter-columns | keep | legal-review-view.r.settings-kept-per-person-per-table |

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 351. Rules: 3274 (conflict 6, decided 2567, removed 227, today 214, unknown 260). Ripple rows: 395. Part-way rows: 72. Questions: 1571.
+Things: 42. Actions: 358. Rules: 3274 (conflict 6, decided 2567, removed 227, today 214, unknown 260). Ripple rows: 400. Part-way rows: 73. Questions: 1571.
 
 ## Per part
 
@@ -387,7 +387,8 @@ Things: 42. Actions: 351. Rules: 3274 (conflict 6, decided 2567, removed 227, to
 | part-10-review-tables/legal-review-chat/sum-up-after-reading.md | 2 | 0 | 1 |
 | part-10-review-tables/legal-review-chat/summarise-and-compare.md | 3 | 0 | 0 |
 | part-10-review-tables/legal-review-column/00-about.md | 8 | 0 | 2 |
-| part-10-review-tables/legal-review-column/add-first-columns.md | 17 | 1 | 3 |
+| part-10-review-tables/legal-review-column/add-first-columns-from-the-card.md | 11 | 1 | 3 |
+| part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md | 6 | 0 | 0 |
 | part-10-review-tables/legal-review-column/add-from-chat.md | 6 | 0 | 0 |
 | part-10-review-tables/legal-review-column/add-from-templates.md | 5 | 0 | 4 |
 | part-10-review-tables/legal-review-column/add-several.md | 6 | 0 | 2 |
@@ -424,10 +425,12 @@ Things: 42. Actions: 351. Rules: 3274 (conflict 6, decided 2567, removed 227, to
 | part-10-review-tables/legal-review-reading/stop.md | 5 | 2 | 2 |
 | part-10-review-tables/legal-review-reading/update-changed-files.md | 5 | 1 | 3 |
 | part-10-review-tables/legal-review-row/00-about.md | 14 | 0 | 5 |
+| part-10-review-tables/legal-review-row/add-as-rows.md | 14 | 1 | 1 |
 | part-10-review-tables/legal-review-row/add-from-a-folder-service.md | 8 | 3 | 4 |
 | part-10-review-tables/legal-review-row/add-from-chat.md | 8 | 2 | 1 |
+| part-10-review-tables/legal-review-row/add-from-the-computer.md | 5 | 1 | 1 |
+| part-10-review-tables/legal-review-row/add-from-the-repository.md | 6 | 1 | 1 |
 | part-10-review-tables/legal-review-row/add-from-watched-folders.md | 4 | 2 | 2 |
-| part-10-review-tables/legal-review-row/add.md | 25 | 3 | 3 |
 | part-10-review-tables/legal-review-row/assign-from-chat.md | 6 | 1 | 1 |
 | part-10-review-tables/legal-review-row/assign.md | 13 | 3 | 3 |
 | part-10-review-tables/legal-review-row/remove-from-chat.md | 4 | 2 | 1 |
@@ -443,9 +446,10 @@ Things: 42. Actions: 351. Rules: 3274 (conflict 6, decided 2567, removed 227, to
 | part-10-review-tables/legal-review-table/export.md | 11 | 0 | 2 |
 | part-10-review-tables/legal-review-table/rename.md | 4 | 0 | 2 |
 | part-10-review-tables/legal-review-table/restore.md | 3 | 0 | 0 |
+| part-10-review-tables/legal-review-table/search-for-documents.md | 11 | 0 | 1 |
 | part-10-review-tables/legal-review-table/share.md | 11 | 0 | 4 |
-| part-10-review-tables/legal-review-table/start-from-a-search.md | 16 | 0 | 2 |
 | part-10-review-tables/legal-review-table/start-from-a-template.md | 4 | 1 | 1 |
+| part-10-review-tables/legal-review-table/start-from-found-documents.md | 5 | 0 | 1 |
 | part-10-review-tables/legal-review-table/start-from-sent-documents.md | 9 | 1 | 4 |
 | part-10-review-tables/legal-review-table/tell-new-people.md | 3 | 0 | 2 |
 | part-10-review-tables/legal-review-template/00-about.md | 6 | 0 | 1 |

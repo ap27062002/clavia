@@ -27,7 +27,7 @@ old_ids: []
 ## 1. What it does
 The owner, an Edit person or a Legal Admin picks Duplicate in a table's row ⋯ on the Review Tables
 list. A new Active table is made, named "<name> (copy)" and owned by the person who duplicated it, with
-the same documents as rows (legal-review-row.add), the same columns and the same instructions, and every
+the same documents as rows (legal-review-row.add-as-rows), the same columns and the same instructions, and every
 answer is read again from the start (legal-review-reading.start). Nothing of the review is copied: no
 verification, edit, flag, comment, assignment, sharing or history. The copy opens beside a new chat
 (legal-review-chat.open-a-table), and the original does not change. Nothing of it is built
@@ -41,7 +41,7 @@ verification, edit, flag, comment, assignment, sharing or history. The copy open
 ```rule
 id: legal-review-table.duplicate.r.list-row-owner-edit-legal-admin
 ears: event
-uses: [legal-review-table.c.may-rename-duplicate-and-save, legal-review-table.f.status, legal-review-reading.start, legal-review-row.add]
+uses: [legal-review-table.c.may-rename-duplicate-and-save, legal-review-table.f.status, legal-review-reading.start, legal-review-row.add-as-rows]
 cases: [who-may]
 states: [legal-review-table.s.active]
 status: decided

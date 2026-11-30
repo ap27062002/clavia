@@ -28,14 +28,14 @@ old_ids: [legal-review-row.add-from-a-folder-service.r.only-what-the-connection-
 The owner, an Edit person or a Legal Admin picks SharePoint or Google Drive under Add files. The
 provider's own picker opens (actor.sharepoint-picker, actor.google-drive-picker), through the
 company's one connection (dec.2026-11-12.one-company-connection). Picked files become rows at the end
-of the table, as any add does (legal-review-row.add). A picked folder adds every PDF, DOC and DOCX in
+of the table, as any add does (legal-review-row.add-as-rows). A picked folder adds every PDF, DOC and DOCX in
 it, and the table then watches that folder (legal-review-watched-folder). With no company connection
 the item shows, off. Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
 
 #### legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker · SharePoint and Google Drive open their own picker
-**When** a person who may add documents picks SharePoint or Google Drive under Add files, **the system shall** open that provider's own picker through the company's connection, where files, a folder, or both may be picked, and make a row of each picked PDF, DOC and DOCX at the end of the table, after which the add goes on as legal-review-row.add.r.every-existing-column-read-new-rows says.
+**When** a person who may add documents picks SharePoint or Google Drive under Add files, **the system shall** open that provider's own picker through the company's connection, where files, a folder, or both may be picked, and make a row of each picked PDF, DOC and DOCX at the end of the table, after which the add goes on as legal-review-row.add-as-rows.r.every-existing-column-read-new-rows says.
 
 ```rule
 id: legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker
@@ -52,9 +52,9 @@ sources:
 ```
 
 Each new row starts with no assignee and not marked Unreadable
-(legal-review-row.add.r.new-rows-start-not-yet-verified); only PDF, DOC and DOCX become rows
-(legal-review-row.add.r.only-pdf-doc-and-docx); the add says legal-review-row.add.t.added-n-documents
-and then legal-review-row.add.t.rows-added-and-read.
+(legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified); only PDF, DOC and DOCX become rows
+(legal-review-row.add-as-rows.r.only-pdf-doc-and-docx); the add says legal-review-row.add-as-rows.t.added-n-documents
+and then legal-review-row.add-as-rows.t.rows-added-and-read.
 
 #### legal-review-row.add-from-a-folder-service.r.only-the-owner-edit-and-legal-admins-pick · Only the owner, Edit and Legal Admins pick from SharePoint or Google Drive
 **If** someone who is not the table's owner, a Legal Admin or an Edit person tries to add from SharePoint or Google Drive, or the table is archived, **then the system shall** offer them no SharePoint or Google Drive item and refuse the call on the server.
@@ -279,12 +279,12 @@ proof: none
 | legal-review-row.add-from-a-folder-service~legal-review-row.l.watched-folder | legal-review-row.l.watched-folder | keep | each row from a picked folder points at that folder's watched-folder record, made with it | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | decided | see legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
 | legal-review-row.add-from-a-folder-service~legal-review-row.l.added-by | legal-review-row.l.added-by | keep | the person's user record is not touched; the rows keep their id as who added them | legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker | decided | see legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker |
 | legal-review-row.add-from-a-folder-service~legal-review-watched-folder.l.table | legal-review-watched-folder.l.table | keep | the table gains a watched folder; what is in SharePoint or Google Drive is not changed | legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched | decided | see legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
-| legal-review-row.add-from-a-folder-service~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add.r.every-existing-column-read-new-rows | decided | see legal-review-row.add.r.every-existing-column-read-new-rows |
+| legal-review-row.add-from-a-folder-service~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows | decided | see legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-row.add-from-a-folder-service~legal-review-row.s.assigned | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add.r.new-rows-start-not-yet-verified | decided | see legal-review-row.add.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-a-folder-service~legal-review-row.s.assigned | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | decided | see legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -306,7 +306,7 @@ proof: none
 | legal-review-row.add-from-a-folder-service.k.numeric-range | numeric-range | legal-review-table.r.at-most-10000-documents |
 | legal-review-row.add-from-a-folder-service.k.deleted-link | deleted-link | q.legal-review-watched-folder-the-folder-is-gone |
 | legal-review-row.add-from-a-folder-service.k.read-cap | read-cap | legal-review-table.r.at-most-10000-documents |
-| legal-review-row.add-from-a-folder-service.k.lands-where | lands-where | legal-review-row.add.r.documents-become-rows-end-table |
+| legal-review-row.add-from-a-folder-service.k.lands-where | lands-where | legal-review-row.add-as-rows.r.documents-become-rows-end-table |
 | legal-review-row.add-from-a-folder-service.k.lost-answer | lost-answer | legal-review-row.add-from-a-folder-service.r.a-fetch-that-fails-adds-none |
 
 ## 7. Screen text that must match

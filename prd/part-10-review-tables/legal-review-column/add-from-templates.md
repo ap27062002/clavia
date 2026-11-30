@@ -81,12 +81,12 @@ the table too is q.legal-review-column-a-templates-instructions-in-the-table. A 
 the table past 100 columns is q.legal-review-column-several-past-100.
 
 #### legal-review-column.add-from-templates.r.at-the-start-the-templates-come-first · At the start, the templates' columns come first
-**When** a table is started from a template, or a template is named in the words ("use my NDA renewal template"), **the system shall** add the templates' columns first and read them, and add the request's own columns after them without repeating a column (legal-review-column.add-first-columns.r.a-column-already-in-the-table-is-used).
+**When** a table is started from a template, or a template is named in the words ("use my NDA renewal template"), **the system shall** add the templates' columns first and read them, and add the request's own columns after them without repeating a column (legal-review-column.add-first-columns-from-the-request.r.a-column-already-in-the-table-is-used).
 
 ```rule
 id: legal-review-column.add-from-templates.r.at-the-start-the-templates-come-first
 ears: event
-uses: [legal-review-table.start-from-a-template, legal-review-column.add-first-columns, legal-review-column.add-first-columns.r.a-column-already-in-the-table-is-used]
+uses: [legal-review-table.start-from-a-template, legal-review-column.add-first-columns-from-the-request, legal-review-column.add-first-columns-from-the-request.r.a-column-already-in-the-table-is-used]
 cases: []
 states: []
 status: decided

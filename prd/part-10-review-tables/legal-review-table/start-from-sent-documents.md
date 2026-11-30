@@ -28,9 +28,9 @@ old_ids: []
 A Legal person sends documents to Clavia: from Home's ask box, in a chat (and answers "Start a new
 table" on the card when the chat already holds a table), or from the Create page's Start in chat or
 Start from the Repository. Clavia makes a review table at once in that chat: the person who sent them
-owns it, it is Active, and only PDF, DOC and DOCX files become its rows (legal-review-row.add). It is
+owns it, it is Active, and only PDF, DOC and DOCX files become its rows (legal-review-row.add-from-the-computer). It is
 named (legal-review-table.r.clavia-names-the-table-in-this-order), any template's columns come first,
-then the first columns (legal-review-column.add-first-columns), and it opens beside the chat
+then the first columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card), and it opens beside the chat
 (legal-review-chat.open-a-table). A Non-legal person is never offered or given a table
 (conv.review-table-chat.r.never-for-a-non-legal-person). Nothing of it is built (`ours: no-code-yet`).
 
@@ -80,7 +80,7 @@ too (legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-c
 The words of that line are not in the request: q.legal-review-table-files-left-out-words. Home's box
 itself still takes any type (dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling stands); the
 Create page's + and the table's Add files refuse other types before upload
-(legal-review-row.add.r.pdf-doc-docx-only-anything-else).
+(legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else).
 
 #### legal-review-table.start-from-sent-documents.r.no-sent-file-can-be-a-row · No file sent is a PDF, DOC or DOCX
 **When** a Legal person sends files in a chat and none of them is a PDF, DOC or DOCX, **the system shall** make no table and add no row, keep the files in the chat as they were sent, say how many files it left out (legal-review-table.start-from-sent-documents.t.files-left-out), and ask for PDF, DOC or DOCX documents with the line of B2.1 row 10 (kind.review-home-message.review-with-no-documents).
@@ -123,7 +123,7 @@ sources:
 ```
 
 #### legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens · With documents in hand, Clavia makes the table and opens it
-**When** Clavia has the documents for a new table, **the system shall** make the table in the chat it was asked in, owned by the person who asked, Active, with General access restricted and shared with nobody yet, name it (legal-review-table.r.clavia-names-the-table-in-this-order), make a row of each document (legal-review-row.add), add any chosen template's columns first and then the first columns (legal-review-column.add-first-columns), and open it beside the chat (legal-review-chat.open-a-table).
+**When** Clavia has the documents for a new table, **the system shall** make the table in the chat it was asked in, owned by the person who asked, Active, with General access restricted and shared with nobody yet, name it (legal-review-table.r.clavia-names-the-table-in-this-order), make a row of each document (legal-review-row.add-from-the-computer), add any chosen template's columns first and then the first columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card), and open it beside the chat (legal-review-chat.open-a-table).
 
 ```rule
 id: legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens
@@ -146,7 +146,7 @@ A new table's people list starts empty: the owner and every Legal Admin hold the
 default, restricted (legal-review-table.f.general-access).
 
 #### legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new · In a chat that holds a table, the card asks: add, or a new table
-**When** documents are sent, or a new search is asked, in a chat that already holds a review table, unless none of the files sent is a PDF, DOC or DOCX (legal-review-table.start-from-sent-documents.r.no-sent-file-can-be-a-row), **the system shall** ask on the question card "Add these to <table>, or start a new table?" with Add to <table> (Recommended) and Start a new table; Add to <table> adds each PDF, DOC and DOCX sent as a row of the table open beside the chat (legal-review-row.add), leaves every other file out as legal-review-table.start-from-sent-documents.r.only-pdf-doc-and-docx-become-rows says, and says legal-review-table.start-from-sent-documents.t.added-n-documents-to with N the number of rows it made, and Start a new table makes a new table in the same chat and opens it.
+**When** documents are sent, or a new search is asked, in a chat that already holds a review table, unless none of the files sent is a PDF, DOC or DOCX (legal-review-table.start-from-sent-documents.r.no-sent-file-can-be-a-row), **the system shall** ask on the question card "Add these to <table>, or start a new table?" with Add to <table> (Recommended) and Start a new table; Add to <table> adds each PDF, DOC and DOCX sent as a row of the table open beside the chat (legal-review-row.add-from-the-computer), leaves every other file out as legal-review-table.start-from-sent-documents.r.only-pdf-doc-and-docx-become-rows says, and says legal-review-table.start-from-sent-documents.t.added-n-documents-to with N the number of rows it made, and Start a new table makes a new table in the same chat and opens it.
 
 ```rule
 id: legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new
@@ -175,12 +175,12 @@ Adding to the table needs the person to hold legal-review-table.c.may-change-doc
 person is told what they may change instead (conv.review-table-chat.r.a-review-person-acts-only-on-their-rows).
 
 #### legal-review-table.start-from-sent-documents.r.words-sent-documents-read-find-ask · Words sent with documents say what to find only when they ask something
-**When** words are sent with the documents, **the system shall** read them as what to find in the documents when they ask something (a question, a topic, "find the notice period"), and as nothing to find when they only hand the documents over ("review these", "put these in a table", "here are the contracts"), and the first columns then follow from what they ask (legal-review-column.add-first-columns).
+**When** words are sent with the documents, **the system shall** read them as what to find in the documents when they ask something (a question, a topic, "find the notice period"), and as nothing to find when they only hand the documents over ("review these", "put these in a table", "here are the contracts"), and the first columns then follow from what they ask (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card).
 
 ```rule
 id: legal-review-table.start-from-sent-documents.r.words-sent-documents-read-find-ask
 ears: event
-uses: [legal-review-column.add-first-columns]
+uses: [legal-review-column.add-first-columns-from-the-request, legal-review-column.add-first-columns-from-the-card]
 cases: [empty-input]
 states: []
 status: decided
@@ -193,7 +193,7 @@ sources:
 ```
 
 #### legal-review-table.start-from-sent-documents.r.start-in-chat-with-documents · Start in chat with documents makes the table as Home does
-**When** a person sends Start in chat from the Create page with documents added, **the system shall** make the table as for documents sent on Home (legal-review-table.start-from-sent-documents.r.sent-home-new-chat-named-words); with words only and no documents, the start is a search of the Repository (legal-review-table.start-from-a-search).
+**When** a person sends Start in chat from the Create page with documents added, **the system shall** make the table as for documents sent on Home (legal-review-table.start-from-sent-documents.r.sent-home-new-chat-named-words); with words only and no documents, the start is a search of the Repository (legal-review-table.search-for-documents).
 
 ```rule
 id: legal-review-table.start-from-sent-documents.r.start-in-chat-with-documents
@@ -210,12 +210,12 @@ sources:
 ```
 
 #### legal-review-table.start-from-sent-documents.r.repository-documents-become-the-rows · Start from the Repository: the chosen documents are the rows
-**When** a person sends Start from the Repository from the Create page, **the system shall** make a row of each Repository document they chose, as a link to that document (legal-review-row.f.repository-document), and add the first columns after any chosen template's columns (legal-review-column.add-first-columns).
+**When** a person sends Start from the Repository from the Create page, **the system shall** make a row of each Repository document they chose, as a link to that document (legal-review-row.f.repository-document), and add the first columns after any chosen template's columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card).
 
 ```rule
 id: legal-review-table.start-from-sent-documents.r.repository-documents-become-the-rows
 ears: event
-uses: [legal-review-row.f.repository-document, legal-review-column.add-first-columns]
+uses: [legal-review-row.f.repository-document, legal-review-column.add-first-columns-from-the-request, legal-review-column.add-first-columns-from-the-card]
 cases: []
 states: []
 status: decided
@@ -299,7 +299,7 @@ given:
 when: she sends them
 then:
   - the new chat is named "New Review Table"
-  - the table is made at once, and Clavia asks what to look for with the question card (legal-review-column.add-first-columns)
+  - the table is made at once, and Clavia asks what to look for with the question card (legal-review-column.add-first-columns-from-the-card)
   - read back: Grace's History lists the chat as "New Review Table"
 proof: none
 ```
@@ -358,7 +358,7 @@ given:
   - Grace attaches 6 supplier agreements on Home
 when: she sends them with "find the notice period"
 then:
-  - the table is made with a Notice period column, read for all 6 rows at once (legal-review-column.add-first-columns)
+  - the table is made with a Notice period column, read for all 6 rows at once (legal-review-column.add-first-columns-from-the-request)
   - read back: Grace reopens the table; its only column is Notice period
 proof: none
 ```
@@ -421,7 +421,7 @@ proof: none
 |---|---|---|
 | legal-review-table.start-from-sent-documents.k.same-time | same-time | conv.review-table-chat.r.one-message-is-answered-at-a-time |
 | legal-review-table.start-from-sent-documents.k.copy | copy | n/a: a start makes a new table from documents; copying a table is legal-review-table.duplicate |
-| legal-review-table.start-from-sent-documents.k.outside | outside | n/a: nothing is sent out of the app; the documents become rows of the table (legal-review-row.add) |
+| legal-review-table.start-from-sent-documents.k.outside | outside | n/a: nothing is sent out of the app; the documents become rows of the table (legal-review-row.add-from-the-computer) |
 | legal-review-table.start-from-sent-documents.k.who-may | who-may | legal-review-table.r.for-the-legal-team-only |
 | legal-review-table.start-from-sent-documents.k.server-check | server-check | legal-review-table.r.the-server-checks-every-action |
 | legal-review-table.start-from-sent-documents.k.time | time | n/a: the table is made at once; no date or timer changes what it does |
@@ -474,7 +474,7 @@ answer: none
 
 ```question
 id: q.legal-review-table-start-stops-part-way
-blocks: [legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens, legal-review-table.start-from-a-search.r.use-these-documents-table-made, legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first]
+blocks: [legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens, legal-review-table.start-from-found-documents.r.use-these-documents-table-made, legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first]
 ask: Clavia has made a new table but a later step fails (its rows, a template's columns or the first columns can't be added). What is left?
 options: [the table stays with what was added, and Clavia says what failed and offers to try that step again (recommended) | the table is taken away and Clavia says it couldn't set it up | the table stays and nothing is said]
 recommended: the table stays with what was added, and Clavia says what failed and offers to try that step again
@@ -488,7 +488,7 @@ answer: none
 
 ```question
 id: q.legal-review-table-start-answer-lost
-blocks: [legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens, legal-review-table.start-from-a-search.r.use-these-documents-table-made, legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first]
+blocks: [legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens, legal-review-table.start-from-found-documents.r.use-these-documents-table-made, legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first]
 ask: The answer to a start is lost (a timeout, a 502 or 504) while the table may still be made. What does the chat show, and how long does it look again?
 options: [Clavia keeps working in Thoughts and looks again for up to 30 seconds; a table that lands shows its card, and only then does it say it couldn't set up the table, with Try again (recommended) | it says at once that it couldn't set up the table | it shows nothing until the person reloads]
 recommended: Clavia keeps working in Thoughts and looks again for up to 30 seconds; a table that lands shows its card, and only then does it say it couldn't set up the table, with Try again

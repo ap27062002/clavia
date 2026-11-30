@@ -330,5 +330,5 @@ answer: pm:request-2026-11-30-review-tables.md "All its own, at once (Rec.)": Hi
 
 The recommended option is the request's own words carried to the parts it does not name: "for everyone"
 and "can’t be undone" (legal-review-table.delete.r.delete-name-deletes-table-answers-comments), and files
-added from outside "stay in the table only" (legal-review-row.add.r.files-stay-in-the-table-only), so they
+added from outside "stay in the table only" (legal-review-row.add-from-the-computer.r.files-stay-in-the-table-only), so they
 have no other home to stay in.

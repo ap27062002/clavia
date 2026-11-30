@@ -29,7 +29,7 @@ In the chat beside a table, the owner, an Edit person or a Legal Admin asks Clav
 by name ("add the Kestrel contracts", "add the MSAs from the Repository", "add the order forms in the
 Renewals folder on Google Drive"). Clavia finds them as it reads a search, and asks first with the
 confirm card "Add N documents to <table>?". On **Add N documents** the rows are made as any add makes
-them (legal-review-row.add) and every column is read for them. The same add follows the offer of
+them (legal-review-row.add-from-the-repository) and every column is read for them. The same add follows the offer of
 B7.7, when a question names a counterparty the table does not have. Documents attached and sent in
 the chat are legal-review-table.start-from-sent-documents. Nothing of it is built (`ours: no-code-yet`).
 
@@ -55,16 +55,16 @@ sources:
 ```
 
 How the words are read (types, counterparties, dates, a named folder) is the search's rule on the
-table's start (legal-review-table.start-from-a-search); Clavia acts on the table open beside the chat
+table's start (legal-review-table.search-for-documents); Clavia acts on the table open beside the chat
 (legal-review-chat.f.open-table).
 
 #### legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them · Add N documents adds them, and Clavia says so
-**When** the person picks Add N documents on the card, **the system shall** add the documents as rows at the end of the table (legal-review-row.add), read every column for them, and say legal-review-row.add-from-chat.t.added-n-documents-to-table.
+**When** the person picks Add N documents on the card, **the system shall** add the documents as rows at the end of the table (legal-review-row.add-from-the-repository), read every column for them, and say legal-review-row.add-from-chat.t.added-n-documents-to-table.
 
 ```rule
 id: legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them
 ears: event
-uses: [legal-review-row.add, legal-review-row.f.name, legal-review-row.f.position, legal-review-row.f.assignee, legal-review-row.f.unreadable]
+uses: [legal-review-row.add-from-the-repository, legal-review-row.f.name, legal-review-row.f.position, legal-review-row.f.assignee, legal-review-row.f.unreadable]
 cases: []
 states: []
 status: decided
@@ -76,8 +76,8 @@ sources:
 ```
 
 As with every add, the rows are nobody's to review yet
-(legal-review-row.add.r.new-rows-start-not-yet-verified); only PDF, DOC and DOCX become rows
-(legal-review-row.add.r.only-pdf-doc-and-docx).
+(legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified); only PDF, DOC and DOCX become rows
+(legal-review-row.add-as-rows.r.only-pdf-doc-and-docx).
 
 #### legal-review-row.add-from-chat.r.cancel-adds-nothing · Cancel adds nothing
 **When** the person picks Cancel on the confirm card, **the system shall** add nothing and leave the table as it was.
@@ -145,7 +145,7 @@ legal-review-table.restore, the way out of an archived table.
 ```rule
 id: legal-review-row.add-from-chat.r.the-offer-adds-a-counterpartys-documents
 ears: event
-uses: [legal-review-table.c.may-change-documents, legal-review-row.add]
+uses: [legal-review-table.c.may-change-documents, legal-review-row.add-from-the-repository]
 cases: []
 states: []
 status: decided
@@ -196,7 +196,7 @@ sources:
 ```
 
 The rule's sentence is the recommended answer of q.legal-review-table-search-folder-is-watched, the one question for a folder named in words, at a
-table's start (legal-review-table.start-from-a-search.r.named-sharepoint-google-drive-folder-order) or in a table's
+table's start (legal-review-table.start-from-found-documents.r.named-sharepoint-google-drive-folder-order) or in a table's
 chat. The request says a table remembers every folder documents were added from; it does not say whether a folder
 whose files were added only in part, by a match, counts.
 
@@ -296,33 +296,33 @@ proof: none
 | legal-review-row.add-from-chat~legal-review-row.l.table | legal-review-row.l.table | keep | the table open beside the chat gains rows at its end; nothing else of it changes | legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them | decided | see legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-chat~legal-review-row.l.repository-document | legal-review-row.l.repository-document | keep | each Repository document found is read where it is and not changed | legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them | decided | see legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-chat~legal-review-row.l.added-by | legal-review-row.l.added-by | keep | the asker's user record is not touched; the rows keep their id as who added them | legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them | decided | see legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
-| legal-review-row.add-from-chat~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add.r.every-existing-column-read-new-rows | decided | see legal-review-row.add.r.every-existing-column-read-new-rows |
+| legal-review-row.add-from-chat~legal-review-reading.l.rows | legal-review-reading.l.rows | keep | a reading already running or waiting keeps its own rows; the new rows get a reading of their own, which waits behind it | legal-review-row.add-as-rows.r.every-existing-column-read-new-rows | decided | see legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-row.add-from-chat~legal-review-row.s.assigned | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add.r.new-rows-start-not-yet-verified | decided | see legal-review-row.add.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-chat~legal-review-row.s.assigned | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | decided | see legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-review-row.add-from-chat.k.same-time | same-time | legal-review-row.add.r.file-simply-added-again-own-row |
+| legal-review-row.add-from-chat.k.same-time | same-time | legal-review-row.add-as-rows.r.file-simply-added-again-own-row |
 | legal-review-row.add-from-chat.k.copy | copy | n/a: a row is copied only by legal-review-table.duplicate |
 | legal-review-row.add-from-chat.k.outside | outside | legal-review-row.add-from-chat.x.the-renewals-folder |
 | legal-review-row.add-from-chat.k.outside-value | outside-value | conv.review-table-chat.r.clavia-reads-only-table-documents-repository |
 | legal-review-row.add-from-chat.k.outside-must-not-hold | outside-must-not-hold | conv.review-table-chat.r.clavia-reads-only-table-documents-repository |
 | legal-review-row.add-from-chat.k.who-may | who-may | legal-review-row.add-from-chat.r.owner-edit-legal-admin |
 | legal-review-row.add-from-chat.k.server-check | server-check | legal-review-row.add-from-chat.r.owner-edit-legal-admin |
-| legal-review-row.add-from-chat.k.time | time | n/a: the documents are found when asked and added when the card is answered; a search with a date window counts from that day (legal-review-table.start-from-a-search) |
+| legal-review-row.add-from-chat.k.time | time | n/a: the documents are found when asked and added when the card is answered; a search with a date window counts from that day (legal-review-table.search-for-documents) |
 | legal-review-row.add-from-chat.k.input-while-busy | input-while-busy | conv.review-table-chat.r.one-message-is-answered-at-a-time |
 | legal-review-row.add-from-chat.k.empty-input | empty-input | legal-review-row.add-from-chat.r.none-found-couldnt-find-words-repository |
-| legal-review-row.add-from-chat.k.bad-input | bad-input | legal-review-row.add.r.only-pdf-doc-and-docx |
+| legal-review-row.add-from-chat.k.bad-input | bad-input | legal-review-row.add-as-rows.r.only-pdf-doc-and-docx |
 | legal-review-row.add-from-chat.k.too-many | too-many | legal-review-table.r.at-most-10000-documents |
 | legal-review-row.add-from-chat.k.numeric-range | numeric-range | legal-review-table.r.at-most-10000-documents |
-| legal-review-row.add-from-chat.k.deleted-link | deleted-link | legal-review-row.add.r.a-document-gone-before-the-add-is-left-out |
+| legal-review-row.add-from-chat.k.deleted-link | deleted-link | legal-review-row.add-from-the-repository.r.a-document-gone-before-the-add-is-left-out |
 | legal-review-row.add-from-chat.k.read-cap | read-cap | legal-review-table.r.at-most-10000-documents |
-| legal-review-row.add-from-chat.k.lands-where | lands-where | legal-review-row.add.r.documents-become-rows-end-table |
-| legal-review-row.add-from-chat.k.lost-answer | lost-answer | legal-review-row.add.r.a-lost-answer-looks-again-once |
+| legal-review-row.add-from-chat.k.lands-where | lands-where | legal-review-row.add-as-rows.r.documents-become-rows-end-table |
+| legal-review-row.add-from-chat.k.lost-answer | lost-answer | legal-review-row.add-as-rows.r.a-lost-answer-looks-again-once |
 | legal-review-row.add-from-chat.k.confirm-first | confirm-first | legal-review-row.add-from-chat.r.add-msas-repository-add-kestrel-contracts |
 
 ## 7. Screen text that must match

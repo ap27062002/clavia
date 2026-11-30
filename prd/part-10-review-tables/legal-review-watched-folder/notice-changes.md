@@ -54,7 +54,7 @@ sources:
   - pm:request-2026-11-30-review-tables.md "Nothing is added or changed by itself."
 ```
 
-Only PDF, DOC and DOCX files become rows (legal-review-row.add.r.only-pdf-doc-and-docx), so this rule names
+Only PDF, DOC and DOCX files become rows (legal-review-row.add-as-rows.r.only-pdf-doc-and-docx), so this rule names
 only them. A new file of another type is legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type.
 
 #### legal-review-watched-folder.notice-changes.r.a-new-file-of-another-type · A new file that is not a PDF, DOC or DOCX

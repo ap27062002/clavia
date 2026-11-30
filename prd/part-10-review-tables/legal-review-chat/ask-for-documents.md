@@ -95,7 +95,7 @@ sources:
 ```
 
 #### legal-review-chat.ask-for-documents.r.the-next-documents-carry-on-the-request · The next documents sent carry on with the request
-**When** the person next sends documents in the same chat after being asked which documents they would like to review (legal-review-chat.ask-for-documents.r.asks-which-documents-and-highlights-the-plus), **the system shall** carry on with the earlier request: the table is made from those documents (legal-review-table.start-from-sent-documents) and what the request asked to find becomes its first columns (legal-review-column.add-first-columns).
+**When** the person next sends documents in the same chat after being asked which documents they would like to review (legal-review-chat.ask-for-documents.r.asks-which-documents-and-highlights-the-plus), **the system shall** carry on with the earlier request: the table is made from those documents (legal-review-table.start-from-sent-documents) and what the request asked to find becomes its first columns (legal-review-column.add-first-columns-from-the-request).
 
 ```rule
 id: legal-review-chat.ask-for-documents.r.the-next-documents-carry-on-the-request

@@ -119,12 +119,12 @@ sources:
 ```
 
 #### legal-review-column.offer-from-a-question.r.only-typed-questions-get-the-offer-card · Only typed questions get the offer card
-**The system shall** show the offer card only for a typed question; a clicked suggestion, the first request's columns and "add a … column" add their columns at once with Undo (legal-review-column.add-from-chat, legal-review-column.add-first-columns).
+**The system shall** show the offer card only for a typed question; a clicked suggestion, the first request's columns and "add a … column" add their columns at once with Undo (legal-review-column.add-from-chat, legal-review-column.add-first-columns-from-the-request).
 
 ```rule
 id: legal-review-column.offer-from-a-question.r.only-typed-questions-get-the-offer-card
 ears: ubiquitous
-uses: [kind.review-chat-change.adds, kind.review-chat-change.adds-from-a-typed-question, legal-review-column.add-from-chat, legal-review-column.add-first-columns]
+uses: [kind.review-chat-change.adds, kind.review-chat-change.adds-from-a-typed-question, legal-review-column.add-from-chat, legal-review-column.add-first-columns-from-the-request]
 cases: []
 states: []
 status: decided

@@ -15,7 +15,7 @@ The seven answer types a column of a review table can have, stored on the column
 filter conditions its column takes (kind.legal-review-filter-condition) and how a sort compares it
 (legal-review-view.sort.r.empty-answers-go-last-and-how-each-type-compares). It is picked on the column card
 and in the Add columns dialog, or by Clavia, when the column is made (legal-review-column.add,
-legal-review-column.add-several, legal-review-column.add-first-columns, legal-review-column.add-from-chat,
+legal-review-column.add-several, legal-review-column.add-first-columns-from-the-request, legal-review-column.add-first-columns-from-the-card, legal-review-column.add-from-chat,
 legal-review-column.offer-from-a-question, legal-review-column.add-from-templates, legal-review-column.preview),
 copied by legal-review-table.duplicate, and changed by legal-review-column.edit and
 legal-review-column.preview-again, a change of type being a re-run of the column.

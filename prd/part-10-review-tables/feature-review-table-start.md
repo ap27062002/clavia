@@ -43,8 +43,8 @@ When I have a question to ask of many contracts, I want to say what I need, on H
 | feat.review-table-start.step.send-from-the-create-page | send the Create page's words and chips | screen.review-create-page.send | legal-review-chat.send-from-the-create-page |
 | feat.review-table-start.step.send-documents | send documents on Home, with or without words | screen.composer.send | legal-review-table.start-from-sent-documents |
 | feat.review-table-start.step.search | ask on Home for documents across the Repository | screen.composer.send | legal-review-chat.ask-for-documents |
-| feat.review-table-start.step.use-these-documents | answer Use these documents on the card | screen.question-card.option | legal-review-table.start-from-a-search |
-| feat.review-table-start.step.pick-a-first-column | pick a suggested column on What should I look for in these documents? | screen.question-card.option | legal-review-column.add-first-columns |
+| feat.review-table-start.step.use-these-documents | answer Use these documents on the card | screen.question-card.option | legal-review-table.start-from-found-documents |
+| feat.review-table-start.step.pick-a-first-column | pick a suggested column on What should I look for in these documents? | screen.question-card.option | legal-review-column.add-first-columns-from-the-card |
 | feat.review-table-start.step.ask-one-document | ask on Home about one counterparty's agreement | screen.composer.send | legal-review-chat.answer-on-home |
 
 ## 4. Work with no screen

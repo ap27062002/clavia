@@ -94,7 +94,7 @@ sources:
 ```
 
 A month with no year is read as the next such month (March asked in November 2026 is March 2027), as the request's
-example shows; the windows Clavia reads are legal-review-table.start-from-a-search's.
+example shows; the windows Clavia reads are legal-review-table.search-for-documents's.
 
 #### legal-review-chat.answer-dates-and-order.r.window-chat-searched-renew-window-all · The window the chat searched: all, split by renewing and ending, sorted by notice deadline
 **When** a person asks which renew in the window the chat searched ("which renew in that window?"), **the system shall** reply with legal-review-chat.answer-dates-and-order.t.all-in-that-window, counting those that renew automatically and those that simply end, sort the asker's view by Notice deadline, soonest first, and offer Undo.

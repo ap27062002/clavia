@@ -29,7 +29,7 @@ Every way of New Review Table ends on the Create page: an ask box with chips abo
 template, documents from the Repository, files added). Send is on once there is text or a chip. Send opens a new chat
 with the person's words as its first message, or words made for them when there are chips only, and starts the table
 start that fits: documents sent (legal-review-table.start-from-sent-documents), a search when there are words only
-(legal-review-table.start-from-a-search), or a template (legal-review-table.start-from-a-template). Leaving the page
+(legal-review-table.search-for-documents), or a template (legal-review-table.start-from-a-template). Leaving the page
 keeps what was typed as a draft for that person. Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -54,7 +54,7 @@ sources:
 ```
 
 #### legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types · The Create page refuses a file that is not PDF, DOC or DOCX
-**If** a person adds a file that is not PDF, DOC or DOCX to the Create page's ask box (from its + menu, Upload files, SharePoint or Google Drive, or by dragging it onto the box), **then the system shall** refuse that file before it is uploaded, show no chip for it and say legal-review-row.add.t.only-pdf-doc-and-docx; the PDF, DOC and DOCX files of the same pick or drop are added as chips.
+**If** a person adds a file that is not PDF, DOC or DOCX to the Create page's ask box (from its + menu, Upload files, SharePoint or Google Drive, or by dragging it onto the box), **then the system shall** refuse that file before it is uploaded, show no chip for it and say legal-review-row.add-from-the-computer.t.only-pdf-doc-and-docx; the PDF, DOC and DOCX files of the same pick or drop are added as chips.
 
 ```rule
 id: legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types
@@ -74,7 +74,7 @@ sources:
 
 This is the plan check's choice (Q3): Home's box takes any type and leaves other files out of the table
 (legal-review-table.start-from-sent-documents.r.only-pdf-doc-and-docx-become-rows), but the Create page
-refuses them, as the table's Add files does (legal-review-row.add.r.pdf-doc-docx-only-anything-else).
+refuses them, as the table's Add files does (legal-review-row.add-from-the-computer.r.pdf-doc-docx-only-anything-else).
 
 #### legal-review-chat.send-from-the-create-page.r.send-is-on-with-text-or-a-chip · Send is on once there is text or a chip
 **While** the ask box on the Create page has no text other than spaces and no chip, **the system shall** keep Send (screen.review-create-page.send) off; it turns on once there is text or a chip.
@@ -115,7 +115,7 @@ sources:
 ```
 
 #### legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat · Which table start the send begins
-**When** the new chat's first message is sent, **the system shall** start the table start that fits what was sent: documents added, in the words or as chips, start legal-review-table.start-from-sent-documents (Start in chat with documents, and Start from the Repository, whose chosen documents become the rows); words only start legal-review-table.start-from-a-search, which searches the Repository and asks with its card; a template chip, or a template named in the words ("use my NDA renewal template"), starts legal-review-table.start-from-a-template, whose columns come first; a template with documents does both, the template's columns first.
+**When** the new chat's first message is sent, **the system shall** start the table start that fits what was sent: documents added, in the words or as chips, start legal-review-table.start-from-sent-documents (Start in chat with documents, and Start from the Repository, whose chosen documents become the rows); words only start legal-review-table.search-for-documents, which searches the Repository and asks with its card; a template chip, or a template named in the words ("use my NDA renewal template"), starts legal-review-table.start-from-a-template, whose columns come first; a template with documents does both, the template's columns first.
 
 ```rule
 id: legal-review-chat.send-from-the-create-page.r.send-opens-a-new-chat
@@ -197,7 +197,7 @@ given:
   - no chip is on the Create page
 when: Grace types "all our DPAs" and presses Send
 then:
-  - Clavia searches the Repository and asks Put these documents in a review table? before any table is made (legal-review-table.start-from-a-search)
+  - Clavia searches the Repository and asks Put these documents in a review table? before any table is made (legal-review-table.search-for-documents)
   - read back: the new chat's first message is all our DPAs
 proof: none
 ```

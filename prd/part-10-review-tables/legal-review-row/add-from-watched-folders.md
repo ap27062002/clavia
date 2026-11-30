@@ -53,8 +53,8 @@ sources:
 ```
 
 The new rows start with no assignee and their answers Not yet verified
-(legal-review-row.add.r.new-rows-start-not-yet-verified); the messages are those of any add
-(legal-review-row.add.t.added-n-documents, legal-review-row.add.t.rows-added-and-read). The changed-file
+(legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified); the messages are those of any add
+(legal-review-row.add-as-rows.t.added-n-documents, legal-review-row.add-as-rows.t.rows-added-and-read). The changed-file
 count is left as it is.
 
 #### legal-review-row.add-from-watched-folders.r.only-who-may-add-documents-sees-the-bar · Only the owner, Edit and Legal Admins add the new files
@@ -198,7 +198,7 @@ proof: none
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-review-row.add-from-watched-folders~legal-review-row.s.assigned | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add.r.new-rows-start-not-yet-verified | decided | see legal-review-row.add.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-watched-folders~legal-review-row.s.assigned | legal-review-row.s.assigned | keep | assigned rows stay their people's; the new rows are nobody's until assigned | legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified | decided | see legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -219,7 +219,7 @@ proof: none
 | legal-review-row.add-from-watched-folders.k.numeric-range | numeric-range | legal-review-table.r.at-most-10000-documents |
 | legal-review-row.add-from-watched-folders.k.deleted-link | deleted-link | legal-review-row.add-from-watched-folders.r.a-new-file-gone-is-left-out |
 | legal-review-row.add-from-watched-folders.k.read-cap | read-cap | legal-review-table.r.at-most-10000-documents |
-| legal-review-row.add-from-watched-folders.k.lands-where | lands-where | legal-review-row.add.r.documents-become-rows-end-table |
+| legal-review-row.add-from-watched-folders.k.lands-where | lands-where | legal-review-row.add-as-rows.r.documents-become-rows-end-table |
 | legal-review-row.add-from-watched-folders.k.lost-answer | lost-answer | legal-review-row.add-from-watched-folders.r.two-presses-add-each-file-once |
 
 ## 7. Screen text that must match

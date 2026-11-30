@@ -498,7 +498,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Sum up what stands out after the first columns, or a large reading, are read](part-10-review-tables/legal-review-chat/sum-up-after-reading.md) | legal-review-chat.sum-up-after-reading | action | draft | 2 | 0 | 1 |
 | [Summarise a document or compare documents beside a table](part-10-review-tables/legal-review-chat/summarise-and-compare.md) | legal-review-chat.summarise-and-compare | action | draft | 3 | 0 | 0 |
 | [Review table column (a question)](part-10-review-tables/legal-review-column/00-about.md) | legal-review-column | thing | draft | 8 | 0 | 2 |
-| [Add a new table's first columns, from the request or the question card](part-10-review-tables/legal-review-column/add-first-columns.md) | legal-review-column.add-first-columns | action | draft | 17 | 1 | 3 |
+| [Ask for a new table's first columns with the question card](part-10-review-tables/legal-review-column/add-first-columns-from-the-card.md) | legal-review-column.add-first-columns-from-the-card | action | draft | 11 | 1 | 3 |
+| [Add a new table's first columns when the request says what to find](part-10-review-tables/legal-review-column/add-first-columns-from-the-request.md) | legal-review-column.add-first-columns-from-the-request | action | draft | 6 | 0 | 0 |
+| [Add a new table's first columns, from the request or the question card](part-10-review-tables/legal-review-column/add-first-columns.md) | legal-review-column.add-first-columns | action | removed | 0 | 0 | 0 |
 | [Add columns asked for by name in the table's chat](part-10-review-tables/legal-review-column/add-from-chat.md) | legal-review-column.add-from-chat | action | draft | 6 | 0 | 0 |
 | [Add a review-table template's columns to a table](part-10-review-tables/legal-review-column/add-from-templates.md) | legal-review-column.add-from-templates | action | draft | 5 | 0 | 4 |
 | [Add several columns at once from the Add columns dialog](part-10-review-tables/legal-review-column/add-several.md) | legal-review-column.add-several | action | draft | 6 | 0 | 2 |
@@ -535,10 +537,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Stop a reading of a review table, keeping what was read](part-10-review-tables/legal-review-reading/stop.md) | legal-review-reading.stop | action | draft | 5 | 2 | 2 |
 | [Update a review table with the new versions of changed files in its watched folders](part-10-review-tables/legal-review-reading/update-changed-files.md) | legal-review-reading.update-changed-files | action | draft | 5 | 1 | 3 |
 | [Review table row (a document)](part-10-review-tables/legal-review-row/00-about.md) | legal-review-row | thing | draft | 14 | 0 | 5 |
+| [Make rows of the documents added to a review table, and read them](part-10-review-tables/legal-review-row/add-as-rows.md) | legal-review-row.add-as-rows | action | draft | 14 | 1 | 1 |
 | [Add files or a folder to a review table from SharePoint or Google Drive](part-10-review-tables/legal-review-row/add-from-a-folder-service.md) | legal-review-row.add-from-a-folder-service | action | draft | 8 | 3 | 4 |
 | [Add documents to a review table by asking Clavia in its chat](part-10-review-tables/legal-review-row/add-from-chat.md) | legal-review-row.add-from-chat | action | draft | 8 | 2 | 1 |
+| [Pick or drop files from the computer to add to a review table](part-10-review-tables/legal-review-row/add-from-the-computer.md) | legal-review-row.add-from-the-computer | action | draft | 5 | 1 | 1 |
+| [Tick signed documents in Add from Repository to add to a review table](part-10-review-tables/legal-review-row/add-from-the-repository.md) | legal-review-row.add-from-the-repository | action | draft | 6 | 1 | 1 |
 | [Add the new files of a table's watched folders, and read them](part-10-review-tables/legal-review-row/add-from-watched-folders.md) | legal-review-row.add-from-watched-folders | action | draft | 4 | 2 | 2 |
-| [Add documents to a review table from the computer or the Repository](part-10-review-tables/legal-review-row/add.md) | legal-review-row.add | action | draft | 25 | 3 | 3 |
+| [Add documents to a review table from the computer or the Repository](part-10-review-tables/legal-review-row/add.md) | legal-review-row.add | action | removed | 0 | 0 | 0 |
 | [Assign or unassign review table rows by asking Clavia in its chat](part-10-review-tables/legal-review-row/assign-from-chat.md) | legal-review-row.assign-from-chat | action | draft | 6 | 1 | 1 |
 | [Assign review table rows to a person to review](part-10-review-tables/legal-review-row/assign.md) | legal-review-row.assign | action | draft | 13 | 3 | 3 |
 | [Remove documents from a review table by asking Clavia in its chat](part-10-review-tables/legal-review-row/remove-from-chat.md) | legal-review-row.remove-from-chat | action | draft | 4 | 2 | 1 |
@@ -554,9 +559,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Export a review table to Excel, CSV or a PDF report](part-10-review-tables/legal-review-table/export.md) | legal-review-table.export | action | draft | 11 | 0 | 2 |
 | [Rename a review table](part-10-review-tables/legal-review-table/rename.md) | legal-review-table.rename | action | draft | 4 | 0 | 2 |
 | [Restore an archived review table](part-10-review-tables/legal-review-table/restore.md) | legal-review-table.restore | action | draft | 3 | 0 | 0 |
+| [Read words as a Repository search and say what is found](part-10-review-tables/legal-review-table/search-for-documents.md) | legal-review-table.search-for-documents | action | draft | 11 | 0 | 1 |
 | [Share a review table and set who may do what](part-10-review-tables/legal-review-table/share.md) | legal-review-table.share | action | draft | 11 | 0 | 4 |
-| [Search the Repository and put what is found in a review table](part-10-review-tables/legal-review-table/start-from-a-search.md) | legal-review-table.start-from-a-search | action | draft | 16 | 0 | 2 |
+| [Search the Repository and put what is found in a review table](part-10-review-tables/legal-review-table/start-from-a-search.md) | legal-review-table.start-from-a-search | action | removed | 0 | 0 | 0 |
 | [Start a review table from one or more templates](part-10-review-tables/legal-review-table/start-from-a-template.md) | legal-review-table.start-from-a-template | action | draft | 4 | 1 | 1 |
+| [Put the documents a search found in a review table, from the question card](part-10-review-tables/legal-review-table/start-from-found-documents.md) | legal-review-table.start-from-found-documents | action | draft | 5 | 0 | 1 |
 | [Make a review table from documents sent in the chat](part-10-review-tables/legal-review-table/start-from-sent-documents.md) | legal-review-table.start-from-sent-documents | action | draft | 9 | 1 | 4 |
 | [Tell the people newly added to a review table](part-10-review-tables/legal-review-table/tell-new-people.md) | legal-review-table.tell-new-people | action | draft | 3 | 0 | 2 |
 | [Review table template](part-10-review-tables/legal-review-template/00-about.md) | legal-review-template | thing | draft | 6 | 0 | 1 |

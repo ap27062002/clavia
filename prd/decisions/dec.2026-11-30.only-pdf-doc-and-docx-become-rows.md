@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-30
 answers: []
-changes: [legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types, legal-review-table.start-from-sent-documents.r.only-pdf-doc-and-docx-become-rows, legal-review-row.upload-a-better-copy.r.another-type-is-refused, legal-review-row.add.r.only-pdf-doc-and-docx, feat.review-table-start.scope.documents-sent, feat.review-table-documents.scope.file-types-and-scans, legal-review-table.start-from-sent-documents.t.files-left-out, legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new, legal-review-table.start-from-sent-documents.t.added-n-documents-to]
+changes: [legal-review-chat.send-from-the-create-page.r.the-create-page-refuses-other-types, legal-review-table.start-from-sent-documents.r.only-pdf-doc-and-docx-become-rows, legal-review-row.upload-a-better-copy.r.another-type-is-refused, legal-review-row.add-as-rows.r.only-pdf-doc-and-docx, feat.review-table-start.scope.documents-sent, feat.review-table-documents.scope.file-types-and-scans, legal-review-table.start-from-sent-documents.t.files-left-out, legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new, legal-review-table.start-from-sent-documents.t.added-n-documents-to]
 may_change_if: review tables read other file types
 ```
 

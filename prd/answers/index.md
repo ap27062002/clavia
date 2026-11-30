@@ -133,6 +133,8 @@ Thing page: [part-10-review-tables/legal-review-column/00-about.md](../part-10-r
 
 - [Add one column with + Add column, and read every document for it](legal-review-column-add.md) (`legal-review-column.add`)
 - [Add a new table's first columns, from the request or the question card](legal-review-column-add-first-columns.md) (`legal-review-column.add-first-columns`)
+- [Ask for a new table's first columns with the question card](legal-review-column-add-first-columns-from-the-card.md) (`legal-review-column.add-first-columns-from-the-card`)
+- [Add a new table's first columns when the request says what to find](legal-review-column-add-first-columns-from-the-request.md) (`legal-review-column.add-first-columns-from-the-request`)
 - [Add columns asked for by name in the table's chat](legal-review-column-add-from-chat.md) (`legal-review-column.add-from-chat`)
 - [Add a review-table template's columns to a table](legal-review-column-add-from-templates.md) (`legal-review-column.add-from-templates`)
 - [Add several columns at once from the Add columns dialog](legal-review-column-add-several.md) (`legal-review-column.add-several`)
@@ -185,8 +187,11 @@ Thing page: [part-10-review-tables/legal-review-reading/00-about.md](../part-10-
 Thing page: [part-10-review-tables/legal-review-row/00-about.md](../part-10-review-tables/legal-review-row/00-about.md)
 
 - [Add documents to a review table from the computer or the Repository](legal-review-row-add.md) (`legal-review-row.add`)
+- [Make rows of the documents added to a review table, and read them](legal-review-row-add-as-rows.md) (`legal-review-row.add-as-rows`)
 - [Add files or a folder to a review table from SharePoint or Google Drive](legal-review-row-add-from-a-folder-service.md) (`legal-review-row.add-from-a-folder-service`)
 - [Add documents to a review table by asking Clavia in its chat](legal-review-row-add-from-chat.md) (`legal-review-row.add-from-chat`)
+- [Pick or drop files from the computer to add to a review table](legal-review-row-add-from-the-computer.md) (`legal-review-row.add-from-the-computer`)
+- [Tick signed documents in Add from Repository to add to a review table](legal-review-row-add-from-the-repository.md) (`legal-review-row.add-from-the-repository`)
 - [Add the new files of a table's watched folders, and read them](legal-review-row-add-from-watched-folders.md) (`legal-review-row.add-from-watched-folders`)
 - [Assign review table rows to a person to review](legal-review-row-assign.md) (`legal-review-row.assign`)
 - [Assign or unassign review table rows by asking Clavia in its chat](legal-review-row-assign-from-chat.md) (`legal-review-row.assign-from-chat`)
@@ -207,9 +212,11 @@ Thing page: [part-10-review-tables/legal-review-table/00-about.md](../part-10-re
 - [Export a review table to Excel, CSV or a PDF report](legal-review-table-export.md) (`legal-review-table.export`)
 - [Rename a review table](legal-review-table-rename.md) (`legal-review-table.rename`)
 - [Restore an archived review table](legal-review-table-restore.md) (`legal-review-table.restore`)
+- [Read words as a Repository search and say what is found](legal-review-table-search-for-documents.md) (`legal-review-table.search-for-documents`)
 - [Share a review table and set who may do what](legal-review-table-share.md) (`legal-review-table.share`)
 - [Search the Repository and put what is found in a review table](legal-review-table-start-from-a-search.md) (`legal-review-table.start-from-a-search`)
 - [Start a review table from one or more templates](legal-review-table-start-from-a-template.md) (`legal-review-table.start-from-a-template`)
+- [Put the documents a search found in a review table, from the question card](legal-review-table-start-from-found-documents.md) (`legal-review-table.start-from-found-documents`)
 - [Make a review table from documents sent in the chat](legal-review-table-start-from-sent-documents.md) (`legal-review-table.start-from-sent-documents`)
 - [Tell the people newly added to a review table](legal-review-table-tell-new-people.md) (`legal-review-table.tell-new-people`)
 

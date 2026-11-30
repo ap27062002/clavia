@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-30
 answers: []
-changes: [legal-review-row.add.r.files-stay-in-the-table-only, feat.review-table-documents.scope.after-picking]
+changes: [legal-review-row.add-from-the-computer.r.files-stay-in-the-table-only, feat.review-table-documents.scope.after-picking]
 may_change_if: the Vault or Save to Repository is built
 ```
 

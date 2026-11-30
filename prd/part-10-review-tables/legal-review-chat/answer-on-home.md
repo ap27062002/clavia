@@ -28,7 +28,7 @@ old_ids: []
 On Home a Legal person asks about one document or one counterparty's documents, or asks for a summary, a comparison
 or an explanation of one or a few named counterparties (rows 5 and 6 of kind.review-home-message). Clavia answers in
 the chat from those Repository documents, each fact with its clause, and makes no table and no column. A question
-across documents of more than one family is a search instead (legal-review-table.start-from-a-search). The reply is
+across documents of more than one family is a search instead (legal-review-table.search-for-documents). The reply is
 part-1's message (chat-thread.ask); this page writes nothing of its own. Nothing of it is built (`ours: no-code-yet`).
 
 ## 2. Rules
@@ -133,7 +133,7 @@ sources:
 ```
 
 #### legal-review-chat.answer-on-home.r.several-documents-question-across-more-family · A question across more than one family is a search, not an answer here
-**If** a question on Home goes across several documents of more than one counterparty family, **then the system shall** not answer it here, and treat it as a search across documents (row 9 of kind.review-home-message, legal-review-table.start-from-a-search).
+**If** a question on Home goes across several documents of more than one counterparty family, **then the system shall** not answer it here, and treat it as a search across documents (row 9 of kind.review-home-message, legal-review-table.search-for-documents).
 
 ```rule
 id: legal-review-chat.answer-on-home.r.several-documents-question-across-more-family
@@ -202,7 +202,7 @@ given:
   - the Repository holds 40 signed NDAs with 33 counterparties
 when: Grace sends "which NDAs let the other side assign?"
 then:
-  - it is not answered as a one-document answer; Clavia searches and asks Put these documents in a review table? (legal-review-table.start-from-a-search)
+  - it is not answered as a one-document answer; Clavia searches and asks Put these documents in a review table? (legal-review-table.search-for-documents)
 proof: none
 ```
 

@@ -423,7 +423,7 @@ sources:
 ```
 
 #### conv.review-table-chat.r.the-chat-says-the-limits-and-never-hangs · The chat says the limits in its own words
-**The system shall** have the chat say the table's limits (A2.10) in its own words, not the screen's: at 100 columns, This table already has 100 columns, the most it can have. Remove one first, then ask again. (legal-review-column.add-from-chat), and over 10,000 documents found, the words of legal-review-table.start-from-a-search.
+**The system shall** have the chat say the table's limits (A2.10) in its own words, not the screen's: at 100 columns, This table already has 100 columns, the most it can have. Remove one first, then ask again. (legal-review-column.add-from-chat), and over 10,000 documents found, the words of legal-review-table.search-for-documents.
 
 ```rule
 id: conv.review-table-chat.r.the-chat-says-the-limits-and-never-hangs
@@ -657,7 +657,7 @@ sources:
 ```
 
 #### conv.review-table-chat.r.a-new-search-beside-a-table · A new search beside a table is a new review request
-**When** a message beside a table asks for documents by a search's words (a type, counterparties, a date window, a clause topic or "all our contracts", as on Home) rather than about the table's own documents, **the system shall** take it before row 12 as a new review request: search the Repository as on Home (legal-review-table.start-from-a-search) and ask the card of legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new; a question about the documents already in the table stays row 12.
+**When** a message beside a table asks for documents by a search's words (a type, counterparties, a date window, a clause topic or "all our contracts", as on Home) rather than about the table's own documents, **the system shall** take it before row 12 as a new review request: search the Repository as on Home (legal-review-table.search-for-documents) and ask the card of legal-review-table.start-from-sent-documents.r.in-a-chat-with-a-table-the-card-asks-add-or-new; a question about the documents already in the table stays row 12.
 
 ```rule
 id: conv.review-table-chat.r.a-new-search-beside-a-table

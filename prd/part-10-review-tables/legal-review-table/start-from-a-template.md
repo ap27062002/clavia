@@ -30,7 +30,7 @@ Start from a template), or names one in their words ("use my NDA renewal templat
 template is a chip on the Create page; Send opens a new chat (legal-review-chat.send-from-the-create-page)
 and Clavia makes the table: the templates' columns and instructions first, read for every document
 (legal-review-column.add-from-templates), then the request's own topics without repeating a column
-(legal-review-column.add-first-columns). With no documents yet, Clavia asks for them first. The table is
+(legal-review-column.add-first-columns-from-the-request). With no documents yet, Clavia asks for them first. The table is
 made, owned and opened as any start makes it
 (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens). Nothing of
 it is built (`ours: no-code-yet`).
@@ -58,7 +58,7 @@ A chip's × takes its template off before Send (legal-review-chat.send-from-the-
 only the templates still chipped at Send are used.
 
 #### legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first · The templates' columns come first, then the request's own
-**When** a table is made from a start that names templates, **the system shall** add the templates' columns and instructions first and read them for every document (legal-review-column.add-from-templates), record the templates as used (legal-review-table.f.templates-used), then add the request's own topics after them without repeating a column that is already there (legal-review-column.add-first-columns); the table is owned, Active and restricted as any start makes it (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens).
+**When** a table is made from a start that names templates, **the system shall** add the templates' columns and instructions first and read them for every document (legal-review-column.add-from-templates), record the templates as used (legal-review-table.f.templates-used), then add the request's own topics after them without repeating a column that is already there (legal-review-column.add-first-columns-from-the-request); the table is owned, Active and restricted as any start makes it (legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens).
 
 ```rule
 id: legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first

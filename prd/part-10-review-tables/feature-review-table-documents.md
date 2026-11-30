@@ -36,9 +36,9 @@ When the contracts I need are on my computer, in the Repository or in a SharePoi
 | id | step | screen control | action |
 |---|---|---|---|
 | feat.review-table-documents.step.open-add-files | open Add files | screen.review-table.add-files | n/a: it opens the Add files menu |
-| feat.review-table-documents.step.upload | upload files from the computer | screen.review-add-files-menu.upload-files | legal-review-row.add |
-| feat.review-table-documents.step.drop | drag files onto the table | screen.review-table.drop-files | legal-review-row.add |
-| feat.review-table-documents.step.from-the-repository | tick documents in Add from Repository and add them | screen.review-repository-picker.add | legal-review-row.add |
+| feat.review-table-documents.step.upload | upload files from the computer | screen.review-add-files-menu.upload-files | legal-review-row.add-from-the-computer |
+| feat.review-table-documents.step.drop | drag files onto the table | screen.review-table.drop-files | legal-review-row.add-from-the-computer |
+| feat.review-table-documents.step.from-the-repository | tick documents in Add from Repository and add them | screen.review-repository-picker.add | legal-review-row.add-from-the-repository |
 | feat.review-table-documents.step.from-google-drive | pick a Google Drive folder | screen.review-add-files-menu.google-drive | legal-review-row.add-from-a-folder-service |
 | feat.review-table-documents.step.from-sharepoint | pick SharePoint files | screen.review-add-files-menu.sharepoint | legal-review-row.add-from-a-folder-service |
 | feat.review-table-documents.step.add-new-files | press Add and read them on the watched-folder bar | screen.review-table.watched-bar-add | legal-review-row.add-from-watched-folders |

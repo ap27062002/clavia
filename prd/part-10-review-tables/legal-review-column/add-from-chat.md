@@ -30,7 +30,7 @@ cap and termination for convenience" adds those columns at once and reads every 
 no card and no preview, since they were asked for by name; a suggestion under a reply that would add a
 column does the same (chat-turn.press-a-suggestion, legal-review-chat.offer-suggestions). Names map to
 the columns of kinds-review-column-topic; anything else becomes one Free text column named as typed. A
-column the table already has is used, not added again (legal-review-column.add-first-columns.r.a-column-already-in-the-table-is-used).
+column the table already has is used, not added again (legal-review-column.add-first-columns-from-the-request.r.a-column-already-in-the-table-is-used).
 What Clavia may do here follows the asker's role
 (conv.review-table-chat.r.beside-table-clavia-acts-asker-role). A typed question that needs a column the
 table lacks goes through the offer card instead (legal-review-column.offer-from-a-question). Nothing of
@@ -97,12 +97,12 @@ sources:
 ```
 
 #### legal-review-column.add-from-chat.r.already-there-goes-to-the-column · A column already there is not added again
-**If** the column asked for is already in the table, by its name or its prompt (legal-review-column.add-first-columns.r.a-column-already-in-the-table-is-used), **then the system shall** add nothing and say legal-review-column.add-from-chat.t.already-in-the-table, with **Go to the column**, which moves the table to it.
+**If** the column asked for is already in the table, by its name or its prompt (legal-review-column.add-first-columns-from-the-request.r.a-column-already-in-the-table-is-used), **then the system shall** add nothing and say legal-review-column.add-from-chat.t.already-in-the-table, with **Go to the column**, which moves the table to it.
 
 ```rule
 id: legal-review-column.add-from-chat.r.already-there-goes-to-the-column
 ears: unwanted
-uses: [legal-review-column.add-first-columns.r.a-column-already-in-the-table-is-used, legal-review-column.add-from-chat.t.already-in-the-table]
+uses: [legal-review-column.add-first-columns-from-the-request.r.a-column-already-in-the-table-is-used, legal-review-column.add-from-chat.t.already-in-the-table]
 cases: [bad-input]
 states: []
 level: edge

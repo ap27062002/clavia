@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 467. Full grid (every action x every link of its thing, in or out): 2424 pairs, 2063 not answered anywhere. The full grid is only counted.
+Required pairs: 473. Full grid (every action x every link of its thing, in or out): 2487 pairs, 2121 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -182,10 +182,14 @@ Required pairs: 467. Full grid (every action x every link of its thing, in or ou
 | legal-review-answer.read | legal-review-answer.l.row | touches | keep legal-review-answer.read.r.a-reading-writes-one-answer-per-cell |
 | legal-review-chat.open-a-table | canvas.l.review-table | touches | keep legal-review-chat.open-a-table.r.chat-can-hold-several-tables-made |
 | legal-review-chat.open-a-table | legal-review-chat.l.open-table | touches | keep legal-review-chat.open-a-table.r.table-opens-beside-chat-chat-left |
-| legal-review-column.add-first-columns | legal-review-column.l.mentions | touches | keep legal-review-column.r.column-read-after-columns-mentions-column |
-| legal-review-column.add-first-columns | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
-| legal-review-column.add-first-columns | legal-review-view.l.filter-columns | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
-| legal-review-column.add-first-columns | legal-review-view.l.sort-column | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
+| legal-review-column.add-first-columns-from-the-card | legal-review-column.l.mentions | touches | keep legal-review-column.r.column-read-after-columns-mentions-column |
+| legal-review-column.add-first-columns-from-the-card | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
+| legal-review-column.add-first-columns-from-the-card | legal-review-view.l.filter-columns | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
+| legal-review-column.add-first-columns-from-the-card | legal-review-view.l.sort-column | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
+| legal-review-column.add-first-columns-from-the-request | legal-review-column.l.mentions | touches | keep legal-review-column.r.column-read-after-columns-mentions-column |
+| legal-review-column.add-first-columns-from-the-request | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
+| legal-review-column.add-first-columns-from-the-request | legal-review-view.l.filter-columns | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
+| legal-review-column.add-first-columns-from-the-request | legal-review-view.l.sort-column | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
 | legal-review-column.add-from-chat | legal-review-column.l.mentions | touches | keep legal-review-column.add-from-chat.r.column-clavia-makes-depends-others-deadline |
 | legal-review-column.add-from-chat | legal-review-reading.l.columns | touches | keep legal-review-reading.start.r.one-reading-at-a-time-per-table |
 | legal-review-column.add-from-chat | legal-review-view.l.filter-columns | touches | keep legal-review-view.r.settings-kept-per-person-per-table |
@@ -261,23 +265,24 @@ Required pairs: 467. Full grid (every action x every link of its thing, in or ou
 | legal-review-reading.update-changed-files | legal-review-reading.l.rows | touches | keep legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun |
 | legal-review-reading.update-changed-files | legal-review-reading.l.started-by | touches | keep legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun |
 | legal-review-reading.update-changed-files | legal-review-reading.l.table | touches | keep legal-review-reading.update-changed-files.r.reads-the-changed-files-again-as-a-rerun |
-| legal-review-row.add-from-a-folder-service | legal-review-reading.l.rows | touches | keep legal-review-row.add.r.every-existing-column-read-new-rows |
+| legal-review-row.add-as-rows | legal-review-reading.l.rows | touches | keep legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
+| legal-review-row.add-as-rows | legal-review-row.l.added-by | touches | keep legal-review-row.add-as-rows.r.documents-become-rows-end-table |
+| legal-review-row.add-as-rows | legal-review-row.l.repository-document | touches | keep legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open |
+| legal-review-row.add-as-rows | legal-review-row.l.table | touches | keep legal-review-row.add-as-rows.r.documents-become-rows-end-table |
+| legal-review-row.add-from-a-folder-service | legal-review-reading.l.rows | touches | keep legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
 | legal-review-row.add-from-a-folder-service | legal-review-row.l.added-by | touches | keep legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker |
 | legal-review-row.add-from-a-folder-service | legal-review-row.l.table | touches | keep legal-review-row.add-from-a-folder-service.r.picks-through-the-providers-own-picker |
 | legal-review-row.add-from-a-folder-service | legal-review-row.l.watched-folder | touches | keep legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
 | legal-review-row.add-from-a-folder-service | legal-review-watched-folder.l.table | touches | keep legal-review-row.add-from-a-folder-service.r.a-folder-adds-every-pdf-doc-and-docx-and-is-watched |
-| legal-review-row.add-from-chat | legal-review-reading.l.rows | touches | keep legal-review-row.add.r.every-existing-column-read-new-rows |
+| legal-review-row.add-from-chat | legal-review-reading.l.rows | touches | keep legal-review-row.add-as-rows.r.every-existing-column-read-new-rows |
 | legal-review-row.add-from-chat | legal-review-row.l.added-by | touches | keep legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-chat | legal-review-row.l.repository-document | touches | keep legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
 | legal-review-row.add-from-chat | legal-review-row.l.table | touches | keep legal-review-row.add-from-chat.r.add-n-documents-adds-them-and-reads-them |
+| legal-review-row.add-from-the-repository | legal-review-row.l.repository-document | touches | keep legal-review-row.add-from-the-repository.r.the-picker-lists-only-what-the-person-may-open |
 | legal-review-row.add-from-watched-folders | legal-review-reading.l.rows | touches | keep legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 | legal-review-row.add-from-watched-folders | legal-review-row.l.added-by | touches | keep legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 | legal-review-row.add-from-watched-folders | legal-review-row.l.table | touches | keep legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
 | legal-review-row.add-from-watched-folders | legal-review-row.l.watched-folder | touches | keep legal-review-row.add-from-watched-folders.r.adds-the-new-files-and-reads-every-column |
-| legal-review-row.add | legal-review-reading.l.rows | touches | keep legal-review-row.add.r.every-existing-column-read-new-rows |
-| legal-review-row.add | legal-review-row.l.added-by | touches | keep legal-review-row.add.r.documents-become-rows-end-table |
-| legal-review-row.add | legal-review-row.l.repository-document | touches | keep legal-review-row.add.r.the-picker-lists-only-what-the-person-may-open |
-| legal-review-row.add | legal-review-row.l.table | touches | keep legal-review-row.add.r.documents-become-rows-end-table |
 | legal-review-row.assign-from-chat | legal-review-reading.l.rows | touches | keep legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does |
 | legal-review-row.assign-from-chat | legal-review-row.l.assignee | touches | keep legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does |
 | legal-review-row.assign | legal-review-reading.l.rows | touches | keep legal-review-row.assign.r.row-assignee-time-can-anyone-table |
@@ -320,9 +325,9 @@ Required pairs: 467. Full grid (every action x every link of its thing, in or ou
 | legal-review-table.share | legal-review-table.l.people | touches | keep legal-review-table.share.r.done-saves-people-roles-and-general-access |
 | legal-review-table.share | legal-review-view.l.filter-people | touches | clear legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
 | legal-review-table.share | legal-review-view.l.person | touches | cascade legal-review-view.r.a-person-who-leaves-the-table-takes-their-view-and-the-filters-naming-them |
-| legal-review-table.start-from-a-search | legal-review-table.l.chat | touches | keep legal-review-table.start-from-a-search.r.use-these-documents-table-made |
 | legal-review-table.start-from-a-template | legal-review-table.l.chat | touches | keep legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first |
 | legal-review-table.start-from-a-template | legal-review-table.l.templates-used | touches | keep legal-review-table.start-from-a-template.r.start-template-templates-columns-added-first |
+| legal-review-table.start-from-found-documents | legal-review-table.l.chat | touches | keep legal-review-table.start-from-found-documents.r.use-these-documents-table-made |
 | legal-review-table.start-from-sent-documents | legal-review-table.l.chat | touches | keep legal-review-table.start-from-sent-documents.r.with-documents-the-table-is-made-and-opens |
 | legal-review-template.create | legal-review-template.l.owner | touches | keep legal-review-template.create.r.who-saves |
 | legal-review-view.change-from-chat | legal-review-view.l.filter-columns | touches | keep legal-review-view.change-from-chat.r.filter-value-show-only-ones-days |
@@ -443,10 +448,10 @@ Required pairs: 467. Full grid (every action x every link of its thing, in or ou
 | legal-repository-document.set-end-date | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
 | legal-repository-document.set-renewal | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
 | legal-repository-document.set-terminated | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
-| legal-review-row.add-from-a-folder-service | legal-review-row.s.assigned | part-way | keep legal-review-row.add.r.new-rows-start-not-yet-verified |
-| legal-review-row.add-from-chat | legal-review-row.s.assigned | part-way | keep legal-review-row.add.r.new-rows-start-not-yet-verified |
-| legal-review-row.add-from-watched-folders | legal-review-row.s.assigned | part-way | keep legal-review-row.add.r.new-rows-start-not-yet-verified |
-| legal-review-row.add | legal-review-row.s.assigned | part-way | keep legal-review-row.add.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-as-rows | legal-review-row.s.assigned | part-way | keep legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-a-folder-service | legal-review-row.s.assigned | part-way | keep legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-chat | legal-review-row.s.assigned | part-way | keep legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
+| legal-review-row.add-from-watched-folders | legal-review-row.s.assigned | part-way | keep legal-review-row.add-as-rows.r.new-rows-start-not-yet-verified |
 | legal-review-row.assign-from-chat | legal-review-row.s.assigned | part-way | clear legal-review-row.assign-from-chat.r.assign-on-the-card-assigns-as-the-menu-does |
 | legal-review-row.assign | legal-review-row.s.assigned | part-way | clear legal-review-row.assign.r.one-assignee-per-row |
 | legal-review-row.remove-from-chat | legal-review-row.s.assigned | part-way | clear legal-review-row.remove-from-chat.r.remove-takes-them-out-with-undo |
@@ -461,9 +466,10 @@ Required pairs: 467. Full grid (every action x every link of its thing, in or ou
 | legal-review-table.export | legal-review-row.s.assigned | part-way | keep legal-review-table.export.r.owner-edit-legal-admins-export-whole |
 | legal-review-table.rename | legal-review-row.s.assigned | part-way | keep n/a: a rename leaves every row and its assignee as they were |
 | legal-review-table.restore | legal-review-row.s.assigned | part-way | keep legal-review-table.restore.r.table-active-again-everyone-gets-role |
+| legal-review-table.search-for-documents | legal-review-row.s.assigned | part-way | keep n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.share | legal-review-row.s.assigned | part-way | clear legal-review-table.share.r.removing-a-review-person-unassigns-their-rows |
-| legal-review-table.start-from-a-search | legal-review-row.s.assigned | part-way | keep n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.start-from-a-template | legal-review-row.s.assigned | part-way | keep n/a: rows are assigned only after the table exists (legal-review-row.assign) |
+| legal-review-table.start-from-found-documents | legal-review-row.s.assigned | part-way | keep n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.start-from-sent-documents | legal-review-row.s.assigned | part-way | keep n/a: rows are assigned only after the table exists (legal-review-row.assign) |
 | legal-review-table.tell-new-people | legal-review-row.s.assigned | part-way | keep n/a: telling people changes no row or assignee |
 | legal-template-version.publish | legal-template.s.open-in-word | part-way | block legal-template-version.publish.r.word-changes-not-yet-back-stay-in-the-draft |

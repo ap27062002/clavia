@@ -7,7 +7,7 @@ title: Open a review table beside its chat, from the list, a link, History, the 
 feature: feat.review-table-screen.scope.opening
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.bot-turn.artifact-card, screen.review-tables-list.row-open, screen.review-tables-list.row-open-item, screen.review-tables-list.row-edit-with-chat, screen.review-tables-list.row-mark-new, screen.review-tables-list.row-mark-changed, screen.review-table.switcher-item, screen.question-card.option, screen.review-toast.open]
-started_by: [legal-review-table.start-from-sent-documents, legal-review-table.start-from-a-search, legal-review-table.start-from-a-template, legal-review-table.duplicate]
+started_by: [legal-review-table.start-from-sent-documents, legal-review-table.start-from-found-documents, legal-review-table.start-from-a-template, legal-review-table.duplicate]
 touches: [legal-review-chat.l.open-table, canvas.l.review-table]
 writes_fields: [legal-review-chat.f.open-table]
 writes_history: []

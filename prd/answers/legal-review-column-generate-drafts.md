@@ -55,7 +55,7 @@ Nothing of it is built (`ours: no-code-yet`).
 - Example legal-review-column.generate-drafts.x.non-solicitation: Given Matt opens Add columns. When he generates from "non-solicitation". Then one Free text column, Non-solicitation, joins the list with a prompt Clavia wrote, such as "Does the agreement stop either party hiring the other's staff? If so, for how long?".
 
 #### legal-review-column.generate-drafts.r.adds-even-when-the-table-has-such-a-column · Generate drafts a column even when the table has one like it
-**When** a draft is like a column the table already has, by name or prompt, **the system shall** still add it to the list tagged Clavia, so the person sees it and decides there; this is the one flow that does not use the table's own column for a topic (legal-review-column.add-first-columns.r.a-column-already-in-the-table-is-used).
+**When** a draft is like a column the table already has, by name or prompt, **the system shall** still add it to the list tagged Clavia, so the person sees it and decides there; this is the one flow that does not use the table's own column for a topic (legal-review-column.add-first-columns-from-the-request.r.a-column-already-in-the-table-is-used).
 - Status: decided.
 - Example legal-review-column.generate-drafts.x.governing-law-is-already-there: Given Supplier renewals already has a Governing law column that Grace added. When Matt generates from "governing law and payment terms". Then Governing law and Payment terms join the list, tagged Clavia; the table's Governing law column is not changed, renamed or removed.
 

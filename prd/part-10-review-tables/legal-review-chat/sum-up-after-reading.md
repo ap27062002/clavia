@@ -34,7 +34,7 @@ is built (`ours: no-code-yet`).
 ## 2. Rules
 
 #### legal-review-chat.sum-up-after-reading.r.after-first-columns-read-after-large · After the first columns, and a large reading: what was set up, then what stands out, as Clavia's readings
-**When** a reading of a table's first columns (legal-review-column.add-first-columns) ends, or a large reading ends, **the system shall** post one message in the table's chat that names the columns set up and how many documents were read, then sums up what stands out, each count taken from the answers and said to be from its readings (From my readings, …), as in legal-review-chat.sum-up-after-reading.x.seven-columns-for-59-agreements and legal-review-chat.sum-up-after-reading.x.three-things-stand-out.
+**When** a reading of a table's first columns (legal-review-column.add-first-columns-from-the-request or legal-review-column.add-first-columns-from-the-card) ends, or a large reading ends, **the system shall** post one message in the table's chat that names the columns set up and how many documents were read, then sums up what stands out, each count taken from the answers and said to be from its readings (From my readings, …), as in legal-review-chat.sum-up-after-reading.x.seven-columns-for-59-agreements and legal-review-chat.sum-up-after-reading.x.three-things-stand-out.
 
 ```rule
 id: legal-review-chat.sum-up-after-reading.r.after-first-columns-read-after-large
