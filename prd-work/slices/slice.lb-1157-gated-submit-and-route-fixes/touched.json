@@ -1,0 +1,1771 @@
+{
+ "slice": "slice.lb-1157-gated-submit-and-route-fixes",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-29T21:22:04Z",
+ "seeds": [
+  "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+  "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+  "legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person",
+  "legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds",
+  "legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days",
+  "legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person",
+  "legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person",
+  "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+  "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+  "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+  "legal-intake-settings.legal-intake-create-request.t.submitted-toast",
+  "legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days",
+  "legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds",
+  "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+  "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+  "legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.a-browser-files-as-the-signed-in-person",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.a-browser-files-as-the-signed-in-person.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.clavia-opens-every-thread",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.clavia-opens-every-thread.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.no-rule-and-no-date-is-due-in-three-working-days",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.no-rule-and-no-date-is-due-in-three-working-days.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.the-count-is-the-documents-the-request-holds",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.the-count-is-the-documents-the-request-holds.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds"
+   ]
+  },
+  {
+   "id": "legal-activity.f.at",
+   "kind": "field",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "legal-activity.f.ev",
+   "kind": "field",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "legal-activity.f.rule",
+   "kind": "field",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "legal-activity.f.what",
+   "kind": "field",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "legal-activity.f.who",
+   "kind": "field",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "legal-intake-settings",
+   "kind": "thing",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "thing of legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+    "thing of legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+    "thing of legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person",
+    "thing of legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds",
+    "thing of legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days",
+    "thing of legal-intake-settings.legal-intake-create-request.t.submitted-toast"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request",
+   "kind": "action",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "action of legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+    "action of legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+    "action of legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person",
+    "action of legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds",
+    "action of legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days",
+    "action of legal-intake-settings.legal-intake-create-request.t.submitted-toast"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
+   "kind": "rule",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.t.submitted-toast",
+   "kind": "screen-text",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.x.a-browser-names-somebody-else",
+   "kind": "example",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.x.a-lawyer-raises-her-own-request",
+   "kind": "example",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.x.a-legal-admin-files-for-a-business-person",
+   "kind": "example",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.x.one-paper-counts-one",
+   "kind": "example",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.x.rules-off-is-due-in-three-working-days",
+   "kind": "example",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request.x.the-thread-opens-with-two-lines",
+   "kind": "example",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.legal-intake-create-request~legal-activity.l.who",
+   "kind": "ripple",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "names legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "legal-request.f.assignee",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  },
+  {
+   "id": "legal-request.f.assignee-name",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  },
+  {
+   "id": "legal-request.f.document-count",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds"
+   ]
+  },
+  {
+   "id": "legal-request.f.due",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days"
+   ]
+  },
+  {
+   "id": "legal-request.f.due-source",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days"
+   ]
+  },
+  {
+   "id": "legal-request.f.submitter",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+    "named by legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person"
+   ]
+  },
+  {
+   "id": "proof.legal-intake-a-browser-naming-somebody-else-files-as-the-signed-in-person",
+   "kind": "proof",
+   "page": "proofs.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person"
+   ]
+  },
+  {
+   "id": "proof.legal-intake-a-lawyer-raises-her-own-request-and-holds-it",
+   "kind": "proof",
+   "page": "proofs.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  },
+  {
+   "id": "proof.legal-intake-a-legal-admin-filing-for-a-business-person-holds-it",
+   "kind": "proof",
+   "page": "proofs.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  },
+  {
+   "id": "proof.legal-intake-a-non-legal-admin-raises-a-request-and-it-is-routed",
+   "kind": "proof",
+   "page": "proofs.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "proof.legal-intake-no-rule-fits-so-everything-else-leaves-it-new-and-unassigned",
+   "kind": "proof",
+   "page": "proofs.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.writes-two-lines"
+   ]
+  },
+  {
+   "id": "proof.legal-intake-the-count-is-the-papers-the-request-holds",
+   "kind": "proof",
+   "page": "proofs.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds"
+   ]
+  },
+  {
+   "id": "proof.legal-intake-with-no-rule-that-fits-a-request-is-due-in-three-working-days",
+   "kind": "proof",
+   "page": "proofs.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days"
+   ]
+  },
+  {
+   "id": "q.legal-intake-settings-create-request-a-legal-member-files-for-somebody-else",
+   "kind": "question",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  },
+  {
+   "id": "q.legal-intake-settings-create-request-legal-raises-its-own",
+   "kind": "question",
+   "page": "part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "why": [
+    "named by legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 31,
+   "highest": 31
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": [
+    "holds legal-intake-settings.legal-intake-create-request",
+    "runs legal-intake-settings.legal-intake-create-request (inventory version 64)",
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b, 6ae307518ca2527ac1dab5bb, 6ae4fdc7b8d22b2196987ba9, 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 64,
+   "highest": 64
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_40.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 40,
+   "highest": 40
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4087922217b4163b707_26.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 51)",
+    "names table legal_intake_settings",
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 51,
+   "highest": 51
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_128.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 128,
+   "highest": 128
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 60)",
+    "names table legal_intake_settings",
+    "names automation 6ae4fdc7b8d22b2196987ba9"
+   ],
+   "version": 60,
+   "highest": 60
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 50)",
+    "names table legal_intake_settings"
+   ],
+   "version": 50,
+   "highest": 50
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_43.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 43)",
+    "names table legal_intake_settings"
+   ],
+   "version": 43,
+   "highest": 43
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_24.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 24)",
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json",
+   "why": [
+    "starts legal-intake-settings.legal-intake-create-request",
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b, 6ae307518ca2527ac1dab5bb"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_38.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 38)",
+    "names table legal_intake_settings"
+   ],
+   "version": 38,
+   "highest": 38
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 26)",
+    "names table legal_intake_settings"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049f4c0e205463f2d4f5_44.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 44,
+   "highest": 44
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 37)",
+    "names table legal_intake_settings",
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 37,
+   "highest": 37
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_22.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 22)"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_14.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 14)",
+    "names table legal_intake_settings"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d01dc9159704c386e3d_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_27.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 27)",
+    "names table legal_intake_settings"
+   ],
+   "version": 27,
+   "highest": 27
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_18.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 18)"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 17)",
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 25)",
+    "names table legal_intake_settings"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_19.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 19)",
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_20.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 20)",
+    "names table legal_intake_settings"
+   ],
+   "version": 20,
+   "highest": 20
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1ad46c683b83e43c3378f_6.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json",
+   "why": [
+    "starts legal-intake-settings.legal-intake-create-request",
+    "called by Legal Intake | Create Request (inventory version 72)"
+   ],
+   "version": 72,
+   "highest": 74
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json",
+   "why": [
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b, 6ae307518ca2527ac1dab5bb"
+   ],
+   "version": 74,
+   "highest": 74
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_17.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 17)",
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 23)"
+   ],
+   "version": 23,
+   "highest": 31
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json",
+   "why": [
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b, 6ae307518ca2527ac1dab5bb"
+   ],
+   "version": 31,
+   "highest": 31
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_0.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 0)",
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_2.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 2)"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_32.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 32)",
+    "names table legal_intake_settings"
+   ],
+   "version": 32,
+   "highest": 32
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": [
+    "called by Legal Intake | Create Request (inventory version 29)",
+    "names table legal_intake_settings",
+    "names automation 6ae4fdc7b8d22b2196987ba9"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_42.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 42)",
+    "names table legal_intake_settings"
+   ],
+   "version": 42,
+   "highest": 42
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_38.json",
+   "why": [
+    "names table legal_intake_settings",
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 38,
+   "highest": 38
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 69)",
+    "names table legal_intake_settings"
+   ],
+   "version": 69,
+   "highest": 69
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 62)",
+    "names table legal_intake_settings"
+   ],
+   "version": 62,
+   "highest": 62
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdca6c50a7193cb0ca5a_14.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_29.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_52.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 52,
+   "highest": 52
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_31.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 31,
+   "highest": 31
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_34.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 34,
+   "highest": 34
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_32.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 32,
+   "highest": 32
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e13687116aed75546c_21.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_33.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 33)",
+    "names table legal_intake_settings"
+   ],
+   "version": 33,
+   "highest": 33
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_28.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 28)",
+    "names table legal_intake_settings"
+   ],
+   "version": 28,
+   "highest": 28
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_18.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 18)",
+    "names table legal_intake_settings"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f6_20.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 20,
+   "highest": 20
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_30.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 30,
+   "highest": 30
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_32.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 32,
+   "highest": 32
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae81b0ba34aee0d4eefa93d_31.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 31)"
+   ],
+   "version": 31,
+   "highest": 31
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_19.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_24.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae915db96b0a2559c467de3_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_19.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 19)",
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb715fa3092015b2aa493a_4.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 4)",
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb73e2056184234463c9aa_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_28.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 28,
+   "highest": 28
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed7e12a3092015b2a682ee_19.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 19)",
+    "names table legal_intake_settings"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed86143cbd706b6910fa8f_21.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aedb32703a4380110785a44_13.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2b44dbee3263b44ea6eed_23.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 23)",
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_49.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 49)",
+    "names table legal_intake_settings"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2f21a5fccb60184f194bb_24.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 24)",
+    "names table legal_intake_settings"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cafff8b9735b89995537_0.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb72b9a14c13dd4fe8cd_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb7bb9a14c13dd4fea65_1.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb80b9a14c13dd4ff2f8_6.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 6)",
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb85b9a14c13dd4ff411_1.json",
+   "why": [
+    "starts legal-intake-settings.legal-intake-create-request",
+    "writes legal_activity, legal_document, legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb8c791dfa57d5bee974_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb94b9a14c13dd4ff9e5_2.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cbaab9a14c13dd5003fc_2.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 2)",
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cbb1b9a14c13dd500680_3.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 3)",
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc4eb9a14c13dd504e60_0.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 3)",
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc9f791dfa57d5bf9bf7_1.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccacb9a14c13dd509086_2.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 2)",
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccbd791dfa57d5bfae9a_1.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccc2b9a14c13dd509f6c_1.json",
+   "why": [
+    "writes legal_document, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccd3b9a14c13dd50b281_3.json",
+   "why": [
+    "writes legal_activity, legal_document, which a seed or called automation reads (inventory version 3)",
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6980a256c981bec39a757_1.json",
+   "why": [
+    "writes legal_activity, legal_document, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_53.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 53,
+   "highest": 53
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_62.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 62,
+   "highest": 62
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_45.json",
+   "why": [
+    "writes legal_repository_document, which a seed or called automation reads (inventory version 45)",
+    "names table legal_intake_settings"
+   ],
+   "version": 45,
+   "highest": 45
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ddf3a78544d06d13b3_41.json",
+   "why": [
+    "writes legal_repository_document, legal_repository_import, which a seed or called automation reads (inventory version 41)",
+    "names table legal_intake_settings"
+   ],
+   "version": 41,
+   "highest": 41
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e72b51f02afcc90e53_39.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 39,
+   "highest": 39
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_79.json",
+   "why": [
+    "called by Legal Intake | Create Request (inventory version 79)",
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b, 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 79,
+   "highest": 79
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_89.json",
+   "why": [
+    "writes legal_repository_document, legal_repository_import, which a seed or called automation reads (inventory version 89)",
+    "names table legal_intake_settings",
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 89,
+   "highest": 89
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_39.json",
+   "why": [
+    "writes legal_repository_document, legal_repository_import, which a seed or called automation reads (inventory version 39)",
+    "names table legal_intake_settings",
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 39,
+   "highest": 39
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86e7c7740815173e5e2c7_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86e8c7740815173e5e6da_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86eea7740815173e602c0_1.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af873796201ab116dd82039_6.json",
+   "why": [
+    "names automation 6ae307518ca2527ac1dab5bb, 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af87f46f26c5b449bb1e845_0.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 0)",
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8805cf26c5b449bb23f13_0.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8a59ef26c5b449bbf156e_14.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 14)",
+    "names table legal_intake_settings"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8d0daefdf627c6509a730_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af991e04f492f67cf96b53c_0.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 0)",
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af9b6f1a8d78841dab06c2b_26.json",
+   "why": [
+    "writes legal_repository_document, which a seed or called automation reads (inventory version 26)",
+    "names table legal_intake_settings"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_6.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 6)",
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afae96a805f3f5004372076_0.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 0)",
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb01241a8e6965e9e8573d_6.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb2fd3055fd40d8fa453e8_0.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 0)",
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb30065d7fcf776683ccb1_3.json",
+   "why": [
+    "names automation 6ae307518ca2527ac1dab5bb, 6ae4fdc7b8d22b2196987ba9, 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb32195d7fcf7766854d96_0.json",
+   "why": [
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b, 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41035d7fcf7766b33e57_1.json",
+   "why": [
+    "starts legal-intake-settings.legal-intake-create-request",
+    "writes legal_activity, legal_document, legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb410b5d7fcf7766b33ff9_0.json",
+   "why": [
+    "starts legal-intake-settings.legal-intake-create-request",
+    "writes legal_activity, legal_document, legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 0)",
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41105d7fcf7766b34258_1.json",
+   "why": [
+    "starts legal-intake-settings.legal-intake-create-request",
+    "writes legal_activity, legal_document, legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb456e3f798f3a6f5f5042_8.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb4571b752bd0ad1d4a927_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb81e4ae623e4378f9264b_1.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbed43b9be8c4f63c68b2a_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbed6ea59b9024aecbd079_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbf8fa5c264a184168cca7_2.json",
+   "why": [
+    "writes legal_repository_document, which a seed or called automation reads (inventory version 2)",
+    "names table legal_intake_settings"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afbf9235c264a184168d8be_0.json",
+   "why": [
+    "writes legal_repository_document, which a seed or called automation reads (inventory version 0)",
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc1d82344ac14b392ab115_1.json",
+   "why": [
+    "writes legal_repository_document, legal_repository_import, which a seed or called automation reads (inventory version 1)",
+    "names table legal_intake_settings"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc1d88eae5b311f2f5d334_5.json",
+   "why": [
+    "writes legal_repository_document, legal_repository_import, which a seed or called automation reads (inventory version 5)",
+    "names table legal_intake_settings",
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc40367be01c18daea091a_0.json",
+   "why": [
+    "starts legal-intake-settings.legal-intake-create-request",
+    "writes legal_activity, legal_document, legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 0)",
+    "names table legal_intake_settings",
+    "names automation 6adca356a9322f77ca4a336b"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd501e239ff519d561b4da_10.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aff2881265d1d43be5f8aa9_39.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 39,
+   "highest": 39
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b011e0f9c6ddc2267b73934_17.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_62.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 62)",
+    "names table legal_intake_settings"
+   ],
+   "version": 62,
+   "highest": 62
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_18.json",
+   "why": [
+    "writes legal_activity, which a seed or called automation reads (inventory version 18)",
+    "names table legal_intake_settings"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_13.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 13)"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0177b24116f0432c094bd6_2.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 2)",
+    "names table legal_intake_settings",
+    "names automation 6ae307518ca2527ac1dab5bb"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b018d594116f0432c096093_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": [
+    "writes legal_activity, legal_request, which a seed or called automation reads (inventory version 36)",
+    "names table legal_intake_settings",
+    "names automation 6ae307518ca2527ac1dab5bb"
+   ],
+   "version": 36,
+   "highest": 36
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b07e50b7ed5f37af2a640db_3.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0a536f49a6b26c0a2fbf61_5.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0a537049a6b26c0a2fbf6c_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0a5370e196b549ae885421_7.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0a53bf49a6b26c0a2fca55_6.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0a7dd86a216065b648b7ab_4.json",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "fe:clavia/intake/common.tsx",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names automation 6adca356a9322f77ca4a336b"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/callables.ts",
+   "why": [
+    "names automation 6ae307518ca2527ac1dab5bb, 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names automation 6ae307518ca2527ac1dab5bb"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeRecords.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/repositoryImport.ts",
+   "why": [
+    "names automation 6af6f0e9f3a78544d06d173a"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/saveSettings.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/signedInUser.ts",
+   "why": [
+    "names table legal_intake_settings"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "legal-intake-settings",
+   "path": "channels.slack.legalChannelId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"legalChannelId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "channels.slack.appId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"appId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.adminRoleIds[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"adminRoleIds\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.applicationId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"applicationId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.legalRoleIds[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"legalRoleIds\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.legalTeamId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"legalTeamId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "legalAccess.teamAdminRoleId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"teamAdminRoleId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "outlook.connectionId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"connectionId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "playbookSharing.workspaceUserGroupId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"workspaceUserGroupId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "sharepoint.connectionId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"connectionId\""
+  },
+  {
+   "holder": "legal-intake-settings",
+   "path": "signing.docusign.connectionId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_intake_settings_31.json \"connectionId\""
+  }
+ ]
+}

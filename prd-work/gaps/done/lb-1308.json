@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds.lb-1308",
+  "kind": "rule-differs",
+  "book_id": "legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds",
+  "part": "part-9-settings",
+  "target_says": "After the asker's papers are added, the count is the documents the request holds: When the gated submit has added the asker's papers to a new request, the system shall read the documents the request then holds and are not removed, shall store that number as the request's document count and answer it, and shall keep the count Create Request stored when that read fails.",
+  "code_does": "The gated submit added the asker's papers after Create Request stored a count of 0 and never wrote the count again, so a request with one paper read 0 (Atlas LB-1308)",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json \"LB-1308: write the count on the request row\"",
+  "severity": "normal",
+  "slice": "slice.lb-1157-gated-submit-and-route-fixes",
+  "feature": "feat.intake-submit.scope.key-and-draft",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed: LB-1308 built and deployed on QA on 2026-11-30 by engineering (Harshal Kotti): Legal Intake | Create Request (gated) v74 and Legal Intake | Route Request v31, exported in slice.lb-1157-gated-submit-and-route-fixes (2026-11-30)",
+  "found_by": "build-loop LB-1308",
+  "hint": "",
+  "keep_near": ""
+ }
+]

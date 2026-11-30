@@ -7,7 +7,7 @@ entities: [{"kind":"automation","name":"Legal Intake | Route Request"},{"kind":"
 planIds: []
 updatedAt: "2026-11-01T13:35:00.000Z"
 ---
-Automation id `6ae3110f56c6807dc1e6dbdf`, deployed (version 2, deployment 3). Called by Legal Intake | Create Request (gated) `6ae307518ca2527ac1dab5bb` after the request is stored. Since LB-867 (QA v15) the wrapper does not call it for a request somebody on the Legal team raises: see `legal-intake-create-request-legal-raises.md`.
+Automation id `6ae3110f56c6807dc1e6dbdf`, deployed (version 2, deployment 3). Since 2026-11-30 QA runs v31: see `legal-intake-gated-submit-and-route-2026-11-30.md`. Called by Legal Intake | Create Request (gated) `6ae307518ca2527ac1dab5bb` after the request is stored. Since LB-867 (QA v15) the wrapper does not call it for a request somebody on the Legal team raises: see `legal-intake-create-request-legal-raises.md`.
 
 ## Contract
 
