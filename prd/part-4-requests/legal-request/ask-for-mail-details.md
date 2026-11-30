@@ -272,8 +272,8 @@ blocks: [legal-request.ask-for-mail-details.r.who-may-give-the-details]
 ask: Clavia's ask for details goes to everyone on the mail. Somebody else in the company on the thread replies with the details. Is their reply taken, and who is the requester?
 options: [yes, and whoever gives the details becomes the requester, as in Slack; only the sender's reply is taken, and anybody else is told so; yes, and the sender stays the requester]
 recommended: yes, and whoever gives the details becomes the requester, as in Slack
-default_if_no_answer: yes, and whoever gives the details becomes the requester, as in Slack
-door: two-way
+default_if_no_answer: wait
+door: one-way
 level: edge
 who: the PM, Aashima Chopra
 status: open

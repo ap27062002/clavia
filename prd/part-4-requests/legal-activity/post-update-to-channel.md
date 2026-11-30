@@ -678,11 +678,11 @@ answer: the third option, not the recommendation, Nishtha Sharma on 2026-11-21 -
 ```question
 id: q.legal-activity-channel-an-update-posted-once
 blocks: [legal-activity.post-update-to-channel.r.legals-own-message-goes-once, legal-activity.post-update-to-channel.r.an-update-that-cannot-be-posted]
-ask: An update must reach the thread once - not twice for a message legal-activity.send-reply-to-channel already sent, and not lost when Slack is down. How?
-options: [a sent mark on the line, set by whichever run posts it first, and a retry until the post lands; no mark, and a lost post is lost; a queue of its own per request]
-recommended: a sent mark on the line, set by whichever run posts it first, and a retry until the post lands
-default_if_no_answer: a sent mark on the line, set by whichever run posts it first, and a retry until the post lands
-door: two-way
+ask: An update must reach the thread once: not twice for a message the reply send already posted, not with no room shown, and not lost when Slack is down. How?
+options: [one sent mark on the line, shared by the reply send and the update run and set under the run's claim; the update run never posts a line that holds the mark or is marked not sent; a failed update is marked not sent with Try again and the assignee is told | a sent mark on the line, set by whichever run posts it first, and a retry until the post lands | no mark, and a lost post is lost | a queue of its own per request]
+recommended: one sent mark on the line, shared by the reply send and the update run and set under the run's claim; the update run never posts a line that holds the mark or is marked not sent; a failed update is marked not sent with Try again and the assignee is told
+default_if_no_answer: wait
+door: one-way
 level: edge
 who: engineering
 status: open

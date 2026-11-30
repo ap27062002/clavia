@@ -26,7 +26,9 @@ old_ids: [legal-activity.legal-intake-add-note.r.nothing-asks-who-is-posting, le
 A lawyer picks one of two things to say under a request's Activity tab and sends it. The person who
 asked can send one thing from their own view of the request, and it is always the first of the two.
 One line is added to the request's story and the request's own last-active moment is moved to the
-same instant. Nothing goes anywhere outside the app.
+same instant. Add Note itself sends nothing outside the app; it hands legal's line to the person who
+asked, on a request joined to a channel thread, to legal-activity.send-reply-to-channel
+(legal-activity.legal-intake-add-note.r.nothing-leaves-the-app).
 
 The automation is `Legal Intake | Add Note`
 (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Legal Intake | Add Note"`), at
@@ -334,13 +336,13 @@ dec.2026-10-31.a-mention-is-an-id-and-a-name, and the store does not declare tha
 (legal-activity.conflict.mentions-is-a-list-of-people); what a document id names is
 q.legal-activity-ref-docid-target.
 
-#### legal-activity.legal-intake-add-note.r.nothing-leaves-the-app · A reply is written down, not delivered
-**When** a reply is posted, **the system shall** write it on the request and **shall not** put a message into the channel the ask arrived on, send an email, or tell anybody at all — so the person who asked learns of a reply only by opening their own view of the request again.
+#### legal-activity.legal-intake-add-note.r.nothing-leaves-the-app · Add Note sends nothing itself, and a line leaves the app only through the send, on a request joined to a channel thread
+**When** a line is posted, **the system shall** write it on the request, and Add Note itself **shall not** post into any channel or send an email; it **shall** hand the line to `Legal Intake | Send Reply To Channel` (legal-activity.send-reply-to-channel) only when somebody on the Legal side posted a line the person who asked sees (a reply, or a comment that tags them) and the request is joined to a channel thread, so on a request with no channel thread, and for a note that tags nobody who asked or a line from somebody outside legal, nothing leaves the app.
 
 ```rule
 id: legal-activity.legal-intake-add-note.r.nothing-leaves-the-app
 ears: event
-uses: [legal-activity.f.ev, legal-activity.f.via]
+uses: [legal-activity.f.ev, legal-activity.f.via, legal-request.f.thread]
 cases: [outside]
 states: []
 status: today
@@ -352,12 +354,17 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "posts an internal note with mentions, or a reply to the person who asked"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "legal_activity"
   - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "properties.lastActivityAt"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "boolean goesOut = legalT && open"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "A message to the asker, on a request from a channel?"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_50.json "Send it into the thread"
 ```
 
-The run's whole effect is the two writes named in those last two quotes. There is no connector node
-in it, no mail node, and no call to another automation, so the word "reply" in its own description
-names a kind of line and not a delivery. Three sentences on the two screens say otherwise, and
-section 7 lists each of them.
+**Narrowed on 2026-11-30 (chg.2026-11-30.intake-work-rules-no-test-can-see).** Until then this rule said a reply is
+written down and never delivered, and that Add Note calls no other automation. The saved run (version 49) now ends,
+for a line legal wrote that the person who asked sees, on a request whose thread has an app, in a call to the send.
+Where a reply does go out is the decided rules' to say: legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked,
+legal-activity.send-reply-to-channel.r.a-reply-to-the-asker-goes-out and
+legal-activity.send-reply-to-channel.r.a-request-with-no-outside-thread. This rule keeps only what Add Note does itself.
 
 #### legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked · A reply goes back to the thread the person asked in; a note goes nowhere unless it @-mentions the person who asked
 **When** a reply is posted on a request, **the system shall** deliver it into the thread the person asked in, and **shall** send nothing outward for a note, unless the note @-mentions the person who asked (legal-activity.send-reply-to-channel.r.a-note-naming-the-asker-goes-out).
@@ -612,9 +619,10 @@ ears: unwanted
 uses: [legal-activity.f.at, legal-request.f.last-activity-at]
 cases: [part-done]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-activity-add-note-how-a-test-sees-a-failed-stamp]
+level: edge
 examples: [legal-activity.legal-intake-add-note.x.a-failed-stamp-never-takes-the-line-back]
 proofs: []
 sources:
@@ -941,12 +949,12 @@ rules: [legal-activity.legal-intake-add-note.r.nothing-leaves-the-app]
 case: outside
 states: []
 given:
-  - RQ-1052 came in on Outlook, and Roger asked for it there
-when: Ana posts a reply on RQ-1052
+  - RQ-1060 was raised in the app by Roger, so it is joined to no channel thread
+when: Ana, in legal, posts a reply to Roger on RQ-1060, and then a note that tags nobody
 then:
-  - the line is on the story and marked as not held inside legal
-  - no mail leaves the app and Roger's Outlook thread is untouched
-  - Roger learns of it only by opening his own view of RQ-1052 again
+  - both lines are on the story; the reply is marked as not held inside legal
+  - Add Note calls no send for either line, so no channel message and no mail leaves the app
+  - read back: Roger's own view of RQ-1060 shows the reply, and nothing about either line reaches any channel or inbox
 proof: none
 ```
 
@@ -1143,13 +1151,13 @@ answer: option A as this page writes them - pm:answers.md "yes: every note that 
 ```question
 id: q.legal-request-channel-who-is-in-the-room
 blocks: [legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room]
-ask: Before a reply goes out, legal is shown who else is in the channel. How is that list read, and what is the room for a direct message or a mail?
-options: [the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines | the list is read once, when the request is raised, and kept on the request | the count only is read, and names are not]
-recommended: the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines
-default_if_no_answer: the channel's member list is read from Slack or Teams when the composer opens, and matched to the deal team by address; a direct message has no one else; a mail's room is its To and Cc lines
-door: two-way
+ask: Before legal's reply goes out, legal is shown who else is in the room. How is that list read, and what is the room for a Slack channel, a Teams post, a direct message and a mail?
+options: [the channel's member list is read from Slack, or from Teams through a Microsoft Teams connection, each time the composer opens, and each member is matched to the asker, the deal team and legal by login email; a direct message has nobody else; a mail's room is everyone on the reply's To and Cc, since the reply goes reply-all; the app's own bot and mailbox are never listed | the list is read once, when the request is raised, and kept on the request | the count only is read, and names are not]
+recommended: the channel's member list is read from Slack, or from Teams through a Microsoft Teams connection, each time the composer opens, and each member is matched to the asker, the deal team and legal by login email; a direct message has nobody else; a mail's room is everyone on the reply's To and Cc, since the reply goes reply-all; the app's own bot and mailbox are never listed
+default_if_no_answer: wait
+door: one-way
 level: edge
-who: engineering
+who: the PM, Apoorva Ankit
 status: open
 answer: none
 ```
@@ -1162,6 +1170,20 @@ options: [the line keeps to = the requester, as Message [Requester] does today, 
 recommended: the line keeps to = the requester, as Message [Requester] does today, and mentions holds only app users
 default_if_no_answer: wait
 door: one-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-add-note-how-a-test-sees-a-failed-stamp
+blocks: [legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back]
+ask: The rule says that when the line is written and the stamp of the request's last-active moment then fails, the line stays and the stamp is tried again. A test on the tenant cannot make that stamp fail: it may not change code, the clock or shared data, and a missing request is refused before the line is built. So no test can see the retry. What must the book say so a test can see it?
+options: [a row reads the saved Add Note automation as stored: the line is created before the stamp, and the stamp step is retried rather than stopping the run (today it stops, so the row fails until it is built) | engineering adds a test-only switch on the QA tenant that makes the stamp step fail once, and the book names it, so a row posts a line, sees it kept, and sees the last-active moment land on the retry | the rule stays a build rule with no proof row, and the book says why]
+recommended: a row reads the saved Add Note automation as stored: the line is created before the stamp, and the stamp step is retried rather than stopping the run (today it stops, so the row fails until it is built)
+default_if_no_answer: a row reads the saved Add Note automation as stored: the line is created before the stamp, and the stamp step is retried rather than stopping the run (today it stops, so the row fails until it is built)
+door: two-way
 level: edge
 who: engineering
 status: open

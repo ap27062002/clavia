@@ -657,8 +657,8 @@ blocks: [legal-request.submit-slack-form.r.one-submission-makes-one-request]
 ask: Slack can deliver one form submission twice, and a person can press twice. How is the second known?
 options: [by Slack's own id for the form view, kept with the request's thread map and checked before the create run is called; by the words, the sender and the minute; it is not known, and a second request may be made]
 recommended: by Slack's own id for the form view, kept with the request's thread map and checked before the create run is called
-default_if_no_answer: by Slack's own id for the form view, kept with the request's thread map and checked before the create run is called
-door: two-way
+default_if_no_answer: wait
+door: one-way
 level: edge
 who: engineering
 status: open

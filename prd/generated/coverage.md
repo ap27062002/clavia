@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2592, removed 228, today 207, unknown 259). Ripple rows: 400. Part-way rows: 73. Questions: 1598.
+Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2584, removed 228, today 206, unknown 268). Ripple rows: 400. Part-way rows: 73. Questions: 1607.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2592, removed 228, to
 | part-1-chat | 294 | 56 | 217 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 510 | 1 | 136 |
-| part-4-requests | 832 | 62 | 623 |
+| part-4-requests | 832 | 71 | 632 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
 | part-9-settings | 114 | 28 | 73 |
@@ -194,9 +194,9 @@ Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2592, removed 228, to
 | part-4-requests/kinds-legal-comment-origin.md | 0 | 0 | 1 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
 | part-4-requests/legal-activity/00-about.md | 11 | 0 | 12 |
-| part-4-requests/legal-activity/legal-intake-add-note.md | 20 | 1 | 5 |
+| part-4-requests/legal-activity/legal-intake-add-note.md | 20 | 2 | 6 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 6 | 0 | 7 |
-| part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
+| part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 2 | 9 |
 | part-4-requests/legal-activity/notify-teams-activity-feed.md | 5 | 0 | 2 |
 | part-4-requests/legal-activity/post-update-to-channel.md | 15 | 3 | 6 |
 | part-4-requests/legal-activity/send-reply-to-channel.md | 24 | 3 | 15 |
@@ -226,7 +226,7 @@ Things: 42. Actions: 358. Rules: 3292 (conflict 6, decided 2592, removed 228, to
 | part-4-requests/legal-email/create.md | 15 | 0 | 12 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 67 | 1 | 86 |
+| part-4-requests/legal-request/00-about.md | 67 | 7 | 92 |
 | part-4-requests/legal-request/answer-an-edited-post.md | 7 | 1 | 3 |
 | part-4-requests/legal-request/answer-channel-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/answer-update-ask.md | 14 | 0 | 8 |

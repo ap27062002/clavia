@@ -6,7 +6,7 @@ verb: update
 title: Rename a document or one of its versions
 feature: feat.intake-work.scope.tabs
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.request-page.rename-document, screen.request-page.rename-version]
+started_from: [screen.request-page.rename-version]
 started_by: []
 touches: []
 writes_fields: [legal-document.f.title, legal-document.f.versions]

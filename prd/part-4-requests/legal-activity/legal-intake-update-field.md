@@ -313,9 +313,10 @@ ears: event
 uses: [legal-request.f.status, legal-activity.f.request-id]
 cases: [part-done]
 states: []
-status: today
+status: unknown
 decision: none
-questions: [q.legal-activity-update-field-half-done]
+questions: [q.legal-activity-update-field-half-done, q.legal-activity-update-field-how-a-test-sees-the-two-writes]
+level: edge
 examples: [legal-activity.legal-intake-update-field.x.the-line-is-lost]
 proofs: []
 sources:
@@ -405,9 +406,10 @@ ears: event
 uses: [legal-request.f.status, legal-request.f.handling, legal-request.f.delegated-to]
 cases: []
 states: [legal-request.s.new]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-activity-a-request-clavia-starts-stays-new]
+status: unknown
+decision: none
+questions: [q.legal-activity-a-request-clavia-starts-stays-new, q.legal-activity-update-field-how-a-request-reaches-clavia]
+level: edge
 examples: [legal-activity.legal-intake-update-field.x.clavia-moves-it]
 proofs: []
 sources:
@@ -1430,4 +1432,32 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option, in the PM's own words — pm:answers.md "will not change in mid negotiation or mid request". The ladder is worked out again only while the request is still on its first rung, and is frozen after that
+```
+
+```question
+id: q.legal-activity-update-field-how-a-test-sees-the-two-writes
+blocks: [legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps]
+ask: The rule says Update Field writes the request's columns first and the activity lines after, as two writes, so a run that stops between them leaves the change with no line. A test on the tenant cannot make the line write fail after the columns are written (it may not change code, the clock or shared data), so no test can see what such a run leaves. What must the book say so a test can see it?
+options: [a row reads the saved Update Field automation as stored: the columns are written by one step and the lines by a later step, in that order | engineering adds a test-only switch on the QA tenant that makes the line write fail once, and the book names it, so a row sees the changed request with no line on its Activity tab | the rule stays a build rule with no proof row, and the book says why]
+recommended: a row reads the saved Update Field automation as stored: the columns are written by one step and the lines by a later step, in that order
+default_if_no_answer: a row reads the saved Update Field automation as stored: the columns are written by one step and the lines by a later step, in that order
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-update-field-how-a-request-reaches-clavia
+blocks: [legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work]
+ask: The rule says a request the rules gave to Clavia stays at New when Clavia publishes its first draft. Its example needs a request routed to Clavia end to end by a routing rule, but Part 1 ships with the routing rules switched off (legal-activity.r.the-routing-line-is-kept-and-not-shown), and the book gives no other way for a request to go to Clavia or for Clavia to start drafting it. So no test can reach the state the rule speaks of. How does a request reach Clavia in Part 1?
+options: [nothing does in Part 1: the rule moves to the feature that switches the routing rules on, and gets its proof row there | the PM names another way a request goes to Clavia in Part 1 (a control, a request type, or a setting), and the book adds it so a row can start from it]
+recommended: nothing does in Part 1: the rule moves to the feature that switches the routing rules on, and gets its proof row there
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: product
+status: open
+answer: none
 ```

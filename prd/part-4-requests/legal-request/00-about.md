@@ -758,9 +758,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: []
 states: []
-status: decided
+status: unknown
 decision: dec.2026-11-01.teams-and-roles-decide-visibility
-questions: []
+questions: [q.legal-request-where-a-juniors-senior-is-set]
+level: edge
 examples: [legal-request.x.the-reporting-line-is-one-named-senior]
 proofs: []
 sources:
@@ -1543,9 +1544,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-request.f.signed-count]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-what-is-left-of-the-prototypes-signing-surface]
+level: main
 examples: [legal-request.x.the-envelope-card-the-prototype-shows]
 proofs: []
 sources:
@@ -2018,9 +2020,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-where-signing-settings-live]
+level: edge
 examples: [legal-request.x.a-lawyer-cannot-change-signing-settings]
 proofs: []
 sources:
@@ -2369,9 +2372,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-where-docusign-is-disconnected]
+level: edge
 examples: [legal-request.x.a-disconnect-with-three-envelopes-out]
 proofs: []
 sources:
@@ -2780,9 +2784,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes, legal-document.f.versions]
 cases: [call-fails, input-while-busy]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.working-card-which-waits, q.working-card-on-a-failure]
+status: unknown
+decision: none
+questions: [q.working-card-which-waits, q.working-card-on-a-failure, q.legal-request-the-working-card-for-a-docusign-handoff]
+level: main
 examples: [legal-request.x.a-send-fails-and-is-tried-again]
 proofs: []
 sources:
@@ -3194,9 +3199,10 @@ feature: feat.intake-work.scope.prototype-controls
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-request-where-reminders-and-link-validity-are-set]
+level: main
 examples: [legal-request.x.no-reminder-goes-out-on-its-own]
 proofs: []
 sources:
@@ -4084,6 +4090,48 @@ answer: the recommended option, written as legal-request.r.the-request-form-befo
 ```
 
 ```question
+id: q.legal-request-the-working-card-for-a-docusign-handoff
+blocks: [legal-request.r.a-send-shows-the-working-card]
+ask: The rule's working card shows <n> signers, Placing signature fields (two a signer) and Sending to every signer with their names. Since the DocuSign handoff (legal-request.r.the-send-dialog-picks-documents-alone, legal-request.r.the-send-hands-the-documents-to-docusign) the Send dialog names no signer and places no field: the person does both on DocuSign's own page. So no test can see the card the rule describes. What does the working card show for a handoff, and which steps does it tick?
+options: [the card the app shows today for the handoff (LB-616): Making <document> a DocuSign draft, with the version under it, then Preparing the document (v<n> · PDF), Making the draft envelope (DocuSign) and Opening DocuSign (in a new tab); Try again and Close on a failure stay as the rule says | the rule's card as written, once the dialog names signers again | no working card: the dialog closes and DocuSign opens]
+recommended: the card the app shows today for the handoff (LB-616): Making <document> a DocuSign draft, with the version under it, then Preparing the document (v<n> · PDF), Making the draft envelope (DocuSign) and Opening DocuSign (in a new tab); Try again and Close on a failure stay as the rule says
+default_if_no_answer: the card the app shows today for the handoff (LB-616): Making <document> a DocuSign draft, with the version under it, then Preparing the document (v<n> · PDF), Making the draft envelope (DocuSign) and Opening DocuSign (in a new tab); Try again and Close on a failure stay as the rule says
+door: two-way
+level: main
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-what-is-left-of-the-prototypes-signing-surface
+blocks: [legal-request.r.the-app-carries-the-prototypes-signing-surface]
+ask: The rule asks for the prototype's envelope card with a row per signer, Approve, Remind and Sign now on each row, reminders that can be undone, a recorded decline, and a Send dialog with signer levels. Since then dec.2026-11-10.signing-moves-to-the-document-row-and-menu took the Signatures tab and its card away (screen.request-page.tab-signatures), legal-request.r.only-docusign-marks-anyone-signed forbids a decline or a signature recorded by hand, and the Send dialog asks for no signer. So no test can see what the rule asks for. Is this rule removed, or which of its parts still stand?
+options: [removed: each part that still stands has its own rule now (the document row's chip and warnings, the ⋯ menu's Remind signers, Change signer…, Send again, Void and Edit, and the DocuSign handoff), and the envelope card, per-row Approve and Sign now, undoable reminders and a recorded decline are not built | kept in part: the PM names the parts of the prototype's envelope management that still stand, and each gets its own rule and screen control]
+recommended: removed: each part that still stands has its own rule now (the document row's chip and warnings, the ⋯ menu's Remind signers, Change signer…, Send again, Void and Edit, and the DocuSign handoff), and the envelope card, per-row Approve and Sign now, undoable reminders and a recorded decline are not built
+default_if_no_answer: wait
+door: one-way
+level: main
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-a-juniors-senior-is-set
+blocks: [legal-request.r.a-junior-reports-to-one-named-senior]
+ask: The rule says each Junior has one named Senior, and that line is what "their reportees" means. No screen or store sets a reporting line yet (the PM placed it "later in the flow"), so no test can make one person another's reportee, and nothing a test sees shows the rule. What must the book say so a test can see it?
+options: [the rule moves out of feat.intake-work to the later feature that builds the reporting line, and gets its proof row there | the PM names now where a legal admin sets a Junior's Senior (a screen and a control), and who may set it, so a row can set the line and read a reportee's request as that Senior]
+recommended: the rule moves out of feat.intake-work to the later feature that builds the reporting line, and gets its proof row there
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: product
+status: open
+answer: none
+```
+
+```question
 id: q.legal-request-what-a-failed-re-read-on-return-shows
 blocks: [legal-request.r.the-page-reads-again-when-it-comes-back-into-view]
 ask: When the page reads the request, its thread and its documents again on returning to the tab, and that read fails while the page already shows the request, what does the page show? Nothing in the book says. The request read is the one piece that swaps the whole page instead of saying why beside what it already has, so a failure there can throw away a page the person is reading. Raised as a book gap in the PR that built the re-read (PR #1009 on Atlas LB-1349); the rule has no words for it and the build shows the request's own error state.
@@ -4093,6 +4141,48 @@ default_if_no_answer: the page stays as it is and says the update could not be r
 door: two-way
 level: edge
 who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-signing-settings-live
+blocks: [legal-request.r.settings-signing-is-admin-only-in-part-1]
+ask: The rule says only legal admins change Settings › Signing, which holds the service, reminders and link expiry in Part 1. The book has no Settings › Signing screen: screen.settings has General, Connectors, Skills and Get App & Extension, and the rule's example still names default signers, a signing order and seeded dummy signers, which the 2026-11-11 DocuSign handoff removed. So no test can open the screen the rule speaks of. Which screen holds the service, reminders and link expiry, and who sees it?
+options: [none in Part 1: the app has no Signing settings; DocuSign's own account holds reminders and link expiry, and the rule moves to the later feature that builds Settings › Signing, with its example rewritten without signers | a Signing tab is added to Settings in Part 1, seen and changed by legal admins only, holding the service, reminders every N days and the link validity DocuSign's account gives; others do not see the tab]
+recommended: none in Part 1: the app has no Signing settings; DocuSign's own account holds reminders and link expiry, and the rule moves to the later feature that builds Settings › Signing, with its example rewritten without signers
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-reminders-and-link-validity-are-set
+blocks: [legal-request.r.reminders-are-off-by-default-and-links-follow-the-account]
+ask: The rule says no automatic reminder goes out until an admin turns them on with an every-N-days setting, and that the link validity is DocuSign's account default, shown in Settings. The book has no screen with the turn-on control or the place that shows the validity; only the "no reminder is set on a new envelope" half can be read, from DocuSign. Where does an admin set reminders, and where is the validity shown?
+options: [in DocuSign's own account settings, not in the app: the app sets no reminder on a new envelope and shows no link validity, and the rule is cut to that half, read from the envelope in DocuSign | in a Settings › Signing tab of the app (see q.legal-request-where-signing-settings-live), with an every-N-days control off by default and the validity shown as DocuSign's account gives it]
+recommended: in DocuSign's own account settings, not in the app: the app sets no reminder on a new envelope and shows no link validity, and the rule is cut to that half, read from the envelope in DocuSign
+default_if_no_answer: wait
+door: one-way
+level: main
+who: product
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-where-docusign-is-disconnected
+blocks: [legal-request.r.disconnecting-docusign-asks-first]
+ask: The rule says disconnecting DocuSign while envelopes are out asks first. No control in the app disconnects DocuSign: screen.settings.connectors-connected and screen.settings.connectors-not-connected say nobody connects or disconnects it from the app. So there is no place for the confirm to show, and no test can see it. Where is Disconnect, and whose confirm is it?
+options: [nowhere in the app: the organization's DocuSign connection is changed only on the platform, so the app owes no confirm, and the rule is removed until a Disconnect control is designed | a Disconnect button on the DocuSign row of Settings › Connectors, for legal admins only, with this confirm before it disconnects]
+recommended: nowhere in the app: the organization's DocuSign connection is changed only on the platform, so the app owes no confirm, and the rule is removed until a Disconnect control is designed
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: product
 status: open
 answer: none
 ```

@@ -655,8 +655,8 @@ blocks: [legal-request.read-channel-ask.k.call-fails]
 ask: Clavia's reply into a channel or a mail fails or times out. What happens?
 options: [it tries again up to 3 times over a few minutes, then gives up and keeps nothing; nothing is retried, and the person sees no reply; it tries again, and after that writes the failure in a log legal can read]
 recommended: it tries again up to 3 times over a few minutes, then gives up and keeps nothing
-default_if_no_answer: it tries again up to 3 times over a few minutes, then gives up and keeps nothing
-door: two-way
+default_if_no_answer: wait
+door: one-way
 level: edge
 who: engineering
 status: open

@@ -367,10 +367,34 @@ export type LegalAddNoteInput = {
    *  the caller and is on the same request; the reply keeps that line's visibility (a reply to
    *  an internal note stays internal) and the run changes nothing else on the request. */
   replyTo?: string
+  /** [v34, LB-953] Legal saw who is in the channel and confirmed. Passed to Send Reply To
+   *  Channel, which otherwise holds a message to the asker while anybody in the room is outside
+   *  the request (the asker, the deal team and legal are inside). */
+  roomConfirmed?: boolean
   /** DO NOT SEND from the app. A non-empty `caseId` rewrites the author to
    *  `{name: 'Clavia', agent: true, onBehalfOf: <caller>}`, which would mis-attribute a
    *  person's note to the AI. */
   caseId?: never
+}
+
+/* ─────────────────── Legal Intake | Channel Room (gated) ───────────────────
+ * 6b018d594116f0432c096093 · `requestId` (LB-953) */
+
+/** Legal Intake | Channel Room (gated)'s answer. */
+export interface ChannelRoom {
+  ok?: boolean
+  error?: string
+  /** false: who is there could not be read */
+  known?: boolean
+  /** the thread's app: `slack`, `teams`, `outlook`… — empty when the request has no thread */
+  app?: string
+  /** `#deal-acme`, or `Direct message` */
+  where?: string
+  total?: number
+  inside?: { name?: string; why?: string }[]
+  outside?: { name?: string; email?: string; otherCompany?: boolean }[]
+  /** more than 50 people: the names are not all listed */
+  more?: boolean
 }
 
 /* ────────────────────── Legal Document | Add ──────────────────────

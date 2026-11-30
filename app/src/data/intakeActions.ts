@@ -45,6 +45,7 @@ import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import type {
   ImportPlaybooksFromEbInput,
   LegalAddNoteInput,
+  ChannelRoom,
   LegalChangeCommentInput,
   LegalChangeCommentResult,
   LegalCreateRequestInput,
@@ -72,6 +73,7 @@ import {
   LEGAL_ADD_NOTE,
   LEGAL_CHANGE_COMMENT,
   LEGAL_CHANGE_DEAL_TEAM,
+  LEGAL_CHANNEL_ROOM,
   LEGAL_CREATE_REQUEST_GATED,
   LEGAL_DOCUMENT_ADD,
   LEGAL_DOCUMENT_DOC_API,
@@ -442,6 +444,11 @@ export interface AddNoteResult {
     ref?: { docId?: string; v?: number }
     attachments?: LegalFileRef[]
   }
+  /**
+   * How the message went out to the request's channel thread (LB-953), when it was one that
+   * goes out: `held` means it waits for legal to confirm the room, and `room` says who is there.
+   */
+  delivery?: { status?: 'sent' | 'failed' | 'busy' | 'skipped' | 'held'; error?: string; app?: string; room?: ChannelRoom }
 }
 
 /**
@@ -474,6 +481,12 @@ export function useAddRequestNote() {
        * their requester view. The run refuses it unless that line names them.
        */
       replyTo?: string
+      /**
+       * Legal saw who is in the channel and pressed the confirm (LB-953). Without it Send Reply
+       * To Channel holds a message to the asker whenever anybody in the room is outside the
+       * request, and answers `delivery.status: 'held'`.
+       */
+      roomConfirmed?: boolean
     }) => {
       // The automation's own parameters, typed, then spread — `__internals__` is added
       // below and so is deliberately not part of this type.
@@ -488,6 +501,7 @@ export function useAddRequestNote() {
         mentions: input.mentions?.length ? input.mentions : undefined,
         ref: input.ref,
         replyTo: input.replyTo,
+        roomConfirmed: input.roomConfirmed || undefined,
       }
       const envelope = await mutateAsync({
         data: {
@@ -512,6 +526,40 @@ export function useAddRequestNote() {
   )
 
   return { addNote, isPending, error, reset }
+}
+
+// ─── Legal Intake | Channel Room (gated) ─────────────────────────────────────
+
+/**
+ * Who is in the channel thread a message to the asker goes out to (LB-953,
+ * legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room). Read
+ * fresh each time it is asked for (`enabled`), never kept on the request: the channel's members
+ * change, and the book reads them "when the composer opens".
+ */
+export function useChannelRoom(requestId: string | undefined, enabled: boolean): {
+  room: ChannelRoom | undefined
+  loading: boolean
+  /** the read itself failed (not a refusal) */
+  failed: string | undefined
+} {
+  const request = useMemo(
+    () => ({
+      id: LEGAL_CHANNEL_ROOM.id,
+      context: LEGAL_CHANNEL_ROOM.context,
+      inputs: { ...LEGAL_CHANNEL_ROOM.storedInputs, parameters: { __internals__: internals(), requestId: requestId ?? '' } },
+    }),
+    [requestId],
+  )
+  const { data, isFetching, error } = useExecuteWorkflowNode(request, {
+    query: { enabled: enabled && !!requestId, retry: false, staleTime: 0, gcTime: 0 },
+  })
+  const room = useMemo(() => (data ? responseOf<ChannelRoom>(data) : undefined), [data])
+  const failed = error ? failureMessage(error, 'Who is in the channel could not be read.') : undefined
+  // A read kept from an earlier message is never shown as this one's: while the fresh read is on
+  // its way (`isFetching`, a re-read of cached data included) the room is loading, and with the
+  // composer closed there is no room at all.
+  if (!enabled) return { room: undefined, loading: false, failed: undefined }
+  return { room: isFetching ? undefined : room, loading: isFetching, failed: isFetching ? undefined : failed }
 }
 
 // ─── Legal Document | Add ────────────────────────────────────────────────────

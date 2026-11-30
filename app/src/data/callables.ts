@@ -1539,6 +1539,23 @@ export const LEGAL_TEMPLATE_WORD = {
   overridable: ["op", "templateId", "key"],
 } as const
 // <<< callable 6b0d33549e14ed1e16ff2c32
+// >>> callable 6b018d594116f0432c096093
+export const LEGAL_CHANNEL_ROOM = {
+  id: "e_6b07f5ac12e2ef31201ff504",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 10276},
+  automationId: "6b018d594116f0432c096093",
+  storedInputs: {
+  "automationId": "6b018d594116f0432c096093",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId"],
+} as const
+// <<< callable 6b018d594116f0432c096093
 
 // >>> callable 6b0d2aea9077941300d37284
 export const LB_IMPROVE_PROMPT = {

@@ -1,0 +1,1295 @@
+feat.intake-work: 130 rules need a row, 88 have none; levels open: main, edge
+
+legal-activity.legal-intake-add-note.r.a-channel-and-a-named-recipient-are-kept-on-a-reply-alone · Who it is to and where it goes are kept only on a reply [main, today, no row]
+  **When** a reply is posted and the ask names who it is addressed to or which channel it goes out on, **the system shall** store both on the line, and **shall** drop both without a word when the line is a note.
+  example legal-activity.legal-intake-add-note.x.a-channel-and-a-named-recipient-are-kept-on-a-reply-alone
+    given: RQ-1052 came in on Outlook, in a thread Roger started
+    when: a caller posts a reply naming Roger as the recipient and whatsapp as the channel, and then posts a note naming both again
+    then: the reply's line keeps Roger and keeps whatsapp, which nothing checks against any list
+    then: the note's line keeps neither, and nothing says they were dropped
+    then: a reply sent from either box keeps neither, because neither box passes them
+    then: read back: reading the two lines from RQ-1052's thread again finds Roger and whatsapp on the reply's line and on the note's line nothing
+
+legal-activity.legal-intake-add-note.r.a-failed-stamp-never-takes-the-line-back · A line somebody wrote is never undone by a failed stamp [main, decided, no row]
+  **If** the line is written and the stamp of the request's last-active moment then fails, **then the system shall** keep the line and try the stamp again, and **shall not** take a line somebody wrote out of the story because a timestamp did not land.
+  example legal-activity.legal-intake-add-note.x.a-failed-stamp-never-takes-the-line-back
+    given: Ana posts an internal note on RQ-1052 and the line is written
+    when: the stamp of RQ-1052's last-active moment fails
+    then: Ana's note is on the story and stays there
+    then: the stamp is tried again until it lands
+    then: today nothing tries again: the run stops, the line stands, and RQ-1052's last-active moment is left behind the newest line on it
+
+legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen · Two of the automation's inputs are stored by nothing a person can press [main, today, has a row]
+  **While** the wrapper the two boxes call passes the request, the kind, the words, who a reply is to, its channel and the people the note names, **the system shall** leave the document version a line is about and the files it carries unwritten by any screen, so two fields the run knows how to fill are filled only by a caller that does not exist.
+  example legal-activity.legal-intake-add-note.x.a-mention-a-document-and-a-file-reach-no-screen
+    given: Ana has RQ-1052 open, with a document on it and Ben on its deal team
+    when: Ana types "@Ben can you look at clause 7" and sends it as an internal note
+    then: the line holds those words, with the at sign and Ben's name inside them as plain text
+    then: the field for the people a line names is empty, because the box sends nothing for it
+    then: the line is attached to no document and carries no file, for the same reason
+    then: read back: the reopened RQ-1052 shows the note on its Activity tab with Ben's name inside the words, and no document or file beside it
+
+legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them · A reply tags anyone on the deal team; outside it, Non-Legal is refused and Legal is offered to add the person first [main, decided, no row]
+  **When** a reply mentions somebody on the deal team, **the system shall** deliver the mention, and the person mentioned shall see the message according to what their team and role show them (dec.2026-11-01.teams-and-roles-decide-visibility); **when** a Non-Legal writer tags somebody outside the deal team, **the system shall** refuse the tag; and **when** a Legal writer tags somebody outside the deal team, **the system shall** alert them with the offer to add that person to the deal team, let them add, and land the tag only once the person is on it.
+  example legal-activity.legal-intake-add-note.x.a-tag-outside-the-deal-team
+    given: RQ-1052's deal team holds Roger and Mei; Priya in sales is on no part of it
+    given: Grace is a lawyer working the request, and Mei is a Senior Non-Legal on the deal team
+    when: Mei writes a reply tagging Priya, and Grace writes one tagging Priya too
+    then: Mei's tag is refused, because a Non-Legal writer may not tag outside the deal team
+    then: Grace gets an alert offering to add Priya to the deal team; if she adds her, the tag lands, and Priya sees the reply as her team and role allow
+    then: if Grace declines the add, no tag lands on the line
+    then: on the request page this is what happens since LB-430; Mei's refusal has no screen yet, because the requester view's reply box offers nobody to tag
+
+legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names · A note that names the requester or a non-legal stakeholder reaches that person [main, decided, has a row]
+  **When** an internal note names the person who asked or a stakeholder who is not on the Legal side (holds no Legal access role, dec.2026-11-19.side-and-level-roles-given-by-six-teams), **the system shall** show that note to that person, and to nobody else outside legal, in the requester view of the request under Messages, and **shall** let them reply to it there, however long ago the note was written; a reply under the note reaches legal, its writer and anyone the reply itself names, and nobody else the note names; a person outside legal whom the note does not name **shall not** be shown it.
+  example legal-activity.legal-intake-add-note.x.a-note-reaches-the-people-it-names
+    given: Roger asked for RQ-1052; Priya is a stakeholder on it on the Non-Legal side, and so is Tom
+    when: Ana posts "@Roger can you send the signed copy?"
+    then: Ana's toast reads Posted. Roger can see this.
+    then: Roger sees the note in his requester view under Messages, with a Reply under it; his reply is drawn under the note and stays inside legal and him
+    then: Priya and Tom, who are not named, never see it
+    then: Send Reply does nothing while Roger's reply box is empty; a refused reply keeps his words and shows why
+    then: read back: Roger's requester view of RQ-1052, opened next, shows the note under Messages; Tom's shows no new message
+
+legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked · A reply goes back to the thread the person asked in; a note goes nowhere unless it @-mentions the person who asked [main, decided, no row]
+  **When** a reply is posted on a request, **the system shall** deliver it into the thread the person asked in, and **shall** send nothing outward for a note, unless the note @-mentions the person who asked (legal-activity.send-reply-to-channel.r.a-note-naming-the-asker-goes-out).
+  example legal-activity.legal-intake-add-note.x.a-reply-is-delivered-where-the-person-asked
+    given: RQ-1052 came in on Outlook, in a thread Roger started
+    when: Ana posts a reply, and then an internal note
+    then: the reply arrives in Roger's Outlook thread
+    then: nothing is sent for the note
+    then: today neither of the two sends anything at all, and no screen even passes the channel it would be sent on
+    then: read back: Roger's Outlook thread holds the reply and not the note, and the reopened RQ-1052 shows both on its Activity tab
+
+legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note · A kind the run does not know is stored as a note and is not refused [main, today, no row]
+  **If** the kind asked for is anything other than the exact word reply — a mislabelled kind, a typo, a value of the old list, or no kind at all — **then the system shall** store the line as a note held inside legal and **shall not** refuse it or report that the kind was not understood.
+  example legal-activity.legal-intake-add-note.x.anything-that-is-not-a-reply-lands-as-a-note
+    given: request RQ-1052 exists
+    when: a caller asks to post on RQ-1052 with the kind given as comment, which was a kind of the superseded composer
+    then: a line is written, stored as a note, and held inside legal
+    then: nothing tells the caller the kind was not understood, and the answer reads as a success
+    then: the words are kept away from the person who asked rather than shown to them, which is the safe way for this to go wrong
+
+legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · Any signed-in user may post on any request; only a caller who is not signed in is turned away [main, today, no row]
+  **If** nobody is signed in, or the request named cannot be read, **then the system shall** turn the post away and store no line; **otherwise** it **shall** write the line as the signed-in person, whoever they are and whatever part, if any, they have in the request. No member row is read and no role is checked (dec.2026-10-31.intake-people-are-platform-users, carried everywhere by dec.2026-11-02.no-member-records).
+  example legal-activity.legal-intake-add-note.x.nothing-asks-who-is-posting
+    given: RQ-1052 was asked for by Roger, is assigned to Ana the lawyer, and has Dev on its deal team
+    given: Mia is in sales, is on the Non-Legal side, and holds RQ-1052's id from a forwarded message
+    given: a call arrives with no signed-in user behind it
+    when: Mia, and then the call with nobody signed in, post an internal note on RQ-1052
+    then: Mia's note is written as hers, although she is on none of RQ-1052's lists
+    then: the call with nobody signed in is refused with "You are not signed in, so nothing was recorded." and no line is written
+    then: the refusal does not move RQ-1052's last-active moment, because it happens before the line is built
+    then: read back: RQ-1052's Activity tab shows Mia's note and nothing from the refused call
+
+legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box · Legal's post from the Activity box is always an internal note [main, decided, has a row]
+  **When** a lawyer or a legal admin posts from the Activity tab's box on the request page, **the system shall** store the post as an internal note held inside legal, offer no choice between a reply and a note above the box, and show no line under the box saying who will read it.
+  example legal-activity.legal-intake-add-note.x.legal-posts-a-note-from-the-box
+    given: Ana, a lawyer, has RQ-1052 open on the Activity tab
+    when: Ana types "chasing Northwind for the signatory" and presses the send button
+    then: there is no Reply / Internal note switch above the box, and no line under it
+    then: the line is stored as a note held inside legal, and the toast reads Posted. This stays inside legal.
+    then: the person who asked does not see it in their own view
+    then: read back: RQ-1052 reopened shows the note at the top of its Activity tab, marked as internal, and the box below it still has no switch
+
+legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them · Naming a colleague offers the two teams, keeps the name, and tells the person [main, decided, no row]
+  **When** somebody writes a line and names a colleague in it, **the system shall** offer the legal team and the deal team to choose from, keep the name that was chosen, and tell the person who was named.
+  example legal-activity.legal-intake-add-note.x.naming-a-colleague-offers-the-team-and-tells-them
+    given: Ana has RQ-1052 open with Internal note picked, and Ben is on its deal team
+    when: Ana types an at sign, picks Ben from the list the box offers, finishes "can you look at clause 7" and sends it
+    then: Ben's name is kept on the line as a person it names, not only inside the words
+    then: Ben is told that Ana named him on RQ-1052
+    then: two of the three happen since LB-96: the box offers the people to pick from, and the name Ana picked is kept on the line; nobody is told, because nothing in the app or in any Legal Intake run sends anything yet
+    then: read back: Ben, opening RQ-1052 next, finds the line naming him on its Activity tab
+
+legal-activity.legal-intake-add-note.r.nothing-leaves-the-app · A reply is written down, not delivered [main, today, no row]
+  **When** a reply is posted, **the system shall** write it on the request and **shall not** put a message into the channel the ask arrived on, send an email, or tell anybody at all — so the person who asked learns of a reply only by opening their own view of the request again.
+  example legal-activity.legal-intake-add-note.x.nothing-leaves-the-app
+    given: RQ-1052 came in on Outlook, and Roger asked for it there
+    when: Ana posts a reply on RQ-1052
+    then: the line is on the story and marked as not held inside legal
+    then: no mail leaves the app and Roger's Outlook thread is untouched
+    then: Roger learns of it only by opening his own view of RQ-1052 again
+
+legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post · Only the people on a request may put a line on it [main, decided, no row]
+  **If** the person signed in has no part in the request — not the one who asked for it, not the one it is assigned to, not on its deal team, and not in legal — **then the system shall** refuse the post and write nothing.
+  example legal-activity.legal-intake-add-note.x.a-post-is-refused-from-anybody-not-on-the-request
+    given: RQ-1052 was asked for by Roger, is assigned to Ana, and has Dev on its deal team
+    given: Dev is on the Non-Legal side, and he did not submit RQ-1052
+    given: Mia is in sales, is on none of those lists, and holds RQ-1052's id
+    when: Dev, and then Mia, post an internal note on RQ-1052
+    then: Mia should be refused and no line written; today her note is written, because the run checks only that she is signed in
+    then: Dev is accepted, because he is on the deal team, which is what happens today as well
+
+legal-activity.legal-intake-add-note.r.refuses-a-post-with-no-words-and-no-file · Nothing to say, nothing written [main, today, no row]
+  **If** no words and no named file came with the ask, **then the system shall** refuse, write no line, and leave the request's last-active moment where it was.
+  example legal-activity.legal-intake-add-note.x.refuses-a-post-with-no-words-and-no-file
+    given: Ana has RQ-1052 open with Internal note picked and only spaces in the box
+    when: a caller sends the post with no words and no file
+    then: no line is written and RQ-1052's last-active moment does not move
+    then: the answer says only that the note was empty
+    then: the same call carrying a named file and no words at all would have been written
+
+legal-activity.legal-intake-add-note.r.the-author-is-the-signed-in-person-or-clavia-on-their-behalf · The line is recorded as whoever is signed in, and the agent signs its own name over theirs [main, today, has a row]
+  **The system shall** record a line as the person the platform says is signed in, copying that person's name and email address onto it, and **shall**, when the call arrives from a chat, record the line as Clavia and keep the signed-in person underneath it — so a post can never be pinned on somebody who did not make it.
+  example legal-activity.legal-intake-add-note.x.the-author-is-the-signed-in-person-or-clavia-on-their-behalf
+    given: Ana is signed in and is a lawyer, not an admin
+    given: a caller asks for the post to be recorded as Ben
+    when: Ana posts an internal note on RQ-1052 from the composer, and then Clavia posts one in a chat on Ana's behalf
+    then: Ana's line is recorded as Ana, with Ana's own name and email address on it, and Ben appears nowhere
+    then: Clavia's line is recorded as Clavia, with Ana kept underneath it as the person it was done for
+    then: no value a caller sends can change either answer
+
+legal-activity.legal-intake-add-note.r.the-kind-and-who-may-read-it-come-from-one-test · One test decides both the kind of line and who may read it [main, today, no row]
+  **When** the line is built, **the system shall** decide from the single test "is the kind asked for exactly a reply" both which of the two kinds it stores and whether the line is held inside legal, so the kind and the reach of a line can never disagree with each other.
+  example legal-activity.legal-intake-add-note.x.the-kind-and-who-may-read-it-come-from-one-test
+    given: Ana has RQ-1052 open
+    when: Ana posts one internal note and then one reply
+    then: the note's line is stored as a note and is marked as held inside legal
+    then: the reply's line is stored as a reply and is marked as not held inside legal
+    then: no line anywhere can be a reply held inside legal, or a note the requester may read, because one test decided both
+    then: read back: Roger's requester view of RQ-1052, opened next, shows the reply and not the note
+
+legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message · The person who asked may answer legal's message to them, line by line [main, decided, no row]
+  **When** legal sends the person who asked a message (a reply marked for them that answers no other line), **the system shall** let that person answer it under the line in their requester view, keeping the line's visibility and moving nothing else on the request; **if** anyone else asks to answer that line — a stakeholder, or the person who wrote it — **then the system shall** refuse it, unless the line names them.
+  example legal-activity.legal-intake-add-note.x.roger-answers-legals-message
+    given: Roger asked for RQ-2013; Mei is a stakeholder on it on the Non-Legal side
+    given: Ana in legal sends Roger the message "hi" with Message the requester; it names nobody
+    when: Roger opens his requester view
+    then: "hi" is under Messages with a Reply under it; his answer is drawn under it and the request's status does not move
+    then: Mei sees "hi" too, but with no Reply under it
+    then: Ana, previewing the requester view, sees no Reply under her own message
+
+legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active · One send, one line, and the request counts as active [main, today, has a row]
+  **When** somebody sends from the request composer or from the requester's own view, **the system shall** add exactly one line to that request's story holding the words as they were typed and the server's own clock, and **shall** then set the request's last-active moment to that same instant.
+  example legal-activity.legal-intake-add-note.x.writes-one-line-and-marks-the-request-active
+    given: request RQ-1052 has three lines on its story and was last active yesterday
+    given: Ana is a lawyer, signed in, and has RQ-1052 open on its Activity tab
+    when: Ana picks Internal note, types "chasing Northwind for the signatory" and presses the send button
+    then: one new line sits on RQ-1052 holding exactly those words
+    then: the moment on the line is the server's clock and not the browser's
+    then: RQ-1052's last-active moment is the same number as the moment on the line, to the millisecond
+    then: the three lines that were there are untouched
+    then: read back: the reopened RQ-1052 shows the new line at the top of its Activity tab, after the three that were there
+
+legal-activity.legal-intake-change-deal-team.r.a-member-takes-part-and-does-not-own · A deal-team member takes part on the requester's side and owns nothing [main, decided, has a row]
+  **If** a person's only part in a request is its deal team, **then the system shall** give them the requester's side of the thread to read and post on, keep every internal note from them, and never make them the owner.
+  example legal-activity.legal-intake-change-deal-team.x.raj-reads-but-does-not-own
+    given: Raj is on RQ-1052's deal team and did not ask for it
+    when: Raj opens RQ-1052
+    then: Raj reads and posts on the requester's side as freely as Roger, who asked
+    then: Raj is shown no internal note
+    then: Priya still owns RQ-1052
+
+legal-activity.legal-intake-change-deal-team.r.a-removal-takes-the-request-away · Taking somebody off the deal team takes the request away from them [main, decided, no row]
+  **When** somebody is removed from a request's deal team, **the system shall** leave them unable to read that request, unless they are still on it some other way — they raised it, it is assigned to them, or their level reaches it (legal-request.r.who-may-read-a-request, legal-request.r.roles-widen-who-may-read) — so the request leaves their list, and its page and any direct call refuse them, telling them nothing, not even whether it exists. What happens to the assignment when the person removed held it is the separate legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns, which is built already and which this rule does not restate.
+  example legal-activity.legal-intake-change-deal-team.x.removing-the-assignee-leaves-it-unassigned
+    given: RQ-1061 is assigned to Tom, a Legal Senior who is on its deal team and did not raise it, and Tom has no reportee on it
+    when: Tom is taken off the deal team by the person who raised it, who is on the legal side
+    then: RQ-1061 leaves Tom's list, and its page and a direct call for it refuse him, telling him nothing — his Senior level reaches only the requests he is on and his reportees'
+    then: RQ-1061 is left unassigned and shows under Unassigned, by legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns rather than by this rule
+    then: had Tom been the one who raised it, he would still read it, and he could not have been removed at all
+
+legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once · Only a known user is added, and only once [main, today, has a row]
+  **When** a person is added, **the system shall** add them only if the tenant has a user with that id and they are not on the deal team already, storing their name, the title and side the caller gives (the request page gives neither, so the title is empty and the side is business), who added them and when; **if** either test fails, **then it shall** refuse and write nothing.
+  example legal-activity.legal-intake-change-deal-team.x.raj-is-added-with-no-title
+    given: RQ-1052 is assigned to Priya, and Raj in sales is a user of the app
+    when: Priya picks Raj from the Add a stakeholder list on the request page
+    then: one entry names Raj, with no title, on the business side, added by Priya, now
+    then: one line says Priya added Raj to the deal team
+    then: adding Raj again is refused, and so is adding an id the tenant has no user for
+    then: read back: the reopened RQ-1052 shows Raj on its Deal Team tab, on the business side
+
+legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side · A deal-team member is an entry on the request with the part they play [main, decided, no row]
+  **When** somebody adds a person to a request's deal team, **the system shall** add an entry to the request's own deal-team list naming that person, with the part they play and their side, and show them on the Deal Team tab. The PM's answer to q.legal-activity-change-deal-team-title-from-the-member-row was that the job title on their member row, copied in, is enough. Since dec.2026-11-02.no-member-records no member row is read and the app keeps no title of its own for a platform user, so today no title is sent, the side defaults to business, and nobody is asked; `f.2026-11-02-deal-team-title-has-no-source` in `prd-work/findings.md` records it.
+  example legal-activity.legal-intake-change-deal-team.x.raj-is-added
+    given: RQ-1052 is assigned to Priya, and Raj in sales has a user in the tenant
+    when: Priya picks Raj from the Add a stakeholder list, and his title is Account Executive on the business side
+    then: one entry names Raj, Account Executive, business, added by Priya, now
+    then: one line says Priya added Raj to the deal team
+    then: adding Raj again is refused, and so is adding an id the tenant has no user for
+    then: read back: the reopened RQ-1052 shows Raj on its Deal Team tab as Account Executive, business
+
+legal-activity.legal-intake-change-deal-team.r.removing-the-assignee-unassigns · Taking the assignee off the deal team unassigns the request [main, today, has a row]
+  **When** a person is taken off the deal team, **the system shall** remove their entry, and **if** they are the person the request is assigned to, **then it shall** clear the assignee too, both the stored key and the stored name, so the request shows no owner and leaves that person's list of work; taking off somebody not on the team is refused.
+  example legal-activity.legal-intake-change-deal-team.x.priya-is-taken-off
+    given: RQ-1052 is assigned to Priya, who is also on its deal team
+    when: Tom takes Priya off the deal team
+    then: Priya's entry is gone, and RQ-1052 is assigned to nobody
+    then: one line says Tom removed Priya from the deal team
+
+legal-activity.legal-intake-change-deal-team.r.the-deal-team-adds-and-the-assignee-or-a-legal-requester-removes · The deal team and the assignee add; only the assignee, or a requester who is on the legal side, removes [main, decided, has a row]
+  **When** somebody is **added** to the deal team, **the system shall** carry the change out for the person the request is assigned to or for anybody already on its deal team, and **shall** refuse it for anybody else, writing nothing. **When** somebody is **removed**, **the system shall** carry it out only for the person the request is assigned to, or for the person who raised the request when that person is on the legal side, and **shall** refuse every other caller, a legal admin who is neither of those included; and **shall** refuse, for every caller, a removal of the person who raised the request. **If** the caller may not make the change, **then the system shall** write nothing at all.
+  example legal-activity.legal-intake-change-deal-team.x.a-stakeholder-adds-but-may-not-remove
+    given: RQ-1052 was raised by Dan in sales and is assigned to Priya in legal; Raj in sales is on its deal team, and so is Meera
+    given: Amit is a Legal Admin who is neither the assignee nor the requester
+    when: Raj calls the change to add Nina, then to take Meera off; and Amit calls the change to take Meera off; and Priya calls the change to take Dan off
+    then: Raj's add goes through, and the deal team holds Nina
+    then: Raj's removal is refused and nothing is written, because he is neither the assignee nor a requester on the legal side
+    then: Amit's removal is refused too, for the same reason: being a legal admin is not one of the two tests
+    then: Priya's removal of Dan is refused for every caller, because Dan raised the request
+    then: Priya may take Meera or Nina off, and nobody else may
+
+legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first · Moving a request backwards warns the person first [main, decided, no row]
+  **When** what is asked for would carry a request to a rung or a status it has already been past, **the system shall** say so to the person who asked and give them the chance to think again, and shall do this before a single column is written.
+  example legal-activity.legal-intake-update-field.x.a-step-back-warned
+    given: RQ-1052 is out for signature
+    when: Roger chooses New on the status menu
+    then: he is warned that he is moving the request back and can stop before anything is written
+    then: nothing is sent to the automation until he goes on
+    then: the warning is the screen's: the run itself would have written the move without comment, because it holds no order for its statuses
+    then: read back: had Roger gone on, the Intake list, once he goes back to it, shows the request as New; had he stopped, it shows the status it had
+
+legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing · A move into Done masks nothing [main, decided, no row]
+  **The system shall** mask nothing: no field of a request and no word of its thread shall be overwritten, blanked or replaced at any point, because who may reach a request is the whole of the protection and masking is not part of it.
+  example legal-activity.legal-intake-update-field.x.done-keeps-the-words
+    given: RQ-1052's ask reads "Northwind want our standard mutual NDA before the board meeting on the 12th"
+    when: a lawyer marks it completed
+    then: the move to Done is written and those words stay exactly as the person wrote them
+    then: nothing is masked, so the screen has no masking to report and says nothing about it
+    then: reaching the request is what keeps the words private
+    then: read back: the request shows the person's words on its Overview exactly as they were written
+
+legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo · A move to Cancelled or to the finished status is written with nothing offered to take it back [main, decided, has a row]
+  **When** a request is moved to Cancelled or to its ladder's finished status, **the system shall** write that move and leave it written: the message confirming it carries no control that reverses it, the thread line it wrote is never taken off the thread, and the only route back is somebody choosing another status by hand.
+  example legal-activity.legal-intake-update-field.x.nothing-takes-a-cancellation-back
+    given: RQ-1052 is at Negotiation, one of its documents is out for signature and an approval on another is still unanswered
+    when: Grace means to choose Waiting, chooses Cancelled by one row, and looks for a way out of it
+    then: the envelope is voided and the unanswered approval is withdrawn, and the message that follows offers her nothing to press
+    then: choosing Negotiation again puts the status back and leaves the voided envelope voided and the withdrawn approval withdrawn
+    then: the line saying she cancelled it stays on the thread beside the line saying she moved it back, so the mistake is readable rather than erased
+    then: read back: the reopened request's Activity tab shows both lines, the cancellation and the move back to Negotiation
+
+legal-activity.legal-intake-update-field.r.a-refused-change-writes-nothing-and-still-answers-with-the-request · A refused change writes nothing, and the run still answers with the request as it stands [main, today, has a row]
+  **If** the run gathers any fault at all, **then the system shall** write neither the change nor the activity line, **shall** not touch the last-activity moment, and **shall** still read the request and answer with it beside the faults, so a caller that is refused gets the record back rather than nothing.
+  example legal-activity.legal-intake-update-field.x.a-refusal-answers-with-the-request
+    given: RQ-1052 is at Negotiation
+    when: a caller asks for a rung outside the ladder
+    then: neither the request nor the thread is written, and the last-activity moment is left as it was
+    then: the run reads the request and answers with every column it holds, beside the fault
+    then: the list and the request page both show RQ-1052 exactly as before
+
+legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status · A side waited on may only be stored on a request that is Waiting [main, decided, no row]
+  **If** a side to be waited on is named for a request that is not held up, and the same call does not hold it up either, **then the system shall** turn the call away and write nothing down, so that no request ever carries the name of somebody it is waiting for while nobody has so much as picked it up.
+  example legal-activity.legal-intake-update-field.x.a-side-on-a-new-request
+    given: RQ-1052 is at New and nobody has started on it
+    when: a caller sets the side waited on to the counterparty, without touching the status
+    then: the run refuses and stores nothing, naming the status the request actually holds
+    then: the same call on a request already Waiting is accepted
+    then: clearing a side is accepted at any status, because there is nothing to mislead anybody about
+    then: so no requester is ever told legal is waiting on the other side of a request nobody has picked up
+
+legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-at-a-time · A stage moves one rung at a time, and the last rung is final [main, decided, no row]
+  **When** a rung is asked for, **the system shall** allow only the one immediately above or the one immediately below where the request stands, and **shall** turn away anything that would carry it off the top of its ladder, so that a rung is as hard to jump as a status ought to be.
+  example legal-activity.legal-intake-update-field.x.two-rungs-refused
+    given: RQ-1052 walks the drafting ladder and is on its negotiating rung; RQ-1060 is on the ladder's last rung
+    when: a caller asks RQ-1052 for the first rung, then for the signing rung, then asks RQ-1060 for the first rung
+    then: the first ask is refused, naming the one or two rungs it would accept, because it is more than one step
+    then: the signing rung is accepted, because it is the next one up
+    then: the ask on RQ-1060 is refused outright, because the last rung is final
+    then: a rung number outside the ladder altogether is refused by naming the range
+    then: read back: the reopened RQ-1052 shows the signing rung and RQ-1060 shows the rung it was on
+
+legal-activity.legal-intake-update-field.r.a-status-may-follow-any-other-but-done-is-closed · Among the open statuses any may follow any other, and Done is closed [main, today, no row]
+  **When** a status is asked for, **the system shall** refuse a value it does not know, refuse the status the request already holds, and refuse every move at all once the request is Done; **otherwise** it **shall** write the value, so among the open statuses any may follow any other and there is no table saying which may follow which.
+  example legal-activity.legal-intake-update-field.x.done-is-closed-and-cancelled-is-not
+    given: RQ-1052 was signed three months ago and is finished, and RQ-1060 is out for signature
+    when: somebody asks for New on RQ-1052, then Cancelled on RQ-1052, then New on RQ-1060
+    then: both asks on RQ-1052 are refused by name, because Done is the end
+    then: the ask on RQ-1060 is written, with a line saying it moved to New, because nothing orders the open statuses
+    then: asking for the status RQ-1060 already holds would be refused too, with nothing changed
+
+legal-activity.legal-intake-update-field.r.a-type-change-leaves-the-request-on-the-old-ladder · Changing the kind of work later leaves the request on the ladder it started on [main, today, no row]
+  **When** the kind of work is changed, **the system shall** store the new kind and change nothing else, so the request keeps the ladder it was given when it was made, keeps whatever rung it was on, and has its next status move measured against the old ladder's rungs.
+  example legal-activity.legal-intake-update-field.x.an-advice-ask-becomes-a-review
+    given: RQ-1052 came in as a question, so it walks the advice ladder and is on its researching rung
+    when: a lawyer changes the kind of work to a contract review
+    then: the kind of work is stored and the thread says so
+    then: the ladder is still the advice one, so the request's rungs are the three a question has and not the five a review has
+    then: a later move to the signing status leaves the rung alone, because the advice ladder has no signing rung
+    then: read back: the reopened request shows the new kind of work and still the three rungs of the advice ladder
+
+legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change · Any signed-in user may change the other fields [main, today, no row]
+  **If** nobody is signed in, or the request named cannot be read, **then the system shall** refuse and write nothing at all; **otherwise**, for every field but status, stage, due and assignee (r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins), it **shall** go on for any signed-in user, whatever their role and whether or not they are on the request, and put that person's handle and name on every line it writes.
+  example legal-activity.legal-intake-update-field.x.a-requester-on-someone-elses-request
+    given: RQ-1052 was submitted by Roger; Mia is signed in and is not on RQ-1052 at all
+    given: Ben has no member row in the workspace, and is signed in too
+    when: Mia changes RQ-1052's due date, then Ben does, and then a caller with no sign-in tries
+    then: Mia's change is made, and the field line names her as the one who made it
+    then: Ben's change is made too, because no member row is read and no role is checked
+    then: the caller with no sign-in is refused in words saying they are not signed in, and nothing is written
+    then: the refusal writes no line and does not move the last-activity moment, because it comes before the change is worked out
+
+legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name · A request is given to a user, to a name, or to nobody [main, today, has a row]
+  **When** the assignee is changed, **the system shall** store the user's handle and their name, or a name alone for a legal-team member the tenant has no user for yet, or clear both when nobody is given, and **shall** stop Clavia working the request alone once a person has it.
+  example legal-activity.legal-intake-update-field.x.given-to-a-name
+    given: Ana is a user of the app
+    given: RQ-1052 was handed to Clavia end to end by a routing rule
+    when: Priya gives RQ-1052 to Ana from the assignee menu, and then unassigns it again
+    then: the handle is Ana's platform user id and the assignee name says Ana
+    then: Clavia no longer works it alone, and the thread says Priya assigned it to Ana
+    then: unassigning clears both the handle and the name, with a line saying she unassigned it
+    then: had Priya given it to herself, the line would have said she took it on
+    then: a caller that sends a name and no handle, which no screen does today, stores the name alone
+    then: read back: after the first step the Intake list, once Priya goes back to it, shows Ana in the Assigned to column of RQ-1052; after the second it shows Unassigned
+
+legal-activity.legal-intake-update-field.r.cancelled-from-open-only · Cancelling is allowed from the early statuses and never from the finished one [main, decided, has a row]
+  **When** somebody cancels a request that is New, in progress or Waiting, **the system shall** store the cancelled status, let the waiting side go and put the cancellation on the activity thread, and **if** the request is already finished, **then it shall** refuse.
+  example legal-activity.legal-intake-update-field.x.cancel-a-new-request
+    given: RQ-1052 is signed and finished, and RQ-1053 is Waiting on the counterparty
+    when: somebody cancels each of them
+    then: RQ-1053 is cancelled, the other side it was waiting on is let go, and the thread carries both lines
+    then: RQ-1052 is refused by name, because Done is the end and a cancellation is a move like any other
+    then: nobody presses this on a screen yet: the Cancelled option on the status menu has no code
+
+legal-activity.legal-intake-update-field.r.changes-one-named-field-and-refuses-any-other · One run changes one named field, and a name it does not know is refused [main, today, no row]
+  **When** a run is given a field name, **the system shall** change that one field and no other, except where keeping the status and the stage in step or clearing a value the change makes meaningless asks for a second column, and **if** the name is not one of the twenty it knows, **then it shall** refuse, write nothing and say that field cannot be changed here.
+  example legal-activity.legal-intake-update-field.x.a-field-it-does-not-know
+    given: RQ-1052 is a contract review on the other side's paper
+    when: a caller asks this run to change the ladder the request walks, or the handling, or the triaged mark
+    then: the run refuses each one by name, saying that field cannot be changed here, and writes nothing
+    then: the request is read back and answered with unchanged, so the caller can see what it still holds
+    then: of the twenty names it does know, the kind of work and the paper are both there and the ladder is not
+
+legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work · When Clavia begins work the status stays at New [main, decided, no row]
+  **When** work starts on a request the rules gave to Clavia, and Clavia publishes its first draft, **the system shall** leave the status at New and **shall not** move it of its own accord; the thread says Clavia has begun, and whoever picks the request up moves the status from the status control. Where the work went to a lawyer, legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand is the rule that applies.
+  example legal-activity.legal-intake-update-field.x.clavia-moves-it
+    given: RQ-1052 was routed to Clavia end to end by the NDAs on our paper rule
+    when: Clavia starts drafting
+    then: Clavia publishes v1 of the NDA as its first draft, and the thread says so
+    then: the status stays at New, in the header, on the list and in Details; nothing moves it by itself
+    then: read back: the Intake list, opened next, shows the request at New, and its Activity tab shows Clavia's first draft
+
+legal-activity.legal-intake-update-field.r.done-is-the-end · The finished status is the end, and nothing moves a request out of it [main, decided, has a row]
+  **The system shall** treat the finished status as a request's last: no move of any kind carries a request out of it, and the row-menu item that offers to put a finished request back into the work is taken off the menu rather than made to work.
+  example legal-activity.legal-intake-update-field.x.done-stays-done
+    given: RQ-1052 is finished
+    when: anybody asks for any other status on it, or for any rung
+    then: every ask is refused by name and nothing is written
+    then: there is nothing on a screen to press: the Reopen item is off the row menu, and the status button of a finished request does not open its menu
+    then: nothing stale is left behind either way, because this record has no finish-time column for a reopening to contradict
+    then: read back: the reopened request still shows its finished status, and its Activity tab gains no line
+
+legal-activity.legal-intake-update-field.r.done-with-unsigned-documents-is-refused · Finishing is refused while fewer documents are signed than are needed, unless the caller forces it [main, today, no row]
+  **If** a run is asked to finish a request whose ladder is not the advice one, and fewer of its documents are signed than are needed, **then the system shall** refuse and say to pass force to mark it finished anyway, naming the finished word that request's own ladder uses; **when** the caller does pass force, **it shall** write the status.
+  example legal-activity.legal-intake-update-field.x.done-with-one-unsigned
+    given: RQ-1052 walks the drafting ladder and needs two signatures, of which one has come in
+    when: a lawyer chooses the finished status, and then a caller asks again with force
+    then: the first is refused, and the words name signing because that is the finished word of this ladder
+    then: the second is written, and the thread says the request moved to Signed
+    then: the same two calls on an advice ask are both written, because the count is not checked on that ladder
+
+legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries · Leaving Waiting writes two lines, the move and the side let go [main, decided, no row]
+  **When** a request stops being held up, **the system shall** put two entries on its thread rather than one: the first naming the status it has gone to, the second naming the side that is no longer being waited for.
+  example legal-activity.legal-intake-update-field.x.two-lines-on-leaving-waiting
+    given: RQ-1052 is Waiting on the requester
+    when: Roger moves it to Negotiation
+    then: two lines are written: one saying it moved to Negotiation, and one saying the requester is no longer being waited on
+    then: the second line is stamped a millisecond after the first, so a thread ordered by time and then by row id reads them in that order
+    then: had it been Waiting on legal or on the other side, the same two lines would have been written and that side let go
+    then: read back: the reopened request's Activity tab shows the move to Negotiation and, after it, the line saying the requester is no longer waited on
+
+legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line · Most changes write their own line, and two write none [main, today, has a row]
+  **When** a change is made, **the system shall** write one activity line saying what changed, in the words that change has, and **shall** write no line at all for the main document and for the obligations, so two of the twenty fields can be changed with nothing on the thread to show it.
+  example legal-activity.legal-intake-update-field.x.a-change-with-no-line
+    given: RQ-1052 has three documents and the second is being made the main one
+    when: the main document is changed, and then the obligations are replaced with a new list
+    then: both changes are written to the request
+    then: the thread gains nothing for either, so the Activity tab shows the last thing before them as the last thing that happened
+    then: a change to the settings fields in the same request writes one line per name whose value really changed, and none for a name set to what it already held
+    then: read back: the reopened request shows the new main document and obligations, and its Activity tab ends where it ended before
+
+legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it · A move decided against a status that has since changed is refused [main, decided, has a row]
+  **When** the moment to write a move arrives, **the system shall** fetch the request once more, compare the status it is about to write over with the status the move was worked out against, and **if** the two differ, **then it shall** turn the move away having written nothing — so that where two people move one request together, the later of them hears about it instead of quietly erasing the earlier.
+  example legal-activity.legal-intake-update-field.x.second-mover-refused
+    given: RQ-1052 is at Negotiation, and both Roger and Grace have it open
+    when: Roger moves it to the signing status and Grace, a moment later, moves it to Waiting
+    then: Grace is refused and told the status moved under her, and her change is not written
+    then: the status menu sends the status it last read, so her run refuses before it works anything out
+    then: a caller that sent no expected status would still be caught by the read the run makes just before it writes
+    then: two runs a moment apart could still both pass that read and both write, which is the window that is left
+    then: read back: the Intake list, opened next by either of them, shows the request at the signing status
+
+legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step · The stage follows the status, the status follows the stage, and the side waited on follows both [main, today, has a row]
+  **When** a status is set, **the system shall** move the stage to the rung of that request's own ladder which the status stands for, where the ladder has such a rung, **shall** set the side waited on to the person who asked when the status becomes Waiting from anything else, and **shall** clear whichever side is stored when the status leaves Waiting; and **when** a stage is set instead, **shall** set the status that rung stands for, clear a stored side in the same way, and refuse a rung number outside that ladder by naming the range it accepts.
+  example legal-activity.legal-intake-update-field.x.a-stage-outside-the-ladder
+    given: RQ-1052 walks the advice ladder, which has three rungs
+    when: a caller sets the rung to four, and then to the last rung
+    then: the four is refused by naming the range the ladder accepts, and nothing is written
+    then: the last rung is written, and the status is set to the finished one the rung maps to
+    then: moving the status to Negotiation instead would leave the rung alone, because the advice ladder has no negotiating rung
+  example legal-activity.legal-intake-update-field.x.a-side-that-outlives-waiting
+    given: RQ-1052 is at Negotiation, and a lawyer means to pause it and wait on the other side
+    when: the lawyer moves it to Waiting, names the other side, and later moves it to Negotiation again
+    then: the move to Waiting parks it on the person who asked, because it came from another status and no side was named yet
+    then: naming the other side is then accepted, because the request is Waiting by that point
+    then: the move back to Negotiation clears the other side and writes a second line saying it is no longer waiting on them
+    then: trying to name the other side first, while it was still at Negotiation, would have been refused
+
+legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins · The assignee or a legal admin moves the status, completes it and sets the due date; only a legal admin assigns [main, decided, has a row]
+  **Where** a request's status is moved, the request is marked completed or its due date is changed, **the system shall** let only the person the request is assigned to, or a legal admin, do it; **and where** a request is assigned or its assignee changed, **the system shall** let only a legal admin do it. A lawyer the request is not assigned to, and the person who asked, see each value and cannot change it.
+  example legal-activity.legal-intake-update-field.x.a-lawyer-on-someone-elses-request
+    given: RQ-1052 is assigned to Aisha Rahman, a lawyer
+    given: Matt Rivera is a lawyer too, and RQ-1052 is not his; Grace Coleman is a legal admin (the Legal access role and the Admin level role)
+    when: each of them opens the Intake list and RQ-1052's row menu
+    then: Aisha can move the status and change the due date, and cannot change who it is assigned to
+    then: Matt sees the status, the due date and Aisha's name, with no control on any of them, so he cannot move it on or close it
+    then: Grace can do all three, assigning included
+    then: no one's menu offers Mark as Completed, which is gone from the row and the request page on purpose (LB-838; screen.intake-list.row-mark-completed, screen.request-page.more-mark-completed)
+
+legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand · On a request a lawyer handles, the owner moves the status themselves [main, decided, no row]
+  **While** the work on a request belongs to a lawyer and not to Clavia, **the system shall** hold the status still until whoever has the request moves it themselves from the status control, so that a request of that kind is never stranded at its opening status waiting on something that is never going to come.
+  example legal-activity.legal-intake-update-field.x.priya-moves-it
+    given: RQ-1052 was routed to Grace, with a lawyer handling it, so Clavia never starts on it
+    when: Grace opens it and chooses the drafting status
+    then: the status is written and the thread says Grace moved it
+    then: nothing was waiting for Clavia to move it first
+    then: this half is built: the status control on the list and on the request page both call this run
+    then: read back: the Intake list, once Grace goes back to it, shows the request at the drafting status
+
+legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps · The change and its line are two separate writes, in that order [main, today, no row]
+  **When** a change passes, **the system shall** write the request's columns first and the activity lines after, as two writes, so a run that stops between them leaves the request changed with nothing on its thread to say who changed it or when.
+  example legal-activity.legal-intake-update-field.x.the-line-is-lost
+    given: RQ-1052 is at Negotiation and Roger moves it to the signing status
+    when: the change is written and the step that writes the activity line then fails
+    then: RQ-1052 is out for signature, and its last-activity moment has moved
+    then: its thread says nothing about the move, so nothing anywhere records that Roger made it or when
+    then: no part of this can be put right later, because a thread line is written once and the moment it would have carried is gone
+    then: read back: the reopened RQ-1052 shows the signing status in its header and nothing about the move on its Activity tab
+
+legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps · The deleted flag hides a request and keeps it, and nothing in the app sets it [main, today, no row]
+  **When** this run is asked to set the deleted flag, **the system shall** keep the request and its thread and stop the list showing it, **shall** show it again when the flag is cleared, and **shall** refuse to set a flag already set or clear one already clear; and **because** a flag that hides is not what Delete means, no control in the app **shall** send it.
+  example legal-activity.legal-intake-update-field.x.the-flag-is-set
+    given: RQ-1052 has forty activity lines, three documents and a contract opened from it
+    when: a caller reaching the automation directly sets the deleted flag, and then clears it again
+    then: the first call hides RQ-1052 from the list and writes an event line saying the request was deleted; everything is still stored
+    then: the second shows it again and writes one saying it was restored
+    then: a second call setting the flag is refused with the words already deleted, and clearing an undeleted one with not deleted
+    then: a legal admin pressing Delete on a screen does none of this: that is legal-request.delete, which destroys the rows for good
+
+legal-activity.legal-intake-update-field.r.the-status-map-holds-seven-of-the-eight-stored-values · The run knows seven statuses, and the store has eight [main, today, no row]
+  **If** a run is asked for a status the run's own label map does not hold, **then the system shall** refuse and say it is an unknown status, and because that map holds seven of the eight values the record declares, the draft status is unreachable through this run — so a request that has been submitted can never be put back to a draft.
+  example legal-activity.legal-intake-update-field.x.draft-is-refused
+    given: RQ-1052 was submitted from a chat, so it was a draft before it had a number
+    when: somebody asks this run to put it back to a draft
+    then: the run refuses, saying it is an unknown status, and writes nothing
+    then: the record would hold the value, since it declares eight and the draft status is one of them
+    then: the only way a request is ever a draft is the assistant's own run, before it is submitted
+
+legal-activity.r.a-name-in-the-words-is-findable-by-nothing · A name in the line's own words is marked by nothing and reachable by nothing [main, decided, no row]
+  **The system shall** keep every name an activity line carries, masking none of it and erasing none of it, and **shall not** promise that a name composed into the line's own words can be found: a mark on a field reaches the field and not a name inside its text.
+  example legal-activity.x.a-name-in-the-words-is-findable-by-nothing
+    given: RQ-1052 has an assignment line whose words read "assigned this to Ana Flores"
+    given: the same thread has a reply addressed to Roger, whose handle is in the line's `to` field
+    when: Ana leaves and asks to be erased, and somebody goes looking for every place her name is kept
+    then: the handle on the reply and the name inside the person object are both found, because each is a field the record marks personal
+    then: the name inside the assignment line's words is found by nothing, because it is part of a sentence and not a value
+    then: nothing masks either and nothing takes either out, so both stay for as long as the request does
+
+legal-activity.r.a-request-delete-takes-the-whole-thread · Deleting a request takes its whole thread with it [main, decided, no row]
+  **When** a request is deleted, **the system shall** take every activity line on it away for good in the same run, so no line is left naming a request that has gone.
+  example legal-activity.x.a-request-delete-takes-the-whole-thread
+    given: RQ-1052 has 40 activity lines
+    when: a legal admin deletes RQ-1052
+    then: all 40 lines go with it in the same run, and none is left naming RQ-1052
+    then: today's code instead sets a flag on the request and leaves all 40 lines stored and readable
+
+legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not · A status line reaches the person who asked; the note typed with it does not [main, decided, no row]
+  **When** a line is written on a request, **the system shall** mark a status move so the person who asked can see it, and **shall** keep an internal note off their page — so the requester follows what happened to their request without reading what legal said to itself.
+  example legal-activity.x.a-status-row-reaches-the-requester-and-a-note-does-not
+    given: RQ-1052 is in Waiting
+    when: a lawyer moves it to Negotiation and types an internal note with the move
+    then: the person who asked sees that the request moved to Negotiation
+    then: the person who asked does not see the note
+    then: today neither happens: the note is correctly withheld, and the status line is withheld too, because nothing marks it
+
+legal-activity.r.a-tagged-reply-moves-nothing · A tagged person's reply is just a reply, and the waiting board stays the requester's [main, decided, no row]
+  **When** a tagged Non-Legal reader replies to an item their messages column shows them, **the system shall** land the reply on that item's thread and move nothing of the request — not its status and not whose side the wait is on; the "Legal needs something from you" board stays the requester's own answer, the one reply that speaks to who is waited on, and is never the tagged person's reply path.
+  example legal-activity.x.a-tagged-reply-moves-nothing
+    given: RQ-1052 is in Waiting and waits on the requester, so the requester's own view draws the "Legal needs something from you" board
+    given: the thread has a reply tagging Mei, a Senior Non-Legal on the deal team who did not submit the request
+    when: Mei replies to the reply that tags her, from her messages column
+    then: her reply lands on that thread, and nothing else of the request changes — the status stays Waiting and it still waits on the requester
+    then: the waiting board is not hers to answer through — it is the requester's, and only the requester's answer through it speaks to who is waited on
+    then: today her reply goes through the Reply under the line that tags her, never through the board (LB-318)
+
+legal-activity.r.a-thread-row-is-kept-whole-and-for-ever · A thread line is kept whole and for ever: nothing is masked, swept or erased [main, decided, no row]
+  **The system shall** keep every activity line, and every word in it, for as long as its request, which is for ever: no line is swept away at any date, nothing in one is masked at any point, and no name is ever taken out — so every typed message, every addressed handle, every person's full name and email address, and every routing sentence reads back exactly as it was written.
+  example legal-activity.x.a-thread-row-is-kept-whole-and-for-ever
+    given: RQ-1052 has a note recorded as Ana Flores with her work email on the row, whose words read "chasing Northwind for the signatory"
+    given: it has a routing line whose sentence ends "assigned to Ana Flores", and a reply addressed to Roger
+    given: Ana leaves the company a year later and asks to be erased
+    when: RQ-1052 is marked done, and then a year passes
+    then: every word of the note still reads back, because nothing is masked at any point
+    then: Ana's name and email still read back on the note, her name still reads back inside the routing sentence, and Roger's handle still reads back on the reply
+    then: no line is swept away at any date, and Ana's request cannot be met by any operation that exists
+    then: anybody who can reach the request id can read all of it, because no code asks who is reading
+
+legal-activity.r.ordered-by-time-then-row-id · The order is the clock, then the row id, and one millisecond may read the wrong way round [main, decided, no row]
+  **When** a thread is read, **the system shall** sort on `at` first and on the row's own id second, and **shall** store nothing that says which of two writes landed first — so the same thread always comes back in the same sequence, while two lines sharing a millisecond may be shown the wrong way about.
+  example legal-activity.x.ordered-by-time-then-row-id
+    given: RQ-1052's thread has an internal note from Ana and a reply from Roger, both written in the same millisecond
+    given: Roger's reply answers Ana's note, so Ana's was written first
+    when: a lawyer opens the Activity tab, closes it and opens it again
+    then: both reads put the two lines in the same order as each other, because the row id breaks the tie the same way every time
+    then: that order may be Roger's reply above Ana's note, which is the wrong way round, and nothing on the page says so
+    then: no field anywhere records that Ana's was written first, so the true order cannot be recovered from the thread
+
+legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · A Non-Legal reader's messages column is what they are tagged in, junior their own only, senior all their tags, and they may reply to it [main, decided, has a row]
+  **Where** the reader is on the Non-Legal side (holds the Non-Legal access role, at any level, dec.2026-11-19.side-and-level-roles-given-by-six-teams), **the system shall** show them, as the requester view's messages column, the lines of the request they are tagged in together with the document comments they are tagged in — a Junior Non-Legal only their own, a Senior Non-Legal everything they are tagged in — and **shall** let them reply to what it shows, per item and in both places alike; what that reply does to the request — nothing beyond landing — is legal-activity.r.a-tagged-reply-moves-nothing. **Where** the reader is on the Legal side (holds the Legal access role), the whole thread stays theirs, as [legal-request.r.who-may-read-a-request](../legal-request/00-about.md) already gives it; which requests a reader has at all is their role's, per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
+  example legal-activity.x.a-senior-non-legal-reads-the-messages-they-are-tagged-in
+    given: RQ-1052's thread has a reply tagging Mei, a Senior Non-Legal on the deal team, an internal note tagging nobody, and a second reply tagging Priya, a Junior Non-Legal
+    given: a comment on the request's document also tags Mei
+    when: Mei and Priya each open their messages column
+    then: Mei sees the reply that tags her and the document comment that tags her, and may reply to both
+    then: Priya sees only her own — the reply that tags her — and may reply to it
+    then: neither sees the internal note, and neither is told it exists
+    then: today both see the line that tags them under Messages with a Reply under it (LB-318, LB-326), but nothing stores a Junior or Senior role, so Priya gets every line that tags her, as Mei does
+
+legal-activity.r.the-routing-line-is-kept-and-not-shown · The routing step's line is kept on the record and left off the timeline [main, decided, no row]
+  **While** Part 1 ships with the routing rules switched off, **the system shall** keep the line the routing step writes at submit (routed this request, or could not route this request) on the request's record and **shall not** show it on the request page's Activity tab; a line a person's own Assign writes is still shown.
+  example legal-activity.x.the-routing-line-is-kept-and-not-shown
+    given: RQ-1949 was submitted with no routing rule switched on, and its record holds "could not route this request" under Submitted the request
+    when: Grace opens RQ-1949 and its Activity tab
+    then: the tab lists Submitted the request and nothing about routing
+    then: an Assign Grace makes afterwards shows on the tab as it always has
+
+legal-activity.r.the-thread-must-page-to-its-end · A thread is read a page at a time until it runs out, and the newest page comes first [main, decided, no row]
+  **When** a request's thread is read, **the system shall** hand back one page after another until the thread is exhausted, the newest page first, so that no line of it is beyond reach however many lines a request gathers.
+  example legal-activity.x.the-thread-must-page-to-its-end
+    given: RQ-1140 has run for eight months and its thread has two hundred and forty lines
+    given: the two most recent are the counterparty's answer and the lawyer's note about it
+    when: a lawyer opens the request to find out where it stands
+    then: the two most recent lines are on the first page, and pressing for more arrives in the end at the oldest line of the two hundred and forty
+    then: the read asks newest-first and a page is fifty, so the first fifty come back and each press widens the same read rather than walking an offset
+    then: the read says whether anything older exists, so the control is offered while there is more and is silent when there is not
+
+legal-activity.r.two-writes-never-lose-one-anothers-row · Two runs writing at once never lose one another's line, and what shape the handle takes is the store's own business [main, decided, no row]
+  **The system shall** give every activity line a handle of its own that no other line can take, so that two runs writing in the same moment never lose one another's row, and **shall** leave how that handle is made to whoever builds the store.
+  example legal-activity.x.two-writes-never-lose-one-anothers-row
+    given: RQ-1052 has a lawyer posting an internal note and Clavia writing a routing line
+    when: both writes land in the same moment
+    then: two lines are stored, each under its own handle, and neither takes the other's place
+    then: no run had to work a key out, because the store handed each line its handle as it created it
+    then: which of the two reads first is settled by legal-activity.r.ordered-by-time-then-row-id, and no key is involved in it
+
+legal-activity.r.written-once · The thread only grows [main, today, no row]
+  **The system shall** create each activity line and then leave it alone, never updating a field of one and never taking one away, so what a thread showed yesterday is what it shows today.
+  example legal-activity.x.written-once
+    given: RQ-1052 has one line that says Ana added an internal note
+    when: Ana adds a second note, and a lawyer then moves the request to Negotiation
+    then: the first line is unchanged, word for word
+    then: two more lines are added after it
+    then: nothing anywhere rewrites or removes the first line
+
+legal-document.delete.r.a-delete-erases-every-versions-editable-doc · A delete erases every version's editable doc too [edge, decided, has a row]
+  **When** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document, **the system shall** erase every version's own editable doc with it, the newest version's live doc among them, in the same run and before the document row goes, so a run that stops part way can be run again and finishes the rest, as legal-document.delete.r.a-delete-takes-the-threads-and-the-row does. The erase runs once the platform supports a doc delete (o.06: today `DELETE /api/doc` answers 405); until then the delete goes ahead and leaves each copy in the platform, as legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased says. Not built yet: today the live doc stays in the platform's store after the row is gone.
+  example legal-document.delete.x.every-versions-doc-goes
+    given: RQ-1750's Northwind NDA has v1, v2 and v3, all added after every version became editable, and Ana typed into v1 and v3
+    when: Ana deletes the Northwind NDA and confirms
+    then: the row, all three versions and each version's editable doc are gone in the same run
+    then: read back: a read of any of the three editable docs by its handle finds nothing, and RQ-1750's Documents tab no longer lists the NDA
+
+legal-document.delete.r.a-delete-takes-the-threads-and-the-row · A delete takes the comment threads and the row with every version, for good [main, today, has a row]
+  **When** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document, **the system shall** delete every comment thread on it, then the document row with every version on it, clear `mainDocumentId` on the request when it named this document, and write one activity line reading "deleted {title}", in that order, so a run that stops part way can be run again and finishes the rest.
+  example legal-document.delete.x.delete-takes-the-row
+    given: the Northwind NDA is RQ-1052's main document, with three versions and two comment threads
+    when: Ana, who holds the Legal access role, deletes it
+    then: both comment threads, the row and all three versions are gone
+    then: RQ-1052 no longer names a main document
+    then: an activity line reads "deleted Northwind NDA"
+    then: read back: the document, its threads and its versions read back as not found
+
+legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first · A document out for signature or signed may be deleted, after a warning [main, decided, has a row]
+  **When** someone deletes a document that is out for signature or signed, **the system shall** say so in the question before it runs — that the document is out for signature, or signed — and delete it only once they confirm. The server does not block it. This is kept knowingly against q.legal-request-signing-the-envelope-locks-the-documents, which blocks the delete until the envelope is voided, for the PM to confirm (`f.2026-11-03-document-delete-against-the-envelope-lock`).
+  example legal-document.delete.x.a-signed-document-warns
+    given: the Initech MSA on RQ-1004 is signed
+    when: Ana presses Delete on it
+    then: the question says it is signed before anything is deleted
+    then: once she confirms, it is deleted like any other document
+
+legal-document.delete.r.a-missing-document-is-refused · A document that does not exist is refused [main, today, has a row]
+  **If** `documentId` names no row, **the system shall** refuse with "no such document" and write nothing — the same refusal rename and restore both get, since all three ops share the one check. A document deleted since 2026-11-03 is one of these: its row is gone.
+  example legal-document.delete.x.no-such-document
+    given: a caller sends a documentId no row matches
+    when: Legal Document | Change runs with op delete
+    then: it refuses with "no such document"
+
+legal-document.delete.r.an-already-deleted-document-refuses-a-second-delete · A document hidden by the old flag refuses a second delete [main, today, has a row]
+  **If** the document still carries `removed` true — only documents hidden before 2026-11-03 do — **the system shall** refuse a delete with "already deleted" and leave it as it is.
+  example legal-document.delete.x.already-deleted
+    given: the Northwind NDA was hidden by the old flag before 2026-11-03
+    when: Ana sends a delete for it again
+    then: it refuses with "already deleted", and the row stays hidden as it was
+
+legal-document.delete.r.each-versions-word-file-on-delete · A delete removes each version's working Word file [edge, decided, has a row]
+  **When** a document whose versions have working Word files in the request's folder is deleted, **the system shall** delete each version's working Word file from the request's folder in the same run, and a Word session open on one of them **shall** end with the file. Not built yet.
+  example legal-document.delete.x.the-word-files-of-a-deleted-nda
+    given: v1 and v3 of the Northwind NDA were each opened in Word, so the request's SharePoint folder holds a working file for each
+    when: Ana deletes the Northwind NDA and confirms
+    then: both working files are deleted from the request's folder in the same run
+    then: read back: the request's SharePoint folder, listed after the delete, shows neither file
+
+legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased · A delete goes ahead while the platform cannot erase a version's copy [edge, decided, has a row]
+  **If** someone who may delete it (legal-document.delete.r.only-legal-may-delete) deletes a document and the platform cannot erase one of its versions' editable copies, **then the system shall** still delete the document as legal-document.delete.r.a-delete-takes-the-threads-and-the-row says, so it leaves the app and nobody can open its copies from the app, and **shall** leave each copy with its saved history inside the platform until the platform supports a doc delete, when it is purged. Today the platform has no supported doc delete (o.06: `DELETE /api/doc` answers 405), so every version's copy stays. Built on QA on 2026-11-14: Legal Document | Change (`6add049ef14ba609d4f9200e`) deployed v9 (saved v10) no longer refuses such a delete, and still refuses while a version is out for signature. Evidence: test run 6af75d4bebff035f1a4f96a9 (a three-version document deleted), live run 6af75e11ebff035f1a500b35, and the envelope-out refusal 6af75d32ebff035f1a4f7af8. The delete is permanent: a restore answers "A deleted document cannot be brought back.". Each version's working Word file still stays in the request's SharePoint folder (legal-document.delete.r.each-versions-word-file-on-delete is not built: f.2026-11-14-the-platform-has-no-doc-delete).
+  example legal-document.delete.x.a-copy-that-cannot-be-erased
+    given: RQ-1750's Northwind NDA has v1 to v3, all added after every version became editable, and the platform cannot delete a doc
+    when: Ana deletes the Northwind NDA and confirms
+    then: the delete goes through: the NDA, its three versions and its threads are gone, and the Activity tab shows "deleted Northwind NDA"
+    then: no "cannot be deleted yet" message is shown
+    then: read back: RQ-1750's Documents tab no longer lists the NDA, and no screen or call of the app opens any of the three versions' editable docs
+
+legal-document.delete.r.nothing-brings-a-deleted-document-back · Nothing brings a deleted document back [main, today, has a row]
+  **If** anyone asks to restore a document, **the system shall** refuse: a document that still exists answers "A deleted document cannot be brought back.", and one deleted since 2026-11-03 answers "no such document". The delete's toast offers no Undo (LB-329), so the app never asks.
+  example legal-document.delete.x.undo-on-the-toast-fails
+    given: Ana deleted the Northwind NDA 4 seconds ago; its toast offers no Undo
+    when: a call asks `Legal Document | Change` to restore it
+    then: the restore is refused with "no such document", and the document stays gone
+
+legal-document.delete.r.only-legal-may-delete · Only someone with a Legal role may delete a document [main, today, has a row]
+  **If** the caller holds none of the app's Legal roles, **the system shall** refuse the delete with "Only legal can delete a document." and write nothing. A failed roles read stops the run before anything is deleted.
+  example legal-document.delete.x.a-requester-cannot-delete
+    given: Nora asked for RQ-1004 and is on the Non-Legal side (no Legal access role)
+    when: she sends a delete for initech-msa by hand
+    then: it refuses with "Only legal can delete a document."
+    then: read back: the document, its versions and its comment threads are all still there
+
+legal-document.delete.r.the-decided-rule-is-permanent-not-this · A document's own delete is decided to be permanent, confirmed before it runs, not undone after [main, decided, has a row]
+  **The system shall** be built so a document's own Delete asks for confirmation first — the same shape [legal-request.delete](../legal-request/delete.md) uses — and, once confirmed, destroys the row and every version on it for good, with no restore and no Undo toast afterwards. [legal-document.r.a-documents-own-delete-is-permanent](00-about.md) settled the permanence under [dec.2026-10-28.delete-is-a-hard-delete](../../decisions/dec.2026-10-28.delete-is-a-hard-delete.md); the PM confirmed the confirm-first shape on 2026-10-31. The server half runs since 2026-11-03; the screen half — the question first, no Undo — since LB-329.
+  example legal-document.delete.x.the-decided-rule-versus-today
+    given: the Northwind NDA has three versions
+    when: Ana deletes it, meaning for it to be gone for good
+    then: the server destroys the row and all three versions, and nothing offers to put them back
+    then: the screen asks "Delete Northwind NDA?" first, and its toast offers no Undo
+    then: read back: reopening the request's document list afterward shows no trace of the Northwind NDA, and its activity thread shows "deleted Northwind NDA"
+
+legal-document.update.r.a-bad-version-number-is-refused · Renaming a version that does not exist is refused [main, today, no row]
+  **If** `version` names a number outside the document's own version list, **the system shall** refuse with "no version {n}" and write nothing.
+  example legal-document.update.x.bad-version-number
+    given: the Northwind NDA has 3 versions
+    when: a caller asks to rename version 7
+    then: it refuses with "no version 7"
+
+legal-document.update.r.a-missing-document-is-refused · A document that does not exist is refused [main, today, no row]
+  **If** `documentId` names no row, **the system shall** refuse every op — rename, delete and restore alike — with "no such document" and write nothing.
+  example legal-document.update.x.no-such-document
+    given: a caller sends a documentId no row matches
+    when: Legal Document | Change runs with op rename
+    then: it refuses with "no such document"
+
+legal-document.update.r.a-title-rename-writes-one-field · Renaming the document writes its title alone [main, today, no row]
+  **When** the document's own title is renamed (no `version` given), **the system shall** write `title` and nothing else, and **shall** write one activity line naming the old title and the new one.
+  example legal-document.update.x.rename-the-title
+    given: the document is titled "Northwind NDA"
+    when: Ana renames it to "Northwind Ltd — Mutual NDA"
+    then: only the title field is written
+    then: an activity line reads "renamed Northwind NDA to Northwind Ltd — Mutual NDA"
+    then: read back: reopening the document pane afterward shows the title "Northwind Ltd — Mutual NDA", with every version's own name unchanged
+
+legal-document.update.r.a-version-rename-rewrites-the-whole-list · Renaming a version rewrites the whole versions list, with just that one entry's name changed [main, today, no row]
+  **When** a version is renamed, **the system shall** write the whole `versions` array back with only that one entry's `name` changed, and **shall** write one activity line naming the version number, the old name and the new one.
+  example legal-document.update.x.rename-a-version
+    given: v2 of the Northwind NDA is named "Draft"
+    when: Ana renames it to "Priya's price cut"
+    then: the whole versions array is written back, with v2's name now "Priya's price cut" and every other version unchanged
+    then: an activity line reads "renamed v2 from Draft to Priya's price cut"
+    then: read back: reopening the version list afterward shows v2 as "Priya's price cut", and every other version still carries the name it had before
+
+legal-document.update.r.an-empty-name-is-refused · An empty new name or title is refused [main, today, no row]
+  **If** the new name (renaming a version) or the new title (renaming the document) is empty, **the system shall** refuse — "the new name is empty" or "the new title is empty" — and write nothing.
+  example legal-document.update.x.empty-name
+    given: Ana asks to rename v2 of the Northwind NDA
+    when: she sends an empty name
+    then: it refuses with "the new name is empty"
+  example legal-document.update.x.empty-title
+    given: Ana asks to rename the Northwind NDA's own title
+    when: she sends an empty title
+    then: it refuses with "the new title is empty"
+
+legal-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again [main, decided, has a row]
+  **When** a request has been deleted, **the system shall** never give its number to another request. Numbers now come from a counter on the settings row that only moves on, so the code already holds to this.
+  example legal-request.delete.x.the-number-stays-used
+    given: RQ-1060 is the highest number handed out, and it has been deleted
+    when: a new ask is submitted
+    then: the new request is RQ-1061, because the counter never counts back
+    then: read back: the Intake list shows the new request as RQ-1061, and no request as the deleted number
+
+legal-request.delete.r.also-deletes-the-repository-copy · Deleting a request also deletes its signed copy in the Repository [main, decided, has a row]
+  **When** a request is deleted and one or more of its documents was fetched into the Repository once signed (legal-repository-import.add-signed-in-clavia), **the system shall** delete that Repository document too, with its custom fields, its import and its stored file, found by the envelope and document ids it keeps (legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document), the same pair a DocuSign fetch uses, which also finds a document that landed before 2026-11-19 and so holds no request (legal-repository-document.f.request); the certificate of completion it keeps goes with it.
+  example legal-request.delete.x.the-repository-copy-goes-with-it
+    given: RQ-1070's document was signed by every party and fetched into the Repository as "Acme MSA", by its envelope and document ids
+    when: a legal admin picks Delete on RQ-1070 and confirms
+    then: the dialog warned first that the Repository copy would go too, and suggested downloading it
+    then: RQ-1070 and the Repository document "Acme MSA", with its custom fields, its import and its file, are all gone for good
+    then: read back: the Repository list, opened next, has no "Acme MSA"; a search for it finds nothing
+
+legal-request.delete.r.goes-ahead-while-a-copy-cannot-be-erased · A request delete goes ahead while the platform cannot erase a version's copy [edge, decided, has a row]
+  **If** a legal admin deletes a request and a document on it has a version's editable copy the platform cannot erase, **then the system shall** still delete the request, its thread, its documents with all their versions and their comments, as legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract says, and **shall** leave each such copy with its saved history inside the platform until the platform supports a doc delete, when it is purged, as legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased does for one document. A contract opened from the request still blocks the delete. Built on QA on 2026-11-14: Legal Intake | Delete Request (`6ae43df83687116aedfd403d`) deployed v5 (saved v9) no longer refuses such a delete, and still refuses while a version is out for signature. It was proven on its test copy, since only a legal admin may delete a request: the old code refused (run 6af75dd8158ead43a507e670), the new code deleted (run 6af75de9158ead43a507ebdc).
+  example legal-request.delete.x.a-copy-that-cannot-be-erased
+    given: RQ-1750's Northwind NDA has v1 to v3, all added after every version became editable, the platform cannot delete a doc, and no contract has been opened from RQ-1750
+    when: Lena, a legal admin, deletes RQ-1750 and confirms
+    then: the delete goes through and the page says "RQ-1750 is deleted." with no Undo
+    then: no "cannot be deleted yet" message is shown
+    then: read back: the Intake list no longer lists RQ-1750, a link to it says Request not found, and no screen or call of the app opens any of the NDA's three editable docs
+
+legal-request.delete.r.only-a-legal-admin-may-delete · A legal admin deletes any request, the assignee deletes the one assigned to them, and nobody else sees Delete [main, decided, has a row]
+  **If** the caller is neither a legal admin nor the person the request is assigned to, **the system shall** refuse the delete with "Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted." before it deletes anything, **and shall** show Delete, on the request menu and on a list row, to nobody but those two. The assignee's level does not matter: a Senior or a Junior holding the assignment sees Delete on that request and on no other.
+  example legal-request.delete.x.a-lawyer-sees-no-delete
+    given: Tom is a lawyer (the Legal access role and the Senior level role, not the Admin level), and RQ-1052 is assigned to Priya, not to him
+    when: he opens the ⋯ menu of RQ-1052, on the request page and on its Intake list row, and then sends a delete for it by hand
+    then: neither menu offers Delete
+    then: the delete sent by hand is refused with "Only a legal admin, or the person this request is assigned to, can delete a request, so nothing was deleted."
+    then: read back: RQ-1052, its thread and its documents are all still there
+  example legal-request.delete.x.the-assignee-deletes-their-own-request
+    given: Priya holds the Legal access role and the Junior level role, not the Admin level, and RQ-1052 is assigned to her; RQ-1061 is assigned to Tom
+    when: she opens the ⋯ menu of each request, on the request page and on the Intake list row
+    then: RQ-1052 offers Delete in both menus, and taking it deletes the request, its thread and its documents
+    then: RQ-1061 offers Delete in neither, and a delete she sends for it by hand is refused with the same words Tom was given
+    then: her level never comes into it: being the assignee is the whole test
+
+legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract · A deleted request's documents and comments go with it, and a contract opened from it blocks the delete [main, decided, has a row]
+  **When** a request is deleted, **the system shall** delete every document on it with all its versions and every comment on those documents, and **if** a contract has been opened from the request, **then it shall** refuse the delete and name that contract.
+  example legal-request.delete.x.everything-goes
+    given: RQ-1060 has nine thread lines, two documents with three versions, and one comment thread
+    given: no contract has been opened from RQ-1060, and RQ-1052 has one
+    when: a legal admin deletes RQ-1060 and then RQ-1052
+    then: RQ-1060, its lines, its documents, their versions and the comment thread are gone for good, with its followers and its deal team
+    then: the delete of RQ-1052 is refused, naming its contract
+    then: read back: the Intake list, opened next, has no RQ-1060 and still has RQ-1052, and a link to RQ-1060 says Request not found
+
+legal-request.delete.r.takes-the-thread · Deleting a request takes its whole thread [main, decided, has a row]
+  **When** a request is deleted, **the system shall** delete every line of its thread in the same run, so no line is left pointing at a request that has gone.
+  example legal-request.delete.x.everything-goes
+    given: RQ-1060 has nine thread lines, two documents with three versions, and one comment thread
+    given: no contract has been opened from RQ-1060, and RQ-1052 has one
+    when: a legal admin deletes RQ-1060 and then RQ-1052
+    then: RQ-1060, its lines, its documents, their versions and the comment thread are gone for good, with its followers and its deal team
+    then: the delete of RQ-1052 is refused, naming its contract
+    then: read back: the Intake list, opened next, has no RQ-1060 and still has RQ-1052, and a link to RQ-1060 says Request not found
+
+legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer · A bounced signer email tells the assignee and offers Change signer [main, decided, no row]
+  **When** a signer's email bounces, **the system shall** tell the assignee which address bounced and offer Change signer, so a typo in an address costs one correction and not a silent week of waiting.
+  example legal-request.x.a-bounced-address
+    given: RQ-1056's envelope went to laura.chen@acemcorp.com, a misspelling that bounces
+    when: DocuSign reports the bounce
+    then: Grace, the assignee, is told laura.chen@acemcorp.com bounced
+    then: Change signer is offered beside the message, and fixing the address re-sends to the right one
+    then: the envelope's other signers are untouched
+
+legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation · A signer's decline ends the envelope with the reason, unlocks the documents, and the request returns to Negotiation [main, decided, no row]
+  **When** a signer declines, **the system shall** mark the envelope Declined with the signer's reason, unlock the documents it carried, and move the request back to Negotiation, so legal can rework the paper and send again.
+  example legal-request.x.laura-declines
+    given: RQ-1056 is Out for signature with its envelope out to Laura and Mei
+    when: Laura declines with "liability cap too low"
+    then: the envelope reads Declined, carrying her reason
+    then: the documents unlock, so a new version can be made
+    then: the request's status goes back to Negotiation, and the decline with its reason is on the activity
+
+legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both · Following is not its own concept: putting somebody on the deal team is what following is [main, decided, no row]
+  **The system shall** hold following and being a stakeholder as one and the same thing: the control that puts somebody on a request's deal team is the control that makes them follow it, no separate Follow item exists on any menu or row, the Following view is the open requests where the person asking is on the deal team and is not the one it is assigned to, and one list of people carries both parts, so nobody follows a request without being on its team and nobody on its team follows it a second time.
+  example legal-request.x.adding-to-the-deal-team-is-the-follow
+    given: RQ-1052 is assigned to Grace, and Tom in Sales wants to keep an eye on it
+    when: Grace adds Tom as a stakeholder on the Deal Team tab, and Tom then goes looking for a Follow item of his own
+    then: Tom is on the deal team and follows the request by that one act, and RQ-1052 is in his Following view
+    then: there is no Follow item for him to find, on the row or anywhere else, because adding him was the following
+    then: Grace does not see RQ-1052 in her own Following view, since she is the one it is assigned to
+    then: the store keeps two lists for this today, and only the follower one can be written from a caller, which is the defect named above
+
+legal-request.r.a-fully-signed-request-moves-itself · When every document is signed, the request moves itself to Signed and leaves the dashboard [main, decided, has a row]
+  **When** the last document on a request that needs signing is signed, **the system shall** move the request to Signed itself, with nobody pressing anything, and **shall** take it off the dashboard's default view and leave it in the list under the Signed filter, where legal finds it and finishes whatever is still open on it — so what is listed by default is the work in hand, and nothing is lost by moving. Which documents are out, and the Negotiation it waits at until they all are, do not change (legal-request.r.the-status-moves-when-all-documents-are-out): a request with some signed and some still out stays Out for signature until the last one lands.
+  example legal-request.x.the-last-signature-closes-it
+    given: RQ-1613 has two documents out for signature, and one of them came back signed yesterday
+    when: the second one is signed in DocuSign
+    then: the request reads Signed, without anybody opening it or pressing anything
+    then: it is no longer on the dashboard's default view, and the Signed filter still lists it
+    then: read back: while only the first was signed it still read Out for signature, not Negotiation
+    then: today the run writes an Activity line and leaves the status alone, which is the gap and not the rule
+
+legal-request.r.a-handoff-not-yet-sent · What the request shows while a handed-off envelope has not been sent [main, decided, no row]
+  **While** documents have been handed to DocuSign but the person has not pressed send on DocuSign's page, **the system shall** leave the document's status as it was and show no sign of the handoff on the request, since nothing is out and nothing locks (LB-706). Whether a draft nobody sends is ever cleared at DocuSign is not settled: q.legal-request-an-unsent-docusign-draft-is-cleared asks.
+  example legal-request.x.a-handoff-nobody-sent
+    given: Grace handed the Order Form to DocuSign and landed on its prepare page
+    when: Grace closes the tab without pressing send there
+    then: the Order Form keeps the status it had, and RQ-1056 shows no sign of the handoff
+    then: nothing locks
+
+legal-request.r.a-junior-reports-to-one-named-senior · Each junior has one named senior, and that line is what "their reportees" means — built later in the flow [main, decided, no row]
+  **The system shall** hold, for each Junior, one named Senior they report to, and that reporting line shall be the whole meaning of "their reportees" in legal-request.r.roles-widen-who-may-read — not every senior of the team seeing every junior of the team.
+  example legal-request.x.the-reporting-line-is-one-named-senior
+    given: Priya, a Non-Legal Junior, reports to Mei; Arjun is another Non-Legal Senior
+    given: Priya raised RQ-1077
+    when: Mei and Arjun each open their dashboard
+    then: Mei sees RQ-1077, because Priya is her reportee by the named line
+    then: Arjun does not, because being a Senior on the same side puts nobody under him — only the named line does
+    then: none of it is owed by the code yet: the PM placed the line later in the flow, so until that stage is built nothing is a gap against this rule
+
+legal-request.r.a-legal-person-who-raised-a-request · A Legal person who raised a request reads it as its requester [main, decided, no row]
+  **Where** a Legal person who is not a Legal Admin raised a request, **the system shall** let them read it as its requester, with its whole thread and every document on it, even when it is not shared with them, not assigned to them and they are not on its Deal Team.
+  example legal-request.x.omar-raised-rq-1063
+    given: Omar is a Legal Junior and raised RQ-1063
+    given: RQ-1063 is assigned to Ana; nobody shared it with Omar, and he is not on its Deal Team
+    when: Omar opens RQ-1063
+    then: Omar reads RQ-1063, its whole thread and every document on it, because he raised it
+
+legal-request.r.a-person-is-one-team-and-one-role · A person holds a side role and a level role, given by one of six teams; there is no "Legal role" beside the level [main, decided, has a row]
+  **The system shall** know each person by two app roles, both given by the one team, of six, that they are in, which are a side role, Legal access or Non-Legal access, and a level role, Admin, Senior or Junior; and **shall** decide every gate from those two roles and from nothing else, never from a team id or a role name. It **shall** read the role ids from the settings row's `legalAccess` and from no id written into a screen or an automation; **if** that setting is empty or cannot be read, **then** every gate **shall** refuse. No gate asks whether a person "holds a Legal role" as though Legal were a fourth level beside the three.
+  example legal-request.x.the-same-person-read-two-ways
+    given: Dev was given the old Legal app role when he joined, and is in none of the six teams
+    given: Ana is in the Legal Seniors team, so she holds Legal access and the Senior level, and holds no other role
+    given: the settings row's legalAccess names the Legal access role among its legal side role ids and the Senior role among its senior role ids
+    when: each of them opens RQ-1052 and its main document
+    then: under this rule Dev holds no side role, so no gate opens for him, and he gets neither the legal view nor Open in Word, Delete, New Playbook or the Review screen's controls
+    then: under this rule Ana is legal in every gate, because she holds Legal access, and she gets Open in Word, Delete, New Playbook and the Review screen's controls
+    then: if legalAccess were empty, neither of them would pass any gate
+    then: today the app answers the other way round in four places: Dev gets Open in Word, the document's Delete, New Playbook and the Review screen's controls, and Ana gets none of them, because she does not hold the old Legal app role
+    then: read back: nothing is written by either of them; the difference shows only in which controls each is drawn
+
+legal-request.r.a-read-asks-who-is-reading · Reading a request, its thread or its documents asks who is reading, at the server [main, decided, no row]
+  **When** anybody reads a request, its thread or its documents, **the system shall** decide at the server, from the signed-in person and not from anything the browser sends, whether that person may read it under [legal-request.r.who-may-read-a-request](00-about.md), and return nothing they may not. Who may read what is decided, and so is where it is enforced: in gated `Legal Intake` read automations that test the signed-in person at the server, and then by taking direct access to the legal objects away from every role but legal's (dec.2026-11-01.reads-go-through-gated-automations).
+  example legal-request.x.a-crafted-read-gets-nothing
+    given: Priya is signed in, works in sales, did not ask for RQ-1052 and is not on its deal team
+    given: RQ-1052 has an internal note from Tom on its thread
+    when: Priya sends the app's own read call by hand, naming `legal_activity` and leaving out every filter
+    then: she gets none of RQ-1052's rows, and no internal note of any request
+    then: the answer does not tell her whether RQ-1052 exists
+
+legal-request.r.a-send-offers-every-version · The Send dialog offers every version of a document, comparisons included [main, decided, no row]
+  **When** the Send dialog opens on a document, **the system shall** offer every version of it on the version pill, the older ones and the comparisons as well as the latest, and **shall** send the version the sender picked, so each version may go out for signature on its own. Sending one version locks that version alone (legal-document.r.the-signing-lock-covers-the-version-sent), and any version may be emailed the same way (legal-email.create.r.any-version-may-be-attached).
+  example legal-request.x.every-version-is-on-the-send-pill
+    given: RQ-1056 has one document at v3, whose v2 is a comparison of v1 with the counterparty's draft
+    when: Grace opens Send for Signature and opens the version pill
+    then: v1, v2 and v3 are all offered, and Grace picks v1
+    then: the envelope carries v1, and v1 alone is locked while it is out; v2 and v3 stay editable
+
+legal-request.r.a-send-shows-the-working-card · A send for signature shows the working card in the dialog until it answers [main, decided, no row]
+  **While** a send for signature runs, **the system shall** show the working card in the Send for signature dialog in place of its form: Sending <document> for signature (Sending <a> and <b> for two documents, Sending <n> documents for three or more), with the version and how many signers under it; then Preparing the document ticked with v<n> · PDF, Placing signature fields ticked with two fields a signer, and Sending to every signer ticked with their names. **If** the send fails, **then the system shall** turn the running step red with the service's own reason and offer Try again, the same send again, and Close, which brings back the dialog with every document and signer as they were; **when** it answers, every step ticks a moment and the dialog closes, with the toast it gave before.
+  example legal-request.x.a-send-fails-and-is-tried-again
+    given: Grace holds RQ-1056, with the MSA at v2 ready to go to Jo Park and Sam Lee
+    when: Grace presses Send for signature, and the send fails on its second step
+    then: the dialog shows the working card, Sending MSA for signature, with v2 · 2 signers under it
+    then: Preparing the document ticks with v2 · PDF; Placing signature fields turns red, with the reason under it, and Sending to every signer stays pending
+    then: Try again runs the same send from Placing signature fields, with Preparing the document still ticked; Close takes Grace back to the dialog with both signers as they were
+    then: had the send run 8 s on one step, the card would have said Still working. The e-sign provider is taking longer than usual.
+
+legal-request.r.a-send-starts-two-places-on-any-open-request · A send starts from the header or a document's menu, on any open request [main, decided, no row]
+  **When** legal starts a send, **the system shall** offer it in two places — Send for Signature in each document's ⋯ menu, on any open request, and the request header's Select docs for signature, only while the request is Out for signature (LB-487) — moving the status on as the documents go out. Which versions the dialog then offers is legal-request.r.a-send-offers-every-version: the latest-non-comparison half of this rule was overruled by the PM on 2026-11-09. A version is sent as it stands now, with its edits (legal-document.download.r.an-edited-older-version-leaves-as-it-stands, dec.2026-11-11.an-edited-version-leaves-as-it-stands), and a send is refused while the picked version is open in Word (legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send).
+  example legal-request.x.a-send-from-the-documents-menu
+    given: RQ-1056 is in Drafting with one document at v3, stored before every version was editable, whose v2 is a comparison
+    given: RQ-1056 also has the Northwind NDA at v1 to v4, all added once every version is editable, whose v3 is a comparison, and v1 has been typed into since it was made
+    when: Grace opens each document's ⋯ menu and picks Send for Signature
+    then: the Send dialog opens on that document, with every version offered on its version pill (legal-request.r.a-send-offers-every-version)
+    then: the request header has no Select docs for signature while it is in Drafting; that button shows only once the request is Out for signature (LB-487)
+    then: once the envelope goes out the status moves on, rather than the send being refused for not being in some one status
+
+legal-request.r.a-signed-document-stays-locked-for-good · A signed document is locked for good; a change is a new document [main, decided, no row]
+  **The system shall** keep a signed document locked for ever — no new version, no edit, no unlock — so a change after signing means adding a new document to the request, and what was signed stays exactly what was signed.
+  example legal-request.x.an-amendment-is-a-new-document
+    given: RQ-1056's NDA is signed, and a month later the parties agree to change the term
+    when: Grace goes to make the change
+    then: the signed NDA offers no new version and no edit, now or ever
+    then: she adds the amendment as a new document on the request, which signs through its own envelope
+    then: the signed NDA and its certificate read exactly as they did the day the envelope completed
+
+legal-request.r.a-stored-key-must-resolve-and-may-be-empty · A stored key must point at a row that exists, and every one of them may be empty [main, decided, no row]
+  **The system shall** refuse a write that stores an assignee, a template, a main document, a playbook, a draft chat or a contract key when no row stands behind that key, and **shall** accept every one of those six left empty, because a request nobody owns yet, a request with no template, a request with no document and a request that has opened no contract are all ordinary requests that must save. The other side of the deal and the sales deal are outside this rule on this record: both are embedded facts with no key at all, so there is nothing for a reader to resolve.
+  example legal-request.x.a-template-key-with-no-template
+    given: no template row exists for the key a caller sends in the list of templates
+    when: the caller submits the request with that key in the list
+    then: the write is refused and no request is stored
+    then: the same submission with an empty list of templates is stored, and so is one with nobody owning it and no contract behind it
+    then: the counterparty the person typed is kept as the embedded facts whatever happens, because no key of this record points at a counterparty row
+
+legal-request.r.after-docusign-sends-nothing-changes · Once the person sends from DocuSign, every signing rule stands as it did [main, decided, no row]
+  **While** an envelope the person sent from DocuSign is out, **the system shall** behave exactly as the book already has it: the status moves (legal-request.r.the-status-moves-when-all-documents-are-out), a decline ends it (legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation), a bounce tells the assignee (legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer), Remind, Change signer and Void stay with the assignee and legal admins (legal-request.r.the-assignee-and-legal-admins-send-and-manage, legal-request.r.void-needs-a-reason-signers-see), only DocuSign marks anyone signed (legal-request.r.only-docusign-marks-anyone-signed), the certificate sits beside the signed copy (legal-request.r.the-certificate-stays-beside-the-signed-copy), and legal closes the request by hand (legal-request.r.legal-closes-a-signed-request-by-hand).
+  example legal-request.x.a-declined-envelope-behaves-as-before
+    given: Grace sent the Order Form from DocuSign's prepare page, and RQ-1056 reads Out for signature
+    when: the counterparty declines in DocuSign, with a reason
+    then: the envelope ends with that reason and the documents unlock, as legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation has it
+    then: the request goes back to Negotiation, and the assignee and the requester are told in the bell and by email
+    then: read back: nothing about the handoff changed any of this
+
+legal-request.r.an-edit-inside-docusign-voids-the-envelope · An envelope edited inside DocuSign is voided, and the editor is alerted where the app can reach them [main, decided, no row]
+  **If** someone edits an envelope inside DocuSign while it is out, **the system shall** void that envelope, and wherever the app owns the surface the person making the change is on, it **shall** alert them first that the document is already out for signature — but the void itself never waits on the alert.
+  example legal-request.x.an-envelope-edited-in-docusign
+    given: RQ-1056's envelope is out, and somebody with DocuSign access edits its recipients inside DocuSign
+    when: the app learns of the edit
+    then: the envelope is voided, so nothing signed against the tampered copy counts
+    then: where the app owns a surface the editor is on, they were alerted first that this is already out for signature
+    then: where the edit happened wholly inside DocuSign, the void still runs, and who could have been alerted there is the developers' call
+
+legal-request.r.an-envelope-out-blocks-delete-and-new-versions · While an envelope is out, nothing under it may be deleted and no new version may land [main, decided, no row]
+  **While** a request has an envelope out for signature, **the system shall** refuse deleting the request or any document the envelope carries until the envelope is voided, and **shall** refuse a new version of a carried document with the message that signers sign exactly the version that went out — "Signers sign exactly v{n}. To change it, void the signature request first" — offering Void and edit as the one way through.
+  example legal-request.x.a-delete-and-an-upload-while-out
+    given: RQ-1056 is Out for signature, its envelope carrying the NDA at v3
+    when: Grace presses Delete on the request (legal-request.delete), then tries to upload a v4 of the NDA
+    then: the delete is refused until the envelope is voided
+    then: the upload is refused with "Signers sign exactly v3. To change it, void the signature request first", and Void and edit is offered
+    then: taking Void and edit voids the envelope with a reason, and then the upload goes through
+
+legal-request.r.cancelling-asks-first-then-voids-every-live-envelope · Cancelling a request with envelopes out asks first, then voids them all with the reason Request cancelled [main, decided, no row]
+  **When** a request is cancelled or withdrawn while an envelope is out, **the system shall** ask first, and on yes void every live envelope on the request with the reason Request cancelled, which the signers are sent like any other void reason.
+  example legal-request.x.a-cancel-with-an-envelope-out
+    given: RQ-1056 has one envelope out to Laura and Mei, and the deal has fallen through
+    when: Grace cancels the request
+    then: a confirm says the live envelope will be voided, and nothing happens until she says yes
+    then: on yes, the envelope is voided with the reason Request cancelled, and Laura and Mei are sent it
+    then: the request moves to Cancelled under its ordinary status rules, with the void on its activity
+
+legal-request.r.disconnecting-docusign-asks-first · Disconnecting DocuSign with envelopes out asks first, and the envelopes carry on there [main, decided, no row]
+  **When** an admin disconnects DocuSign while envelopes are out, **the system shall** ask first, saying how many envelopes are out with DocuSign, that they carry on there, and that Clavia stops seeing updates until the account is reconnected — and only then disconnect.
+  example legal-request.x.a-disconnect-with-three-envelopes-out
+    given: three envelopes are out with DocuSign across two requests
+    when: Ana presses Disconnect on the DocuSign connection
+    then: a confirm says 3 envelopes are out with DocuSign, that they carry on there, and that Clavia stops seeing updates until she reconnects
+    then: cancelling leaves the connection and the envelopes untouched
+    then: confirming disconnects, the three envelopes keep running inside DocuSign, and their updates land once somebody reconnects
+
+legal-request.r.documents-picked-together-share-one-envelope · Documents picked together go out as one envelope in Part 1 [main, decided, no row]
+  **When** several documents are picked for one send, **the system shall** put them in one envelope, so the signers sign once for the lot; splitting a send into envelopes by rule comes with the signing rules, after Part 1.
+  example legal-request.x.two-documents-one-envelope
+    given: Grace picks RQ-1056's NDA and its order form together in the Send dialog
+    when: she sends them for signature
+    then: one envelope goes out carrying both documents
+    then: each signer gets one email and signs the lot in one sitting
+    then: no rule splits the pair into two envelopes, because rules are off in Part 1
+
+legal-request.r.every-wait-shows-the-working-card · Every wait shows one working card where its result will appear, red with Try again when it fails [main, decided, no row]
+  **While** Clavia does something on a request that takes more than a moment, **the system shall** show the one working card in the space where the result will appear: the quill, what Clavia is doing with real names, the inputs under it, and the wait's steps in order, each pending, then turning, then ticked with its result after a middle dot; **when** one step has run 8 s, **the system shall** add "Still working." and the wait's own line under it; **if** the call fails, **then the system shall** turn the step that was running red with the reason under it, and offer Try again, which runs the same call again from that step with the ticks before it kept, and Close; and **when** the answer comes it **shall** tick every step for a moment and then take the card away. No card outlives its call or the screen it stands on.
+  example legal-request.x.a-send-fails-and-is-tried-again
+    given: Grace holds RQ-1056, with the MSA at v2 ready to go to Jo Park and Sam Lee
+    when: Grace presses Send for signature, and the send fails on its second step
+    then: the dialog shows the working card, Sending MSA for signature, with v2 · 2 signers under it
+    then: Preparing the document ticks with v2 · PDF; Placing signature fields turns red, with the reason under it, and Sending to every signer stays pending
+    then: Try again runs the same send from Placing signature fields, with Preparing the document still ticked; Close takes Grace back to the dialog with both signers as they were
+    then: had the send run 8 s on one step, the card would have said Still working. The e-sign provider is taking longer than usual.
+
+legal-request.r.every-word-is-kept-and-nothing-is-masked · Every personal value the request carries stays on it, unmasked, for as long as the request [main, decided, no row]
+  **The system shall** keep every personal value this record stores for as long as the request exists, which is for ever, masking none of them at any point and erasing none of them: the submitter's name and email address and team, the owner's name beside their key, every deal-team entry with its person's name, the words the person who asked typed, Clavia's summary of them, the other side's contact and the signers on every signature request. Nothing but the reach rules decides who gets to read any of it.
+  example legal-request.x.a-departed-colleague-is-still-on-the-row
+    given: RQ-1180 was submitted by Ana, whose name, email address and team were written onto the row as one map
+    given: Roger held it, so his name sits beside his key, and two colleagues were put on its deal team with their names
+    when: RQ-1180 is marked finished, Ana and Roger both leave the company, and years pass
+    then: every one of those values is still on the row, unchanged and unmasked
+    then: nothing sweeps the request away at any later date, and no operation blanks any field on it
+    then: erasing their platform users reaches none of it, because none of these values is a reference to anything
+    then: whether a reader sees any of it turns on whether they may reach the request, which is the one protection left
+
+legal-request.r.everyone-signs-in-docusign-from-its-email · The signers get DocuSign's standard email and everyone signs there, our side included [main, decided, no row]
+  **The system shall** have DocuSign send each signer its standard email, from our company name, with the subject Please sign: {document} and no note from legal; and **shall** offer no in-app signing to anybody — our own signer included — so everyone signs in DocuSign from the email. The Send for signature dialog has no Note to signers box, and no line under the signers naming the service or Settings › Signing (LB-500).
+  example legal-request.x.our-signer-gets-the-same-email
+    given: RQ-1056's envelope is out to Laura for the counterparty and Mei for us; Grace's Send dialog had no box for a note
+    when: each of them goes to sign
+    then: both got DocuSign's standard email from our company name, subject Please sign: NDA, with no note from legal in it
+    then: Mei signs in DocuSign from her email like Laura does, and finds no Sign control inside Legal Brain
+    then: the request page shows the envelope's progress, not a signing surface
+
+legal-request.r.one-company-docusign-account-connected-by-admins · One company DocuSign account carries every envelope, and legal admins alone touch the connection [main, decided, no row]
+  **The system shall** send every envelope from one company DocuSign account, connected once by an admin — never a per-lawyer account — and **shall** let legal admins alone connect, reconnect and disconnect it. For dev and UAT the account is a developer sandbox, already set up with Naman on the backend team, whom the devs confirm the credentials with; in production each customer connects their own paid account.
+  example legal-request.x.every-envelope-rides-one-account
+    given: Ana, a legal admin, connected the company DocuSign account; Grace is a lawyer who is not an admin
+    when: Grace sends two documents on two different requests, and later looks for a disconnect control
+    then: both envelopes go out from the one company account, not from anything of Grace's
+    then: connect, reconnect and disconnect are Ana's controls, and Grace has none of them
+    then: on the dev and UAT tenants the account is the sandbox already set up with Naman, and the devs confirm its credentials with him
+
+legal-request.r.only-docusign-marks-anyone-signed · No hand-recorded signatures: only DocuSign marks anyone as signed [main, decided, no row]
+  **The system shall** offer no way to record a signature or a decline by hand — a paper signature, a scanned page, a phone call — so the only thing that marks any signer as signed is DocuSign's own completion; her words were to let DocuSign handle this.
+  example legal-request.x.a-paper-signature-has-no-home
+    given: Laura signed a printed copy of RQ-1056's NDA and posted it back
+    when: Grace looks for a way to mark Laura as signed by hand
+    then: there is none: no Record signature control exists anywhere
+    then: the envelope still shows Laura as waiting until she signs in DocuSign
+    then: legal's way through is the usual one — remind Laura, or void and re-send — never a hand-entered mark
+
+legal-request.r.open-comments-warn-and-do-not-block · Open comments warn the sender and never block the send [main, decided, no row]
+  **When** legal sends documents that still have open comments, **the system shall** warn them that comments are open and let them send anyway, so an unresolved thread slows a send down by one look and never stops it.
+  example legal-request.x.a-send-over-an-open-comment
+    given: RQ-1056's document has one open comment thread
+    when: Grace sends it for signature
+    then: a warning says the document still has open comments
+    then: Grace sends anyway and the envelope goes out
+    then: cancelling at the warning sends nothing and loses nothing
+
+legal-request.r.reminders-are-off-by-default-and-links-follow-the-account · Automatic reminders start off, an admin may set every N days, and links expire by DocuSign's account default [main, decided, no row]
+  **The system shall** send no automatic reminder until an admin turns them on with an every-N-days setting — off is the default — and **shall** let a signing link stay valid for DocuSign's account default, showing that period in Settings rather than inventing one of its own.
+  example legal-request.x.no-reminder-goes-out-on-its-own
+    given: RQ-1056's envelope has sat unsigned for a week, and nobody changed the reminder setting
+    when: the week passes, and Ana then sets reminders to every 3 days
+    then: in that week no reminder went out on its own, because off is the default
+    then: after Ana's setting, DocuSign reminds the waiting signers every 3 days
+    then: Settings shows the signing link validity as DocuSign's account default, which is where a reader learns how long links live
+
+legal-request.r.roles-widen-who-may-read · A level says how far past the requests you are on you read: an Admin reads every request, a Senior adds their reportees', a Junior adds none [main, decided, has a row]
+  **The system shall** give each person, on either side, the requests their level adds on top of [legal-request.r.who-may-read-a-request](00-about.md): an Admin shall see every request and all the things inside each; a Senior shall see the requests they are on and their reportees' requests, and all the things inside those; a Junior shall see only the requests they are on, and the level adds them nothing; and each of the three levels may raise a request. A Legal Senior and a Legal Junior read no further than this, so neither reads a request they are not on. What a request shows once it is open is the person's side: Legal gets the legal view, Non-Legal gets the requester view and may read and reply on the activity — per the matrix on dec.2026-11-01.teams-and-roles-decide-visibility, which this rule does not restate.
+  example legal-request.x.a-senior-sees-a-reportees-request
+    given: Priya in sales is a Non-Legal Junior and raised RQ-1077; she is on no other request
+    given: Mei is the Senior Priya reports to, and is neither the requester nor on RQ-1077's deal team
+    given: Dev is a Non-Legal Admin with no part on any request
+    when: each of the three opens their dashboard
+    then: Priya sees RQ-1077 and nothing else, because a Junior views only their own
+    then: Mei sees her own requests and RQ-1077 with everything inside it, because Priya reports to her
+    then: Dev sees every request, RQ-1077 among them, because an Admin views all
+    then: each of them gets the requester view of what they see, being Non-Legal, and may read and reply on the activity
+    then: today none of it runs: no store holds a role, a team or a reporting line, and every signed-in person reads everything
+
+legal-request.r.settings-signing-is-admin-only-in-part-1 · Settings › Signing is legal admins' alone, holds the Part-1 set, and the devs seed dummy signers until it exists [main, decided, no row]
+  **The system shall** let legal admins alone change Settings › Signing, which in Part 1 holds the service, reminders and link expiry — the §17 rule editor comes later. The default signers and the signing order it used to hold went with the DocuSign handoff of 2026-11-11, and so did the seeded dummy signers: nobody is named in the app any more (legal-request.r.the-send-dialog-picks-documents-alone).
+  example legal-request.x.a-lawyer-cannot-change-signing-settings
+    given: Ana is a legal admin and Grace is a lawyer who is not one
+    when: each opens Settings › Signing, before the screen is built and after
+    then: before the screen exists, the devs' seeded dummy signers are what the Send dialog shows, and the flow runs on them
+    then: once built, Ana may change the default signers, the order, the service, reminders and link expiry, and Grace may not
+    then: the §17 rule editor is not on the Part-1 screen at all
+
+legal-request.r.signer-details-are-kept-as-long-as-the-request · Signer details live as long as the request and its contract [main, decided, no row]
+  **The system shall** keep the signer details an envelope gathers — names, email addresses, and the IPs in the certificate of completion — for as long as the request and its contract are kept, which under legal-request.keep.for-ever is for ever; no shorter sweep takes them out.
+  example legal-request.x.lauras-details-years-on
+    given: RQ-1056 was signed years ago, with Laura's name, email and the certificate's IPs on its envelope entry
+    when: anyone asks how long those values are kept
+    then: as long as the request and its contract, which nothing sweeps away, so they are still there
+    then: no operation erases or masks any of them in the meantime
+    then: who may read them turns on who may read the request, which is the one protection, as everywhere on this record
+
+legal-request.r.signing-events-reach-assignee-and-requester-in-bell-and-email · Signing events reach the assignee and the requester, in the bell and by email [main, decided, no row]
+  **When** an envelope is sent, a signer signs, a signer declines, or everyone has signed, **the system shall** tell the assignee and the requester, both in the bell and by email — her answer took the artifact's wider option and added the email channel in her own words, the samee + email.
+  example legal-request.x.a-signature-lands-and-two-people-hear
+    given: RQ-1056 was asked by Roger and is assigned to Grace, with its envelope out
+    when: Laura signs, and later the last signer finishes
+    then: Grace and Roger each get a bell notification and an email for Laura's signature
+    then: the same pair hear again, both ways, when everyone has signed
+    then: nobody else is notified, though anyone who can see the request can read the activity lines
+
+legal-request.r.signing-writes-every-activity-line · Every signing event writes an Activity line, readable by everyone who can see the request [main, decided, no row]
+  **When** anything happens to an envelope, **the system shall** write it on the request's activity — sent, each signature, reminded, signer changed, declined with its reason, voided, resent, signed copy saved — each line visible to everyone who can see the request, with no signing line held back as internal.
+  example legal-request.x.the-thread-tells-the-signing-story
+    given: RQ-1056's envelope went out, Laura was reminded once, Sam was swapped in for a bounced signer, and everyone then signed
+    when: Roger, who asked for it, reads the request's activity
+    then: he finds a line for the send, the reminder, the signer change, each signature, and the signed copy being saved
+    then: a decline or a void, had either happened, would be there too with its reason
+    then: every one of those lines is readable by anyone who can see the request, Roger included
+
+legal-request.r.the-app-carries-the-prototypes-signing-surface · The app owes the whole signing surface: the artifact's send flow, and the envelope management only her prototype holds [main, decided, no row]
+  **The system shall** give legal, in the app, the whole signing surface of section 10 of the 2026-10-30 Intake spec (`prd-work/spec/requests-prd-2026-10-30.md`, §10.1 to §10.7), which this rule points at rather than restates — and where the two prototypes differ, **the senior lead's artifact is the reference for the signing flow** (the PM's word of 2026-11-02): its Send dialog shows the document at a chosen version, the counterparty as signer level one with an editable signer, and our side as the next level named by the default with no rule matching in Part 1, sending with DocuSign. The envelope management of §10.4–10.5 — the card with a row per signer and the one next thing to do (Approve, Remind or Sign now) on each row, reminders that can be undone, a recorded decline with its reason, the void — exists today only in the PM's prototype, from `proto:src/modules-work.js "(Approve, Remind, Sign) sits on the row"` onward, and stays owed with the rest.
+  example legal-request.x.the-envelope-card-the-prototype-shows
+    given: RQ-1052 is Out for signature, with one envelope out to two signer levels and nobody signed yet
+    when: Grace, who holds it, opens RQ-1052 in the app
+    then: the envelope card is on the page with a row per signer, the one next thing to do on each row and the rest in its row menu
+    then: Remind on a waiting signer stamps the reminder and offers Undo, and the undo takes the stamp and its activity line back
+    then: recording a decline and voiding the envelope are both reachable from the card, the way the prototype offers them
+
+legal-request.r.the-assignee-and-legal-admins-send-and-manage · One circle presses Send, Remind, Change signer and Void: the assignee and legal admins [main, decided, no row]
+  **The system shall** let the request's assignee and the legal admins — and nobody else — press Send, and the same circle Remind a signer, Change a signer and Void an envelope, so the people who may put an envelope out are exactly the people who may manage it while it is out.
+  example legal-request.x.who-may-send-and-who-may-not
+    given: RQ-1056 is assigned to Grace; Ana is a legal admin; Tom, a lawyer, is neither
+    when: each of the three tries Send, and later Remind, Change signer and Void on the envelope out
+    then: Grace and Ana may do all four
+    then: Tom may do none of them, on this request, though he can read it as legal
+    then: Priya in sales, on no part of the request, is not even shown the controls
+
+legal-request.r.the-certificate-stays-beside-the-signed-copy · DocuSign's certificate of completion is kept next to the signed copy, and anyone who can see the request may download it [main, decided, no row]
+  **When** an envelope completes, **the system shall** keep DocuSign's certificate of completion next to the signed copy on the request, and let anyone who can see the request download either — the certificate is part of the record of the signing, not a restricted extra.
+  example legal-request.x.roger-downloads-the-certificate
+    given: RQ-1056's envelope is complete, and Roger is its requester
+    when: Roger opens the request and looks at the signed document
+    then: the certificate of completion sits next to the signed copy
+    then: Roger downloads both, because he can see the request and that is the whole test
+    then: Priya in sales, who cannot see the request, reaches neither
+
+legal-request.r.the-first-read-shows-the-working-card · Clavia's first read of a request, an email into it included, shows the working card in the AI summary's place [main, decided, no row]
+  **While** `Legal Intake | Request Summary` gives its first answer for a request, **the system shall** show the working card in the AI Summary block on the Overview tab: Reading the request, with the request's number and who asked under it, or, for a request that came in by a channel, Reading <first name>’s email (Gmail) or Reading <first name>’s <channel> message, with the channel and how many attachments under it; then Reading what was asked (Reading the message, for a channel) ticked with the request type, Reading <first document> ticked with its version, or Checking documents and signatures ticked with none yet when there is no document, and Writing the summary. **If** the read fails, **then the system shall** turn the running step red with the reason and offer Try again, which reads the summary again; a refusal shows no card and no box, as before.
+  example legal-request.x.an-email-request-is-read-for-the-first-time
+    given: RQ-1041 came in by Gmail from Sofia, an NDA, with two attachments, the first Vantage SLA at v1, and no summary read yet
+    when: Priya opens RQ-1041 and the summary read fails once
+    then: the AI Summary block shows the working card, Reading Sofia’s email, with Gmail · 2 attachments under it
+    then: Reading the message ticks with NDA, Reading Vantage SLA ticks with v1, and Writing the summary turns
+    then: the failure turns Writing the summary red with the reason; Try again reads the summary again, and when it answers the box shows the summary in the card's place
+
+legal-request.r.the-intake-list-counts-what-the-server-counts · Every number on the Intake list is a total the server states [main, today, has a row]
+  **The system shall** show beside each view and each filter choice on the Intake list the total that a one-row read of that view, with the filters ticked now, states; it **shall** count no deleted request and no draft. While a count is read again after a change, the last number stays in its place, and before any number has answered the place says 0, both drawn faint until the answer comes, so the filter bar never shifts as counts come and go and a number that is not yet the answer does not read as one. There is no count line under the table: the list loads as you scroll (feat.intake-list.scope.paging), and the prototype's list has none.
+  example legal-request.x.the-open-view-says-14
+    given: 14 requests are open, one more open request was deleted, and one draft has not been sent to legal
+    when: Priya opens the Intake list on the Open view and ticks no filter
+    then: the view picker says Open 14, and the deleted request and the draft are in no count
+    then: nothing under the table counts the rows
+    then: while a view's first count read is still out its place beside the view's name says 0, and after Priya ticks a filter the old number stays until the new one answers
+
+legal-request.r.the-intake-list-loads-in-three-reads · The Intake list draws its rows, its counts and its people from separate reads, and its address holds what is asked for [main, today, has a row]
+  **The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing the ring with the words Loading the list… beside it in the table until the first batch of rows answers, each count still out showing its last number, or 0 before its first (see legal-request.r.the-intake-list-counts-what-the-server-counts), and Loading people… in a people menu still waiting; it **shall** keep the view, the filters, the search and the sort a column heading picked in the address, so a link, and ← Intake from a request opened from the list, opens the same list in the same order, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had.
+  example legal-request.x.a-shared-link-opens-the-same-list
+    given: Priya is on the Following view, scrolled down past the first 25 requests, with Waiting ticked under Status, and the list sorted by Due date turned round
+    when: she sends the address to Tom, who opens it, and then presses Clear filters
+    then: Tom's list opens on Following at the top, with Waiting ticked and sorted by Due date turned round, and shows the ring with Loading the list… beside it until its rows answer
+    then: each count beside a view says 0 until its own read answers, never blank
+    then: Clear filters takes the ticks off and starts again at the top of Following, with every request he follows, still sorted by Due date turned round
+
+legal-request.r.the-linked-requests-list-asks-nothing-of-its-handles · The linked-requests list is declared, empty on every request, and the product asks nothing of what a handle in it would be [main, decided, no row]
+  **The system shall** ask nothing of what the linked-requests list holds: no run puts an entry in it, no screen reads it, and what kind of handle a string there would carry is for whoever builds the store to choose rather than something this book settles.
+  example legal-request.x.the-linked-requests-list-is-empty-on-every-request
+    given: RQ-1052 was submitted from the form and RQ-1053 was built as a draft in the chat
+    when: both are stored, and a reader looks for what either is tied to
+    then: the list is an empty list on both, because the only two runs that touch it write it empty
+    then: no screen offers a way to put a request in it, and no screen shows what is in it
+    then: a reader asking what a string in it would mean is told it is not settled, and that nothing in this book depends on the answer
+
+legal-request.r.the-request-page-loads-the-request-first · The request page waits for the request, then fills its documents, thread and comments as each read answers [main, today, no row]
+  **The system shall** show one circular loader in the middle of the page, labelled Loading this request… for a screen reader, until the request itself is read, Request not found when no request carries the number in the address, and then the page, with Loading the documents… and Loading the activity… in their places until those reads answer and the comments beside a document filled when theirs does; the thread starts at its newest page and Show earlier activity asks for one more. The numbers it shows are, on each document's row, the version on screen for the open document and the latest version for any other, and, on a document, how many of its comment threads are not resolved.
+  example legal-request.x.a-link-to-rq-1052-opens-it
+    given: RQ-1052 has two documents, the first with three versions and two comment threads of which one is resolved, and forty lines of thread
+    when: Priya opens a link to /intake/RQ-1052
+    then: a circular loader turns in the middle of the page, and then the page draws RQ-1052, with Loading the documents… and Loading the activity… until each answers
+    then: the first document says v3, and its comments button counts 1
+    then: the thread shows its newest page, and Show earlier activity brings in the page before it
+    then: a link to a number no request carries shows Request not found, with Back to Intake
+
+legal-request.r.the-requester-sees-chips-and-a-signing-line · The requester sees Out for signature and Signed as chips, with a line saying who it waits on [main, decided, no row]
+  **While** a request is out for signature or signed, **the system shall** show its requester chips for Out for signature and Signed, plus a signing line saying who it is waiting on — and no more of the envelope's insides, which stay legal's view.
+  example legal-request.x.what-roger-sees-while-it-is-out
+    given: RQ-1056 is Out for signature, waiting on Laura, and Roger asked for it
+    when: Roger opens his requester view
+    then: he sees the Out for signature chip and a signing line saying it is waiting on Laura
+    then: when everyone has signed, the chip reads Signed
+    then: the envelope card with its per-signer rows is not his view; that stays legal's
+
+legal-request.r.the-requester-view-waits-for-who-is-looking · The requester view waits for the request and for who is looking, and then draws everything at once [main, today, no row]
+  **The system shall** show Loading your request… on the requester view until both the request and the signed-in session have answered, and then draw the page with its messages and shared documents filled as their reads answer, showing No messages yet and Nothing shared yet until they do; the only number it shows is the version number of each shared document's newest version.
+  example legal-request.x.roger-opens-his-link
+    given: Roger submitted RQ-1052, which has one reply to him and one shared document at its second version
+    when: Roger opens the link to its requester view
+    then: the page shows the ring with the words Loading your request… beside it until RQ-1052 and his session have both answered
+    then: the page then draws, and for a moment, before the thread read answers, says No messages yet where the reply will be
+    then: the shared document shows v2
+
+legal-request.r.the-send-dialog-picks-documents-alone · The Send dialog picks documents and versions, and names nobody [main, decided, no row]
+  **While** the Send for signature dialog is open, **the system shall** offer the request's documents and, on each, its versions (legal-request.r.a-send-offers-every-version), and **shall not** ask for a signer of any kind: not the counterparty's, not our own, and none seeded for the flow to run on. Who signs is settled on DocuSign's own page after the handoff.
+  example legal-request.x.the-dialog-asks-for-no-signer
+    given: RQ-1056 has two documents, one of them at v3
+    when: Grace opens Send for signature
+    then: she picks the documents and the version of each, and the dialog asks her for nobody
+    then: no field names a counterparty signer, none names our side, and nothing is filled in for her
+    then: today the dialog shows a signer block with our side and the counterparty, which is the gap and not the rule
+
+legal-request.r.the-send-hands-the-documents-to-docusign · The send hands the documents to DocuSign and sends the person there to prepare them [main, decided, no row]
+  **When** a person sends the picked documents from the dialog, **the system shall** hand those documents to DocuSign, which makes a draft envelope for them, and **shall** take the person to DocuSign's own prepare-and-send page for that envelope — a page addressed like `https://apps.docusign.com/send/prepare/<envelopeId>?isNew=true` — where they name the signers, place the fields and press send; **and** the app **shall** keep the envelope's id, so it can follow what happens to it afterwards.
+  example legal-request.x.the-handoff-opens-docusigns-page
+    given: Grace has picked the Order Form at v3 and the MSA at v4 in the dialog
+    when: Grace presses the dialog's send
+    then: the two documents reach DocuSign, which makes one draft envelope of them
+    then: Grace lands on DocuSign's prepare page for that envelope, where she names the signers and places the fields herself
+    then: Clavia holds that envelope's id, and follows it once Grace sends from there
+    then: read back: nothing on the request says the documents are out until DocuSign reports them sent
+
+legal-request.r.the-status-moves-when-all-documents-are-out · The request stays in Negotiation until every document is out, then reads Out for signature [main, decided, has a row]
+  **While** only some of a request's documents are out for signature, **the system shall** keep the request's status at Negotiation, and move it to Out for signature only when all of them are out — so the status names where the whole request stands, not its furthest document.
+  example legal-request.x.one-of-two-documents-is-out
+    given: RQ-1056 has two documents and only the first has been sent for signature
+    when: Roger checks the request's status, and the second document is sent an hour later
+    then: while one of the two is still unsent the status reads Negotiation
+    then: once both are out it reads Out for signature
+    then: the deployed signing run already counts this way, which is why this answer makes it a rule rather than a change
+
+legal-request.r.the-thread-handles-are-data-and-not-a-link · The thread and message handles are outside handles kept to answer with, and nothing in this app stands behind them [main, decided, no row]
+  **The system shall** keep the thread and message handles a request arrived with for one purpose only, which is answering back into the same email thread or the same channel, and **shall not** treat either of them as a key into anything in this app, so no row of this book is ever expected to stand behind one.
+  example legal-request.x.a-thread-handle-that-answers-nothing-here
+    given: RQ-1052 came in from a Slack channel, and the caller sent the channel and the message handle with it
+    when: a lawyer replies on the request, and later somebody tries to open what the handles name
+    then: the reply goes back to the same channel and the same message, which is the one thing the pair is kept for
+    then: nothing in this app resolves either handle, and no page of this book has a row behind either
+    then: a handle that no longer works outside is still stored as it arrived, because it is data on the row and not a reference anything checks
+
+legal-request.r.the-workflow-is-the-no-connection-guard · The backend workflow is the guard when DocuSign is not connected: it runs, refuses, and returns the error the screen shows [main, decided, no row]
+  **When** a send for signature starts and DocuSign is not connected, **the system shall** have the backend workflow itself find that out and return the error the screen shows — the workflow runs, finds no DocuSign connection, and answers with the refusal — and the UI **shall not** pre-read the connection state to decide whether to call it.
+  example legal-request.x.a-send-with-docusign-disconnected
+    given: no DocuSign connection exists on the tenant
+    when: Grace presses Send for Signature, and the Send dialog calls the signing workflow
+    then: the dialog opens and calls the workflow without first reading any connection state
+    then: the workflow runs, finds no connection, sends no envelope, and returns the error
+    then: the screen shows the workflow's error, and a send after an admin connects goes through the same path and succeeds
+
+legal-request.r.void-needs-a-reason-signers-see · Voiding an envelope needs a reason, and the signers are sent it [main, decided, no row]
+  **When** somebody voids an envelope, **the system shall** require a reason before the void runs and send that reason to the signers, so nobody who was asked to sign is left wondering why the ask disappeared.
+  example legal-request.x.a-void-carries-its-reason
+    given: RQ-1056's envelope is out to Laura and Mei
+    when: Grace presses Void and tries to confirm with the reason empty
+    then: the void does not run until she writes a reason
+    then: with "terms changed, a new version is coming" written, the envelope is voided and Laura and Mei are each sent the reason
+    then: the void and its reason land on the request's activity
+
+legal-request.r.what-a-requests-business-team-is · A request's business team is its Deal Team [main, decided, no row]
+  **Where** a Legal person who is not a Legal Admin is on a request's Deal Team (its one list of stakeholders, legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both), **the system shall** count them as part of the request's business team and let them read it, even when it is neither shared with them nor assigned to them.
+  example legal-request.x.dev-on-rq-1064s-deal-team
+    given: Dev is a Legal Junior; a Legal Admin added him to RQ-1064's Deal Team with Add a stakeholder
+    given: RQ-1064 was raised by Priya in sales and is assigned to Ana; nobody shared it with Dev
+    when: Dev opens RQ-1064
+    then: Dev reads RQ-1064, because being on its Deal Team makes him part of its business team
+
+legal-request.r.which-gates-read-the-team-and-which-the-app-role · Open in Word, a document's Delete, New Playbook and the contract Review screen read the Legal side role like every other gate [main, decided, has a row]
+  **When** a person opens a document in Word, deletes a document, starts a new playbook or uses the contract Review screen's controls, **the system shall** decide who may by the Legal access side role, read as legal-request.r.a-person-is-one-team-and-one-role says, the same as every other gate, and not by the old Legal app role or by membership of the old Legal team.
+  example legal-request.x.the-same-person-read-two-ways
+    given: Dev was given the old Legal app role when he joined, and is in none of the six teams
+    given: Ana is in the Legal Seniors team, so she holds Legal access and the Senior level, and holds no other role
+    given: the settings row's legalAccess names the Legal access role among its legal side role ids and the Senior role among its senior role ids
+    when: each of them opens RQ-1052 and its main document
+    then: under this rule Dev holds no side role, so no gate opens for him, and he gets neither the legal view nor Open in Word, Delete, New Playbook or the Review screen's controls
+    then: under this rule Ana is legal in every gate, because she holds Legal access, and she gets Open in Word, Delete, New Playbook and the Review screen's controls
+    then: if legalAccess were empty, neither of them would pass any gate
+    then: today the app answers the other way round in four places: Dev gets Open in Word, the document's Delete, New Playbook and the Review screen's controls, and Ana gets none of them, because she does not hold the old Legal app role
+    then: read back: nothing is written by either of them; the difference shows only in which controls each is drawn
+
+legal-request.r.who-may-read-a-request · A Legal Admin reads every request; any other Legal person reads the ones shared with them, on whose Deal Team they are, assigned to them, or that they raised; everyone reads the requests they are on; everyone else reads nothing [main, decided, no row]
+  **The system shall** let a person read a request when they are on it — the person who asked, the person it is assigned to, or somebody on its deal team or stakeholders — and with it its whole thread and every document on it, at the row level: whether a request shows up for them at all. **The system shall** let a Legal Admin read every request. **The system shall** let a Legal person who is not a Legal Admin read a request that has been shared with them, whose Deal Team they are on (legal-request.r.what-a-requests-business-team-is), that is assigned to them, or that they raised (legal-request.r.a-legal-person-who-raised-a-request), and no other, so being a lawyer is not by itself a reason to see a request. **The system shall** let nobody else read it, and **shall** tell them nothing, not even whether it exists; what a level role adds on top of this, a Senior's reportees' requests and an Admin's every request, is legal-request.r.roles-widen-who-may-read. What sub-parts of a readable request each of those readers sees further in — an internal note, a comment, a document marked for the requester's side — is the separate, already-settled split this rule does not reopen.
+  example legal-request.x.the-three-groups-who-may-read
+    given: RQ-1052 was asked by Roger, in sales, has Grace, in finance, on its deal team, and is assigned to Sam, a Legal Senior
+    given: Lena is a Legal Admin with no part on RQ-1052; Ana is a Legal Junior with no part on it, and nobody shared it with her
+    given: Priya, in sales, has no part on RQ-1052 and never asked for it
+    when: each of the six opens the request
+    then: Lena reads it, because a Legal Admin reads every request
+    then: Sam reads it, with its whole thread and every document, because it is assigned to him
+    then: Roger and Grace read it too, because each is the requester or on the deal team
+    then: Ana reads nothing and is not told whether RQ-1052 exists, though she is on the Legal side
+    then: Priya reads nothing, and is not told whether RQ-1052 exists
+    then: what Sam, Roger and Grace see further in — an internal note, a comment not addressed to them — is the separate, already-settled split, not this rule
+
+targets this feature names: 1, 1 with no row
+
+target.intake-acknowledge [no row]
+  target: Somebody who asks on a channel is told their ask arrived, in the same thread, before they go and chase it
+  number and unit: within 1 minute of the message arriving
+  measured how: time from the message's own timestamp to the acknowledgement row on the request
+
+journey steps that run this feature's actions: 36
+  journey.nora-asks-and-legal-delivers step 9: legal-activity.legal-intake-update-field by actor.lawyer (Ana): Ana tries to give RQ-1001 to herself. It is refused, because only a legal admin assigns. The Assignee column is still empty (legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins)
+  journey.nora-asks-and-legal-delivers step 10: legal-activity.legal-intake-update-field by actor.legal-admin (Lena): Lena gives RQ-1001 to Ana. The Assignee column says Ana
+  journey.nora-asks-and-legal-delivers step 11: legal-activity.legal-intake-change-deal-team by actor.lawyer (Ana): Ana picks Add a stakeholder and picks Sam. Sam is on the Deal Team tab with no title and the side business, and one line is on the thread (legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once)
+  journey.nora-asks-and-legal-delivers step 12: legal-activity.legal-intake-update-field by actor.lawyer (Ana): Ana moves RQ-1001 to Waiting, waiting on the person who asked. The status says Waiting
+  journey.nora-asks-and-legal-delivers step 13: legal-activity.legal-intake-add-note by actor.lawyer (Ana): Ana sends a reply: "Which Acme company signs?" One reply line is on the thread, and RQ-1001's last active moment is the same instant (legal-activity.legal-intake-add-note.r.writes-one-line-and-marks-the-request-active)
+  journey.nora-asks-and-legal-delivers step 14: legal-activity.legal-intake-add-note by actor.requester (Nora): Nora opens her own view of RQ-1001, sees Ana's reply, and sends "Acme Ltd, UK" with Send Answer. One line from Nora is on the thread
+  journey.nora-asks-and-legal-delivers step 15: legal-activity.legal-intake-update-field by actor.lawyer (Ana): Ana moves RQ-1001 to Drafting. Two lines are on the thread: the move to Drafting, and that the person who asked is no longer waited on (legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries)
+  journey.nora-asks-and-legal-delivers step 30: legal-request.delete by actor.legal-admin (Lena): Lena picks Delete Request on RQ-1001. It is refused and names C3. RQ-1001, its thread, Mutual NDA with its versions, and E1 are all still there (legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract)
+  journey.nora-asks-clavia-and-the-request-is-deleted step 7: legal-activity.legal-intake-update-field by actor.legal-admin (Lena): Lena gives RQ-1002 to Ana. The Assignee column says Ana
+  journey.nora-asks-clavia-and-the-request-is-deleted step 11: legal-activity.legal-intake-add-note by actor.lawyer (Ana): Ana writes an internal note: "Draft is in my Outlook, I send it after lunch". One note line is on the thread, held inside legal, and Nora's view does not show it
+  journey.nora-asks-clavia-and-the-request-is-deleted step 12: legal-request.delete by actor.legal-admin (Lena): Lena picks Delete Request on RQ-1002. The dialog names Nora and says it cannot be undone. Lena confirms. RQ-1002 leaves the Intake list, with its thread and globex-nda and its versions. E2's row is kept, untouched (legal-request.delete.r.takes-the-thread, legal-email.r.an-email-survives-its-request)
+  journey.ben-works-a-document-in-word step 3: legal-activity.legal-intake-update-field by actor.legal-admin (Lena): Lena gives RQ-1004 to Ben. The Assignee column says Ben
+  journey.ben-works-a-document-in-word step 4: legal-document.update by actor.lawyer (Ben): Ben renames the document to "Initech MSA". Only the title changes, and one line names the old title and the new one (legal-document.update.r.a-title-rename-writes-one-field)
+  journey.ben-works-a-document-in-word step 5: legal-document.update by actor.lawyer (Ben): Ben clears version 1's name and saves. It is refused with "the new name is empty", and v1 keeps its name (legal-document.update.r.an-empty-name-is-refused)
+  journey.ben-works-a-document-in-word step 6: legal-document.update by actor.lawyer (Ben): Ben names version 1 "Their first draft". Only that version's name changes, and one line names v1, the old name and the new one (legal-document.update.r.a-version-rename-rewrites-the-whole-list)
+  journey.ben-works-a-document-in-word step 10: legal-document.delete by actor.lawyer (Ana): Ana presses Delete on Initech MSA. It leaves the Documents tab for good with its comment threads, and one line says "deleted Initech MSA" (legal-document.delete.r.a-delete-takes-the-threads-and-the-row)
+  journey.ben-works-a-document-in-word step 11: legal-document.delete by actor.lawyer (Ana): Ana looks for a way to bring Initech MSA back. Nothing does: a restore is refused, and the document, its versions and its threads read back as not found (legal-document.delete.r.nothing-brings-a-deleted-document-back)
+  journey.ben-works-a-document-in-word step 15: legal-document.delete by actor.lawyer (Ana): Ana deletes Initech MSA again and lets the 10 seconds pass. It stays gone, and nothing on the screen brings it back (wait: 10 seconds after Delete; look again at 15 seconds)
+  journey.ben-works-a-document-in-word step 16: legal-document.delete by actor.lawyer (Ana): a second delete call on Initech MSA is refused with "already deleted" (legal-document.delete.r.an-already-deleted-document-refuses-a-second-delete)
+  journey.kestrel-msa-from-ask-to-repository step 10: legal-document.update by actor.lawyer (Ana): Ana renames kestrel_msa to Kestrel Freight MSA. Only its title changes; its versions and the envelope do not (legal-document.update.r.a-title-rename-writes-one-field)
+  journey.kestrel-msa-from-ask-to-repository step 11: legal-document.delete by actor.legal-admin (Ben): Ben picks Delete on Kestrel DPA. The question says first that it is out for signature, and he confirms. Kestrel DPA and every version of it leave RQ-1101; the rest of RQ-1101 stays (legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first)
+  journey.priya-tags-clavia-in-a-deal-channel step 10: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam opens Message Priya on RQ-2140; the composer shows the others in #deal-acme with their names, and Post asks for a confirm because Ken is not on the deal team
+  journey.omar-has-a-wrong-join-undone step 16: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam writes Omar on RQ-2161 "please send the SOW draft"; the composer shows who is in #deal-globex
+  journey.omar-has-a-wrong-join-undone step 18: legal-request.delete by actor.legal-admin (Lena): Lena deletes RQ-2160 after the renewal is handled on another request
+  journey.priya-and-sam-talk-through-the-dm step 6: legal-activity.legal-intake-update-field by actor.lawyer (Sam): Sam assigns RQ-2160 to himself
+  journey.priya-and-sam-talk-through-the-dm step 7: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam opens Message Priya and writes "Which auditor, and is there a signed NDA with them?"; a direct message has nobody else in the room, so no confirm is asked
+  journey.sam-tags-omar-and-lee-across-sources step 1: legal-activity.legal-intake-add-note by actor.lawyer (Sam): RQ-2171 came from Omar's message in the Teams channel Partnerships; Omar has no account; Sam types @ in the Activity box and @Requester is offered first
+  journey.sam-tags-omar-and-lee-across-sources step 2: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam picks @Requester and Lee Wong and writes "is the start date still 1 March?"; the room shows six others in Partnerships, two outside the deal team, and Sam confirms
+  journey.sam-tags-omar-and-lee-across-sources step 5: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam posts "@Lee Wong can you check the cap?" on RQ-2171, tagging Lee and not the requester
+  journey.omar-asks-legal-by-email step 19: legal-activity.legal-intake-update-field by actor.lawyer (Sam): Sam assigns RQ-2210 to himself
+  journey.omar-asks-legal-by-email step 20: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam writes a note on RQ-2210, "check the Globex cap against our 2024 MSA", with no @-mention
+  journey.omar-asks-legal-by-email step 22: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam posts an Activity comment on RQ-2210, "@Omar which Globex company signs, Globex Ltd or Globex UK?"
+  journey.priya-asks-legal-in-teams step 10: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam writes a note on RQ-2302, "check the Northwind cap", with no tag of the requester
+  journey.priya-asks-legal-in-teams step 11: legal-activity.legal-intake-update-field by actor.lawyer (Sam): Sam assigns RQ-2302 to himself
+  journey.priya-asks-legal-in-teams step 14: legal-activity.legal-intake-add-note by actor.lawyer (Sam): Sam posts an Activity comment on RQ-2302, "@Requester which entity signs?"
+  journey.grace-and-matt-are-told-of-their-work step 6: legal-activity.legal-intake-update-field by actor.legal-admin (Roger): Roger, a legal admin, reassigns RQ-1048 from Grace to Matt from the assignee menu; RQ-1048's Activity says Roger assigned it to Matt

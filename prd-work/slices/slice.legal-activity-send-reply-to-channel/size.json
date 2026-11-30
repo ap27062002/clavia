@@ -1,0 +1,15 @@
+{
+  "slice": "slice.legal-activity-send-reply-to-channel",
+  "decision": "full",
+  "reasons": [
+    "2 confirmed gap row(s), within 1 to 3",
+    "severity ['privacy'] is not all 'normal'",
+    "changes an automation with 2 or more callers: {'Legal Intake | Add Note': 11}",
+    "chg.md not read yet (door-word check not run); re-run with --chg once S1 has written it"
+  ],
+  "gap_row_ids": [
+    "missing-action:legal-activity.send-reply-to-channel",
+    "rule-differs:legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room"
+  ],
+  "gap_row_count": 2
+}

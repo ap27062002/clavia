@@ -3041,6 +3041,13 @@ body[data-bare] .br-pane { display: none; }
 .mx-rq-composer { margin-top: 18px; padding: 10px 10px 8px 14px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px #E6E2DB; transition: box-shadow var(--fast) var(--ease), background var(--fast) var(--ease); }
 .mx-rq-composer:focus-within { box-shadow: 0 0 0 1px var(--text-faint), 0 0 0 4px rgba(20,20,19,.04); }
 .mx-rq-composer.is-note { background: #FFFCF3; box-shadow: 0 0 0 1px #F1E6C6; }
+/* LB-953: who else is in the channel, above the post */
+.rqx-room { margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px #E6E2DB; font-size: 13px; color: var(--text-faint); }
+.rqx-room p { margin: 0; }
+.rqx-room-line { color: var(--text); font-weight: 500; }
+.rqx-room-names { margin-top: 2px !important; }
+.rqx-room.is-warn { background: #FDF3EF; box-shadow: 0 0 0 1px #F1D3C9; }
+.rqx-room .is-outside { color: #B4483C; font-weight: 500; }
 .mx-rq-composer .mx-reply-in { display: block; width: 100%; min-height: 44px; border: 0; outline: 0; resize: none; background: none; font: inherit; field-sizing: content; max-height: 220px; padding: 0 !important; }
 .mx-rq-composer-bar { display: flex; align-items: center; margin-top: 6px; }
 .mx-rq-send { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--cv-primary); color: #fff; cursor: pointer; }
