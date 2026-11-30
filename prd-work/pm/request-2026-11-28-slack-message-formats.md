@@ -249,3 +249,17 @@ Where Clavia offers the request form as a link in its sentence (the pinned "Need
 and the four plain messages of this request: the ask for missing details, its follow-up, the
 confirm and the two ways to ask), the link sits on the word "form" alone, not on a longer phrase
 such as "Fill in the form". The rest of the sentence is Clavia's own words.
+
+## Added the same day: the View in Clavia button is called View
+
+The PM's words, as given:
+
+also I want to change view in clavia button to just 'view'
+
+### The plain reading
+
+Every button that opens the request in Clavia, on a boxed card in Slack or Teams (the
+request-created card, and the status cards where a request stands), is labelled View, not View in
+Clavia. The confidential ask's link in a plain sentence ("view it in Clavia") is a link, not a
+button, and is not changed. The assignment message's Open in Clavia button is not named in her
+words and is not changed.

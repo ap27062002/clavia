@@ -108,8 +108,8 @@ sources:
 
 How it looks in Slack: a box, as it has fields and a button
 (legal-request.read-channel-ask.r.which-replies-go-in-a-box), titled with the number and the word
-created (RQ-2140 created); the key details one per line as Field: value; and one button, View in
-Clavia, that opens the requester view. It has no small line at its foot, in a channel thread or in a
+created (RQ-2140 created); the key details one per line as Field: value; and one button, View, that opens the requester view; the button's name follows
+legal-request.read-channel-ask.r.which-replies-go-in-a-box. It has no small line at its foot, in a channel thread or in a
 direct message: since 2026-11-28 the earlier Updates will follow in this thread. Reply here to add
 anything. is gone (item 5 of Nishtha Sharma's list of that day). The Teams card keeps its own
 (legal-request.post-request-created-message.r.the-teams-card).
@@ -448,7 +448,7 @@ sources:
 How it looks: a card whose first line is the number and created, "RQ-2301 created", in bold; then
 labelled fields, Request (the title), Type, Status and Assigned to, which reads Not assigned yet until
 a lawyer has it (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
-one button, View in Clavia, opening the requester view; and a last small line, "Updates will follow in
+one button, View, opening the requester view; and a last small line, "Updates will follow in
 this thread. Reply here to add anything." in a channel, or "Updates will follow in this chat. Use Reply
 on this card to add anything." in a 1:1 chat
 (proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything.";
@@ -467,7 +467,7 @@ given:
   - Priya let the reading "an NDA with Acme" stand in #deal-acme, and RQ-2140 was made, routed to Sam, due 28 November
 when: the request-created message is posted
 then:
-  - Priya's thread shows a box titled RQ-2140 created, with one per line Request: NDA with Acme, Type: NDA, Status: New, Assigned to: Sam and Due date: 28 November, one View in Clavia button to RQ-2140's requester view, and no line under it
+  - Priya's thread shows a box titled RQ-2140 created, with one per line Request: NDA with Acme, Type: NDA, Status: New, Assigned to: Sam and Due date: 28 November, one View button to RQ-2140's requester view, and no line under it
   - read back: the link opens RQ-2140's requester view, and no later message from Clavia in the thread carries an action
 proof: none
 ```
@@ -581,9 +581,9 @@ given:
   - in her 1:1 chat with Clavia, Priya opens the request form from Clavia's option and submits it, asking legal a question with no due date
 when: RQ-2301 is raised
 then:
-  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, and the View in Clavia button
+  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, and the View button
   - no Teams channel gets anything
-  - read back: View in Clavia opens RQ-2301's requester view; the card is the only message in her chat with a button on it
+  - read back: View opens RQ-2301's requester view; the card is the only message in her chat with a button on it
 proof: none
 ```
 

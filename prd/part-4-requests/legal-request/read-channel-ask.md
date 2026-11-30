@@ -268,6 +268,8 @@ confirm (dec.2026-11-28.the-slack-confirm-is-a-typed-yes-or-no). The link in the
 for these five; every other message with a button keeps it and its box. In each of the five the
 link sits on the word "form" alone, wherever Clavia's sentence uses it
 (pm:request-2026-11-28-slack-message-formats.md "for link I want hyperlink on the text form").
+A button that opens the request in Clavia is labelled View, never View in Clavia, in Slack and
+Teams (pm:request-2026-11-28-slack-message-formats.md "change view in clavia button to just 'view'").
 Plain: everything else.
 Where a request stands takes four forms (pm:request-2026-11-28-slack-message-formats.md "13. Four cases:"):
 several requests in a box titled Your requests, one in a box titled Your request, the answer inside
@@ -566,7 +568,7 @@ given:
   - RQ-2140 was raised from Priya's thread in #deal-acme and is assigned to Sam
 when: Clavia posts RQ-2140's request-created message, and later Sam moves RQ-2140 to In progress
 then:
-  - the request-created message is a box titled RQ-2140 created, with its fields one per line and View in Clavia
+  - the request-created message is a box titled RQ-2140 created, with its fields one per line and View
   - the status change is one plain line saying Sam is working on it, with no box, no bold and no request number
   - read back: Priya's thread shows the box once and the plain line once, and no box title ends in an ellipsis
 proof: proof.slack-replies-go-in-a-box-only-with-something-to-act-on
