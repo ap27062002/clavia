@@ -300,9 +300,9 @@
       "lines_changed": 384,
       "was": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json"
     },
-    "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json": {
-      "lines_changed": 51,
-      "was": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_5.json"
+    "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_10.json": {
+      "lines_changed": 30,
+      "was": "be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_9.json"
     }
   },
   "read": []

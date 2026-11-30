@@ -20,7 +20,7 @@ options: [no: a create or a save that would repeat another Clavia skill's name, 
 chosen: no: a create or a save that would repeat another Clavia skill's name, ignoring case and the spaces at its ends, is refused
 reason: Clavia loads a skill by its name, and with two of one name the agent silently uses one of them, so the other person's skill would never run and nobody would know
 door: two-way
-decided_by: agent: lb-skills-builder
+decided_by: engineering (Harshal Kotti, 2026-11-30), confirming the choice of agent lb-skills-builder (2026-11-16)
 date: 2026-11-16
 answers: []
 cases: []
@@ -43,6 +43,9 @@ door_tests:
 may_change_if: the platform starts loading skills by id, or scopes names to their author
 ```
 
+Confirmed by engineering (Harshal Kotti) on Atlas LB-1197 on 2026-11-30, together with how a same-time
+race is settled; the rule skill.r.no-two-clavia-skills-share-a-name holds the words.
+
 ## 3. Why
 The check is in `Legal Intake | Skills`
-(be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_6.json "already exists. Pick another name.").
+(be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_10.json "already exists. Pick another name.").
