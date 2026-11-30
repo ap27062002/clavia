@@ -46,6 +46,7 @@ import { registerPlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { registerUnsavedWork } from '@/clavia/unsavedWork'
 import { applyEditOp, editOpInput, nextEditOp } from '@/clavia/playbooks/playbookEdits'
 import { blankClause, desiredClauseRows, toPlaybook, type PersonWords } from '@/clavia/playbooks/playbookModel'
+import { saveFailureWords } from '@/clavia/playbooks/saveFailureWords'
 
 /** How long after the last keystroke the records are brought level. */
 const SAVE_AFTER_MS = 700
@@ -144,9 +145,12 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
   // clauses this tab added, which a read from before the add does not list yet
   const createdRef = useRef(new Set<string>())
 
+  // a refusal the book words itself (a deleted playbook, a clause deleted elsewhere) is said in
+  // those words, never with the automation's inside keys (./saveFailureWords)
   const noteSaveError = useCallback((message: string | null) => {
-    saveErrorRef.current = message
-    setSaveError(message)
+    const words = message == null ? null : saveFailureWords(message)
+    saveErrorRef.current = words
+    setSaveError(words)
   }, [])
 
   // clause_key to its record id. Rebuilt from each read, keeping the rows we

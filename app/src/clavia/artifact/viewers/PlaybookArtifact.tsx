@@ -32,6 +32,7 @@ import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { VIEWING_COPY } from '@/clavia/playbooks/useClonePlaybook'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
 import PlaybookOpening, { openingShown } from '@/clavia/playbooks/PlaybookOpening'
+import { saveCanBeRetried } from '@/clavia/playbooks/saveFailureWords'
 import { archiveWords, NOT_CHANGED, oneAtATime, restoredVersionWords, titleMenuItems, unarchiveWords, type TitleMenuItem } from '@/clavia/playbooks/playbookTitleMenu'
 
 const PLACEHOLDER = 'Untitled playbook'
@@ -687,7 +688,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         <div className="deck-banners">
           {saveError && (
             <div className="ver-banner" role="alert">
-              <span className="ver-banner-t">{saveError} Your changes are still on screen — edit again to retry.</span>
+              <span className="ver-banner-t">
+                {saveError}
+                {saveCanBeRetried(saveError) ? ' Your changes are still on screen — edit again to retry.' : ''}
+              </span>
             </div>
           )}
           {/* an archived playbook says so; Restore is the way back to working on it (PB-10),

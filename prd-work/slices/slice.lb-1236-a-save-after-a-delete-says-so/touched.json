@@ -1,0 +1,1412 @@
+{
+ "slice": "slice.lb-1236-a-save-after-a-delete-says-so",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-28T14:07:24Z",
+ "seeds": [
+  "obj-lb-playbook-clause.edit.t.save-failed",
+  "obj-lb-playbook-clause.edit.t.save-failed",
+  "obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused",
+  "obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after-the-delete"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused",
+    "thing of obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after-the-delete"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook-clause.edit.t.save-failed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.add.k.deleted-link",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/add.md",
+   "why": [
+    "names obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.edit",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/edit.md",
+   "why": [
+    "action of obj-lb-playbook-clause.edit.t.save-failed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.edit.k.deleted-link",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/edit.md",
+   "why": [
+    "names obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.edit.t.save-failed",
+   "kind": "screen-text",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/edit.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.f.playbook",
+   "kind": "field",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.rename-section.k.deleted-link",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/rename-section.md",
+   "why": [
+    "names obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook-clause.reorder.k.deleted-link",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook-clause/reorder.md",
+   "why": [
+    "names obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.edit-description.k.deleted-link",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook/edit-description.md",
+   "why": [
+    "names obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete",
+   "kind": "action",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "action of obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused",
+    "action of obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after-the-delete"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete.k.changed-while-open",
+   "kind": "case",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "names obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "seed",
+    "named by obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after-the-delete"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after-the-delete",
+   "kind": "example",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused",
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.s.draft",
+   "kind": "state",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after-the-delete"
+   ]
+  },
+  {
+   "id": "q.obj-lb-playbook-save-after-a-real-delete",
+   "kind": "question",
+   "page": "part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+   "why": [
+    "named by obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_contract_14.json",
+   "why": [
+    "names table OBJ_lb_playbook, legal_request"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_contract_review_clause_4.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_12.json",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_clause_13.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/OBJ_lb_playbook_version_10.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_version"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_activity_16.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 16,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_comment_11.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, legal_request"
+   ],
+   "version": 11,
+   "highest": 11
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_document_14.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_email_10.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_document_18.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_repository_import_14.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_request_21.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ab4da6257877b064e8fe265_79.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_version"
+   ],
+   "version": 79,
+   "highest": 79
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_49.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 49)",
+    "names table legal_request"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_24.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_34.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 34,
+   "highest": 34
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_60.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 60,
+   "highest": 60
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_41.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 41,
+   "highest": 41
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_30.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 30,
+   "highest": 30
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_27.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 27,
+   "highest": 27
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_42.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 42,
+   "highest": 42
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_26.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 26,
+   "highest": 26
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049f4c0e205463f2d4f5_44.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 44,
+   "highest": 44
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_37.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 37,
+   "highest": 37
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_22.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_14.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 14)"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_18.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_21.json",
+   "why": [
+    "holds obj-lb-playbook.lb-playbook-archive-delete",
+    "runs obj-lb-playbook.lb-playbook-archive-delete (inventory version 21)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version",
+    "names automation 6ae182ccf0959a6e5a711f6f"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a10b29da15b96fce87_24.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 24)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185a8dd4a2e2af451e16b_23.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 23)",
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_17.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 17)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_14.json",
+   "why": [
+    "writes OBJ_lb_playbook, which a seed or called automation reads (inventory version 14)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a13d557e6b6abcc046bf_13.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 13)",
+    "names table OBJ_lb_playbook, legal_request"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_17.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 17)",
+    "names table legal_request"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_25.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 25)",
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, legal_request"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_19.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 19)",
+    "names table OBJ_lb_contract_review_clause, legal_request"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_20.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 20)",
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook, legal_request"
+   ],
+   "version": 20,
+   "highest": 20
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_25.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 25)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_46.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 46)",
+    "names table legal_request"
+   ],
+   "version": 46,
+   "highest": 46
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_17.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_2.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_23.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_19.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_35.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 35,
+   "highest": 35
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_38.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 38,
+   "highest": 38
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad503687116aeda74a8d_21.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_69.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 69,
+   "highest": 69
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 62,
+   "highest": 62
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae661adbd879d1920bebfd9_8.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_version"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_29.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_version"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_45.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 45)",
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 45,
+   "highest": 45
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_22.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293d2d67f044dba6168a_24.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 24,
+   "highest": 24
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_22.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 22,
+   "highest": 22
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_28.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 28,
+   "highest": 28
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_28.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 28,
+   "highest": 28
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72a5f6c50a7193ca4b114_21.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 21,
+   "highest": 21
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae72c41bd879d1920d323be_23.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_19.json",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_16.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 16,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae914b59be7ac5b0797cd3c_17.json",
+   "why": [
+    "writes OBJ_lb_playbook, which a seed or called automation reads (inventory version 17)",
+    "names table OBJ_lb_playbook"
+   ],
+   "version": 17,
+   "highest": 17
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_19.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 19)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 19,
+   "highest": 19
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae915db96b0a2559c467de3_8.json",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_29.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 29)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb715fa3092015b2aa493a_4.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aeb73e2056184234463c9aa_5.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_23.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aedb32703a4380110785a44_13.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 13,
+   "highest": 13
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_49.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cafff8b9735b89995537_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb7bb9a14c13dd4fea65_1.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb80b9a14c13dd4ff2f8_6.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cb85b9a14c13dd4ff411_1.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 1)",
+    "names table legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cbb1b9a14c13dd500680_3.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4ccacb9a14c13dd509086_2.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6980a256c981bec39a757_1.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_43.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 43,
+   "highest": 43
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0e9f3a78544d06d173a_58.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 58,
+   "highest": 58
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ea2b51f02afcc91098_72.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 72,
+   "highest": 72
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af6f0ec2b51f02afcc911ad_39.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 39,
+   "highest": 39
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af83d5f20fee3154360e6a4_0.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af83fd420fee3154361e22d_0.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 0)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8406120fee31543620db7_0.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, which a seed or called automation reads (inventory version 0)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af84244e9bfd92d845eafe0_8.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 8)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af846b57286f67d88fa4015_0.json",
+   "why": [
+    "writes OBJ_lb_playbook, OBJ_lb_playbook_clause, which a seed or called automation reads (inventory version 0)",
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86e7c7740815173e5e2c7_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86e8c7740815173e5e6da_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af86eea7740815173e602c0_1.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af873796201ab116dd82039_6.json",
+   "why": [
+    "names automation 6ae182ccf0959a6e5a711f6f"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af87f46f26c5b449bb1e845_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8805cf26c5b449bb23f13_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8a59ef26c5b449bbf156e_14.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 14,
+   "highest": 14
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af8a5b8f26c5b449bbf1d1b_15.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 15,
+   "highest": 15
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af991e04f492f67cf96b53c_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afa18a6e8190f4d6232ac95_3.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 3)"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afae96a805f3f5004372076_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb2fd3055fd40d8fa453e8_0.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb30065d7fcf776683ccb1_3.json",
+   "why": [
+    "names automation 6ae182ccf0959a6e5a711f6f"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41035d7fcf7766b33e57_1.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 1)",
+    "names table legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb410b5d7fcf7766b33ff9_0.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 0)",
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb41105d7fcf7766b34258_1.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 1)",
+    "names table legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb456e3f798f3a6f5f5042_8.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 8,
+   "highest": 8
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afb81e4ae623e4378f9264b_1.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc1d88eae5b311f2f5d334_5.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afc40367be01c18daea091a_0.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 0)",
+    "names table legal_request"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd501e239ff519d561b4da_10.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 10)",
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd5f87cdb59a6d520e61ec_0.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 0)",
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afd7d22e948d40e60b3b80c_3.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afdb5d1fd1dfc0c94cba663_0.json",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afdb5d4fd1dfc0c94cbb273_0.json",
+   "why": [
+    "writes OBJ_lb_contract, which a seed or called automation reads (inventory version 0)",
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6afe128573a5015a610ed65c_3.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b016e524116f0432c093de3_9.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 9,
+   "highest": 9
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0173984116f0432c0945c3_2.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b01764e4116f0432c0948c6_2.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b0177b24116f0432c094bd6_2.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b018d594116f0432c096093_4.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7b9d836a3dd1c9252b_6.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_6.json",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "fe:App.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/assistant/useChatDraft.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/IntakeListScreen.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/RequestPage.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/requestPaper.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/whoHasIt.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/intake/wordTagPrompt.tsx",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybookComments.tsx",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybookView.tsx",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/PlaybooksListScreen.tsx",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/playbooks/playbookModel.ts",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/screens/ReviewScreen.tsx",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/callables.ts",
+   "why": [
+    "names automation 6ae182ccf0959a6e5a711f6f"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/contracts.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook_clause, legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/copilotCase.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeRecords.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbookComments.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/playbooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook, OBJ_lb_playbook_clause, OBJ_lb_playbook_version"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/proposeEdit.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/reviewActions.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/signing.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/wordPlaybooks.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause, OBJ_lb_playbook"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:documentHost/types.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:documentHost/web/read.ts",
+   "why": [
+    "names table legal_request"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:review/logic/livePlaybooks.ts",
+   "why": [
+    "names table OBJ_lb_playbook"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:review/logic/reviewClauseRows.ts",
+   "why": [
+    "names table OBJ_lb_contract_review_clause"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:review/logic/reviewClauses.ts",
+   "why": [
+    "names table OBJ_lb_playbook_clause"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

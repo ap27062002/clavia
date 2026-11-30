@@ -1,0 +1,17 @@
+{
+  "slice": "slice.lb-1236-a-save-after-a-delete-says-so",
+  "decision": "short",
+  "reasons": [
+    "3 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:obj-lb-playbook-clause.edit.t.save-failed.says-the-inside-key",
+    "rule-differs:obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused.says-the-inside-key",
+    "rule-differs:obj-lb-playbook.lb-playbook-archive-delete.x.a-second-tab-types-after-the-delete.says-the-inside-key"
+  ],
+  "gap_row_count": 3
+}
