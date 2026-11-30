@@ -640,11 +640,14 @@ export function ThreadView({
             <Composer
               key={thread.id}
               mini
+              surface="thread"
               ariaLabel="Write a message"
               placeholder="Write a message…"
               generating={agent?.generating}
               onStop={agent?.onStop}
               copilot={agent?.agentId ? { agentId: agent.agentId } : undefined}
+              // the conversation's people head the @ menu (chat-thread.tag-in-an-ask)
+              caseId={chatCase?.caseId}
               onSend={(t, extra) => {
                 if (busy) {
                   toast('Clavia is still answering — send that once it lands.')

@@ -50,8 +50,6 @@
 .rpk-row.is-on { background: var(--cv-tint); }
 .rpk-n { flex: 1; min-width: 0; font-size: var(--cv-font-size-lg); color: var(--cv-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rpk-meta { flex: none; max-width: 34%; font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* the file type as plain grey words, never a coloured badge */
-.rpk-ft { flex: none; min-width: 34px; text-align: right; font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); letter-spacing: .01em; }
 
 /* a tick for a whole group or a chosen row, a dash for a group only partly chosen */
 .rpk-box {
@@ -66,6 +64,8 @@
 .rpk-note--error { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--cv-text-soft); }
 .rpk-note--error p { margin: 0; }
 
+/* the next page, read as the list nears its end */
+.rpk-more { display: flex; justify-content: center; padding: 10px 10px 4px; font-size: var(--cv-font-size-md); color: var(--cv-text-soft); }
 .rpk-more-failed { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 10px 4px; font-size: var(--cv-font-size-md); color: var(--cv-text-soft); }
 
 .rpk-foot { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--cv-line-soft); }

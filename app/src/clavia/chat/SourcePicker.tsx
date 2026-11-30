@@ -1,10 +1,28 @@
 // The Source picker, from the @ menu's sticky View all: every resource @ can tag, in tabs, many
 // at a time (chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out; PM
 // request 2026-11-28, "4. Source picker"). People are the @ menu's alone; Agents, Skills and
-// Projects are in neither.
+// Projects are in neither. Every list is `LB | Tag Source Search`: All reads three of each kind
+// (and every kind's count), a single tab fifty at a time with Load more, and a search fifty of each
+// kind as one flat list. Every tab the PM names stands, its count the kind's real total, so an empty
+// kind reads 0 rather than vanishing; the All tab, like the @ menu, leaves out a heading with nothing
+// under it (dec.2026-11-29.the-at-menu-lists-every-source-kind-that-has-items-and-only-playbooks-fill-today).
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
-import { kindName, listRows, sourceConfirmLabel, sourceList, useTagSources, type SourceTab, type TagItem } from '@/clavia/chat/tagSources'
+import {
+  ALL_PER_KIND,
+  SEARCH_SETTLE_MS,
+  TAG_KINDS,
+  kindLabel,
+  kindName,
+  listRows,
+  problemLines,
+  sourceConfirmLabel,
+  sourceList,
+  useSourceSearch,
+  type SourceTab,
+  type TagItem,
+} from '@/clavia/chat/tagSources'
+import { PER_KIND_MAX } from '@/data/tagSourceSearch'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { RingNote } from '@/clavia/shared/Ring'
 
@@ -93,9 +111,18 @@ export default function SourcePicker({
   onConfirm: (items: TagItem[]) => void
   onClose: () => void
 }) {
-  const { kinds, loading } = useTagSources(caseId, true)
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<SourceTab>('all')
+  const q = query.trim()
+  // All: a few of each kind, and every kind's count for the tabs
+  const allRead = useSourceSearch({ enabled: true, perKind: ALL_PER_KIND, chatId: caseId })
+  // one tab with nothing typed: its full list, a page at a time
+  const tabRead = useSourceSearch({ enabled: tab !== 'all' && !q, kinds: tab === 'all' ? undefined : [tab], perKind: PER_KIND_MAX, chatId: caseId })
+  // a search: one flat list across every kind, whatever the tab
+  const findRead = useSourceSearch({ enabled: !!q, query: q, perKind: PER_KIND_MAX, chatId: caseId, settleMs: SEARCH_SETTLE_MS })
+  const read = q ? findRead : tab === 'all' ? allRead : tabRead
+  const kinds = read.lists
+  const loading = read.loading
   const [chosen, setChosen] = useState<Map<string, TagItem>>(() => new Map())
   const [cur, setCur] = useState(0)
   // the highlight shows once the person moves through the list or types, so Enter never acts on a hidden row
@@ -104,12 +131,14 @@ export default function SourcePicker({
   const listRef = useRef<HTMLDivElement>(null)
   const listId = useId()
 
-  // a tab whose kind has gone (its last row left) falls back to All
-  const shownTab: SourceTab = tab === 'all' || kinds.some((k) => k.kind === tab) ? tab : 'all'
+  const shownTab = tab
   const list = useMemo(() => sourceList(kinds, shownTab, query), [kinds, shownTab, query])
   const rows = useMemo(() => listRows(list), [list])
   const at = rows.length ? Math.min(cur, rows.length - 1) : -1
-  const total = kinds.reduce((n, k) => n + k.items.length, 0)
+  // the tabs' counts are the kinds' real totals, from the All read; unknown until it answers
+  const totalOf = (kind: TagItem['kind']) => allRead.lists.find((k) => k.kind === kind)?.total
+  const allTotal = allRead.lists.length ? allRead.lists.reduce((n, k) => n + k.total, 0) : undefined
+  const problems = problemLines(read.failed, read.error, q || tab === 'all' ? undefined : tab)
 
   useEffect(() => search.current?.focus({ preventScroll: true }), [])
   useEffect(() => setCur(0), [shownTab, query])
@@ -173,26 +202,55 @@ export default function SourcePicker({
     )
   }
 
+  // a read that failed says why, never "Nothing matches." (chat-thread.tag-in-an-ask.k.a-read-fails)
+  const problemNote = problems.length ? (
+    <div className="srcp-problem" role="alert">
+      {problems.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+    </div>
+  ) : null
+
   const body = () => {
-    if (loading && !total) return <RingNote label="Loading sources…" />
+    if (loading && !rows.length) return <RingNote label="Loading sources…" />
     if (!rows.length) {
-      const q = query.trim()
-      return <p className="srcp-empty">{q ? `Nothing matches “${q}”.` : 'There is nothing to tag yet.'}</p>
+      if (problemNote) return problemNote
+      return (
+        <p className="srcp-empty">
+          {q ? `Nothing matches “${q}”.` : tab === 'all' ? 'There is nothing to tag yet.' : `There are no ${kindLabel(tab).toLowerCase()} to tag yet.`}
+        </p>
+      )
     }
-    if (list.mode === 'flat') return list.items.map((item, i) => row(item, i, list.showKind))
+    if (list.mode === 'flat')
+      return (
+        <>
+          {problemNote}
+          {list.items.map((item, i) => row(item, i, list.showKind))}
+          {!q && tab !== 'all' && tabRead.cursor && (
+            <button type="button" className="srcp-more" disabled={tabRead.loadingMore} onClick={tabRead.loadMore}>
+              {tabRead.loadingMore ? 'Loading…' : 'Load more'}
+            </button>
+          )}
+        </>
+      )
     let i = 0
-    return list.sections.map((s) => (
-      <div key={s.kind} role="group" aria-label={s.label} className="srcp-group">
-        <div className="srcp-sec">{s.label}</div>
-        {s.items.map((item) => row(item, i++, false))}
-      </div>
-    ))
+    return (
+      <>
+        {problemNote}
+        {list.sections.map((s) => (
+          <div key={s.kind} role="group" aria-label={s.label} className="srcp-group">
+            <div className="srcp-sec">{s.label}</div>
+            {s.items.map((item) => row(item, i++, false))}
+          </div>
+        ))}
+      </>
+    )
   }
 
-  const tabBtn = (key: SourceTab, label: string, n: number) => (
+  const tabBtn = (key: SourceTab, label: string, n: number | undefined) => (
     <button key={key} type="button" role="tab" aria-selected={shownTab === key} className={`srcp-tab${shownTab === key ? ' on' : ''}`} onClick={() => setTab(key)}>
       {label}
-      <em className="srcp-n">{n}</em>
+      {n !== undefined && <em className="srcp-n">{n}</em>}
     </button>
   )
 
@@ -226,12 +284,10 @@ export default function SourcePicker({
               </svg>
             </button>
           </div>
-          {kinds.length > 0 && (
-            <div className="srcp-tabs" role="tablist" aria-label="Kinds">
-              {tabBtn('all', 'All', total)}
-              {kinds.map((k) => tabBtn(k.kind, k.label, k.items.length))}
-            </div>
-          )}
+          <div className="srcp-tabs" role="tablist" aria-label="Kinds">
+            {tabBtn('all', 'All', allTotal)}
+            {TAG_KINDS.map((k) => tabBtn(k.kind, k.label, totalOf(k.kind)))}
+          </div>
           <div ref={listRef} id={listId} className="srcp-list" role="listbox" aria-multiselectable="true" aria-label="Sources">
             {body()}
           </div>

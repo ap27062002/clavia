@@ -14,6 +14,7 @@
 // Pure, so every rule is asserted in ./composerAttachments.test.ts.
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { saveFromUrl } from '@/lib/saveFile'
+import type { CopiedFile } from './cloudDrives'
 
 /** At most this many files on one message, those already attached included. */
 export const MAX_FILES = 30
@@ -98,6 +99,55 @@ export function sendHeld(files: readonly Pick<UploadedFile, 'status'>[]): 'uploa
   if (files.some((f) => f.status === 'uploading')) return 'uploading'
   if (files.some((f) => f.status === 'error')) return 'failed'
   return undefined
+}
+
+// ─── stored copies ────────────────────────────────────────────────────────
+// A file already in chat storage when it reaches the box (a cloud drive's copy, a Repository
+// document) rides as the same chip as a disk upload, with no second upload
+// (chat-thread.attach-context.r.every-attachment-is-the-same-chip).
+
+/** A stored copy as an upload that already finished: its link is the URL, its key the source. */
+export function storedChip(id: string, copied: CopiedFile, fallbackName: string): UploadedFile {
+  const url = copied.link!
+  const type = copied.mimeType || ''
+  return {
+    id,
+    name: copied.name || fallbackName,
+    size: copied.size ?? 0,
+    type,
+    status: 'success',
+    progress: 100,
+    url,
+    ...(type.startsWith('image/') ? { previewUrl: url } : {}),
+    ...(copied.source ? { key: copied.source } : {}),
+  }
+}
+
+/** A chip held while its copy runs: it takes its slot at once and holds Send until it lands. */
+export function pendingChip(id: string, name: string): UploadedFile {
+  return { id, name, size: 0, type: '', status: 'uploading', progress: 0 }
+}
+
+/**
+ * Finished copies for their held chips. The count was taken when each was held; the size rule is
+ * read here, from the copy's own size and type, in the disk upload's words. A copy whose chip was
+ * removed meanwhile is neither landed nor refused.
+ */
+export function landCopies(
+  held: readonly Pick<UploadedFile, 'id'>[],
+  done: readonly { id: string; file: CopiedFile; name: string }[],
+): { land: UploadedFile[]; refused: (Refusal & { id: string })[] } {
+  const still = new Set(held.map((f) => f.id))
+  const land: UploadedFile[] = []
+  const refused: (Refusal & { id: string })[] = []
+  for (const d of done) {
+    if (!still.has(d.id)) continue
+    const chip = storedChip(d.id, d.file, d.name)
+    const [r] = checkFiles([chip], 0).refused
+    if (r) refused.push({ ...r, id: d.id })
+    else land.push(chip)
+  }
+  return { land, refused }
 }
 
 // ─── folders ──────────────────────────────────────────────────────────────
@@ -295,6 +345,17 @@ export interface ComposerExtra {
   defaultTools?: NonNullable<ReturnType<typeof defaultToolsOf>>
   /** the skills picked with "/" for this message, by record id (LB-870) */
   skillIds?: string[]
+  /** the resources tagged with @ or the Source picker, for the agent to read by type and id
+   *  (chat-thread.tag-in-an-ask); people are not here */
+  mentions?: ReferenceMention[]
+}
+
+/** A tagged resource as the copilot's send carries it (`referenceMentions`, sent as `mentions`). */
+export interface ReferenceMention {
+  /** PLAYBOOK, TEMPLATE or ARTIFACT: the types the agent's `read_mentioned_item` reads */
+  type: string
+  id: string
+  metadata: { name: string; [key: string]: unknown }
 }
 
 // ─── on a sent message ────────────────────────────────────────────────────

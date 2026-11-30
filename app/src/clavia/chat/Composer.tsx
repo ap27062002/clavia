@@ -10,12 +10,14 @@
 // taken off; and Add from SharePoint, on the organization's connection. Each row shows as there: only when the
 // agent offers it, or the tenant has what it needs. Only those four of its rows are wanted here
 // (Harshal Kotti, 2026-10-31).
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { SendArrow } from '@/clavia/icons'
 import { SEED_PROJECTS } from '@/clavia/data/projects'
 import { useComposerAttachments } from '@/clavia/chat/useComposerAttachments'
 import { useSharePoint } from '@/clavia/chat/useSharePoint'
+import { useCloudDrives } from '@/clavia/chat/useCloudDrives'
+import CloudFilePicker, { CloudMenuRows } from '@/clavia/chat/CloudFilePicker'
 import { playDictationSound, useDictation } from '@/clavia/chat/useDictation'
 import { DictationRecordingControls, MicrophoneProblemPopover } from '@/clavia/chat/DictationControls'
 import {
@@ -46,12 +48,26 @@ import { useAgentSkills, useAgentStandardTools } from '@/data/composerPlatform'
 import '@/clavia/chat/composer-plus.css'
 import '@/clavia/chat/chat-input.css'
 import Ring, { RingNote } from '@/clavia/shared/Ring'
-import { IMPROVE_ALREADY, IMPROVE_EMPTY, improveOutcome } from '@/clavia/chat/improvePrompt'
+import {
+  IMPROVE_ALREADY,
+  IMPROVE_CANNOT,
+  IMPROVE_DICTATING,
+  IMPROVE_EMPTY,
+  IMPROVE_FAILED,
+  improveSources,
+  useImprovePrompt,
+  type ImproveSurface,
+} from '@/data/improvePrompt'
+import { useComposerEvent } from '@/data/composerEvents'
 import RepositoryPicker from '@/clavia/chat/RepositoryPicker'
 import SourcePicker, { TagKindIcon } from '@/clavia/chat/SourcePicker'
-import { tagMenu, useTagSources, type TagItem } from '@/clavia/chat/tagSources'
-import { todayIso, useRepositoryDownload, type RepositoryRow } from '@/data/repository'
-import { safeFileName, withExtension } from '@/lib/saveFile'
+import { tagMenu, tagMentions, useTagSources, type TagItem } from '@/clavia/chat/tagSources'
+import { useTagWait } from '@/clavia/chat/tagWait'
+import { useRepositoryToChat } from '@/clavia/chat/useRepositoryToChat'
+import PromptLibrary from '@/clavia/chat/prompts/PromptLibrary'
+import { useSaveOffer } from '@/clavia/chat/prompts/SaveOffer'
+import { usePromptFill } from '@/clavia/chat/prompts/usePromptFill'
+import { composerEventsFor, setPromptEventSink } from '@/data/prompts'
 
 /* icons in the house style — 24 grid, 1.7 stroke, round caps */
 const PI = {
@@ -196,8 +212,7 @@ const SRC_LABEL = { web: 'Web search', deep: 'Deep research' } as const
 
 type Cascade = 'skills' | 'agents' | 'projects'
 
-/** A rewrite shows its working state this long, then cross-fades in (r.improve-prompt-is-never-dead-and-says-why). */
-const IMPROVE_WORK_MS = 350
+/** A rewrite cross-fades in over this long (r.improve-prompt-is-never-dead-and-says-why). */
 const IMPROVE_LAND_MS = 600
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -229,6 +244,7 @@ export default function Composer({
   onStop,
   copilot,
   caseId,
+  surface,
 }: {
   mini?: boolean
   /** No longer read: the bar has no model picker (dec.2026-11-28.the-new-composer-replaces-the-old-one). */
@@ -249,6 +265,9 @@ export default function Composer({
   copilot?: { agentId: string }
   /** the chat this box writes in, once it is saved: its people head the @ menu */
   caseId?: string
+  /** where this box is drawn, sent with Improve Prompt and the metrics; a box with none (the
+   *  Projects ask box) sends no metrics, and Improve Prompt counts it a new chat */
+  surface?: ImproveSurface
 }) {
   const [text, setText] = useState('')
   const [pills, setPills] = useState<Pill[]>([])
@@ -272,6 +291,16 @@ export default function Composer({
   const [landings, setLandings] = useState(0)
   const improvedText = useRef<string | null>(null)
   const beforeImprove = useRef<string | null>(null)
+  // the press whose answer is awaited; a late answer, or one for a box that is gone, is dropped
+  const improveRun = useRef(0)
+  useEffect(() => () => void (improveRun.current += 1), [])
+  const runImprove = useImprovePrompt()
+  const sendEvent = useComposerEvent()
+  const track: typeof sendEvent = useCallback((...a) => void (surface && sendEvent(...a)), [surface, sendEvent])
+  // the prompt library's events go out through the same sender, from a box that sends metrics
+  useEffect(() => {
+    if (surface) setPromptEventSink((e, detail) => composerEventsFor(e, detail).forEach((name) => sendEvent(name, detail)))
+  }, [surface, sendEvent])
 
   const box = useRef<HTMLTextAreaElement>(null)
   const plusWrap = useRef<HTMLSpanElement>(null)
@@ -279,9 +308,14 @@ export default function Composer({
   const menuEl = useRef<HTMLDivElement>(null)
   const tokEl = useRef<HTMLDivElement>(null)
   const cascTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  // the prompt library (chat-thread.use-the-prompt-library): using a prompt fills the box; a sent
+  // message may be offered as a prompt under it
+  const fillPrompt = usePromptFill(box, setText)
+  const saveOffer = useSaveOffer()
 
   // the enterprise chat's + menu, when an agent answers here
   const cp = !!copilot
+  // uploads and stored copies (Repository, cloud drives) are one list of chips
   const files = useComposerAttachments()
   useEffect(() => {
     for (const f of files.files) if (!fileAt.current.has(f.id)) fileAt.current.set(f.id, ++seq.current)
@@ -294,6 +328,7 @@ export default function Composer({
   const [warned, setWarned] = useState(false)
   const sp = useSharePoint(cp && plusOpen)
   const [spOpen, setSpOpen] = useState(false)
+  const cloud = useCloudDrives(cp && plusOpen, files)
   // every origin lands as the same chip, and several at once say how many
   // (chat-thread.attach-context.r.every-attachment-is-the-same-chip)
   const addMany = (list: FileList | File[]) => {
@@ -301,42 +336,12 @@ export default function Composer({
     const n = files.addFiles(list)
     if (n > 1) toast(`${n} files added`)
   }
-  const download = useRepositoryDownload()
-  const [fetchingRepo, setFetchingRepo] = useState(0)
-  // a Repository add still being fetched when its box goes away stops and uploads nothing
-  // (chat-thread.attach-context.k.fetch-after-box-gone)
-  const repoFetch = useRef<AbortController | null>(null)
-  useEffect(() => () => repoFetch.current?.abort(), [])
-  const addFromRepository = async (rows: RepositoryRow[]) => {
-    setRepoOpen(false)
-    const stop = new AbortController()
-    repoFetch.current = stop
-    setFetchingRepo(rows.length)
-    // all at once, with the session cookie as the Repository's own Download sends it (lib/saveFile.ts),
-    // and a name that keeps its extension, which is what the upload check reads
-    const tries = await Promise.allSettled(
-      rows.map(async (r) => {
-        const answer = await download.run({ op: 'one', documentId: r.id, today: todayIso() })
-        if (!answer.ok) throw new Error(answer.error)
-        if (stop.signal.aborted) throw new Error('gone')
-        const res = await fetch(answer.url, { credentials: 'include', signal: stop.signal })
-        if (!res.ok) throw new Error(String(res.status))
-        const blob = await res.blob()
-        const type = blob.type || res.headers.get('content-type') || ''
-        return new File([blob], withExtension(safeFileName(answer.fileName || r.name, 'document'), type), { type })
-      }),
-    )
-    const got = tries.flatMap((t) => (t.status === 'fulfilled' ? [t.value] : []))
-    const failed = rows.filter((_, i) => tries[i]!.status === 'rejected').map((r) => r.name)
-    if (stop.signal.aborted) return
-    if (repoFetch.current === stop) repoFetch.current = null
-    setFetchingRepo(0)
-    if (got.length) addMany(got)
-    if (failed.length) toast.error(failed.length === 1 ? `${failed[0]} could not be added.` : `${failed.length} documents could not be added.`)
-    box.current?.focus()
-  }
-  // the @ menu's people and resources, read only once it opens (chat-thread.tag-in-an-ask)
-  const tagReads = useTagSources(caseId, tok?.kind === 'tag' || sourcesOpen)
+  // a Repository pick is copied into chat storage on the server, then lands as the same chips
+  // (chat-thread.attach-context.r.every-attachment-is-the-same-chip)
+  const { fetchingRepo, addFromRepository } = useRepositoryToChat(files.addUploaded, () => box.current?.focus())
+  // the @ menu's people and resources, read only once it opens, searched by what follows the @
+  // (chat-thread.tag-in-an-ask); the Source picker makes its own reads
+  const tagReads = useTagSources(caseId, tok?.kind === 'tag', tok?.kind === 'tag' ? tok.q : '')
   // dictation, as the enterprise chat's: what is heard lands at the caret as a grey, italic
   // draft until the recording ends; typing keeps it recording; ✕ or Esc drops the words since
   // the last keystroke, ✓ or Enter keeps them and sends nothing (data/dictationTake.ts)
@@ -374,6 +379,21 @@ export default function Composer({
       playDictationSound('dictation-disconnected')
     },
   })
+  // Tag and the @ menu wait while Improve Prompt runs or dictation records
+  // (dec.2026-11-29.tag-and-the-at-menu-wait-while-the-box-is-busy)
+  const tagWait = useTagWait(improving || dictation.listening)
+  useEffect(() => {
+    if (tagWait.busy) setTok((t) => (t?.kind === 'tag' ? null : t))
+  }, [tagWait.busy])
+  // a prompt from the library replaces the box, so it waits for Improve Prompt's answer
+  const takePrompt = (body: string) => {
+    if (improving) {
+      toast('Wait for Improve to finish.')
+      return false
+    }
+    fillPrompt(body)
+    tagWait.clear()
+  }
   const startDictation = () => {
     const b = box.current
     const at = b ? [b.selectionStart, b.selectionEnd] : [text.length, text.length]
@@ -392,6 +412,7 @@ export default function Composer({
     if (take.current) {
       const r = clearDictationTake(textNow.current, take.current, draftNow.current)
       setText(r.text)
+      tagWait.clear()
       putCaret(r.take.from)
     }
     acceptDictation()
@@ -596,6 +617,9 @@ export default function Composer({
           ...(files.attachments.length ? { attachments: platformOrder(imagesFirst(files.attachments, (x) => x.mimeType.startsWith('image/'))) } : {}),
           ...(defaultToolsOf(tools) ? { defaultTools: defaultToolsOf(tools)! } : {}),
           ...(skillIds.length ? { skillIds } : {}),
+          // the tagged playbooks, templates and artifacts by type and id, for the agent to read; the
+          // words below still name them (chat-thread.tag-in-an-ask)
+          ...(tagMentions(sorted).length ? { mentions: tagMentions(sorted) } : {}),
         }
       : undefined
     const words = [...skillChips.map((p) => p.label), t].filter(Boolean).join(' ')
@@ -603,54 +627,76 @@ export default function Composer({
     const m = line.length ? line.map((p) => p.label).join(' · ') : null
     const sent = onSend(m ? `${m} — ${words}` : words, extra)
     if (sent === false) return
+    // counts only, never the words (data/composerEvents.ts), and only for a send that was taken
+    const counts = { surface, attachments: files.files.length, tags: sorted.filter((p) => p.kind === 'tag').length, sources: sorted.filter((p) => p.kind === 'src').length }
+    const taken = () => {
+      track('send', counts)
+      saveOffer.sent(t)
+    }
     // a send that fails after leaving puts the draft back, unless something new was typed
     if (sent instanceof Promise)
       void sent.then((ok) => {
         if (ok === false) setText((now) => now || t)
+        else taken()
       })
+    else taken()
     // the files went with it; the tools stay on, as there
     if (cp) files.clear()
     setText('')
     setPills([])
     setSrcs({ web: false, deep: false })
     setTok(null)
+    tagWait.clear()
     improvedText.current = beforeImprove.current = null
   }
 
   /* Improve Prompt is never greyed: with nothing it can do it shakes and says why, or shakes and
-     says nothing when a rewrite would change nothing (r.improve-prompt-is-never-dead-and-says-why) */
+     says nothing when a rewrite would change nothing (r.improve-prompt-is-never-dead-and-says-why).
+     The rewrite is the model's (data/improvePrompt.ts), which also knows a box already in the
+     five-part shape, whoever wrote it */
   const nudge = () => setShake((n) => n + 1)
-  const improve = () => {
-    // a rewrite under live dictation would leave the heard words pointing into the old text
-    if (improving || dictation.listening) return
-    const outcome = improveOutcome(text, improvedText.current)
-    if (outcome.kind !== 'rewrite') {
+  const improve = async () => {
+    if (improving) return
+    const say = (words: string | null, outcome: string) => {
       nudge()
       box.current?.focus()
-      if (outcome.kind === 'empty') toast(IMPROVE_EMPTY)
-      else if (outcome.kind === 'already') toast(IMPROVE_ALREADY)
-      return
+      if (words) toast(words)
+      track('improve', { surface, outcome })
     }
+    // a rewrite under live dictation would leave the heard words pointing into the old text
+    // (dec.2026-11-29.improve-prompt-while-dictating-shakes-and-says-to-finish)
+    if (dictation.listening) return say(IMPROVE_DICTATING, 'dictating')
+    if (!text.trim()) return say(IMPROVE_EMPTY, 'empty')
     const before = text
-    const calm = reducedMotion()
+    const run = ++improveRun.current
     setTok(null)
     setImproving(true)
     box.current?.focus({ preventScroll: true })
-    setTimeout(
-      () => {
-        beforeImprove.current = before
-        improvedText.current = outcome.text
-        setText(outcome.text)
-        setImproving(false)
-        // the result lands with the cursor back at the start; with reduced motion it simply lands
-        if (!calm) {
-          setLanded(true)
-          setTimeout(() => setLanded(false), IMPROVE_LAND_MS)
-        }
-        setLandings((n) => n + 1)
-      },
-      calm ? 0 : IMPROVE_WORK_MS,
-    )
+    let verdict: Awaited<ReturnType<typeof runImprove>> | null = null
+    try {
+      verdict = await runImprove({ mode: 'improve', text: before, sources: improveSources(sorted), hasAttachments: files.files.length > 0, surface: surface ?? 'new_chat' })
+    } catch {
+      verdict = null
+    }
+    if (run !== improveRun.current) return
+    setImproving(false)
+    // the box changed while it ran (a prompt used, words heard): the answer is for words no longer there
+    if (textNow.current !== before) return
+    if (!verdict) return say(IMPROVE_FAILED, 'failed')
+    if (verdict.kind === 'already') return say(IMPROVE_ALREADY, 'already_clear')
+    if (verdict.kind === 'same') return say(null, 'no_change')
+    if (verdict.kind === 'cannot') return say(IMPROVE_CANNOT, 'cannot')
+    beforeImprove.current = before
+    improvedText.current = verdict.text
+    setText(verdict.text)
+    tagWait.clear()
+    track('improve', { surface, outcome: 'rewritten' })
+    // the result lands with the cursor back at the start; with reduced motion it simply lands
+    if (!reducedMotion()) {
+      setLanded(true)
+      setTimeout(() => setLanded(false), IMPROVE_LAND_MS)
+    }
+    setLandings((n) => n + 1)
   }
   // the rewrite has landed: the reading starts at its first word, once React has put it in the box
   useLayoutEffect(() => {
@@ -666,14 +712,20 @@ export default function Composer({
     if (improving || beforeImprove.current === null || text.trim() !== improvedText.current?.trim()) return false
     const was = beforeImprove.current
     setText(was)
+    tagWait.clear()
     improvedText.current = beforeImprove.current = null
     putCaret(was.length)
+    track('improve_undo', { surface })
     return true
   }
   // Tag puts an @ at the cursor and opens the @ menu there
   const startTag = () => {
     const b = box.current
     if (!b) return
+    if (tagWait.busy) {
+      tagWait.refuse()
+      return
+    }
     const [from, to] = [b.selectionStart, b.selectionEnd]
     const lead = from > 0 && !/\s/.test(text[from - 1]!) ? ' @' : '@'
     const next = text.slice(0, from) + lead + text.slice(to)
@@ -704,11 +756,14 @@ export default function Composer({
   const scan = (value: string, caret: number) => {
     const m = /(^|\s)([@/])([^@/\s]{0,24})$/.exec(value.slice(0, caret))
     if (!m) return setTok(null)
-    setTok({ kind: m[2] === '@' ? 'tag' : 'skill', from: caret - m[2]!.length - m[3]!.length, q: m[3]!, act: 0 })
+    const from = caret - m[2]!.length - m[3]!.length
+    // an @ typed while the box is busy stays plain text
+    if (m[2] === '@' && !tagWait.opens(from)) return setTok(null)
+    setTok({ kind: m[2] === '@' ? 'tag' : 'skill', from, q: m[3]!, act: 0 })
   }
   const addTag = (t: TagItem) => addPill({ kind: 'tag', icon: t.kind === 'person' ? 'person' : 'at', label: t.label, description: t.sub, tagId: `${t.kind}:${t.id}` })
   const tokChoose = (item: TokItem) => {
-    if (!tok || !box.current) return
+    if (!tok || !box.current || (tok.kind === 'tag' && tagWait.busy)) return
     const rest = text.slice(0, tok.from) + text.slice(box.current.selectionStart)
     setTok(null)
     if (item.viewAll) {
@@ -959,7 +1014,7 @@ export default function Composer({
           }
           if ((e.metaKey || e.ctrlKey) && (e.key === 'j' || e.key === 'J')) {
             e.preventDefault()
-            improve()
+            void improve()
             return
           }
           if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && undoImprove()) {
@@ -975,8 +1030,9 @@ export default function Composer({
               return
             }
             const act = tokList[tok.act]!
-            // an @ word with no match, or a list still loading, leaves Enter to send
-            const live = !(tok.kind === 'tag' && (tagReads.loading || (act.viewAll && tokList.length === 1)))
+            // an @ word with nothing listed under it leaves Enter to send; rows still shown while the
+            // next search is read are what the person sees, so Enter takes the marked one
+            const live = !(tok.kind === 'tag' && act.viewAll && tokList.length === 1)
             if ((e.key === 'Enter' || e.key === 'Tab') && live) {
               e.preventDefault()
               tokChoose(act)
@@ -1083,7 +1139,17 @@ export default function Composer({
               onClose={() => setSpOpen(false)}
             />
           )}
-          {cp && repoOpen && <RepositoryPicker maximumCount={files.slotsLeft} onConfirm={(rows) => void addFromRepository(rows)} onClose={() => setRepoOpen(false)} />}
+          {cp && cloud.open && (
+            <CloudFilePicker
+              app={cloud.open}
+              account={cloud.account}
+              connectionId={cloud.connectionId}
+              maximumCount={files.slotsLeft}
+              onConfirm={(rows) => void cloud.addPicked(cloud.open!, rows)}
+              onClose={cloud.close}
+            />
+          )}
+          {cp && repoOpen && <RepositoryPicker maximumCount={files.slotsLeft} onConfirm={(ids) => void addFromRepository(ids)} onClose={() => setRepoOpen(false)} />}
           <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()} onKeyDown={walkMenu}>
             {cp ? (
               <>
@@ -1136,6 +1202,15 @@ export default function Composer({
                   </span>
                   {sp.row === 'loading' && <Ring className="sp-row-spin" />}
                 </button>
+                {/* Google Drive, OneDrive and Dropbox, on the person's own connections */}
+                <CloudMenuRows
+                  rows={cloud.rows}
+                  full={files.slotsLeft <= 0}
+                  onPick={(app, state) => {
+                    setPlusOpen(false)
+                    cloud.pick(app, state)
+                  }}
+                />
               </>
             ) : (
             <>
@@ -1174,7 +1249,8 @@ export default function Composer({
           </div>
         </span>
         <button
-          className="iconbtn ask-tag"
+          key={`tag-${tagWait.shake}`}
+          className={`iconbtn ask-tag${tok?.kind === 'tag' ? ' on' : ''}${tagWait.shake ? ' is-nudged' : ''}`}
           type="button"
           aria-label={cp ? 'Add context' : 'Tag'}
           title={cp ? undefined : 'Tag'}
@@ -1196,16 +1272,16 @@ export default function Composer({
           title={cp ? undefined : 'Improve Prompt'}
           data-tip={cp ? 'Improve Prompt' : undefined}
           aria-busy={improving || undefined}
-          disabled={dictation.listening}
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             e.stopPropagation()
             setPlusOpen(false)
-            improve()
+            void improve()
           }}
         >
           {cp ? <Ic k="improve" w={1.6} /> : <Ic k="pencil" />}
         </button>
+        <PromptLibrary docked={mini} onUse={takePrompt} />
         <span className="srcchips">
           {cp &&
             [...tools].filter((k) => offered.includes(k)).map((k) => (
@@ -1252,6 +1328,8 @@ export default function Composer({
               aria-label="Dictate"
               title={cp ? undefined : 'Dictate'}
               data-tip={cp ? 'Dictate' : undefined}
+              // Improve Prompt's answer replaces the box; words heard meanwhile would be lost
+              disabled={improving}
               onMouseDown={(e) => e.preventDefault()}
               onClick={(e) => {
                 e.stopPropagation()
@@ -1303,7 +1381,13 @@ export default function Composer({
           </div>
         ) : tokList.length ? (
           <div className="toklist" ref={tokScroll} onScroll={placeTokCard}>
-          {tok?.kind === 'tag' && !tokList.some((x) => x.tag) && <div className="none">Nothing matches.</div>}
+          {/* a list that could not be read says why, never "Nothing matches." (k.a-read-fails) */}
+          {tok?.kind === 'tag' && tagReads.problems.map((p) => (
+            <div key={p} className="none" role="alert">
+              {p}
+            </div>
+          ))}
+          {tok?.kind === 'tag' && !tokList.some((x) => x.tag) && !tagReads.problems.length && <div className="none">Nothing matches.</div>}
           {tokList.map((x, i) => (
             <Fragment key={x.tag ? `${x.tag.kind}:${x.tag.id}` : (x.id ?? x.n)}>
             {x.head && <div className="hd">{x.head}</div>}
@@ -1335,6 +1419,7 @@ export default function Composer({
           </div>
         )}
       </div>
+      {saveOffer.node}
       {improving && <div className="ask-progress" role="progressbar" aria-label="Improving the prompt" />}
       {fetchingRepo > 0 && <div className="ask-progress" role="progressbar" aria-label={`Adding ${fetchingRepo} from the Repository`} />}
       {sourcesOpen && (

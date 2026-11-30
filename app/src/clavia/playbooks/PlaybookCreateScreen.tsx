@@ -43,6 +43,7 @@ export default function PlaybookCreateScreen() {
         <Composer
           noModel
           className="pb-create-ask"
+          surface="build_with_ai"
           ariaLabel="Describe the playbook"
           placeholder="Upload sample contracts and define what kind of playbook you want"
           copilot={{ agentId: CLAVIA_AGENT_ID }}

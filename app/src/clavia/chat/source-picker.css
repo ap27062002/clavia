@@ -81,6 +81,19 @@
   .srcp-tab, .srcp-row, .srcp-box { transition: none; }
 }
 
+/* a list that could not be read says why (chat-thread.tag-in-an-ask.k.a-read-fails), and a single
+   tab reads its next page from a plain button at its foot */
+.srcp-problem { margin: 12px 12px 6px; font-size: var(--cv-font-size-md); color: var(--cv-text-soft); }
+.srcp-problem p { margin: 0 0 4px; }
+.srcp-more {
+  appearance: none; border: 0; background: none; cursor: pointer; display: block;
+  margin: 6px auto 2px; padding: 6px 12px; border-radius: var(--cv-radius);
+  font: inherit; font-size: var(--cv-font-size-md); color: var(--cv-text-soft);
+}
+.srcp-more:hover { background: var(--cv-hover); color: var(--cv-text); }
+.srcp-more:disabled { cursor: progress; }
+.srcp-more:focus-visible { outline: var(--cv-focus-ring-width) solid var(--cv-focus-ring); outline-offset: -2px; }
+
 /* ---- Add context, as the chat input prototype draws it (prototype/chat-input-v1, LB-1562) ----
    A 680px card in the middle of the screen, a bare search line, underlined tabs, uppercase group
    heads, 38px rows with a 15px tick box and the kind's own mark, and a grey footer whose button

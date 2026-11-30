@@ -1,29 +1,21 @@
-// The composer's "Add from Repository" picker: search, the All / Counterparty / Type tabs, and
-// the documents under their headings, read from the Repository's own List. The grouping, the
-// sample and the selection live in repositoryPickerModel.ts.
+// The composer's "Add from Repository" picker: search or a pasted link, the All / Counterparty /
+// Type tabs, and the documents under their headings. The counts, the groups and the search are
+// the server's, over every document the person may see (`Legal Repository | Groups`, read page by
+// page as the list scrolls); a link goes to `Legal Repository | Resolve Link`. What the list draws
+// and the selection live in repositoryPickerModel.ts.
 // Book: chat-thread.attach-context.r.a-group-heading-takes-the-whole-group and
 // chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type UIEvent } from 'react'
 import { toast } from 'sonner'
 import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
-import { RingNote } from '@/clavia/shared/Ring'
-import {
-  NO_FILTERS,
-  REPOSITORY_PAGE_SIZE,
-  listParams,
-  todayIso,
-  useRepositoryList,
-  type RepositoryList,
-  type RepositoryRead,
-  type RepositoryRow,
-  type RepositorySort,
-} from '@/data/repository'
+import { RingNote, RingWords } from '@/clavia/shared/Ring'
+import { looksLikeLink, useRepositoryGroups, useRepositoryLink, type GroupsRead } from '@/data/repositoryPicker'
 import {
   PICKER_TEXT,
   TAB_LABEL,
   confirmLabel,
   groupState,
-  joinPages,
+  nearEnd,
   pickerItems,
   rowMeta,
   stepIndex,
@@ -39,27 +31,14 @@ import {
 import './repository-picker.css'
 
 const TABS: PickerTab[] = ['all', 'counterparty', 'type']
-const BY_NAME: RepositorySort = { field: 'name', dir: 'asc' }
 const SEARCH_WAIT_MS = 250
 
 export interface RepositoryPickerProps {
-  /** the chosen documents; the picker closes itself after */
-  onConfirm: (rows: RepositoryRow[]) => void
+  /** the ids of the chosen documents; the picker closes itself after */
+  onConfirm: (docIds: string[]) => void
   onClose: () => void
   /** with it, a pick past this many is refused with a toast naming the limit */
   maximumCount?: number
-}
-
-// List answers at most REPOSITORY_PAGE_SIZE rows whatever limit is asked, so the picker reads
-// page after page (joinPages) and groups them here rather than on the server
-const readParams = (q: string, today: string, at = 0) =>
-  listParams({ filters: NO_FILTERS, q, sort: BY_NAME, group: '' }, today, { offset: at * REPOSITORY_PAGE_SIZE, limit: REPOSITORY_PAGE_SIZE })
-
-/** One page of the read, as the list screen's own batches are: a hook per page, drawn as nothing. */
-function PageRead({ at, today, onRead }: { at: number; today: string; onRead: (at: number, read: RepositoryRead<RepositoryList>) => void }) {
-  const read = useRepositoryList(useMemo(() => readParams('', today, at), [today, at]))
-  useEffect(() => onRead(at, read), [at, read, onRead])
-  return null
 }
 
 function Box({ state }: { state: GroupState }) {
@@ -87,48 +66,41 @@ const SearchMark = () => (
 )
 
 export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: RepositoryPickerProps) {
-  const [today] = useState(todayIso)
   const [tab, setTab] = useState<PickerTab>('all')
   const [q, setQ] = useState('')
   const [asked, setAsked] = useState('')
-  const [selected, setSelected] = useState<Selection>(() => new Map())
+  const [selected, setSelected] = useState<Selection>(() => new Set())
   const [activeKey, setActiveKey] = useState<string | null>(null)
+  // a tab is read the first time it is opened, and kept while the picker is open
+  const [opened, setOpened] = useState<ReadonlySet<PickerTab>>(() => new Set(['all']))
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
   const optionId = (key: string) => `${listId}-${key.replace(/[^\w-]/g, '_')}`
 
-  const [reads, setReads] = useState<RepositoryRead<RepositoryList>[]>([])
-  const [mounted, setMounted] = useState(1)
-  const onRead = useCallback((at: number, read: RepositoryRead<RepositoryList>) =>
-    setReads((was) => {
-      const next = [...was]
-      next[at] = read
-      return next
-    }), [])
-  // a page keeps its answer while it is asked again, so rows only ever grow as pages come in
-  const joined = useMemo(
-    () => joinPages(Array.from({ length: mounted }, (_, i) => (reads[i]?.data ? { rows: reads[i].data!.rows, hasMore: reads[i].data!.hasMore } : undefined))),
-    [reads, mounted],
-  )
-  useEffect(() => {
-    if (joined.next !== null && joined.next >= mounted) setMounted(joined.next + 1)
-  }, [joined.next, mounted])
-  const base = reads[0]
-  const baseRows = joined.rows
-  // a later page that failed: the rows before it stay, with a way to ask it again
-  const brokenPage = reads.findIndex((r, i) => i > 0 && !!r && !r.data && !r.loading && (!!r.error || r.forbidden))
-  // the pages read hold every document unless the Repository is past READ_CAP: only then does a
-  // search go to the server, and the rows already here are matched meanwhile
   useEffect(() => {
     const t = window.setTimeout(() => setAsked(q.trim()), SEARCH_WAIT_MS)
     return () => window.clearTimeout(t)
   }, [q])
-  const needsServer = !!asked && joined.truncated
-  const found = useRepositoryList(useMemo(() => (needsServer ? readParams(asked, today) : null), [needsServer, asked, today]))
-  const rows = q.trim() && needsServer && found.data ? found.data.rows : baseRows
+  const typing = q.trim() !== asked
+  const searching = !!q.trim()
+  const link = looksLikeLink(asked) ? asked : ''
 
-  const counts = useMemo(() => tabCounts(baseRows), [baseRows])
-  const items = useMemo(() => pickerItems(rows, tab, q), [rows, tab, q])
+  const all = useRepositoryGroups({ kind: 'all' }, true)
+  const byCounterparty = useRepositoryGroups({ kind: 'groups', by: 'counterparty' }, opened.has('counterparty'))
+  const byType = useRepositoryGroups({ kind: 'groups', by: 'type' }, opened.has('type'))
+  const found = useRepositoryGroups({ kind: 'search', q: asked }, !!asked && !link)
+  const resolved = useRepositoryLink(link)
+
+  // the read the list draws now, and so the one a scroll pages and Try again asks again
+  const read: GroupsRead = searching ? found : tab === 'counterparty' ? byCounterparty : tab === 'type' ? byType : all
+  const items: PickerItem[] = (() => {
+    if (searching) {
+      if (typing) return []
+      if (link) return resolved.result?.ok ? pickerItems({ flat: [resolved.result.doc] }) : []
+      return found.data ? pickerItems({ flat: found.data.items }) : []
+    }
+    return read.data ? pickerItems({ groups: read.data.groups }) : []
+  })()
   const activeAt = items.findIndex((i) => i.key === activeKey)
 
   useEffect(() => {
@@ -145,14 +117,26 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
   }
   const pick = (item: PickerItem) => {
     setActiveKey(item.key)
-    apply(item.kind === 'heading' ? toggleGroup(selected, item.group, maximumCount) : toggleRow(selected, item.row, maximumCount))
+    apply(item.kind === 'heading' ? toggleGroup(selected, item.group, maximumCount) : toggleRow(selected, item.row.id, maximumCount))
   }
+  // a pasted link that names a document the person may add selects it, once: an untick then stays
+  const took = useRef('')
+  const linked = resolved.result?.ok ? resolved.result.doc.id : ''
+  useEffect(() => {
+    if (!linked || took.current === linked) return
+    took.current = linked
+    setActiveKey(`q:${linked}`)
+    if (!selected.has(linked)) apply(toggleRow(selected, linked, maximumCount))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linked])
+
   const search = (value: string) => {
     setQ(value)
     setActiveKey(null)
   }
   const chooseTab = (next: PickerTab) => {
     setTab(next)
+    setOpened((was) => (was.has(next) ? was : new Set(was).add(next)))
     setActiveKey(null)
   }
 
@@ -184,28 +168,38 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
     } else close()
   }
 
-  const failed = !!base && !base.data && !base.loading && (!!base.error || base.forbidden)
+  // the next page as the list nears its end; a page that failed waits for its Try again
+  const onScroll = (e: UIEvent<HTMLDivElement>) => {
+    if (!link && read.hasMore && !read.loadingMore && !read.moreError && nearEnd(e.currentTarget)) read.loadMore()
+  }
+
+  const failedNote = (said: string, retry: () => void) => (
+    <div className="rpk-note rpk-note--error" role="alert">
+      <p>{said || PICKER_TEXT.failed}</p>
+      <button type="button" className="pb-btn" onClick={retry}>
+        {PICKER_TEXT.tryAgain}
+      </button>
+    </div>
+  )
 
   const body = () => {
-    if (!base) return <RingNote label={PICKER_TEXT.loading} />
-    if (!base.available) return <p className="rpk-note">{PICKER_TEXT.notConnected}</p>
-    if (failed)
-      return (
-        <div className="rpk-note rpk-note--error" role="alert">
-          <p>{base.error || PICKER_TEXT.failed}</p>
-          <button type="button" className="pb-btn" onClick={() => void base.refetch()}>
-            {PICKER_TEXT.tryAgain}
-          </button>
-        </div>
-      )
-    if (!base.data) return <RingNote label={PICKER_TEXT.loading} />
-    if (!baseRows.length) return <p className="rpk-note">{PICKER_TEXT.empty}</p>
-    if (!items.length) {
-      if (q.trim() && needsServer && found.loading) return <RingNote label={PICKER_TEXT.loading} />
-      return <p className="rpk-note">{PICKER_TEXT.noMatch(q.trim())}</p>
+    // All's read answers first, and says whether the Repository can be read at all
+    if (!all.available) return <p className="rpk-note">{PICKER_TEXT.notConnected}</p>
+    if (all.error) return failedNote(all.error, all.refetch)
+    if (!all.data) return <RingNote label={PICKER_TEXT.loading} />
+    if (!all.data.totals.all && !link) return <p className="rpk-note">{PICKER_TEXT.empty}</p>
+    if (searching && typing) return <RingNote label={PICKER_TEXT.loading} />
+    if (link) {
+      if (resolved.loading || !resolved.result) return <RingNote label={PICKER_TEXT.readingLink} />
+      // a link to nothing the person may add says why where the list would be
+      if (!resolved.result.ok) return <p className="rpk-note" role="status">{resolved.result.error}</p>
+    } else {
+      if (read.error) return failedNote(read.error, read.refetch)
+      if (!read.data) return <RingNote label={PICKER_TEXT.loading} />
+      if (!items.length) return <p className="rpk-note">{searching ? PICKER_TEXT.noMatch(asked) : PICKER_TEXT.empty}</p>
     }
     return (
-      <div className="rpk-list" id={listId} role="listbox" aria-multiselectable="true" aria-label={PICKER_TEXT.title}>
+      <div className="rpk-list" id={listId} role="listbox" aria-multiselectable="true" aria-label={PICKER_TEXT.title} onScroll={onScroll}>
         {items.map((item) => {
           const at = item.key === activeKey ? ' is-at' : ''
           if (item.kind === 'heading') {
@@ -216,14 +210,14 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
                 id={optionId(item.key)}
                 role="option"
                 aria-selected={state === 'all'}
-                aria-label={`${item.group.label}, ${item.group.rows.length}${state === 'some' ? ', some selected' : ''}`}
+                aria-label={`${item.group.label}, ${item.group.count}${state === 'some' ? ', some selected' : ''}`}
                 className={`rpk-head${at}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => pick(item)}
               >
                 <Box state={state} />
                 <span className="rpk-head-n">{item.group.label}</span>
-                <span className="rpk-count">{item.group.rows.length}</span>
+                <span className="rpk-count">{item.group.count}</span>
               </div>
             )
           }
@@ -242,14 +236,18 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
               <Box state={on ? 'all' : 'none'} />
               <span className="rpk-n">{item.row.name}</span>
               {meta && <span className="rpk-meta">{meta}</span>}
-              {item.row.fileFormat && <span className="rpk-ft">{item.row.fileFormat.toUpperCase()}</span>}
             </div>
           )
         })}
-        {brokenPage > 0 && !q.trim() && (
+        {!link && read.loadingMore && (
+          <div className="rpk-more">
+            <RingWords label={PICKER_TEXT.loadingMore} />
+          </div>
+        )}
+        {!link && read.moreError && (
           <div className="rpk-more-failed" role="alert">
-            <span>{reads[brokenPage].error || PICKER_TEXT.failed}</span>
-            <button type="button" className="pb-btn" onClick={() => void reads[brokenPage].refetch()}>
+            <span>{read.moreError}</span>
+            <button type="button" className="pb-btn" onClick={read.refetch}>
               {PICKER_TEXT.tryAgain}
             </button>
           </div>
@@ -258,14 +256,12 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
     )
   }
 
+  const counts = all.data ? tabCounts(all.data.totals) : null
   const count = selected.size
   return (
     <ClaviaDialog label={PICKER_TEXT.title} className="rpk" onClose={onClose} onEscape={onEscape}>
       {(close) => (
         <div className="rpk-inner" onKeyDown={onKeyDown}>
-          {Array.from({ length: mounted }, (_, at) => (
-            <PageRead key={at} at={at} today={today} onRead={onRead} />
-          ))}
           <div className="rpk-find">
             <SearchMark />
             <input
@@ -294,7 +290,7 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
                 onClick={() => chooseTab(t)}
               >
                 <span>{TAB_LABEL[t]}</span>
-                <span className="rpk-count">{base?.data ? counts[t] : ''}</span>
+                <span className="rpk-count">{counts ? counts[t] : ''}</span>
               </button>
             ))}
           </div>
@@ -308,7 +304,7 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
               className="pb-btn pb-btn--primary"
               disabled={!count}
               onClick={() => {
-                onConfirm([...selected.values()])
+                onConfirm([...selected])
                 close()
               }}
             >

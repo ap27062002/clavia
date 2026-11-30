@@ -97,7 +97,7 @@
 /* Improve Prompt: never greyed; it shakes when it can do nothing, shows a working state and a line
    under the box while it runs, and its result cross-fades in with a soft gold highlight
    (chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why). */
-.ask-improve.is-nudged { animation: askNudge .36s var(--ease) 1; }
+.ask-improve.is-nudged, .ask-tag.is-nudged { animation: askNudge .36s var(--ease) 1; }
 .ask-improve.is-working { color: var(--text); background: var(--cv-hover); }
 .ask-improve.is-working .ic { animation: askWork .7s ease-in-out infinite alternate; }
 .ask textarea[readonly] { cursor: progress; }
@@ -142,6 +142,6 @@
 .ask.ask-mini .cpa-list { order: -4; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-improve.is-nudged, .ask-improve.is-working .ic, .ask textarea.is-landed, .ask-progress::after,
+  .ask-improve.is-nudged, .ask-tag.is-nudged, .ask-improve.is-working .ic, .ask textarea.is-landed, .ask-progress::after,
   .plusmenu.opening, .tokmenu.opening { animation: none; }
 }

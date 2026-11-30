@@ -1,0 +1,149 @@
+{
+  "id": "OBJ_lb_prompt_offer_state",
+  "name": "LB Prompt Offer State",
+  "version": 1,
+  "fields": [
+    "userId",
+    "status",
+    "changedAt"
+  ],
+  "required": [
+    "userId",
+    "status"
+  ],
+  "unmirroredFields": [],
+  "fieldDefinitions": {
+    "userId": {
+      "input": {
+        "type": "string",
+        "title": "Person (platform user id)",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "uniqueKey": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Person (platform user id)",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "uniqueKey": true
+      }
+    },
+    "status": {
+      "input": {
+        "type": "string",
+        "title": "Status",
+        "format": "single-select",
+        "oneOf": [
+          {
+            "const": "OPEN",
+            "title": "Open"
+          },
+          {
+            "const": "ACCEPTED",
+            "title": "Accepted"
+          },
+          {
+            "const": "DISMISSED",
+            "title": "Dismissed"
+          }
+        ],
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Status",
+        "format": "single-select",
+        "oneOf": [
+          {
+            "const": "OPEN",
+            "title": "Open"
+          },
+          {
+            "const": "ACCEPTED",
+            "title": "Accepted"
+          },
+          {
+            "const": "DISMISSED",
+            "title": "Dismissed"
+          }
+        ],
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      }
+    },
+    "changedAt": {
+      "input": {
+        "type": "integer",
+        "title": "Changed at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "integer",
+        "title": "Changed at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      }
+    }
+  },
+  "picklists": {
+    "status": [
+      "OPEN",
+      "ACCEPTED",
+      "DISMISSED"
+    ]
+  },
+  "settings": {
+    "details": {
+      "name": "LB Prompt Offer State",
+      "pluralName": "LB Prompt Offer States",
+      "description": "Where one person's offer to keep a sent message as a prompt stands: OPEN, ACCEPTED (retired for good) or DISMISSED (comes back after three weeks, a book default). userId is unique. Written only through LB | Prompt Offer.",
+      "tags": [
+        "legal",
+        "chat",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  },
+  "indexes": [
+    {
+      "name": "index_1",
+      "fields": [
+        {
+          "field": "userId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "grants": "none (no GLOBAL view grant; copied from legal_chat) - reads go through the LB | Prompt automations"
+}

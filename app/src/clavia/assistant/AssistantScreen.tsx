@@ -84,7 +84,12 @@ function Opening({ onStart }: { onStart: () => void }) {
   const start = (text: string, extra?: ComposerExtra): Promise<boolean> | false => {
     if (taken.current) return false
     const files = extra?.attachments
-    sendMessage({ message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text), ...(files?.length ? { attachments: files } : {}) })
+    sendMessage({
+      message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text),
+      ...(files?.length ? { attachments: files } : {}),
+      // the tagged resources by type and id, sent as the message's `mentions` (chat-thread.tag-in-an-ask)
+      ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
+    } as Parameters<typeof sendMessage>[0])
     setPending(true)
     return new Promise<boolean>((resolve) => {
       const t = setTimeout(() => done(false), 8000)
@@ -124,6 +129,7 @@ function Opening({ onStart }: { onStart: () => void }) {
           ariaLabel="Write a message"
           placeholder="Write a message…"
           copilot={{ agentId: CLAVIA_AGENT_ID }}
+          surface="new_chat"
           onSend={(text, extra) => start(text, extra)}
         />
       </div>

@@ -15,6 +15,8 @@ import {
   checkFiles,
   defaultToolsOf,
   folderNote,
+  landCopies,
+  pendingChip,
   planFolders,
   sendHeld,
   skippedNote,
@@ -171,5 +173,23 @@ describe("a sent message's files", () => {
     expect(previewKindOf(f('a.pptx'))).toBe('pptx')
     expect(previewKindOf(f('a.json'))).toBe('code')
     for (const n of ['a.xlsx', 'a.doc', 'a.md', 'a.html', 'a.xml', 'a.zip', 'a.heic', 'a.mp3']) expect(previewKindOf(f(n))).toBeUndefined()
+  })
+})
+
+// chat-thread.attach-context.r.every-attachment-is-the-same-chip: a cloud copy is held under the
+// count while it runs, and read against the size rule when it lands, in the disk upload's words
+describe('a stored copy landing in its held chip', () => {
+  const held = [pendingChip('a', 'Acme.pdf'), pendingChip('b', 'Photo.png'), pendingChip('c', 'Gone.pdf')]
+  it('lands a copy under the size rule and refuses one over it, from its real size and type', () => {
+    const { land, refused } = landCopies(held.slice(0, 2), [
+      { id: 'a', name: 'Acme.pdf', file: { link: '/l/a', name: 'Acme.pdf', mimeType: 'application/pdf', size: 40 * MB } },
+      { id: 'b', name: 'Photo.png', file: { link: '/l/b', name: 'Photo.png', mimeType: 'image/png', size: 8 * MB } },
+      { id: 'c', name: 'Gone.pdf', file: { link: '/l/c', mimeType: 'application/pdf', size: 1 } },
+    ])
+    expect(land.map((x) => [x.id, x.status])).toEqual([['a', 'success']])
+    expect(refused).toEqual([{ id: 'b', name: 'Photo.png', reason: 'File size exceeds the maximum allowed size i.e 7 MB' }])
+  })
+  it('a held chip holds Send until it lands', () => {
+    expect(sendHeld(held)).toBe('uploading')
   })
 })

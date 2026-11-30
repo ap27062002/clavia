@@ -175,8 +175,8 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // rather than a new empty one. Read once per navigation, never again once it has been sent.
   const unsent = useMemo(() => !wasSent(navKey), [navKey])
   const brief = unsent ? (state as { brief?: string } | null)?.brief : undefined
-  // the files the Create Playbook box sent with it
-  const briefFiles = unsent ? (state as { extra?: ComposerExtra } | null)?.extra?.attachments : undefined
+  // the files, tagged resources and skills the Create Playbook box sent with it
+  const briefExtra = unsent ? (state as { extra?: ComposerExtra } | null)?.extra : undefined
   const asked = params.get('case') ?? undefined
   // the playbook's own chat id, read from its row (null once read with none)
   const { playbook: row, loading: rowLoading } = usePlaybook(isNew ? undefined : playbookKey)
@@ -280,7 +280,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
         // chat already open here (the same route, so this page stays mounted on it) and goes into
         // it — dropped there before, so the button seemed to do nothing (Slack, 20 Nov)
         brief={brief}
-        briefFiles={briefFiles}
+        briefExtra={briefExtra}
         briefKey={navKey}
         onChat={onChat}
         grant={adminMayWorkIn && chatId === adminMayWorkIn ? ADMIN_IN_PLAYBOOK_CHAT : undefined}
@@ -298,7 +298,7 @@ function PlaybookCopilot({
   playbookKey,
   chatId,
   brief,
-  briefFiles,
+  briefExtra,
   briefKey,
   onChat,
   onGone,
@@ -309,7 +309,7 @@ function PlaybookCopilot({
   playbookKey: string
   chatId: string | undefined
   brief: string | undefined
-  briefFiles: ComposerExtra['attachments']
+  briefExtra: ComposerExtra | undefined
   /** the navigation that brought the brief: each one is sent once, a second Send to Clavia too */
   briefKey: string
   onChat: (chatId: string) => void
@@ -434,7 +434,7 @@ function PlaybookCopilot({
             person the chat lets read but not write, and none while access is still being
             checked, unknown, or could not be checked (fails closed, same as the body above) */}
         <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend || hiding} />
-        {brief ? <SendOnce key={briefKey} sentKey={briefKey} text={brief} files={briefFiles} host={host} /> : null}
+        {brief ? <SendOnce key={briefKey} sentKey={briefKey} text={brief} extra={briefExtra} host={host} /> : null}
         <Report onChat={onChat} />
         <ImportAgentPlaybook playbookKey={playbookKey} mountedOn={chatId} generating={generating} openCard={openCard} />
       </CopilotProvider>
@@ -487,13 +487,13 @@ function markSent(key: string) {
 function SendOnce({
   sentKey,
   text,
-  files,
+  extra,
   host,
 }: {
   /** the navigation that carried the brief: a reload keeps its state, and must not send it again */
   sentKey: string
   text: string
-  files: ComposerExtra['attachments']
+  extra: ComposerExtra | undefined
   host: React.RefObject<HTMLDivElement | null>
 }) {
   const { sendMessage } = useCopilotActions()
@@ -510,11 +510,17 @@ function SendOnce({
       sent.current = true
       markSent(sentKey)
       clearInterval(t)
-      // a message attachment is the copilot's own FileType for a finished upload
-      sendMessage({ message: text, ...(files?.length ? { attachments: files } : {}) })
+      // a message attachment is the copilot's own FileType for a finished upload; skills and tagged
+      // resources ride as CopilotDock's send carries them (chat-thread.tag-in-an-ask)
+      sendMessage({
+        message: text,
+        ...(extra?.attachments?.length ? { attachments: extra.attachments } : {}),
+        ...(extra?.skillIds?.length ? { skillIds: extra.skillIds } : {}),
+        ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
+      } as Parameters<typeof sendMessage>[0])
     }, 30)
     return () => clearInterval(t)
-  }, [sentKey, text, files, host, sendMessage])
+  }, [sentKey, text, extra, host, sendMessage])
   return null
 }
 

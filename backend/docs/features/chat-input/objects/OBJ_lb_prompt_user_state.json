@@ -1,0 +1,200 @@
+{
+  "id": "OBJ_lb_prompt_user_state",
+  "name": "LB Prompt User State",
+  "version": 1,
+  "fields": [
+    "stateKey",
+    "promptId",
+    "userId",
+    "pinned",
+    "pinnedAt",
+    "hidden",
+    "updatedAt"
+  ],
+  "required": [
+    "stateKey",
+    "promptId",
+    "userId"
+  ],
+  "unmirroredFields": [],
+  "fieldDefinitions": {
+    "stateKey": {
+      "input": {
+        "type": "string",
+        "title": "Key (promptId:userId)",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "uniqueKey": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Key (promptId:userId)",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true,
+        "uniqueKey": true
+      }
+    },
+    "promptId": {
+      "input": {
+        "type": "string",
+        "title": "Prompt id",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Prompt id",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      }
+    },
+    "userId": {
+      "input": {
+        "type": "string",
+        "title": "Person (platform user id)",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "string",
+        "title": "Person (platform user id)",
+        "filterable": true,
+        "searchable": true,
+        "sortable": true
+      }
+    },
+    "pinned": {
+      "input": {
+        "type": "boolean",
+        "title": "Pinned",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "boolean",
+        "title": "Pinned",
+        "filterable": true,
+        "sortable": true
+      }
+    },
+    "pinnedAt": {
+      "input": {
+        "type": "integer",
+        "title": "Pinned at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "integer",
+        "title": "Pinned at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      }
+    },
+    "hidden": {
+      "input": {
+        "type": "boolean",
+        "title": "Hidden for this person",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "boolean",
+        "title": "Hidden for this person",
+        "filterable": true,
+        "sortable": true
+      }
+    },
+    "updatedAt": {
+      "input": {
+        "type": "integer",
+        "title": "Updated at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      },
+      "schema": {
+        "type": "integer",
+        "title": "Updated at",
+        "format": "date-time",
+        "dateFormat": "epoch",
+        "filterable": true,
+        "sortable": true
+      }
+    }
+  },
+  "picklists": {},
+  "settings": {
+    "details": {
+      "name": "LB Prompt User State",
+      "pluralName": "LB Prompt User States",
+      "description": "One person's marks on one prompt: pinned (with when) and hidden (a house or shared prompt removed from their library only). stateKey = promptId:userId is unique. Written only through the LB | Prompt automations.",
+      "tags": [
+        "legal",
+        "chat",
+        "UnifyApps Headless"
+      ]
+    },
+    "data": {
+      "store": "MONGO"
+    },
+    "logging": {
+      "auditable": false,
+      "captureActivity": false,
+      "captureReporting": false,
+      "supportsWebhook": false,
+      "supportsDistinctValues": false
+    },
+    "access": {
+      "external": false,
+      "skipPermissionsFilter": false
+    },
+    "versioning": {
+      "versioningEnabled": false,
+      "deployable": false
+    }
+  },
+  "indexes": [
+    {
+      "name": "index_1",
+      "fields": [
+        {
+          "field": "userId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "index_2",
+      "fields": [
+        {
+          "field": "promptId",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "name": "index_3",
+      "fields": [
+        {
+          "field": "pinned",
+          "direction": "asc"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "grants": "none (no GLOBAL view grant; copied from legal_chat) - reads go through the LB | Prompt automations"
+}

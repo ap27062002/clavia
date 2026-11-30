@@ -1,0 +1,166 @@
+/* The prompt library (chat-thread.use-the-prompt-library): the Prompts control, its list, the
+   create / edit window with its sharing screens, the delete card and the save offer. No coloured
+   badges; reduced motion turns every animation here off. */
+
+/* ── the control: under the box, or on the docked line beside Add, Tag and Improve Prompt ── */
+.ask-prompts {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 13px; color: var(--text-faint);
+  border-radius: 8px; transition: background .12s var(--ease), color .12s var(--ease);
+}
+.ask-prompts .ic { flex: none; }
+.ask-prompts:hover, .ask-prompts.on { background: var(--cv-hover); color: var(--text); }
+.ask-prompts.is-under { position: absolute; top: calc(100% + 6px); left: 6px; height: 28px; padding: 0 9px 0 7px; }
+.askbar .ask-prompts.is-docked { width: auto; display: inline-flex; padding: 0 10px 0 8px; }
+.ask.ask-mini .ask-prompts { order: 1; }
+
+/* ── the list ── */
+.prl {
+  position: fixed; z-index: 95; width: 340px; max-width: calc(100vw - 24px);
+  max-height: min(440px, calc(100dvh - 24px));
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+  animation: menuIn .16s var(--ease) backwards;
+}
+.prl-find { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--text-faint); }
+.prl-q { flex: 1; min-width: 0; height: 28px; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; color: var(--text); }
+.prl-q::placeholder { color: var(--text-faint); }
+.prl-q::-webkit-search-cancel-button { display: none; }
+.prl-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 5px; scrollbar-width: thin; transition: opacity .12s var(--ease); }
+.prl-list.is-searching { opacity: .6; }
+.prl-rule { height: 1px; margin: 5px 6px; background: var(--line); }
+.prl-row {
+  display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 6px 0 9px;
+  border-radius: 8px; cursor: pointer; color: var(--text-soft);
+}
+.prl-row.act { background: var(--cv-hover); }
+.prl-row .ic { flex: none; color: var(--text-faint); }
+.prl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.2px; color: var(--text); }
+.prl-acts { flex: none; display: none; gap: 2px; }
+.prl-row.act .prl-acts, .prl-row:hover .prl-acts, .prl-row:focus-within .prl-acts { display: inline-flex; }
+.prl-act {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 6px; color: var(--text-faint);
+}
+.prl-act:hover, .prl-act:focus-visible { background: var(--line-soft, var(--line)); color: var(--text); outline: none; }
+.prl-act.is-on { color: var(--text); }
+.prl-state { padding: 18px 16px; font-size: 13px; line-height: 1.45; color: var(--text-faint); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.prl-more { height: 1px; }
+.prl-foot { flex: none; padding: 7px 14px 9px; border-top: 1px solid var(--line); }
+.prl-link {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
+  font: inherit; font-size: 13px; color: var(--text-soft);
+}
+.prl-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.prl-link:disabled { cursor: default; opacity: .6; text-decoration: none; }
+
+/* ── the create / edit window: 560px, taller on its sharing screens ── */
+.pb-dlg.prw {
+  width: min(560px, calc(100vw - 32px)); padding: 0;
+  max-height: calc(100dvh - 48px); display: flex; flex-direction: column;
+  transition: min-height .18s var(--ease);
+}
+.pb-dlg.prw.is-sharing { min-height: min(520px, calc(100dvh - 48px)); }
+.prw-in { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 16px 20px 16px; gap: 12px; }
+.prw-head { display: flex; align-items: center; gap: 8px; }
+.prw-subhead .pb-dlg-t { margin: 0; }
+.prw-title {
+  flex: 1; min-width: 0; height: 34px; border: 0; outline: 0; background: none; padding: 0;
+  font: inherit; font-family: var(--font-display, inherit); font-size: 19px; color: var(--text);
+}
+.prw-title::placeholder { color: var(--text-faint); }
+.prw-body {
+  min-height: 180px; max-height: 46vh; resize: vertical;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; outline: 0; background: var(--surface);
+  font: inherit; font-size: 14px; line-height: 1.5; color: var(--text);
+}
+.prw-body:focus { border-color: var(--text-faint); }
+.prw-body[readonly] { cursor: progress; }
+.prw-body.is-landed { animation: prLand .6s var(--ease) 1; }
+.prw-ai { display: flex; gap: 8px; align-items: center; }
+.prw-ai-q {
+  flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; outline: 0; background: none;
+  font: inherit; font-size: 13px; color: var(--text);
+}
+.prw-ai-q:focus { border-color: var(--text-faint); }
+.prw-ai-q::placeholder { color: var(--text-faint); }
+.prw-ai-btn {
+  flex: none; appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  font: inherit; font-size: 13px; color: var(--text);
+}
+.prw-ai-btn:hover { background: var(--cv-hover); }
+.prw-ai-btn.is-working { cursor: progress; background: var(--cv-hover); }
+.prw-ai-btn.is-nudged { animation: prNudge .36s var(--ease) 1; }
+.prw-share-row, .prw-scope {
+  appearance: none; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: none; font: inherit; color: var(--text-soft);
+}
+.prw-share-row:hover, .prw-scope:hover { background: var(--cv-hover); }
+.prw-share-row .ic, .prw-scope .ic { flex: none; color: var(--text-faint); }
+.prw-share-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.prw-share-scope { font-size: 13.4px; color: var(--text); }
+.prw-share-sum { font-size: 12px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prw-scopes { display: flex; flex-direction: column; gap: 6px; }
+.prw-scope { border-color: transparent; }
+.prw-scope.on { border-color: var(--line); }
+.prw-tick { flex: none; width: 16px; height: 16px; color: var(--text); }
+.prw-note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-faint); }
+.prw-problem { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--cv-danger, var(--text)); }
+.prw-foot { margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+.prw-foot--sharing { justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; }
+.prw-running { min-width: 0; font-size: 12.5px; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the people screen */
+.prw-add { position: relative; }
+.prw-add-q {
+  width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; outline: 0; background: none;
+  font: inherit; font-size: 13.5px; color: var(--text);
+}
+.prw-add-q:focus { border-color: var(--text-faint); }
+.prw-add-q::-webkit-search-cancel-button { display: none; }
+.prw-sugg {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 2; max-height: 220px; overflow-y: auto; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+}
+.prw-sugg-row {
+  appearance: none; border: 0; background: none; cursor: pointer; width: 100%; text-align: left;
+  display: flex; flex-direction: column; gap: 1px; padding: 6px 9px; border-radius: 7px; font: inherit;
+}
+.prw-sugg-row.act { background: var(--cv-hover); }
+.prw-sugg-sub { font-size: 11.8px; color: var(--text-faint); }
+.prw-sugg-state { display: flex; align-items: center; gap: 8px; padding: 10px; font-size: 12.5px; color: var(--text-faint); }
+.prw-sec { font-size: 12px; color: var(--text-faint); padding-top: 4px; }
+.prw-access { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; }
+.prw-person { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 4px 0 2px; }
+.prw-person-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.4px; color: var(--text); }
+.prw-role { flex: none; font-size: 12.5px; color: var(--text-faint); }
+.prw-empty { padding: 6px 2px; font-size: 13px; color: var(--text-faint); }
+
+/* ── the delete card: a confirm card of its own, no key confirms ── */
+.prd-card .pb-confirm-lead { overflow-wrap: anywhere; }
+
+/* ── the save offer, under the person's own message ── */
+.pro-host { display: flex; justify-content: flex-end; }
+.pro {
+  display: inline-flex; align-items: center; gap: 2px; margin: 4px 0 8px;
+  font-size: 12.5px; color: var(--cv-text-faint, #8a857d);
+  animation: prFade .4s var(--ease, ease) backwards;
+}
+.pro-keep, .pro-x {
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit; color: inherit;
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 7px;
+}
+.pro-x { width: 26px; padding: 0; justify-content: center; }
+.pro-keep:hover, .pro-x:hover { background: var(--cv-hover); color: var(--cv-text, var(--text)); }
+
+@keyframes prLand { from { background-color: color-mix(in srgb, var(--gold-tint, #A19164) 22%, transparent); } to { background-color: var(--surface); } }
+@keyframes prNudge { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+@keyframes prFade { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .prl, .prl-list, .pb-dlg.prw, .prw-body.is-landed, .prw-ai-btn.is-nudged, .pro, .ask-prompts { animation: none; transition: none; }
+}

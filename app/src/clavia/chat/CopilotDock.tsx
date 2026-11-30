@@ -192,6 +192,7 @@ export default function CopilotDock({
         copilot={{ agentId: CLAVIA_AGENT_ID }}
         // the saved chat's people head the @ menu (chat-thread.tag-in-an-ask)
         caseId={chatId && chatId !== 'new' ? chatId : undefined}
+        surface={chatId && chatId !== 'new' ? 'thread' : 'new_chat'}
         generating={isGenerating}
         onStop={stopResponse}
         onSend={(text, extra) => {
@@ -213,6 +214,9 @@ export default function CopilotDock({
             message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text),
             ...(files?.length ? { attachments: files } : {}),
             ...(extra?.skillIds?.length ? { skillIds: extra.skillIds } : {}),
+            // the tagged resources by type and id: the block hands referenceMentions on as the send's
+            // `mentions`, for the agent's read_mentioned_item (chat-thread.tag-in-an-ask)
+            ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
           } as Parameters<typeof sendMessage>[0])
         }}
       />

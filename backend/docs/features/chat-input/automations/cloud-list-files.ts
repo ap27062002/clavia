@@ -1,0 +1,389 @@
+import { automation, callable, op, RUN, TRIGGER, and, eq } from "@ua/automations";
+
+export default automation(
+  {
+    name: "LB | Cloud List Files",
+    description: "Chat composer cloud picker: one page of the caller's own Google Drive, OneDrive or Dropbox. No search = browse a folder (folderId, root when empty), folders first; search = file-name search. cursor pages. Only the caller's own active connection is used (oUId = run user). LB copy of Connection | List Files | ES with folders, cursors and Dropbox.",
+    settings: {
+      enableNodeLevelLogging: true,
+      enableRunLogging: true,
+      enableVariableLogging: true,
+      route: {
+        default: false,
+        tierName: "global",
+      },
+    },
+    trigger: callable({
+      result: {
+        additionalProperties: false,
+        required: [],
+        type: "object",
+        properties: {
+          success: {
+            type: "boolean",
+          },
+          reason: {
+            type: "string",
+          },
+          errorCode: {
+            type: "string",
+          },
+          message: {
+            type: "string",
+          },
+          account: {
+            type: "string",
+          },
+          files: {
+            type: "array",
+            items: {
+              additionalProperties: false,
+              required: [],
+              type: "object",
+              properties: {
+                id: {
+                  type: "string",
+                },
+                name: {
+                  type: "string",
+                },
+                mimeType: {
+                  type: "string",
+                },
+                driveId: {
+                  type: "string",
+                },
+                size: {
+                  type: "integer",
+                },
+                modifiedAt: {
+                  type: "string",
+                },
+                isFolder: {
+                  type: "boolean",
+                },
+                exportMimeType: {
+                  type: "string",
+                },
+              },
+            },
+          },
+          hasMore: {
+            type: "boolean",
+          },
+          cursor: {
+            type: "string",
+          },
+        },
+      },
+      setup: {
+        additionalProperties: false,
+        required: [],
+        type: "object",
+        properties: {
+          appName: {
+            type: "string",
+          },
+          connectionId: {
+            type: "string",
+          },
+          search: {
+            type: "string",
+          },
+          folderId: {
+            type: "string",
+          },
+          cursor: {
+            type: "string",
+          },
+          pageSize: {
+            type: "integer",
+            description: "1..50, default 30",
+          },
+          allowedTypes: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+            description: "Extensions ('.pdf','docx') and MIME types ('application/pdf','image/*'). Folders are always listed. Google Docs/Sheets/Slides match as .docx/.xlsx/.pptx.",
+          },
+        },
+      },
+    }),
+  },
+  (t) => {
+    let listOnePageWith;
+
+    // The caller's own active connections for this app
+    const theCallerSOwn = op("standard_entities", "standard_entities_get_connections", {
+      triggerInputCondition: and(
+        eq("oUId", RUN.userId),
+        eq("appName", t.appName),
+        eq("active", "true"),
+      ),
+      offset: 0,
+      size: 50,
+      sortBy: [
+        {
+          field: "cTm",
+          order: "DESC",
+        },
+      ],
+    }, { disableLogging: false });
+    // Check the connection and build the app query
+    const checkTheConnectionAnd = op("code_by_unifyapps", "code_by_unifyapps_groovy", {
+      output: {
+        additionalProperties: false,
+        required: [],
+        type: "object",
+        properties: {
+          ok: {
+            type: "string",
+          },
+          reason: {
+            type: "string",
+          },
+          errorCode: {
+            type: "string",
+          },
+          message: {
+            type: "string",
+          },
+          connectionId: {
+            type: "string",
+          },
+          account: {
+            type: "string",
+          },
+          allow: {
+            type: "string",
+          },
+          mode: {
+            type: "string",
+          },
+          q: {
+            type: "string",
+          },
+          orderBy: {
+            type: "string",
+          },
+          pageToken: {
+            type: "string",
+          },
+          path: {
+            type: "string",
+          },
+          kql: {
+            type: "string",
+          },
+          query: {
+            type: "string",
+          },
+          innerId: {
+            type: "string",
+          },
+          pageSize: {
+            type: "integer",
+          },
+          from: {
+            type: "integer",
+          },
+        },
+      },
+      input: {
+        additionalProperties: false,
+        required: [],
+        type: "object",
+        properties: {
+          appName: {
+            type: "string",
+          },
+          connectionId: {
+            type: "string",
+          },
+          search: {
+            type: "string",
+          },
+          folderId: {
+            type: "string",
+          },
+          cursor: {
+            type: "string",
+          },
+          pageSize: {
+            type: "integer",
+          },
+          allowedTypes: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          conns: {
+            type: "array",
+          },
+        },
+      },
+      code: "def v = { k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ndef app = (v('appName') ?: '').toString().trim()\ndef cid = (v('connectionId') ?: '').toString().trim()\ndef conns = v('conns')\nconns = (conns instanceof Collection) ? conns.findAll { c -> (c instanceof Map) && c.id && (c.appName == null || c.appName.toString() == app) } : []\ndef fail = { reason, code, msg -> [ok: 'false', reason: reason, errorCode: code, message: msg] }\nif (!['gdrive', 'microsoft_onedrive', 'dropbox'].contains(app)) return fail('BAD_INPUT', 'NOT_SUPPORTED', 'appName must be gdrive, microsoft_onedrive or dropbox')\ndef conn = cid ? conns.find { c -> c.id.toString() == cid } : (conns ? conns.sort { c -> -(c.createdTime ? (c.createdTime.toString() as BigDecimal) : 0G) }[0] : null)\nif (!conn) return fail('NOT_FOUND', 'CONNECTION_NOT_FOUND', cid ? 'No active connection of yours with this id' : 'You have not connected this service yet')\ndef connId = conn.id.toString()\ndef connName = (conn.name ?: '').toString()\ndef s = (v('search') ?: '').toString().trim()\ndef folder = (v('folderId') ?: '').toString().trim()\ndef cursor = (v('cursor') ?: '').toString().trim()\ndef ps = 30\ntry { if (v('pageSize') != null && v('pageSize').toString().trim()) ps = (v('pageSize').toString() as BigDecimal).intValue() } catch (Exception e) { ps = 30 }\nps = Math.max(1, Math.min(50, ps))\ndef MIME = [pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',\n  xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',\n  ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',\n  txt: 'text/plain', csv: 'text/csv', md: 'text/markdown', html: 'text/html', htm: 'text/html', json: 'application/json', xml: 'application/xml',\n  rtf: 'application/rtf', odt: 'application/vnd.oasis.opendocument.text', ods: 'application/vnd.oasis.opendocument.spreadsheet',\n  odp: 'application/vnd.oasis.opendocument.presentation', epub: 'application/epub+zip', eml: 'message/rfc822', zip: 'application/zip',\n  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp',\n  tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4',\n  mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm']\ndef GAPPS = [docx: 'application/vnd.google-apps.document', xlsx: 'application/vnd.google-apps.spreadsheet', pptx: 'application/vnd.google-apps.presentation']\ndef PREFIX_EXTS = ['image/': ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff', 'heic'], 'audio/': ['mp3', 'wav', 'm4a'],\n  'video/': ['mp4', 'mov', 'webm', 'avi', 'mkv'], 'text/': ['txt', 'csv', 'md', 'html', 'htm', 'xml']]\ndef at = v('allowedTypes')\ndef raw = (at instanceof Collection) ? at : ((at != null && at.toString().trim()) ? at.toString().split(',') as List : [])\ndef tokens = new LinkedHashSet()\ndef all = false\nraw.each { e ->\n  def t = (e ?: '').toString().trim().toLowerCase()\n  if (!t) return\n  if (t == '*' || t == '*/*' || t == '.*') { all = true; return }\n  if (t.endsWith('/*')) t = t.substring(0, t.length() - 1)\n  else if (!t.contains('/') && !t.startsWith('.')) t = '.' + t\n  if (t.contains(',')) return\n  tokens << t\n}\nif (all) tokens.clear()\ndef exts = new LinkedHashSet(); def mimes = new LinkedHashSet(); def prefixes = new LinkedHashSet(); def kqlExts = new LinkedHashSet()\ndef kqlOk = true\ntokens.each { t ->\n  if (t.startsWith('.')) {\n    def e = t.substring(1); exts << t; kqlExts << e\n    if (MIME[e]) mimes << MIME[e]\n  } else if (t.endsWith('/')) {\n    prefixes << t\n    if (PREFIX_EXTS[t]) kqlExts.addAll(PREFIX_EXTS[t]) else kqlOk = false\n  } else {\n    mimes << t\n    def e = MIME.find { it.value == t }?.key\n    if (e) MIME.findAll { it.value == t }.each { kqlExts << it.key } else kqlOk = false\n  }\n}\nmimes.addAll(GAPPS.findAll { mimes.contains(MIME[it.key]) }.collect { it.value })\ndef allow = (exts + mimes + prefixes).join(',')\ndef out = [ok: 'true', reason: '', errorCode: '', message: '', connectionId: connId, account: connName, allow: allow, pageSize: ps,\n           mode: s ? 'search' : 'browse', q: null, orderBy: null, pageToken: cursor ?: null, path: null, kql: null, from: 0, query: null]\nif (app == 'gdrive') {\n  def FOLDER = 'application/vnd.google-apps.folder'\n  def q = \"trashed = false and (mimeType = '\" + FOLDER + \"' or not mimeType contains 'application/vnd.google-apps.' or mimeType = 'application/vnd.google-apps.document' or mimeType = 'application/vnd.google-apps.spreadsheet' or mimeType = 'application/vnd.google-apps.presentation')\"\n  if (s) q = q + \" and name contains '\" + s.replace('\\\\', '\\\\\\\\').replace(\"'\", \"\\\\'\") + \"'\"\n  if (folder || !s) q = q + \" and '\" + (folder ?: 'root').replace('\\\\', '\\\\\\\\').replace(\"'\", \"\\\\'\") + \"' in parents\"\n  def driveOk = exts.every { MIME[it.substring(1)] }\n  if (tokens && driveOk) {\n    def ors = [\"mimeType = '\" + FOLDER + \"'\"] + mimes.collect { \"mimeType = '\" + it.replace(\"'\", \"\") + \"'\" } + prefixes.collect { \"mimeType contains '\" + it.replace(\"'\", \"\") + \"'\" }\n    q = q + ' and (' + ors.join(' or ') + ')'\n  }\n  out.q = q\n  out.orderBy = s ? 'modifiedTime desc' : 'folder,name'\n  out.innerId = '6b0d2be89e14ed1e16e3a2cb'\n} else if (app == 'microsoft_onedrive') {\n  if (s) {\n    def k = s.replace('\"', ' ').trim()\n    def kql = '(' + k + ') AND IsDocument:true'\n    if (tokens && kqlOk && kqlExts) kql = kql + ' AND (' + kqlExts.collect { 'filetype:' + it.replaceAll('[^a-z0-9]', '') }.join(' OR ') + ')'\n    out.kql = kql\n    def from = 0\n    try { from = cursor ? (cursor as Integer) : 0 } catch (Exception e) { return fail('BAD_INPUT', 'BAD_CURSOR', 'cursor is not valid for this search') }\n    out.from = Math.max(0, Math.min(900, from))\n    out.pageToken = null\n  } else {\n    out.path = folder ?: ''\n  }\n  out.innerId = '6b0d2bf29077941300d7f037'\n} else {\n  out.path = folder ?: ''\n  out.query = s ?: null\n  out.pageToken = cursor ?: ''\n  out.innerId = '6b0d2bf39e14ed1e16e3a660'\n}\nreturn out\n",
+      compile_static: false,
+      captureStdOutput: false,
+      parameters: {
+        appName: t.appName,
+        connectionId: t.connectionId,
+        search: t.search,
+        folderId: t.folderId,
+        cursor: t.cursor,
+        pageSize: t.pageSize,
+        allowedTypes: t.allowedTypes.map((v) => v),
+        conns: theCallerSOwn.connections.map((v) => v),
+      },
+    }, { disableLogging: false });
+    // Condition
+    if (and(
+      eq(checkTheConnectionAnd.result.ok, "true"),
+    )) {
+      try {
+        // List one page with the caller's connection
+        listOnePageWith = op("callables", "callables_call_automation", {
+          automationId: checkTheConnectionAnd.result.innerId,
+          distributeLoad: false,
+          runtimeConnections: {
+            gdrive: checkTheConnectionAnd.result.connectionId,
+            microsoft_onedrive: checkTheConnectionAnd.result.connectionId,
+            dropbox: checkTheConnectionAnd.result.connectionId,
+          },
+          inheritParentRuntimeConnections: false,
+          synchronous: true,
+          version: "-1",
+          parameters: {
+            mode: checkTheConnectionAnd.result.mode,
+            q: checkTheConnectionAnd.result.q,
+            orderBy: checkTheConnectionAnd.result.orderBy,
+            pageSize: checkTheConnectionAnd.result.pageSize,
+            pageToken: checkTheConnectionAnd.result.pageToken,
+            path: checkTheConnectionAnd.result.path,
+            kql: checkTheConnectionAnd.result.kql,
+            from: checkTheConnectionAnd.result.from,
+            query: checkTheConnectionAnd.result.query,
+            allow: checkTheConnectionAnd.result.allow,
+          },
+          executeOnSameVM: false,
+        }, { disableLogging: false });
+        // Account label
+        const accountLabel = op("code_by_unifyapps", "code_by_unifyapps_groovy", {
+          output: {
+            additionalProperties: false,
+            required: [],
+            type: "object",
+            properties: {
+              account: {
+                type: "string",
+              },
+            },
+          },
+          input: {
+            additionalProperties: false,
+            required: [],
+            type: "object",
+            properties: {
+              a: {
+                type: "string",
+              },
+              b: {
+                type: "string",
+              },
+            },
+          },
+          code: "def v = { k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ndef a = (v('a') ?: '').toString().trim()\nreturn [account: a ?: (v('b') ?: '').toString()]",
+          compile_static: false,
+          captureStdOutput: false,
+          parameters: {
+            a: listOnePageWith.account,
+            b: checkTheConnectionAnd.result.account,
+          },
+        }, { disableLogging: false });
+        // Callable
+        return {
+          success: true,
+          reason: "",
+          errorCode: "",
+          message: "",
+          account: accountLabel.result.account,
+          files: listOnePageWith.files.map((v) => ({
+            id: v.id,
+            name: v.name,
+            mimeType: v.mimeType,
+            driveId: v.driveId,
+            size: v.size,
+            modifiedAt: v.modifiedAt,
+            isFolder: v.isFolder,
+            exportMimeType: v.exportMimeType,
+          })),
+          hasMore: listOnePageWith.hasMore,
+          cursor: listOnePageWith.cursor,
+        };
+      } catch {
+        // Map the app error
+        const mapTheAppError = op("code_by_unifyapps", "code_by_unifyapps_groovy", {
+          output: {
+            additionalProperties: false,
+            required: [],
+            type: "object",
+            properties: {
+              reason: {
+                type: "string",
+              },
+              errorCode: {
+                type: "string",
+              },
+              message: {
+                type: "string",
+              },
+            },
+          },
+          input: {
+            additionalProperties: false,
+            required: [],
+            type: "object",
+            properties: {
+              err: {
+                type: "object",
+              },
+              op: {
+                type: "string",
+              },
+            },
+          },
+          code: "def v = { k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ndef e = v('err')\ndef s = (e == null ? '' : e.toString())\ndef low = s.toLowerCase()\ndef op = (v('op') ?: 'COPY').toString()\nif (low.contains('exportsizelimitexceeded') || low.contains('too large to be exported')) return [reason: 'TOO_MANY', errorCode: 'EXPORT_TOO_LARGE', message: 'Google cannot export this file because it is too large']\nif (low.contains('statuscode=404') || low.contains('\"statuscode\":404') || low.contains('notfound') || low.contains('itemnotfound') || low.contains('file not found') || low.contains('path/not_found') || low.contains('not_found')) return [reason: 'NOT_FOUND', errorCode: 'NOT_FOUND', message: 'The file or folder was not found']\nif (low.contains('statuscode=401') || low.contains('\"statuscode\":401') || low.contains('invalid_grant') || low.contains('expired_access_token') || low.contains('invalid_access_token') || low.contains('unauthorized')) return [reason: 'FAILED', errorCode: 'RECONNECT_NEEDED', message: 'The connection needs to be signed in again']\ndef code = null\ndef m = (s =~ /(?i)statusCode[\"=:\\s]+(\\d{3})/)\nif (m.find()) code = m.group(1)\nreturn [reason: 'FAILED', errorCode: op + '_FAILED', message: 'The app returned an error' + (code ? ' (HTTP ' + code + ')' : '')]\n",
+          compile_static: false,
+          captureStdOutput: false,
+          parameters: {
+            err: listOnePageWith,
+            op: "LIST",
+          },
+        }, { disableLogging: false });
+        // Callable
+        return {
+          success: false,
+          reason: mapTheAppError.result.reason,
+          errorCode: mapTheAppError.result.errorCode,
+          message: mapTheAppError.result.message,
+          files: [],
+          hasMore: false,
+          cursor: "",
+        };
+      }
+    } else {
+      // Callable
+      return {
+        success: false,
+        reason: checkTheConnectionAnd.result.reason,
+        errorCode: checkTheConnectionAnd.result.errorCode,
+        message: checkTheConnectionAnd.result.message,
+        files: [],
+        hasMore: false,
+        cursor: "",
+      };
+    }
+  },
+);

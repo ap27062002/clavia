@@ -1,0 +1,57 @@
+[
+  {
+    "kind": "automation",
+    "name": "LB | Read Mentioned Item",
+    "id": "6b0d2cb29e14ed1e16e3d548",
+    "version": 4,
+    "deployedVersion": 4,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2f190fcbed3d16f72e92",
+    "agentTool": {"agent": "clavia_agent", "toolId": "e_6b0d2e773efb1e5d6ac04226", "name": "read_mentioned_item", "agentPublished": false},
+    "bestPracticeScore": 92,
+    "tests": [
+      {"case": "PLAYBOOK live, workspace audience, caller is owner", "input": {"type": "PLAYBOOK", "id": "qa-lbc-a-85928"}, "result": "success, published v1 text", "runId": "6b0d2e239e14ed1e16e705ae"},
+      {"case": "PLAYBOOK live, restricted, caller not owner/shared/admin", "input": {"type": "PLAYBOOK", "id": "playbook-y5ldho"}, "result": "NOT_ALLOWED", "runId": "6b0d2e259e14ed1e16e715cf"},
+      {"case": "PLAYBOOK draft (not live), caller is owner", "input": {"type": "PLAYBOOK", "id": "qa-lbc-e-85928"}, "result": "NOT_ALLOWED (list gate reads live only)", "runId": "6b0d2da49e14ed1e16e41833"},
+      {"case": "PLAYBOOK missing", "input": {"type": "PLAYBOOK", "id": "no-such-playbook-xyz"}, "result": "NOT_FOUND", "runId": "6b0d2e279077941300e1f36e"},
+      {"case": "TEMPLATE published", "input": {"type": "TEMPLATE", "id": "e_6add01e3a49c172304ed6db5"}, "result": "success, Mutual NDA v1 text", "runId": "6b0d2e2a9e14ed1e16e74435"},
+      {"case": "TEMPLATE someone else's unpublished draft (v0, same template branch)", "input": {"type": "TEMPLATE", "id": "e_6b0d284036b8896ff326f560"}, "result": "NOT_ALLOWED; child run of Legal Template | Read saw user 19752", "runId": "6b0d2ce79e14ed1e16e3df75"},
+      {"case": "TEMPLATE missing", "input": {"type": "TEMPLATE", "id": "e_000000000000000000000000"}, "result": "NOT_FOUND", "runId": "6b0d2e2c9077941300e20d11"},
+      {"case": "REPOSITORY_DOC, caller not on the Legal side", "input": {"type": "REPOSITORY_DOC", "id": "e_6b06eb159d432e551cb49f9d"}, "result": "NOT_ALLOWED", "runId": "6b0d2e2e9077941300e216f0"},
+      {"case": "REPOSITORY_DOC file to markdown (op run on its own, file object from legal_repository_document)", "input": {"file": "LB905_R5_Distribution.docx", "fileType": "DOCX"}, "result": "markdown file made", "runId": "run_connector_operation"},
+      {"case": "ARTIFACT doc-editor, caller owns it", "input": {"type": "ARTIFACT", "id": "e_6b0c92ec366d006fdb489ec1"}, "result": "success, doc text", "runId": "6b0d2e309077941300e21ef3"},
+      {"case": "ARTIFACT PDF file", "input": {"type": "ARTIFACT", "id": "e_6b0d289aa9422b5a649118e5"}, "result": "success, file text as markdown", "runId": "6b0d2e329e14ed1e16e788ec"},
+      {"case": "ARTIFACT missing", "input": {"type": "ARTIFACT", "id": "e_000000000000000000000000"}, "result": "NOT_FOUND (404 in caller session)", "runId": "6b0d2e339e14ed1e16e79681"},
+      {"case": "REVIEW_TABLE", "input": {"type": "REVIEW_TABLE", "id": "x1"}, "result": "BAD_INPUT (no review table object)", "runId": "6b0d2e369e14ed1e16e7b2ef"},
+      {"case": "unknown type", "input": {"type": "FOLDER", "id": "x1"}, "result": "BAD_INPUT", "runId": "6b0d2e389077941300e2441d"},
+      {"case": "bad id", "input": {"type": "PLAYBOOK", "id": "../etc"}, "result": "BAD_INPUT", "runId": "6b0d2db39e14ed1e16e41a81"},
+      {"case": "deployed lane", "input": {"type": "TEMPLATE", "id": "e_6add01e3a49c172304ed6db6"}, "result": "COMPLETED", "runId": "6b0d2e5d9077941300e2e07e"}
+    ]
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Composer Event",
+    "id": "6b0d2eda9077941300e4ec5c",
+    "version": 0,
+    "deployedVersion": 0,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2f1a0fcbed3d16f72ea9",
+    "bestPracticeScore": 98,
+    "tests": [
+      {"case": "valid send with banned/long/list/nested props", "input": {"event": "send", "props": {"attachments": 2, "tags": 1, "sources": 3, "scope": "chat", "text": "secret words here", "note": "<80 chars>", "list": [1, 2], "nested": {"a": 1}}}, "result": "success; row e_6b0d2ee120c3cd4cbd5eaa7a props {attachments:2,sources:3,scope:chat,tags:1}, userId 19752", "runId": "6b0d2ee19077941300e51013"},
+      {"case": "valid prompt_use", "input": {"event": "prompt_use", "props": {"promptId": "p_123"}}, "result": "success; row e_6b0d2ee420c3cd4cbd5eab15", "runId": "6b0d2ee43811266e948d1957"},
+      {"case": "unknown event", "input": {"event": "hack"}, "result": "BAD_INPUT", "runId": "6b0d2ee53811266e948d1983"},
+      {"case": "missing event", "input": {"props": {"attachments": 1}}, "result": "BAD_INPUT", "runId": "6b0d2ee63811266e948d199a"}
+    ]
+  },
+  {
+    "kind": "object",
+    "name": "LB Composer Event",
+    "id": "OBJ_lb_composer_event",
+    "version": 0,
+    "deployedVersion": null,
+    "linkedToSolution": true,
+    "solutionLinkRow": "e_6b0d2eb83efb1e5d6ac06e57",
+    "tests": [{"case": "rows written by LB | Composer Event", "input": "see automation tests", "result": "2 rows, read back with get_records"}]
+  }
+]

@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import type { PlaybookRow } from '@/data/playbooks'
-
 import {
+  appendPage,
+  kindLists,
   kindName,
   listRows,
   personItem,
-  playbookItem,
+  problemLines,
+  searchItem,
+  tagMentions,
   sourceConfirmLabel,
   sourceList,
   tagMenu,
@@ -21,8 +23,8 @@ const tpl = (id: string, label: string): TagItem => ({ id, kind: 'template', lab
 
 const people = [person('u1', 'Priya Shah', 'priya@acme.test'), person('u2', 'Tom Reed')]
 const kinds: TagKindList[] = [
-  { kind: 'playbook', label: 'Playbooks', items: [pb('p1', 'NDA review'), pb('p2', 'MSA review'), pb('p3', 'DPA review', 'privacy'), pb('p4', 'SOW review')] },
-  { kind: 'template', label: 'Templates', items: [tpl('t1', 'Mutual NDA'), tpl('t2', 'Order form')] },
+  { kind: 'playbook', label: 'Playbooks', items: [pb('p1', 'NDA review'), pb('p2', 'MSA review'), pb('p3', 'DPA review', 'privacy'), pb('p4', 'SOW review')], total: 4 },
+  { kind: 'template', label: 'Templates', items: [tpl('t1', 'Mutual NDA'), tpl('t2', 'Order form')], total: 2 },
 ]
 
 describe('tagMenu', () => {
@@ -108,12 +110,73 @@ describe('rows from the reads', () => {
     expect(personItem('u3', names, emails)).toBeUndefined()
   })
 
-  it('a playbook is keyed by its playbook_key, and one with no key or name is left out', () => {
-    const row = (p: Partial<PlaybookRow>): PlaybookRow => ({ id: 'e_1', playbook_key: 'pb-1', ...p })
-    expect(playbookItem(row({ name: ' NDA review ', description: 'Mutual' }))).toEqual(pb('pb-1', 'NDA review', 'Mutual'))
-    expect(playbookItem(row({ name: 'NDA review' }))).toEqual(pb('pb-1', 'NDA review'))
-    expect(playbookItem(row({ name: '' }))).toBeUndefined()
-    expect(playbookItem(row({ name: 'x', playbook_key: '' }))).toBeUndefined()
+  it("a searched row keeps its id (a playbook's playbook_key) and wears the app's kind", () => {
+    expect(searchItem({ id: 'pb-1', kind: 'playbook', name: 'NDA review', subtitle: 'NDA · v2' })).toEqual(pb('pb-1', 'NDA review', 'NDA · v2'))
+    expect(searchItem({ id: 'r1', kind: 'review_table', name: 'Q3' })).toEqual({ id: 'r1', kind: 'review-table', label: 'Q3' })
+  })
+
+  it("the answer's groups become the kinds' lists in tab order, an empty kind kept with total 0", () => {
+    const lists = kindLists({
+      groups: [
+        { kind: 'template', total: 6, items: [{ id: 't1', kind: 'template', name: 'Mutual NDA' }] },
+        { kind: 'review_table', total: 0, items: [] },
+        { kind: 'web', total: 1, items: [{ id: 'web', kind: 'web', name: 'Web search' }] },
+      ],
+    })
+    expect(lists.map((l) => [l.kind, l.label, l.total, l.items.length])).toEqual([
+      ['web', 'Web', 1, 1],
+      ['template', 'Templates', 6, 1],
+      ['review-table', 'Review tables', 0, 0],
+    ])
+  })
+
+  it('a next page is appended to its kind, never drawing a row twice', () => {
+    const next = [{ kind: 'playbook' as const, label: 'Playbooks', items: [pb('p4', 'SOW review'), pb('p5', 'DPA')], total: 5 }]
+    const out = appendPage(kinds, next)
+    expect(out[0]!.items.map((i) => i.id)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5'])
+    expect(out[0]!.total).toBe(5)
+    expect(out[1]).toBe(kinds[1])
+  })
+})
+
+describe('problemLines', () => {
+  const failed = [
+    { kind: 'artifact' as const, message: 'You cannot open this chat, so its artifacts are not listed.' },
+    { kind: 'playbook' as const, message: 'Playbooks could not be read.' },
+  ]
+  it("says each failed kind's own reason, or only one kind's on its tab", () => {
+    expect(problemLines(failed, undefined)).toEqual(failed.map((f) => f.message))
+    expect(problemLines(failed, undefined, 'playbook')).toEqual(['Playbooks could not be read.'])
+    expect(problemLines(failed, undefined, 'template')).toEqual([])
+  })
+  it('a call that failed whole says that alone', () => {
+    expect(problemLines(failed, 'perKind must be from 1 to 50.')).toEqual(['perKind must be from 1 to 50.'])
+    expect(problemLines([], undefined)).toEqual([])
+  })
+})
+
+describe('tagMentions', () => {
+  it('sends playbooks, templates and artifacts by type and id, and never people or Web', () => {
+    expect(
+      tagMentions([
+        { tagId: 'person:u1', label: 'Priya Shah' },
+        { tagId: 'playbook:nda-review', label: 'NDA review' },
+        { tagId: 'template:e_6add', label: 'Mutual NDA' },
+        { tagId: 'artifact:e_12', label: 'Q3 plan' },
+        { tagId: 'web:web', label: 'Web search' },
+        { tagId: 'review-table:r1', label: 'Q3' },
+        { label: 'Deep research' },
+      ]),
+    ).toEqual([
+      { type: 'PLAYBOOK', id: 'nda-review', metadata: { name: 'NDA review' } },
+      { type: 'TEMPLATE', id: 'e_6add', metadata: { name: 'Mutual NDA' } },
+      { type: 'ARTIFACT', id: 'e_12', metadata: { name: 'Q3 plan' } },
+    ])
+  })
+  it('keeps an id with a colon in it whole, and sends a tag once', () => {
+    expect(tagMentions([{ tagId: 'playbook:a:b', label: 'A' }, { tagId: 'playbook:a:b', label: 'A' }])).toEqual([
+      { type: 'PLAYBOOK', id: 'a:b', metadata: { name: 'A' } },
+    ])
   })
 
   it('names each kind in one word', () => {

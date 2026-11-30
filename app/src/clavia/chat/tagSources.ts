@@ -1,22 +1,19 @@
 // What @ in the chat box can tag, and the lists the @ menu and the Source picker draw from it
-// (chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out). Only reads
-// the app already makes: the people on this chat and the live playbooks this person may see.
+// (chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out). People are the
+// chat's own, read as the share dialog reads them; every resource kind is read through
+// `LB | Tag Source Search` (data/tagSourceSearch.ts), as the signed-in person, newest first.
 // Agents, Skills and Projects are never listed; each has its own way in.
 //
-// Web, Templates, Review tables and Artifacts have no read in the app yet (the template list is
-// the sample seed in `@/clavia/data/templateStore`), so they are named in `TAG_KINDS` for the
-// order and the words, and appear only once a real read hands them rows.
-import { useMemo } from 'react'
+// A heading fills only from that kind's real read, never from sample data
+// (dec.2026-11-29.the-at-menu-lists-every-source-kind-that-has-items-and-only-playbooks-fill-today),
+// and a read that fails says so with its reason, never "Nothing matches." (k.a-read-fails).
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { visiblePlaybooks } from '@/review/logic/livePlaybooks'
-import { ENTITY, type LeafFilter } from '@/data/bindings'
+import { failureMessage } from '@/data/callable'
 import { peopleGrants, useCaseAccess, useChatRoleMappings } from '@/data/chatShare'
-import { useSharingConfig } from '@/data/intakeRecords'
-import { PLAYBOOKS_LIMIT, type PlaybookRow } from '@/data/playbooks'
-import { sharingOn } from '@/data/sharingConfig'
-import { useSignedInUser } from '@/data/signedInUser'
+import type { ReferenceMention } from '@/data/composerAttachments'
+import { type FailedKind, type SearchItem, type SearchKind, type TagSearchAnswer, useTagSourceSearch } from '@/data/tagSourceSearch'
 import { useUserNames } from '@/data/users'
-import { useData } from '@/lib/data'
 
 export type TagKind = 'web' | 'playbook' | 'template' | 'review-table' | 'artifact'
 
@@ -31,6 +28,8 @@ export interface TagKindList {
   kind: TagKind
   label: string
   items: TagItem[]
+  /** how many of this kind the person may tag, matching what was asked; at least `items.length` */
+  total: number
 }
 
 /** The resource kinds in the PM's tab order, with the heading and the one-word name each wears. */
@@ -130,34 +129,74 @@ export function personItem(id: string, names: ReadonlyMap<string, string>, email
   return { id, kind: 'person', label, ...(name && email ? { sub: email } : {}) }
 }
 
-/** A live playbook's row, keyed by its `playbook_key` (the handle the app speaks, see playbooks.ts). */
-export function playbookItem(row: PlaybookRow): TagItem | undefined {
-  const id = row.playbook_key?.trim()
-  const label = row.name?.trim()
-  if (!id || !label) return undefined
-  const sub = row.description?.trim()
-  return { id, kind: 'playbook', label, ...(sub ? { sub } : {}) }
+// ─── From the search's answer ────────────────────────────────────────────────
+
+const KIND_OF: Record<SearchKind, TagKind> = { web: 'web', playbook: 'playbook', template: 'template', review_table: 'review-table', artifact: 'artifact' }
+const SEARCH_KIND_OF: Record<TagKind, SearchKind> = { web: 'web', playbook: 'playbook', template: 'template', 'review-table': 'review_table', artifact: 'artifact' }
+export const searchKindOf = (kind: TagKind): SearchKind => SEARCH_KIND_OF[kind]
+export const kindLabel = (kind: TagKind): string => TAG_KINDS.find((k) => k.kind === kind)!.label
+
+/** A row the search answered. A playbook's id is its `playbook_key`, the handle the app speaks. */
+export function searchItem(item: SearchItem): TagItem {
+  return { id: item.id, kind: KIND_OF[item.kind], label: item.name, ...(item.subtitle ? { sub: item.subtitle } : {}) }
+}
+
+/** The answer's groups as the kinds' lists, in tab order; a kind with nothing in it stays, with total 0. */
+export function kindLists(answer: Pick<TagSearchAnswer, 'groups'>): TagKindList[] {
+  return TAG_KINDS.flatMap((k) => {
+    const g = answer.groups.find((x) => KIND_OF[x.kind] === k.kind)
+    return g ? [{ kind: k.kind, label: k.label, items: g.items.map(searchItem), total: g.total }] : []
+  })
+}
+
+/** One kind's next page appended to its list; a row already there is not drawn twice. */
+export function appendPage(lists: readonly TagKindList[], page: readonly TagKindList[]): TagKindList[] {
+  return lists.map((l) => {
+    const more = page.find((p) => p.kind === l.kind)
+    if (!more) return l
+    const seen = new Set(l.items.map((i) => i.id))
+    return { ...l, items: [...l.items, ...more.items.filter((i) => !seen.has(i.id))], total: Math.max(l.total, more.total) }
+  })
+}
+
+/**
+ * The lines a list shows when a read failed: each failed kind's own reason, or the whole call's.
+ * `only` keeps the lines of one kind (a single tab).
+ */
+export function problemLines(failed: readonly FailedKind[], error: string | undefined, only?: TagKind): string[] {
+  if (error) return [error]
+  return failed.filter((f) => !only || KIND_OF[f.kind] === only).map((f) => f.message)
+}
+
+/**
+ * What a send carries of the tagged resources, so the agent can read each one by its type and id
+ * (`read_mentioned_item`). People and Web are not mentions: whom to notify is an open PM question,
+ * and Web is a search, not a thing to read. Review tables have no store yet. `tagId` is the pill's
+ * `kind:id`.
+ */
+export function tagMentions(tags: readonly { tagId?: string; label: string }[]): ReferenceMention[] {
+  const TYPE: Partial<Record<TagItem['kind'], string>> = { playbook: 'PLAYBOOK', template: 'TEMPLATE', artifact: 'ARTIFACT' }
+  const seen = new Set<string>()
+  return tags.flatMap((t) => {
+    const at = t.tagId?.indexOf(':') ?? -1
+    if (!t.tagId || at <= 0) return []
+    const type = TYPE[t.tagId.slice(0, at) as TagItem['kind']]
+    const id = t.tagId.slice(at + 1)
+    if (!type || !id || seen.has(t.tagId)) return []
+    seen.add(t.tagId)
+    return [{ type, id, metadata: { name: t.label } }]
+  })
 }
 
 // ─── The reads ───────────────────────────────────────────────────────────────
 
-const LIVE: LeafFilter[] = [{ property: 'properties.status', filter: { operator: 'EQUAL', value: 'live' } }]
-const NEWEST_FIRST = [
-  { field: 'properties.updated_at', order: 'DESC' as const },
-  { field: 'id', order: 'ASC' as const },
-]
-const NO_PLAYBOOKS: PlaybookRow[] = []
-
 /**
- * What @ can tag here. `enabled` false reads nothing, so the box reads these only once @ is
- * typed or Tag is pressed. `caseId` undefined is a new chat: nobody else is on it yet.
- *
- * People are the chat's owner and everyone it is shared with by name. The share lookup lists
- * those only for a person who may share the chat (chatShare.ts, LB-912), so anyone else sees
- * the owner alone. Playbooks are the live ones this person may see, by the rule the review
- * picker applies (`visiblePlaybooks`); the read is the same one `usePlaybooks('live')` makes.
+ * The thread's people. `caseId` undefined is a new chat (or a box with no conversation): nobody
+ * else is on it yet. They are the chat's owner and everyone it is shared with by name; the share
+ * lookup lists those only for a person who may share the chat (chatShare.ts, LB-912), so anyone
+ * else sees the owner alone, and that lookup's refusal is not a failure.
  */
-export function useTagSources(caseId: string | undefined, enabled = true) {
+export function useTagPeople(caseId: string | undefined, enabled: boolean) {
   const chatId = enabled ? caseId : undefined
   const access = useCaseAccess(chatId)
   const grants = useChatRoleMappings(chatId ?? '')
@@ -169,29 +208,107 @@ export function useTagSources(caseId: string | undefined, enabled = true) {
     )
   }, [chatId, access.ownerId, grants.mappings])
   const users = useUserNames(ids)
-
-  const live = useData<PlaybookRow[]>('playbooks', 'storage', {
-    // an empty object leaves the read off
-    object: enabled ? ENTITY.playbook : '',
-    where: LIVE,
-    sort: NEWEST_FIRST,
-    limit: PLAYBOOKS_LIMIT,
-  })
-  const me = useSignedInUser()
-  const sharing = sharingOn(useSharingConfig())
-  const rows = live.data ?? NO_PLAYBOOKS
-
   const people = useMemo(
     () => ids.flatMap((id) => personItem(id, users.names, users.emails) ?? []),
     [ids, users.names, users.emails],
   )
-  const kinds = useMemo<TagKindList[]>(() => {
-    if (!enabled || me.loading) return []
-    const playbooks = visiblePlaybooks(rows, me.userId, sharing).flatMap((r) => playbookItem(r) ?? [])
-    const lists: Partial<Record<TagKind, TagItem[]>> = { playbook: playbooks }
-    return TAG_KINDS.flatMap((k) => (lists[k.kind]?.length ? [{ kind: k.kind, label: k.label, items: lists[k.kind]! }] : []))
-  }, [enabled, rows, me.loading, me.userId, sharing])
+  const loading = !!chatId && (access.loading || grants.loading || users.loading)
+  const problem = chatId && (access.refused || users.error) ? 'The people in this chat could not be loaded.' : undefined
+  return { people, loading, problem }
+}
 
-  const loading = enabled && (live.loading || me.loading || (!!chatId && (access.loading || grants.loading || users.loading)))
-  return { people, kinds, loading }
+/** How long typing settles before the search goes, in ms. */
+export const SEARCH_SETTLE_MS = 200
+
+const NO_LISTS: TagKindList[] = []
+const NO_FAILED: FailedKind[] = []
+
+/**
+ * One live search of the resource kinds. A new ask waits `settleMs` while typing goes on, and an
+ * answer to an ask that has since changed is dropped, so a slow answer never paints over a newer
+ * one. The last answer stays shown while the next is read. `loadMore` reads the next page of a
+ * one-kind search.
+ */
+export function useSourceSearch({
+  enabled,
+  query = '',
+  kinds,
+  perKind,
+  chatId,
+  settleMs = 0,
+}: {
+  enabled: boolean
+  query?: string
+  kinds?: readonly TagKind[]
+  perKind: number
+  chatId?: string
+  settleMs?: number
+}) {
+  const { search } = useTagSourceSearch()
+  const [answer, setAnswer] = useState<{ lists: TagKindList[]; failed: FailedKind[]; cursor?: string; error?: string } | null>(null)
+  const [pending, setPending] = useState(false)
+  const [more, setMore] = useState(false)
+  const turn = useRef(0)
+  const kindsKey = kinds?.join(',') ?? ''
+  const q = query.trim()
+  const ask = useMemo(
+    () => ({ query: q, kinds: kindsKey ? kindsKey.split(',').map((k) => searchKindOf(k as TagKind)) : undefined, perKind, chatId }),
+    [q, kindsKey, perKind, chatId],
+  )
+
+  useEffect(() => {
+    const mine = ++turn.current
+    setMore(false)
+    if (!enabled) {
+      setPending(false)
+      return
+    }
+    setPending(true)
+    const t = setTimeout(() => {
+      search(ask).then(
+        (a) => mine === turn.current && setAnswer({ lists: kindLists(a), failed: a.failed, cursor: a.cursor }),
+        (e: unknown) => mine === turn.current && setAnswer({ lists: NO_LISTS, failed: NO_FAILED, error: failureMessage(e, 'Sources could not be read.') }),
+      ).finally(() => mine === turn.current && setPending(false))
+    }, settleMs)
+    return () => clearTimeout(t)
+  }, [enabled, ask, search, settleMs])
+
+  const cursor = answer?.cursor
+  const loadMore = useCallback(() => {
+    if (!cursor || more) return
+    const mine = turn.current
+    setMore(true)
+    search({ ...ask, cursor }).then(
+      (a) =>
+        mine === turn.current &&
+        setAnswer((now) => (now ? { lists: appendPage(now.lists, kindLists(a)), failed: a.failed, cursor: a.cursor } : now)),
+      (e: unknown) => mine === turn.current && setAnswer((now) => (now ? { ...now, cursor: undefined, failed: [], error: failureMessage(e, 'More sources could not be read.') } : now)),
+    ).finally(() => mine === turn.current && setMore(false))
+  }, [ask, cursor, more, search])
+
+  return {
+    lists: answer?.lists ?? NO_LISTS,
+    failed: answer?.failed ?? NO_FAILED,
+    error: answer?.error,
+    /** nothing answered yet for this ask, or the newest ask is still out */
+    loading: enabled && pending,
+    cursor,
+    loadMore,
+    loadingMore: more,
+  }
+}
+
+/**
+ * What the @ menu lists: the people in this thread, and two of each resource kind matching what
+ * was typed after the @. `enabled` false reads nothing, so the box reads only once @ is typed or
+ * Tag is pressed. `problems` are the reasons a list could not be read.
+ */
+export function useTagSources(caseId: string | undefined, enabled = true, query = '') {
+  const who = useTagPeople(caseId, enabled)
+  const found = useSourceSearch({ enabled, query, perKind: MENU_PER_KIND, chatId: caseId, settleMs: SEARCH_SETTLE_MS })
+  const problems = useMemo(
+    () => [...(who.problem ? [who.problem] : []), ...problemLines(found.failed, found.error)],
+    [who.problem, found.failed, found.error],
+  )
+  return { people: who.people, kinds: found.lists, loading: enabled && (who.loading || found.loading), problems }
 }
