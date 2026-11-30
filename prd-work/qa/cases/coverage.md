@@ -35,23 +35,23 @@ Made by `qa_cases.py index`. Do not edit by hand.
 | feat.playbooks-build | part-2-playbooks | 28 | 20 | 15 | 83 | 7/9 | 16 | 11 |
 | feat.playbooks-list | part-2-playbooks | 20 | 23 | 19 | 18 | 0/0 | 7 | 1 |
 | feat.playbooks-publish | part-2-playbooks | 26 | 18 | 23 | 36 | 4/12 | 7 | 5 |
-| feat.part-3-templates-screens | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 |
-| feat.template-describe | part-3-templates | 0 | 0 | 0 | 0 | 39/39 | 6 | 10 |
-| feat.template-edit-with-chat | part-3-templates | 0 | 0 | 0 | 0 | 52/52 | 4 | 11 |
-| feat.template-extract | part-3-templates | 0 | 0 | 0 | 0 | 24/25 | 7 | 6 |
-| feat.template-page | part-3-templates | 0 | 0 | 0 | 0 | 40/40 | 14 | 9 |
-| feat.template-review | part-3-templates | 0 | 0 | 0 | 0 | 58/59 | 12 | 10 |
-| feat.template-upload | part-3-templates | 0 | 0 | 0 | 0 | 42/43 | 5 | 7 |
-| feat.template-word-and-download | part-3-templates | 0 | 0 | 0 | 0 | 25/25 | 2 | 3 |
-| feat.templates-library | part-3-templates | 14 | 20 | 16 | 0 | 40/41 | 7 | 7 |
-| feat.templates-list | part-3-templates | 0 | 0 | 0 | 0 | 10/10 | 17 | 4 |
-| feat.use-template | part-3-templates | 0 | 0 | 0 | 0 | 0/0 | 1 | 3 |
+| feat.part-3-templates-screens | part-3-templates | 6 | 0 | 2 | 0 | 0/0 | 0 | 0 |
+| feat.template-describe | part-3-templates | 13 | 14 | 10 | 0 | 39/39 | 6 | 10 |
+| feat.template-edit-with-chat | part-3-templates | 12 | 12 | 10 | 2 | 52/52 | 4 | 11 |
+| feat.template-extract | part-3-templates | 17 | 14 | 11 | 0 | 24/25 | 7 | 6 |
+| feat.template-page | part-3-templates | 13 | 14 | 13 | 21 | 40/40 | 14 | 9 |
+| feat.template-review | part-3-templates | 23 | 13 | 13 | 9 | 58/59 | 12 | 10 |
+| feat.template-upload | part-3-templates | 23 | 16 | 9 | 0 | 42/43 | 5 | 7 |
+| feat.template-word-and-download | part-3-templates | 16 | 7 | 20 | 13 | 25/25 | 2 | 3 |
+| feat.templates-library | part-3-templates | 31 | 29 | 26 | 22 | 40/41 | 7 | 7 |
+| feat.templates-list | part-3-templates | 21 | 8 | 10 | 21 | 10/10 | 17 | 4 |
+| feat.use-template | part-3-templates | 8 | 4 | 6 | 11 | 0/0 | 1 | 3 |
 | feat.every-version-editable | part-4-requests | 13 | 14 | 25 | 27 | 0/0 | 6 | 6 |
 | feat.intake-channels | part-4-requests | 27 | 22 | 23 | 3 | 6/38 | 16 | 41 |
 | feat.intake-documents | part-4-requests | 13 | 14 | 15 | 29 | 53/70 | 6 | 14 |
 | feat.intake-list | part-4-requests | 15 | 11 | 11 | 23 | 0/0 | 10 | 4 |
 | feat.intake-requester-view | part-4-requests | 12 | 12 | 13 | 21 | 0/0 | 5 | 1 |
-| feat.intake-submit | part-4-requests | 19 | 18 | 18 | 17 | 30/30 | 5 | 5 |
+| feat.intake-submit | part-4-requests | 19 | 18 | 18 | 17 | 30/33 | 5 | 5 |
 | feat.intake-triage | part-4-requests | 15 | 9 | 10 | 12 | 0/0 | 4 | 2 |
 | feat.intake-work | part-4-requests | 17 | 25 | 21 | 55 | 33/40 | 14 | 11 |
 | feat.part-4-requests-screens | part-4-requests | 7 | 0 | 4 | 0 | 0/0 | 0 | 0 |
@@ -101,7 +101,7 @@ Made by `qa_cases.py index`. Do not edit by hand.
 | screen.review-tables-list |  | — | — | — | — | — | — | — | — | — | — |
 | screen.review-template-picker |  | — | — | — | — | — | — | — | — | — | — |
 | screen.review-toast |  | — | — | — | — | — | — | — | — | — | — |
-| screen.bot-turn | part-1-chat | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| screen.bot-turn | part-1-chat | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | ✓ |
 | screen.canvas | part-1-chat | ✓ | n/a | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ |
 | screen.composer | part-1-chat | ✓ | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.delete-chat | part-1-chat | n/a | n/a | ✓ | n/a | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
@@ -113,10 +113,10 @@ Made by `qa_cases.py index`. Do not edit by hand.
 | screen.output-panel | part-1-chat | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | n/a | n/a | ✓ |
 | screen.playbooks-list-screen | part-1-chat | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.project-page | part-1-chat | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| screen.question-card | part-1-chat | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | ✓ | ✓ |
+| screen.question-card | part-1-chat | ✓ | n/a | n/a | n/a | n/a | ✓ | n/a | ✓ | ✓ | ✓ |
 | screen.rail | part-1-chat | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.rename-chat | part-1-chat | ✓ | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ | ✓ |
-| screen.template-page | part-1-chat | ✓ | ✓ | n/a | n/a | n/a | n/a | n/a | ✓ | n/a | ✓ |
+| screen.template-page | part-1-chat | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.thread-screen | part-1-chat | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | screen.title | part-1-chat | ✓ | n/a | ✓ | n/a | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.trace | part-1-chat | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
@@ -141,27 +141,27 @@ Made by `qa_cases.py index`. Do not edit by hand.
 | screen.rename-playbook-dialog | part-2-playbooks | ✓ | n/a | n/a | ✓ | n/a | n/a | n/a | n/a | n/a | n/a |
 | screen.share-playbook-dialog | part-2-playbooks | ✓ | ✓ | n/a | ✓ | n/a | n/a | n/a | n/a | n/a | n/a |
 | screen.url-field | part-2-playbooks | ✓ | n/a | n/a | ✓ | n/a | n/a | n/a | ✓ | n/a | ✓ |
-| screen.create-template-page | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.extract-contracts-dialog | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-blanks-card | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-clone-dialog | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-comments | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-delete-dialog | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-grouping-card | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-publish-box | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-share-dialog | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-thread-delete-dialog | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.template-toast | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.templates-list | part-3-templates | ✓ | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ | ✓ |
-| screen.templates-range-calendar | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.upload-templates-dialog | part-3-templates | — | — | — | — | — | — | — | — | — | — |
-| screen.use-template | part-3-templates | — | — | — | — | — | — | — | — | — | — |
+| screen.create-template-page | part-3-templates | ✓ | ✓ | n/a | n/a | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.extract-contracts-dialog | part-3-templates | ✓ | ✓ | n/a | ✓ | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.template-blanks-card | part-3-templates | ✓ | ✓ | n/a | n/a | n/a | ✓ | ✓ | ✓ | ✓ | ✓ |
+| screen.template-clone-dialog | part-3-templates | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.template-comments | part-3-templates | ✓ | ✓ | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.template-delete-dialog | part-3-templates | n/a | n/a | n/a | ✓ | n/a | n/a | ✓ | n/a | ✓ | ✓ |
+| screen.template-grouping-card | part-3-templates | ✓ | n/a | ✓ | n/a | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.template-publish-box | part-3-templates | n/a | n/a | ✓ | ✓ | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.template-share-dialog | part-3-templates | ✓ | n/a | ✓ | n/a | n/a | n/a | ✓ | n/a | ✓ | ✓ |
+| screen.template-thread-delete-dialog | part-3-templates | ✓ | n/a | n/a | n/a | n/a | n/a | ✓ | n/a | ✓ | n/a |
+| screen.template-toast | part-3-templates | ✓ | n/a | n/a | n/a | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.templates-list | part-3-templates | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| screen.templates-range-calendar | part-3-templates | ✓ | n/a | n/a | n/a | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.upload-templates-dialog | part-3-templates | ✓ | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ | ✓ |
+| screen.use-template | part-3-templates | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | screen.intake-list | part-4-requests | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.request-artifact | part-4-requests | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | screen.request-doc-ask | part-4-requests | n/a | n/a | ✓ | ✓ | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
 | screen.request-doc-playbook | part-4-requests | n/a | n/a | ✓ | ✓ | n/a | n/a | ✓ | ✓ | n/a | ✓ |
 | screen.request-document-artifact | part-4-requests | n/a | n/a | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ |
-| screen.request-form | part-4-requests | ✓ | ✓ | ✓ | ✓ | n/a | n/a | ✓ | ✓ | ✓ | ✓ |
+| screen.request-form | part-4-requests | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.request-page | part-4-requests | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.requester-portal | part-4-requests | ✓ | ✓ | ✓ | ✓ | n/a | ✓ | ✓ | ✓ | ✓ | ✓ |
 | screen.repository-delete-dialog | part-6-vault | n/a | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | ✓ | ✓ |
@@ -203,15 +203,5 @@ Made by `qa_cases.py index`. Do not edit by hand.
 - feat.review-table-start
 - feat.review-table-templates
 - feat.review-tables-list
-- feat.part-3-templates-screens
-- feat.template-describe
-- feat.template-edit-with-chat
-- feat.template-extract
-- feat.template-page
-- feat.template-review
-- feat.template-upload
-- feat.template-word-and-download
-- feat.templates-list
-- feat.use-template
 - feat.contract-review-in-editor
 

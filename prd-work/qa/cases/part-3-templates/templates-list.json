@@ -1,0 +1,5483 @@
+{
+ "feature": "feat.templates-list",
+ "part": "part-3-templates",
+ "generated": {
+  "at": "2026-11-30",
+  "commit": "58b67e20c",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.rail",
+   "state": "empty",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "loading",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "error",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "deleted-item",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "long-content",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "narrow",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "transition",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "keyboard",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.rail",
+   "state": "words",
+   "reason": "owned by feat.chat-threads (the rail's own states); this feature reaches only the Templates entry, in qa.ui.templates-list.rail-templates-between-playbooks-and-intake"
+  },
+  {
+   "screen": "screen.templates-list",
+   "state": "empty",
+   "reason": "'No templates yet.' needs a tenant with no template at all: covered by proof.list-with-no-template-at-all-says-no-templates-yet (runs only on a fresh tenant); the reachable empty states are one ui case plus proof.list-empty-states-for-filters-search-and-a-status"
+  },
+  {
+   "screen": "screen.templates-range-calendar",
+   "state": "empty",
+   "reason": "the book: the calendar always draws a month of days (prd/proofs.md Screen states n/a)"
+  },
+  {
+   "screen": "screen.templates-range-calendar",
+   "state": "loading",
+   "reason": "screen.templates-range-calendar.k.before-first-answer: n/a: the calendar reads nothing; it draws at once"
+  },
+  {
+   "screen": "screen.templates-range-calendar",
+   "state": "error",
+   "reason": "the calendar makes no call; Apply only sets the filter (prd/proofs.md Screen states n/a)"
+  },
+  {
+   "screen": "screen.templates-range-calendar",
+   "state": "deleted-item",
+   "reason": "screen.templates-range-calendar.k.how-records-open: n/a: the calendar names no record"
+  },
+  {
+   "screen": "screen.templates-range-calendar",
+   "state": "long-content",
+   "reason": "the calendar holds no typed text; its longest hint at two widths is proof.list-the-range-calendar-stays-inside-at-two-widths"
+  },
+  {
+   "screen": "screen.template-clone-dialog",
+   "state": "normal",
+   "reason": "covered by proof.clone-by-someone-else-is-a-draft-v1-of-the-published-version and qa.flow.templates-list.clone-from-the-row"
+  },
+  {
+   "screen": "screen.template-clone-dialog",
+   "state": "empty",
+   "reason": "covered by proof.clone-the-name-starts-as-a-copy-then-copy-2-empty-is-off-and-escape-makes-nothing (empty name, Clone off, Escape)"
+  },
+  {
+   "screen": "screen.template-clone-dialog",
+   "state": "loading",
+   "reason": "screen.template-clone-dialog.k.loads-in-pieces: n/a: the dialog fills its one box from the names the list already holds; the wait on the call is the transition case"
+  },
+  {
+   "screen": "screen.template-clone-dialog",
+   "state": "error",
+   "reason": "the book names no refusal of Clone a Legal role can reach from the dialog and gives no words (F-2026-11-29-958905); the failed call is the pm case qa.access.templates-list.clone-offline"
+  },
+  {
+   "screen": "screen.template-clone-dialog",
+   "state": "deleted-item",
+   "reason": "book hole: what the dialog shows for a template deleted while it is open is not in the book (legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends does not list a clone)"
+  },
+  {
+   "screen": "screen.template-clone-dialog",
+   "state": "long-content",
+   "reason": "covered by proof.clone-a-120-character-name-fits-the-dialog-and-the-list-at-two-widths; the longer name is qa.access.templates-list.clone-a-300-character-name"
+  },
+  {
+   "action": "legal-template.clone",
+   "state": "linked-gone",
+   "reason": "book hole: legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends lists a change, publish, archive, share, download, Use Template and delete, not a clone (F-2026-11-29-958905)"
+  },
+  {
+   "action": "legal-template.clone",
+   "state": "not-found",
+   "reason": "the book rules only a deleted template (legal-template.clone.k.deleted-link); a key that never existed is not ruled on"
+  },
+  {
+   "action": "legal-template.clone",
+   "state": "bad-input",
+   "reason": "the dialog turns Clone off for an empty name (proof.clone-the-name-starts-as-a-copy-then-copy-2-empty-is-off-and-escape-makes-nothing); a server refusal of a blank name is a book hole in the writer's note"
+  },
+  {
+   "action": "legal-template.clone",
+   "state": "too-many",
+   "reason": "n/a: a clone reads one template and its one published version (legal-template.clone.k.read-cap)"
+  },
+  {
+   "action": "legal-template.clone",
+   "state": "history",
+   "reason": "no callmap key reads a template's Activity; the 'cloned this from' line is kept by the agreed proofs"
+  },
+  {
+   "action": "legal-template.archive",
+   "state": "empty-input",
+   "reason": "legal-template.archive.k.empty-input: n/a: Archive takes no input"
+  },
+  {
+   "action": "legal-template.archive",
+   "state": "not-found",
+   "reason": "the book rules only a deleted template; a key that never existed is not ruled on"
+  },
+  {
+   "action": "legal-template.archive",
+   "state": "part-way",
+   "reason": "an open Word session is archived into the draft first (legal-template.archive.r.an-open-word-session-goes-into-the-draft-first); a Word session is feat.template-word-and-download's and its proof rows'"
+  },
+  {
+   "action": "legal-template.archive",
+   "state": "history",
+   "reason": "no callmap key reads Activity; proof.archive-from-the-row-asks-nothing-keeps-everything-and-logs-once keeps the one line"
+  },
+  {
+   "action": "legal-template.restore",
+   "state": "empty-input",
+   "reason": "legal-template.restore.k.empty-input: n/a: Restore takes no input"
+  },
+  {
+   "action": "legal-template.restore",
+   "state": "linked-gone",
+   "reason": "read inside qa.api.templates-list.archive-of-a-deleted-template-is-refused (archive and restore both sent to the deleted template)"
+  },
+  {
+   "action": "legal-template.restore",
+   "state": "history",
+   "reason": "no callmap key reads Activity; proof.restore-from-the-row-is-always-a-draft-offered-nowhere keeps the line"
+  },
+  {
+   "action": "legal-template.download",
+   "state": "same-time",
+   "reason": "legal-template.download.k.same-time: n/a: a download writes nothing"
+  },
+  {
+   "action": "legal-template.download",
+   "state": "linked-gone",
+   "reason": "a call right after a delete lands inside the 10-second Undo window (legal-template.r.what-undo-takes-back) and the api runner has no wait; the refusal is read by the browser case qa.ui.templates-list.list-archive-a-template-deleted-in-another-tab for archive and by feat.template-word-and-download for download"
+  },
+  {
+   "action": "legal-template.download",
+   "state": "empty-input",
+   "reason": "legal-template.download.r.when-there-is-no-version-for-them needs a non-owner who may see a never-published draft; no callmap key shares a template, and a Legal Admin gets the draft anyway"
+  },
+  {
+   "action": "legal-template.download",
+   "state": "history",
+   "reason": "legal-template.download.r.a-docx-with-placeholders-in-the-style: it writes no Activity line; Last updated unchanged is read in qa.api.templates-list.owner-downloads-her-draft-and-nothing-is-written"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.templates-list.rail-templates-between-playbooks-and-intake",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.rail",
+   "state": "normal",
+   "title": "The rail shows Templates between Playbooks and Intake, to a Non-legal person too, and it opens /templates",
+   "description": "Everyone signed in needs the way in to the company's paper; LB-573 hid Templates and the request lifts that. If the entry is missing for a requester, or sits elsewhere, people cannot find the templates they may use.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester (Non-legal)",
+    "any screen inside the shell is open, rail expanded"
+   ],
+   "steps": [
+    "open /",
+    "read the rail's menu entries in order",
+    "click Templates",
+    "read the address"
+   ],
+   "expected": [
+    "screen: the rail's entries hold, in this order, Playbooks, Templates, Intake (Templates directly after Playbooks and directly before Intake)",
+    "screen: after the click the address path is /templates and the page title reads 'Templates'",
+    "fail if: no Templates entry is drawn for the requester, it sits anywhere but between Playbooks and Intake, or the click opens another page"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.rail",
+     "quote": "Templates sits between Playbooks and Intake and is shown to everyone signed in"
+    },
+    {
+     "kind": "book",
+     "ref": "feat.templates-list.scope.menu-item",
+     "quote": "between Playbooks and Intake, shown to **everyone** signed in"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.flow.templates-list.open-templates-from-the-rail"
+   ]
+  },
+  {
+   "id": "qa.ui.templates-list.list-normal-default-columns-and-sort",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "normal",
+   "title": "The list opens on All Status with the five default columns in order and the newest Last updated first",
+   "description": "This is the first thing every person sees. Wrong default columns or order means people look for the version or owner in the wrong place and miss the template that just changed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "the person has never changed the list's columns (or pressed Reset to default)",
+    "at least two templates the lawyer may see exist"
+   ],
+   "steps": [
+    "open /templates at 1280 wide",
+    "wait for the list read to settle",
+    "read the header row, the status view button and the table's heading row",
+    "read the Last updated cell of the first three rows"
+   ],
+   "expected": [
+    "screen: the header reads 'Templates'; the status view button reads 'All Status'",
+    "screen: the table's headings read, left to right, Name, Status, Version, Owner, Last updated, and nothing else",
+    "screen: the Last updated values of the first three rows are in newest-first order",
+    "fail if: a heading is missing, added or out of order, the view is not All Status, or an older row sits above a newer one"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-default-columns",
+     "quote": "show the columns Name (always first, never hidden), Status, Version, Owner and Last updated by default"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-list-sorts-newest-updated-first",
+     "quote": "sort the Templates list by Last updated, newest first, until the person sorts by a heading"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.status-view",
+     "quote": "All Status, or the view chosen (Published)"
+    }
+   ],
+   "covers_proof": [
+    "proof.list-sorts-newest-first-and-each-heading-sorts"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-empty-nothing-under-archived-for-a-requester",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "empty",
+   "title": "A requester on the Archived view reads 'Nothing under Archived.', with no New Template and no Clear filters",
+   "description": "A Non-legal person sees no archived template unless one is shared with them, so the Archived view is empty for most of them. A blank table, a New Template button or a Clear filters with no filter set would mislead them.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester, who is on no template's share list",
+    "no filter and no search is set"
+   ],
+   "steps": [
+    "open /templates",
+    "open the status view and pick Archived",
+    "read the table area and the toolbar"
+   ],
+   "expected": [
+    "screen: the table area reads exactly 'Nothing under Archived.'",
+    "screen: no 'New Template' button is drawn anywhere on the page",
+    "screen: no 'Clear filters' control is drawn in the toolbar or the empty state",
+    "fail if: the table draws headings over a blank, a spinner stays, or New Template or Clear filters shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.empty-nothing-under-a-status",
+     "quote": "Nothing under <Status>."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.clear-filters-keeps-view-search-group-and-sort",
+     "quote": "show Clear filters, and when it is pressed empty every filter while keeping the status view, the search, the grouping and the sort"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.c.may-create",
+     "quote": "A Non-legal person is not offered New Template"
+    }
+   ],
+   "covers_proof": [
+    "proof.list-empty-states-for-filters-search-and-a-status"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-loading-held-read",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "loading",
+   "title": "While the list's first read is held 2 seconds a loading ring with words shows in the table area; a read under 300 ms flashes none",
+   "description": "Everyone opening Templates waits on this read. A blank page reads as broken; a ring that flashes for a fast read makes the page jump. The book says the list loads as Intake's does but gives no Templates words, so the words are for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "the driver can hold the template.list read in the browser's network layer"
+   ],
+   "steps": [
+    "hold the template.list read 2000 ms",
+    "open /templates",
+    "read the table area at 500 ms and at 1500 ms",
+    "let the read through",
+    "reload with no hold and sample the table area every 25 ms for the first 300 ms"
+   ],
+   "expected": [
+    "screen: at 500 ms and 1500 ms a ring with words beside it shows in the table area, and no row and no empty-state line is drawn",
+    "screen: the words beside the ring are recorded for the PM (Intake's list reads 'Loading the list…')",
+    "screen: on the unheld reload, if the read answered in under 300 ms, no ring is drawn in any sample",
+    "fail if: the area is blank while held, an empty state flashes before rows, or a ring shows for a read under 300 ms"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-list-loads-as-the-intake-list-does",
+     "quote": "show loading and error states on the Templates list exactly as the Intake list does"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+     "quote": "showing the ring with the words Loading the list… beside it in the table until the first batch of rows answers"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-error-first-read-fails",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "error",
+   "title": "When the list's first read fails the page says it could not load, with Try again, and Try again loads the rows",
+   "description": "A failed read must never look like an empty library. Intake shows 'Intake could not be loaded' for a failed first batch; the book gives Templates no words of its own, so the words are a finding for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "the driver can make the template.list read fail once (answer 500)"
+   ],
+   "steps": [
+    "make the next template.list read answer 500",
+    "open /templates",
+    "read the table area",
+    "press the retry control",
+    "wait for the read to settle"
+   ],
+   "expected": [
+    "screen: the table area shows a line that the list could not be loaded and a retry control; the exact words are recorded for the PM",
+    "screen: no 'No templates yet.' and no 'Nothing under' line is drawn while the read has failed",
+    "screen: after the retry, rows are drawn and the failure line is gone",
+    "fail if: the page shows an empty-state line, a blank table, raw error text or an id, or the retry does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-list-loads-as-the-intake-list-does",
+     "quote": "show loading and error states on the Templates list exactly as the Intake list does"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.intake-list.k.piece-fails",
+     "quote": "a failed first batch shows Intake could not be loaded"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-archive-a-template-deleted-in-another-tab",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "action": "legal-template.archive",
+   "state": "deleted-item",
+   "title": "Archive from a row whose template was deleted in another tab is refused, and the list says 'This template has been deleted.'",
+   "description": "A lawyer who leaves the list open while a colleague (or another tab) deletes a template must not be told it was archived. The book refuses any archive of a deleted template and says so on the page that sent it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer in two tabs of one browser",
+    "the lawyer has cloned a Published template as 'QA test only - templates-list - 1' (a Draft she owns)"
+   ],
+   "steps": [
+    "tab A: open /templates, search 'QA test only - templates-list - 1'",
+    "tab B: open /templates, delete that template from its row ⋯ and let the Undo message go",
+    "tab A: without reloading, open that row's ⋯ and pick Archive",
+    "read tab A's message area and the row"
+   ],
+   "expected": [
+    "screen: tab A shows 'This template has been deleted.'",
+    "screen: tab A never shows 'QA test only - templates-list - 1 is archived.'",
+    "stored: the template stays deleted (template.get by its key answers not found)",
+    "fail if: tab A shows the archived message, the row reads Archived, or the template comes back"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends",
+     "quote": "the page that sent it shall show \"This template has been deleted.\""
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.k.deleted-link",
+     "quote": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 1 (a clone, deleted by the case)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-long-search-words-stay-inside",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "long-content",
+   "title": "A 200-character search that matches nothing keeps the toolbar whole and the empty line inside the page",
+   "description": "People paste whole clause sentences into search. The book cuts long text only in cells; what a very long search does to the toolbar and the 'Nothing matches' line is a judgement for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "window 1280 wide"
+   ],
+   "steps": [
+    "open /templates",
+    "open Search templates and paste a 200-character string of words no template holds",
+    "wait for the search to run",
+    "measure the toolbar's controls, the search box and the empty line"
+   ],
+   "expected": [
+    "screen: the empty state reads 'Nothing matches “<the text>”' and 'Try another word, or clear the search.' (the text may be cut with …)",
+    "screen: the page has no horizontal scroll (document scrollWidth ≤ window width) and every toolbar control's box stays inside the toolbar",
+    "fail if: the empty line runs past the right edge, the toolbar wraps over the table, or a control is clipped"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.empty-nothing-matches-the-search",
+     "quote": "Try another word, or clear the search."
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-narrow-1024-and-768",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide the header, toolbar and table fit with no page overflow and no clipped control",
+   "description": "Lawyers work on laptops and split screens. A toolbar that overflows hides + Add or Search; a table cut off hides Status. The book gives no layout for narrow windows, so overlaps are judged by the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "Type and Language are each ticked with one value so Clear filters shows"
+   ],
+   "steps": [
+    "open /templates at 1024 wide",
+    "measure the header, every toolbar control and the table's heading row",
+    "resize to 768 wide",
+    "measure again"
+   ],
+   "expected": [
+    "screen: at both widths document scrollWidth ≤ window width",
+    "screen: at both widths New Template, the status view, Type, Owner, Language, + Add, Clear filters, Group By, Columns and Search each have a box fully inside the window and no two of them overlap",
+    "screen: at both widths the Name heading and at least the Status heading are visible without page scroll",
+    "fail if: any control is clipped, overlaps another, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.templates-list.scope.layout",
+     "quote": "the toolbar (the status view, the Type, Owner and Language filters, added filters, + Add and Clear filters on the left; Group By, Columns and Search on the right)"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-clone-copy-highlighted-once-under-original",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "action": "legal-template.clone",
+   "state": "transition",
+   "title": "After Clone the copy appears just under the original, highlighted once, and a reload draws it with no highlight",
+   "description": "The highlight tells the lawyer which row is the new copy. If it stays forever, or comes back on reload, every visit looks like something new; if the copy lands elsewhere the lawyer cannot find it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates and search the Published template's name",
+    "open its row ⋯, pick Clone, set the name 'QA test only - templates-list - 2' and press Clone",
+    "read the row order and the copy row's highlight right after the dialog closes, and again 5 s later",
+    "reload the page and search 'QA test only - templates-list - 2'",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 2' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: right after the dialog closes the copy row is the row directly under the original and carries a highlight the other rows do not",
+    "screen: the address is still /templates (the page stays on the list)",
+    "screen: after the reload the copy row carries no highlight",
+    "fail if: the copy is not under the original before reload, no highlight shows, the page leaves the list, or the highlight is back after the reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.the-copy-sits-under-the-original-highlighted",
+     "quote": "place the copy in the list just under the original, highlight it once, keep the person on the list"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.a-new-template-is-highlighted-once",
+     "quote": "remembers: the list in the person's open tab, until the next reload"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-by-someone-else-is-a-draft-v1-of-the-published-version"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 2",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-keyboard-enter-opens-and-escape-returns-focus",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "keyboard",
+   "title": "With keys only, Escape closes a filter menu with focus back on its button, and Enter on a focused row opens the template page",
+   "description": "People who work from the keyboard must reach every control. The keys follow the Intake list: Escape closes and focus goes back to what opened it; Enter on a row opens it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "at least one template is in the list"
+   ],
+   "steps": [
+    "open /templates",
+    "Tab until the Type filter is focused, press Enter",
+    "press Escape and read document.activeElement",
+    "Tab until the first table row is focused, press Enter",
+    "read the address"
+   ],
+   "expected": [
+    "screen: Enter on Type opens its menu; after Escape the menu is gone and document.activeElement is the Type filter button",
+    "screen: Enter on the focused row changes the address to that template's own address and the template page draws, with the rail still shown",
+    "fail if: Escape leaves the menu open or drops focus to the body, or Enter on the row does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-keys-follow-the-intake-list",
+     "quote": "Escape closes it, with focus going back to the control that opened it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-template-page-has-its-own-address",
+     "quote": "with Enter on a focused row"
+    }
+   ],
+   "covers_proof": [
+    "proof.list-keys-reach-and-close-every-menu"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-words-header-and-new-template-menu",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "words",
+   "title": "The header and the New Template menu read the book's words letter for letter",
+   "description": "The New Template menu is how a Legal role starts each of Clavia's three flows. A wrong line under a way sends people down the wrong flow.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer (a Legal role)"
+   ],
+   "steps": [
+    "open /templates",
+    "read the page title",
+    "press New Template",
+    "read each menu row's title and line"
+   ],
+   "expected": [
+    "screen: the title reads 'Templates' and the header's one primary button reads 'New Template'",
+    "screen: the menu holds exactly three rows, in order: 'Describe a template' with 'AI drafts the template from your description.', 'Upload templates' with 'Upload one or more of your existing templates.', 'Extract from signed contracts' with 'AI builds a template from one or more signed contracts.'",
+    "fail if: any title or line differs by a letter, a fourth row shows, or the order differs"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.new-describe",
+     "quote": "AI drafts the template from your description."
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.new-upload",
+     "quote": "Upload one or more of your existing templates."
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.new-extract",
+     "quote": "AI builds a template from one or more signed contracts."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.list-words-toolbar-menus",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "words",
+   "title": "The status, Group By, + Add, Last updated and Columns menus read the book's choices and nothing more",
+   "description": "Each menu is a promise of what a person can narrow or show by. A Drafts made column or an In Approval view, both taken out, would offer things that do nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "the columns are at their default"
+   ],
+   "steps": [
+    "open /templates",
+    "open the status view and read its rows",
+    "open Group By and read its rows",
+    "open + Add and read its rows; pick Last updated and read its rows",
+    "press Escape; open Columns and read the rows under Add a column",
+    "open Search and read the box's placeholder"
+   ],
+   "expected": [
+    "screen: the status menu's rows read All Status, Draft, Published, Archived (each with a count) and no In Approval",
+    "screen: Group By reads No grouping, Status, Type, Owner, Language, Jurisdiction",
+    "screen: + Add reads Jurisdiction and Last updated; Last updated reads This week, This month, Past 3 months, Older, Custom range…",
+    "screen: Add a column lists Type, Jurisdiction, Language and Fields and no Drafts made; the search box reads 'Search templates'",
+    "fail if: any choice is missing, added (In Approval, Drafts made) or worded differently"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-status-view-counts",
+     "quote": "All Status (the default), Draft, Published and Archived"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.group-option",
+     "quote": "No grouping, Status, Type, Owner, Language or Jurisdiction"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-custom-range-calendar",
+     "quote": "give the windows This week, This month, Past 3 months and Older, then Custom range…"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.x.adding-drafts-made",
+     "quote": "Add a column lists Type, Jurisdiction, Language and Fields, and no Drafts made"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.search",
+     "quote": "a glass, which opens a box Search templates"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.calendar-normal-monday-first-and-hints",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-range-calendar",
+   "state": "normal",
+   "title": "The custom range calendar starts its weeks on Monday and its hint steps from 'Pick a start date' to the range",
+   "description": "A lawyer picking 'last updated between' needs the week laid out as the company reads it. A Sunday-first grid shifts every click by a day.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates",
+    "pick + Add → Last updated → Custom range…",
+    "read the weekday headings and the hint",
+    "click the 3rd of this month, read the hint and Apply",
+    "click the 17th, read the hint and Apply"
+   ],
+   "expected": [
+    "screen: the first weekday column heading is Monday (Mo or Mon)",
+    "screen: the hint reads 'Pick a start date', then '3 <Mon> – pick an end' with Apply off, then '3 <Mon> – 17 <Mon>' with Apply on",
+    "fail if: the week starts on Sunday, a hint differs, or Apply is on before the second click"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-custom-range-calendar",
+     "quote": "a calendar in the menu with weeks from Monday"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-custom-range-calendar",
+     "quote": "Pick a start date"
+    }
+   ],
+   "covers_proof": [
+    "proof.list-added-filters-and-the-custom-range"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.calendar-keyboard-arrows-move-days",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-range-calendar",
+   "state": "keyboard",
+   "title": "In the calendar the arrow keys move between days and Enter picks the focused day",
+   "description": "The PM chose the Intake keys for every Templates screen, arrow keys between days included. Without them a keyboard user cannot set a custom range at all.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates, pick + Add → Last updated → Custom range… with the keys only",
+    "Tab into the day grid",
+    "press → twice, then Enter",
+    "read the focused day and the hint"
+   ],
+   "expected": [
+    "screen: each → press moves focus to the next day; after → → the focused day is 2 days after the first focused day",
+    "screen: after Enter the hint reads '<that day> – pick an end'",
+    "fail if: the arrows move the page, do nothing, or Enter does not pick the day"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-keys-follow-the-intake-list",
+     "quote": "the arrow keys move between days in the calendar"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.calendar-transition-back-keeps-the-menu",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-range-calendar",
+   "state": "transition",
+   "title": "Custom range… swaps the options for the calendar inside the same menu, and Back swaps them back without closing it",
+   "description": "The calendar lives inside the Last updated menu. If Back closes the whole menu, or the calendar opens as a separate popup that jumps, the person loses their place.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates, pick + Add → Last updated",
+    "record the menu's top-left position",
+    "pick Custom range…",
+    "record the menu's position and contents",
+    "press Back"
+   ],
+   "expected": [
+    "screen: after Custom range… the same menu shows the calendar in place of the options, its top-left within 2 px of where it was",
+    "screen: after Back the menu is still open and reads This week, This month, Past 3 months, Older, Custom range…",
+    "fail if: the menu closes, a second popup opens, or the menu jumps more than 2 px"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-range-calendar",
+     "quote": "in place of its options, after Custom range…"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-range-calendar.back",
+     "quote": "goes back to the Last updated options"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.calendar-narrow-1024-and-768",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-range-calendar",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide the calendar, its hint, Back and Apply stay inside the window",
+   "description": "A calendar cut by the window edge hides Apply, so the range can never be set. The agreed proof measures 1280 and 390; these two widths are the QA grid's.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "at 1024 wide open /templates, pick + Add → Last updated → Custom range…",
+    "measure the calendar box, the hint, Back and Apply",
+    "repeat at 768 wide"
+   ],
+   "expected": [
+    "screen: at both widths the calendar's box, hint, Back and Apply are fully inside the window",
+    "screen: document scrollWidth ≤ window width",
+    "fail if: any of them is cut off or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-range-calendar.apply",
+     "quote": "Apply, off until both ends are picked"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [
+    "proof.list-the-range-calendar-stays-inside-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.calendar-words-arrows-back-apply",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-range-calendar",
+   "state": "words",
+   "title": "The calendar's arrows are named Previous month and Next month, and its buttons read Back and Apply",
+   "description": "Screen readers announce the arrows by their names; a nameless arrow is a dead control for them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates, pick + Add → Last updated → Custom range…",
+    "read the arrows' accessible names and the two buttons' words"
+   ],
+   "expected": [
+    "screen: the left arrow's accessible name is 'Previous month' and the right arrow's is 'Next month'",
+    "screen: the buttons read 'Back' then 'Apply'",
+    "fail if: an arrow has no or another name, or a button's words differ"
+   ],
+   "oracle": [
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules.js",
+     "quote": "'aria-label': 'Previous month'"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules.js",
+     "quote": "'aria-label': 'Next month'"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-range-calendar.back",
+     "quote": "Back"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.clone-dialog-words",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.template-clone-dialog",
+   "state": "words",
+   "title": "The Clone dialog reads 'Clone template', Name filled as '<name> (copy)', then Cancel and Clone in that order",
+   "description": "The dialog's words are what the lawyer agrees to. A Clone button that sits first, or a name not marked as a copy, makes a second template that reads like the original.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer",
+    "no template is named '<that template's name> (copy)'"
+   ],
+   "steps": [
+    "open /templates and search the Published template's name",
+    "open its row ⋯ and pick Clone",
+    "read the dialog's title, the Name box's value and the buttons in order"
+   ],
+   "expected": [
+    "screen: the title reads 'Clone template'",
+    "screen: Name holds '<name> (copy)' exactly",
+    "screen: the buttons read 'Cancel' then 'Clone', left to right",
+    "fail if: any word differs, the Name box is empty, or the order of the buttons is reversed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.t.dialog",
+     "quote": "Clone template · Name: <name> (copy) · Cancel · Clone"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.template-clone-dialog.cancel",
+     "quote": "the dialog's buttons, first"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-the-name-starts-as-a-copy-then-copy-2-empty-is-off-and-escape-makes-nothing"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.clone-dialog-working-while-the-call-runs",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.template-clone-dialog",
+   "action": "legal-template.clone",
+   "state": "transition",
+   "title": "While the clone call is held 2 seconds, Clone is off and shows it is working; the dialog closes only when the answer comes",
+   "description": "A lawyer who presses Clone twice on a slow line makes two copies. The agreed proof checks Delete and Publish waiting, not Clone.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer",
+    "the driver can hold the template.clone call in the browser's network layer"
+   ],
+   "steps": [
+    "open /templates and search the Published template's name",
+    "row ⋯ → Clone, set the name 'QA test only - templates-list - 3'",
+    "hold the template.clone call 2000 ms and press Clone",
+    "read the Clone button and the dialog at 500 ms",
+    "press Clone again at 800 ms",
+    "let the call through",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 3' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: at 500 ms the dialog is still open and the Clone button is disabled with a working sign",
+    "screen: the second press sends no second template.clone call (one call in the network log)",
+    "screen: after the answer the dialog is gone and one row 'QA test only - templates-list - 3' sits under the original, highlighted",
+    "fail if: the dialog closes before the answer, Clone stays on, or two copies are made"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.a-dialog-while-its-call-runs",
+     "quote": "turn its main button off and show that it is working, close the dialog when the answer comes"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.t.cloned",
+     "quote": "Cloned as “<name>”"
+    }
+   ],
+   "covers_proof": [
+    "proof.a-dialog-turns-its-button-off-while-its-call-runs"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 3",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.clone-dialog-keyboard-escape-returns-focus",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.template-clone-dialog",
+   "state": "keyboard",
+   "title": "In the Clone dialog Tab goes Name, Cancel, Clone, and Escape closes it with focus back on the row's ⋯",
+   "description": "A keyboard user who cancels a clone must land back where they were, not at the top of the page.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates and search the Published template's name",
+    "Tab to its row ⋯, Enter, ↓ to Clone, Enter",
+    "press Tab twice, reading the focused element after each",
+    "press Escape and read document.activeElement"
+   ],
+   "expected": [
+    "screen: focus starts in Name; the first Tab lands on Cancel, the second on Clone",
+    "screen: after Escape the dialog is gone and document.activeElement is that row's ⋯ button",
+    "stored: no template named '<name> (copy)' exists after the Escape (search returns no such row)",
+    "fail if: focus skips a button, leaves the dialog, or Escape drops focus to the page body"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-keys-follow-the-intake-list",
+     "quote": "Escape closes it, with focus going back to the control that opened it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.the-name-starts-as-a-copy",
+     "quote": "Enter clones and Escape cancels, changing nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.templates-list.clone-dialog-narrow-768",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.template-clone-dialog",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide the Clone dialog's Name box and both buttons sit inside the window",
+   "description": "A dialog wider than a split screen hides Clone. The book gives no dialog widths, so overflow is a judgement for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "at 1024 wide open /templates, open a Published template's row ⋯ → Clone",
+    "measure the dialog, Name, Cancel and Clone",
+    "resize to 768 and measure again"
+   ],
+   "expected": [
+    "screen: at both widths the dialog box and its three controls are fully inside the window and do not overlap",
+    "fail if: any control is cut off, overlaps another, or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.template-clone-dialog.clone",
+     "quote": "Clone, off while the name is empty; Enter clones"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-list.describe-a-template-opens-the-create-page",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "state": "happy",
+   "title": "New Template → Describe a template opens the Create New Template page and makes nothing yet",
+   "description": "Step 2: the first way into Clavia's describe flow. It must open the page and make no template until the person sends.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates and note the All Status count",
+    "press New Template and pick Describe a template",
+    "read the page",
+    "go back to /templates and read the All Status count"
+   ],
+   "expected": [
+    "screen: the address leaves /templates and the page's heading reads exactly 'Create New Template', with the back link '‹ Templates' at its top left",
+    "screen: back on the list the All Status count is unchanged",
+    "fail if: a template is made by the pick alone, or another page opens"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.templates-list.step.new-template",
+     "quote": "it opens screen.create-template-page"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.new-describe",
+     "quote": "opens screen.create-template-page"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.create-template-page.heading",
+     "quote": "Create New Template"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-list.dropped-files-open-upload-with-them",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "state": "happy",
+   "title": "Files dropped on the list open Upload templates with those files in it; for a requester the drop does nothing",
+   "description": "Step 3: a lawyer with files in hand should not have to find the menu. A Non-legal person may not create, so the drop must not open Upload for them.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "two local .docx files named 'QA test only - templates-list - 4a.docx' and '... - 4b.docx'",
+    "a second session signed in as actor.requester"
+   ],
+   "steps": [
+    "as the lawyer open /templates and drop both files onto the table",
+    "read the dialog that opens and its file list",
+    "press Cancel",
+    "as the requester open /templates and drop one file onto the table"
+   ],
+   "expected": [
+    "screen: for the lawyer the Upload templates dialog opens listing both file names",
+    "screen: after Cancel no template is made (search 'QA test only - templates-list - 4' finds nothing)",
+    "screen: for the requester no Upload dialog opens",
+    "fail if: the lawyer's drop opens nothing or loses a file, or the requester's drop opens Upload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.drop-files",
+     "quote": "opens screen.upload-templates-dialog with the files in it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.c.may-create",
+     "quote": "nor files dropped on the list"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "local files only; nothing is stored",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-list.row-click-opens-but-more-and-status-do-not",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "state": "happy",
+   "title": "A click on a row opens the template page at its own address; a click on its ⋯ or its Status button does not",
+   "description": "Step 13: the row is the way into one template, but the owner's Status button and the ⋯ sit inside it. If they also open the page, the person never reaches their menus.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "the lawyer owns at least one Draft (her own clone 'QA test only - templates-list - 5')"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - templates-list - 5'",
+    "click its Status button; read the address and press Escape",
+    "click its ⋯; read the address and press Escape",
+    "click the row's Name cell",
+    "read the address and reload it",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 5' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: after the Status click and the ⋯ click the address is still /templates and a menu is open",
+    "screen: after the Name click the address is the template's own address and the template page draws, with the rail shown",
+    "screen: the reload on that address opens the same template page",
+    "fail if: the Status or ⋯ click opens the page, the row click does not, or the address does not reopen it"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-template-page-has-its-own-address",
+     "quote": "a click on a row's ⋯ or Status button does not open it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-template-page-has-its-own-address",
+     "quote": "at an address of its own, so a link opens it directly"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 5 (a clone)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-list.clone-from-the-row",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.clone",
+   "state": "happy",
+   "title": "A Legal Senior clones a Published template from its row ⋯: 'Cloned as “<name>”', the copy is her Draft at v1",
+   "description": "Step 16, the one browser proof that Clone sends the call. A lawyer starts a variant from company paper without touching the original.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates and search the Published template's name",
+    "row ⋯ → Clone, set Name to 'QA test only - templates-list - 6', press Clone",
+    "read the message",
+    "search 'QA test only - templates-list - 6' and read the row's Status, Version and Owner cells",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 6' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: the message reads 'Cloned as “QA test only - templates-list - 6”'",
+    "screen: the copy's row reads Status Draft, Version v1, Owner the lawyer's name",
+    "screen: the original's row still reads Published with its own owner",
+    "fail if: no message, another status or version, another owner, or the original changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.t.cloned",
+     "quote": "Cloned as “<name>”"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner",
+     "quote": "as a Draft at v1, owned by the person cloning"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-by-someone-else-is-a-draft-v1-of-the-published-version"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 6",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-list.archive-from-the-row",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.archive",
+   "state": "happy",
+   "title": "The owner archives her Draft from the row ⋯: no dialog, '<name> is archived.' with Undo, the Status reads Archived",
+   "description": "Step 15, the one browser proof that the row's Archive sends the call. Archive is how a template leaves use, so it must be one click with a way back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer",
+    "the lawyer has cloned a Published template as 'QA test only - templates-list - 7'"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - templates-list - 7'",
+    "row ⋯ → Archive",
+    "read the page at once and the message",
+    "wait 11 s and read the message area",
+    "pick Archived in the status view",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 7' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: no dialog opens; the message reads 'QA test only - templates-list - 7 is archived.' with an Undo control",
+    "screen: the row's Status reads Archived; after 11 s the message is gone",
+    "screen: under Archived the row is listed",
+    "fail if: a dialog asks first, the message words differ, Undo is missing, or the row stays Draft"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.t.archived",
+     "quote": "<name> is archived. Undo"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.archive-with-no-dialog-and-undo",
+     "quote": "set it Archived at once, with no dialog"
+    }
+   ],
+   "covers_proof": [
+    "proof.archive-from-the-row-asks-nothing-keeps-everything-and-logs-once"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 7",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-list.restore-from-the-status-cell",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.restore",
+   "state": "happy",
+   "title": "The owner picks Draft in an Archived template's Status cell: '<name> is restored as a draft.' with no Undo",
+   "description": "Step 17, the one browser proof that the Status cell's restore sends the call. Restore always comes back as a draft so nothing re-enters use by accident.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer",
+    "the lawyer has cloned a Published template as 'QA test only - templates-list - 8' and archived it"
+   ],
+   "steps": [
+    "open /templates, pick All Status and search 'QA test only - templates-list - 8'",
+    "click its Status cell and read the choices",
+    "pick Draft",
+    "read the message and the row",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 8' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: the Status cell opens a menu offering Draft",
+    "screen: the message reads 'QA test only - templates-list - 8 is restored as a draft.' with no Undo control",
+    "screen: the row's Status reads Draft",
+    "fail if: no menu, other words, an Undo control, or another status"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.t.restored",
+     "quote": "<name> is restored as a draft."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.r.restore-always-comes-back-as-a-draft",
+     "quote": "set it Draft, even when it was Published before it was archived"
+    }
+   ],
+   "covers_proof": [
+    "proof.status-cell-and-details-offer-only-the-changes-that-make-sense"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 8",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-list.status-cell-archived-to-published-calls-nothing",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.restore",
+   "state": "bad-input",
+   "title": "Picking Published in an Archived template's Status cell says 'Restore it to a draft first.' and sends no call",
+   "description": "A refused status change must change nothing. The proof checks the words; this case also reads the network so a refusal that still writes is caught.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer",
+    "the lawyer has cloned a Published template as 'QA test only - templates-list - 9' and archived it"
+   ],
+   "steps": [
+    "open /templates, pick All Status and search 'QA test only - templates-list - 9'",
+    "start recording network calls",
+    "click its Status cell and pick Published (if offered)",
+    "read the message, the row and the recorded calls",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 9' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: either Published is not offered, or picking it shows 'Restore it to a draft first.'",
+    "screen: the row still reads Archived",
+    "screen: no template.archive, template.restore or template.publish call is in the network log",
+    "fail if: the status changes, another message shows, or a write call is sent"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.t.restore-to-a-draft-first",
+     "quote": "Restore it to a draft first."
+    },
+    {
+     "kind": "book",
+     "ref": "screen.templates-list.status-cell-option",
+     "quote": "a change that is not allowed is refused with its message and calls nothing"
+    }
+   ],
+   "covers_proof": [
+    "proof.status-cell-and-details-offer-only-the-changes-that-make-sense"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 9",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.templates-list.download-from-the-row",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.download",
+   "state": "happy",
+   "title": "A requester downloads a Published template from its row: 'Downloading <name>.docx' and a file '<name>.docx'",
+   "description": "Step 14, the one browser proof that the row's Download sends the call. Everyone who may see a template may take it away as a .docx.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester",
+    "the tenant holds at least one Published template"
+   ],
+   "steps": [
+    "open /templates, pick Published",
+    "open the first row's ⋯ and read the items",
+    "pick Download",
+    "read the message and the browser's download"
+   ],
+   "expected": [
+    "screen: the message reads 'Downloading <name>.docx' with the row's name",
+    "screen: the browser receives one file named '<name>.docx'",
+    "screen: after a reload the row's Last updated cell reads as before",
+    "fail if: no file, another file name, other words, or Last updated moves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.t.downloading",
+     "quote": "Downloading <name>.docx"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "store nothing and write no Activity line"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-priya-the-published-version-in-its-style"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.requester-row-menu-open-and-download-only",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "action": "legal-template.archive",
+   "state": "who-may",
+   "title": "A requester sees no New Template; a Published row's ⋯ offers Open and Download only, and its Status is plain words",
+   "description": "Non-legal people may use and download published paper but never manage it. A Clone, Archive or Delete shown to them is a control that the server must refuse, which looks broken.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as actor.requester, on no template's share list",
+    "the tenant holds at least one Published template"
+   ],
+   "steps": [
+    "open /templates and pick Published",
+    "read the header",
+    "open the first row's ⋯ and read every item",
+    "click the row's Status cell"
+   ],
+   "expected": [
+    "screen: the header has no 'New Template'",
+    "screen: the ⋯ menu's items read exactly Open, Download",
+    "screen: the Status cell is a mark and the word Published; clicking it opens no menu",
+    "fail if: New Template, Share, Clone, Archive, Restore or Delete shows, or the Status cell opens a menu"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.x.priyas-row-menu",
+     "quote": "the menu offers Open and Download only"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.who-may",
+     "quote": "everyone else sees the Status as a plain mark and word"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-a-non-legal-person-is-not-offered-clone-and-the-server-refuses"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.lawyer-not-owner-sees-clone-but-no-archive",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "action": "legal-template.archive",
+   "state": "who-may",
+   "title": "A Legal Senior on someone else's Published template sees Clone and Download, but no Archive, Restore or Delete, and a plain Status",
+   "description": "Only the owner or a Legal Admin manages a template. If a Legal Senior can archive a colleague's paper, company templates leave use without the owner knowing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer (Legal Senior, not a Legal Admin)"
+   ],
+   "steps": [
+    "open /templates and search the Published template not owned by the lawyer",
+    "open its ⋯ and read every item",
+    "click its Status cell"
+   ],
+   "expected": [
+    "screen: the ⋯ menu holds Open, Clone and Download and no Archive, Restore or Delete",
+    "screen: the Status cell is a mark and the word Published and opens no menu",
+    "fail if: Archive, Restore or Delete shows, Clone is missing, or the Status opens a menu"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.who-may",
+     "quote": "only to the template's owner and Legal Admins"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.who-may",
+     "quote": "to every Legal role that may see the template"
+    }
+   ],
+   "covers_proof": [
+    "proof.archive-delete-and-publish-are-the-owners-and-a-legal-admins-only"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.legal-admin-on-a-colleagues-new-draft",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "action": "legal-template.clone",
+   "state": "who-may",
+   "title": "A Legal Admin sees a lawyer's never-published Draft with Archive and Delete in its ⋯ but no Clone",
+   "description": "A Legal Admin manages every template, but there is no published version for anyone but the owner to copy. Clone here would copy the owner's unpublished words.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer has cloned a Published template as 'QA test only - templates-list - 10' (her never-published Draft, shared with no one)",
+    "signed in as actor.legal-admin"
+   ],
+   "steps": [
+    "open /templates and search 'QA test only - templates-list - 10'",
+    "open its ⋯ and read every item",
+    "click its Status cell and read the choices",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 10' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: the row is listed for the Legal Admin",
+    "screen: the ⋯ menu offers Archive and Delete and no Clone",
+    "screen: the Status cell opens a menu (the admin may manage)",
+    "fail if: the row is hidden, Clone shows, or Archive is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.no-published-version-no-clone-for-others",
+     "quote": "offer Clone in its row ⋯ to its owner only"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.who-may",
+     "quote": "only to the template's owner and Legal Admins"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-a-never-published-draft-is-offered-to-its-owner-only"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 10",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.reload-keeps-view-filters-search-and-sort",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "reload",
+   "title": "A reload keeps the status view, the ticked filter, the search and the sort, and opens at the top",
+   "description": "The list keeps its state in the address as Intake does. A reload that drops the filters makes a lawyer redo the narrowing every time.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "at least one Published template of a type the Type filter offers"
+   ],
+   "steps": [
+    "open /templates, pick Published, tick the first value under Type, search 'a', click the Name heading",
+    "scroll the table down",
+    "reload the page"
+   ],
+   "expected": [
+    "screen: after the reload the status button reads Published, Type reads 'Type: <the value>', the search box holds 'a' and the rows are sorted by Name A→Z",
+    "screen: the table is scrolled to the top",
+    "fail if: any of view, filter, search or sort is lost, or the scroll position is kept"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+     "quote": "never how far the list was scrolled, so a link opens at the top"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-list-loads-as-the-intake-list-does",
+     "quote": "keep the page address"
+    }
+   ],
+   "covers_proof": [
+    "proof.list-dates-cut-names-and-the-list-loads-as-intakes"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.a-copied-list-address-opens-the-same-list",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "deep-link",
+   "title": "The address of a narrowed list, opened by a Legal Admin in another browser, shows the same view, filter, search and sort",
+   "description": "A lawyer shares 'the published MSAs' with a colleague by pasting the address. The Intake rule keeps all of it in the address for exactly this.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "actor.lawyer and actor.legal-admin signed in, in two separate browser sessions",
+    "at least one Published template of a type the Type filter offers"
+   ],
+   "steps": [
+    "as the lawyer open /templates, pick Published, tick the first Type value, search 'a', click the Name heading, copy the address",
+    "as the legal admin open that address"
+   ],
+   "expected": [
+    "screen: the admin's list reads Published, 'Type: <the value>', search 'a', sorted by Name A→Z",
+    "fail if: the admin lands on All Status, or any filter, the search or the sort is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-intake-list-loads-in-three-reads",
+     "quote": "keep the view, the filters, the search and the sort a column heading picked in the address"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-list-loads-as-the-intake-list-does",
+     "quote": "keep the page address"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.back-to-templates-brings-the-list-back",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "back",
+   "title": "Back to Templates from a template opened off a grouped, filtered, searched list brings the list back exactly as it was",
+   "description": "A lawyer comparing templates opens one, goes back, opens the next. Losing the grouping or filters each time makes the list useless for that.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "at least one Published template of a type the Type filter offers"
+   ],
+   "steps": [
+    "open /templates, pick Published, group by Type, tick the first Type value, search 'a', click the Name heading",
+    "open the first row",
+    "press ‹ Back to Templates",
+    "then open the first row again and use the browser's Back button"
+   ],
+   "expected": [
+    "screen: after ‹ the list reads Published, grouped by Type, 'Type: <value>', search 'a', sorted by Name",
+    "screen: after the browser's Back the same five settings are shown (recorded for the PM: the book names ‹, × and Escape, not the browser button)",
+    "fail if: after ‹ any of the five settings is lost"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-list-comes-back-as-it-was",
+     "quote": "show the list as it was: its status view, filters, search, grouping and sort"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-page-escape-closes-the-innermost-first-with-keys-only"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.restore-in-a-second-tab-after-the-first",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "action": "legal-template.restore",
+   "state": "second-tab",
+   "title": "Restore pressed in a second tab that still shows the template Archived changes nothing and the row then reads Draft",
+   "description": "The same person often has the list open twice. A second restore must not write a second Activity line or show an error; the page shows the template as it is.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer in two tabs",
+    "the lawyer has cloned a Published template as 'QA test only - templates-list - 11' and archived it"
+   ],
+   "steps": [
+    "in both tabs open /templates, pick All Status, search 'QA test only - templates-list - 11'",
+    "tab A: row ⋯ → Restore",
+    "tab B (still showing Archived): row ⋯ → Restore",
+    "read tab B's message and row; reload tab B",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 11' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: tab B shows no error words and its row reads Draft (at once, or after the reload)",
+    "stored: the template is a Draft (template.get answers status draft)",
+    "fail if: tab B shows an error, the row stays Archived after reload, or the template ends in another status"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.r.only-an-archived-template-is-restored",
+     "quote": "change nothing and write no Activity line, and the page shall show the template as it is now"
+    }
+   ],
+   "covers_proof": [
+    "proof.restore-two-at-once-restore-once"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 11",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.list-on-slow-3g",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.templates-list",
+   "state": "slow-network",
+   "title": "On slow 3G the list shows its loading ring with words until rows come, never a blank or a flashed empty state",
+   "description": "People open Templates from hotel Wi-Fi. A blank page or a 'No templates yet.' flash before the rows arrive tells them the library is empty.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as actor.lawyer",
+    "the driver can throttle to slow 3g"
+   ],
+   "steps": [
+    "throttle to slow 3g",
+    "open /templates",
+    "sample the table area every 100 ms until rows draw"
+   ],
+   "expected": [
+    "screen: every sample before the rows shows the loading ring with words",
+    "screen: no sample shows 'No templates yet.', 'Nothing under' or an empty table",
+    "fail if: a blank sample or an empty-state line appears before the rows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-list-loads-as-the-intake-list-does",
+     "quote": "show loading and error states on the Templates list exactly as the Intake list does"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.clone-offline",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.template-clone-dialog",
+   "action": "legal-template.clone",
+   "state": "offline",
+   "title": "Clone pressed offline keeps the dialog open with a message and Clone back on; nothing is made",
+   "description": "A lost connection mid-clone must not leave the lawyer thinking a copy exists. The book says a refused call keeps the dialog open with its message; a call that never lands is not named, so this is for the PM.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates and search the Published template's name",
+    "row ⋯ → Clone, set Name 'QA test only - templates-list - 12'",
+    "go offline and press Clone",
+    "read the dialog after 5 s",
+    "go online, close the dialog, reload and search 'QA test only - templates-list - 12'",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 12' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: the dialog stays open with a message that the clone did not go through, and Clone is on again",
+    "screen: after reload no row 'QA test only - templates-list - 12' exists",
+    "fail if: the dialog closes as if done, the button stays off for good, or a copy appears"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.a-dialog-while-its-call-runs",
+     "quote": "keep it open with its message when the call is refused"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes (only if the write lands): QA test only - templates-list - 12, deleted in the last step",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.templates-list.clone-a-300-character-name",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "screen": "screen.template-clone-dialog",
+   "action": "legal-template.clone",
+   "state": "large-input",
+   "title": "Cloning with a 300-character name either keeps it whole or refuses it with a message; it is never cut silently",
+   "description": "The book gives no longest name. A silent cut leaves a copy whose name nobody typed. The agreed proofs stop at 120 characters.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "signed in as actor.lawyer"
+   ],
+   "steps": [
+    "open /templates and search the Published template's name",
+    "row ⋯ → Clone, set Name to 'QA test only - templates-list - 13 ' followed by letters up to 300 characters",
+    "press Clone",
+    "search 'QA test only - templates-list - 13' and read the copy's full name from the hover",
+    "clean up: as lawyer open /templates, pick All Status, search 'QA test only - templates-list - 13' and delete every row it finds from its row ⋯ (Delete, then let the Undo message go); a run that made nothing finds nothing"
+   ],
+   "expected": [
+    "screen: either a message refuses the name and nothing is made, or the copy's full name equals the 300 characters typed",
+    "fail if: the copy is made with a shorter name than typed, or the page errors with raw text"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner",
+     "quote": "with the name given"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-a-120-character-name-fits-the-dialog-and-the-list-at-two-widths"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - 13 …",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.clone-is-a-draft-v1-owned-by-the-cloner",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.clone",
+   "state": "happy",
+   "title": "A lawyer's clone of someone else's Published template is stored as her own Draft at v1, with no conversation and no published version",
+   "description": "Api twin of the browser clone: the stored half. If the copy kept the original's owner, chat or versions, the cloner's draft would leak into the original's sharing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "read the Published list and take a template the lawyer may not manage",
+    "clone it as 'QA test only - templates-list - <run> - a'",
+    "read the copy by its key"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Dd]raft$",
+       "$.data.template.version": "^v?1$"
+      },
+      "equals": {
+       "$.data.rights.owner": true
+      },
+      "absent": [
+       "$.data.template.chatId",
+       "$.data.template.publishedVersion"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the clone call answers ok with the name sent",
+    "stored: the copy's status is draft, its version is 1, the lawyer is its owner (rights.owner true), and it has no chatId and no publishedVersion",
+    "fail if: the call is refused, or the copy is not a Draft v1 owned by the lawyer, or carries a conversation or a published version"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.the-copy-is-a-draft-v1-owned-by-the-cloner",
+     "quote": "as a Draft at v1, owned by the person cloning"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing",
+     "quote": "it gets a conversation the first time Edit with Chat is used on it"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-by-someone-else-is-a-draft-v1-of-the-published-version"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.requester-clone-is-refused",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.clone",
+   "state": "who-may",
+   "title": "A requester's clone call on a Published template is refused and no copy is made",
+   "description": "Clone is for Legal roles. The screen hides it from requesters, but a call sent by hand must also fail, or anyone could fill the library with drafts.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "as the requester read the Published list and take its first row",
+    "send a clone of it as 'QA test only - templates-list - <run> - a'",
+    "as the legal admin search for that name"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the requester's clone call is refused",
+    "stored: the legal admin's list search for the name has 0 rows",
+    "fail if: the call succeeds or a copy exists"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.who-may",
+     "quote": "accept a clone only from a Legal role"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-server-checks-every-action",
+     "quote": "refuse it on the server and change nothing, whatever the screen showed"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-a-non-legal-person-is-not-offered-clone-and-the-server-refuses"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.admin-row-offers-no-clone-of-a-never-published-draft",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.clone",
+   "state": "who-may",
+   "title": "On a lawyer's never-published clone, the Legal Admin's list row says clone is not offered, while the lawyer's own row says it is",
+   "description": "Someone who is not the owner copies the published version; a never-published draft has none. The list read carries what each row's menu offers.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "as the lawyer clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "as the legal admin read the list searched to that name",
+    "as the lawyer read the same"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 1,
+       "$.data.rows[0].rights.clone": false,
+       "$.data.rows[0].rights.manage": true
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].rights.clone": true
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the legal admin's row has rights.clone false and rights.manage true",
+    "api: the lawyer's own row has rights.clone true",
+    "fail if: the admin's row offers clone, or the owner's does not"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.no-published-version-no-clone-for-others",
+     "quote": "offer Clone in its row ⋯ to its owner only"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-a-never-published-draft-is-offered-to-its-owner-only"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.two-clones-at-once-make-two-drafts",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.clone",
+   "state": "same-time",
+   "title": "A lawyer and a Legal Admin cloning one template with the same name at the same moment make two Drafts",
+   "description": "A draft may hold any name, so two people working at once must each get their copy; neither may be lost or merged.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "take a Published template the lawyer may not manage",
+    "lawyer and legal admin send clone with the same name at the same moment",
+    "legal admin searches the name"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "parallel": [
+      {
+       "as": "actor.lawyer",
+       "call": "template.clone",
+       "params": {
+        "templateId": "${src}",
+        "name": "QA test only - templates-list - ${run} - a"
+       },
+       "save": {
+        "k1": "$.data.key"
+       },
+       "expect": {
+        "ok": true,
+        "equals": {
+         "$.data.name": "QA test only - templates-list - ${run} - a"
+        }
+       }
+      },
+      {
+       "as": "actor.legal-admin",
+       "call": "template.clone",
+       "params": {
+        "templateId": "${src}",
+        "name": "QA test only - templates-list - ${run} - a"
+       },
+       "save": {
+        "k2": "$.data.key"
+       },
+       "expect": {
+        "ok": true,
+        "equals": {
+         "$.data.name": "QA test only - templates-list - ${run} - a"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${k1}"
+     },
+     "save": {
+      "c1": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${k2}"
+     },
+     "save": {
+      "c2": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 2
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${c1}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${c2}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: both clone calls answer ok",
+    "stored: the legal admin's search for the name has 2 rows",
+    "fail if: either call is refused, or fewer or more than 2 rows exist"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.two-clones-at-once-make-two-copies",
+     "quote": "make both copies, each a Draft owned by its own cloner, even when both took the same name"
+    }
+   ],
+   "covers_proof": [
+    "proof.clone-two-clones-at-once-make-two-drafts-of-one-name"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.an-unshared-clone-is-hidden-from-a-requester",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.clone",
+   "state": "ripple",
+   "title": "The copy is shared with no one: the requester's list does not hold it, the Legal Admin's does",
+   "description": "The copy carries none of the original's sharing. If the original's share list came along, people on it would see a draft they were never given.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "as the lawyer clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "as the requester search the list for that name",
+    "as the legal admin search the same"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 0,
+       "$.data.counts.all": 0
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "stored: the requester's search has 0 rows and counts.all 0",
+    "stored: the legal admin's search has 1 row",
+    "fail if: the requester sees the copy, or the admin does not"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing",
+     "quote": "its share list holds only its owner"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+     "quote": "a draft is seen only by its owner, Legal Admins and the people on its share list"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.archive-own-draft-stored-and-counted",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.archive",
+   "state": "happy",
+   "title": "The owner's archive sets the template Archived; it is counted under Archived, and All Status still lists it",
+   "description": "Api twin of the browser archive: what is stored and how the list counts it. All Status must keep archived templates so they can be found and restored.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "archive it",
+    "read it and the list searched to its name on All Status, Archived and Draft"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Aa]rchived$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 1,
+       "$.data.counts.archived": 1,
+       "$.data.counts.draft": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "archived",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "draft",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the archive call answers ok",
+    "stored: the template's status is archived",
+    "stored: All Status lists 1 row with counts archived 1 and draft 0; the Archived view lists 1 row; the Draft view 0",
+    "fail if: the status is not archived, All Status drops it, or a count differs"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.archive-with-no-dialog-and-undo",
+     "quote": "set it Archived at once, with no dialog"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.all-status-shows-archived-too",
+     "quote": "list every template the person may see, Archived ones included"
+    }
+   ],
+   "covers_proof": [
+    "proof.archive-from-the-row-asks-nothing-keeps-everything-and-logs-once",
+    "proof.list-status-view-counts-and-all-status"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.archive-undo-puts-the-status-back",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.archive",
+   "state": "after",
+   "title": "Undo of an archive, sent with the answer's undo, puts the template back to Draft",
+   "description": "Undo is the safety net of a one-click archive. If it fails, a misclick takes a template out of use with no way back but Restore.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "archive it and keep the answer's undo",
+    "send archive-undo with it",
+    "read the template"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "save": {
+      "undo": "$.data.undo"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive-undo",
+     "params": {
+      "templateId": "${cid}",
+      "undo": "${undo}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Dd]raft$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: archive and archive-undo both answer ok",
+    "stored: the template's status is draft again",
+    "fail if: the undo is refused or the status stays archived"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.archive-with-no-dialog-and-undo",
+     "quote": "Undo puts back the status it had"
+    }
+   ],
+   "covers_proof": [
+    "proof.archive-undo-puts-it-back-writes-no-line-and-moves-last-updated-twice"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.requester-archive-is-refused",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.archive",
+   "state": "who-may",
+   "title": "A requester's archive call on a lawyer's Draft is refused and the Draft stays a Draft",
+   "description": "Only the owner or a Legal Admin archives. A call sent by hand from anyone else must change nothing, whatever the screen showed.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "as the lawyer clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "as the requester send archive for it",
+    "as the lawyer read it"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Dd]raft$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's archive call is refused",
+    "stored: the template's status is still draft",
+    "fail if: the call succeeds or the status changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.who-may",
+     "quote": "accept an archive only from them"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-server-checks-every-action",
+     "quote": "refuse it on the server and change nothing, whatever the screen showed"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.lawyer-archive-of-an-admins-draft-is-refused",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.archive",
+   "state": "not-allowed",
+   "title": "A Legal Senior's archive call on a Legal Admin's Draft is refused; the admin's own archive of a lawyer's Draft is accepted",
+   "description": "Being on the Legal side is not enough to manage someone else's template: only the owner or a Legal Admin may.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "as the legal admin clone a Published template as '... - a'; as the lawyer clone one as '... - b'",
+    "the lawyer archives the admin's copy",
+    "the admin archives the lawyer's copy",
+    "read both"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ka": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${ka}"
+     },
+     "save": {
+      "ida": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - b"
+     },
+     "save": {
+      "kb": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - b"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${kb}"
+     },
+     "save": {
+      "idb": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${ida}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${idb}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${ka}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Dd]raft$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${kb}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Aa]rchived$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${ida}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${idb}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the lawyer's archive of the admin's copy is refused; the admin's archive of the lawyer's copy answers ok",
+    "stored: the admin's copy is still draft; the lawyer's copy is archived",
+    "fail if: the lawyer's call succeeds, or the admin's is refused"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.who-may",
+     "quote": "only to the template's owner and Legal Admins"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.archive-of-a-deleted-template-is-refused",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.archive",
+   "state": "linked-gone",
+   "title": "Archive and restore calls for a template already deleted are refused",
+   "description": "A page left open after a delete still sends calls. The book refuses each of them, so a deleted template never comes back as Archived or Draft. The api runner sends archive and restore at once after the delete, inside the 10-second Undo window; the book does not say whether a call in that window is refused as deleted, so a failure is a PM question.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "delete it",
+    "send archive, then restore, for it",
+    "read it by key"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.restore",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": false
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the delete answers ok; the archive and the restore are refused",
+    "stored: template.get by its key is refused (the template is gone)",
+    "fail if: the archive or restore succeeds, or the template reads back"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": ""
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends",
+     "quote": "refuse it, change nothing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.what-undo-takes-back",
+     "quote": "A deleted template or thread is erased for good only when its message goes"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.restore-brings-it-back-as-a-draft",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.restore",
+   "state": "happy",
+   "title": "Restore of an archived template stores it as a Draft, listed under Draft",
+   "description": "Api twin of the Status-cell restore: the stored half. Restore never re-enters use directly.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a' and archive it",
+    "restore it",
+    "read it and the Draft view searched to its name"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.restore",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Dd]raft$"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "draft",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the restore answers ok",
+    "stored: the template's status is draft and the Draft view lists 1 row",
+    "fail if: the restore is refused or the status is not draft"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.r.restore-always-comes-back-as-a-draft",
+     "quote": "set it Draft, even when it was Published before it was archived"
+    }
+   ],
+   "covers_proof": [
+    "proof.restore-from-the-row-is-always-a-draft-offered-nowhere"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.restore-of-a-draft-changes-nothing",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.restore",
+   "state": "bad-input",
+   "title": "A restore call for a template that is not Archived answers 'nothing' and leaves it a Draft",
+   "description": "A page that still shows a template Archived may send a late restore. It must change nothing and write no line.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a' (a Draft)",
+    "send restore for it",
+    "read it"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.restore",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.nothing": true
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Dd]raft$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the restore answers with nothing true",
+    "stored: the template's status is still draft",
+    "fail if: the restore changes the template or is treated as a restore"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.r.only-an-archived-template-is-restored",
+     "quote": "change nothing and write no Activity line"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.two-restores-at-once",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.restore",
+   "state": "same-time",
+   "title": "The owner and a Legal Admin restoring one archived template at the same moment leave one Draft, and neither call errors",
+   "description": "Two people tidying the library at once must not double-restore or see an error. The book makes the second restore change nothing.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a' and archive it",
+    "lawyer and legal admin send restore at the same moment",
+    "read it"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "parallel": [
+      {
+       "as": "actor.lawyer",
+       "call": "template.restore",
+       "params": {
+        "templateId": "${cid}"
+       },
+       "expect": {
+        "ok": true
+       }
+      },
+      {
+       "as": "actor.legal-admin",
+       "call": "template.restore",
+       "params": {
+        "templateId": "${cid}"
+       },
+       "expect": {
+        "ok": true
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Dd]raft$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: both restore calls answer ok",
+    "stored: the template's status is draft",
+    "fail if: a call is refused or the status is not draft"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.r.only-an-archived-template-is-restored",
+     "quote": "two people restored it at once"
+    }
+   ],
+   "covers_proof": [
+    "proof.restore-two-at-once-restore-once"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.requester-restore-is-refused",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.restore",
+   "state": "who-may",
+   "title": "A requester's restore call on a lawyer's archived template is refused; it stays Archived",
+   "description": "Only the owner or a Legal Admin restores. A hand-sent restore must not bring a template back.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "as the lawyer clone a Published template as 'QA test only - templates-list - <run> - a' and archive it",
+    "as the requester send restore",
+    "as the lawyer read it"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "template.restore",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Aa]rchived$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's restore is refused",
+    "stored: the template's status is still archived",
+    "fail if: the call succeeds or the status changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.r.who-may",
+     "quote": "accept a restore only from them"
+    }
+   ],
+   "covers_proof": [
+    "proof.restore-a-commenter-is-not-offered-it-and-the-server-refuses"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.a-published-template-archived-leaves-the-requesters-list",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.archive",
+   "state": "ripple",
+   "title": "Published, the copy is in the requester's list; archived, it leaves it; restored, it is a Draft the requester still cannot see",
+   "description": "Published paper is everyone's; an Archived template is seen as a draft is, and a restore never puts it back in use. A requester who still saw it after the archive could use paper legal took out of use.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list",
+    "the case publishes a template named 'QA test only - templates-list - <run> - a' for a few seconds; it is archived and deleted by the case"
+   ],
+   "steps": [
+    "as the lawyer clone a Published template and publish the copy",
+    "as the requester search its name",
+    "as the lawyer archive it; the requester searches again",
+    "as the lawyer restore it; the requester searches again and the lawyer reads it"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.restore",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Dd]raft$"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "stored: while Published the requester's search has 1 row; after the archive 0 rows; after the restore 0 rows",
+    "stored: after the restore the lawyer reads status draft",
+    "fail if: the requester sees it while Archived or after the restore, or the restore leaves it Published"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.a-published-template-is-seen-by-everyone",
+     "quote": "show it to everyone signed in, whatever its sharing"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.c.may-see",
+     "quote": "An Archived template is seen by the same people as a draft"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.restore.r.restore-always-comes-back-as-a-draft",
+     "quote": "offer it nowhere until it is published again"
+    }
+   ],
+   "covers_proof": [
+    "proof.restore-from-the-row-is-always-a-draft-offered-nowhere",
+    "proof.archive-takes-it-out-of-intake-and-a-picked-form-says-no-longer-available"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes and briefly publishes: QA test only - templates-list - <run> - a",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.requester-downloads-the-published-version",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.download",
+   "state": "who-may",
+   "title": "A requester's download of a Published template answers the published version, named '<name>.docx'",
+   "description": "Everyone who may see a template may download it; a requester must get the published paper, never someone's unpublished draft.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "actor.requester is Non-legal",
+    "the tenant holds at least one Published template"
+   ],
+   "steps": [
+    "as the requester read the Published list and take its first row's key and name",
+    "send download for it"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "k": "$.data.rows[0].key"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${k}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "published"
+      },
+      "matches": {
+       "$.data.fileName": "\\.docx$"
+      }
+     }
+    }
+   ],
+   "cleanup": [],
+   "expected": [
+    "api: the download answers ok with which 'published'",
+    "api: the fileName ends in '.docx'",
+    "fail if: the call is refused, or it hands the draft"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "everyone else, a Commenter included, the last published version"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "a .docx named \"<name>.docx\""
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-priya-the-published-version-in-its-style"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.owner-downloads-her-draft-and-nothing-is-written",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.download",
+   "state": "happy",
+   "title": "The owner's download of her never-published copy hands the draft as '<name>.docx' and leaves Last updated as it was",
+   "description": "The owner works on the draft, so her file is the draft. A download stores nothing; if it moved Last updated, the list's newest-first order would lie.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "read its Last updated",
+    "download it",
+    "read Last updated again"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id",
+      "lu": "$.data.template.lastUpdated"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.download",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.which": "draft",
+       "$.data.fileName": "QA test only - templates-list - ${run} - a.docx"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.lastUpdated": "${lu}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the download answers which 'draft' and fileName 'QA test only - templates-list - <run> - a.docx'",
+    "stored: Last updated is the same before and after",
+    "fail if: the file is the published version, the name differs, or Last updated moves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-gets-which-version",
+     "quote": "give the owner, a Legal Admin or an Editor the draft as it stands"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.a-docx-with-placeholders-in-the-style",
+     "quote": "store nothing and write no Activity line"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-gives-the-draft-to-the-owner-admin-and-editor-and-v1-to-a-commenter"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.requester-download-of-an-unseen-draft-is-refused",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.download",
+   "state": "not-allowed",
+   "title": "A requester's download of a lawyer's unshared Draft is refused",
+   "description": "A draft holds unpublished words for its owner and share list only. A download by key from anyone else would hand them out.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "as the lawyer clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "as the requester send download for its key"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.download",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": false,
+      "absent": [
+       "$.data.file"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's download is refused",
+    "fail if: a file or a file reference is answered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.download.r.who-may",
+     "quote": "refuse a download of a template they may not see"
+    }
+   ],
+   "covers_proof": [
+    "proof.template-download-of-a-draft-nora-may-not-see-is-refused"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.filters-search-and-view-combine-with-and",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "state": "happy",
+   "title": "The list read combines search, a Type tick and the status view with AND, and search ignores case",
+   "description": "Api twin of the filter rules: the server must narrow exactly. A filter that ORs across, or a case-sensitive search, hides or shows the wrong paper.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a' and read its type",
+    "read the list: search the name in upper case; search + its type ticked; search + its type on the Published view; search + a type it does not have"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id",
+      "ty": "$.data.template.type"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA TEST ONLY - TEMPLATES-LIST - ${run} - A"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a",
+      "filters": {
+       "type": [
+        "${ty}"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a",
+      "filters": {
+       "type": [
+        "${ty}"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 0
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run} - a",
+      "filters": {
+       "type": [
+        "QA no such type"
+       ]
+      }
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the upper-case search answers 1 row",
+    "api: search + its type answers 1 row; on the Published view 0 rows; with another type 0 rows",
+    "fail if: any read answers another count"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.filters-tick-at-once-or-within-and-across",
+     "quote": "combine different filters, the status view and the search with AND"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.search-matches-name-type-owner-description-and-language",
+     "quote": "upper and lower case the same"
+    }
+   ],
+   "covers_proof": [
+    "proof.list-filters-tick-at-once-and-read-their-ticks",
+    "proof.list-search-matches-name-type-owner-description-and-language"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.newest-updated-first",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "state": "after",
+   "title": "Of two copies made one after the other, the later one is the first row of the default sort",
+   "description": "Api twin of the default sort: what changed last is checked first. A server that sorts by creation or name puts the wrong row on top.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)",
+    "actor.lawyer holds a Legal Senior role (not a Legal Admin); actor.legal-admin a Legal Admin; actor.requester is Non-legal and on no template's share list"
+   ],
+   "steps": [
+    "clone a Published template as '... - a', then as '... - b'",
+    "read the list searched to 'QA test only - templates-list - <run>' sorted by Last updated, newest first"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ka": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ka}"
+     },
+     "save": {
+      "ida": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - b"
+     },
+     "save": {
+      "kb": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - b"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${kb}"
+     },
+     "save": {
+      "idb": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100,
+      "search": "QA test only - templates-list - ${run}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.total": 2,
+       "$.data.rows[0].name": "QA test only - templates-list - ${run} - b"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${ida}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${idb}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the read answers 2 rows and the first row's name ends in ' - b'",
+    "fail if: another count or '- a' first"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.the-list-sorts-newest-updated-first",
+     "quote": "sort the Templates list by Last updated, newest first, until the person sorts by a heading"
+    }
+   ],
+   "covers_proof": [
+    "proof.list-sorts-newest-first-and-each-heading-sorts"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a/b (clones, deleted in cleanup or by the case's own delete step)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.templates-list.a-change-after-the-archive-is-refused",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.templates-list",
+   "action": "legal-template.archive",
+   "state": "after",
+   "title": "A rename sent for a template after it is archived is refused and the name stays as it was",
+   "description": "A page left open on a template keeps sending changes after someone archives it. The book makes the archive win: the late change is refused and nothing of it is kept.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "the tenant holds at least one Published template that actor.lawyer does not own (any Published template made by someone else)"
+   ],
+   "steps": [
+    "clone a Published template as 'QA test only - templates-list - <run> - a'",
+    "archive it",
+    "send a rename of it to 'QA test only - templates-list - <run> - renamed'",
+    "read it"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "sort": {
+       "field": "lastUpdated",
+       "order": "desc"
+      },
+      "offset": 0,
+      "limit": 100
+     },
+     "save": {
+      "src": "$.data.rows[rights.manage=false].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": ">=1"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${src}",
+      "name": "QA test only - templates-list - ${run} - a"
+     },
+     "save": {
+      "ck": "$.data.key"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "save": {
+      "cid": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.rename",
+     "params": {
+      "templateId": "${cid}",
+      "name": "QA test only - templates-list - ${run} - renamed"
+     },
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${ck}"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.data.template.status": "^[Aa]rchived$"
+      },
+      "equals": {
+       "$.data.template.name": "QA test only - templates-list - ${run} - a"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${cid}"
+     },
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expected": [
+    "api: the archive answers ok and the rename is refused",
+    "stored: the template's status is archived and its name is still 'QA test only - templates-list - <run> - a'",
+    "fail if: the rename answers ok, or the name or the status changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.a-change-that-arrives-after-the-archive-is-refused",
+     "quote": "refuse it, keep nothing of it"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: QA test only - templates-list - <run> - a (deleted in cleanup)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

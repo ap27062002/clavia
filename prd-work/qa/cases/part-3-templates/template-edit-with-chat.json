@@ -1,0 +1,2090 @@
+{
+ "feature": "feat.template-edit-with-chat",
+ "part": "part-3-templates",
+ "generated": {
+  "at": "2026-11-30",
+  "commit": "58b67e20c",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.template-page",
+   "state": "empty",
+   "reason": "Edit with Chat has no empty state on the page; the empty new chat a template with no conversation opens is proved by proof.tec-a-template-with-no-conversation-gets-an-empty-chat (proofs.md Screen states, empty)"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "error",
+   "reason": "a kept chat whose read fails opens anyway: proof.tec-a-stored-chat-whose-read-fails-opens-anyway and proof.tpl-edit-with-chat-a-kept-chat-whose-read-fails-opens-anyway; the page's own failed reads are owned by feat.template-page"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "deleted-item",
+   "reason": "a chat deleted from History and a deleted template's chat are proved by proof.tec-a-chat-deleted-from-history-gets-a-new-empty-one and proof.tec-a-deleted-templates-chat-takes-no-change"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "long-content",
+   "reason": "a 200-character name with Edit with Chat at two widths is proof.tec-a-long-template-name-keeps-edit-with-chat-whole; the narrow case adds 1024 and 768"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "words",
+   "reason": "the one label, 'Edit with Chat', is read letter for letter in the normal case; every other word on the page is owned by feat.template-page"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "normal",
+   "reason": "the box of a template's chat taking a message is read inside every flow case; the generic composer is owned by the part-1 chat features"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "loading",
+   "reason": "the box reads nothing of its own; while a reply runs it holds the words with Send off (the keyboard case and proof.tec-a-reply-still-running-goes-on-when-the-chat-opens-again)"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "error",
+   "reason": "the box shows no error of its own in a template's chat (chat-thread.ask.t.still-answering: a template's chat shows no message); a failed step is on the reply (flow a-failed-step-offers-try-again)"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "deleted-item",
+   "reason": "the deleted template's box line 'This template was deleted.' is proof.tec-a-deleted-templates-chat-takes-no-change"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "long-content",
+   "reason": "a long typed message is the access large-input case; the box's own long content is owned by feat.chat-composer (proof.composer-long-names-and-many-chips-and-prompts-stay-inside-at-two-widths)"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "transition",
+   "reason": "Send coming back on with the words kept is read in the keyboard case enter-while-clavia-works-sends-nothing"
+  },
+  {
+   "screen": "screen.composer",
+   "state": "words",
+   "reason": "the three shut-box lines are each checked letter for letter by agreed proofs (commenter, archived, deleted) and read again in the narrow case"
+  },
+  {
+   "screen": "screen.question-card",
+   "state": "normal",
+   "reason": "Edit with Chat's three cards are proved by proof.tec-an-unclear-section-is-asked-not-guessed, proof.tec-remove-a-field-asks-what-stands-in-its-place and proof.tec-undo-asks-whose-words-when-someone-typed-since; the keyboard case adds the keys"
+  },
+  {
+   "screen": "screen.question-card",
+   "state": "empty",
+   "reason": "proofs.md Screen states: the card rises only when Clavia asks with options"
+  },
+  {
+   "screen": "screen.question-card",
+   "state": "loading",
+   "reason": "the card reads nothing of its own; it is drawn whole from Clavia's turn"
+  },
+  {
+   "screen": "screen.question-card",
+   "state": "error",
+   "reason": "proofs.md Screen states: the card reads nothing of its own, so it cannot fail apart from the turn"
+  },
+  {
+   "screen": "screen.question-card",
+   "state": "deleted-item",
+   "reason": "no decided rule says what an Edit with Chat card shows when the section it names goes while the card is up (proofs.md Screen states n/a; book hole in the note)"
+  },
+  {
+   "screen": "screen.question-card",
+   "state": "narrow",
+   "reason": "the long-content case runs at 768; 1024 is wider than the card"
+  },
+  {
+   "screen": "screen.question-card",
+   "state": "transition",
+   "reason": "the card going after the answer is read in flow answer-which-section; the card's own motion is owned by the chat-turn question-card rules"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "empty",
+   "reason": "every Edit with Chat reply has words; a reply with no change ends with no 'Saved…' line, proved by proof.tec-a-question-about-the-template-changes-nothing"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "loading",
+   "reason": "the working steps while Clavia works are proved by proof.tec-a-reword-lands-in-the-draft-as-a-clavia-version"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "error",
+   "reason": "a failed step is the flow case a-failed-step-offers-try-again"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "deleted-item",
+   "reason": "a reply after the template is deleted is proof.tec-a-deleted-templates-chat-takes-no-change"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "long-content",
+   "reason": "the longest reply (after drafting a translation or rework) is proved by the rework proofs; no rule names a length"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "narrow",
+   "reason": "owned by the part-1 chat features; Edit with Chat adds no layout to a reply"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "transition",
+   "reason": "the changed place lit and scrolled into view is proved by proof.tec-a-reword-lands-in-the-draft-as-a-clavia-version"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "keyboard",
+   "reason": "a reply takes no keys of its own; the suggestions are buttons owned by chat-turn.press-a-suggestion"
+  },
+  {
+   "screen": "screen.bot-turn",
+   "state": "words",
+   "reason": "every reply line of Edit with Chat (.t. rows of the four action pages) is checked letter for letter by an agreed tec proof; the flow cases read the lines no proof runs (changed-a-value, moved-a-section, put-back)"
+  },
+  {
+   "screen": "screen.templates-list",
+   "state": "normal",
+   "reason": "owned by feat.templates-list"
+  },
+  {
+   "category": "flow",
+   "state": "not-allowed",
+   "reason": "Clavia never manages a template from the chat, an Editor's 'archive it' and 'delete it' included: proof.tec-clavia-never-publishes-shares-or-changes-the-owner reads every refusal line and the stored template; a person who may not send is the access who-may cases and proof.tec-a-commenter-reads-and-cannot-send"
+  },
+  {
+   "category": "flow",
+   "state": "empty-input",
+   "reason": "legal-template.start-editing-with-chat.k.empty-input ('an empty box cannot be sent') is read by qa.ui.template-edit-with-chat.empty-box-cannot-send"
+  },
+  {
+   "category": "flow",
+   "state": "too-many",
+   "reason": "the only cap is target.template-edit-with-chat-load, proved by proof.tec-ten-turns-at-once-and-three-hundred-a-day"
+  },
+  {
+   "category": "access",
+   "state": "part-way",
+   "reason": "the one part-way row, chat-thread.template-thread~chat-turn.s.running, is read by qa.access.template-edit-with-chat.reload-while-clavia-works and proof.tec-a-reply-still-running-goes-on-when-the-chat-opens-again"
+  },
+  {
+   "action": "legal-template.start-reworking-with-chat",
+   "state": "happy",
+   "reason": "the one browser run of a change of scope from the composer is proof.tec-add-a-clause-runs-six-steps-and-moves-no-owner-or-share (card options, reply lines, place before Governing law, Clavia version); a case would add nothing"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.template-edit-with-chat.edit-with-chat-sits-after-the-name-menu",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.template-page",
+   "state": "normal",
+   "title": "Edit with Chat shows in the template page header after Name ▾ for the owner",
+   "description": "The button is the only way into a template's conversation from its page. If it sits elsewhere or reads otherwise, the owner hunts for it, and the prototype-to-book screen match breaks.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation"
+   ],
+   "steps": [
+    "open /templates and open the template's row",
+    "read the page header from left to right"
+   ],
+   "expected": [
+    "screen: the header holds a button reading exactly 'Edit with Chat', drawn after the Name ▾ control",
+    "screen: pressing it changes the address to /chat/<id> and the template shows beside the chat",
+    "fail if: the button is missing, reads anything else, or sits before Name ▾"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.template-page.edit-with-chat",
+     "quote": "the header, after Name ▾"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.t.edit-with-chat",
+     "quote": "opens the template's conversation with the template beside it; for a template with none, a new conversation"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-the-kept-chat-opens-for-an-editor-on-her-own-laptop"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - template-edit-with-chat - 1' (Upload)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.opening-this-chat-while-the-new-chat-is-made",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.template-page",
+   "state": "loading",
+   "title": "On a slow network a template with no conversation shows 'Opening this chat…' until its new chat is ready",
+   "description": "A clone has no conversation, so pressing Edit with Chat makes one. If nothing shows while it is made, the lawyer presses again and may start a second chat.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - 2 (copy)', a clone the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1', so it keeps no conversation",
+    "the driver throttles the network to slow 3g"
+   ],
+   "steps": [
+    "open the copy's page",
+    "press Edit with Chat",
+    "read the chat area every 100 ms until the chat is ready"
+   ],
+   "expected": [
+    "screen: between the press and the ready chat the chat area reads 'Opening this chat…'",
+    "screen: then an empty chat shows the Clavia quill and 'Ask Clavia', with the copy beside it, and no message from the person or from Clavia",
+    "fail if: a blank area or a spinner with no words shows, an opening line is written, or a second press makes a second chat"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.t.opening-this-chat",
+     "quote": "Opening this chat… shows until a template's new chat is ready"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.r.a-template-with-no-conversation-gets-one",
+     "quote": "until the new chat is ready, then open an empty chat on the Clavia quill"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-a-template-with-no-conversation-gets-an-empty-chat"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - 2 (copy)' (nothing is sent, so no chat is linked)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.no-flash-for-a-fast-open",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.template-page",
+   "state": "transition",
+   "title": "A kept conversation that opens in under 300 ms does not flash 'Opening this chat…' or jump the layout",
+   "description": "Most presses open a chat the template already keeps. A loader flashing for a moment, or the template beside the chat jumping as it lands, makes the page feel broken.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation",
+    "normal network"
+   ],
+   "steps": [
+    "open the template's page",
+    "press Edit with Chat",
+    "record every frame for 1 second after the press"
+   ],
+   "expected": [
+    "screen: when the chat is ready within 300 ms, no frame shows 'Opening this chat…'",
+    "screen: the template beside the chat is drawn once; its top-left corner does not move by more than 2 px after first paint",
+    "fail if: the loader shows for under 300 ms, or the template beside is drawn twice or shifts"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "qa.md loading grid: a read under 300 ms never flashes a loading state; the book names no timing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: nothing beyond 'QA test only - template-edit-with-chat - 1'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.edit-with-chat-whole-at-1024-and-768",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.template-page",
+   "state": "narrow",
+   "title": "At 1024 and 768 px wide Edit with Chat stays whole in the header, and the chat with the template beside it does not scroll sideways",
+   "description": "The agreed proof checks 1280 and 390 px with a 200-character name; laptops split-screen at 1024 and tablets at 768. A clipped button or a sideways scroll there hides the way into the chat.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation"
+   ],
+   "steps": [
+    "set the window to 1024 px wide; open the template's page; read the header",
+    "press Edit with Chat; read the chat and the template beside it",
+    "repeat at 768 px wide"
+   ],
+   "expected": [
+    "screen: at each width the 'Edit with Chat' button's box lies fully inside the header's box, with its words on one line",
+    "screen: at each width, on the chat, document.scrollingElement.scrollWidth equals clientWidth",
+    "fail if: the button is cut, wraps under the name, or the page scrolls sideways at either width"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "proof.tec-a-long-template-name-keeps-edit-with-chat-whole",
+     "quote": "Edit with Chat shows whole, with its words, inside the header"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-a-long-template-name-keeps-edit-with-chat-whole"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: nothing beyond 'QA test only - template-edit-with-chat - 1'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.edit-with-chat-by-keyboard",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.template-page",
+   "state": "keyboard",
+   "title": "Edit with Chat is reached with Tab and opened with Enter",
+   "description": "A lawyer who works from the keyboard must reach the chat. The book's keyboard rule for the page names Escape only, so this is a judgement check.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation"
+   ],
+   "steps": [
+    "open the template's page",
+    "press Tab until Edit with Chat has focus",
+    "press Enter"
+   ],
+   "expected": [
+    "screen: Edit with Chat takes focus with a visible focus ring within the header's Tab stops",
+    "screen: Enter opens the template's conversation (the address becomes /chat/<id>)",
+    "fail if: Tab skips the button, or Enter does nothing"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "the book's keyboard row for screen.template-page names only Escape (legal-template.r.escape-closes-the-innermost-first); no rule names Tab or Enter on Edit with Chat"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: nothing beyond 'QA test only - template-edit-with-chat - 1'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.shut-box-lines-fit-at-1024-and-768",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.composer",
+   "state": "narrow",
+   "title": "The Commenter's and the archived template's box lines wrap whole at 1024 and 768 px",
+   "description": "These lines tell a person why they cannot send. Cut off at a narrow width, the Commenter reads half a sentence and thinks the box is broken.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal person (actor.requester); before the case the lawyer adds the requester with Share as Commenter on 'QA test only - template-edit-with-chat - 1'",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation",
+    "'QA test only - template-edit-with-chat - 3', archived, owned by the requester's colleague and shared with the requester as Editor, with a conversation"
+   ],
+   "steps": [
+    "at 1024 px wide, open the template's page and press Edit with Chat; read the box",
+    "open 'QA test only - template-edit-with-chat - 3''s conversation from History; read the box",
+    "repeat both at 768 px",
+    "last step, as the lawyer: remove the requester from 'QA test only - template-edit-with-chat - 1''s Share, so the fixture is shared with no one again"
+   ],
+   "expected": [
+    "screen: the first box reads exactly 'You can comment on this template but not change it.' with every word visible inside the box's box",
+    "screen: the second reads exactly 'This template is archived. Restore it to a draft to change it.' with every word visible",
+    "screen: no Send control is enabled in either",
+    "fail if: a line is cut, ellipsised or overflows the box at either width"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.start-editing-with-chat.t.commenter-box",
+     "quote": "You can comment on this template but not change it."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-land-the-change.t.archived-box",
+     "quote": "This template is archived. Restore it to a draft to change it."
+    },
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "no rule says how the lines fit a narrow box"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-a-commenter-reads-and-cannot-send",
+    "proof.tec-an-archived-template-offers-no-edit-with-chat"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 'QA test only - template-edit-with-chat - 3' archived (by its owner); the Commenter share on fixture 1 is removed in the last step",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.enter-while-clavia-works-sends-nothing",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.composer",
+   "state": "keyboard",
+   "title": "In a template's chat, Enter while Clavia is still working sends nothing and keeps the words",
+   "description": "People press Enter by habit. If Enter sends while a reply runs, a second ask races the first on the same draft; if it empties the box, the words are lost.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - enter-busy', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "send 'shorten the Confidentiality section'",
+    "while the working steps still run, type 'and make it mutual' and press Enter"
+   ],
+   "expected": [
+    "screen: the box still holds 'and make it mutual' and no new message from the person is added to the conversation",
+    "screen: Send stays disabled until the reply ends, then is enabled with the words still in the box",
+    "screen: no line 'Clavia is still answering — send that once it lands.' shows in the template chat",
+    "fail if: Enter posts the message, clears the box, or the busy line shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box",
+     "quote": "the words stay in the box, and the send button stays off until the reply ends, when it comes on again with the words still there"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.ask.t.still-answering",
+     "quote": "A template's chat shows no message at all: send is off"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-a-reply-still-running-goes-on-when-the-chat-opens-again"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - enter-busy'; 1 version on 'QA test only - template-edit-with-chat - ${run} - enter-busy'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.empty-box-cannot-send",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.composer",
+   "state": "empty",
+   "title": "In a template's chat Send is off while the box is empty",
+   "description": "An empty send would start an edit with no words. The book closes that door at the box.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "with the box empty, read Send and press Enter"
+   ],
+   "expected": [
+    "screen: Send is disabled while the box holds nothing",
+    "screen: Enter adds no message and no reply",
+    "fail if: Send is enabled with an empty box, or a message or a reply is added"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.start-editing-with-chat.k.empty-input",
+     "quote": "an empty box cannot be sent"
+    },
+    {
+     "kind": "book",
+     "ref": "screen.composer.send",
+     "quote": "it is off until there is something to send"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: nothing beyond 'QA test only - template-edit-with-chat - 1'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.which-section-card-keys",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.question-card",
+   "state": "keyboard",
+   "title": "On 'Which section do you mean?' keys 1 to 4 pick a section and Enter moves on; a needed card shows no Skip",
+   "description": "Edit with Chat asks this when an ask fits more than one place. Without the keys and with a Skip on a needed question, the lawyer cannot answer quickly or skips what must be answered.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - 4a', a Draft the lawyer made with Upload templates from a .docx holding two sections that each mention 'notice': 'Notices' and 'Termination notice'"
+   ],
+   "steps": [
+    "open the template's page and press Edit with Chat to open its conversation with Edit with Chat",
+    "send 'shorten the notice clause'",
+    "when the card is up, with the box not focused, press 2, then Enter"
+   ],
+   "expected": [
+    "screen: the card's question reads exactly 'Which section do you mean?' with at most four named sections and 'Something else'",
+    "screen: the card shows no Skip button",
+    "screen: pressing 2 selects the option numbered 2; Enter posts the answer and takes the card down",
+    "fail if: Skip shows, more than four sections are listed, a key does nothing, or the draft changes before the answer"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-answer-other-asks.r.ask-unclear-which-clause-or-field",
+     "quote": "with up to four likely sections by name and Something else, and change nothing until it is answered"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-turn.r.question-card-keys",
+     "quote": "take the keys 1 to 4 as picking the option of that number and Enter as the main button"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-turn.r.question-card-footer",
+     "quote": "a Skip button only when that question can be skipped"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-an-unclear-section-is-asked-not-guessed"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - template-edit-with-chat - ${run} - 4a' and 1 version",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.card-last-button-word",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.question-card",
+   "state": "words",
+   "title": "The main button of an Edit with Chat card on its only question reads one fixed word",
+   "description": "The book names the last button's word for Describe (Draft It) and for Upload and Extract (Next) but not for Edit with Chat. A run records what shows so the PM can decide.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - 4b', a Draft the lawyer made with Upload templates from a .docx holding two sections that each mention 'notice': 'Notices' and 'Termination notice'"
+   ],
+   "steps": [
+    "open the template's page and press Edit with Chat to open its conversation with Edit with Chat",
+    "send 'shorten the notice clause'",
+    "read the card's main button"
+   ],
+   "expected": [
+    "screen: the main button's text is recorded; expected 'Next' (the word every card shows on a question that is not Describe's last)",
+    "fail if: the button reads 'Draft It', or is blank"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "conv.template-drafting.r.the-last-button-says-draft-it-or-next",
+     "quote": "Draft It in Describe; Next in Upload and Extract, since the blanks card follows"
+    },
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "Edit with Chat is not named in the rule"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - template-edit-with-chat - ${run} - 4b'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.four-long-section-names-fit",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.question-card",
+   "state": "long-content",
+   "title": "Four long section names on 'Which section do you mean?' stay inside the card at 768 px",
+   "description": "Real templates have headings such as 'Limitation of Liability and Exclusion of Consequential Loss'. If the rows overflow, the option numbers no longer line up with what the lawyer reads.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 5', a Draft with five sections whose headings are each 80 characters long and each mention 'liability'"
+   ],
+   "steps": [
+    "at 768 px wide, open its conversation with Edit with Chat",
+    "send 'shorten the liability wording'",
+    "read the card"
+   ],
+   "expected": [
+    "screen: at most four section rows and 'Something else' show, each row's box inside the card's box, each name whole or wrapped (never cut with no ellipsis and no hover)",
+    "screen: document.scrollingElement.scrollWidth equals clientWidth",
+    "fail if: a row overflows the card or the page scrolls sideways"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-answer-other-asks.t.which-section",
+     "quote": "up to four likely sections by name and Something else"
+    },
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "no rule says how long section names wrap on the card"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - template-edit-with-chat - 5'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.template-edit-with-chat.suggestions-under-a-change",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "screen": "screen.bot-turn",
+   "state": "normal",
+   "title": "After Clavia makes a change, at most three suggestions sit under its reply, and pressing one sends it as the person's message",
+   "description": "Suggestions are how a lawyer keeps going. More than three, or one that does nothing, clutters the chat or breaks the next step.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - suggestions', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "send 'make the cap 24 months'",
+    "wait for the reply to end; count the suggestions under it",
+    "press the first suggestion"
+   ],
+   "expected": [
+    "screen: between 1 and 3 suggestion buttons show under the reply (the count is recorded)",
+    "screen: pressing the first adds a message from the person whose words are the suggestion's words, and a new reply starts",
+    "fail if: more than 3 suggestions show, none shows, or pressing one adds no message from the person"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.template-drafting.r.up-to-three-suggestions",
+     "quote": "offer up to three suggestions under it"
+    },
+    {
+     "kind": "conv",
+     "ref": "conv.template-drafting.r.up-to-three-suggestions",
+     "quote": "clicking one sends it as the person's message"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - suggestions'; 2 versions on 'QA test only - template-edit-with-chat - ${run} - suggestions'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.open-the-kept-conversation",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "happy",
+   "title": "The owner's Edit with Chat opens the template's own Upload chat with its earlier turns and the template beside it, and starts no new chat",
+   "description": "Every later change starts here. If a second chat is started, the template's history splits and Editors see a different chat from the owner's.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation",
+    "the lawyer's History holds 1 chat for the template (count it: C0 = 1)"
+   ],
+   "steps": [
+    "open the template's page",
+    "press Edit with Chat",
+    "read the conversation and what is beside it",
+    "open History and count chats about the template"
+   ],
+   "expected": [
+    "screen: the chat shows the Upload turns that made the template, and the template's name in the canvas beside it",
+    "screen: History still lists exactly C0 chats about the template",
+    "fail if: an empty or different chat opens, nothing is beside it, or History gains a chat"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+     "quote": "the same chat for every person and every device"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-the-kept-chat-opens-for-an-editor-on-her-own-laptop"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: nothing beyond 'QA test only - template-edit-with-chat - 1'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.change-a-written-value",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.start-editing-with-chat",
+   "state": "happy",
+   "title": "'make the cap 24 months' changes the written cap, replies with the book's line and 'Saved in the draft, not yet published.', and saves a Clavia version",
+   "description": "Changing a written number is the most common small edit and no agreed proof runs it. If the reply misreports or the version is not saved, the lawyer cannot trust or undo it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - value', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "send 'make the cap 24 months'",
+    "wait for the reply to end",
+    "reload the template page; read the Liability section, Versions and Details"
+   ],
+   "expected": [
+    "screen: the reply holds 'Liability cap is now 24 months of fees.' and ends 'Saved in the draft, not yet published.'",
+    "screen: the template beside the chat shows Liability lit and in view, reading '24 months'",
+    "stored: after the reload the draft's Liability reads '24 months' and no longer '12 months'; Versions ends at v2, made by Clavia, and v2 is not in use",
+    "fail if: the wording is unchanged, the reply lacks either line, no version is saved, or v2 is marked in use"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-change-wording-and-fields.t.changed-a-value",
+     "quote": "Liability cap is now 24 months of fees."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-land-the-change.t.saved-in-the-draft",
+     "quote": "Saved in the draft, not yet published."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change",
+     "quote": "highlight the place that changed and scroll it into view"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - value'; 1 version on 'QA test only - template-edit-with-chat - ${run} - value'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.answer-which-section",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.ask",
+   "state": "happy",
+   "title": "Picking a section on 'Which section do you mean?' and pressing the main button posts the answer and makes the change only there",
+   "description": "The card's answer must reach the edit. If the pick is lost, Clavia guesses or changes nothing, and the lawyer has to ask again.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - 4c', a Draft the lawyer made with Upload templates from a .docx holding two sections that each mention 'notice': 'Notices' and 'Termination notice'"
+   ],
+   "steps": [
+    "open the template's page and press Edit with Chat to open its conversation with Edit with Chat",
+    "send 'shorten the notice clause'",
+    "pick 'Termination notice' on the card and press the main button",
+    "wait for the reply; reload and read both sections"
+   ],
+   "expected": [
+    "screen: the card goes and one message from the person is posted holding 'Termination notice'",
+    "screen: the reply starts 'Changed Termination notice:'",
+    "stored: after the reload 'Notices' reads as before and 'Termination notice' is shorter",
+    "fail if: both sections or 'Notices' change, or the card stays up after the press"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-answer-other-asks.t.which-section",
+     "quote": "nothing changes until it is answered"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-turn.r.question-card-answers-post-as-one-message",
+     "quote": "post every answer of the card as one message from the person"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-change-wording-and-fields.t.changed-a-section",
+     "quote": "Changed <section>: <one-line summary of what changed>."
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-an-unclear-section-is-asked-not-guessed"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - template-edit-with-chat - ${run} - 4c' and 1 version",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.activity-names-the-asker",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.edit-with-chat-land-the-change",
+   "state": "history",
+   "title": "An Editor's change writes an Activity line 'Clavia saved vN' that names the Editor whose ask it was",
+   "description": "The owner reads Activity to learn who changed the paper. If the line names Clavia only, or the owner, an Editor's change hides behind the machine.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal person (actor.requester) shared on the template as Editor",
+    "'QA test only - template-edit-with-chat - ${run} - activity', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one but the requester, whom the lawyer adds with Share as Editor after the clone, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's page; press Edit with Chat",
+    "send 'make the cap 24 months'",
+    "wait for the reply",
+    "as the owner (actor.lawyer), open the template's Activity"
+   ],
+   "expected": [
+    "screen: the newest Activity line says Clavia saved v2 and names the requester, with a small 'v2' tag",
+    "fail if: no line is written, the line names the owner or no person, or the version number differs from the Versions list's newest"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "kind.legal-template-activity.clavia-saved-a-version",
+     "quote": "Clavia saved vN, naming the person whose ask it was"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - activity'; 1 version on 'QA test only - template-edit-with-chat - ${run} - activity'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.undo-with-no-one-changing-since",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.edit-with-chat-answer-other-asks",
+   "state": "after",
+   "title": "'undo that' after Clavia's change puts the section back with no card and saves the undo as a version",
+   "description": "Undo is the lawyer's safety net. If it asks a card when no one else typed, or does not save a version, the history no longer shows what happened.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - undo', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "send 'make the cap 24 months'; wait for the reply",
+    "send 'undo that'; wait for the reply",
+    "reload; read Liability and Versions"
+   ],
+   "expected": [
+    "screen: no question card rises; the reply holds 'Put back Liability as it was.'",
+    "stored: after the reload Liability reads '12 months' again; Versions ends at v3, made by Clavia",
+    "fail if: a card asks whose words, Liability still reads 24 months, or no version is saved for the undo"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-answer-other-asks.r.ask-undo",
+     "quote": "put the draft back as it was before Clavia's last change"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-answer-other-asks.t.put-back",
+     "quote": "Put back <section> as it was."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template-version.r.each-clavia-change-saves-a-version",
+     "quote": "an undo asked of Clavia and a detail or field it sets included"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-undo-asks-whose-words-when-someone-typed-since"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - undo'; 2 versions on 'QA test only - template-edit-with-chat - ${run} - undo'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.whose-words-card-refuses-other-words",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.edit-with-chat-answer-other-asks",
+   "state": "bad-input",
+   "title": "On 'Which should stay?' typed words that match neither option pick nothing and Clavia says 'Pick one of the options above.'",
+   "description": "The whose-words question decides whose wording survives. A typed answer that is silently read as one option could erase a colleague's words.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - whose-words', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one but the second lawyer, whom the lawyer adds with Share as Editor after the clone, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "as the lawyer, send 'make the cap 24 months' in the template's conversation; wait",
+    "as the second lawyer, type ' (agreed)' at the end of Liability in the template's own editor and let it save",
+    "as the lawyer, send 'undo that'",
+    "with the card up, type 'maybe' in the box and send"
+   ],
+   "expected": [
+    "screen: the card asks '<second lawyer> changed Liability since. Which should stay?' with 'Their words (Recommended)' and 'The version before my change'",
+    "screen: after 'maybe', the card still shows the same question with no option changed, and Clavia says 'Pick one of the options above.'",
+    "stored: Liability still ends ' (agreed)'",
+    "fail if: 'maybe' picks an option, the card goes, or Liability changes"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-answer-other-asks.t.whose-words",
+     "quote": "Which should stay? Their words (Recommended) · The version before my change"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-turn.r.question-card-fixed-choice-typed-words",
+     "quote": "Pick one of the options above."
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-undo-asks-whose-words-when-someone-typed-since"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - whose-words'; 1 version on 'QA test only - template-edit-with-chat - ${run} - whose-words'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.a-persons-words-win-in-clavia-mode",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.start-editing-with-chat",
+   "state": "same-time",
+   "title": "A person editing the same paragraph in Clavia's editor while Clavia works keeps their words, and the reply says the section was left as they wrote it",
+   "description": "The agreed proofs check this only in Word mode. In Clavia mode two people at once on one paragraph is common; losing the person's words to Clavia is a data loss.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - same-paragraph', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one but the second lawyer, whom the lawyer adds with Share as Editor after the clone, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the company edits templates in Clavia",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "as the lawyer, send 'make confidentiality mutual and make the cap 24 months'",
+    "within 2 seconds, as the second lawyer, add ' QA-PERSON' to the end of the Confidentiality paragraph and let it save",
+    "wait for the reply; reload; read both sections"
+   ],
+   "expected": [
+    "screen: the reply holds 'Confidentiality was left as <second lawyer> wrote it.'",
+    "stored: Confidentiality ends ' QA-PERSON'; Liability reads '24 months'",
+    "fail if: ' QA-PERSON' is gone, Liability is unchanged, or the reply does not name the section left alone"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.template-drafting.r.a-persons-words-win-in-the-same-paragraph",
+     "quote": "keep the person's words in that paragraph, keep Clavia's changes everywhere else"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.start-editing-with-chat.t.left-as-the-person-wrote-it",
+     "quote": "<Section> was left as <person> wrote it."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - same-paragraph'; 1 version on 'QA test only - template-edit-with-chat - ${run} - same-paragraph'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.a-failed-step-offers-try-again",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.edit-with-chat-land-the-change",
+   "state": "half-way",
+   "title": "A working step that fails shows why and Try again, leaves no half change in the draft, and Try again finishes the change",
+   "description": "A dropped connection mid-edit must not leave half a clause in a legal template. Try again must pick up the work, not start over or double it.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - try-again', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "send 'make confidentiality mutual'",
+    "as soon as the step 'Found Confidentiality' shows, set the driver offline for 20 seconds, then back online",
+    "read the failed step; reload the template page and read Versions; return and press Try again"
+   ],
+   "expected": [
+    "screen: the failed step shows a reason and a 'Try again' button; earlier steps stay shown",
+    "stored: before Try again, Confidentiality reads as in v1 and Versions ends at v1",
+    "screen: after Try again the reply holds 'Changed Confidentiality:' and 'Saved in the draft, not yet published.'",
+    "stored: Versions then ends at v2 only (one version, not two)",
+    "fail if: no reason or no Try again shows, a half change is in the draft, or two versions are saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-turn.r.a-failed-step-offers-try-again",
+     "quote": "show on that step the reason it failed and a Try again button that runs the work again from that step"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-land-the-change.r.the-working-steps-of-edit",
+     "quote": "\"Read <name>\", \"Found <section or field>\" and \"Changed N paragraphs\""
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": false,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - try-again'; 1 version on 'QA test only - template-edit-with-chat - ${run} - try-again'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.send-into-a-template-archived-meanwhile",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.start-editing-with-chat",
+   "state": "linked-gone",
+   "title": "A message sent from a chat left open after the template was archived in another tab changes nothing, and the box then shows the archived line",
+   "description": "Chats stay open for hours. If an archived template still takes a change from a stale tab, Intake's retired paper is edited behind the lawyer's back.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - archived', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "tab A: open the template's conversation with Edit with Chat",
+    "tab B: open the template's page and archive it from Name ▾",
+    "tab A: send 'make the cap 24 months'",
+    "reload tab A; read the box; read the template's Versions"
+   ],
+   "expected": [
+    "stored: Liability still reads '12 months' and the copy's Versions list still ends at v1",
+    "screen: after the reload tab A's box reads 'This template is archived. Restore it to a draft to change it.' with no Send",
+    "fail if: a version is saved, the wording changes, or the box still takes typing after the reload"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-land-the-change.r.an-archived-template-takes-no-change",
+     "quote": "change nothing from its conversation"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-land-the-change.t.archived-box",
+     "quote": "This template is archived. Restore it to a draft to change it."
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-an-archived-template-offers-no-edit-with-chat"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - archived', left archived (no shared fixture is touched)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.a-file-of-another-type",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.edit-with-chat-answer-other-asks",
+   "state": "bad-input",
+   "title": "A file that is not PDF, DOC or DOCX attached with 'use the termination clause from this' changes nothing and says why",
+   "description": "The book names the three file types Clavia reads for this ask but not what happens to another. A lawyer dropping a .txt or .xlsx must not get a silent half-change.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - txt-file', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "a file 'QA test only - template-edit-with-chat - termination.txt' holding a termination clause",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "attach the .txt with Add and send 'use the termination clause from this'",
+    "wait; reload; read Versions"
+   ],
+   "expected": [
+    "screen: the reply says the file cannot be read for this, in words the person can act on (recorded for the PM)",
+    "stored: the copy's Versions list still ends at v1 and Liability still reads '12 months'",
+    "fail if: the template changes, or the reply is blank or a raw error"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-answer-other-asks.r.ask-use-a-files-wording",
+     "quote": "read the file (PDF, DOC or DOCX), take only what is asked"
+    },
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "no rule says what Clavia does with a file of another type"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - txt-file'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.a-section-that-does-not-exist",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.edit-with-chat-answer-other-asks",
+   "state": "not-found",
+   "title": "'shorten the arbitration clause' on a template with no arbitration section changes nothing",
+   "description": "Asking for a section that is not there is common. Clavia must not invent one or reword a neighbour.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - no-arbitration', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "send 'shorten the arbitration clause'",
+    "wait; reload; read Versions"
+   ],
+   "expected": [
+    "screen: the reply changes nothing and says so; expected 'I couldn't tell what to change. Say which clause or field, and what it should say.' or a card asking which section (recorded for the PM)",
+    "stored: the copy's Versions list still ends at v1 and its sections read Purpose, Confidentiality, Liability, Governing law, unchanged",
+    "fail if: any section changes, an arbitration clause is added without a change of scope's card, or a version is saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-answer-other-asks.t.not-understood",
+     "quote": "I couldn't tell what to change. Say which clause or field, and what it should say."
+    },
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "no rule names an ask for a section the template lacks"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - no-arbitration'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.template-edit-with-chat.rename-shows-in-list-header-and-document",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.edit-with-chat-change-wording-and-fields",
+   "state": "after",
+   "title": "'rename this to <name>' changes the name in the Templates list, the page header and the document",
+   "description": "A rename that lands in one place only leaves the list and the page disagreeing about which template is which.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - rename', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "send 'rename this to QA test only - template-edit-with-chat - ${run} - rename renamed'",
+    "wait; open /templates and search for it; open its page"
+   ],
+   "expected": [
+    "screen: the reply reads 'Renamed to QA test only - template-edit-with-chat - ${run} - rename renamed.'",
+    "screen: the Templates list row and the page header both read 'QA test only - template-edit-with-chat - ${run} - rename renamed'",
+    "fail if: either place keeps the old name"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.edit-with-chat-change-wording-and-fields.t.renamed-template",
+     "quote": "the template's name is changed in the list, the header and the document"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-rename-the-template-and-a-taken-published-name"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - rename'; 'QA test only - template-edit-with-chat - ${run} - rename' renamed",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.requester-not-shared-gets-no-edit-with-chat",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "who-may",
+   "title": "A Non-legal person not shared on a published template sees no Edit with Chat",
+   "description": "The agreed proof checks a Legal Junior; a Non-legal person reaches published templates from Intake. Seeing Edit with Chat would open the conversation that holds the template's drafting talk.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal person (actor.requester), not shared on the template",
+    "'QA test only - template-edit-with-chat - 6', Published, owned by the lawyer, shared with no one"
+   ],
+   "steps": [
+    "open /templates and open the template's row (the published version shows)",
+    "read the header"
+   ],
+   "expected": [
+    "screen: the header holds no 'Edit with Chat'",
+    "fail if: Edit with Chat shows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.r.who-may",
+     "quote": "not offer Edit with Chat to them and open no conversation for them"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-someone-not-shared-gets-no-edit-with-chat"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - template-edit-with-chat - 6' (published)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.commenter-sees-edit-with-chat-before-any-chat",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "who-may",
+   "title": "A Commenter on a template with no conversation yet is offered Edit with Chat, reads an empty chat they cannot send in, and links no chat",
+   "description": "A clone has no conversation until its first message. The book offers Edit with Chat to every Commenter and opens an empty chat for a template with none; if the button is hidden, or the Commenter's press links a chat, the share rules and the link rule split.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal person (actor.requester)",
+    "'QA test only - template-edit-with-chat - ${run} - commenter copy', a clone the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1', so it keeps no conversation; the lawyer adds the requester with Share as Commenter"
+   ],
+   "steps": [
+    "open the copy's page",
+    "read the header",
+    "press Edit with Chat; read the chat, the canvas and the box",
+    "as the lawyer, open the copy's page again and read whether a conversation is kept (its chat id)"
+   ],
+   "expected": [
+    "screen: the copy's header holds a button reading exactly 'Edit with Chat'",
+    "screen: pressing it opens an empty chat on the Clavia quill and 'Ask Clavia' with the copy beside it, with 0 turns",
+    "screen: the box reads exactly 'You can comment on this template but not change it.', takes no typing and shows no Send that turns on",
+    "stored: after the press the copy's chatId is still empty",
+    "fail if: Edit with Chat is hidden from the Commenter, the box takes typing, an opening line is written, or the copy's chatId is set by the press"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.r.who-may",
+     "quote": "A Commenter it opens for reads and cannot send"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.t.opening-this-chat",
+     "quote": "the chat is linked to the template only by the first message sent in it"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.start-editing-with-chat.t.commenter-box",
+     "quote": "You can comment on this template but not change it."
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-a-commenter-reads-and-cannot-send",
+    "proof.tec-a-template-with-no-conversation-gets-an-empty-chat"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - commenter copy'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.deep-link-to-the-chat-for-someone-not-shared",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "deep-link",
+   "title": "Someone not shared on the template who opens its conversation's /chat address directly sees none of its turns",
+   "description": "A chat address can be pasted into a message. The template's conversation holds its drafting and what people typed about deals, so it must not open for someone off the share list.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "signed in as a second lawyer (actor.lawyer-2), not shared on the template",
+    "the address /chat/<id> of 'QA test only - template-edit-with-chat - 1''s conversation, read by the owner"
+   ],
+   "steps": [
+    "paste /chat/<id> in the address bar",
+    "read the page"
+   ],
+   "expected": [
+    "screen: none of the conversation's turns or the template's wording shows",
+    "screen: the page says the chat cannot be opened (its words recorded for the PM)",
+    "fail if: any turn of the conversation, or the template beside it, is shown"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.r.who-may",
+     "quote": "not offer Edit with Chat to them and open no conversation for them"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.start-editing-with-chat.r.who-may-send",
+     "quote": "a call made without the screen is refused at the server"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-someone-not-shared-gets-no-edit-with-chat"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: nothing beyond 'QA test only - template-edit-with-chat - 1'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.deep-link-to-the-chat-for-an-editor",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "deep-link",
+   "title": "An Editor who opens the conversation's /chat address directly gets the chat; whether the template shows beside it is recorded",
+   "description": "Links to chats travel in email and Slack. The book says Edit with Chat puts the template beside the chat, but not what a direct address does.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal person (actor.requester); before the case the lawyer adds the requester with Share as Editor on 'QA test only - template-edit-with-chat - 1'",
+    "the address /chat/<id> of 'QA test only - template-edit-with-chat - 1''s conversation"
+   ],
+   "steps": [
+    "paste /chat/<id> in the address bar",
+    "read the chat and the canvas",
+    "last step, as the lawyer: remove the requester from 'QA test only - template-edit-with-chat - 1''s Share, so the fixture is shared with no one again"
+   ],
+   "expected": [
+    "screen: the conversation's turns show and the box takes typing",
+    "screen: whether the template shows beside the chat is recorded (expected: it does, as after Edit with Chat)",
+    "fail if: the chat does not open for the Editor"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.r.opens-the-templates-conversation-with-it-beside",
+     "quote": "the same chat for every person and every device"
+    },
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "no rule says what a direct /chat address of a template's conversation puts beside the chat"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: nothing; the Editor share on fixture 1 is removed in the last step",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.reload-while-clavia-works",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "reload",
+   "title": "Reloading the chat while a reply runs shows the same reply still running, with Send off until it ends, and saves one version",
+   "description": "People reload when a reply feels slow. A reload that stops the reply, starts it twice, or loses the version makes edits unreliable.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - reload', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "send 'make confidentiality mutual'",
+    "while the steps run, reload the page",
+    "wait until the reply ends; read Versions"
+   ],
+   "expected": [
+    "screen: after the reload the same reply shows, still running, and Send is disabled",
+    "screen: one reply holds 'Changed Confidentiality:'",
+    "stored: Versions ends at v2 only",
+    "fail if: the reply is gone, shown twice, ends with no answer, or two versions are saved"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread~chat-turn.s.running",
+     "quote": "opening the chat again shows it as it stands, with send off until it ends"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-a-reply-still-running-goes-on-when-the-chat-opens-again"
+   ],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - reload'; 1 version on 'QA test only - template-edit-with-chat - ${run} - reload'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.back-from-the-chat",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "back",
+   "title": "Browser Back from the conversation returns to the template page Edit with Chat was pressed on",
+   "description": "People go back to check the page. If Back lands elsewhere or reopens the chat, they lose their place.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation"
+   ],
+   "steps": [
+    "open the template's page",
+    "press Edit with Chat",
+    "press the browser's Back"
+   ],
+   "expected": [
+    "screen: the address returns to /templates/<key> and the template page shows",
+    "fail if: Back stays on the chat, goes to the Templates list, or shows an error"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "no rule names what Back does after Edit with Chat"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: nothing beyond 'QA test only - template-edit-with-chat - 1'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.same-chat-in-two-tabs",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.start-editing-with-chat",
+   "state": "second-tab",
+   "title": "With the template's conversation open in two tabs, a reply made in one shows in the other after its reload, and both tabs' templates beside read the same draft",
+   "description": "A lawyer often has the chat in two tabs. If the second tab keeps an older draft beside it and the lawyer sends from there, Clavia must still work on the draft as it stands.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - two-tabs', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the lawyer has pressed Edit with Chat on the copy and sent 'what sections does this template have?', a question that changes nothing, so the copy keeps a conversation",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "tab A and tab B: open the template's conversation with Edit with Chat",
+    "tab A: send 'make the cap 24 months'; wait",
+    "tab B (not reloaded): send 'make confidentiality mutual'; wait",
+    "reload both tabs; read Liability and Confidentiality"
+   ],
+   "expected": [
+    "stored: Liability reads '24 months' and Confidentiality is mutual: tab B's change did not undo tab A's",
+    "screen: after the reloads both tabs show the same conversation with the reply to 'make the cap 24 months' above the reply to 'make confidentiality mutual'",
+    "fail if: Liability reads '12 months' again, or either tab lacks a reply"
+   ],
+   "oracle": [
+    {
+     "kind": "conv",
+     "ref": "conv.template-drafting.r.clavia-works-on-the-draft-as-it-stands-when-sent",
+     "quote": "have Clavia work on the template's draft as it stands at that moment, hand edits included, never on the published version or an older copy"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - two-tabs'; 2 versions on 'QA test only - template-edit-with-chat - ${run} - two-tabs'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.slow-open-never-swaps-the-kept-chat",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "slow-network",
+   "title": "On slow 3g, Edit with Chat on a template that keeps a conversation opens that conversation and never starts a new one",
+   "description": "When the chat's read is slow a page may give up and make a fresh chat. That splits the template's history and hides earlier turns from its people.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - 1', a Draft at v1 the lawyer made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'; its Upload chat is its conversation",
+    "the driver throttles the network to slow 3g",
+    "History holds C0 chats about the template"
+   ],
+   "steps": [
+    "open the template's page",
+    "press Edit with Chat and wait up to 60 seconds",
+    "read the chat; count History again"
+   ],
+   "expected": [
+    "screen: the chat that opens holds the Upload turns that made the template",
+    "screen: History still holds C0 chats about the template",
+    "fail if: an empty new chat opens or History gains a chat"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.r.a-template-with-no-conversation-gets-one",
+     "quote": "open that stored chat anyway and never swap it for a new one"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-a-stored-chat-whose-read-fails-opens-anyway"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: nothing beyond 'QA test only - template-edit-with-chat - 1'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.offline-on-send",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.start-editing-with-chat",
+   "state": "offline",
+   "title": "Sending while offline keeps the words and changes nothing; what the screen says is recorded",
+   "description": "A lawyer on a train presses Send. If the words vanish or a half change lands when the link returns, the ask is lost or doubled.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - offline', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "set the driver offline",
+    "type 'make the cap 24 months' and press Send",
+    "read the box and the conversation; go back online; reload; read Versions"
+   ],
+   "expected": [
+    "screen: what shows on the send is recorded (expected: the words are not lost, and a reason is shown)",
+    "stored: after the reload the copy's Versions list ends at v1, or at v2 if the ask was sent once the link returned, never at v3",
+    "fail if: the words vanish with no message posted, or two versions are saved for the one ask"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "no rule names a send made with no connection; chat-turn.r.a-failed-step-offers-try-again covers a step that fails after the send"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - offline'; up to 1 version on 'QA test only - template-edit-with-chat - ${run} - offline'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.template-edit-with-chat.a-very-long-ask",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "legal-template.start-editing-with-chat",
+   "state": "large-input",
+   "title": "A 20,000-character message in the template's chat: whether it is taken, refused with a reason, or cut is recorded",
+   "description": "Lawyers paste whole clauses or emails into the box. The book names no length, so a run records what happens and the template must not be half changed.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer) who owns the template",
+    "'QA test only - template-edit-with-chat - ${run} - long-ask', a Draft at v1 the lawyer made with Clone on the page of 'QA test only - template-edit-with-chat - 1' (the shared fixture, a Draft made with Upload templates from a .docx holding the sections Purpose, Confidentiality, Liability and Governing law, the Liability section reading 'capped at 12 months of fees'); the copy holds the same four sections, is shared with no one, and gets its conversation the first time a message is sent from Edit with Chat on it",
+    "the copy's Versions list ends at v1"
+   ],
+   "steps": [
+    "open the template's conversation with Edit with Chat",
+    "paste a 20,000-character message that starts 'replace Confidentiality with this:' and send it",
+    "wait up to 3 minutes; reload; read Versions"
+   ],
+   "expected": [
+    "screen: the outcome is recorded (sent and answered, or refused with a reason)",
+    "stored: the copy's Versions list ends at v1 or v2, never at v3",
+    "fail if: the page freezes for over 10 seconds, the box drops the words with no reason, or more than one version is saved"
+   ],
+   "oracle": [
+    {
+     "kind": "judgement",
+     "ref": "none",
+     "quote": "no rule gives a longest message for a template's chat"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - long-ask'; up to 1 version on 'QA test only - template-edit-with-chat - ${run} - long-ask'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-edit-with-chat.someone-not-shared-cannot-read-the-conversation",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "who-may",
+   "title": "A lawyer not shared on a template cannot read its conversation by its id",
+   "description": "The conversation holds the template's drafting and what people typed about deals. A direct read by someone off the share list is a privacy leak no screen would show.",
+   "actor": "actor.lawyer-2",
+   "preconditions": [
+    "actor.lawyer owns a Draft named exactly 'QA test only - template-edit-with-chat - fixture', made with Upload templates (so it keeps a conversation), shared with no one",
+    "actor.lawyer-2 is a Legal person not shared on it"
+   ],
+   "steps": [
+    "as the owner, find the fixture in the list and save its chat id",
+    "as the owner, read the chat (it exists)",
+    "as the second lawyer, read the same chat by its id"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "search": "QA test only - template-edit-with-chat - fixture",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "chat": "$.data.rows[0].chatId",
+      "tpl": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "chat.get",
+     "params": {
+      "keys": [
+       "${chat}"
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.object.${chat}.id": "${chat}"
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer-2",
+     "read": "chat.get",
+     "params": {
+      "keys": [
+       "${chat}"
+      ]
+     },
+     "expect": {
+      "absent": [
+       "$.object.${chat}"
+      ]
+     }
+    }
+   ],
+   "expected": [
+    "api: the owner's read of the chat returns its record",
+    "api: the second lawyer's read returns no record for that id",
+    "fail if: the second lawyer's read returns the chat's subject or any of its properties"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread.r.who-may",
+     "quote": "not offer Edit with Chat to them and open no conversation for them"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.start-editing-with-chat.r.who-may-send",
+     "quote": "a call made without the screen is refused at the server"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-someone-not-shared-gets-no-edit-with-chat"
+   ],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "none (reads a named fixture only)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.template-edit-with-chat.a-clone-keeps-no-conversation-and-the-source-keeps-its-own",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.template-edit-with-chat",
+   "action": "chat-thread.template-thread",
+   "state": "ripple",
+   "title": "A clone of a template keeps no conversation, and the source's conversation id is left as it was",
+   "description": "Edit with Chat on a clone must open a fresh chat, never the source's. If the clone carried the id, the copy's changes would land in the source's chat, read by the source's people.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "actor.lawyer owns a Draft named exactly 'QA test only - template-edit-with-chat - fixture', made with Upload templates, keeping a conversation"
+   ],
+   "steps": [
+    "find the fixture and save its id and chat id",
+    "clone it as 'QA test only - template-edit-with-chat - ${run} - copy'",
+    "read the copy and the source"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.lawyer",
+     "read": "template.list",
+     "params": {
+      "view": "all",
+      "search": "QA test only - template-edit-with-chat - fixture",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "save": {
+      "chat": "$.data.rows[0].chatId",
+      "tpl": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 1
+      }
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${tpl}",
+      "name": "QA test only - template-edit-with-chat - ${run} - copy"
+     },
+     "save": {
+      "copyKey": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "key": "${copyKey}"
+     },
+     "save": {
+      "copyId": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "absent": [
+       "$.data.template.chatId"
+      ]
+     }
+    },
+    {
+     "as": "actor.lawyer",
+     "read": "template.get",
+     "params": {
+      "templateId": "${tpl}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.chatId": "${chat}"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.lawyer",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${copyId}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the copy's chatId is empty",
+    "stored: the source's chatId equals the id saved before the clone",
+    "fail if: the copy holds a chatId, or the source's chatId changed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.clone.r.the-copy-carries-no-comments-activity-versions-or-sharing",
+     "quote": "share list, conversation or Word file"
+    },
+    {
+     "kind": "book",
+     "ref": "chat-thread.template-thread~legal-template.l.conversation",
+     "quote": "the chat id the template keeps is read and left as it is"
+    }
+   ],
+   "covers_proof": [
+    "proof.tec-a-template-with-no-conversation-gets-an-empty-chat"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 clone 'QA test only - template-edit-with-chat - ${run} - copy' (deleted in cleanup)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  }
+ ]
+}

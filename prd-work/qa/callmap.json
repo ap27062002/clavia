@@ -1,6 +1,6 @@
 {
- "made_at": "2026-11-30T14:01:50Z",
- "commit": "5067542c3",
+ "made_at": "2026-11-30T15:16:38Z",
+ "commit": "1882a2dd5",
  "made_by": "qa_callmap.py",
  "transport": {
   "path": "/api/workflow/execute/node",
@@ -41,7 +41,7 @@
    "raw": "params merge into the JSON body; {name} in the path is filled from params"
   }
  },
- "count": 204,
+ "count": 229,
  "by_area": {
   "chat": 12,
   "chat-comment": 3,
@@ -75,13 +75,16 @@
   "sharepoint": 3,
   "signing": 7,
   "skill": 4,
+  "template": 16,
+  "template-doc": 2,
+  "template-field": 7,
   "user": 4,
   "word": 6,
   "word-ask-config": 1,
   "word-comment": 1,
   "workspace": 8
  },
- "with_book_action": 68,
+ "with_book_action": 87,
  "entries": {
   "chat-comment.add": {
    "kind": "automation",
@@ -12360,6 +12363,2013 @@
    ],
    "book_feature": "feat.settings-app"
   },
+  "template-doc.read": {
+   "kind": "data-source",
+   "rw": "read",
+   "binding": "LEGAL_TEMPLATE_DOC",
+   "object": null,
+   "fixed": {
+    "method": "GET"
+   },
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "means": "/api/doc/<artifactId> or /api/doc/<artifactId>/outline; artifactId is template.get's template.artifactId. The client refuses any path not matching ^/api/doc/[A-Za-z0-9_-]+(/(outline|ops))?$"
+    }
+   },
+   "answer": "response {ok, body, status, error}; the wrapper returns body (doc: {revision, blocks[{id, type, level, md, hash}]}; outline: {revision, blocks[{id, hash}]})",
+   "refusal": "response.ok !== true throws: status 423 -> word-mode (words mention Word) or read-only; 401/403 -> not-allowed; 404 -> not-found; else failed. Words: response.error, else 'The template wording service answered <status>.' or 'The template wording service did not answer.'",
+   "who_may_code": "server (not gated in the client beyond the page's seeDraft)",
+   "wrapper": "callDoc (readWording via documentHost/web/read.ts readWebDoc; refreshGuards)",
+   "file": "app/src/clavia/templates/api/editorDoc.ts",
+   "notes": "Answer shape is {ok, body, status, error}, not {ok, code, error, data}. readWebDoc sends both GETs.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23130fcbed3d16f6e316",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847da101da58106e01ba",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23130fcbed3d16f6e316",
+   "automation_id": "6b0c847da101da58106e01ba",
+   "overridable": [
+    "method",
+    "path",
+    "body"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editorDoc.ts"
+   ]
+  },
+  "template-doc.write": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_DOC",
+   "object": null,
+   "fixed": {
+    "method": "POST"
+   },
+   "params": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "means": "/api/doc/<artifactId>/ops"
+    },
+    "body": {
+     "type": "object",
+     "required": true,
+     "means": "{readRevision, ops:[{op:'replace', target:{kind:'blocks', ids}, with:{kind:'markdown', content}, ifRev, ifHash} | {op:'delete', target:{kind:'blocks', ids}, ifRev, ifHash} | {op:'insert', at:'end', with:{kind:'markdown', content}, ifRev}]}"
+    }
+   },
+   "answer": "response {ok, body, status, error}; body.results[i] {ok:true, ...ids written} or {refused:'<reason>'}",
+   "refusal": "as template-doc.read. A refused op inside body.results (a clash, a gone block) reads the wording again and throws failed with clash:true; any other refused op throws 'The wording was not saved: the service refused it (<reason>).'",
+   "who_may_code": "server; page gate rights.editContent and not readOnly, not wordMode, not archived",
+   "wrapper": "callDoc via writeBlock / writeBlockById / writeBlockAfter / writeAllBlocks",
+   "file": "app/src/clavia/templates/api/editorDoc.ts",
+   "notes": "The draft's wording: typing in a paragraph, Enter, and the whole-draft replace. Writes are queued per template.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23130fcbed3d16f6e316",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847da101da58106e01ba",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23130fcbed3d16f6e316",
+   "automation_id": "6b0c847da101da58106e01ba",
+   "overridable": [
+    "method",
+    "path",
+    "body"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editorDoc.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.update",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template-field.add": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "field-add"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "means": "the field's name, trimmed; empty refused before any call"
+    },
+    "example": {
+     "type": "string",
+     "required": false,
+     "means": "the field's example; sent only when non-empty"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {key, name, existed}; the server makes the key; existed:true when a field already has that name",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks; page gate rights.editContent and not readOnly, not wordMode, not archived",
+   "wrapper": "addField -> addFieldOnServer",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "After the call the page writes {{key}} into the paragraph through template-doc.write (one retry unless a clash). If that write fails the field stays made and the refusal says it was added but not placed.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template-field.add",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template-field.delete": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "field-delete"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "key": {
+     "type": "string",
+     "required": true,
+     "means": "the field's key; a key not on the page row is refused before any call"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {fieldDeleted?, undo} (undo is kept for template-field.delete-undo)",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks; page gate as template-field.add",
+   "wrapper": "deleteField -> deleteFieldOnServer",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "The server turns each placeholder into the field's name; the page then reads the wording again (template-doc.read). No dialog; the screen offers Undo.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template-field.delete",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template-field.delete-placeholder": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "placeholder-delete"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "key": {
+     "type": "string",
+     "required": true,
+     "means": "the field's key"
+    },
+    "blockId": {
+     "type": "string",
+     "required": true,
+     "means": "the doc's own block id of the paragraph (docPlaceOf), not the page's id"
+    },
+    "nth": {
+     "type": "number",
+     "required": true,
+     "means": "which of that field's placeholders in the block's markdown, from 0 (docPlaceOf matches the shown occurrence to the markdown's count)"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {fieldDeleted, undo}; fieldDeleted:true when this was the field's last placeholder",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks; page gate as template-field.add",
+   "wrapper": "deletePlaceholder -> deletePlaceholderOnServer",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "Reads the wording again after (template-doc.read).",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template-field.delete-placeholder",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template-field.delete-placeholder-undo": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "placeholder-delete-undo"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "undo": {
+     "type": "object",
+     "required": true,
+     "means": "data.undo from template-field.delete-placeholder, sent back exactly as answered"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {restored? (number), field?}",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks",
+   "wrapper": "undoFieldChange",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "Undo on 'Placeholder deleted' / 'Placeholder and its field deleted'.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template-field.delete-placeholder",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template-field.delete-undo": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "field-delete-undo"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "undo": {
+     "type": "object",
+     "required": true,
+     "means": "data.undo from template-field.delete, sent back exactly as answered"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {restored? (number), field?{key,name,example,from}}",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks",
+   "wrapper": "undoFieldChange",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "Undo on 'Field deleted'. With no server undo the screen says 'This can no longer be undone.' before any call. Reads the wording again after.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template-field.delete",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template-field.rename": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "field-rename"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "key": {
+     "type": "string",
+     "required": true,
+     "means": "the field's key (never changes)"
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "means": "the new name, newlines collapsed and trimmed; empty refused before any call, the same name sends nothing"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data; data is not read",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks; page gate as template-field.add",
+   "wrapper": "renameField -> renameFieldOnServer",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "A name another field has answers conflict, shown as name-taken.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template-field.rename",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template-field.set-example": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "field-example"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "key": {
+     "type": "string",
+     "required": true,
+     "means": "the field's key"
+    },
+    "example": {
+     "type": "string",
+     "required": true,
+     "means": "the example, trimmed; an empty one clears it"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {key, example} or {same:true} when nothing changed; not_found for a gone field",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks every write",
+   "wrapper": "setFieldExample -> setFieldExampleOnServer",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "No page control sends it: the code says the book names no action that edits an example after Clavia set it (legal-template-field.f.example). Kept for Clavia's own flows. Writes no Activity line.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ]
+  },
+  "template.archive": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "object": null,
+   "fixed": {
+    "op": "archive"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {undo} (an object kept for template.archive-undo; none means the message offers no Undo)",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server; row gate rights.manage and status not archived",
+   "wrapper": "archiveTemplate",
+   "file": "app/src/clavia/templates/api/list.ts",
+   "notes": "No dialog. The server writes the 'archived' Activity line about 12 s on unless Undo came first.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e313",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c848091f33f70ab72bdf1",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e313",
+   "automation_id": "6b0c848091f33f70ab72bdf1",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "name",
+    "undo",
+    "blockId",
+    "by",
+    "at",
+    "tag",
+    "userId",
+    "role"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/list.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.archive",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer"
+   ],
+   "book_feature": "feat.templates-library"
+  },
+  "template.archive-undo": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "object": null,
+   "fixed": {
+    "op": "archive-undo"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "undo": {
+     "type": "object",
+     "required": true,
+     "means": "data.undo of template.archive, sent back unchanged"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {status}",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server",
+   "wrapper": "undoArchive",
+   "file": "app/src/clavia/templates/api/list.ts",
+   "notes": "Undo message stays 10 s (UNDO_MS). The server logs nothing.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e313",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c848091f33f70ab72bdf1",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e313",
+   "automation_id": "6b0c848091f33f70ab72bdf1",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "name",
+    "undo",
+    "blockId",
+    "by",
+    "at",
+    "tag",
+    "userId",
+    "role"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/list.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.archive",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer"
+   ],
+   "book_feature": "feat.templates-library"
+  },
+  "template.clone": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "object": null,
+   "fixed": {
+    "op": "clone"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "means": "the copy's name, trimmed; the dialog starts it as '<name> (copy)', '(copy 2)'...; empty refused before any call"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {key, name, artifactId}; the screen opens the copy by key",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server; row gate rights.clone",
+   "wrapper": "cloneTemplate",
+   "file": "app/src/clavia/templates/api/list.ts",
+   "notes": "New Draft at v1 owned by the cloner; the owner copies the draft, anyone else the last published version. An ok answer with no data reads as an empty answer, never a failure.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e313",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c848091f33f70ab72bdf1",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e313",
+   "automation_id": "6b0c848091f33f70ab72bdf1",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "name",
+    "undo",
+    "blockId",
+    "by",
+    "at",
+    "tag",
+    "userId",
+    "role"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/list.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.clone",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer"
+   ],
+   "book_feature": "feat.templates-list"
+  },
+  "template.delete": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "object": null,
+   "fixed": {
+    "op": "delete"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data; data is not read",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server; row gate rights.manage",
+   "wrapper": "deleteTemplate",
+   "file": "app/src/clavia/templates/api/list.ts",
+   "notes": "After the dialog. Cached page reads are dropped (templateRemoved). The server erases about 15 s on, retries, and after 3 failed erases brings the template back with an Activity line.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e313",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c848091f33f70ab72bdf1",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e313",
+   "automation_id": "6b0c848091f33f70ab72bdf1",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "name",
+    "undo",
+    "blockId",
+    "by",
+    "at",
+    "tag",
+    "userId",
+    "role"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/list.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.delete",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer"
+   ],
+   "book_feature": "feat.templates-library"
+  },
+  "template.delete-undo": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "object": null,
+   "fixed": {
+    "op": "delete-undo"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {restored?}; restored 0/false means it could not come back (shown as 'This template can no longer be brought back.'); no restored key means it landed",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server",
+   "wrapper": "undoDelete",
+   "file": "app/src/clavia/templates/api/list.ts",
+   "notes": "Undo while the delete message shows (10 s).",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e313",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c848091f33f70ab72bdf1",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e313",
+   "automation_id": "6b0c848091f33f70ab72bdf1",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "name",
+    "undo",
+    "blockId",
+    "by",
+    "at",
+    "tag",
+    "userId",
+    "role"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/list.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.delete",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer"
+   ],
+   "book_feature": "feat.templates-library"
+  },
+  "template.download": {
+   "kind": "data-source",
+   "rw": "read",
+   "binding": "LEGAL_TEMPLATE_WORD",
+   "object": null,
+   "fixed": {
+    "op": "download"
+   },
+   "params": {
+    "key": {
+     "type": "string",
+     "required": true,
+     "means": "the template's key (a list row's key, or the page row's serverKey); templateId is not sent"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {fileName, file, layout ('upload'|'plain'), which ('draft'|'published'), version, why}; the wrapper then sends data.file to POST /api/file/signed-url for the bytes",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server; every row and page offers it (rowMay.download, rightsSay download = true)",
+   "wrapper": "downloadTemplate -> downloadFromServer",
+   "file": "app/src/clavia/templates/api/word.ts",
+   "notes": "No data.file throws failed with data.why or 'The Word file could not be made. Try again.'. A not-found refusal drops the cached reads. The owner, Legal Admins and Editors get the draft, others the published version. The data source lives on QA only (findings F-2026-11-30-380972). Writes nothing.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d3b48540b9323ab6b8cd1",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10325
+     },
+     "inputs": {
+      "automationId": "6b0d33549e14ed1e16ff2c32",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d3b48540b9323ab6b8cd1",
+   "automation_id": "6b0d33549e14ed1e16ff2c32",
+   "overridable": [
+    "op",
+    "templateId",
+    "key"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/word.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.download",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-word-and-download"
+  },
+  "template.get": {
+   "kind": "data-source",
+   "rw": "read",
+   "binding": "LEGAL_TEMPLATE_READ",
+   "object": null,
+   "fixed": {
+    "op": "get"
+   },
+   "params": {
+    "key": {
+     "type": "string",
+     "required": false,
+     "means": "the template's key from the page address (/templates/<key>); the page sends key"
+    },
+    "templateId": {
+     "type": "string",
+     "required": false,
+     "means": "the record id; lookAgain sends templateId instead of key. Send one of key or templateId"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {template{id, key, name, publishedName, status, version, latestVersion, publishedVersion, owner, type, language, jurisdiction, placeholderStyle, description, fields[{key,name,example,from,places}], artifactId, chatId, clonedFrom, lastUpdated, createdOn, rev, revision}, rights{owner, admin, legal, role, seeDraft, change, editContent, manage, comment, readOnly, wordMode, clone, share, publish}, mode, hasUnpublishedChanges, waitingSuggestions, legacy, publish{nothing, next, makesNew, firstTime}, published?{n, blocks[{id,t,v}], fields, details} for a published-only viewer}",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "the server answers rights; the page's controls follow them (pageRead.ts rightsSay)",
+   "wrapper": "useTemplatePage; lookAgain readGet",
+   "file": "app/src/clavia/templates/page/pageRead.ts",
+   "notes": "A not-found or not-allowed refusal drops the cached row: the page shows gone / no-access. lookAgain (page/publish/lookAgain.ts) sends {op:'get', templateId} every 1 s for up to 30 s after a Publish whose answer was lost, until status is published and publishedVersion is the number. The draft's wording is not in this answer: it is read from template.artifactId through template-doc.read.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23110fcbed3d16f6e26d",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0558",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23110fcbed3d16f6e26d",
+   "automation_id": "6b0c847ea101da58106e0558",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "draft",
+    "view",
+    "filters",
+    "search",
+    "sort",
+    "groupBy",
+    "offset",
+    "limit"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/publish.ts",
+    "app/src/clavia/templates/list/listRead.ts",
+    "app/src/clavia/templates/page/pageRead.ts",
+    "app/src/clavia/templates/page/publish/lookAgain.ts"
+   ]
+  },
+  "template.list": {
+   "kind": "data-source",
+   "rw": "read",
+   "binding": "LEGAL_TEMPLATE_READ",
+   "object": null,
+   "fixed": {
+    "op": "list"
+   },
+   "params": {
+    "view": {
+     "type": "string",
+     "required": true,
+     "means": "all | draft | published | archived (the list's status view)"
+    },
+    "search": {
+     "type": "string",
+     "required": false,
+     "means": "trimmed search words; left out when blank"
+    },
+    "filters": {
+     "type": "object",
+     "required": false,
+     "means": "{type?:[], owner?:[user ids], language?:[], jurisdiction?:[], lastUpdated?:{from,to} epoch ms}; ticks in one filter OR, filters AND; left out when none"
+    },
+    "sort": {
+     "type": "object",
+     "required": true,
+     "means": "{field: name|status|version|owner|lastUpdated|type|jurisdiction|language|fields, order: asc|desc}"
+    },
+    "groupBy": {
+     "type": "string",
+     "required": false,
+     "means": "status | type | owner | language | jurisdiction; left out with no grouping"
+    },
+    "offset": {
+     "type": "number",
+     "required": true,
+     "means": "rows to skip (0, then offset + rows loaded)"
+    },
+    "limit": {
+     "type": "number",
+     "required": true,
+     "means": "rows per read: LIST_PIECE = 25 (the guide says at most 500)"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {rows:[{id, key, name, status, version, latestVersion, publishedVersion, owner, type, typeLabel, language, jurisdiction, placeholderStyle, description, fields (a count), lastUpdated, createdOn (epoch ms), clonedFrom, chatId, rights{seeDraft, change, manage, comment, readOnly, clone, share}}], total, counts{all,draft,published,archived}, facets{type,owner,language,jurisdiction}, groups?, offset, limit, me?{legal, admin, canCreate}, mode?}",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "the server narrows the list to what the caller may see; row menus follow each row's rights (rowMay: clone=rights.clone, archive/restore/delete=rights.manage, download always)",
+   "wrapper": "useTemplateList (listParams)",
+   "file": "app/src/clavia/templates/list/listRead.ts",
+   "notes": "Query key ['legal-template','list',state]; a refusal is not retried, a call that did not land is retried once (templateRetry). Next page while offset+rows < total.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23110fcbed3d16f6e26d",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0558",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23110fcbed3d16f6e26d",
+   "automation_id": "6b0c847ea101da58106e0558",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "draft",
+    "view",
+    "filters",
+    "search",
+    "sort",
+    "groupBy",
+    "offset",
+    "limit"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/publish.ts",
+    "app/src/clavia/templates/list/listRead.ts",
+    "app/src/clavia/templates/page/pageRead.ts",
+    "app/src/clavia/templates/page/publish/lookAgain.ts"
+   ]
+  },
+  "template.publish": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "object": null,
+   "fixed": {
+    "op": "publish"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {version, made, nothing}; made && !nothing when this press made the version",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server; page gate rights.publish and not archived",
+   "wrapper": "publish",
+   "file": "app/src/clavia/templates/api/publish.ts",
+   "notes": "Refuses an archived template (read_only) and a taken name (conflict). A second press with nothing changed makes nothing and answers the version in use. A lost answer starts lookAgain (template.get by templateId). The page reads the wording again after. Manage publish-box is not called: the box is drawn from template.get's publish.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e313",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c848091f33f70ab72bdf1",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e313",
+   "automation_id": "6b0c848091f33f70ab72bdf1",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "name",
+    "undo",
+    "blockId",
+    "by",
+    "at",
+    "tag",
+    "userId",
+    "role"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/list.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template-version.publish",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer"
+   ],
+   "book_feature": "feat.templates-library"
+  },
+  "template.rename": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "rename"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "means": "the new name; newlines turned to spaces. A blank name or the same name sends nothing"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {name?, same?}; same:true keeps the old name, else data.name (or the name sent) is kept",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks; page gate rights.change and not read only and not archived (works in Word mode)",
+   "wrapper": "renameTemplate -> renameOnServer",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "A Published template's taken name answers conflict, shown as name-taken; a draft's name is checked at Publish. Re-reads every Templates read after.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.update",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template.restore": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "object": null,
+   "fixed": {
+    "op": "restore"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {nothing?, status?}; nothing:true when the template was no longer Archived (no error)",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server; row gate rights.manage and status archived",
+   "wrapper": "restoreTemplate",
+   "file": "app/src/clavia/templates/api/list.ts",
+   "notes": "Always back as a Draft.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e313",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c848091f33f70ab72bdf1",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e313",
+   "automation_id": "6b0c848091f33f70ab72bdf1",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "name",
+    "undo",
+    "blockId",
+    "by",
+    "at",
+    "tag",
+    "userId",
+    "role"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/list.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.restore",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer"
+   ],
+   "book_feature": "feat.templates-library"
+  },
+  "template.restore-version": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "object": null,
+   "fixed": {
+    "op": "restore-version"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "n": {
+     "type": "number",
+     "required": true,
+     "means": "the version's number"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: {artifactId, version}; artifactId is the draft's new doc",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server; page gate rights.manage and not archived",
+   "wrapper": "restoreAVersion",
+   "file": "app/src/clavia/templates/api/publish.ts",
+   "notes": "Writes the version's wording and fields into the draft, publishes nothing, saves no version. The page reads the wording from the new artifactId.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e313",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c848091f33f70ab72bdf1",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e313",
+   "automation_id": "6b0c848091f33f70ab72bdf1",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "name",
+    "undo",
+    "blockId",
+    "by",
+    "at",
+    "tag",
+    "userId",
+    "role"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/list.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.restore-a-version",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template.set-detail": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "set-detail"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "detail": {
+     "type": "string",
+     "required": true,
+     "means": "type | language | jurisdiction"
+    },
+    "value": {
+     "type": "string",
+     "required": true,
+     "means": "type: a CONTRACT_TYPES value, never blank; language / jurisdiction: a name from page/details/lists.ts, or '' to clear. Off-list values and the value already set send nothing"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data; data is not read",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks; page gate rights.change and not archived (Word mode does not stop it)",
+   "wrapper": "setDetail",
+   "file": "app/src/clavia/templates/api/publish.ts",
+   "notes": "A conflict or no-answer refusal still re-reads every Templates read.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.set-detail",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template.set-style": {
+   "kind": "automation",
+   "rw": "write",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "object": null,
+   "fixed": {
+    "op": "set-style"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "style": {
+     "type": "string",
+     "required": true,
+     "means": "square | parentheses | curly | double | merge; another value is refused before any call, the style already set sends nothing"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data; data is not read",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server checks; page gate as template-field.add",
+   "wrapper": "setPlaceholderStyle",
+   "file": "app/src/clavia/templates/api/editor.ts",
+   "notes": "Only the row changes; the wording keeps {{key}}.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23120fcbed3d16f6e270",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0862",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23120fcbed3d16f6e270",
+   "automation_id": "6b0c847ea101da58106e0862",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "caseId",
+    "draftName",
+    "type",
+    "language",
+    "jurisdiction",
+    "placeholderStyle",
+    "description",
+    "markdown",
+    "fields",
+    "removeFields",
+    "rows",
+    "target",
+    "artifactId",
+    "replace",
+    "name",
+    "detail",
+    "value",
+    "style",
+    "example",
+    "suggested",
+    "blockId",
+    "nth",
+    "undo",
+    "chatId",
+    "changes",
+    "rev"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/editor.ts",
+    "app/src/clavia/templates/api/publish.ts"
+   ],
+   "book_action_from": "hand",
+   "book_action": "legal-template.set-placeholder-style",
+   "book_who_may": [
+    "actor.legal-admin",
+    "actor.lawyer",
+    "actor.requester"
+   ],
+   "book_feature": "feat.template-page"
+  },
+  "template.version": {
+   "kind": "data-source",
+   "rw": "read",
+   "binding": "LEGAL_TEMPLATE_READ",
+   "object": null,
+   "fixed": {
+    "op": "version"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    },
+    "n": {
+     "type": "number",
+     "required": true,
+     "means": "the version's number"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: a version row plus blocks[{id, t (p|h1-h6), v}], fields[{key,name,example,from}], details{type, language, jurisdiction, ...}",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server",
+   "wrapper": "openVersion",
+   "file": "app/src/clavia/templates/api/publish.ts",
+   "notes": "Opens one version from the Versions menu.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23110fcbed3d16f6e26d",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0558",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23110fcbed3d16f6e26d",
+   "automation_id": "6b0c847ea101da58106e0558",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "draft",
+    "view",
+    "filters",
+    "search",
+    "sort",
+    "groupBy",
+    "offset",
+    "limit"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/publish.ts",
+    "app/src/clavia/templates/list/listRead.ts",
+    "app/src/clavia/templates/page/pageRead.ts",
+    "app/src/clavia/templates/page/publish/lookAgain.ts"
+   ]
+  },
+  "template.versions": {
+   "kind": "data-source",
+   "rw": "read",
+   "binding": "LEGAL_TEMPLATE_READ",
+   "object": null,
+   "fixed": {
+    "op": "versions"
+   },
+   "params": {
+    "templateId": {
+     "type": "string",
+     "required": true,
+     "means": "the template's record id (Read list row `id`, Read get template.id), not its key"
+    }
+   },
+   "answer": "response {ok, code, error, data}; the wrapper returns data: rows as data.rows, data.versions or a bare array: [{n, madeBy, askedBy, madeOn, publishedBy, publishedOn (epoch ms), inUse}]",
+   "refusal": "response.ok !== true is a refusal (data/templateCall.ts templateOutcome): TemplateError with the code mapped by TEMPLATE_CODE (not_found|deleted|not_available -> not-found, forbidden|needs_permission -> not-allowed, read_only, word_mode, invalid -> empty, conflict and any other -> failed; backendCode keeps the server's code) and the words response.error, else 'The template service did not answer.'",
+   "who_may_code": "server; the screen also drops unpublished rows when rights.seeDraft is false",
+   "wrapper": "readVersions",
+   "file": "app/src/clavia/templates/api/publish.ts",
+   "notes": "The Versions menu. Rows sorted oldest first by the wrapper.",
+   "send": {
+    "mode": "parameters",
+    "method": "POST",
+    "path": "/api/workflow/execute/node",
+    "body": {
+     "id": "e_6b0d23110fcbed3d16f6e26d",
+     "context": {
+      "appName": "callables",
+      "resourceName": "callables_call_automation",
+      "resourceVersion": 10322
+     },
+     "inputs": {
+      "automationId": "6b0c847ea101da58106e0558",
+      "version": "-1",
+      "runtimeConnections": {},
+      "synchronous": true
+     },
+     "options": {}
+    }
+   },
+   "datasource_id": "e_6b0d23110fcbed3d16f6e26d",
+   "automation_id": "6b0c847ea101da58106e0558",
+   "overridable": [
+    "op",
+    "templateId",
+    "key",
+    "n",
+    "draft",
+    "view",
+    "filters",
+    "search",
+    "sort",
+    "groupBy",
+    "offset",
+    "limit"
+   ],
+   "automation_name": null,
+   "imported_by": [
+    "app/src/clavia/templates/api/publish.ts",
+    "app/src/clavia/templates/list/listRead.ts",
+    "app/src/clavia/templates/page/pageRead.ts",
+    "app/src/clavia/templates/page/publish/lookAgain.ts"
+   ]
+  },
   "user.names": {
    "kind": "http",
    "rw": "read",
@@ -13485,6 +15495,76 @@
   },
   {
    "key": null,
+   "binding": "LEGAL_TEMPLATE_COMMENTS",
+   "file": "app/src/data/callables.ts",
+   "why": "only in callables.ts and automationTypes.ts: no Templates screen sends it yet"
+  },
+  {
+   "key": "template.activity",
+   "binding": "LEGAL_TEMPLATE_READ",
+   "op": "activity",
+   "file": "app/src/data/automationTypes.ts",
+   "rw": "read",
+   "why": "typed in data/automationTypes.ts but no app code sends it (grep of app/src: no callTemplate with this op), so its params and answer cannot be read from code"
+  },
+  {
+   "key": "template.words",
+   "binding": "LEGAL_TEMPLATE_READ",
+   "op": "words",
+   "file": "app/src/data/automationTypes.ts",
+   "rw": "read",
+   "why": "typed in data/automationTypes.ts but no app code sends it (grep of app/src: no callTemplate with this op), so its params and answer cannot be read from code"
+  },
+  {
+   "key": "template.apply-placeholders",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "op": "apply-placeholders",
+   "file": "app/src/data/automationTypes.ts",
+   "rw": "write",
+   "why": "typed in data/automationTypes.ts but no app code sends it (grep of app/src: no callTemplate with this op), so its params and answer cannot be read from code"
+  },
+  {
+   "key": "template.save-chat-id",
+   "binding": "LEGAL_TEMPLATE_CHANGE",
+   "op": "save-chat-id",
+   "file": "app/src/data/automationTypes.ts",
+   "rw": "write",
+   "why": "typed in data/automationTypes.ts but no app code sends it (grep of app/src: no callTemplate with this op), so its params and answer cannot be read from code"
+  },
+  {
+   "key": "template.publish-box",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "op": "publish-box",
+   "file": "app/src/data/automationTypes.ts",
+   "rw": "write",
+   "why": "typed in data/automationTypes.ts but no app code sends it (grep of app/src: no callTemplate with this op), so its params and answer cannot be read from code"
+  },
+  {
+   "key": "template-suggestion.accept",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "op": "accept",
+   "file": "app/src/data/automationTypes.ts",
+   "rw": "write",
+   "why": "typed in data/automationTypes.ts but no app code sends it (grep of app/src: no callTemplate with this op), so its params and answer cannot be read from code"
+  },
+  {
+   "key": "template-suggestion.reject",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "op": "reject",
+   "file": "app/src/data/automationTypes.ts",
+   "rw": "write",
+   "why": "typed in data/automationTypes.ts but no app code sends it (grep of app/src: no callTemplate with this op), so its params and answer cannot be read from code"
+  },
+  {
+   "key": "template.share",
+   "binding": "LEGAL_TEMPLATE_MANAGE",
+   "op": "share",
+   "file": "app/src/data/automationTypes.ts",
+   "rw": "write",
+   "why": "typed in data/automationTypes.ts but no app code sends it (grep of app/src: no callTemplate with this op), so its params and answer cannot be read from code"
+  },
+  {
+   "key": null,
    "binding": "GET_CONNECTION_TOKEN",
    "why": "never imported outside callables.ts: the app does not call it",
    "automation_name": null
@@ -13506,42 +15586,6 @@
    "binding": "LEGAL_LIFT_OUT_JOINED_ASK",
    "why": "imported by app/src/data/intakeActions.ts but never sent by any screen the code reads (no wrapper call found)",
    "automation_name": "Legal Intake | Lift Out Joined Ask"
-  },
-  {
-   "key": null,
-   "binding": "LEGAL_TEMPLATE_READ",
-   "why": "imported by app/src/clavia/templates/api/publish.ts, app/src/clavia/templates/list/listRead.ts, app/src/clavia/templates/page/pageRead.ts, app/src/clavia/templates/page/publish/lookAgain.ts but never sent by any screen the code reads (no wrapper call found)",
-   "automation_name": null
-  },
-  {
-   "key": null,
-   "binding": "LEGAL_TEMPLATE_CHANGE",
-   "why": "imported by app/src/clavia/templates/api/editor.ts, app/src/clavia/templates/api/publish.ts but never sent by any screen the code reads (no wrapper call found)",
-   "automation_name": null
-  },
-  {
-   "key": null,
-   "binding": "LEGAL_TEMPLATE_MANAGE",
-   "why": "imported by app/src/clavia/templates/api/list.ts, app/src/clavia/templates/api/publish.ts but never sent by any screen the code reads (no wrapper call found)",
-   "automation_name": null
-  },
-  {
-   "key": null,
-   "binding": "LEGAL_TEMPLATE_DOC",
-   "why": "imported by app/src/clavia/templates/api/editorDoc.ts but never sent by any screen the code reads (no wrapper call found)",
-   "automation_name": null
-  },
-  {
-   "key": null,
-   "binding": "LEGAL_TEMPLATE_COMMENTS",
-   "why": "never imported outside callables.ts: the app does not call it",
-   "automation_name": null
-  },
-  {
-   "key": null,
-   "binding": "LEGAL_TEMPLATE_WORD",
-   "why": "imported by app/src/clavia/templates/api/word.ts but never sent by any screen the code reads (no wrapper call found)",
-   "automation_name": null
   },
   {
    "key": null,
@@ -13636,11 +15680,6 @@
  ],
  "problems": [
   "binding LEGAL_LIFT_OUT_JOINED_ASK is imported by app/src/data/intakeActions.ts but no callmap entry names it",
-  "binding LEGAL_TEMPLATE_READ is imported by app/src/clavia/templates/api/publish.ts, app/src/clavia/templates/list/listRead.ts, app/src/clavia/templates/page/pageRead.ts, app/src/clavia/templates/page/publish/lookAgain.ts but no callmap entry names it",
-  "binding LEGAL_TEMPLATE_CHANGE is imported by app/src/clavia/templates/api/editor.ts, app/src/clavia/templates/api/publish.ts but no callmap entry names it",
-  "binding LEGAL_TEMPLATE_MANAGE is imported by app/src/clavia/templates/api/list.ts, app/src/clavia/templates/api/publish.ts but no callmap entry names it",
-  "binding LEGAL_TEMPLATE_DOC is imported by app/src/clavia/templates/api/editorDoc.ts but no callmap entry names it",
-  "binding LEGAL_TEMPLATE_WORD is imported by app/src/clavia/templates/api/word.ts but no callmap entry names it",
   "binding LB_IMPROVE_PROMPT is imported by app/src/data/improvePrompt.ts, app/src/data/prompts.ts but no callmap entry names it",
   "binding LB_PROMPT_LIST is imported by app/src/clavia/chat/prompts/PromptEditor.tsx, app/src/data/prompts.ts but no callmap entry names it",
   "binding LB_PROMPT_SAVE is imported by app/src/data/prompts.ts but no callmap entry names it",

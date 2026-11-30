@@ -1,6 +1,6 @@
 {
- "made_at": "2026-11-30T14:01:41Z",
- "commit": "5067542c3",
+ "made_at": "2026-11-30T15:16:04Z",
+ "commit": "1882a2dd5",
  "features": [
   {
    "id": "feat.part-0-front-screens",
@@ -10473,7 +10473,7 @@
      "id": "feat.intake-submit.scope.key-and-draft",
      "in_or_out": "in",
      "what": "the request number, the pipeline, the routing, the due date and a first draft from the matching template all being settled as the request is made",
-     "source": "fe:clavia/intake/RequestForm.tsx \"Create Request decides the number; Route Request\" · be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json \"6ae3110f56c6807dc1e6dbdf\""
+     "source": "fe:clavia/intake/RequestForm.tsx \"Create Request decides the number; Route Request\" · be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json \"6ae3110f56c6807dc1e6dbdf\""
     },
     {
      "id": "feat.intake-submit.scope.ai-path-writes-nothing-real",
@@ -10661,6 +10661,21 @@
      "last_run": "not run"
     },
     {
+     "id": "proof.legal-intake-a-browser-naming-somebody-else-files-as-the-signed-in-person",
+     "status": "draft",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.legal-intake-the-count-is-the-papers-the-request-holds",
+     "status": "draft",
+     "last_run": "not run"
+    },
+    {
+     "id": "proof.legal-intake-with-no-rule-that-fits-a-request-is-due-in-three-working-days",
+     "status": "draft",
+     "last_run": "not run"
+    },
+    {
      "id": "proof.use-template-clavia-picks-the-one-published-template-that-fits",
      "status": "agreed",
      "last_run": "not run"
@@ -10731,13 +10746,13 @@
      "id": "feat.intake-triage.scope.route",
      "in_or_out": "in",
      "what": "running the ordered routing rules over a request: the first one that fits sets the owner, how much Clavia does alone, and the floor under the due date, as feat.intake-triage.scope.due-date sets out",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json \"String NO_FIT = 'No routing rule fits'\" · be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json \"6ae3110f56c6807dc1e6dbdf\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json \"String NO_FIT = 'No routing rule fits'\" · be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json \"6ae3110f56c6807dc1e6dbdf\""
     },
     {
      "id": "feat.intake-triage.scope.no-rule-fits",
      "in_or_out": "in",
      "what": "no rule fitting being a real outcome and not a failure: the request is made unassigned, the answer still carries a rule name, and the screen says so when it confirms the submission",
-     "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_23.json \"No routing rule fits this request, so it waits unassigned\" · fe:data/intakeActions.ts \"still carries a rule name\""
+     "source": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json \"No routing rule fits this request, so it waits unassigned\" · fe:data/intakeActions.ts \"still carries a rule name\""
     },
     {
      "id": "feat.intake-triage.scope.reroute",
@@ -25211,6 +25226,10 @@
      "title": "The due date is counted in working days from when the ask arrived"
     },
     {
+     "id": "legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days",
+     "title": "A request no rule fits, with no date asked, is due on the third working day"
+    },
+    {
      "id": "legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready",
      "title": "A draft is refused while anything blocking is still missing from it"
     },
@@ -25221,6 +25240,10 @@
     {
      "id": "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call",
      "title": "Each document is a separate call, and one that fails does not stop the rest"
+    },
+    {
+     "id": "legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds",
+     "title": "After the asker's papers are added, the count is the documents the request holds"
     },
     {
      "id": "legal-intake-settings.legal-intake-create-request.r.writes-two-lines",
@@ -25273,6 +25296,10 @@
     {
      "id": "legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger",
      "title": "The run works out who is calling it and refuses a caller who may not act"
+    },
+    {
+     "id": "legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person",
+     "title": "A request made from a browser is filed as the signed-in person, whatever name it sends"
     },
     {
      "id": "legal-intake-settings.legal-intake-create-request.r.one-message-is-one-request",
@@ -87666,9 +87693,11 @@
   "legal-intake-settings.legal-intake-create-request.r.reads-the-type-and-the-path": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.counts-the-due-date-in-working-days": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+  "legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+  "legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.writes-two-lines": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.the-date-the-person-asked-for-is-resolved-kept-and-floored": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
@@ -87683,6 +87712,7 @@
   "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+  "legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.one-message-is-one-request": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.x.the-counter-hands-out-the-number": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
@@ -87708,6 +87738,9 @@
   "legal-intake-settings.legal-intake-create-request.x.a-stranger-files-for-somebody-else": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.x.three-asks-one-request": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.legal-intake-create-request.x.a-company-no-lookup-found": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+  "legal-intake-settings.legal-intake-create-request.x.rules-off-is-due-in-three-working-days": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+  "legal-intake-settings.legal-intake-create-request.x.one-paper-counts-one": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+  "legal-intake-settings.legal-intake-create-request.x.a-browser-names-somebody-else": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "q.legal-intake-settings-create-request-write-order-against-nothing-left": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "q.legal-intake-settings-create-request-legal-raises-its-own": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "q.legal-intake-settings-create-request-what-else-routing-gives-a-legal-raised-request": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
@@ -87715,6 +87748,8 @@
   "q.legal-intake-settings-re-route-and-a-hand-set-due": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "q.legal-intake-settings-notice-deadline-on-a-day-off": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "q.legal-intake-settings-self-serve-nda-sends-itself": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+  "q.legal-intake-settings-create-request-a-legal-admin-files-in-another-name": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+  "q.legal-intake-settings-create-request-a-legal-raised-request-gets-clavias-opening-line": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "q.legal-intake-settings-create-document-count-is-a-promise": "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
   "legal-intake-settings.let-a-channel-caller-create": "prd/part-9-settings/legal-intake-settings/let-a-channel-caller-create.md",
   "legal-intake-settings.let-a-channel-caller-create.k.same-time": "prd/part-9-settings/legal-intake-settings/let-a-channel-caller-create.md",
@@ -88472,6 +88507,9 @@
   "proof.legal-intake-a-caller-who-may-not-file-is-refused-and-nothing-is-written": "prd/proofs.md",
   "proof.legal-intake-a-fast-typed-title-and-counterparty-are-kept-whole": "prd/proofs.md",
   "proof.legal-intake-the-request-form-holds-long-names-at-two-widths": "prd/proofs.md",
+  "proof.legal-intake-a-browser-naming-somebody-else-files-as-the-signed-in-person": "prd/proofs.md",
+  "proof.legal-intake-the-count-is-the-papers-the-request-holds": "prd/proofs.md",
+  "proof.legal-intake-with-no-rule-that-fits-a-request-is-due-in-three-working-days": "prd/proofs.md",
   "proof.playbook-admin-opens-a-restricted-playbooks-link": "prd/proofs.md",
   "proof.playbook-outsider-is-refused-the-same-link": "prd/proofs.md",
   "proof.playbook-chat-sharer-sees-a-draft-on-list-and-link": "prd/proofs.md",
@@ -91722,6 +91760,7 @@
   "dec.2026-11-29.use-template-load-and-cost": "prd/decisions/dec.2026-11-29.use-template-load-and-cost.md",
   "dec.2026-11-29.version-rows-name-their-author": "prd/decisions/dec.2026-11-29.version-rows-name-their-author.md",
   "dec.2026-11-30.a-better-copy-stays-in-the-table": "prd/decisions/dec.2026-11-30.a-better-copy-stays-in-the-table.md",
+  "dec.2026-11-30.a-browser-files-as-the-signed-in-person": "prd/decisions/dec.2026-11-30.a-browser-files-as-the-signed-in-person.md",
   "dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows": "prd/decisions/dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows.md",
   "dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once": "prd/decisions/dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once.md",
   "dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it": "prd/decisions/dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it.md",
@@ -91741,9 +91780,12 @@
   "dec.2026-11-30.answer-history-lives-as-long-as-the-answer": "prd/decisions/dec.2026-11-30.answer-history-lives-as-long-as-the-answer.md",
   "dec.2026-11-30.assigning-yourself-tells-you-as-anyone": "prd/decisions/dec.2026-11-30.assigning-yourself-tells-you-as-anyone.md",
   "dec.2026-11-30.clavia-never-verifies": "prd/decisions/dec.2026-11-30.clavia-never-verifies.md",
+  "dec.2026-11-30.clavia-opens-every-thread": "prd/decisions/dec.2026-11-30.clavia-opens-every-thread.md",
   "dec.2026-11-30.each-assign-tells-once": "prd/decisions/dec.2026-11-30.each-assign-tells-once.md",
   "dec.2026-11-30.files-added-to-a-table-stay-in-the-table": "prd/decisions/dec.2026-11-30.files-added-to-a-table-stay-in-the-table.md",
   "dec.2026-11-30.home-adds-the-review-table-paths": "prd/decisions/dec.2026-11-30.home-adds-the-review-table-paths.md",
+  "dec.2026-11-30.legal-on-create-is-the-legal-side-role": "prd/decisions/dec.2026-11-30.legal-on-create-is-the-legal-side-role.md",
+  "dec.2026-11-30.no-rule-and-no-date-is-due-in-three-working-days": "prd/decisions/dec.2026-11-30.no-rule-and-no-date-is-due-in-three-working-days.md",
   "dec.2026-11-30.only-pdf-doc-and-docx-become-rows": "prd/decisions/dec.2026-11-30.only-pdf-doc-and-docx-become-rows.md",
   "dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes": "prd/decisions/dec.2026-11-30.only-the-assignee-or-a-legal-requester-removes.md",
   "dec.2026-11-30.only-those-who-may-share-share-by-mention": "prd/decisions/dec.2026-11-30.only-those-who-may-share-share-by-mention.md",
@@ -91759,6 +91801,7 @@
   "dec.2026-11-30.teams-boxes-only-what-slack-boxes": "prd/decisions/dec.2026-11-30.teams-boxes-only-what-slack-boxes.md",
   "dec.2026-11-30.teams-follows-every-slack-change": "prd/decisions/dec.2026-11-30.teams-follows-every-slack-change.md",
   "dec.2026-11-30.the-check-your-email-card-names-its-resend-control": "prd/decisions/dec.2026-11-30.the-check-your-email-card-names-its-resend-control.md",
+  "dec.2026-11-30.the-count-is-the-documents-the-request-holds": "prd/decisions/dec.2026-11-30.the-count-is-the-documents-the-request-holds.md",
   "dec.2026-11-30.the-daily-digest-has-a-review-table-section": "prd/decisions/dec.2026-11-30.the-daily-digest-has-a-review-table-section.md",
   "dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing": "prd/decisions/dec.2026-11-30.the-link-name-box-keeps-a-dash-while-typing.md",
   "dec.2026-11-30.the-link-name-rides-on-the-publish": "prd/decisions/dec.2026-11-30.the-link-name-rides-on-the-publish.md",
@@ -153205,6 +153248,10 @@
    "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
    "prd/answers/legal-intake-settings-legal-intake-create-request.md"
   ],
+  "legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days": [
+   "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "prd/answers/legal-intake-settings-legal-intake-create-request.md"
+  ],
   "legal-intake-settings.legal-intake-create-request.r.a-draft-must-be-ready": [
    "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
    "prd/answers/legal-intake-settings-legal-intake-create-request.md",
@@ -153216,6 +153263,10 @@
    "prd/changes/done/chg.2026-11-20.create-request-write-order-to-unknown.md"
   ],
   "legal-intake-settings.legal-intake-create-request.r.each-document-is-its-own-call": [
+   "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "prd/answers/legal-intake-settings-legal-intake-create-request.md"
+  ],
+  "legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds": [
    "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
    "prd/answers/legal-intake-settings-legal-intake-create-request.md"
   ],
@@ -153274,6 +153325,10 @@
    "prd/answers/legal-intake-settings-legal-intake-create-request.md"
   ],
   "legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger": [
+   "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
+   "prd/answers/legal-intake-settings-legal-intake-create-request.md"
+  ],
+  "legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person": [
    "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
    "prd/answers/legal-intake-settings-legal-intake-create-request.md"
   ],
@@ -153354,6 +153409,15 @@
   "legal-intake-settings.legal-intake-create-request.x.a-company-no-lookup-found": [
    "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md"
   ],
+  "legal-intake-settings.legal-intake-create-request.x.rules-off-is-due-in-three-working-days": [
+   "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md"
+  ],
+  "legal-intake-settings.legal-intake-create-request.x.one-paper-counts-one": [
+   "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md"
+  ],
+  "legal-intake-settings.legal-intake-create-request.x.a-browser-names-somebody-else": [
+   "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md"
+  ],
   "q.legal-intake-settings-create-request-write-order-against-nothing-left": [
    "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md",
    "prd/changes/done/chg.2026-11-20.create-request-write-order-to-unknown.md"
@@ -153374,6 +153438,12 @@
    "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md"
   ],
   "q.legal-intake-settings-self-serve-nda-sends-itself": [
+   "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md"
+  ],
+  "q.legal-intake-settings-create-request-a-legal-admin-files-in-another-name": [
+   "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md"
+  ],
+  "q.legal-intake-settings-create-request-a-legal-raised-request-gets-clavias-opening-line": [
    "prd/part-9-settings/legal-intake-settings/legal-intake-create-request.md"
   ],
   "q.legal-intake-settings-create-document-count-is-a-promise": [
@@ -155688,6 +155758,15 @@
    "prd/proofs.md"
   ],
   "proof.legal-intake-the-request-form-holds-long-names-at-two-widths": [
+   "prd/proofs.md"
+  ],
+  "proof.legal-intake-a-browser-naming-somebody-else-files-as-the-signed-in-person": [
+   "prd/proofs.md"
+  ],
+  "proof.legal-intake-the-count-is-the-papers-the-request-holds": [
+   "prd/proofs.md"
+  ],
+  "proof.legal-intake-with-no-rule-that-fits-a-request-is-due-in-three-working-days": [
    "prd/proofs.md"
   ],
   "proof.playbook-admin-opens-a-restricted-playbooks-link": [
@@ -169795,6 +169874,9 @@
   "dec.2026-11-30.a-better-copy-stays-in-the-table": [
    "prd/decisions/dec.2026-11-30.a-better-copy-stays-in-the-table.md"
   ],
+  "dec.2026-11-30.a-browser-files-as-the-signed-in-person": [
+   "prd/decisions/dec.2026-11-30.a-browser-files-as-the-signed-in-person.md"
+  ],
   "dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows": [
    "prd/decisions/dec.2026-11-30.a-deal-team-member-reads-the-requesters-rows.md"
   ],
@@ -169857,6 +169939,9 @@
    "prd/decisions/dec.2026-11-30.clavia-never-verifies.md",
    "prd/changes/open/chg.2026-11-30.review-tables-feature.md"
   ],
+  "dec.2026-11-30.clavia-opens-every-thread": [
+   "prd/decisions/dec.2026-11-30.clavia-opens-every-thread.md"
+  ],
   "dec.2026-11-30.each-assign-tells-once": [
    "prd/decisions/dec.2026-11-30.each-assign-tells-once.md"
   ],
@@ -169867,6 +169952,12 @@
   "dec.2026-11-30.home-adds-the-review-table-paths": [
    "prd/decisions/dec.2026-11-30.home-adds-the-review-table-paths.md",
    "prd/changes/open/chg.2026-11-30.review-tables-feature.md"
+  ],
+  "dec.2026-11-30.legal-on-create-is-the-legal-side-role": [
+   "prd/decisions/dec.2026-11-30.legal-on-create-is-the-legal-side-role.md"
+  ],
+  "dec.2026-11-30.no-rule-and-no-date-is-due-in-three-working-days": [
+   "prd/decisions/dec.2026-11-30.no-rule-and-no-date-is-due-in-three-working-days.md"
   ],
   "dec.2026-11-30.only-pdf-doc-and-docx-become-rows": [
    "prd/decisions/dec.2026-11-30.only-pdf-doc-and-docx-become-rows.md",
@@ -169919,6 +170010,9 @@
   ],
   "dec.2026-11-30.the-check-your-email-card-names-its-resend-control": [
    "prd/decisions/dec.2026-11-30.the-check-your-email-card-names-its-resend-control.md"
+  ],
+  "dec.2026-11-30.the-count-is-the-documents-the-request-holds": [
+   "prd/decisions/dec.2026-11-30.the-count-is-the-documents-the-request-holds.md"
   ],
   "dec.2026-11-30.the-daily-digest-has-a-review-table-section": [
    "prd/decisions/dec.2026-11-30.the-daily-digest-has-a-review-table-section.md",

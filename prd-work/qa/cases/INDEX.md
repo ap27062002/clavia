@@ -1,7 +1,7 @@
 # QA cases
 
-Made by `qa_cases.py index` on 2026-11-30 14:19 UTC. Do not edit by hand.
-1983 cases over 30 features.
+Made by `qa_cases.py index` on 2026-11-30 15:25 UTC. Do not edit by hand.
+2476 cases over 40 features.
 
 ## Ask Clavia (`feat.chat-ask`, part-1-chat)
 
@@ -886,62 +886,625 @@ Made by `qa_cases.py index` on 2026-11-30 14:19 UTC. Do not edit by hand.
 | qa.ui.playbooks-publish.older-version-banner | ui | words | On an older version the owner sees the words the book names, and no banner the book removed | actor.lawyer | pm | Normal | stale |
 | qa.ui.playbooks-publish.url-status-words | ui | words | The line under the URL reads This URL is available or This URL is already taken. Try another slug | actor.lawyer | bug | Normal | active |
 
-## Publish and keep the library (`feat.templates-library`, part-3-templates)
+## Screens no feature names: part-3-templates (`feat.part-3-templates-screens`, part-3-templates)
 
-50 cases: ui 14, flow 20, access 16, api 0.
+8 cases: ui 6, flow 0, access 2, api 0.
 
 | id | category | state | title | actor | review | severity | status |
 |---|---|---|---|---|---|---|---|
-| qa.access.templates-library.back-from-template-page | access | back | Browser back from a template's page returns to the list as it was | actor.legal-admin | pm | Normal | active |
-| qa.access.templates-library.templates-address-opens-new-chat | access | deep-link | Every Templates address, the list and one template's own pages, opens New Chat this phase | actor.lawyer | bug | Normal | active |
-| qa.access.templates-library.large-template-saves-whole | access | large-input | A template with 200 paragraphs and 40 blanks saves and reopens whole | actor.legal-admin | pm | Normal | active |
-| qa.access.templates-library.publish-offline | access | offline | Publish while offline says it failed and leaves the template not live | actor.legal-admin | pm | Normal | active |
-| qa.access.templates-library.open-in-google-docs-new-tab-r | access | part-way | On a Google workspace, Open in Google Docs opens the template's Google Doc in a new tab and leaves nothing pending | actor.legal-admin | bug | Part-way | stale |
-| qa.access.templates-library.open-session-band-clears-on-reclaim | access | part-way | While a template is open in Word the page shows who has it; the reclaim ends that and the band goes | actor.legal-admin | bug | Part-way | stale |
-| qa.access.templates-library.reload-keeps-the-library | access | reload | A template made on the list is still there after a reload, because the library is the stored record | actor.legal-admin | bug | Normal | stale |
-| qa.access.templates-library.unpublish-leaves-requests-alone | access | ripple | Unpublishing a template a request already names leaves that request and its first draft untouched | actor.legal-admin | bug | Normal | stale |
+| qa.access.part-3-templates-screens.reload-ends-the-undo-and-keeps-the-change | access | reload | A reload while 'Field deleted' shows does not bring the field back | actor.lawyer | bug | Normal | active |
+| qa.access.part-3-templates-screens.another-person-gets-no-undo | access | who-may | When a lawyer deletes a thread, a Legal Admin with the same template open sees no 'Thread deleted' message and no Undo | actor.legal-admin | bug | Normal | active |
+| qa.ui.part-3-templates-screens.undo-by-tab-on-a-placeholder-message | ui | keyboard | On 'Placeholder deleted', Tab reaches Undo while the message shows, and Enter puts the place back | actor.lawyer | bug | Normal | active |
+| qa.ui.part-3-templates-screens.longest-message-at-two-widths | ui | narrow | At 1024 and 768 wide 'Placeholder and its field deleted' stays inside the window with Undo and the close button whole | actor.lawyer | bug | Normal | active |
+| qa.ui.part-3-templates-screens.one-place-for-every-undo-message | ui | normal | A field's 'Field deleted' message shows in the same place, with the same Undo and close button, as the list's archive message | actor.lawyer | bug | Normal | active |
+| qa.ui.part-3-templates-screens.two-messages-each-undo-its-own | ui | transition | Two 'Field deleted' messages in a row each keep their Undo, and the older one's Undo puts back only its own field | actor.lawyer | bug | Normal | active |
+| qa.ui.part-3-templates-screens.undo-messages-stay-ten-seconds | ui | transition | 'Field deleted' and 'Thread deleted' stay on screen 10 seconds, without moving, then go | actor.lawyer | bug | Normal | active |
+| qa.ui.part-3-templates-screens.undo-only-on-the-messages-that-offer-it | ui | words | 'Thread resolved' shows with a button reading exactly 'Undo'; 'Comment added' shows with no Undo | actor.lawyer | bug | Normal | retired |
+
+## Describe a template (`feat.template-describe`, part-3-templates)
+
+37 cases: ui 13, flow 14, access 10, api 0.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.template-describe.back-link-makes-nothing | access | back | ‹ Templates with words and a file in the box goes back to the list and makes nothing | actor.lawyer | bug | Normal | active |
+| qa.access.template-describe.browser-back-mid-run-loses-nothing | access | back | Browser back while a card waits, then reopening from History, finds the chat and the waiting card | actor.lawyer | bug | Normal | active |
+| qa.access.template-describe.requester-deep-link-to-the-create-page | access | deep-link | A Non-legal person who opens the create page's address directly cannot describe a template | actor.requester | bug | One-way door | active |
+| qa.access.template-describe.very-long-ask | access | large-input | A 5,000-character ask is sent whole and the box scrolls rather than covering Send | actor.lawyer | pm | Normal | active |
+| qa.access.template-describe.offline-at-send | access | offline | Pressing Send offline keeps the ask and says why, or opens the chat once back online | actor.lawyer | pm | Normal | active |
+| qa.access.template-describe.reload-on-the-create-page | access | reload | Reloading the create page with an ask typed makes no chat and no template | actor.lawyer | pm | Normal | active |
+| qa.access.template-describe.reload-while-a-card-waits | access | reload | Reloading the Describe chat while a card waits keeps the card waiting and the plan in place | actor.lawyer | bug | Normal | active |
+| qa.access.template-describe.edit-with-chat-opens-the-describe-chat | access | ripple | Edit with Chat on a template made on the create page opens the Describe chat it was made in | actor.lawyer | bug | Normal | active |
+| qa.access.template-describe.second-tab-list-shows-the-new-draft | access | second-tab | A Templates list open in a second tab shows the new Draft at the top after a reload | actor.lawyer | bug | Normal | active |
+| qa.access.template-describe.send-on-a-slow-network | access | slow-network | On slow 3G, Send opens one chat with the ask whole, even when pressed twice | actor.lawyer | pm | Normal | active |
+| qa.flow.template-describe.kind-something-else-takes-the-typed-kind | flow | bad-input | On the Kind card, Something else takes the typed words as the kind and asks Kind no more | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.publish-asked-in-the-chat-changes-nothing | flow | bad-input | Asking Clavia to publish the new draft publishes nothing and says where Publish is | actor.lawyer | bug | One-way door | active |
+| qa.flow.template-describe.several-files-and-no-words-first-message | flow | bad-input | Two files sent with no words open the chat with a first message naming the files | actor.lawyer | pm | Normal | active |
+| qa.flow.template-describe.go-with-your-recommendations | flow | empty-input | Go with your recommendations takes Stance and Confidentiality's Recommended answers and still asks Governing law | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.skipped-stance-uses-balanced | flow | empty-input | Skipping Stance drafts it Balanced and the reply says so | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.answers-show-as-the-persons-message | flow | happy | Answering the card posts the answers as the person's own message, one line each | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.card-opens-the-template-beside-the-chat | flow | happy | Pressing the reply's template card opens the template beside the chat and keeps the chat on screen | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.like-one-exists-or-basis | flow | happy | When a published template like the ask exists, Describe asks change, variant or new before Basis | actor.lawyer | pm | Normal | active |
+| qa.flow.template-describe.new-chat-ask-runs-in-that-chat | flow | happy | A template asked for in New Chat runs Describe in that chat and opens the template beside it | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.one-way-nda-asked-directly | flow | happy | A one-way NDA asked for directly asks a needed direction question and is named One-way NDA | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.order-form-happy-from-the-create-page | flow | happy | An order form described on the create page becomes one Draft named Order form, open beside the chat | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.card-of-a-deleted-template-says-so | flow | linked-gone | The card of a template deleted since the reply opens a frame that says it has been deleted | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.typed-message-waits-while-clavia-works | flow | same-time | A message typed while Clavia works waits in the box with Send off, then Send comes back | actor.lawyer | bug | Normal | active |
+| qa.flow.template-describe.basis-offers-only-the-two-newest | flow | too-many | With three published templates of the type, Basis offers only the two newest | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.spaces-only-keeps-send-off | ui | empty | An ask box holding only spaces or line breaks keeps Send off | actor.lawyer | pm | Normal | active |
+| qa.ui.template-describe.keyboard-tab-and-menu | ui | keyboard | Tab reaches every control, and the + menu works by arrow keys, Enter and Escape | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.narrow-chips-at-1024-and-768 | ui | narrow | At 1024 and 768 wide, six long file chips and a long ask stay inside the box with Send whole | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.create-page-normal | ui | normal | The Create New Template page draws its back link, quill, heading, ask box, + and an off Send | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.opens-with-focus-in-the-ask-box | ui | transition | Describe a template replaces the list with the create page and puts the caret in the ask box | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.send-opens-the-chat-once | ui | transition | Send leaves the create page and opens one chat with the ask drawn once as its first message | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.ask-box-and-menu-words | ui | words | The ask box placeholder, the back link and the + menu read the book's words | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.basis-title-with-one-published | ui | words | With one published template of the type, the Basis card names it and its version | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.count-line-names-the-needed-one | ui | words | Above the first card, Clavia says how many questions and that only the first is needed | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.heading-words | ui | words | The page heading reads exactly Create New Template | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.last-question-button-reads-draft-it | ui | words | On Describe's card, the main button on the last question reads Draft It | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.new-template-menu-describe-entry | ui | words | The New Template menu's first way reads Describe a template with its one line | actor.lawyer | bug | Normal | active |
+| qa.ui.template-describe.template-card-words | ui | words | The reply's template card shows the name, Template · Draft and Open | actor.lawyer | bug | Normal | active |
+
+## Edit with Chat (`feat.template-edit-with-chat`, part-3-templates)
+
+36 cases: ui 12, flow 12, access 10, api 2.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.template-edit-with-chat.back-from-the-chat | access | back | Browser Back from the conversation returns to the template page Edit with Chat was pressed on | actor.lawyer | pm | Normal | active |
+| qa.access.template-edit-with-chat.deep-link-to-the-chat-for-an-editor | access | deep-link | An Editor who opens the conversation's /chat address directly gets the chat; whether the template shows beside it is recorded | actor.requester | pm | Normal | active |
+| qa.access.template-edit-with-chat.deep-link-to-the-chat-for-someone-not-shared | access | deep-link | Someone not shared on the template who opens its conversation's /chat address directly sees none of its turns | actor.lawyer-2 | bug | Privacy | active |
+| qa.access.template-edit-with-chat.a-very-long-ask | access | large-input | A 20,000-character message in the template's chat: whether it is taken, refused with a reason, or cut is recorded | actor.lawyer | pm | Normal | active |
+| qa.access.template-edit-with-chat.offline-on-send | access | offline | Sending while offline keeps the words and changes nothing; what the screen says is recorded | actor.lawyer | pm | Normal | active |
+| qa.access.template-edit-with-chat.reload-while-clavia-works | access | reload | Reloading the chat while a reply runs shows the same reply still running, with Send off until it ends, and saves one version | actor.lawyer | bug | Part-way | active |
+| qa.access.template-edit-with-chat.same-chat-in-two-tabs | access | second-tab | With the template's conversation open in two tabs, a reply made in one shows in the other after its reload, and both tabs' templates beside read the same draft | actor.lawyer | bug | Normal | active |
+| qa.access.template-edit-with-chat.slow-open-never-swaps-the-kept-chat | access | slow-network | On slow 3g, Edit with Chat on a template that keeps a conversation opens that conversation and never starts a new one | actor.lawyer | bug | Normal | active |
+| qa.access.template-edit-with-chat.commenter-sees-edit-with-chat-before-any-chat | access | who-may | A Commenter on a template with no conversation yet is offered Edit with Chat, reads an empty chat they cannot send in, and links no chat | actor.requester | bug | Normal | active |
+| qa.access.template-edit-with-chat.requester-not-shared-gets-no-edit-with-chat | access | who-may | A Non-legal person not shared on a published template sees no Edit with Chat | actor.requester | bug | Privacy | active |
+| qa.api.template-edit-with-chat.a-clone-keeps-no-conversation-and-the-source-keeps-its-own | api | ripple | A clone of a template keeps no conversation, and the source's conversation id is left as it was | actor.lawyer | bug | Normal | active |
+| qa.api.template-edit-with-chat.someone-not-shared-cannot-read-the-conversation | api | who-may | A lawyer not shared on a template cannot read its conversation by its id | actor.lawyer-2 | bug | Privacy | active |
+| qa.flow.template-edit-with-chat.rename-shows-in-list-header-and-document | flow | after | 'rename this to <name>' changes the name in the Templates list, the page header and the document | actor.lawyer | bug | Normal | active |
+| qa.flow.template-edit-with-chat.undo-with-no-one-changing-since | flow | after | 'undo that' after Clavia's change puts the section back with no card and saves the undo as a version | actor.lawyer | bug | Normal | active |
+| qa.flow.template-edit-with-chat.a-file-of-another-type | flow | bad-input | A file that is not PDF, DOC or DOCX attached with 'use the termination clause from this' changes nothing and says why | actor.lawyer | pm | Normal | active |
+| qa.flow.template-edit-with-chat.whose-words-card-refuses-other-words | flow | bad-input | On 'Which should stay?' typed words that match neither option pick nothing and Clavia says 'Pick one of the options above.' | actor.lawyer | bug | Normal | active |
+| qa.flow.template-edit-with-chat.a-failed-step-offers-try-again | flow | half-way | A working step that fails shows why and Try again, leaves no half change in the draft, and Try again finishes the change | actor.lawyer | bug | Part-way | active |
+| qa.flow.template-edit-with-chat.answer-which-section | flow | happy | Picking a section on 'Which section do you mean?' and pressing the main button posts the answer and makes the change only there | actor.lawyer | bug | Normal | active |
+| qa.flow.template-edit-with-chat.change-a-written-value | flow | happy | 'make the cap 24 months' changes the written cap, replies with the book's line and 'Saved in the draft, not yet published.', and saves a Clavia version | actor.lawyer | bug | Normal | active |
+| qa.flow.template-edit-with-chat.open-the-kept-conversation | flow | happy | The owner's Edit with Chat opens the template's own Upload chat with its earlier turns and the template beside it, and starts no new chat | actor.lawyer | bug | Normal | active |
+| qa.flow.template-edit-with-chat.activity-names-the-asker | flow | history | An Editor's change writes an Activity line 'Clavia saved vN' that names the Editor whose ask it was | actor.requester | bug | Normal | active |
+| qa.flow.template-edit-with-chat.send-into-a-template-archived-meanwhile | flow | linked-gone | A message sent from a chat left open after the template was archived in another tab changes nothing, and the box then shows the archived line | actor.lawyer | bug | Normal | active |
+| qa.flow.template-edit-with-chat.a-section-that-does-not-exist | flow | not-found | 'shorten the arbitration clause' on a template with no arbitration section changes nothing | actor.lawyer | pm | Normal | active |
+| qa.flow.template-edit-with-chat.a-persons-words-win-in-clavia-mode | flow | same-time | A person editing the same paragraph in Clavia's editor while Clavia works keeps their words, and the reply says the section was left as they wrote it | actor.lawyer | bug | Part-way | active |
+| qa.ui.template-edit-with-chat.empty-box-cannot-send | ui | empty | In a template's chat Send is off while the box is empty | actor.lawyer | bug | Normal | active |
+| qa.ui.template-edit-with-chat.edit-with-chat-by-keyboard | ui | keyboard | Edit with Chat is reached with Tab and opened with Enter | actor.lawyer | pm | Normal | active |
+| qa.ui.template-edit-with-chat.enter-while-clavia-works-sends-nothing | ui | keyboard | In a template's chat, Enter while Clavia is still working sends nothing and keeps the words | actor.lawyer | bug | Normal | active |
+| qa.ui.template-edit-with-chat.which-section-card-keys | ui | keyboard | On 'Which section do you mean?' keys 1 to 4 pick a section and Enter moves on; a needed card shows no Skip | actor.lawyer | bug | Normal | active |
+| qa.ui.template-edit-with-chat.opening-this-chat-while-the-new-chat-is-made | ui | loading | On a slow network a template with no conversation shows 'Opening this chat…' until its new chat is ready | actor.lawyer | bug | Normal | active |
+| qa.ui.template-edit-with-chat.four-long-section-names-fit | ui | long-content | Four long section names on 'Which section do you mean?' stay inside the card at 768 px | actor.lawyer | pm | Normal | active |
+| qa.ui.template-edit-with-chat.edit-with-chat-whole-at-1024-and-768 | ui | narrow | At 1024 and 768 px wide Edit with Chat stays whole in the header, and the chat with the template beside it does not scroll sideways | actor.lawyer | bug | Normal | active |
+| qa.ui.template-edit-with-chat.shut-box-lines-fit-at-1024-and-768 | ui | narrow | The Commenter's and the archived template's box lines wrap whole at 1024 and 768 px | actor.requester | pm | Normal | active |
+| qa.ui.template-edit-with-chat.edit-with-chat-sits-after-the-name-menu | ui | normal | Edit with Chat shows in the template page header after Name ▾ for the owner | actor.lawyer | bug | Normal | active |
+| qa.ui.template-edit-with-chat.suggestions-under-a-change | ui | normal | After Clavia makes a change, at most three suggestions sit under its reply, and pressing one sends it as the person's message | actor.lawyer | bug | Normal | active |
+| qa.ui.template-edit-with-chat.no-flash-for-a-fast-open | ui | transition | A kept conversation that opens in under 300 ms does not flash 'Opening this chat…' or jump the layout | actor.lawyer | pm | Normal | active |
+| qa.ui.template-edit-with-chat.card-last-button-word | ui | words | The main button of an Edit with Chat card on its only question reads one fixed word | actor.lawyer | pm | Normal | active |
+
+## Extract from signed contracts (`feat.template-extract`, part-3-templates)
+
+42 cases: ui 17, flow 14, access 11, api 0.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.template-extract.back-after-continue-in-chat | access | back | Browser Back after Continue in Chat returns to the Templates list with the dialog closed, and the chat goes on in History | actor.lawyer | pm | Normal | active |
+| qa.access.template-extract.eleven-contracts-one-run | access | large-input | Eleven contracts in one run, one more than the agreed 10 a run, are either all read or the person is told before Continue | actor.lawyer | pm | Normal | active |
+| qa.access.template-extract.offline-on-continue-in-chat | access | offline | Pressing Continue in Chat while offline does not lose the contracts silently and makes no half chat | actor.lawyer | pm | Normal | active |
+| qa.access.template-extract.reload-at-the-grouping-card | access | reload | Reloading the chat while the grouping card waits keeps the card answerable and builds nothing | actor.lawyer | bug | Normal | active |
+| qa.access.template-extract.another-lawyer-cannot-see-the-draft | access | ripple | After Grace extracts, Ben (another lawyer, not on the share list) has no row for the draft, and its link tells him to ask its owner | actor.lawyer | bug | Privacy | active |
+| qa.access.template-extract.edit-with-chat-goes-back-to-the-extract-chat | access | ripple | Edit with Chat on the second of two extracted templates opens the same Extract chat with that template beside it | actor.lawyer | bug | Normal | active |
+| qa.access.template-extract.legal-admin-sees-the-extracted-draft | access | ripple | A Legal Admin who is not on the share list sees Grace's extracted draft in the Templates list with Grace as owner | actor.legal-admin | bug | Privacy | active |
+| qa.access.template-extract.build-these-in-two-tabs | access | second-tab | With the same Extract chat open in two tabs, Build these in one then Apply in both makes the templates once | actor.lawyer | pm | Normal | active |
+| qa.access.template-extract.slow-network-shows-the-working-steps | access | slow-network | On slow 3G, Continue in Chat shows the first message and the working steps as they happen, not a blank chat | actor.lawyer | bug | Normal | active |
+| qa.access.template-extract.legal-admin-may-extract | access | who-may | A Legal Admin sees Extract from signed contracts, extracts one contract, and owns the draft | actor.legal-admin | bug | Normal | active |
+| qa.access.template-extract.legal-junior-may-extract | access | who-may | A Legal Junior sees Extract from signed contracts and can start it | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.several-templates-cards-and-highlight | flow | after | After a two-template run the reply starts 'Built 2 templates as drafts.', the first opens beside the chat, the second opens from its card, and both are highlighted at the top of the list | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.a-memo-is-left-out-and-not-counted | flow | bad-input | A PDF that is not a contract is left out with 'it doesn't read like a contract', no button, and is not counted in 'these M files' | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.spaces-only-context | flow | empty-input | A Context note of only spaces counts as no note: the first message is 'Build templates from these 2 signed contracts.' | actor.lawyer | pm | Normal | active |
+| qa.flow.template-extract.left-mid-way-and-reopened | flow | half-way | Leaving the chat at the Wording card and reopening it from History finds every message and the Wording card still there to answer | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.add-from-docusign | flow | happy | Add From → DocuSign opens DocuSign's own picker and the envelope picked is listed in the dialog and read in the chat | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.choose-contract-places-the-amendment | flow | happy | Choose contract places an unmatched amendment under the contract picked, and the reply no longer says it was not used | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.continue-opens-a-chat-saved-in-history | flow | happy | Continue in Chat with two contracts opens a chat saved in History, which takes the template's name once it is built | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.grouping-changed-by-chat | flow | happy | Typing 'put Harbor in its own template' shows the grouping card again with Harbor in a template of its own | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.most-recently-signed-is-kept | flow | happy | Choosing The most recently signed on the Wording card keeps the newest contract's wording for that clause | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.repository-contract-not-checked-again | flow | happy | A contract added from the Repository is taken as signed: the signature step counts it signed with no signature check on it | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.typed-go-ahead-confirms-the-grouping | flow | happy | Typing 'go ahead' while the grouping card waits confirms it as Build these does | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.typed-looks-good-applies-the-blanks | flow | happy | Typing 'looks good' while the blanks card is up applies the list as it is | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.use-it-anyway-is-a-chat-message | flow | happy | Use it anyway is sent as the person's answer in the chat, the card shows again with the contract inside, and both survive a reload | actor.lawyer | bug | Normal | active |
+| qa.flow.template-extract.each-template-writes-its-own-activity-line | flow | history | With two templates built in one run, each one's Activity says 'created the template (built from N signed contracts)' with its own N | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.dialog-empty-shows-the-drop-zone | ui | empty | The Extract dialog with no contract shows its title, the drop zone, Choose Files, Add From, the Context box and a Continue in Chat that is off | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.dialog-two-wrong-files-at-once-say-the-count | ui | error | Two wrong files dropped at once are refused with 'N files weren't PDF, DOC or DOCX', and the contract already listed stays | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.dialog-keys-escape-cancels-and-tab-reaches-each | ui | keyboard | In the Extract dialog Tab reaches each control, and Escape cancels and keeps nothing | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.grouping-card-keys | ui | keyboard | On the grouping card Tab reaches Use it anyway and Build these, and Enter presses the focused one | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.grouping-card-drawn-whole | ui | loading | While Clavia reads the contracts the working steps show and the grouping card appears only whole, never part drawn | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.dialog-at-1024-and-768 | ui | narrow | With ten contracts at 1024 and 768 wide, the dialog keeps every row's controls, the Context box and both buttons inside it | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.grouping-card-at-1024-and-768 | ui | narrow | The Extract grouping card with left-out rows keeps each reason and button whole at 1024 and 768 wide | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.blanks-card-one-group-per-template | ui | normal | With two templates the blanks card has two groups, headed '<name>  1 of 2' and '<name>  2 of 2', each showing five rows then Show N more | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.dialog-file-rows-have-rename-and-remove | ui | normal | With three contracts in, each row shows its name, Rename and Remove ×, and an Add control sits under the list | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.blanks-card-folds-after-apply | ui | transition | Apply in Extract posts 'Placeholders: N applied, M kept as written' and folds the card to 'Applied N placeholders · M kept as written', which opens again to read | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.dialog-first-file-swaps-zone-for-list | ui | transition | Adding the first contract swaps the drop zone for the file list without moving the footer off screen | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.grouping-card-after-use-it-anyway | ui | transition | After Use it anyway, only the newest grouping card answers; the earlier card's buttons no longer act | actor.lawyer | pm | Normal | active |
+| qa.ui.template-extract.new-extract-opens-the-dialog | ui | transition | Picking Extract from signed contracts closes the menu and opens the dialog over the list, which stays at /templates | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.add-from-lists-the-connected-sources | ui | words | Add From lists the Repository and each source the company has connected, and no source it has not | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.dialog-context-hint-names-no-playbook | ui | words | The Context box's hint reads 'e.g. Keep the most recent wording where they differ' and names no playbook | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.new-template-menu-extract-words | ui | words | The New Template menu's third item reads 'Extract from signed contracts' with its line 'AI builds a template from one or more signed contracts.' | actor.lawyer | bug | Normal | active |
+| qa.ui.template-extract.wording-card-has-no-playbook-option | ui | words | The Wording card offers exactly What most of them agreed (Recommended), The most recently signed and Market standard, and no playbook option | actor.lawyer | bug | Normal | active |
+
+## Read and change one template (`feat.template-page`, part-3-templates)
+
+61 cases: ui 13, flow 14, access 13, api 21.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.template-page.browser-back-from-the-page | access | back | The browser's Back from the template page returns to the list as it was | actor.lawyer | pm | Normal | active |
+| qa.access.template-page.a-500-character-field-name | access | large-input | A 500-character name typed in brackets is either kept whole or refused with words, never cut | actor.legal-admin | pm | Normal | active |
+| qa.access.template-page.offline-typing-is-not-lost-silently | access | offline | Typing while offline says the change was not saved, and nothing pretends it saved | actor.legal-admin | bug | Normal | active |
+| qa.access.template-page.reload-on-the-deep-address | access | reload | Reloading /templates/<key> opens the same template page again, not the list or a blank | actor.lawyer | bug | Normal | active |
+| qa.access.template-page.last-place-delete-marks-a-suggestion-invalid | access | ripple | Deleting a field's last place takes the field, and a waiting tracked change that holds it reads This suggestion is no longer valid. | actor.lawyer | bug | Part-way | active |
+| qa.access.template-page.rename-field-keeps-a-waiting-suggestion | access | ripple | Renaming a field keeps a waiting tracked change that holds its placeholder, on the renamed field, and it still applies | actor.lawyer | bug | Part-way | active |
+| qa.access.template-page.restore-keeps-a-thread-with-nothing-lit | access | ripple | A restore that takes away a thread's words keeps the thread, and clicking it lights nothing | actor.lawyer | bug | Part-way | active |
+| qa.access.template-page.restore-leaves-a-gone-suggestion-waiting-no-longer-valid | access | ripple | A restore that takes away the words a waiting tracked change is on keeps it waiting, marked This suggestion is no longer valid. | actor.lawyer | bug | Part-way | active |
+| qa.access.template-page.second-tab-sees-typing | access | second-tab | The same person's second tab on one template shows typing from the first tab without a reload | actor.legal-admin | pm | Normal | active |
+| qa.access.template-page.slow-3g-open | access | slow-network | On slow 3G the page draws its frame first and each piece fills in, with no blank and no error | actor.lawyer | bug | Normal | active |
+| qa.access.template-page.editors-header-and-controls | access | who-may | An Editor sees Rename, the field controls and the Details lists, and no Publish, Archive, Delete or Restore this version | actor.requester | bug | One-way door | active |
+| qa.access.template-page.legal-admin-not-shared-gets-restore | access | who-may | A Legal Admin not on the share list of someone else's template sees Restore this version on an older version | actor.legal-admin | bug | One-way door | active |
+| qa.access.template-page.published-only-reader-sees-no-activity | access | who-may | A person not on the share list of a Published template sees the published version, with no Activity tab and no draft | actor.requester | bug | Privacy | active |
+| qa.api.template-page.opening-does-not-move-last-updated | api | after | Reading a template twice leaves its lastUpdated as it was | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.a-drafts-rename-to-a-published-name-is-kept | api | bad-input | A draft renamed to the name of a Published template is kept until Publish | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.a-published-rename-to-a-taken-name-is-refused | api | bad-input | A Published template renamed to another Published name, in other case with end spaces, is refused and keeps its name | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.field-rename-to-a-taken-or-empty-name | api | bad-input | A field rename to another field's name, in other case, or to an empty name is refused and both names stay | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.one-field-per-name-ignoring-case-and-ends | api | bad-input | Adding ' qa fee ' after 'QA Fee' makes no second field | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.set-style-stores-and-refuses-an-unknown-style | api | bad-input | A style pick of curly is stored; a style outside the five is refused and curly stays | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.a-blank-name-saves-nothing | api | empty-input | A rename to spaces only stores nothing: the name stays | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.jurisdiction-cleared-to-blank | api | empty-input | Jurisdiction sent as blank is stored blank | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.type-cannot-be-cleared | api | empty-input | A Type sent as blank is not stored: Type keeps its value | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.field-delete-and-undo | api | happy | Deleting a field removes it, and sending its undo within 10 seconds brings it back with the same key | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.field-rename-keeps-the-key | api | happy | Renaming a field keeps its key and stores the new name | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.restore-version-publishes-nothing | api | happy | Restoring v1 into a template published as v1 keeps it Published at v1 and adds no version | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.set-detail-stores-the-type | api | happy | A Legal Admin's Type change is stored on the template and nothing else of it moves | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.a-change-to-a-deleted-template-is-refused | api | linked-gone | set-detail, set-style and field-add on a deleted template are refused | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.editor-may-not-restore-a-version | api | not-allowed | An Editor's restore-version call is refused and the draft is as it was | actor.requester | bug | One-way door | active |
+| qa.api.template-page.no-restore-into-an-archived-template | api | not-allowed | A restore-version on an Archived template is refused | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.two-adds-of-one-name-at-once | api | same-time | Two adds of 'QA Fee' sent at the same moment leave one field | actor.legal-admin | bug | Normal | active |
+| qa.api.template-page.commenter-changes-nothing | api | who-may | Every change call a Commenter sends is refused on the server and the template stays as it was | actor.requester | bug | One-way door | active |
+| qa.api.template-page.editor-rename-goes-into-the-draft | api | who-may | An Editor's rename of a draft is stored on it straight away | actor.requester | bug | One-way door | active |
+| qa.api.template-page.legal-admin-changes-someone-elses-template | api | who-may | A Legal Admin not on its share list changes another person's template's Language, and it is stored | actor.legal-admin | bug | One-way door | active |
+| qa.api.template-page.no-share-read-of-a-draft-sends-nothing | api | who-may | A person not on a draft's share list gets a refusal from the template read, with no name, wording or field in it | actor.requester | bug | Privacy | active |
+| qa.flow.template-page.activity-count-grows-without-reload | flow | after | After a detail change the Activity (N) count grows by 1 and the new line is first, with no reload | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.back-and-close-bring-the-list-back | flow | after | ‹ Back to Templates and × Close both bring back the list with its view, filter, search, grouping and sort | actor.lawyer | bug | Normal | active |
+| qa.flow.template-page.rename-from-name-menu | flow | after | Name ▾ → Rename with Enter keeps the new name, says Renamed, and the list row shows it with no reload | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.card-frame-matches-the-own-page | flow | happy | A template card's Open puts the template beside the chat with the same Fields (N) and wording its own page shows | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.change-type-in-details | flow | happy | Picking DPA for Type saves at once, writes 'You changed Type to DPA', and leaves Owner and Status as they were | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.create-from-field-list | flow | happy | Create “<words>” in the field list makes the field, adds 1 to Fields (N), and writes 'You added a field' | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.delete-field-from-its-menu | flow | happy | ⋯ → Delete on Fee drops it from Fields, turns its place into the word Fee, with no dialog | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.delete-placeholder-keeps-the-field | flow | happy | Delete Placeholder on one of Customer's 2 places removes that place only and says Placeholder deleted | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.open-from-row-menu-open | flow | happy | ⋯ → Open on a list row opens the template page full page at its own address | actor.lawyer | bug | Normal | active |
+| qa.flow.template-page.pick-merge-fields-style | flow | happy | Picking Merge fields restyles every placeholder at once and writes 'You changed placeholders to Merge fields' | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.rename-field-with-the-pencil | flow | happy | The pencil on a field renames every placeholder of it and writes 'You renamed a field' | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.restore-a-version-moves-last-updated | flow | happy | Restore this version on v1 says v1 is restored into the draft., leaves Published as it was, and moves Last updated | actor.lawyer | bug | Normal | active |
+| qa.flow.template-page.typing-saves-and-moves-last-updated | flow | happy | Typing in the wording sends one draft save after it stops and moves Details' Last updated to today | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-page.a-detail-change-after-the-template-is-deleted | flow | linked-gone | Picking a Type on a page still open after the template was deleted says This template has been deleted. | actor.legal-admin | bug | Normal | active |
+| qa.ui.template-page.a-deleted-templates-link-says-so | ui | deleted-item | A link to a deleted template opens a page that says This template has been deleted., with the way back | actor.legal-admin | bug | Normal | active |
+| qa.ui.template-page.never-published-lists-only-the-draft | ui | empty | A template never published lists only the draft under Versions ▸, and Details' Version reads v1 | actor.legal-admin | bug | Normal | active |
+| qa.ui.template-page.comments-count-read-fails-in-its-own-place | ui | error | A failed Comments count read shows Couldn't load with Try again in its own place, and the rest of the page stays | actor.lawyer | bug | Normal | active |
+| qa.ui.template-page.the-template-read-itself-fails | ui | error | When the read of the template itself fails, the page says so with a way to try again, never a blank | actor.lawyer | pm | Normal | active |
+| qa.ui.template-page.name-menu-by-keys-and-focus-back | ui | keyboard | Name ▾ opens with Enter, ↑ ↓ move through its items, and Escape closes it with focus back on Name ▾ | actor.lawyer | bug | Normal | active |
+| qa.ui.template-page.loads-in-pieces-and-never-flashes | ui | loading | While its reads are out the page draws the frame and wording first, with still placeholders, and a fast read flashes nothing | actor.lawyer | bug | Normal | active |
+| qa.ui.template-page.forty-fields-list-whole-in-order | ui | long-content | A template with 40 fields lists all 40 in Fields, in the order they first appear, with Fields (40) on the tab | actor.legal-admin | bug | Normal | active |
+| qa.ui.template-page.narrow-1024-and-768 | ui | narrow | At 1024 and 768 wide the header, side panel and wording fit with no clipped control and no sideways scroll | actor.lawyer | pm | Normal | active |
+| qa.ui.template-page.header-left-to-right-for-the-owner | ui | normal | The owner's header in Clavia mode reads ‹, the name ▾, Edit with Chat, Share, Comments, Publish and × in that order, with no Open in Word | actor.lawyer | bug | Normal | active |
+| qa.ui.template-page.a-clavia-version-band-words | ui | words | A version Clavia saved shows in Versions ▸ as by Clavia, and its band says saved by Clavia, not published | actor.legal-admin | bug | Normal | active |
+| qa.ui.template-page.details-rows-and-dates | ui | words | Details lists Type, Jurisdiction, Language, Owner, Status, Version, Created and Last updated, dates as D Mon YYYY | actor.lawyer | bug | Normal | active |
+| qa.ui.template-page.placeholder-style-option-words | ui | words | Placeholder Style offers the five styles in the book's words, each with how it looks | actor.lawyer | bug | Normal | active |
+| qa.ui.template-page.side-panel-and-hint-words | ui | words | The side panel's tabs, knob and hint read the book's words letter for letter | actor.lawyer | bug | Normal | active |
+
+## Share, comment and suggest (`feat.template-review`, part-3-templates)
+
+58 cases: ui 23, flow 13, access 13, api 9.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.template-review.back-with-the-share-dialog-open | access | back | Browser Back with the Share dialog open leaves the template page and saves no half-made change | actor.lawyer | pm | Normal | active |
+| qa.access.template-review.very-long-comment | access | large-input | A 20,000-character comment is either sent whole or refused with words; it is never cut silently | actor.lawyer-2 | pm | Normal | active |
+| qa.access.template-review.comment-send-offline | access | offline | A comment sent while offline is not shown as added; the words stay in the box and a second Send makes one thread | actor.lawyer-2 | bug | Normal | active |
+| qa.access.template-review.share-reload-keeps-the-add | access | reload | An add in the Share dialog followed by an immediate reload is still on the list: each change saved when made | actor.lawyer | bug | Privacy | active |
+| qa.access.template-review.comment-keeps-last-updated | access | ripple | A new thread leaves T's wording and Last updated as they were; only Activity gains a line | actor.lawyer-2 | bug | Normal | active |
+| qa.access.template-review.removed-person-stays-a-user | access | ripple | A person removed from T keeps their own templates and other shares; only T's draft is taken from them | actor.lawyer | bug | Privacy | active |
+| qa.access.template-review.second-tab-sees-new-thread-on-reopen | access | second-tab | A thread added in one tab shows in a second tab's pane when the pane is next opened, and a reply being typed there is kept | actor.lawyer | bug | Normal | active |
+| qa.access.template-review.threads-read-on-slow-network | access | slow-network | On slow 3G the wording draws first and the Comments count waits on its own read, never blocking the page | actor.lawyer | bug | Normal | active |
+| qa.access.template-review.chat-contributor-cannot-share-in-chat | access | who-may | An Editor, a Contributor on the template's chat, finds no way to share in the chat but shares from the list | actor.requester | bug | Privacy | active |
+| qa.access.template-review.commenter-deletes-own-thread | access | who-may | A Commenter who started a thread may delete it; the Commenter is offered no Delete on another person's thread | actor.lawyer-2 | bug | Normal | active |
+| qa.access.template-review.commenter-not-offered-open-in-word | access | who-may | A Commenter is offered Open in Word in neither mode: hidden in Word mode, and in Clavia mode no one has it | actor.lawyer-2 | bug | Privacy | active |
+| qa.access.template-review.share-who-may-commenter-refused | access | who-may | A Commenter is offered no Share in the row ⋯ or the header | actor.lawyer-2 | bug | Privacy | active |
+| qa.access.template-review.share-who-may-published-only-viewer | access | who-may | A person on no list who sees only the Published version gets no Share, no thread, no count and no suggestion | actor.requester-2 | bug | Privacy | active |
+| qa.api.template-review.editor-changes-land-directly | api | happy | An Editor's rename, detail and field changes go straight into the draft, with no suggestion waiting | actor.requester | bug | Normal | active |
+| qa.api.template-review.commenter-changes-refused | api | not-allowed | A Commenter's rename, detail change and field add are refused, and T's name and Last updated stay | actor.lawyer-2 | bug | Privacy | active |
+| qa.api.template-review.unshared-person-refused-a-never-published-draft | api | not-allowed | A person on no list who is not a Legal Admin is refused the read of a never-published draft | actor.requester-2 | bug | Privacy | active |
+| qa.api.template-review.removed-editor-refused | api | ripple | An Editor removed from a never-published draft is refused its read and a rename at once | actor.requester | bug | Privacy | active |
+| qa.api.template-review.commenter-rights | api | who-may | A Commenter reads T's draft with comment true and share, change and editContent false | actor.lawyer-2 | bug | Privacy | active |
+| qa.api.template-review.editor-rights | api | who-may | An Editor reads T with share, comment, change and editContent true | actor.requester | bug | Privacy | active |
+| qa.api.template-review.legal-admin-rights | api | who-may | A Legal Admin on no list reads T with share, comment and see-draft true | actor.legal-admin | bug | Privacy | active |
+| qa.api.template-review.owner-rights | api | who-may | The owner's template read answers share, comment and change true for T | actor.lawyer | bug | Privacy | active |
+| qa.api.template-review.published-only-viewer-rights | api | who-may | A person on no list reads a Published template with seeDraft, comment and share false | actor.requester-2 | bug | Privacy | active |
+| qa.flow.template-review.accept-takes-the-mark-for-everyone | flow | happy | The owner's Accept puts the change in the draft and the mark is gone for the Commenter too | actor.lawyer | bug | Normal | active |
+| qa.flow.template-review.comment-on-selected-words | flow | happy | A Commenter's comment on selected words is listed, counted on the button and written to Activity, with no reload | actor.lawyer-2 | bug | Normal | active |
+| qa.flow.template-review.delete-thread-takes-replies | flow | happy | Deleting a thread with replies takes the replies too, drops the button's count at once and unlights its words | actor.lawyer | bug | Normal | active |
+| qa.flow.template-review.reject-takes-the-mark-for-everyone | flow | happy | The owner's Reject leaves clause 4 as it was and the mark is gone for the Commenter too | actor.lawyer | bug | Normal | active |
+| qa.flow.template-review.reopen-then-undo | flow | happy | Reopen thread, then Undo within 10 seconds puts the thread back Resolved | actor.requester | bug | Normal | active |
+| qa.flow.template-review.reply-shows-no-message | flow | happy | A reply joins the end of the thread and shows no message; the thread stays Open and keeps its author | actor.lawyer-2 | bug | Normal | active |
+| qa.flow.template-review.resolve-then-undo | flow | happy | Resolve thread, then Undo within 10 seconds puts the thread back Open in its place and the count back | actor.lawyer | bug | Normal | active |
+| qa.flow.template-review.share-add-from-the-list-row | flow | happy | The owner shares from the list row ⋯: the person is added as Editor at once and their Templates list shows the draft | actor.lawyer | bug | Privacy | active |
+| qa.flow.template-review.share-remove-from-a-never-published-draft | flow | happy | Removing an Editor from a never-published draft: their next open says to ask the owner and shows nothing of the template | actor.lawyer | bug | Privacy | active |
+| qa.flow.template-review.share-role-editor-to-commenter | flow | happy | Making an Editor a Commenter takes away Open in Word and typing at once, and leaves commenting | actor.lawyer | bug | Privacy | active |
+| qa.flow.template-review.suggest-in-word | flow | happy | An Editor's tracked change in Word comes back as a waiting suggestion named as theirs, seen by the Commenter | actor.requester | bug | Normal | active |
+| qa.flow.template-review.comment-on-a-deleted-template | flow | linked-gone | A comment sent from a page still open after the template was deleted makes no thread and the page says the template is gone | actor.lawyer-2 | pm | Normal | active |
+| qa.flow.template-review.copy-link-to-someone-not-shared | flow | not-allowed | A copied link opened by someone not on the list of a never-published draft says to ask the owner and shows no name | actor.requester-2 | bug | Privacy | active |
+| qa.ui.template-review.suggestion-mark-gone-text | ui | deleted-item | A suggestion whose words were deleted stays, marked 'This suggestion is no longer valid.', on a Commenter's screen too | actor.lawyer-2 | bug | Normal | active |
+| qa.ui.template-review.thread-whose-words-are-gone | ui | deleted-item | A thread whose words were changed away stays listed, readable by a Commenter, and lights nothing | actor.lawyer-2 | bug | Normal | active |
+| qa.ui.template-review.comments-pane-empty-for-a-commenter | ui | empty | A Commenter opening the pane of a template with no thread reads the empty lines and still gets + Comment | actor.lawyer-2 | bug | Normal | active |
+| qa.ui.template-review.comments-tab-with-no-thread | ui | empty | The Open tab with every thread resolved says 'No open threads.' and the Resolved tab with none says 'No resolved threads.' | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.comments-read-fails | ui | error | A failed threads read shows 'Couldn't load' with Try again in the pane, and the rest of the page stays | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.comments-pane-keyboard | ui | keyboard | Tab reaches + Comment, the tabs and a thread's ⋯; Escape closes the ⋯ with focus back on it | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.delete-dialog-keyboard | ui | keyboard | In the Delete this thread? dialog Escape cancels and keeps the thread; Enter presses Delete | actor.requester | bug | Normal | active |
+| qa.ui.template-review.share-dialog-keyboard | ui | keyboard | Tab reaches every control of the Share dialog, Escape closes it, and Escape on the shared-chat warning writes nothing | actor.lawyer | bug | Privacy | active |
+| qa.ui.template-review.suggestion-keyboard | ui | keyboard | The owner reaches a suggestion's Accept and Reject with Tab, and Enter on Accept settles it | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.comments-count-loading | ui | loading | While the threads read is out, the Comments count shows a still placeholder; a read under 300 ms shows none | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.share-dialog-loading | ui | loading | While the share list read is out the dialog shows a holding state, not an owner-only list; a read under 300 ms shows none | actor.lawyer | pm | Normal | active |
+| qa.ui.template-review.comments-pane-narrow | ui | narrow | At 1024 and 768 wide the pane, its tabs, a thread's ⋯ and the Reply box stay whole and nothing scrolls sideways | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.delete-dialog-narrow | ui | narrow | At 1024 and 768 wide the Delete this thread? dialog keeps its question and both buttons whole | actor.requester | bug | Normal | active |
+| qa.ui.template-review.review-header-narrow | ui | narrow | At 1024 and 768 wide the header's Share and Comments with its number stay whole | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.share-dialog-narrow | ui | narrow | At 1024 and 768 wide the Share dialog's names, roles, removes and Copy link stay inside it | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.comments-pane-normal | ui | normal | The Comments pane draws its header, the three tabs with counts, and the button's number equals the Open count | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.delete-dialog-normal | ui | normal | Delete thread opens the small dialog with Cancel first and Delete second, and Cancel changes nothing | actor.requester | bug | Normal | active |
+| qa.ui.template-review.share-dialog-normal | ui | normal | The Share dialog lists the owner first with no role and no remove, each other person with a role, the add box on top and Copy link at the foot | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.suggestion-mark-normal | ui | normal | A waiting suggestion is marked as Word marks it: inserted words marked, deleted words struck through, and pointing shows who and when | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.comments-pane-folds-side-panel | ui | transition | Opening Comments folds the side panel; closing the pane brings back the tab that was open, with no second draw | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.comments-pane-words | ui | words | Every label and message of the comment flow matches the book letter for letter | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.review-words-on-page | ui | words | The page's review words read as the book says: Share, Comments, Comment over selected words, Accept and Reject, and the changed-text mark | actor.lawyer | bug | Normal | active |
+| qa.ui.template-review.share-dialog-words | ui | words | The Share dialog's words, its role names, Copy link's message and the shared-chat warning match the book letter for letter | actor.lawyer | bug | Privacy | active |
+
+## Upload templates (`feat.template-upload`, part-3-templates)
+
+48 cases: ui 23, flow 16, access 9, api 0.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.template-upload.back-after-upload | access | back | Browser back from the new Upload chat returns to the Templates list with no dialog and keeps the chat | actor.lawyer | pm | Normal | active |
+| qa.access.template-upload.other-lawyer-opens-the-chat-address | access | deep-link | Another Legal person who opens the Upload chat's address does not see its files or cards | actor.legal-admin | pm | Privacy | active |
+| qa.access.template-upload.very-large-file | access | large-input | A 300-page, 40 MB DOCX is accepted and read, or refused with a reason, never left spinning | actor.lawyer | pm | Normal | active |
+| qa.access.template-upload.offline-on-upload | access | offline | Offline when Upload is pressed keeps the dialog with its files and note and says the upload did not start | actor.lawyer | pm | Normal | active |
+| qa.access.template-upload.reload-while-card-waits | access | reload | Reloading the chat's address while the blanks card waits shows the same card, still answerable | actor.lawyer | bug | Normal | active |
+| qa.access.template-upload.one-chat-is-the-conversation-of-each-template | access | ripple | Two templates made in one Upload chat each open that same chat from Edit with Chat, and History titles it after the template | actor.lawyer | bug | Normal | active |
+| qa.access.template-upload.apply-in-two-tabs | access | second-tab | The same Upload chat open in two tabs: Apply in the first, then Apply in the second makes no second template | actor.lawyer | pm | Normal | active |
+| qa.access.template-upload.legal-admin-may-upload | access | who-may | A Legal Admin sees Upload templates and can upload | actor.legal-admin | bug | Normal | active |
+| qa.access.template-upload.legal-junior-may-upload | access | who-may | A Legal Junior sees Upload templates and can upload | actor.lawyer-junior | bug | Normal | active |
+| qa.flow.template-upload.leave-out-one-agreement-of-a-pack | flow | after | Typing 'leave out the order form' on a pack's grouping card shows it again with the MSA only, and only the MSA is made | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.renamed-placeholder-is-the-field | flow | after | A placeholder renamed on the blanks card is the field's name after Apply, an ordinary field with no suggested mark | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.repository-file-from-add-from | flow | after | Add From lists only connected sources and the Repository; a Repository file joins the list with a source mark | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.typed-apply-words-apply | flow | after | Typing 'looks good' while the blanks card is up applies the list as it is | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.typed-go-ahead-confirms-grouping | flow | after | Typing 'go ahead' in place of pressing Build these confirms the grouping | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.unticked-deal-value-listed | flow | after | A filled-in value the lawyer unticks stays written and the reply names it as a deal value left in the wording | actor.lawyer | bug | Privacy | active |
+| qa.flow.template-upload.add-a-placeholder-only-when-found | flow | bad-input | + Add a placeholder adds nothing for words not in the document, and adds a ticked row for words that are | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.drop-of-mixed-files-on-the-list | flow | bad-input | Dropping a .docx and a .zip on the list opens the dialog with the .docx only and the wrong-type line | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.other-words-on-blanks-card-change-nothing | flow | bad-input | Other typed words while the blanks card is up get the fixed line and change nothing | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.unclear-grouping-change-asks | flow | bad-input | Typing 'split them' on a grouping card asks with a card how to split, and changes nothing yet | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.removing-every-file-turns-upload-off | flow | empty-input | Adding two files then removing both turns Upload off again and reads 'Upload' | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.spaces-only-context | flow | empty-input | A Context note of only spaces is not posted as a blank message | actor.lawyer | pm | Normal | active |
+| qa.flow.template-upload.leave-mid-way-and-come-back | flow | half-way | Leaving the chat while the grouping card waits and reopening it from History finds the card still answerable, with nothing built | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.grouping-changed-by-chat | flow | happy | Typing 'put <file> in its own template' shows the grouping card again with one more template | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.one-file-chosen-to-draft | flow | happy | One DOCX chosen with Choose Files becomes a Draft v1 owned by the uploader, with one Activity line | actor.lawyer | bug | Normal | active |
+| qa.flow.template-upload.double-press-upload-one-chat | flow | same-time | Two fast clicks on Upload open one chat, not two | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.blanks-none-ticked-apply-off | ui | empty | Unticking every row turns Apply off | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-empty-shows-the-drop-zone | ui | empty | The Upload Templates dialog with no file shows the drop zone, Choose Files, Add From and an Upload that is off | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-refuses-other-file-kinds | ui | error | A .dotx, a .txt and an upper-case .DOCX: the two that are not PDF, DOC or DOCX are refused with the plural line, the .DOCX is kept | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.blanks-rename-keys | ui | keyboard | On the blanks card, Enter finishes a placeholder rename, and an empty name finished with Escape puts the old name back | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-keyboard | ui | keyboard | Tab reaches every control of the dialog, Enter presses Upload, Escape cancels | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.grouping-keyboard | ui | keyboard | Tab reaches Build these on the grouping card and Enter presses it | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-upload-button-while-its-call-runs | ui | loading | While the Upload call is out the button is off and says it is working; a fast answer shows no flash | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.grouping-drawn-whole-after-reading | ui | loading | While Clavia reads four files the working steps show and no part of the grouping card is drawn | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.blanks-show-more | ui | long-content | A group of twelve rows shows its first eight then 'Show 4 more'; with several templates each group shows five first | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-long-context-note | ui | long-content | A 3,000-character Context note stays inside the dialog and becomes the first chat message whole | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.blanks-narrow-1024-and-768 | ui | narrow | At 1024 and 768 wide the blanks card's rows, names and Apply stay inside the chat | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-narrow-1024-and-768 | ui | narrow | At 1024 and 768 wide the dialog with 14 files keeps every row's Rename and Remove × and the footer buttons whole | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.grouping-narrow-1024-and-768 | ui | narrow | At 1024 and 768 wide the grouping card with five templates and a left-out file keeps names and Build these inside the chat | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.blanks-normal-rows | ui | normal | The blanks card's heading row has Select all, and a value that appears three times shows 3× | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-normal-file-rows | ui | normal | With three files in, each row shows its type tile, its name without the extension, Rename and Remove ×, and + Add sits under the list | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.grouping-one-file-two-agreements | ui | normal | One file holding an MSA and its order form shows the grouping card with one row per agreement | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.blanks-folds-after-apply | ui | transition | After Apply the person's message reads 'Placeholders: N applied, M kept as written' and the card folds and reopens to read only | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-zone-swaps-for-the-list-and-back | ui | transition | The drop zone gives way to the file list when the first file is in, and comes back when the last is removed | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.list-drop-opens-the-dialog-with-the-files | ui | transition | Files dragged onto the list open the Upload Templates dialog with those files already in it | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.blanks-group-heading-and-add-box-words | ui | words | With several templates each group is headed '<name>  N of M', and + Add a placeholder shows its hint and its live count | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.dialog-words | ui | words | Every word of the Upload Templates dialog matches the book letter for letter | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.grouping-file-count-leaves-out-the-memo | ui | words | The card's first line counts only the files that read like a contract: three contracts and a memo read 'from these 3 files' | actor.lawyer | bug | Normal | active |
+| qa.ui.template-upload.list-new-template-upload-item-words | ui | words | New Template's second item reads 'Upload templates' with the line 'Upload one or more of your existing templates.' | actor.lawyer | bug | Normal | active |
+
+## Open in Word and Download (`feat.template-word-and-download`, part-3-templates)
+
+56 cases: ui 16, flow 7, access 20, api 13.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.template-word-and-download.back-after-a-row-download | access | back | Browser Back after a row Download leaves the person where they came from, not on a blank download page | actor.requester | pm | Normal | active |
+| qa.access.template-word-and-download.deep-link-then-download | access | deep-link | Opening a template's address directly and pressing the header Download gives the person their version | actor.requester | bug | Privacy | retired |
+| qa.access.template-word-and-download.deep-link-then-open-in-word | access | deep-link | Opening a template's address directly in Word mode and pressing Open in Word opens Word in a new tab | actor.lawyer | bug | Normal | active |
+| qa.access.template-word-and-download.offline-download-says-so | access | offline | Pressing Download offline shows a message that it did not work, and no 'Downloading' message | actor.requester | pm | Normal | active |
+| qa.access.template-word-and-download.a-second-open-after-the-close-opens-the-same-file | access | part-way | Open in Word after a session closed opens the same file again, holding the changes brought back | actor.legal-admin | bug | Part-way | active |
+| qa.access.template-word-and-download.an-editor-removed-while-in-word | access | part-way | An Editor taken off the share list while in Word has their next change refused; what came back before stays | actor.legal-admin | bug | Privacy | active |
+| qa.access.template-word-and-download.archive-while-someone-is-in-word | access | part-way | Archiving a template while an Editor is in Word brings their changes into the draft before it turns read only | actor.legal-admin | bug | Part-way | active |
+| qa.access.template-word-and-download.mode-switch-while-someone-is-in-word | access | part-way | Switching to Clavia mode while someone is in Word lets their session go on, and the header then holds no Open in Word | actor.legal-admin | bug | Part-way | active |
+| qa.access.template-word-and-download.someone-joins-a-file-another-has-open | access | part-way | While the owner is in Word, an Editor's Open in Word takes them into the same file and the owner goes on | actor.lawyer | bug | Part-way | active |
+| qa.access.template-word-and-download.reload-after-open-in-word | access | reload | Reloading the template page while it is open in Word shows the changes already made there and keeps Open in Word | actor.legal-admin | bug | Normal | active |
+| qa.access.template-word-and-download.a-suggestion-on-words-changed-in-word-is-marked | access | ripple | A waiting suggestion whose words were changed in Word stays, marked 'The text changed since this was suggested' | actor.legal-admin | bug | Normal | active |
+| qa.access.template-word-and-download.a-thread-on-words-changed-in-word-stays | access | ripple | A comment thread whose words were taken out in Word stays in Comments, with nothing highlighted | actor.legal-admin | bug | Normal | active |
+| qa.access.template-word-and-download.after-the-close-no-one-counts-as-in-word | access | ripple | After a Word session closes, the template no longer counts as open in Word: Publish is not stopped by it | actor.legal-admin | bug | Normal | active |
+| qa.access.template-word-and-download.second-tab-follows-word | access | second-tab | A second tab of the same template page follows a change made in Word without a reload | actor.legal-admin | bug | Normal | active |
+| qa.access.template-word-and-download.slow-3g-download | access | slow-network | Under slow 3G the row Download shows its message and gives exactly one file | actor.requester | bug | Normal | active |
+| qa.access.template-word-and-download.a-commenter-has-no-open-in-word-but-downloads | access | who-may | In Word mode a Commenter sees no Open in Word, not even greyed, and still downloads from the row | actor.requester | bug | Privacy | active |
+| qa.access.template-word-and-download.a-legal-admin-not-on-the-list-opens-in-word | access | who-may | A Legal Admin who neither owns nor is shared a draft is offered Open in Word on it | actor.legal-admin | bug | Privacy | active |
+| qa.access.template-word-and-download.an-editor-is-offered-open-in-word | access | who-may | An Editor is offered Open in Word and Download in Word mode | actor.lawyer | bug | Privacy | active |
+| qa.access.template-word-and-download.clavia-mode-no-open-in-word-for-anyone | access | who-may | In Clavia mode nobody sees Open in Word: not the owner, a Legal Admin, an Editor or a Commenter | actor.legal-admin | bug | Normal | active |
+| qa.access.template-word-and-download.no-open-in-word-on-an-archived-template | access | who-may | The owner of an Archived template sees no Open in Word and keeps Download in the row | actor.lawyer | bug | Normal | active |
+| qa.api.template-word-and-download.a-reader-is-refused-until-publish-then-gets-it | api | after | A Non-legal reader is refused a draft clone on no share list, and after its first Publish gets the published version | actor.requester | bug | Privacy | active |
+| qa.api.template-word-and-download.download-stores-nothing | api | after | A download leaves Last updated, the status and the versions of the template as they were | actor.legal-admin | bug | Normal | active |
+| qa.api.template-word-and-download.a-commenter-gets-a-never-published-draft | api | empty-input | A Commenter's download of a never-published draft answers the draft, not a refusal | actor.requester | bug | Normal | active |
+| qa.api.template-word-and-download.the-owner-downloads-an-archived-template | api | happy | The owner's download of an Archived template answers a file | actor.lawyer | bug | Normal | active |
+| qa.api.template-word-and-download.download-of-a-deleted-template-is-refused | api | linked-gone | A download sent for a template already deleted is refused, with no file | actor.legal-admin | bug | Privacy | active |
+| qa.api.template-word-and-download.a-requester-may-not-download-an-unshared-archived | api | not-allowed | A Non-legal person on no list gets a refusal for an Archived template, which is seen as a draft is | actor.requester | bug | Privacy | active |
+| qa.api.template-word-and-download.a-requester-may-not-download-an-unshared-draft | api | not-allowed | A Non-legal person not on a draft's list gets a refusal with no file | actor.requester | bug | Privacy | active |
+| qa.api.template-word-and-download.download-of-a-key-that-names-nothing | api | not-found | A download sent with a key no template has is refused, with no file | actor.legal-admin | bug | Normal | active |
+| qa.api.template-word-and-download.a-legal-admin-downloads-a-draft-not-shared | api | who-may | A Legal Admin downloads someone else's unshared draft and gets the draft | actor.legal-admin | bug | Normal | active |
+| qa.api.template-word-and-download.a-reader-on-no-list-gets-the-published-version | api | who-may | A Non-legal person on no share list gets the published version of a Published template | actor.requester | bug | Privacy | active |
+| qa.api.template-word-and-download.commenter-gets-the-published-version | api | who-may | A Commenter's download answers the published version 1, not the draft | actor.requester | bug | Privacy | active |
+| qa.api.template-word-and-download.editor-gets-the-draft | api | who-may | An Editor's download answers the draft | actor.lawyer | bug | Normal | active |
+| qa.api.template-word-and-download.owner-gets-the-draft | api | who-may | The owner's download answers the draft, named '<name>.docx' | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-word-and-download.a-closed-session-with-no-change-brings-nothing | flow | after | A Word session closed with no change brings nothing in: Last updated, the wording and the versions stay as they were | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-word-and-download.a-name-a-file-cannot-hold | flow | bad-input | Download of a template named with / : ? gives a file whose name keeps the rest of the name and ends in .docx | actor.legal-admin | pm | Normal | active |
+| qa.flow.template-word-and-download.an-empty-draft-opens-as-an-empty-file | flow | empty-input | Open in Word on a draft whose wording is empty opens an empty Word file, with no error | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-word-and-download.download-from-the-row | flow | happy | An Editor's Download from the row ⋯ gives '<name>.docx' with the draft's clause 10 and no suggestion or comment | actor.lawyer | bug | Normal | active |
+| qa.flow.template-word-and-download.open-in-word-from-the-header | flow | happy | The owner's Open in Word opens the template's Word file in a new tab and Activity's top line reads 'You opened in Word' | actor.legal-admin | bug | Normal | active |
+| qa.flow.template-word-and-download.open-in-word-writes-one-activity-line | flow | history | An Editor's Open in Word writes one 'opened in Word' line, and the Download before it writes none | actor.lawyer | bug | Normal | active |
+| qa.flow.template-word-and-download.no-sharepoint-open-in-word-asks-to-sign-in | flow | linked-gone | In Word mode with SharePoint gone, Open in Word asks the person to sign in to SharePoint: nothing downloads, Word and Clavia's editor do not open | actor.lawyer | bug | One-way door | active |
+| qa.ui.template-word-and-download.header-download-on-a-template-deleted-meanwhile | ui | deleted-item | In Clavia mode the header Download on a page whose template was deleted meanwhile says 'This template has been deleted.' | actor.lawyer | bug | Privacy | retired |
+| qa.ui.template-word-and-download.header-download-failure-says-why | ui | error | When the header Download fails, the message area says it failed with a reason and no 'Downloading' message stays | actor.lawyer | pm | Normal | retired |
+| qa.ui.template-word-and-download.row-download-failure-says-why | ui | error | When the row's Download fails, the message area says it failed with a reason, and the list stays as it was | actor.requester | pm | Normal | active |
+| qa.ui.template-word-and-download.header-button-by-keys | ui | keyboard | Tab reaches the header's Open in Word after Comments, and Enter or Space presses it | actor.lawyer | bug | Normal | active |
+| qa.ui.template-word-and-download.row-download-by-keys | ui | keyboard | On the list, ⋯ opens by keyboard, ↓ reaches Download, Enter downloads and focus goes back to ⋯ | actor.requester | bug | Normal | active |
+| qa.ui.template-word-and-download.header-button-busy-while-its-call-runs | ui | loading | While the header Open in Word call is out, the button shows it is busy and a second press opens nothing more | actor.lawyer | pm | Normal | active |
+| qa.ui.template-word-and-download.header-download-long-name-message | ui | long-content | The header Download of a 150-character template shows its whole name in the message and names the file with all 150 characters | actor.lawyer | bug | Normal | retired |
+| qa.ui.template-word-and-download.header-open-in-word-whole-at-1024-and-768 | ui | narrow | At 1024 and 768 px wide the header's Open in Word stays whole and inside the header next to a long name | actor.lawyer | bug | Normal | active |
+| qa.ui.template-word-and-download.row-menu-download-at-1024-and-768 | ui | narrow | At 1024 and 768 px wide the row menu with Download opens wholly inside the window on a 150-character name | actor.lawyer | bug | Normal | active |
+| qa.ui.template-word-and-download.header-open-in-word-sits-after-comments | ui | normal | In Word mode the owner's header shows Open in Word on the right, straight after Comments | actor.legal-admin | bug | Normal | active |
+| qa.ui.template-word-and-download.row-menu-download-fifth-before-the-divider | ui | normal | A template's row ⋯ holds Download fifth, just before the divider, for each of the three roles | actor.requester | bug | Normal | active |
+| qa.ui.template-word-and-download.open-in-word-keeps-the-clavia-tab | ui | transition | Open in Word opens Word in a new tab and leaves the template page where it was, with no jump or reload | actor.legal-admin | bug | Normal | active |
+| qa.ui.template-word-and-download.row-download-leaves-the-list-still | ui | transition | After Download the row menu closes and the list keeps its order and Last updated: nothing moves | actor.legal-admin | bug | Normal | active |
+| qa.ui.template-word-and-download.header-button-words-follow-the-mode | ui | words | The header reads 'Open in Word' after Comments in Word mode, and holds no Open in Word at all in Clavia mode | actor.lawyer | bug | Normal | active |
+| qa.ui.template-word-and-download.header-download-message-words | ui | words | The header Download shows 'Downloading <name>.docx' in the one message area, with a close button | actor.requester | bug | Normal | retired |
+| qa.ui.template-word-and-download.row-download-message-and-close | ui | words | The row's Download shows 'Downloading <name>.docx' in the one message area, with a close button | actor.requester | bug | Normal | active |
+
+## Publish and keep the library (`feat.templates-library`, part-3-templates)
+
+108 cases: ui 31, flow 29, access 26, api 22.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.templates-library.back-from-template-page | access | back | Browser back from a template's page returns to the list as it was | actor.legal-admin | pm | Normal | retired |
+| qa.access.templates-library.deleted-template-link-fresh-session | access | deep-link | A requester who saved a published template's address opens it after it is deleted, in a fresh session, and reads 'This template has been deleted.' | actor.requester | bug | Normal | active |
+| qa.access.templates-library.templates-address-opens-new-chat | access | deep-link | Every Templates address, the list and one template's own pages, opens New Chat this phase | actor.lawyer | bug | Normal | retired |
+| qa.access.templates-library.large-template-saves-whole | access | large-input | A template with 200 paragraphs and 40 blanks saves and reopens whole | actor.legal-admin | pm | Normal | retired |
+| qa.access.templates-library.publish-offline | access | offline | Publish v1 pressed offline says it is still publishing, then that the publish did not go through, and leaves the box open and the template a draft | actor.lawyer | bug | Normal | active |
+| qa.access.templates-library.open-in-google-docs-new-tab-r | access | part-way | On a Google workspace, Open in Google Docs opens the template's Google Doc in a new tab and leaves nothing pending | actor.legal-admin | bug | Part-way | retired |
+| qa.access.templates-library.open-session-band-clears-on-reclaim | access | part-way | While a template is open in Word the page shows who has it; the reclaim ends that and the band goes | actor.legal-admin | bug | Part-way | retired |
+| qa.access.templates-library.sharepoint-drops-word-mode-holds-read-only | access | part-way | When SharePoint drops in Word mode, Settings keeps Edit in Word and the owner's wording stays read only, never Clavia's editor | actor.legal-admin | bug | Part-way | active |
+| qa.access.templates-library.reload-archived-page | access | reload | Reloading an archived template's own address keeps it Archived and read only, with Restore in Name ▾ | actor.lawyer | bug | Normal | active |
+| qa.access.templates-library.reload-keeps-the-library | access | reload | A template made on the list is still there after a reload, because the library is the stored record | actor.legal-admin | bug | Normal | retired |
+| qa.access.templates-library.archive-reaches-the-open-canvas | access | ripple | A template open beside its chat reads Archived and read only after it is archived from another tab | actor.lawyer | bug | Normal | active |
+| qa.access.templates-library.delete-reaches-the-open-canvas | access | ripple | A template open beside its chat reads 'This template has been deleted.' once it is deleted from another tab | actor.lawyer | bug | One-way door | active |
+| qa.access.templates-library.unpublish-leaves-requests-alone | access | ripple | Unpublishing a template a request already names leaves that request and its first draft untouched | actor.legal-admin | bug | Normal | retired |
 | qa.access.templates-library.second-tab-sees-other-admins-template | access | second-tab | A template one admin makes shows for another person on another device after a reload | actor.legal-admin | bug | Normal | retired |
-| qa.access.templates-library.publish-on-slow-network | access | slow-network | On a slow network, Publish cannot be sent twice and shows it is working | actor.legal-admin | pm | Normal | stale |
-| qa.access.templates-library.admin-sees-new-template | access | who-may | A legal admin is offered every write control: New Template, the row's Edit, and Publish and Open in Word on a not-live template | actor.legal-admin | bug | One-way door | stale |
-| qa.access.templates-library.lawyer-sees-no-new-template | access | who-may | A lawyer who is not a legal admin sees the library but no New Template | actor.lawyer | bug | One-way door | active |
-| qa.access.templates-library.lawyer-sees-no-open-in-word | access | who-may | A lawyer on a template's own page sees no Open in Word or Open in Google Docs | actor.lawyer | bug | One-way door | stale |
-| qa.access.templates-library.lawyer-sees-no-publish | access | who-may | A lawyer on a template's own page can read it but edit nothing, and sees no Publish or Unpublish | actor.lawyer | bug | One-way door | stale |
-| qa.access.templates-library.lawyer-write-refused-by-server | access | who-may | A lawyer calling the create or approve automation directly is refused by the server | actor.lawyer | pm | One-way door | active |
-| qa.access.templates-library.requester-and-the-library | access | who-may | A requester opening /templates: does the library show to them at all? | actor.requester | pm | One-way door | stale |
-| qa.flow.templates-library.new-template-is-offered-by-nobody | flow | after | A not-live template is offered by no reader: not the request form's picker, not the lister | actor.lawyer | bug | Normal | active |
-| qa.flow.templates-library.published-is-offered | flow | after | Once published, the template shows as live on the list and the request form's picker offers it | actor.lawyer | bug | Normal | stale |
-| qa.flow.templates-library.duplicate-key-is-refused | flow | bad-input | A title whose key is already in use is refused, naming the key | actor.legal-admin | bug | Normal | active |
-| qa.flow.templates-library.renamed-blank-rebuilds-field-list | flow | bad-input | A blank renamed in Word rebuilds the field list: the new key unbound, the old one dropped | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.empty-title | flow | empty-input | New Template with an empty title: what key is made, or is it refused? | actor.legal-admin | pm | Normal | active |
-| qa.flow.templates-library.open-in-word-file-fails-after-folder | flow | half-way | If the folder is made but the file fails, the admin sees a reason and a retry works | actor.legal-admin | pm | Normal | active |
-| qa.flow.templates-library.create-starts-not-live | flow | happy | New Template writes a stored template, not live, with a key made from the title | actor.legal-admin | bug | Normal | active |
-| qa.flow.templates-library.edit-keeps-live-unchanged | flow | happy | Editing a not-live template's paragraph writes only the wording and leaves live as it was | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.edit-live-stays-live | flow | happy | Fixing a typo on a live template keeps it live and offers the fixed words at once | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.open-in-word-first-open | flow | happy | The first Open in Word makes the shared library folder and the template's file, and opens it in a new tab | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.publish-sets-live-only | flow | happy | Publish sets live true and writes nothing else on the row | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.unpublish-sets-not-live | flow | happy | Unpublish sets live false and nothing else, and readers stop offering it | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.audit-trail-only | flow | history | Create and Publish leave entries in the platform's own audit trail, and the app writes no history row of its own | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.idle-session-becomes-a-version | flow | history | Ten idle minutes in Word save a new version naming the editor and every admin who had it open | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.open-in-word-no-editor-downloads | flow | linked-gone | With no editor connected, Open in Word downloads a .doc copy and makes no folder or file | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.row-menu-delete-and-duplicate | flow | not-allowed | The list's Delete and Duplicate items have no book action: a stored template is never removed or copied by them | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.missing-template-address | flow | not-found | A template address that names no template: where does it go, and what does it say? | actor.legal-admin | pm | Normal | active |
-| qa.flow.templates-library.open-in-word-second-admin-joins | flow | same-time | A second admin opening the same template joins the same file, not a copy | actor.legal-admin | bug | Normal | stale |
-| qa.flow.templates-library.same-title-two-admins | flow | same-time | Two legal admins creating the same title at the same moment end with one template | actor.legal-admin | bug | Normal | active |
-| qa.flow.templates-library.two-admins-edit-last-wins | flow | same-time | Two admins saving the same template at once: the later save wins, with no error | actor.legal-admin | bug | Normal | active |
-| qa.ui.templates-library.list-empty | ui | empty | With no template in the library, the list shows the empty line, not a blank table | actor.legal-admin | bug | Normal | active |
-| qa.ui.templates-library.page-empty-new-template | ui | empty | A just-created template's page opens with no paragraphs and no blanks, ready to type | actor.legal-admin | pm | Normal | active |
-| qa.ui.templates-library.list-error | ui | error | When the library read fails, the list says so with a reason instead of showing an empty library | actor.legal-admin | pm | Normal | active |
-| qa.ui.templates-library.list-keyboard | ui | keyboard | The Templates list's New Template and row menu work from the keyboard, and Escape closes what they open | actor.legal-admin | pm | Normal | active |
-| qa.ui.templates-library.list-loading | ui | loading | While the stored library is read, the list holds a loading state and never flashes the empty line | actor.legal-admin | pm | Normal | stale |
-| qa.ui.templates-library.list-long-content | ui | long-content | A template with a 200-character title stays inside its row at 1024 wide | actor.legal-admin | pm | Normal | active |
-| qa.ui.templates-library.list-narrow | ui | narrow | The Templates list has no clipped control and no sideways scroll at 1024 and at 768 wide | actor.legal-admin | pm | Normal | active |
-| qa.ui.templates-library.list-normal | ui | normal | The Templates list shows its table and New Template top right for a legal admin | actor.legal-admin | bug | Normal | stale |
-| qa.ui.templates-library.page-normal-draft | ui | normal | A not-live template's own page shows Publish next to Open in Word for a legal admin | actor.legal-admin | bug | Normal | stale |
-| qa.ui.templates-library.rail-has-no-templates-entry | ui | normal | The nav rail draws no Templates entry this phase | actor.lawyer | bug | Normal | stale |
-| qa.ui.templates-library.list-new-template-opens-and-closes | ui | transition | New Template opens its dialog beside the button, and a second press closes it without a jump | actor.legal-admin | pm | Normal | active |
-| qa.ui.templates-library.page-publish-becomes-unpublish | ui | transition | After Publish lands, the page offers Unpublish in its place | actor.legal-admin | bug | Normal | stale |
-| qa.ui.templates-library.list-words | ui | words | The Templates list's controls read the book's words letter for letter | actor.legal-admin | bug | Normal | stale |
+| qa.access.templates-library.stale-second-tab-publish | access | second-tab | Publishing in one tab, then pressing Publish v1 in a second tab that still shows the old box, makes no second version | actor.lawyer | bug | Normal | active |
+| qa.access.templates-library.publish-on-slow-network | access | slow-network | On slow 3G, Publish v1 shows it is working, cannot be sent twice, and ends with 'v1 is published.' | actor.lawyer | bug | Normal | active |
+| qa.access.templates-library.admin-sees-manage-controls-on-anothers | access | who-may | A Legal Admin who does not own a template sees Publish, Archive and Delete on it and a Status menu | actor.legal-admin | bug | One-way door | active |
+| qa.access.templates-library.admin-sees-new-template | access | who-may | A legal admin is offered every write control: New Template, the row's Edit, and Publish and Open in Word on a not-live template | actor.legal-admin | bug | One-way door | retired |
+| qa.access.templates-library.lawyer-sees-no-new-template | access | who-may | A lawyer who is not a legal admin sees the library but no New Template | actor.lawyer | bug | One-way door | retired |
+| qa.access.templates-library.lawyer-sees-no-open-in-word | access | who-may | A lawyer on a template's own page sees no Open in Word or Open in Google Docs | actor.lawyer | bug | One-way door | retired |
+| qa.access.templates-library.lawyer-sees-no-publish | access | who-may | A lawyer on a template's own page can read it but edit nothing, and sees no Publish or Unpublish | actor.lawyer | bug | One-way door | retired |
+| qa.access.templates-library.lawyer-write-refused-by-server | access | who-may | A lawyer calling the create or approve automation directly is refused by the server | actor.lawyer | pm | One-way door | retired |
+| qa.access.templates-library.not-owner-sees-no-manage-controls | access | who-may | A Legal person who neither owns a published template nor is a Legal Admin sees no Publish, Archive, Restore or Delete, and a plain Status | actor.lawyer-2 | bug | One-way door | active |
+| qa.access.templates-library.requester-and-the-library | access | who-may | A requester opening /templates: does the library show to them at all? | actor.requester | pm | One-way door | retired |
+| qa.access.templates-library.requester-sees-no-manage-controls | access | who-may | A requester on a published template sees no Publish, Archive, Delete or Status menu | actor.requester | bug | One-way door | active |
+| qa.access.templates-library.requester-sees-the-mode-greyed | access | who-may | A requester sees Settings › Templates with the mode set, greyed and disabled | actor.requester | bug | One-way door | active |
+| qa.api.templates-library.taken-name-refused-archived-name-free | api | bad-input | Publishing a draft whose name differs from a published one only by case is refused with the book's words, and goes through once that one is archived | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.archive-keeps-everything-offered-nowhere | api | happy | Archive sets a published template Archived at once, keeps its fields and version, and takes it off everyone's Published list | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.delete-takes-it-off-for-everyone | api | happy | Deleting a published template takes it off the owner's and the requester's lists at once | actor.lawyer | bug | One-way door | active |
+| qa.api.templates-library.first-publish-puts-v1-in-use | api | happy | A clone's first Publish answers v1, the template then reads Published with v1 in use, and a second Publish makes no v2 | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.restore-is-always-a-draft | api | happy | Restoring an archived published template brings it back as a Draft, keeps v1 as its published number, and offers it to no requester | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.typed-change-publishes-as-v2 | api | happy | After v1 is in use, a typed change makes the template read changes since, and Publish makes v2 from the draft | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.archive-undo-puts-the-status-back | api | history | Archive's Undo sends the token back and the template is Published at v1 again, offered to the requester once more | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.delete-undo-puts-it-back-whole | api | history | Delete's Undo inside the window brings the template back Published at v1 with its name and fields | actor.lawyer | bug | One-way door | active |
+| qa.api.templates-library.a-deleted-template-refuses-every-call | api | linked-gone | After a delete, a publish, an archive and a second delete of the same template are each refused as gone | actor.legal-admin | pm | One-way door | active |
+| qa.api.templates-library.restored-draft-publishes-the-next-number | api | not-allowed | A publish of an Archived template is refused; once restored it is a Draft whose first-time Publish makes v2, never reusing v1 | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.archive-keeps-fields-through-restore | api | ripple | Archive then Restore keeps the template's fields, name and published number exactly as they were | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.two-deletes-at-once | api | same-time | The owner and a Legal Admin deleting one template in the same moment leave it gone, with no error that leaves it half there | actor.lawyer | pm | One-way door | active |
+| qa.api.templates-library.two-presses-at-once-make-one-version | api | same-time | The owner and a Legal Admin publishing one draft in the same moment make exactly one v1 | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.two-restores-at-once | api | same-time | The owner and a Legal Admin restoring at once leave one Draft, and a later restore of that Draft changes nothing | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.two-same-name-publishes-only-one-lands | api | same-time | Two drafts of one name published in the same moment leave exactly one Published template of that name | actor.lawyer | bug | Normal | active |
+| qa.api.templates-library.admin-archives-anothers | api | who-may | A Legal Admin archives a lawyer's published template, then restores it, and each lands | actor.legal-admin | bug | One-way door | active |
+| qa.api.templates-library.admin-deletes-anothers | api | who-may | A Legal Admin deletes a lawyer's draft, and it leaves the owner's list | actor.legal-admin | bug | One-way door | active |
+| qa.api.templates-library.admin-publishes-anothers-draft | api | who-may | A Legal Admin who does not own a draft may publish it, and it lands as v1 | actor.legal-admin | bug | One-way door | active |
+| qa.api.templates-library.not-owner-may-not-archive-or-delete | api | who-may | A second lawyer who is not the owner is refused an archive, a delete and a restore of a published template | actor.lawyer-2 | bug | One-way door | active |
+| qa.api.templates-library.not-owner-may-not-publish | api | who-may | A second lawyer who neither owns the draft nor is a Legal Admin is refused a publish, and the draft stays a draft | actor.lawyer-2 | bug | One-way door | active |
+| qa.api.templates-library.requester-may-not-archive-or-delete | api | who-may | A requester is refused an archive, a delete and a restore of a published template she can see | actor.requester | bug | One-way door | active |
+| qa.api.templates-library.requester-may-not-publish | api | who-may | A requester's publish call on a lawyer's draft is refused, and nothing is put in use | actor.requester | bug | One-way door | active |
+| qa.flow.templates-library.new-template-is-offered-by-nobody | flow | after | A not-live template is offered by no reader: not the request form's picker, not the lister | actor.lawyer | bug | Normal | retired |
+| qa.flow.templates-library.published-is-offered | flow | after | Once published, the template shows as live on the list and the request form's picker offers it | actor.lawyer | bug | Normal | retired |
+| qa.flow.templates-library.where-the-page-goes-after-delete | flow | after | After Delete from Name ▾ on the template's own page, what does the screen show? | actor.lawyer | pm | Normal | active |
+| qa.flow.templates-library.duplicate-key-is-refused | flow | bad-input | A title whose key is already in use is refused, naming the key | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.renamed-blank-rebuilds-field-list | flow | bad-input | A blank renamed in Word rebuilds the field list: the new key unbound, the old one dropped | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.taken-name-rename-then-publish | flow | bad-input | After the taken-name refusal, renaming the draft from Name ▾ and pressing Publish again publishes it | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-library.empty-title | flow | empty-input | New Template with an empty title: what key is made, or is it refused? | actor.legal-admin | pm | Normal | retired |
+| qa.flow.templates-library.open-in-word-file-fails-after-folder | flow | half-way | If the folder is made but the file fails, the admin sees a reason and a retry works | actor.legal-admin | pm | Normal | retired |
+| qa.flow.templates-library.archive-from-details-status | flow | happy | Picking Archived in Details' Status row archives a Draft at once with the same message | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-library.archive-from-name-menu | flow | happy | Archive from Name ▾ asks nothing, says '<name> is archived.' with Undo, turns the page read only, and writes 'You archived' once the message goes | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-library.create-starts-not-live | flow | happy | New Template writes a stored template, not live, with a key made from the title | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.delete-from-name-menu | flow | happy | Delete from Name ▾ and the dialog sends one delete call, shows '<name> deleted.' with Undo, and the template is gone from the list | actor.lawyer | bug | One-way door | active |
+| qa.flow.templates-library.edit-keeps-live-unchanged | flow | happy | Editing a not-live template's paragraph writes only the wording and leaves live as it was | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.edit-live-stays-live | flow | happy | Fixing a typo on a live template keeps it live and offers the fixed words at once | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.legal-admin-sets-the-mode | flow | happy | A Legal Admin picks Edit in Word and then Edit in Clavia again; after the switch back, an owner types in the wording and the header holds no Open in Word | actor.legal-admin | bug | Normal | active |
+| qa.flow.templates-library.open-in-word-first-open | flow | happy | The first Open in Word makes the shared library folder and the template's file, and opens it in a new tab | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.publish-button-opens-box-sends-nothing | flow | happy | Pressing Publish only opens the box: no call goes to the server, and Cancel leaves the template as it was | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-library.publish-from-the-box | flow | happy | Publish v1 in the box sends one publish call, says 'v1 is published.', and Activity's top line reads 'You published v1' | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-library.publish-sets-live-only | flow | happy | Publish sets live true and writes nothing else on the row | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.restore-from-name-menu | flow | happy | Restore from Name ▾ brings an archived template back as a Draft with no Undo, its button reading Publish, and 'You restored' in Activity | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-library.unpublish-sets-not-live | flow | happy | Unpublish sets live false and nothing else, and readers stop offering it | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.audit-trail-only | flow | history | Create and Publish leave entries in the platform's own audit trail, and the app writes no history row of its own | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.idle-session-becomes-a-version | flow | history | Ten idle minutes in Word save a new version naming the editor and every admin who had it open | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.open-in-word-no-editor-downloads | flow | linked-gone | With no editor connected, Open in Word downloads a .doc copy and makes no folder or file | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.row-menu-delete-and-duplicate | flow | not-allowed | The list's Delete and Duplicate items have no book action: a stored template is never removed or copied by them | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.missing-template-address | flow | not-found | A template address that names no template: where does it go, and what does it say? | actor.legal-admin | pm | Normal | retired |
+| qa.flow.templates-library.open-in-word-second-admin-joins | flow | same-time | A second admin opening the same template joins the same file, not a copy | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.same-title-two-admins | flow | same-time | Two legal admins creating the same title at the same moment end with one template | actor.legal-admin | bug | Normal | retired |
+| qa.flow.templates-library.two-admins-edit-last-wins | flow | same-time | Two admins saving the same template at once: the later save wins, with no error | actor.legal-admin | bug | Normal | retired |
+| qa.ui.templates-library.list-empty | ui | empty | With no template in the library, the list shows the empty line, not a blank table | actor.legal-admin | bug | Normal | retired |
+| qa.ui.templates-library.page-empty-new-template | ui | empty | A just-created template's page opens with no paragraphs and no blanks, ready to type | actor.legal-admin | pm | Normal | retired |
+| qa.ui.templates-library.delete-dialog-call-fails | ui | error | When the delete call fails, the dialog stays open with a reason and the template stays in the list | actor.lawyer | bug | One-way door | active |
+| qa.ui.templates-library.list-error | ui | error | When the library read fails, the list says so with a reason instead of showing an empty library | actor.legal-admin | pm | Normal | retired |
+| qa.ui.templates-library.publish-box-refused-stays-open | ui | error | A taken-name refusal keeps the box open with the message, Cancel still closes it, and the draft is unchanged | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.delete-dialog-keys | ui | keyboard | Escape cancels the Delete dialog with focus back on the row's ⋯, and Enter presses Delete | actor.lawyer | bug | One-way door | active |
+| qa.ui.templates-library.list-keyboard | ui | keyboard | The Templates list's New Template and row menu work from the keyboard, and Escape closes what they open | actor.legal-admin | pm | Normal | retired |
+| qa.ui.templates-library.publish-box-keys | ui | keyboard | From the keyboard, Enter opens the box, Escape closes it with focus back on Publish, and Enter in the box publishes | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.undo-reached-by-tab | ui | keyboard | Undo on the archive message is reached by Tab while it shows, and Enter on it puts the template back Published | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.list-loading | ui | loading | While the stored library is read, the list holds a loading state and never flashes the empty line | actor.legal-admin | pm | Normal | retired |
+| qa.ui.templates-library.publish-box-working | ui | loading | While a first Publish v1 runs, the button is off and says it is working, a second press sends nothing, and the box closes only when the answer comes | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.list-long-content | ui | long-content | A template with a 200-character title stays inside its row at 1024 wide | actor.legal-admin | pm | Normal | retired |
+| qa.ui.templates-library.delete-dialog-narrow | ui | narrow | At 1024 and 768 wide the Delete dialog for a 120-character name keeps its title inside and both buttons whole | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.list-narrow | ui | narrow | The Templates list has no clipped control and no sideways scroll at 1024 and at 768 wide | actor.legal-admin | pm | Normal | retired |
+| qa.ui.templates-library.messages-narrow | ui | narrow | At 1024 and 768 wide the archive and delete messages for a long name stay inside the window with Undo whole | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.publish-box-narrow | ui | narrow | At 1024 and 768 wide the header keeps Publish whole and the replacing box sits inside the window with both buttons whole | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.list-normal | ui | normal | The Templates list shows its table and New Template top right for a legal admin | actor.legal-admin | bug | Normal | retired |
+| qa.ui.templates-library.name-menu-follows-status | ui | normal | On the template page, Name ▾ offers Archive on a Draft or Published template and Restore in its place on an Archived one, Delete last, and an Archived page has no Publish | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.page-normal-draft | ui | normal | A not-live template's own page shows Publish next to Open in Word for a legal admin | actor.legal-admin | bug | Normal | retired |
+| qa.ui.templates-library.rail-has-no-templates-entry | ui | normal | The nav rail draws no Templates entry this phase | actor.lawyer | bug | Normal | retired |
+| qa.ui.templates-library.row-menu-follows-status | ui | normal | For the owner, a Draft's and a Published row's ⋯ offer Archive and Delete, and an Archived row's ⋯ offers Restore in Archive's place | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.archive-from-row-no-jump | ui | transition | Archive from the row ⋯ shows no dialog, flips the row's Status to Archived in place, and the message holds Undo | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.list-new-template-opens-and-closes | ui | transition | New Template opens its dialog beside the button, and a second press closes it without a jump | actor.legal-admin | pm | Normal | retired |
+| qa.ui.templates-library.page-publish-becomes-unpublish | ui | transition | After Publish lands, the page offers Unpublish in its place | actor.legal-admin | bug | Normal | retired |
+| qa.ui.templates-library.publish-box-opens-in-place | ui | transition | Pressing Publish opens the box under the button without moving the header, and Cancel puts focus back on Publish | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.publish-lands-without-reload | ui | transition | After Publish v1 lands, the page reads Published, its hover and Details' Version row change, with no reload and no Unpublish | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.delete-dialog-words | ui | words | Delete from Name ▾ asks with the template's name in curly quotes, the book's line, Cancel, and a Delete drawn as dangerous | actor.lawyer | bug | One-way door | active |
+| qa.ui.templates-library.list-words | ui | words | The Templates list's controls read the book's words letter for letter | actor.legal-admin | bug | Normal | retired |
 | qa.ui.templates-library.page-words | ui | words | The template page's controls read 'Publish' and 'Open in Word' letter for letter | actor.legal-admin | bug | Normal | retired |
+| qa.ui.templates-library.publish-box-words | ui | words | Every Publish box reads the book's words letter for letter: first time, replacing, restored draft and already published | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-library.settings-templates-tab-words | ui | words | Settings shows a Templates tab after Skills whose only control reads Edit in Word and Edit in Clavia, one picked | actor.legal-admin | bug | Normal | active |
+
+## Find a template (`feat.templates-list`, part-3-templates)
+
+60 cases: ui 21, flow 8, access 10, api 21.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.templates-list.back-to-templates-brings-the-list-back | access | back | Back to Templates from a template opened off a grouped, filtered, searched list brings the list back exactly as it was | actor.lawyer | bug | Normal | active |
+| qa.access.templates-list.a-copied-list-address-opens-the-same-list | access | deep-link | The address of a narrowed list, opened by a Legal Admin in another browser, shows the same view, filter, search and sort | actor.legal-admin | bug | Normal | active |
+| qa.access.templates-list.clone-a-300-character-name | access | large-input | Cloning with a 300-character name either keeps it whole or refuses it with a message; it is never cut silently | actor.lawyer | pm | Normal | active |
+| qa.access.templates-list.clone-offline | access | offline | Clone pressed offline keeps the dialog open with a message and Clone back on; nothing is made | actor.lawyer | pm | Normal | active |
+| qa.access.templates-list.reload-keeps-view-filters-search-and-sort | access | reload | A reload keeps the status view, the ticked filter, the search and the sort, and opens at the top | actor.lawyer | bug | Normal | active |
+| qa.access.templates-list.restore-in-a-second-tab-after-the-first | access | second-tab | Restore pressed in a second tab that still shows the template Archived changes nothing and the row then reads Draft | actor.lawyer | bug | Normal | active |
+| qa.access.templates-list.list-on-slow-3g | access | slow-network | On slow 3G the list shows its loading ring with words until rows come, never a blank or a flashed empty state | actor.lawyer | pm | Normal | active |
+| qa.access.templates-list.lawyer-not-owner-sees-clone-but-no-archive | access | who-may | A Legal Senior on someone else's Published template sees Clone and Download, but no Archive, Restore or Delete, and a plain Status | actor.lawyer | bug | Normal | active |
+| qa.access.templates-list.legal-admin-on-a-colleagues-new-draft | access | who-may | A Legal Admin sees a lawyer's never-published Draft with Archive and Delete in its ⋯ but no Clone | actor.legal-admin | bug | Normal | active |
+| qa.access.templates-list.requester-row-menu-open-and-download-only | access | who-may | A requester sees no New Template; a Published row's ⋯ offers Open and Download only, and its Status is plain words | actor.requester | bug | Privacy | active |
+| qa.api.templates-list.a-change-after-the-archive-is-refused | api | after | A rename sent for a template after it is archived is refused and the name stays as it was | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.archive-undo-puts-the-status-back | api | after | Undo of an archive, sent with the answer's undo, puts the template back to Draft | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.newest-updated-first | api | after | Of two copies made one after the other, the later one is the first row of the default sort | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.restore-of-a-draft-changes-nothing | api | bad-input | A restore call for a template that is not Archived answers 'nothing' and leaves it a Draft | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.archive-own-draft-stored-and-counted | api | happy | The owner's archive sets the template Archived; it is counted under Archived, and All Status still lists it | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.clone-is-a-draft-v1-owned-by-the-cloner | api | happy | A lawyer's clone of someone else's Published template is stored as her own Draft at v1, with no conversation and no published version | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.filters-search-and-view-combine-with-and | api | happy | The list read combines search, a Type tick and the status view with AND, and search ignores case | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.owner-downloads-her-draft-and-nothing-is-written | api | happy | The owner's download of her never-published copy hands the draft as '<name>.docx' and leaves Last updated as it was | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.restore-brings-it-back-as-a-draft | api | happy | Restore of an archived template stores it as a Draft, listed under Draft | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.archive-of-a-deleted-template-is-refused | api | linked-gone | Archive and restore calls for a template already deleted are refused | actor.lawyer | pm | Normal | active |
+| qa.api.templates-list.lawyer-archive-of-an-admins-draft-is-refused | api | not-allowed | A Legal Senior's archive call on a Legal Admin's Draft is refused; the admin's own archive of a lawyer's Draft is accepted | actor.lawyer | bug | Privacy | active |
+| qa.api.templates-list.requester-download-of-an-unseen-draft-is-refused | api | not-allowed | A requester's download of a lawyer's unshared Draft is refused | actor.requester | bug | Privacy | active |
+| qa.api.templates-list.a-published-template-archived-leaves-the-requesters-list | api | ripple | Published, the copy is in the requester's list; archived, it leaves it; restored, it is a Draft the requester still cannot see | actor.requester | bug | Privacy | active |
+| qa.api.templates-list.an-unshared-clone-is-hidden-from-a-requester | api | ripple | The copy is shared with no one: the requester's list does not hold it, the Legal Admin's does | actor.requester | bug | Privacy | active |
+| qa.api.templates-list.two-clones-at-once-make-two-drafts | api | same-time | A lawyer and a Legal Admin cloning one template with the same name at the same moment make two Drafts | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.two-restores-at-once | api | same-time | The owner and a Legal Admin restoring one archived template at the same moment leave one Draft, and neither call errors | actor.lawyer | bug | Normal | active |
+| qa.api.templates-list.admin-row-offers-no-clone-of-a-never-published-draft | api | who-may | On a lawyer's never-published clone, the Legal Admin's list row says clone is not offered, while the lawyer's own row says it is | actor.legal-admin | bug | Normal | active |
+| qa.api.templates-list.requester-archive-is-refused | api | who-may | A requester's archive call on a lawyer's Draft is refused and the Draft stays a Draft | actor.requester | bug | Privacy | active |
+| qa.api.templates-list.requester-clone-is-refused | api | who-may | A requester's clone call on a Published template is refused and no copy is made | actor.requester | bug | Privacy | active |
+| qa.api.templates-list.requester-downloads-the-published-version | api | who-may | A requester's download of a Published template answers the published version, named '<name>.docx' | actor.requester | bug | Normal | active |
+| qa.api.templates-list.requester-restore-is-refused | api | who-may | A requester's restore call on a lawyer's archived template is refused; it stays Archived | actor.requester | bug | Privacy | active |
+| qa.flow.templates-list.status-cell-archived-to-published-calls-nothing | flow | bad-input | Picking Published in an Archived template's Status cell says 'Restore it to a draft first.' and sends no call | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-list.archive-from-the-row | flow | happy | The owner archives her Draft from the row ⋯: no dialog, '<name> is archived.' with Undo, the Status reads Archived | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-list.clone-from-the-row | flow | happy | A Legal Senior clones a Published template from its row ⋯: 'Cloned as “<name>”', the copy is her Draft at v1 | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-list.describe-a-template-opens-the-create-page | flow | happy | New Template → Describe a template opens the Create New Template page and makes nothing yet | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-list.download-from-the-row | flow | happy | A requester downloads a Published template from its row: 'Downloading <name>.docx' and a file '<name>.docx' | actor.requester | bug | Normal | active |
+| qa.flow.templates-list.dropped-files-open-upload-with-them | flow | happy | Files dropped on the list open Upload templates with those files in it; for a requester the drop does nothing | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-list.restore-from-the-status-cell | flow | happy | The owner picks Draft in an Archived template's Status cell: '<name> is restored as a draft.' with no Undo | actor.lawyer | bug | Normal | active |
+| qa.flow.templates-list.row-click-opens-but-more-and-status-do-not | flow | happy | A click on a row opens the template page at its own address; a click on its ⋯ or its Status button does not | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.list-archive-a-template-deleted-in-another-tab | ui | deleted-item | Archive from a row whose template was deleted in another tab is refused, and the list says 'This template has been deleted.' | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.list-empty-nothing-under-archived-for-a-requester | ui | empty | A requester on the Archived view reads 'Nothing under Archived.', with no New Template and no Clear filters | actor.requester | bug | Normal | active |
+| qa.ui.templates-list.list-error-first-read-fails | ui | error | When the list's first read fails the page says it could not load, with Try again, and Try again loads the rows | actor.lawyer | pm | Normal | active |
+| qa.ui.templates-list.calendar-keyboard-arrows-move-days | ui | keyboard | In the calendar the arrow keys move between days and Enter picks the focused day | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.clone-dialog-keyboard-escape-returns-focus | ui | keyboard | In the Clone dialog Tab goes Name, Cancel, Clone, and Escape closes it with focus back on the row's ⋯ | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.list-keyboard-enter-opens-and-escape-returns-focus | ui | keyboard | With keys only, Escape closes a filter menu with focus back on its button, and Enter on a focused row opens the template page | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.list-loading-held-read | ui | loading | While the list's first read is held 2 seconds a loading ring with words shows in the table area; a read under 300 ms flashes none | actor.lawyer | pm | Normal | active |
+| qa.ui.templates-list.list-long-search-words-stay-inside | ui | long-content | A 200-character search that matches nothing keeps the toolbar whole and the empty line inside the page | actor.lawyer | pm | Normal | active |
+| qa.ui.templates-list.calendar-narrow-1024-and-768 | ui | narrow | At 1024 and 768 wide the calendar, its hint, Back and Apply stay inside the window | actor.lawyer | pm | Normal | active |
+| qa.ui.templates-list.clone-dialog-narrow-768 | ui | narrow | At 1024 and 768 wide the Clone dialog's Name box and both buttons sit inside the window | actor.lawyer | pm | Normal | active |
+| qa.ui.templates-list.list-narrow-1024-and-768 | ui | narrow | At 1024 and 768 wide the header, toolbar and table fit with no page overflow and no clipped control | actor.lawyer | pm | Normal | active |
+| qa.ui.templates-list.calendar-normal-monday-first-and-hints | ui | normal | The custom range calendar starts its weeks on Monday and its hint steps from 'Pick a start date' to the range | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.list-normal-default-columns-and-sort | ui | normal | The list opens on All Status with the five default columns in order and the newest Last updated first | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.rail-templates-between-playbooks-and-intake | ui | normal | The rail shows Templates between Playbooks and Intake, to a Non-legal person too, and it opens /templates | actor.requester | bug | Normal | active |
+| qa.ui.templates-list.calendar-transition-back-keeps-the-menu | ui | transition | Custom range… swaps the options for the calendar inside the same menu, and Back swaps them back without closing it | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.clone-dialog-working-while-the-call-runs | ui | transition | While the clone call is held 2 seconds, Clone is off and shows it is working; the dialog closes only when the answer comes | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.list-clone-copy-highlighted-once-under-original | ui | transition | After Clone the copy appears just under the original, highlighted once, and a reload draws it with no highlight | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.calendar-words-arrows-back-apply | ui | words | The calendar's arrows are named Previous month and Next month, and its buttons read Back and Apply | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.clone-dialog-words | ui | words | The Clone dialog reads 'Clone template', Name filled as '<name> (copy)', then Cancel and Clone in that order | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.list-words-header-and-new-template-menu | ui | words | The header and the New Template menu read the book's words letter for letter | actor.lawyer | bug | Normal | active |
+| qa.ui.templates-list.list-words-toolbar-menus | ui | words | The status, Group By, + Add, Last updated and Columns menus read the book's choices and nothing more | actor.lawyer | bug | Normal | active |
+
+## Templates in Intake (`feat.use-template`, part-3-templates)
+
+29 cases: ui 8, flow 4, access 6, api 11.
+
+| id | category | state | title | actor | review | severity | status |
+|---|---|---|---|---|---|---|---|
+| qa.access.use-template.offline-at-open-then-try-again-online | access | offline | Opened offline, the tile says the templates could not be loaded; back online, Try again lists them | actor.requester | bug | Normal | active |
+| qa.access.use-template.second-tab-archive-stops-my-own-open-form | access | second-tab | A Legal Admin who archives a template in a second tab is stopped by their own open form in the first | actor.legal-admin | bug | One-way door | active |
+| qa.access.use-template.slow-3g-template-read-shows-loading-then-the-count | access | slow-network | On slow 3g the tile reads 'Loading templates…' while the read is out, and the count once it lands | actor.requester | bug | Normal | active |
+| qa.access.use-template.junior-lawyer-is-offered-published-not-anothers-draft | access | who-may | A Legal Junior is offered another lawyer's Published template and never their Draft | actor.lawyer | bug | Privacy | active |
+| qa.access.use-template.owner-is-not-offered-their-own-draft | access | who-may | A Legal Admin who owns a Draft is not offered it on the form, though they may see it on the Templates list | actor.legal-admin | bug | Normal | active |
+| qa.access.use-template.requester-sees-a-published-template-not-shared-with-them | access | who-may | A Non-legal requester is offered a Published template that nobody shared with them | actor.requester | bug | Privacy | active |
+| qa.api.use-template.a-request-from-one-template-counts-one-document | api | after | A request raised from one template answers and stores a document count of 1, the one document it holds | actor.requester | bug | Normal | active |
+| qa.api.use-template.a-new-published-template-is-offered-to-a-requester | api | happy | A template a Legal Admin publishes is at once in the Published read a requester gets | actor.requester | bug | Normal | active |
+| qa.api.use-template.drafting-from-a-template-does-not-touch-the-template | api | history | Raising a request from a template leaves the template's Last updated and status as they were | actor.requester | bug | Normal | active |
+| qa.api.use-template.a-create-naming-an-archived-template-raises-nothing | api | linked-gone | A create call that names a template archived since it was picked raises no request | actor.requester | bug | One-way door | active |
+| qa.api.use-template.a-deleted-template-leaves-the-published-read | api | linked-gone | Deleting a published template takes it out of the Published read | actor.requester | bug | One-way door | active |
+| qa.api.use-template.an-archived-template-leaves-the-published-read | api | linked-gone | Archiving a published template takes it out of the Published read every Intake surface uses | actor.requester | bug | One-way door | active |
+| qa.api.use-template.a-new-version-leaves-a-raised-requests-document | api | ripple | Publishing v2 leaves the document a request already drafted from v1 as it was | actor.requester | bug | Part-way | active |
+| qa.api.use-template.a-raised-request-keeps-its-template-after-archive | api | ripple | A request raised from a template keeps its template key and its one document after the template is archived | actor.requester | bug | One-way door | active |
+| qa.api.use-template.a-raised-request-keeps-its-template-after-delete | api | ripple | A request raised from a template keeps its template key and its one document after the template is deleted | actor.requester | bug | One-way door | active |
+| qa.api.use-template.a-restored-template-is-offered-only-once-published | api | ripple | An archived template that is restored comes back as a Draft, out of the Published read, until it is published again | actor.requester | bug | Normal | active |
+| qa.api.use-template.two-requesters-draft-from-one-template-at-once | api | same-time | Two requesters raising requests from one template at the same moment each get their request and their one document | actor.requester | bug | Normal | active |
+| qa.flow.use-template.clavia-picks-from-an-uploaded-document | flow | happy | In Submit with AI, an uploaded document, not typed words, is enough for Clavia to pick the Published template that fits | actor.requester | bug | One-way door | active |
+| qa.flow.use-template.form-template-drafts-from-the-last-published-version | flow | happy | A template picked on the form drafts the request's first document from its last published version, not the owner's newer draft | actor.requester | bug | Normal | active |
+| qa.flow.use-template.restored-template-stays-gone-on-an-open-form | flow | linked-gone | A template archived and then restored while the form is open is still not offered: it came back as a Draft | actor.requester | pm | One-way door | active |
+| qa.flow.use-template.three-templates-fit-so-the-card-has-three-options | flow | too-many | When three Published templates fit, the card offers exactly those three by name | actor.requester | bug | One-way door | active |
+| qa.ui.use-template.two-picked-templates-gone-each-marked | ui | deleted-item | Two picked templates, one archived and one deleted, are each marked no longer available by their own name | actor.requester | bug | One-way door | active |
+| qa.ui.use-template.template-read-fails-twice-keeps-the-words-and-try-again | ui | error | A template read that fails again after Try again still says 'The templates could not be loaded' with Try again | actor.requester | bug | Normal | active |
+| qa.ui.use-template.fast-template-read-never-flashes-loading | ui | loading | A template read that answers under 300 ms never flashes 'Loading templates…' on the tile | actor.requester | pm | Normal | active |
+| qa.ui.use-template.sixty-templates-picker-keeps-done-on-screen | ui | long-content | With more than 60 Published templates the picker list scrolls inside itself and Done stays on screen | actor.requester | bug | Normal | active |
+| qa.ui.use-template.gone-mark-and-long-names-at-1024-and-768 | ui | narrow | At 1024 and 768 wide a long gone template name and its no-longer-available mark stay inside the dialog | actor.requester | pm | Normal | active |
+| qa.ui.use-template.tile-counts-published-only-as-a-lawyer | ui | normal | As a lawyer, the Our templates tile counts only the Published templates and the picker lists exactly those | actor.lawyer | bug | Normal | active |
+| qa.ui.use-template.loading-line-swaps-for-the-count-without-a-jump | ui | transition | When the template read answers, 'Loading templates…' becomes the count in place, with no jump of the dialog | actor.requester | pm | Normal | active |
+| qa.ui.use-template.words-on-the-tile-loading-error-and-picker | ui | words | The template tile's loading, error and picker words match the book and the prototype letter for letter | actor.requester | bug | Normal | active |
 
 ## Every version of a document is editable (`feat.every-version-editable`, part-4-requests)
 

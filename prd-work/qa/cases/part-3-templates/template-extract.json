@@ -1,0 +1,2337 @@
+{
+  "feature": "feat.template-extract",
+  "part": "part-3-templates",
+  "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [
+    {
+      "screen": "screen.extract-contracts-dialog",
+      "state": "loading",
+      "reason": "the dialog reads nothing: it lists files as they are added (screen.extract-contracts-dialog.k.before-first-answer and k.loads-in-pieces n/a)"
+    },
+    {
+      "screen": "screen.extract-contracts-dialog",
+      "state": "deleted-item",
+      "reason": "proofs.md Screen states: n/a; a Repository contract deleted after it was picked shows on the grouping card (proof.extract-a-picked-contract-deleted)"
+    },
+    {
+      "screen": "screen.extract-contracts-dialog",
+      "state": "long-content",
+      "reason": "proof.extract-long-names-fit and proof.tpl-make-dialogs-and-share-long-names-stay-inside-at-two-widths cover long names and many files; the narrow case adds 1024 and 768"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "normal",
+      "reason": "proof.extract-msas-checks-and-grouping-card proves the normal card in full; the words case adds every left-out button"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "empty",
+      "reason": "the one-template, nothing-left-out card is proved by proof.extract-one-signed-contract-acme"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "error",
+      "reason": "proof.extract-unreadable-and-lone-amendment-left-out and proof.extract-nothing-usable-builds-nothing prove the left-out and none-usable states"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "deleted-item",
+      "reason": "proof.extract-a-picked-contract-deleted and proof.journey-ben-extracts-an-msa prove 'it is no longer in the Repository'"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "long-content",
+      "reason": "proof.extract-long-names-fit; the narrow case adds 1024 and 768"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "empty",
+      "reason": "proofs.md Screen states: n/a; the card comes only with values to offer"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "loading",
+      "reason": "screen.template-blanks-card.k.before-first-answer n/a: the card is drawn whole once the values are read"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "error",
+      "reason": "proof.extract-lost-connection-while-building-makes-one and proof.extract-lost-connection-nothing-made-then-try-again"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "deleted-item",
+      "reason": "the card names values, no record (k.how-records-open n/a); a kept template gone is take-a-new-version's, proved for Upload"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "long-content",
+      "reason": "proof.extract-long-names-fit covers '+9' and long values at 1280 and 390"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "narrow",
+      "reason": "the same card and controls as Upload; feat.template-upload's narrow case measures it at 1024 and 768"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "keyboard",
+      "reason": "Rename's Enter and Escape and the tick boxes are the shared card's; owned by feat.template-upload's keyboard case"
+    },
+    {
+      "screen": "screen.template-blanks-card",
+      "state": "words",
+      "reason": "the '+N' and 'Also <values>' words are proved by proof.extract-msas-skip-builds-what-most-agreed; the rest of the card's words are feat.template-upload's"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "normal",
+      "reason": "owned by feat.chat-ask (the question card itself); Extract's own card words are the words case here"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "empty",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "loading",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "error",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "deleted-item",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "long-content",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "narrow",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "transition",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "keyboard",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "normal",
+      "reason": "owned by feat.templates-list; Extract adds only its menu item's words and its open transition"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "empty",
+      "reason": "owned by feat.templates-list; Extract adds only its menu item's words and its open transition"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "loading",
+      "reason": "owned by feat.templates-list; Extract adds only its menu item's words and its open transition"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "error",
+      "reason": "owned by feat.templates-list; Extract adds only its menu item's words and its open transition"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "deleted-item",
+      "reason": "owned by feat.templates-list; Extract adds only its menu item's words and its open transition"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "long-content",
+      "reason": "owned by feat.templates-list; Extract adds only its menu item's words and its open transition"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "narrow",
+      "reason": "owned by feat.templates-list; Extract adds only its menu item's words and its open transition"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "keyboard",
+      "reason": "owned by feat.templates-list; Extract adds only its menu item's words and its open transition"
+    },
+    {
+      "screen": "screen.template-grouping-card",
+      "state": "words",
+      "reason": "every Extract reason and button is checked letter for letter by proof.extract-msas-checks-and-grouping-card (Use it, Use it anyway) and proof.extract-unreadable-and-lone-amendment-left-out (Choose contract, no button on an unreadable file); qa.flow.template-extract.a-memo-is-left-out-and-not-counted adds the not-a-contract reason, and qa.ui.template-extract.grouping-card-at-1024-and-768 reads all four rows' buttons"
+    },
+    {
+      "category": "flow",
+      "state": "not-allowed",
+      "reason": "proof.extract-non-legal-is-refused (no New Template button, the server refuses a replayed call) and proof.extract-refused-from-the-open-dialog; nothing to add"
+    },
+    {
+      "category": "flow",
+      "state": "not-found",
+      "reason": "the only thing that can be missing is a picked Repository contract, proved by proof.extract-a-picked-contract-deleted"
+    },
+    {
+      "category": "flow",
+      "state": "linked-gone",
+      "reason": "legal-template.start-extracting.k.deleted-link points at r.a-repository-contract-deleted-after-it-was-picked, proved by proof.extract-a-picked-contract-deleted"
+    },
+    {
+      "category": "flow",
+      "state": "same-time",
+      "reason": "proof.extract-load-three-at-once (3 runs at once) and proof.extract-two-laws-two-templates (k.same-time); the two-tab case is qa.access.template-extract.build-these-in-two-tabs"
+    },
+    {
+      "category": "flow",
+      "state": "too-many",
+      "reason": "the book sets no limit on files a run, only the load target of 10 a run; qa.access.template-extract.eleven-contracts-one-run asks the PM"
+    },
+    {
+      "category": "access",
+      "state": "who-may",
+      "actor": "actor.requester",
+      "reason": "proof.extract-non-legal-is-refused and proof.extract-refused-from-the-open-dialog cover the one actor who may not"
+    },
+    {
+      "category": "access",
+      "state": "part-way",
+      "reason": "start-extracting and extract-build-and-reply both say None: a new template has no Word session and no person part way through"
+    },
+    {
+      "category": "access",
+      "state": "deep-link",
+      "reason": "the Extract dialog has no address of its own (it opens over /templates); the chat's own address is feat.chat-threads', and reload-at-the-grouping-card reopens it"
+    }
+  ],
+  "cases": [
+    {
+      "id": "qa.ui.template-extract.dialog-empty-shows-the-drop-zone",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.extract-contracts-dialog",
+      "state": "empty",
+      "title": "The Extract dialog with no contract shows its title, the drop zone, Choose Files, Add From, the Context box and a Continue in Chat that is off",
+      "description": "Every extract starts here. A missing way in leaves a lawyer unable to add contracts; a Continue in Chat that works with nothing opens an empty chat.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "the Templates list is open at /templates"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "read the dialog before adding any file",
+        "press Continue in Chat"
+      ],
+      "expected": [
+        "screen: the dialog title reads exactly 'Extract from Signed Contracts'",
+        "screen: the body reads 'Drop your signed contracts here' with a 'Choose Files' button and an 'Add From' button after it",
+        "screen: a 'Context' box marked optional sits under the drop zone; the footer holds 'Cancel' first and 'Continue in Chat' second",
+        "screen: 'Continue in Chat' is disabled and pressing it leaves the address at /templates with the dialog still open",
+        "fail if: the drop zone or a button is missing, a footer button reads anything else, or Continue in Chat is enabled with 0 files"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.drop-zone",
+          "quote": "Drop your signed contracts here"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.continue-in-chat",
+          "quote": "Continue in Chat, off with no files"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-new.js",
+          "quote": "Extract from Signed Contracts"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-continue-off-cancel-and-first-message"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.dialog-context-hint-names-no-playbook",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.extract-contracts-dialog",
+      "state": "words",
+      "title": "The Context box's hint reads 'e.g. Keep the most recent wording where they differ' and names no playbook",
+      "description": "Templates use no playbook in any way; a hint that suggests 'our playbook' invites a note Clavia must not follow, and the PM replaced the design's example for that reason.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "read the placeholder of the Context box"
+      ],
+      "expected": [
+        "screen: the Context box's placeholder reads exactly 'e.g. Keep the most recent wording where they differ'",
+        "screen: no text in the dialog holds the word 'playbook' (case ignored)",
+        "fail if: the hint reads 'e.g. Prefer our playbook where they differ' or any other words"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.context",
+          "quote": "e.g. Keep the most recent wording where they differ"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.template-extract.scope.playbook-wording-option",
+          "quote": "the prototype's wording option Our playbook position, and a context example that names a playbook"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.dialog-file-rows-have-rename-and-remove",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.extract-contracts-dialog",
+      "state": "normal",
+      "title": "With three contracts in, each row shows its name, Rename and Remove ×, and an Add control sits under the list",
+      "description": "The rows are where a lawyer checks which contracts will be read. The book gives each row Rename before Remove ×, as in the Upload dialog; a row without it breaks the agreed rename proof.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three signed contracts on the computer: 'QA test only - template-extract - 1.pdf', 'QA test only - template-extract - 2.docx', 'QA test only - template-extract - 3.doc'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "press Choose Files and pick the three files",
+        "read each file row and the footer"
+      ],
+      "expected": [
+        "screen: the list holds exactly 3 rows, one per file, each showing its name",
+        "screen: each row has a Rename control and, after it, a Remove × control",
+        "screen: a control whose label reads exactly 'Add' sits under the list, and the drop zone text 'Drop your signed contracts here' is no longer shown",
+        "screen: 'Continue in Chat' is enabled",
+        "fail if: a row lacks Rename or Remove ×, Rename comes after Remove ×, or the drop zone and the list show together"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.file-rename",
+          "quote": "each file of the list, before Remove ×, as in the Upload Templates dialog"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.drop-zone",
+          "quote": "the dialog's body, before any file is in"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-new.js",
+          "quote": "with files in, one \"Add\" under the list"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-renamed-file-and-taken-name"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: nothing stored (files only listed)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.dialog-two-wrong-files-at-once-say-the-count",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.extract-contracts-dialog",
+      "state": "error",
+      "title": "Two wrong files dropped at once are refused with 'N files weren't PDF, DOC or DOCX', and the contract already listed stays",
+      "description": "Lawyers drop a folder's worth at once. The single-file words are proved; the count form for several refused at once is not, and a silent drop leaves them wondering where their files went.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-extract - keep.pdf', 'QA test only - template-extract - deals.xlsx' and 'QA test only - template-extract - notes.txt' on the computer"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "press Choose Files and pick 'QA test only - template-extract - keep.pdf', 'QA test only - template-extract - deals.xlsx' and 'QA test only - template-extract - notes.txt' together",
+        "read the app's message area and the list"
+      ],
+      "expected": [
+        "screen: the message area shows exactly '2 files weren't PDF, DOC or DOCX' once",
+        "screen: the list holds exactly 1 row, 'QA test only - template-extract - keep', and no row for deals or notes",
+        "fail if: either refused file is listed, the message reads '1 files', two separate single-file messages show, or the kept row is gone"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-uploading.t.wrong-file-type",
+          "quote": "N files weren't PDF, DOC or DOCX"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.start-extracting.r.only-pdf-doc-docx-scans-included",
+          "quote": "with the words of legal-template.start-uploading.t.wrong-file-type"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-dialog-file-types-and-a-scan"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.dialog-first-file-swaps-zone-for-list",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.extract-contracts-dialog",
+      "state": "transition",
+      "title": "Adding the first contract swaps the drop zone for the file list without moving the footer off screen",
+      "description": "The dialog changes shape on the first file. If the footer jumps out of view or both the zone and the list draw, the lawyer cannot find Continue in Chat.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "window 1280 × 800",
+        "'QA test only - template-extract - 1.pdf' on the computer"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "note the dialog's top edge and the Continue in Chat button's box",
+        "press Choose Files and pick 'QA test only - template-extract - 1.pdf'",
+        "read the dialog again within 500 ms"
+      ],
+      "expected": [
+        "screen: after the add, the text 'Drop your signed contracts here' is absent and exactly 1 file row is present",
+        "screen: Cancel and Continue in Chat each lie fully inside the viewport, and the dialog's title stays visible",
+        "screen: the drop zone and the list are never in the page together (checked on every animation frame for 500 ms)",
+        "fail if: the footer leaves the viewport, the title scrolls away, or both the zone and a row are drawn at once"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.drop-zone",
+          "quote": "the dialog's body, before any file is in"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: nothing stored",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.dialog-keys-escape-cancels-and-tab-reaches-each",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.extract-contracts-dialog",
+      "state": "keyboard",
+      "title": "In the Extract dialog Tab reaches each control, and Escape cancels and keeps nothing",
+      "description": "Keyboard users must reach every control; Escape is the agreed way out and must leave nothing behind, the same as Cancel.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-extract - 1.pdf' on the computer"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "press Choose Files and pick 'QA test only - template-extract - 1.pdf'",
+        "press Tab repeatedly from the dialog title and record the focused controls",
+        "type 'kept note' into Context",
+        "press Escape",
+        "press New Template, then Extract from signed contracts again"
+      ],
+      "expected": [
+        "screen: pressing Tab from the dialog's title gives focus, at least once each, to the file's Rename, its Remove ×, the Add control, the Context box, Cancel, Continue in Chat and ×",
+        "screen: Escape closes the dialog and no chat opens (the address stays /templates)",
+        "screen: the dialog opened again lists no file and its Context box is empty",
+        "fail if: a control is never reached by Tab, Escape does nothing, or the file or the note comes back"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "in a dialog or box Enter presses its main button and Escape cancels"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.cancel",
+          "quote": "closes the dialog and keeps nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: nothing stored",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.dialog-at-1024-and-768",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.extract-contracts-dialog",
+      "state": "narrow",
+      "title": "With ten contracts at 1024 and 768 wide, the dialog keeps every row's controls, the Context box and both buttons inside it",
+      "description": "The agreed proof measures 1280 and 390; laptop and tablet widths in between are where a two-column footer wraps or a row's Remove × is pushed out.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "ten signed PDFs 'QA test only - template-extract - Master Services Agreement between Northwind Holdings and the Company - 01.pdf' to '- 10.pdf'"
+      ],
+      "steps": [
+        "set the window to 1024 × 768",
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "press Choose Files and pick the ten files",
+        "measure the dialog",
+        "set the window to 768 × 1024 and measure again"
+      ],
+      "expected": [
+        "screen: at each width the dialog's right edge is inside the viewport and document.scrollWidth equals the viewport width",
+        "screen: at each width each row's Rename and Remove × have their full box inside the row, the long name ends in an ellipsis, and the list scrolls inside the dialog to all 10 rows",
+        "screen: at each width Cancel and Continue in Chat are whole and on one line inside the dialog",
+        "fail if: the page scrolls sideways, a control is clipped, or a row overflows the dialog"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.file-remove",
+          "quote": "each file of the list"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.continue-in-chat",
+          "quote": "Continue in Chat, off with no files"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-long-names-fit",
+        "proof.tpl-make-dialogs-and-share-long-names-stay-inside-at-two-widths"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: nothing stored",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.add-from-lists-the-connected-sources",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.extract-contracts-dialog",
+      "state": "words",
+      "title": "Add From lists the Repository and each source the company has connected, and no source it has not",
+      "description": "The book's step adds envelopes from DocuSign. A menu that lists only the Repository leaves a lawyer with no way to the signed envelopes; one that lists an unconnected app leads to a dead picker.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "the tenant has DocuSign connected and OneDrive not connected (read on Settings first)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "press Add From",
+        "read the menu's rows"
+      ],
+      "expected": [
+        "screen: the menu holds a 'Repository' row and a 'DocuSign' row",
+        "screen: the menu holds no 'OneDrive' row",
+        "screen: every row's words are one of Repository, DocuSign, SharePoint, OneDrive, Google Drive, iManage",
+        "fail if: DocuSign is missing, OneDrive is listed, or a source outside the six appears"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.add-from-item",
+          "quote": "only the sources the company has connected are offered, the Repository to Legal roles only"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.template-extract.step.add-from",
+          "quote": "add signed envelopes from DocuSign"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.new-template-menu-extract-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.templates-list",
+      "state": "words",
+      "title": "The New Template menu's third item reads 'Extract from signed contracts' with its line 'AI builds a template from one or more signed contracts.'",
+      "description": "This is the only way into Extract. Wrong or missing words hide the feature from the lawyers who need it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template",
+        "read the third item of the menu"
+      ],
+      "expected": [
+        "screen: the menu holds 3 items; the third's name reads exactly 'Extract from signed contracts'",
+        "screen: under it the line reads exactly 'AI builds a template from one or more signed contracts.'",
+        "fail if: the item is not third, or either text differs by a letter"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.templates-list.new-extract",
+          "quote": "Extract from signed contracts, with the line AI builds a template from one or more signed contracts."
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules.js",
+          "quote": "AI builds a template from one or more signed contracts."
+        },
+        {
+          "kind": "book",
+          "ref": "screen.templates-list.new-extract",
+          "quote": "the New Template menu, third"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.new-extract-opens-the-dialog",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.templates-list",
+      "state": "transition",
+      "title": "Picking Extract from signed contracts closes the menu and opens the dialog over the list, which stays at /templates",
+      "description": "The menu and the dialog must not both stay drawn, and the list behind must not move or reload, or the lawyer loses their place.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)"
+      ],
+      "steps": [
+        "open /templates",
+        "note the address and the first row's name",
+        "press New Template, then Extract from signed contracts"
+      ],
+      "expected": [
+        "screen: the New Template menu is gone and a dialog titled 'Extract from Signed Contracts' is open",
+        "screen: the address is still /templates and the list behind shows the same first row",
+        "fail if: the menu stays open, the address changes, or the list reloads to empty"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.templates-list.new-extract",
+          "quote": "opens screen.extract-contracts-dialog"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog",
+          "quote": "a dialog over the list, from New Template → Extract from signed contracts"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.grouping-card-drawn-whole",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.template-grouping-card",
+      "state": "loading",
+      "title": "While Clavia reads the contracts the working steps show and the grouping card appears only whole, never part drawn",
+      "description": "Reading ten contracts takes time. A card that draws its rows as they come lets the lawyer press Build these on a half grouping.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three signed MSAs 'QA test only - template-extract - A.pdf', '- B.pdf', '- C.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the three files and press Continue in Chat",
+        "sample the chat every 200 ms until the grouping card shows"
+      ],
+      "expected": [
+        "screen: before the card shows, a working step reading 'Read 3 signed contracts' is on screen",
+        "screen: in every sample, either no grouping card is present or the card holds all its rows and its 'Build these' button",
+        "fail if: a sample shows a card with fewer rows than the final card, or a Build these with no rows, or the chat shows nothing while reading"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.k.loads-in-pieces",
+          "quote": "n/a: the card is drawn whole, once Clavia has read every file"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-check-the-contracts.r.the-working-steps-of-extract",
+          "quote": "show these working steps"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.grouping-card-at-1024-and-768",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.template-grouping-card",
+      "state": "narrow",
+      "title": "The Extract grouping card with left-out rows keeps each reason and button whole at 1024 and 768 wide",
+      "description": "The agreed proof measures 1280 and 390. At tablet width the chat is narrower beside a nav rail, and Use it anyway is the longest button of any grouping card.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "four files: 'QA test only - template-extract - Ours.pdf' (signed by all, our paper), 'QA test only - template-extract - Theirs.pdf' (their paper), 'QA test only - template-extract - Half.pdf' (signed by one party), 'QA test only - template-extract - Amendment No. 3.pdf' (names no contract here)",
+        "'QA test only - template-extract - Broken.doc', a damaged file"
+      ],
+      "steps": [
+        "set the window to 1024 × 768",
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "press Choose Files and pick the five files",
+        "press Continue in Chat",
+        "wait for the grouping card (look again every 10 seconds, up to 5 minutes)",
+        "read the grouping card",
+        "set the window to 768 × 1024 and read it again"
+      ],
+      "expected": [
+        "screen: at each width Left out holds Theirs with exactly one button 'Use it', Half with exactly one 'Use it anyway', Amendment No. 3 with exactly one 'Choose contract', and Broken with no button; each button and 'Build these' has its full box inside the card",
+        "screen: at each width each reason text is fully visible or ends in an ellipsis with the full text on hover, and document.scrollWidth equals the viewport width",
+        "fail if: a button is clipped or wraps out of the card, a row has the wrong button or none where one is due, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.use-it-anyway",
+          "quote": "Use it anyway"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.build-these",
+          "quote": "Build these"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.choose-contract",
+          "quote": "an amendment, side letter or renewal notice under Left out whose contract is not clear; Extract only"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.left-out-files-say-why",
+          "quote": "a file that cannot be read, is password protected or is not a contract cannot be brought back"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-long-names-fit"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      },
+      "merged_into_me": [
+        "qa.ui.template-extract.grouping-card-buttons-extract-only"
+      ]
+    },
+    {
+      "id": "qa.ui.template-extract.grouping-card-keys",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.template-grouping-card",
+      "state": "keyboard",
+      "title": "On the grouping card Tab reaches Use it anyway and Build these, and Enter presses the focused one",
+      "description": "A lawyer working from the keyboard must be able to bring a contract back and confirm the grouping.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "a chat at the grouping card with one file under Left out marked 'not signed by all parties'"
+      ],
+      "steps": [
+        "open the chat from History",
+        "press Tab until 'Use it anyway' has focus",
+        "press Enter",
+        "wait for the card to show again",
+        "press Tab until 'Build these' has focus"
+      ],
+      "expected": [
+        "screen: Use it anyway and Build these each take focus by Tab, with a visible focus ring",
+        "screen: Enter on Use it anyway moves that contract out of Left out on the card shown after it",
+        "fail if: a button cannot be reached by Tab, or Enter does nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "Tab reaches each control"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.k.keyboard",
+          "quote": "legal-template.r.the-keys-follow-the-intake-list"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.grouping-card-after-use-it-anyway",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.template-grouping-card",
+      "state": "transition",
+      "title": "After Use it anyway, only the newest grouping card answers; the earlier card's buttons no longer act",
+      "description": "The book shows the card again, changed. If the old card stays live, a lawyer can press Build these on the stale grouping and build without the contract they brought back.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "a chat at the grouping card with one contract under Left out marked 'not signed by all parties'"
+      ],
+      "steps": [
+        "press Use it anyway",
+        "wait for the card to show again",
+        "scroll up to the earlier card and press its Build these"
+      ],
+      "expected": [
+        "screen: the chat holds the changed card with the contract inside its template",
+        "screen: pressing the earlier card's Build these sends nothing (no new message in the chat) or the button is gone or disabled",
+        "fail if: the earlier card's Build these starts building, or two cards both answer"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.the-grouping-changes-by-chat",
+          "quote": "show the grouping card again, changed"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": "the book does not say what the earlier card does after it is answered"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.blanks-card-one-group-per-template",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.template-blanks-card",
+      "state": "normal",
+      "title": "With two templates the blanks card has two groups, headed '<name>  1 of 2' and '<name>  2 of 2', each showing five rows then Show N more",
+      "description": "Extract builds several templates in one chat; the lawyer must see which values belong to which template before Apply.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "two signed MSAs under Delaware law and two under English law, 'QA test only - template-extract - Del-1.pdf', '- Del-2.pdf', '- Eng-1.pdf', '- Eng-2.pdf', each with more than five values"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the four files and press Continue in Chat",
+        "press Build these on the grouping card",
+        "skip every question card",
+        "read the blanks card"
+      ],
+      "expected": [
+        "screen: the card holds exactly 2 groups; the first heading ends '1 of 2' and the second '2 of 2', each starting with that template's name as the grouping card named it",
+        "screen: each group shows exactly 5 rows and then a 'Show N more' control whose N is the group's remaining rows",
+        "fail if: there is one group for both, a heading lacks 'N of M', or a group shows 8 rows before Show more"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.the-blanks-card-groups-by-template",
+          "quote": "<name> N of M"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-blanks-card.show-more",
+          "quote": "under a group's first eight rows, five with several templates"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-two-laws-two-templates"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 2 templates and 1 chat, named from the contracts",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.blanks-card-folds-after-apply",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.template-blanks-card",
+      "state": "transition",
+      "title": "Apply in Extract posts 'Placeholders: N applied, M kept as written' and folds the card to 'Applied N placeholders · M kept as written', which opens again to read",
+      "description": "The folded card is the record of what became a blank. If it vanishes or stays open and live, a second Apply could follow.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "an Extract chat at the blanks card with 7 rows ticked and 4 unticked"
+      ],
+      "steps": [
+        "press 'Apply 7 Placeholders'",
+        "read the chat",
+        "press the folded card"
+      ],
+      "expected": [
+        "screen: a person's message reads exactly 'Placeholders: 7 applied, 4 kept as written'",
+        "screen: the card is folded to 'Applied 7 placeholders · 4 kept as written'",
+        "screen: pressing it shows the rows again with no Apply button live",
+        "fail if: the card stays open with Apply enabled, the numbers differ from the ticks, or the folded card cannot be opened"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.after-apply-the-card-folds",
+          "quote": "Applied N placeholders · M kept as written"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.after-apply-the-card-folds",
+          "quote": "Placeholders: N applied, M kept as written"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-msas-skip-builds-what-most-agreed"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template named from the contracts and 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-extract.wording-card-has-no-playbook-option",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "screen": "screen.question-card",
+      "state": "words",
+      "title": "The Wording card offers exactly What most of them agreed (Recommended), The most recently signed and Market standard, and no playbook option",
+      "description": "Playbooks are out of templates. The prototype's 'Our playbook position' option would let a template follow a playbook the PM ruled out.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three signed MSAs 'QA test only - template-extract - W1.pdf', '- W2.pdf', '- W3.pdf' whose liability cap differs"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the three files, leave Context empty and press Continue in Chat",
+        "press Build these",
+        "read the wording card"
+      ],
+      "expected": [
+        "screen: the card's question begins 'Where the signed versions differ, which wording should' and ends 'keep?'",
+        "screen: each row offers exactly 3 options, reading 'What most of them agreed' (marked Recommended), 'The most recently signed' and 'Market standard', plus Something else",
+        "screen: no option or text on the card holds the word 'playbook' (case ignored)",
+        "fail if: an option reads 'Our playbook position, where we have one', a fourth option shows, or Recommended sits on another option"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-group-and-ask.r.the-wording-options-show-wording-and-basis",
+          "quote": "What most of them agreed (Recommended), The most recently signed, and Market standard"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.template-extract.scope.playbook-wording-option",
+          "quote": "the prototype's wording option Our playbook position, and a context example that names a playbook"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-msas-plan-and-wording-card"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.continue-opens-a-chat-saved-in-history",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "happy",
+      "title": "Continue in Chat with two contracts opens a chat saved in History, which takes the template's name once it is built",
+      "description": "This is the one button that starts Extract. The chat must be findable again in History, and named after the template so the lawyer recognises it later.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "two signed MSAs on our paper, same law and language: 'QA test only - template-extract - H1.pdf', 'QA test only - template-extract - H2.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the two files, leave Context empty, press Continue in Chat",
+        "open History and read the newest chat's title",
+        "go back to the chat; press Build these, skip every question, press Apply N Placeholders, wait for the reply",
+        "open History again"
+      ],
+      "expected": [
+        "screen: the dialog closes and the chat's first message reads 'Build templates from these 2 signed contracts.' with 2 chips",
+        "screen: History lists the chat before anything is built",
+        "screen: after the reply, the chat's title in History is the built template's name as the reply names it",
+        "fail if: the chat is missing from History, or its title stays generic after the template exists"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.every-flow-runs-in-a-chat-saved-in-history",
+          "quote": "save the chat in History, and title the chat after the template from the moment the template exists"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.start-extracting.r.continue-in-chat-opens-a-chat",
+          "quote": "start a new chat whose first message is the Context note when one was typed"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-continue-off-cancel-and-first-message"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template named from the contracts and 1 chat",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.add-from-docusign",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "happy",
+      "title": "Add From → DocuSign opens DocuSign's own picker and the envelope picked is listed in the dialog and read in the chat",
+      "description": "The book's second step adds signed envelopes from DocuSign, where most signed contracts live. If the source is not offered or its pick is lost, the lawyer must download and re-upload by hand.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "the tenant has DocuSign connected",
+        "a completed DocuSign envelope 'QA test only - template-extract - DS envelope' holding a signed MSA"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "press Add From, then DocuSign",
+        "in DocuSign's picker pick 'QA test only - template-extract - DS envelope'",
+        "press Continue in Chat",
+        "wait for the grouping card (look again every 10 seconds, up to 5 minutes)"
+      ],
+      "expected": [
+        "screen: DocuSign's own picker opens (not the Repository picker)",
+        "screen: the dialog lists one row for the envelope's contract",
+        "screen: the first chat message carries one chip for it, and 'Read 1 signed contract' (or 'Read 1 signed contracts') lists it",
+        "fail if: DocuSign is not in Add From, the Repository picker opens instead, or the contract is not read"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.extract-contracts-dialog.add-from-item",
+          "quote": "opens that source's own picker"
+        },
+        {
+          "kind": "book",
+          "ref": "feat.template-extract.step.add-from",
+          "quote": "add signed envelopes from DocuSign"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.choose-contract-places-the-amendment",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-check-the-contracts",
+      "state": "happy",
+      "title": "Choose contract places an unmatched amendment under the contract picked, and the reply no longer says it was not used",
+      "description": "Lawyers often hold an amendment whose title does not name its contract. Choose contract is their way to have it read with the MSA it changes; no agreed proof presses it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-extract - Orion MSA.pdf' (signed, our paper) and 'QA test only - template-extract - Amendment No. 2.pdf', which names no contract"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the two files and press Continue in Chat",
+        "wait for the grouping card",
+        "press Choose contract on the amendment and pick Orion MSA",
+        "wait for the card to show again; press Build these, skip the questions, press Apply N Placeholders, wait for the reply"
+      ],
+      "expected": [
+        "screen: the card after Choose contract shows the template holding 'Orion MSA (with Amendment No. 2)' in that form, and Left out is empty",
+        "screen: the reply holds no line 'Amendment No. 2 was not used'",
+        "fail if: the amendment stays under Left out, becomes a template of its own, or the reply says it was not used"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-check-the-contracts.r.file-an-amendment",
+          "quote": "Northwind MSA (with Amendment No. 1)"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.choose-contract",
+          "quote": "the person's answer says which contract it changes"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template named from the contract and 1 chat",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.use-it-anyway-is-a-chat-message",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "chat-thread.ask",
+      "state": "happy",
+      "title": "Use it anyway is sent as the person's answer in the chat, the card shows again with the contract inside, and both survive a reload",
+      "description": "Every card control is a chat message. If the press changes the card only in the browser, a reload loses the choice and the contract is silently left out again.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-extract - U1.pdf' and 'QA test only - template-extract - U2.pdf' signed by all, and 'QA test only - template-extract - U3.pdf' signed by one party, all MSAs on our paper"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the three files and press Continue in Chat",
+        "wait for the grouping card",
+        "press Use it anyway on U3",
+        "wait for the card to show again",
+        "reload the page"
+      ],
+      "expected": [
+        "screen: after the press the chat holds exactly 1 new message from the person, under the first card",
+        "screen: the card shown after it holds U3 inside the template and nothing under Left out",
+        "screen: after the reload the same message and the changed card are there, the chat holds exactly 2 grouping cards, and pressing the changed card's Build these goes on to the plan message",
+        "fail if: no message is posted, U3 returns to Left out after the reload, or the changed card's Build these does nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.template-grouping-card.use-it-anyway",
+          "quote": "the person's answer brings that contract back into the grouping"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.the-grouping-changes-by-chat",
+          "quote": "show the grouping card again, changed"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-msas-use-it-anyway-and-said-so"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.most-recently-signed-is-kept",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "chat-thread.ask",
+      "state": "happy",
+      "title": "Choosing The most recently signed on the Wording card keeps the newest contract's wording for that clause",
+      "description": "This is the second option a lawyer may pick. The agreed proofs skip the card or type Something else; none presses this option.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three signed MSAs, 'QA test only - template-extract - R1.pdf' (signed 2024, Liability cap '12 months of fees'), '- R2.pdf' (2025, '12 months of fees'), '- R3.pdf' (2026, '24 months of fees')"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the three files and press Continue in Chat",
+        "press Build these",
+        "on the Liability cap row pick The most recently signed and press Next",
+        "press Apply N Placeholders and wait for the reply",
+        "open the template from its card and reload"
+      ],
+      "expected": [
+        "screen: the template's wording after the reload reads a Liability cap of '24 months of fees'",
+        "stored: template.get for the new template returns blocks holding '24 months of fees' and no '12 months of fees'",
+        "fail if: the cap is 12 months of fees, or the wording question is asked again for Liability cap"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-build-and-reply.r.wording-per-clause-and-what-is-removed",
+          "quote": "take each clause by the rule chosen for it (what most agreed, or the most recent)"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template named from the contracts and 1 chat",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.typed-go-ahead-confirms-the-grouping",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "chat-thread.ask",
+      "state": "happy",
+      "title": "Typing 'go ahead' while the grouping card waits confirms it as Build these does",
+      "description": "Lawyers answer in words as often as by button. A typed yes that is ignored stalls the chat with no sign why.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "two signed MSAs 'QA test only - template-extract - Y1.pdf', '- Y2.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the two files and press Continue in Chat",
+        "wait for the grouping card",
+        "type 'go ahead' in the chat box and send"
+      ],
+      "expected": [
+        "screen: within 5 minutes a plan message for the grouping's one template shows, with 'In all 2 contracts' beside at least one section, followed by a question card or the blanks card",
+        "screen: the chat holds exactly 1 grouping card",
+        "fail if: Clavia asks what was meant, shows the card again, or no plan message shows in 5 minutes"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.build-these-or-yes-confirms",
+          "quote": "types \"yes\", \"build\" or \"go ahead\""
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-group-and-ask.r.the-plan-counts-contracts-per-section",
+          "quote": "\"In all 3 contracts\""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.typed-looks-good-applies-the-blanks",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "chat-thread.ask",
+      "state": "happy",
+      "title": "Typing 'looks good' while the blanks card is up applies the list as it is",
+      "description": "The book's last step is Apply. A typed approval must build the same templates as the button, or the lawyer waits on a chat that never builds.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "an Extract chat at the blanks card"
+      ],
+      "steps": [
+        "type 'looks good' in the chat box and send",
+        "wait for the reply"
+      ],
+      "expected": [
+        "screen: the card folds to 'Applied N placeholders · M kept as written' with N the ticked rows",
+        "screen: the reply starts 'Built ' and a template card follows",
+        "fail if: Clavia answers 'Untick or rename them in the list above' or builds nothing"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.typed-apply-words-apply",
+          "quote": "types \"apply\", \"go ahead\", \"looks good\", \"yes\" or \"ok\" while the blanks card is up"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template named from the contracts",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.grouping-changed-by-chat",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-group-and-ask",
+      "state": "happy",
+      "title": "Typing 'put Harbor in its own template' shows the grouping card again with Harbor in a template of its own",
+      "description": "Clavia's grouping is a proposal; the lawyer changes it in words. If the words are ignored, contracts the lawyer wants apart are blended into one template.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three signed MSAs, same type, law, language and side: 'QA test only - template-extract - Northwind.pdf', '- Harbor.pdf', '- Brightwell.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the three files and press Continue in Chat",
+        "wait for the grouping card (one template of 3)",
+        "type 'put Harbor in its own template' and send"
+      ],
+      "expected": [
+        "screen: the card shown after it lists 2 templates, one holding Harbor only and one holding Northwind and Brightwell",
+        "fail if: the card is not shown again, still has one template, or Harbor appears in both"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.the-grouping-changes-by-chat",
+          "quote": "put Harbor in its own template"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.a-memo-is-left-out-and-not-counted",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-check-the-contracts",
+      "state": "bad-input",
+      "title": "A PDF that is not a contract is left out with 'it doesn't read like a contract', no button, and is not counted in 'these M files'",
+      "description": "Lawyers add folders that hold a memo or a cover note. If it is counted or built into the template, its words end up in the company's standard paper.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three signed MSAs 'QA test only - template-extract - M1.pdf', '- M2.pdf', '- M3.pdf' and 'QA test only - template-extract - Pricing memo.pdf', a one-page internal memo"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the four files and press Continue in Chat",
+        "wait for the grouping card"
+      ],
+      "expected": [
+        "screen: the card's head reads 'I'd make 1 template from these 3 files:' (or the plural 'templates'), counting 3, not 4",
+        "screen: under Left out, 'Pricing memo' reads 'it doesn't read like a contract' with no button",
+        "fail if: the count is 4, the memo sits in a template, or it has Use it or Use it anyway"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.x.the-grouping-card",
+          "quote": "Pricing memo: it doesn't read like a contract"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.what-the-grouping-cards-file-count-counts",
+          "quote": "I'd make N templates from these M files:"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.spaces-only-context",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "empty-input",
+      "title": "A Context note of only spaces counts as no note: the first message is 'Build templates from these 2 signed contracts.'",
+      "description": "A lawyer who taps space in the box and continues must not start a chat whose first message is blank.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "two signed MSAs 'QA test only - template-extract - S1.pdf', '- S2.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the two files",
+        "type five spaces into Context",
+        "press Continue in Chat"
+      ],
+      "expected": [
+        "screen: the chat's first message reads exactly 'Build templates from these 2 signed contracts.'",
+        "screen: no working step reads 'Read your note'",
+        "fail if: the first message is blank or only spaces, or a 'Read your note' step shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-extracting.r.continue-in-chat-opens-a-chat",
+          "quote": "the Context note when one was typed"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": "the book does not say whether a note of only spaces counts as typed"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.left-mid-way-and-reopened",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-group-and-ask",
+      "state": "half-way",
+      "title": "Leaving the chat at the Wording card and reopening it from History finds every message and the Wording card still there to answer",
+      "description": "Extract runs for minutes; lawyers leave and come back. A lost card means starting over and re-uploading every contract.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three signed MSAs whose liability cap differs, 'QA test only - template-extract - L1.pdf', '- L2.pdf', '- L3.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the three files and press Continue in Chat",
+        "press Build these",
+        "when the Wording card shows, open /templates",
+        "open the chat again from History",
+        "pick What most of them agreed and press Next"
+      ],
+      "expected": [
+        "screen: the reopened chat holds the first message, the working steps, the grouping card and the plan message in the same order",
+        "screen: the Wording card is there and answerable, and answering it goes on to the blanks card",
+        "stored: template.list (view all) holds no new template from this chat until Apply is pressed",
+        "fail if: the card is gone, the run starts again from reading, or a template is stored before Apply"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.leaving-the-chat-loses-nothing",
+          "quote": "the card that was waiting still there to answer"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.each-template-writes-its-own-activity-line",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-build-and-reply",
+      "state": "history",
+      "title": "With two templates built in one run, each one's Activity says 'created the template (built from N signed contracts)' with its own N",
+      "description": "Activity is how the team later learns where a template came from. A shared count, or one line for two templates, misstates the source of the company's paper.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "three signed MSAs under English law 'QA test only - template-extract - E1.pdf', '- E2.pdf', '- E3.pdf' and two under Delaware law 'QA test only - template-extract - D1.pdf', '- D2.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the five files and press Continue in Chat",
+        "press Build these, skip every question, press Apply N Placeholders, wait for the reply",
+        "open each template from its card and open its Activity"
+      ],
+      "expected": [
+        "screen: the English template's Activity holds exactly one line reading 'Grace created the template (built from 3 signed contracts)' (Grace being the signed-in person's name)",
+        "screen: the Delaware template's Activity holds exactly one line reading '... created the template (built from 2 signed contracts)'",
+        "fail if: a template has no created line, two created lines, or the other template's count"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-build-and-reply.r.makes-one-draft-per-group",
+          "quote": "created the template (built from N signed contracts)"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-msas-draft-read-back"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 2 templates named from the contracts and 1 chat",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.several-templates-cards-and-highlight",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-build-and-reply",
+      "state": "after",
+      "title": "After a two-template run the reply starts 'Built 2 templates as drafts.', the first opens beside the chat, the second opens from its card, and both are highlighted at the top of the list",
+      "description": "With several templates the lawyer must reach every one. A second template with no card, or not highlighted, is easy to never review.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "the chat made by each-template-writes-its-own-activity-line, just after the reply"
+      ],
+      "steps": [
+        "read the reply and the panel beside the chat",
+        "press the second template's card",
+        "open /templates"
+      ],
+      "expected": [
+        "screen: the reply starts 'Built 2 templates as drafts.' and holds no 'Left out:' line (nothing was left out)",
+        "screen: 2 template cards follow; the first template is open beside the chat before any press",
+        "screen: pressing the second card opens the second template beside the chat",
+        "screen: the Templates list shows both new templates at the top, each highlighted once",
+        "fail if: one card is missing, nothing opens beside the chat, a 'Left out:' line shows, or either row is not highlighted"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-build-and-reply.t.built-several",
+          "quote": "Built N templates as drafts."
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside",
+          "quote": "open the first beside the chat, leave the others a click away on their cards"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-new-template-is-highlighted-once",
+          "quote": "Clavia's at the top of the list"
+        }
+      ],
+      "covers_proof": [
+        "proof.tpl-extract-one-signed-contract-makes-one-draft-the-person-owns"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "uses: the 2 templates made by each-template-writes-its-own-activity-line",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-extract.repository-contract-not-checked-again",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-check-the-contracts",
+      "state": "happy",
+      "title": "A contract added from the Repository is taken as signed: the signature step counts it signed with no signature check on it",
+      "description": "Repository contracts were checked when they were filed. Checking them again costs time and can wrongly leave out a contract the company already holds as signed.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "one signed MSA 'QA test only - template-extract - Repo.pdf' already in the Repository whose scanned signature page is faint",
+        "'QA test only - template-extract - Local.pdf' signed by all, on the computer"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "press Add From, then Repository, and pick 'QA test only - template-extract - Repo.pdf'",
+        "press Choose Files and pick 'QA test only - template-extract - Local.pdf'",
+        "press Continue in Chat",
+        "wait for the grouping card",
+        "read the run's calls in the network log"
+      ],
+      "expected": [
+        "screen: the step reads 'Checked signatures · 1 signed' (with or without ', 0 not signed by all parties'), counting Local only, and the Repository contract is inside the template, not under Left out",
+        "screen: the run's actor.signature-check calls name Local and never Repo",
+        "fail if: Repo is checked, the step counts 2 files, or Repo is left out as 'not signed by all parties'"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-check-the-contracts.r.file-from-the-repository",
+          "quote": "take it as signed and not check its signatures again"
+        },
+        {
+          "kind": "book",
+          "ref": "proof.extract-msas-checks-and-grouping-card",
+          "quote": "the check step counts 5 or 6 files checked"
+        }
+      ],
+      "covers_proof": [
+        "proof.extract-msas-checks-and-grouping-card"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.legal-admin-may-extract",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "who-may",
+      "title": "A Legal Admin sees Extract from signed contracts, extracts one contract, and owns the draft",
+      "description": "Legal Admins look after the library; they must be able to build its first template from signed paper.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "signed in as a Legal Admin (actor.legal-admin)",
+        "'QA test only - template-extract - LA.pdf', a signed supply agreement on our paper"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the file and press Continue in Chat",
+        "press Build these, skip every question, press Apply N Placeholders",
+        "reload /templates"
+      ],
+      "expected": [
+        "screen: the menu shows 'Extract from signed contracts' and the dialog opens",
+        "screen: after the reload the new template's row shows Status Draft and the Legal Admin as owner",
+        "fail if: the item is missing, the run is refused, or the owner is anyone else"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-extracting.r.who-may",
+          "quote": "Any Legal role (Legal Admin, Senior, Junior)."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template named from the contract and 1 chat",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.legal-junior-may-extract",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "who-may",
+      "title": "A Legal Junior sees Extract from signed contracts and can start it",
+      "description": "Juniors are a Legal role; refusing them leaves half the team unable to turn signed paper into templates.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Junior (actor.lawyer, Legal Juniors team)",
+        "'QA test only - template-extract - LJ.pdf', a signed MSA"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the file and press Continue in Chat",
+        "wait for the grouping card"
+      ],
+      "expected": [
+        "screen: the menu shows 'Extract from signed contracts', the dialog opens, and a chat opens with 'Build a template from this signed contract.'",
+        "screen: the grouping card shows within 5 minutes",
+        "fail if: the item is missing, a refusal shows in the message area, or no chat opens"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-extracting.r.who-may",
+          "quote": "Any Legal role (Legal Admin, Senior, Junior)."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.another-lawyer-cannot-see-the-draft",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-build-and-reply",
+      "state": "ripple",
+      "title": "After Grace extracts, Ben (another lawyer, not on the share list) has no row for the draft, and its link tells him to ask its owner",
+      "description": "The owner ripple keeps the draft with the person who extracted it. A draft built from signed contracts that other lawyers can open leaks deal-derived wording before it is reviewed.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "Grace (actor.lawyer) and Ben (actor.lawyer, a Legal Senior who is not Grace's manager) in two browser sessions",
+        "Grace has extracted a template from 'QA test only - template-extract - P1.pdf'; its address /templates/<key> is copied"
+      ],
+      "steps": [
+        "as Ben, open /templates and search for the template's name",
+        "as Ben, open the copied address"
+      ],
+      "expected": [
+        "screen: Ben's list holds no row with that name",
+        "screen: the address shows exactly 'You don't have access to this template. Ask its owner to share it.' and nothing of the template, its name included",
+        "fail if: Ben sees the row, the name, or any wording"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+          "quote": "a draft is seen only by its owner, Legal Admins and the people on its share list"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-draft-you-may-not-see-says-ask-the-owner",
+          "quote": "You don't have access to this template. Ask its owner to share it."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 template named from the contract (by Grace)",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.legal-admin-sees-the-extracted-draft",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-build-and-reply",
+      "state": "ripple",
+      "title": "A Legal Admin who is not on the share list sees Grace's extracted draft in the Templates list with Grace as owner",
+      "description": "The owner ripple keeps Grace as owner, yet Legal Admins must see every draft to look after the library.",
+      "actor": "actor.legal-admin",
+      "preconditions": [
+        "Lena (actor.legal-admin) in her own browser session",
+        "Grace has extracted a template, shared with nobody"
+      ],
+      "steps": [
+        "as Lena, open /templates, view Drafts, search for the template's name"
+      ],
+      "expected": [
+        "screen: Lena's list holds exactly one row with that name, Status Draft, owner Grace",
+        "fail if: the row is missing, or its owner reads Lena or Clavia"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.a-non-legal-person-sees-published-and-shared-drafts",
+          "quote": "a draft is seen only by its owner, Legal Admins and the people on its share list"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-build-and-reply~legal-template.l.owner",
+          "quote": "the person who extracts becomes the owner of each template built"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Privacy",
+      "review": "bug",
+      "automatable": true,
+      "data": "uses: the template made for another-lawyer-cannot-see-the-draft",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.edit-with-chat-goes-back-to-the-extract-chat",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-build-and-reply",
+      "state": "ripple",
+      "title": "Edit with Chat on the second of two extracted templates opens the same Extract chat with that template beside it",
+      "description": "The conversation ripple keeps one chat for every template a run built. If Edit with Chat opens a new, empty chat, the lawyer loses the record of where each clause came from.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "the two templates made by each-template-writes-its-own-activity-line"
+      ],
+      "steps": [
+        "open /templates and open the second template's page",
+        "press Edit with Chat"
+      ],
+      "expected": [
+        "screen: the chat opened is the Extract chat (its first message reads 'Build templates from these 5 signed contracts.')",
+        "screen: the second template is open beside it",
+        "fail if: a new chat opens, the first template opens beside it instead, or the chat holds no earlier messages"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-chat-a-template-was-made-in-is-its-conversation",
+          "quote": "when one chat made several templates it is the conversation of all of them, and Edit with Chat on any of them opens that chat with that template beside it"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "uses: the templates made by each-template-writes-its-own-activity-line",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.reload-at-the-grouping-card",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "reload",
+      "title": "Reloading the chat while the grouping card waits keeps the card answerable and builds nothing",
+      "description": "A reload mid-run must neither lose the card nor start the checks again on the same contracts.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "two signed MSAs 'QA test only - template-extract - RL1.pdf', '- RL2.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the two files and press Continue in Chat",
+        "wait for the grouping card",
+        "reload the page",
+        "wait 30 seconds"
+      ],
+      "expected": [
+        "screen: after the reload the address is the same chat, the grouping card shows once with Build these live",
+        "screen: the working steps are shown once, not run a second time",
+        "stored: template.list (view all) holds no new template from this chat",
+        "fail if: the card is gone, a second grouping card or a second 'Read 2 signed contracts' appears, or a template is stored"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.leaving-the-chat-loses-nothing",
+          "quote": "the card that was waiting still there to answer"
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.upload-and-extract-build-only-after-the-grouping-is-confirmed",
+          "quote": "build nothing until the person confirms it"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.back-after-continue-in-chat",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "back",
+      "title": "Browser Back after Continue in Chat returns to the Templates list with the dialog closed, and the chat goes on in History",
+      "description": "Lawyers press Back by habit. If Back reopens the dialog with the files, a second Continue starts a second run on the same contracts.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-extract - BK.pdf', a signed MSA"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the file and press Continue in Chat",
+        "press the browser's Back button",
+        "open History"
+      ],
+      "expected": [
+        "screen: the address is /templates and no Extract dialog is open",
+        "screen: History holds the one Extract chat, which still reaches its grouping card when opened",
+        "fail if: the dialog reopens with the file, a second chat is made, or the chat is gone"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": "the book does not say what browser Back does after Continue in Chat"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.build-these-in-two-tabs",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.extract-build-and-reply",
+      "state": "second-tab",
+      "title": "With the same Extract chat open in two tabs, Build these in one then Apply in both makes the templates once",
+      "description": "A lawyer with the chat open twice must not end up with two copies of every template, each with its own Activity line.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "an Extract chat of two MSAs at the grouping card, open in tab A and tab B"
+      ],
+      "steps": [
+        "in tab A press Build these, skip every question, wait for the blanks card",
+        "in tab B reload, then press Apply N Placeholders",
+        "in tab A press Apply N Placeholders",
+        "reload /templates"
+      ],
+      "expected": [
+        "stored: template.list (view all) holds exactly 1 new template from this chat",
+        "screen: the chat shows one reply and one template card",
+        "fail if: 2 templates, 2 replies or 2 created Activity lines are made"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-build-and-reply.r.the-building-step",
+          "quote": "so no second template is made"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": "the book names a lost answer only, not a second Apply from another tab"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 template named from the contracts",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.slow-network-shows-the-working-steps",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "slow-network",
+      "title": "On slow 3G, Continue in Chat shows the first message and the working steps as they happen, not a blank chat",
+      "description": "On a slow link reading ten contracts takes long; a blank chat makes the lawyer press again or leave.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "the browser driver throttled to slow 3g",
+        "three signed MSAs 'QA test only - template-extract - SN1.pdf' to '- SN3.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the three files and press Continue in Chat",
+        "read the chat at 2 s, 10 s and 30 s"
+      ],
+      "expected": [
+        "screen: the first message with exactly 3 chips is on screen before any working step and before the grouping card",
+        "screen: before the grouping card shows, a working step reading 'Read 3 signed contracts' is on screen",
+        "fail if: the chat is blank until the grouping card is drawn, or the card shows with no working step before it"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.extract-check-the-contracts.r.the-working-steps-of-extract",
+          "quote": "show these working steps"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.start-extracting.r.continue-in-chat-opens-a-chat",
+          "quote": "with the contracts as chips"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.offline-on-continue-in-chat",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "offline",
+      "title": "Pressing Continue in Chat while offline does not lose the contracts silently and makes no half chat",
+      "description": "A lawyer on a train presses Continue. A chat that shows the first message but never reads, with no word why, loses their work.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "'QA test only - template-extract - OFF.pdf', a signed MSA"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the file",
+        "set the browser offline",
+        "press Continue in Chat",
+        "wait 30 seconds",
+        "set the browser online and open History"
+      ],
+      "expected": [
+        "screen: within 30 s a message in the app's one message area or in the chat says the start failed",
+        "screen: after going online, History holds either no new chat, or one chat that goes on to its grouping card",
+        "fail if: nothing shows at all while offline, or a chat stays with a first message and no step forever"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.messages.r.every-message-uses-the-one-message-area",
+          "quote": "show every short message after an action through the app's one message area"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": "the book does not say what Continue in Chat does when the network is down"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: at most 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-extract.eleven-contracts-one-run",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-extract",
+      "action": "legal-template.start-extracting",
+      "state": "large-input",
+      "title": "Eleven contracts in one run, one more than the agreed 10 a run, are either all read or the person is told before Continue",
+      "description": "The load target is 10 contracts a run. Nothing says what an eleventh does; a run that silently drops one builds a template from fewer contracts than the lawyer chose.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a Legal Senior (actor.lawyer)",
+        "eleven signed MSAs 'QA test only - template-extract - X01.pdf' to '- X11.pdf'"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Extract from signed contracts",
+        "add the eleven files",
+        "press Continue in Chat if it is on",
+        "wait for the grouping card (look again every 10 seconds, up to 10 minutes)"
+      ],
+      "expected": [
+        "screen: either the dialog says before Continue that at most 10 can be added, or the step reads 'Read 11 signed contracts' with 11 rows",
+        "fail if: the step reads 'Read 10 signed contracts' with no word about the eleventh, or the run stops with no message"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "feat.template-extract",
+          "quote": "3 runs at once, 10 signed contracts a run"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": "the book sets a load target of 10 contracts a run but no limit or message for more"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: 1 chat 'QA test only - template-extract'",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

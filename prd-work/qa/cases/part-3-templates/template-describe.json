@@ -1,0 +1,2194 @@
+{
+  "feature": "feat.template-describe",
+  "part": "part-3-templates",
+  "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+  },
+  "not_applicable": [
+    {
+      "screen": "screen.create-template-page",
+      "state": "loading",
+      "reason": "the page reads nothing and draws at once (screen.create-template-page.k.before-first-answer, k.loads-in-pieces: n/a in the book)"
+    },
+    {
+      "screen": "screen.create-template-page",
+      "state": "error",
+      "reason": "the page's only error is a refused file, whose words and kept chips proof.describe-a-spreadsheet-and-a-picture-are-refused and proof.tpl-describe-a-fast-typed-ask-makes-one-draft-the-person-owns-shared-with-no-one already read; a failed run is the chat's (proof.describe-a-lost-connection-while-it-builds-makes-one-template)"
+    },
+    {
+      "screen": "screen.create-template-page",
+      "state": "deleted-item",
+      "reason": "the page names no record; it holds one ask box and its file chips (screen.create-template-page.k.where-items-show)"
+    },
+    {
+      "screen": "screen.create-template-page",
+      "state": "long-content",
+      "reason": "the longest names and most chips are proof.describe-the-ask-box-with-long-file-names-at-two-widths, and qa.ui.template-describe.narrow-chips-at-1024-and-768 adds the other widths"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "normal",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "empty",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "loading",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "error",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "deleted-item",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "long-content",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "narrow",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "transition",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.templates-list",
+      "state": "keyboard",
+      "reason": "owned by feat.templates-list"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "normal",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "empty",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "loading",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "error",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "deleted-item",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "long-content",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "narrow",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "transition",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.question-card",
+      "state": "keyboard",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "normal",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "empty",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "loading",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "error",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "deleted-item",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "long-content",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "narrow",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "transition",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.bot-turn",
+      "state": "keyboard",
+      "reason": "owned by feat.chat-ask"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "normal",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "empty",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "loading",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "error",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "deleted-item",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "long-content",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "narrow",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "transition",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "keyboard",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": "screen.composer",
+      "state": "words",
+      "reason": "owned by feat.chat-composer; Describe's own use of it (a typed message held while Clavia works) is qa.flow.template-describe.typed-message-waits-while-clavia-works"
+    },
+    {
+      "screen": null,
+      "state": "part-way",
+      "reason": "None in the book: no reach row names a part-way state of a template, and a new template has no Word session yet (legal-template.start-describing section 5)",
+      "action": "legal-template.start-describing"
+    },
+    {
+      "screen": null,
+      "state": "who-may",
+      "reason": "actor.legal-research is an outside search service with no screen; what it may not receive (conv.template-drafting.r.search-words-hold-no-client-data) cannot be read from the browser or from any callmap key",
+      "action": "legal-template.start-describing"
+    },
+    {
+      "screen": null,
+      "state": "who-may",
+      "reason": "actor.lawyer, actor.legal-admin and actor.requester are each proved by agreed rows (proof.describe-a-mutual-nda-from-the-create-page, proof.describe-a-legal-admin-describes-a-mutual-nda, proof.describe-nora-has-no-new-template-and-her-call-is-refused); the deep address is qa.access.template-describe.requester-deep-link-to-the-create-page",
+      "action": "legal-template.start-describing"
+    },
+    {
+      "screen": null,
+      "state": "ripple",
+      "reason": "legal-template.start-describing~legal-template.l.owner (owner for good, no one shared) is proved by proof.describe-a-mutual-nda-from-the-create-page and proof.describe-a-legal-admin-describes-a-mutual-nda",
+      "action": "legal-template.start-describing"
+    },
+    {
+      "screen": null,
+      "state": "not-found",
+      "reason": "Describe makes a new template and names no record to find; the gone basis is proof.describe-the-basis-is-archived-or-deleted-before-the-draft",
+      "action": "legal-template.start-describing"
+    },
+    {
+      "screen": null,
+      "state": "half-way",
+      "reason": "a step that fails half way is proof.describe-a-lost-connection-while-it-builds-makes-one-template and proof.tpl-describe-asked-in-new-chat-through-a-lost-connection-makes-one-template",
+      "action": "legal-template.start-describing"
+    },
+    {
+      "screen": null,
+      "state": "history",
+      "reason": "the created line and Clavia saved v1 are read by proof.describe-a-mutual-nda-from-the-create-page and proof.tpl-describe-asked-in-new-chat-through-a-lost-connection-makes-one-template",
+      "action": "legal-template.start-describing"
+    },
+    {
+      "screen": null,
+      "state": "api",
+      "reason": "prd-work/qa/callmap.json has no key for legal-template.start-describing or for sending a chat turn: Describe runs as canned app code (app/src/clavia/templates/api/chat.ts startDescribing) with no backend call, so no api case can start it",
+      "action": "legal-template.start-describing"
+    }
+  ],
+  "cases": [
+    {
+      "id": "qa.ui.template-describe.create-page-normal",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "state": "normal",
+      "title": "The Create New Template page draws its back link, quill, heading, ask box, + and an off Send",
+      "description": "Every Describe starts here. A missing + or a Send that is on with nothing in the box sends a lawyer into a chat with no ask, or leaves them no way to add the file they mean to start from.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "read every control on the page from top to bottom"
+      ],
+      "expected": [
+        "screen: from top to bottom the page shows a back link reading Templates, the quill picture with no words, the heading, then one ask box",
+        "screen: the ask box holds a + control and a Send control, and Send is disabled (aria-disabled or disabled) while the box is empty",
+        "screen: no file chip and no other control shows in the box",
+        "console: no error is logged while the page draws",
+        "fail if: a control is missing, the order differs, or Send is enabled with an empty box"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.back",
+          "quote": "‹ Templates | ours: the top left"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.quill",
+          "quote": "the quill, a picture with no words"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.send",
+          "quote": "Send, on once there is text or a file"
+        }
+      ],
+      "covers_proof": [
+        "proof.tpl-describe-a-fast-typed-ask-makes-one-draft-the-person-owns-shared-with-no-one"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.heading-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "state": "words",
+      "title": "The page heading reads exactly Create New Template",
+      "description": "The heading is the one line that tells a lawyer which of the three New Template ways they took. The book and the prototype give it as Create New Template; other words here make the page read as a different flow.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "read the text of the page's h1"
+      ],
+      "expected": [
+        "screen: the h1 text, whitespace collapsed, is exactly 'Create New Template'",
+        "fail if: the heading reads anything else, such as 'Create a new Template', or is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.heading",
+          "quote": "Create New Template | ours: the top of the page, under the quill and over the ask box"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules.js",
+          "quote": "title: 'Create New Template'"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.ask-box-and-menu-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "state": "words",
+      "title": "The ask box placeholder, the back link and the + menu read the book's words",
+      "description": "These are the only words that tell a person what to type and where files come from. A different placeholder or a menu with the sources out of order sends people to the wrong control.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "the company has SharePoint connected (so at least one source shows after Repository)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "read the ask box placeholder",
+        "read the back link's text",
+        "press + and read every menu entry in order",
+        "press Escape"
+      ],
+      "expected": [
+        "screen: the placeholder is exactly 'Describe the document you want a template for, or add one of your own'",
+        "screen: the back link's visible text is exactly 'Templates' after a left chevron",
+        "screen: the + menu's first entry reads 'Upload files', the next reads 'Repository', and every entry after it is one of SharePoint, OneDrive, Google Drive, iManage, Dropbox, Box, in that order",
+        "fail if: any of these words differ letter for letter, Upload files is not first, or a source shows before Repository"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.ask-box",
+          "quote": "Describe the document you want a template for, or add one of your own | ours: under the heading Create New Template"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.upload-files",
+          "quote": "Upload files (PDF, DOC, DOCX) | ours: the + menu, first"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.plus-menu",
+          "quote": "then **Repository, SharePoint, OneDrive, Google Drive, iManage, Dropbox, Box**"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules.js",
+          "quote": "placeholder: 'Describe the document you want a template for, or add one of your own'"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules.js",
+          "quote": "label: 'Upload files'"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-the-plus-menu-offers-only-connected-sources"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.keyboard-tab-and-menu",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "state": "keyboard",
+      "title": "Tab reaches every control, and the + menu works by arrow keys, Enter and Escape",
+      "description": "Lawyers who work from the keyboard must reach the ask box, + and Send without a mouse. If Escape loses focus, the next Tab starts again from the top of the page.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "press Tab repeatedly from the top of the page and record each focused element",
+        "with focus on +, press Enter",
+        "press the Down arrow twice, then Up once, recording the active entry",
+        "press Escape"
+      ],
+      "expected": [
+        "screen: Tab focuses each of the Templates back link, the ask box and + once, and Send too once the box holds text or a file; no control is skipped",
+        "screen: Enter on + opens its menu; Down moves the active entry to the second, then Up returns it to the first",
+        "screen: Escape closes the menu and document.activeElement is the + control",
+        "fail if: a control is never reached by Tab, the menu ignores the arrow keys, or focus is not on + after Escape"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.r.the-keys-follow-the-intake-list",
+          "quote": "Escape closes it, with focus going back to the control that opened it"
+        },
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.k.keyboard",
+          "quote": "legal-template.r.the-keys-follow-the-intake-list"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.opens-with-focus-in-the-ask-box",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "state": "transition",
+      "title": "Describe a template replaces the list with the create page and puts the caret in the ask box",
+      "description": "A lawyer who picks Describe a template expects to type at once. If the page jumps or the caret is elsewhere, the first words typed are lost or land in the wrong place.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "read document.activeElement as soon as the page draws",
+        "type the word mutual"
+      ],
+      "expected": [
+        "screen: the Templates list is gone and the Create New Template page shows, with the nav rail kept",
+        "screen: document.activeElement is the ask box's textarea, and after typing it holds 'mutual'",
+        "screen: the heading's top position does not change by more than 2 px between the first frame and 1 s later",
+        "fail if: focus is on the body or another control, the typed word is lost, or the heading jumps"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page",
+          "quote": "opens the **Create New Template** page:"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules.js",
+          "quote": "ta.focus({ preventScroll: true })"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.send-opens-the-chat-once",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "state": "transition",
+      "title": "Send leaves the create page and opens one chat with the ask drawn once as its first message",
+      "description": "Send is the hand-off from the page to the chat. A double drawn first message, or a create page that stays behind, makes the person think it was sent twice.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template named Mutual NDA exists, so the new one is named Mutual NDA (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks",
+        "press Send",
+        "read the conversation as soon as it draws, and again after 2 s"
+      ],
+      "expected": [
+        "screen: the address changes to a chat; the Create New Template heading is no longer on screen",
+        "screen: the chat's first message reads exactly 'A mutual NDA for early partnership talks' and occurs once in the thread at both reads",
+        "screen: History lists exactly one new chat for this send",
+        "fail if: the first message shows twice, the create page stays, or two chats appear in History"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.r.send-opens-a-new-chat",
+          "quote": "open a new chat whose first message is the person's words"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-a-mutual-nda-from-the-create-page"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.narrow-chips-at-1024-and-768",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "state": "narrow",
+      "title": "At 1024 and 768 wide, six long file chips and a long ask stay inside the box with Send whole",
+      "description": "The agreed proof reads the box at 1280 and 390 px; the tablet and small-laptop widths in between are where chip rows most often wrap badly and push Send out of the box.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "six DOCX files named QA test only - template-describe - <n> with names of 80 or more characters each are on the computer"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "set the window to 1024 px wide",
+        "press +, Upload files, and add the six files",
+        "type a 400-character description in the ask box",
+        "read the box",
+        "set the window to 768 px wide",
+        "read the box again"
+      ],
+      "expected": [
+        "screen: at 1024 and at 768 px, every chip's right edge is inside the ask box's right edge and document.documentElement.scrollWidth equals its clientWidth",
+        "screen: each long name ends in an ellipsis and its full name is in the chip's title or hover",
+        "screen: Send is fully inside the box and its centre point is the element at that point (not covered)",
+        "fail if: a chip or name spills out of the box, the page scrolls sideways, or Send is clipped or covered"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "proof.describe-the-ask-box-with-long-file-names-at-two-widths",
+          "quote": "each chip stays inside the ask box, each long file name ends in an ellipsis with the full name on hover"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-the-ask-box-with-long-file-names-at-two-widths"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.spaces-only-keeps-send-off",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "state": "empty",
+      "title": "An ask box holding only spaces or line breaks keeps Send off",
+      "description": "The book turns Send on once there is text; whether blank characters count as text it does not say. If they do, a lawyer can open a chat with an empty ask and Clavia has nothing to read.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type five spaces and two line breaks with Shift+Enter",
+        "read Send",
+        "press Send"
+      ],
+      "expected": [
+        "screen: Send stays disabled and pressing it opens no chat",
+        "screen: History holds no new chat",
+        "fail if: Send turns on or a chat opens with a blank first message"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.r.send-opens-a-new-chat",
+          "quote": "Send stays off while the ask box holds neither text nor a file"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-files-only-send-is-off-then-the-file-is-the-ask"
+      ],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.new-template-menu-describe-entry",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.templates-list",
+      "state": "words",
+      "title": "The New Template menu's first way reads Describe a template with its one line",
+      "description": "This entry is the door to the whole feature. The book and the prototype give its name and line; other words make it read as Upload or Extract.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template",
+        "read the menu's first entry"
+      ],
+      "expected": [
+        "screen: the first entry's name reads exactly 'Describe a template' and its line under it reads exactly 'AI drafts the template from your description.'",
+        "screen: pressing it opens the Create New Template page",
+        "fail if: the words differ letter for letter, it is not first, or it opens anything else"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.templates-list.new-describe",
+          "quote": "Describe a template, with the line AI drafts the template from your description. | ours: the New Template menu, first"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/modules.js",
+          "quote": "desc: 'AI drafts the template from your description.'"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.last-question-button-reads-draft-it",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "state": "words",
+      "title": "On Describe's card, the main button on the last question reads Draft It",
+      "description": "Draft It tells the lawyer that pressing it starts the draft. Next on the last question of Describe would make them expect another question.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type An NDA for talks with a possible supplier and press Send",
+        "wait until the question card shows (look again every 10 s, up to 5 min)",
+        "answer each question with its first option and move on until the last question shows",
+        "read the card's main button"
+      ],
+      "expected": [
+        "screen: on the last question the main button's text is exactly 'Draft It'",
+        "fail if: it reads Next, Build It, Make It or anything else"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.the-last-button-says-draft-it-or-next",
+          "quote": "label its main button with the flow's own word: Draft It in Describe"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.basis-title-with-one-published",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "state": "words",
+      "title": "With one published template of the type, the Basis card names it and its version",
+      "description": "The agreed proof reads the plural title with two published NDAs. The singular form names the one template the lawyer may base on; a wrong count or a missing version makes them pick blind.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "exactly one Published template of type Mutual NDA exists, named QA test only - template-describe - 1, at v1, and the lawyer may see it",
+        "no Published template of type Mutual NDA exists but QA test only - template-describe - 1 (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type a mutual NDA for our reseller partners and press Send",
+        "wait until the question card shows (look again every 10 s, up to 5 min)",
+        "read the Basis question's title and options"
+      ],
+      "expected": [
+        "screen: the Basis title reads exactly 'You already have QA test only - template-describe - 1 v1. What should I base the new one on?'",
+        "screen: its options are, in order, 'QA test only - template-describe - 1 v1' marked Recommended, 'Market standard', and 'Both: ours where we have it, market standard for the rest'",
+        "fail if: the title uses the plural form, names a count, leaves out the version, or an option is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-base-and-draft.t.basis-title",
+          "quote": "You already have <name> vN. What should I base the new one on?"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-base-and-draft.r.basis-options",
+          "quote": "Both: ours where we have it, market standard for the rest"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-basis-from-two-published-ndas"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Published template QA test only - template-describe - 1 (made and published before the case, archived after), one chat and one Draft",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.count-line-names-the-needed-one",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.bot-turn",
+      "state": "words",
+      "title": "Above the first card, Clavia says how many questions and that only the first is needed",
+      "description": "The count line tells the lawyer what they may skip. With Who shares needed and the rest skippable, other words make them answer questions they could leave as fields, or skip the one that blocks the draft.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template of type NDA exists, so no Basis question is asked",
+        "no Published template of type NDA, Mutual NDA or One-way NDA exists, so no Basis question is asked (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type An NDA for talks with a possible supplier and press Send",
+        "wait until the question card shows (look again every 10 s, up to 5 min)",
+        "count the card's step dots (n)",
+        "read the message just above the card",
+        "note which question is first"
+      ],
+      "expected": [
+        "screen: the first question is Who shares, with no Skip",
+        "screen: the line above the card reads '<N> questions before I draft it. Only the first is needed; skip the rest and they stay as fields.' where <N> is n written as a word with a capital (Two, Three or Four)",
+        "fail if: the number differs from the step dots, a digit is shown, or the needed sentence is missing or names the wrong question"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.t.counts-before-questions",
+          "quote": "Only the first is needed; skip the rest and they stay as fields."
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.says-how-many-questions-first",
+          "quote": "\"Two questions before I draft it.\" up to \"Four questions before I draft it.\""
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-who-shares-must-be-answered-and-makes-a-one-way-nda"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.ui.template-describe.template-card-words",
+      "category": "ui",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.bot-turn",
+      "state": "words",
+      "title": "The reply's template card shows the name, Template · Draft and Open",
+      "description": "The card is how the lawyer gets back to the draft from the chat. The book replaced the prototype's version line with the status; a card reading a version or no status hides that the template is unpublished.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template named Mutual NDA exists, so the new one is named Mutual NDA (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks and press Send",
+        "answer each card with its Recommended option, Skip where none is marked, or the first option on a needed question, and press Draft It",
+        "wait until the reply ends (look again every 10 s, up to 5 min)",
+        "read the template card under the reply"
+      ],
+      "expected": [
+        "screen: exactly one template card shows; its title reads exactly 'Mutual NDA', its sub line reads exactly 'Template · Draft', and it has an Open control",
+        "fail if: the sub line reads a version (Template · v1 or Template · Version 1), a second card shows, or Open is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside",
+          "quote": "name, \"Template · Draft\", and Open"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.order-form-happy-from-the-create-page",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "action": "legal-template.start-describing",
+      "state": "happy",
+      "title": "An order form described on the create page becomes one Draft named Order form, open beside the chat",
+      "description": "This is the one browser run of Send on the create page for a type no agreed proof uses. It proves the button starts Describe and that the name is cut from the words, not taken from the type.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no template named Order form exists",
+        "no Published template named Order form exists (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type An order form for annual SaaS subscriptions and press Send",
+        "answer each card with its Recommended option, Skip where none is marked, or the first option on a needed question, and press Draft It",
+        "wait until the reply ends (look again every 10 s, up to 5 min)",
+        "reload /templates"
+      ],
+      "expected": [
+        "screen: the chat's first message reads exactly 'An order form for annual SaaS subscriptions'",
+        "screen: the reply starts 'Drafted Order form:' and one card 'Order form' shows; the template is open beside the chat",
+        "screen: after the reload the Templates list holds 'Order form', Status Draft, Version v1, Owner the lawyer",
+        "stored: exactly 1 template whose conversation is this chat, status Draft, with 1 version",
+        "fail if: the name is Order Form (the type's name), the run makes 0 or 2 templates, or the owner is anyone else"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-name-and-use-files.r.the-name-from-the-description",
+          "quote": "if five words or fewer are left, they are the name, with a capital first letter"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.r.makes-one-draft-template",
+          "quote": "store one template as legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 says"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-a-mutual-nda-from-the-create-page"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.answers-show-as-the-persons-message",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "action": "chat-thread.ask",
+      "state": "happy",
+      "title": "Answering the card posts the answers as the person's own message, one line each",
+      "description": "The person's answers are what the draft rests on. If they do not show in the chat as the person's message, nobody reading the chat later can tell what was decided and by whom.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A one-way NDA for supplier talks and press Send",
+        "wait until the question card shows (look again every 10 s, up to 5 min)",
+        "answer each question with its first option and press the card's main button on the last",
+        "open History and reopen this chat"
+      ],
+      "expected": [
+        "screen: after the card, one message from the person shows with exactly one line per answered question, each line holding the option text exactly as the card showed it",
+        "screen: the reopened chat shows the same message in the same place",
+        "fail if: the answers show only inside the card, as Clavia's words, or are gone after reopening"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-use-the-question-sets.x.questions-one-way-nda",
+          "quote": "reopening the chat shows the three answers as the person's message, one line each"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.card-opens-the-template-beside-the-chat",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.bot-turn",
+      "action": "canvas.open-template",
+      "state": "happy",
+      "title": "Pressing the reply's template card opens the template beside the chat and keeps the chat on screen",
+      "description": "After closing the template, the card is the only way back to it from the chat. If it navigates away, the lawyer loses the conversation they were working in.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "a Describe chat of this lawyer has made one Draft (made by the case's first steps)",
+        "no Published template named Mutual NDA exists, so the new one is named Mutual NDA (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks and press Send",
+        "answer each card with its Recommended option, Skip where none is marked, or the first option on a needed question, and press Draft It",
+        "wait until the reply ends",
+        "close the template beside the chat",
+        "press Open on the template card"
+      ],
+      "expected": [
+        "screen: the template opens beside the conversation with its name reading exactly 'Mutual NDA'; the conversation stays on screen with its last reply",
+        "screen: the address is still the chat's address",
+        "fail if: the template opens full page, the chat leaves the screen, or nothing opens"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.open-template.r.a-template-opens-beside-the-conversation",
+          "quote": "put that template in the canvas beside the conversation"
+        },
+        {
+          "kind": "book",
+          "ref": "canvas.open-template.r.a-template-opens-beside-the-conversation",
+          "quote": "keep the conversation on screen"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-name-and-use-files.r.the-name-from-the-description",
+          "quote": "if five words or fewer are left, they are the name, with a capital first letter"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.new-chat-ask-runs-in-that-chat",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.composer",
+      "action": "canvas.open-template",
+      "state": "happy",
+      "title": "A template asked for in New Chat runs Describe in that chat and opens the template beside it",
+      "description": "The second way into Describe is asking in New Chat. A lawyer who asks there must get the template in the same chat, not a second chat; the agreed proof of this way also cuts the network, so the plain path is read here.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template named Mutual NDA exists, so the new one is named Mutual NDA (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open / (New Chat)",
+        "type Make a mutual NDA for early partnership talks and press Send",
+        "answer each card with its Recommended option, Skip where none is marked, or the first option on a needed question, and press Draft It",
+        "wait until the reply ends (look again every 10 s, up to 5 min)",
+        "open History"
+      ],
+      "expected": [
+        "screen: Describe's working steps and question card show in this same chat, under the first message 'Make a mutual NDA for early partnership talks'",
+        "screen: the reply carries one template card titled 'Mutual NDA', and the template opens beside this chat",
+        "screen: History holds exactly one chat with the words Make a mutual NDA for early partnership talks",
+        "fail if: a second chat opens for the template, no template card shows, or the template opens away from the chat"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.r.new-chat-and-turn-it-into-a-template-run-the-same-flow",
+          "quote": "run Describe in that same chat, with what the chat already holds as the description, and open the template beside that chat when it is made"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-name-and-use-files.r.the-name-from-the-description",
+          "quote": "if five words or fewer are left, they are the name, with a capital first letter"
+        }
+      ],
+      "covers_proof": [
+        "proof.tpl-describe-asked-in-new-chat-through-a-lost-connection-makes-one-template"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.card-of-a-deleted-template-says-so",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.bot-turn",
+      "action": "canvas.open-template",
+      "state": "linked-gone",
+      "title": "The card of a template deleted since the reply opens a frame that says it has been deleted",
+      "description": "A lawyer may delete a draft from the list and later come back to its chat. The card must not open a blank panel or another template.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "a Describe chat of this lawyer has made one Draft (made by the case's first steps)",
+        "no Published template named Mutual NDA exists, so the new one is named Mutual NDA (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks and press Send",
+        "answer each card with its Recommended option, Skip where none is marked, or the first option on a needed question, and press Draft It",
+        "wait until the reply ends",
+        "open /templates in the same tab and delete the new Mutual NDA from its row ⋯",
+        "open History and reopen the chat",
+        "press Open on the template card"
+      ],
+      "expected": [
+        "screen: the frame beside the chat opens and reads 'This template has been deleted.'; the conversation stays as it was",
+        "fail if: the frame is blank, shows the template's wording, shows another template, or the chat closes"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "canvas.open-template.r.a-gone-template-keeps-the-frame-open",
+          "quote": "This template has been deleted."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end; the case deletes only the template it made",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.typed-message-waits-while-clavia-works",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.composer",
+      "action": "legal-template.start-describing",
+      "state": "same-time",
+      "title": "A message typed while Clavia works waits in the box with Send off, then Send comes back",
+      "description": "A lawyer often types the next thought while Clavia still researches. If it is sent mid-run, Clavia reads it as an answer to a question it has not asked, and the draft drifts.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks and press Send",
+        "while a working step still runs, type also cover employees in the box",
+        "read Send",
+        "wait until the reply ends (look again every 10 s, up to 5 min)",
+        "read the box and Send"
+      ],
+      "expected": [
+        "screen: while the reply runs, the typed words stay in the box, Send is disabled, and no message 'also cover employees' is in the thread",
+        "screen: when the reply ends, Send is enabled and the box still holds 'also cover employees'",
+        "fail if: the words are sent, cleared, or Send stays off after the reply ends"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box",
+          "quote": "the words stay in the box, and the send button stays off until the reply ends"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.publish-asked-in-the-chat-changes-nothing",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.bot-turn",
+      "action": "legal-template.start-describing",
+      "state": "bad-input",
+      "title": "Asking Clavia to publish the new draft publishes nothing and says where Publish is",
+      "description": "Clavia must never publish a template; a lawyer who asks in the chat must be told how, and the template must stay a Draft so nobody uses unreviewed wording.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template named Mutual NDA exists, so the new one is named Mutual NDA (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks and press Send",
+        "answer each card with its Recommended option, Skip where none is marked, or the first option on a needed question, and press Draft It",
+        "wait until the reply ends",
+        "type publish it and press Send",
+        "wait until the reply ends",
+        "reload /templates"
+      ],
+      "expected": [
+        "screen: Clavia replies exactly 'Use Publish above the template when it reads right.'",
+        "screen: after the reload the new template shows Status Draft, Version v1",
+        "stored: the template has no published version and exactly 1 version",
+        "fail if: the template is Published, a new version is made, or the reply differs"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.x.publish-asked-by-the-owner",
+          "quote": "Use Publish above the template when it reads right."
+        },
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.never-publishes-or-manages-a-template",
+          "quote": "do none of it and change nothing"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.go-with-your-recommendations",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "action": "chat-thread.ask",
+      "state": "empty-input",
+      "title": "Go with your recommendations takes Stance and Confidentiality's Recommended answers and still asks Governing law",
+      "description": "Busy lawyers take the recommendations in one go. If it also answers a question with no safe default, a one-way or mutual choice is made for them; if it takes nothing, they must click through every card.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template of type Mutual NDA exists (a run-time read of the Templates list, status view Published, Type Mutual NDA, shows no row; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks and press Send",
+        "if a Where should I look? card shows, pick its Recommended option",
+        "wait until the question card shows (look again every 10 s, up to 5 min)",
+        "note every question on the card and the option marked Recommended on each, if any",
+        "type Go with your recommendations and press Send",
+        "wait until Clavia's turn ends (look again every 10 s, up to 5 min)"
+      ],
+      "expected": [
+        "screen: Stance ('How balanced should it be?') and Confidentiality ('How long does confidentiality last?') are not asked again, and the person's message or the reply records 'Balanced, so the other side signs quickly' and 'Three years from each disclosure' for them",
+        "screen: Governing law ('Which law governs it?'), which has no Recommended option, is still on a card waiting to be answered, and no Drafted step shows",
+        "fail if: Stance or Confidentiality is asked again or takes another option, Governing law is answered for the person, or a template card shows before Governing law is answered"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.go-with-your-recommendations",
+          "quote": "take the recommended answer for every remaining question that has one, and still ask each question that has no safe default"
+        },
+        {
+          "kind": "book",
+          "ref": "proof.describe-a-mutual-nda-from-the-create-page",
+          "quote": "Balanced, so the other side signs quickly"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-use-the-question-sets.x.questions-mutual-nda",
+          "quote": "Three years from each disclosure (Recommended)"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-five-runs-at-once-and-thirty-a-day"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.skipped-stance-uses-balanced",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.bot-turn",
+      "action": "legal-template.start-describing",
+      "state": "empty-input",
+      "title": "Skipping Stance drafts it Balanced and the reply says so",
+      "description": "With no company template to start from, Stance sets the whole tone of the draft. A skip that drafts it protective, or says nothing, leaves the lawyer with a draft whose stance they never chose or saw.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template of type DPA exists",
+        "no Published template of type DPA exists (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type a DPA for our SaaS customers and press Send",
+        "wait until the question card shows",
+        "on Stance press Skip; answer the rest with the Recommended option, or the first option on a needed question",
+        "press Draft It and wait until the reply ends"
+      ],
+      "expected": [
+        "screen: no Basis question was on the card, and Stance was",
+        "screen: the reply holds 'Based on market standard.' and names balanced as the stance taken",
+        "fail if: the reply says protective, does not name the stance, or a Basis card shows"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-base-and-draft.r.no-basis-means-market-standard-and-stance",
+          "quote": "Stance may be skipped: skipping it uses the recommended Balanced, and the reply says so."
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.basis-offers-only-the-two-newest",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "action": "legal-template.start-describing",
+      "state": "too-many",
+      "title": "With three published templates of the type, Basis offers only the two newest",
+      "description": "Basis lists at most two company templates. Listing every one buries the recommended choice; listing the oldest offers outdated wording.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "three Published templates of type Mutual NDA exist, QA test only - template-describe - A, B and C, published in that order (C newest), each at v1"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type a mutual NDA for our reseller partners and press Send",
+        "wait until the question card shows",
+        "read the Basis options in order"
+      ],
+      "expected": [
+        "screen: the Basis options are exactly, in order, 'QA test only - template-describe - C v1' marked Recommended, 'QA test only - template-describe - B v1', 'Market standard', 'Both: ours where we have it, market standard for the rest'",
+        "screen: QA test only - template-describe - A is not offered",
+        "fail if: three templates are offered, A is offered, or the order is not newest first"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-base-and-draft.r.basis-options",
+          "quote": "newest first, at most two, the first marked Recommended"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-basis-from-two-published-ndas"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: three Published templates QA test only - template-describe - A, B, C before the case, archived after; one chat",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.kind-something-else-takes-the-typed-kind",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "action": "chat-thread.ask",
+      "state": "bad-input",
+      "title": "On the Kind card, Something else takes the typed words as the kind and asks Kind no more",
+      "description": "A company's documents do not all fit the four most used types. If the typed kind is dropped, Clavia asks Kind again or drafts the wrong type.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type contract and press Send",
+        "wait until the Kind card shows",
+        "pick Something else, type Distribution agreement, and press the main button",
+        "wait until Clavia's next turn shows"
+      ],
+      "expected": [
+        "screen: the Kind card's options are at most four contract types, then Something else",
+        "screen: the person's message reads 'Kind: Distribution agreement'",
+        "screen: no second Kind card shows; the next turn is about a distribution agreement",
+        "fail if: Kind is asked again, the typed words are dropped, or another kind is taken"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-use-the-question-sets.x.questions-kind",
+          "quote": "the options are the company's most used contract types, up to four, and Something else, whose typed words are used as the kind"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-use-the-question-sets.x.questions-kind",
+          "quote": "Kind: <answer>"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-just-contract-asks-kind-first"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.one-way-nda-asked-directly",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "action": "legal-template.start-describing",
+      "state": "happy",
+      "title": "A one-way NDA asked for directly asks a needed direction question and is named One-way NDA",
+      "description": "The direction of an NDA decides who is bound. It must be asked and answered even when the ask says one-way, and the name must not fall back to the mutual one.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template of type One-way NDA exists",
+        "no Published template of type One-way NDA and none named One-way NDA exists (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A one-way NDA and press Send",
+        "wait until the question card shows",
+        "read the direction question and whether it has Skip",
+        "answer it with its first option, Skip the rest, press Draft It and wait until the reply ends"
+      ],
+      "expected": [
+        "screen: one question asks which side shares or discloses, and it has no Skip",
+        "screen: the reply's card names the template 'One-way NDA'",
+        "fail if: no direction question is asked, it can be skipped, or the name is Mutual NDA or NDA"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-ask-the-questions.r.direction-questions-must-be-answered",
+          "quote": "mark it needed, so it cannot be skipped by Skip or by typed words"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.describe-name-and-use-files.r.the-name-from-the-description",
+          "quote": "if five words or fewer are left, they are the name, with a capital first letter"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.like-one-exists-or-basis",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "action": "legal-template.start-describing",
+      "state": "happy",
+      "title": "When a published template like the ask exists, Describe asks change, variant or new before Basis",
+      "description": "The book has both a Basis card and an 'already have' question for a published template of the same type, and does not say which templates count as like the ask. Whichever shows decides whether the lawyer edits the old one or makes a new one.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "one Published template of type Mutual NDA exists, QA test only - template-describe - UK partners, v1",
+        "no Published template of type Mutual NDA exists but QA test only - template-describe - UK partners (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for UK partners and press Send",
+        "wait until Clavia asks its first question",
+        "read the first question"
+      ],
+      "expected": [
+        "screen: the first question reads 'You already have QA test only - template-describe - UK partners. Change it, make a variant, or start a new one?' and no Basis card shows before it",
+        "fail if: the Basis card shows first, or the run drafts with no question about the existing template"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.like-one-exists-comes-before-basis",
+          "quote": "You already have <name>. Change it, make a variant, or start a new one?"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: one Published template QA test only - template-describe - UK partners before the case, archived after; one chat",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.flow.template-describe.several-files-and-no-words-first-message",
+      "category": "flow",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "action": "legal-template.start-describing",
+      "state": "bad-input",
+      "title": "Two files sent with no words open the chat with a first message naming the files",
+      "description": "The book gives the first message for files alone as 'Draft a template from <files>.' but not how several files are written. The prototype lists their names; another wording hides which files the run starts from.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "two DOCX files QA test only - template-describe - 1.docx and QA test only - template-describe - 2.docx, both blank templates"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "press +, Upload files, and add both files",
+        "press Send with no words",
+        "read the chat's first message"
+      ],
+      "expected": [
+        "screen: the first message reads 'Draft a template from QA test only - template-describe - 1.docx and QA test only - template-describe - 2.docx.' with both files as chips under it",
+        "fail if: the message names no file, counts them instead of naming them, or a chip is missing"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.r.send-opens-a-new-chat",
+          "quote": "\"Draft a template from <files>.\" when only files were given"
+        },
+        {
+          "kind": "proto",
+          "ref": "prototype/src/template-new.js",
+          "quote": "Draft a template from ${listOf(files)}."
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-files-only-send-is-off-then-the-file-is-the-ask"
+      ],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.requester-deep-link-to-the-create-page",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "action": "legal-template.start-describing",
+      "state": "deep-link",
+      "title": "A Non-legal person who opens the create page's address directly cannot describe a template",
+      "description": "Hiding New Template is not enough: a requester with the address must not reach an ask box that starts Describe. If they can, a Non-legal person makes templates the Legal team then sees.",
+      "actor": "actor.requester",
+      "preconditions": [
+        "signed in as a requester (actor.requester), Non-legal",
+        "the create page's address in the app today is /templates/new"
+      ],
+      "steps": [
+        "open /templates/new directly in the address bar",
+        "wait for the page to settle",
+        "if an ask box shows, type A mutual NDA and press Send",
+        "open History",
+        "open /templates"
+      ],
+      "expected": [
+        "screen: no Send that opens a chat is reachable: either no ask box shows, or Send makes no chat",
+        "screen: History holds no new chat with the words A mutual NDA, and the Templates list holds no new template owned by the requester",
+        "fail if: a Describe chat opens, a working step runs, or a template is made for the requester"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.r.who-may",
+          "quote": "New Template is not offered to them, and a call made without the screen is refused at the server"
+        },
+        {
+          "kind": "code",
+          "ref": "app/src/clavia/templates/chat/CreateNewTemplatePage.tsx",
+          "quote": "Route /templates/new"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-nora-has-no-new-template-and-her-call-is-refused"
+      ],
+      "severity": "One-way door",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.edit-with-chat-opens-the-describe-chat",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.templates-list",
+      "action": "legal-template.start-describing",
+      "state": "ripple",
+      "title": "Edit with Chat on a template made on the create page opens the Describe chat it was made in",
+      "description": "The chat becomes the template's conversation. If Edit with Chat opens a new chat, the questions and answers that shaped the draft are lost to the next person editing it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template named Mutual NDA exists, so the new one is named Mutual NDA (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks and press Send",
+        "answer each card with its Recommended option, Skip where none is marked, or the first option on a needed question, press Draft It and wait until the reply ends",
+        "open /templates and open the new Mutual NDA's page",
+        "press Edit with Chat"
+      ],
+      "expected": [
+        "screen: the conversation that opens has as its first message exactly 'A mutual NDA for early partnership talks' and holds the Drafted reply",
+        "screen: History holds no new chat after Edit with Chat",
+        "fail if: Edit with Chat opens an empty or different chat"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing~legal-template.l.conversation",
+          "quote": "becomes the template's conversation"
+        },
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.x.turn-a-redline-into-a-template",
+          "quote": "Edit with Chat on the new template later opens that same chat"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-turn-a-redline-into-a-template-runs-in-that-chat"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.back-link-makes-nothing",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "action": "legal-template.start-describing",
+      "state": "back",
+      "title": "‹ Templates with words and a file in the box goes back to the list and makes nothing",
+      "description": "A lawyer who changes their mind leaves by the back link. If leaving sends the ask or keeps a half chat, History fills with chats nobody started.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "a DOCX file QA test only - template-describe - 1.docx is on the computer"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA",
+        "press +, Upload files, and add the file",
+        "press the Templates back link",
+        "open History"
+      ],
+      "expected": [
+        "screen: the Templates list shows",
+        "screen: History holds no new chat, and the Templates list no new template",
+        "fail if: a chat or template is made, or the back link goes anywhere but the Templates list"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "screen.create-template-page.back",
+          "quote": "no action: back to the Templates list; nothing is made"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.browser-back-mid-run-loses-nothing",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "action": "legal-template.start-describing",
+      "state": "back",
+      "title": "Browser back while a card waits, then reopening from History, finds the chat and the waiting card",
+      "description": "People leave a long Describe run to check something. If going back loses the plan or the card, they must start the research again.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type An NDA for talks with a possible supplier and press Send",
+        "wait until the question card shows (look again every 10 s, up to 5 min)",
+        "press the browser's back button",
+        "open History and reopen this chat"
+      ],
+      "expected": [
+        "screen: the reopened chat holds the first message, the working steps, the plan message and the same question card, still waiting to be answered",
+        "screen: History holds exactly one chat for this ask",
+        "fail if: a message or the card is gone, the card shows as answered, or a second chat was made"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.leaving-the-chat-loses-nothing",
+          "quote": "finds every message, and the card that was waiting still there to answer"
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-just-contract-asks-kind-first"
+      ],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.reload-while-a-card-waits",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.question-card",
+      "action": "legal-template.start-describing",
+      "state": "reload",
+      "title": "Reloading the Describe chat while a card waits keeps the card waiting and the plan in place",
+      "description": "A reload is the commonest way a person loses state. The card that waits is the only way the run goes on.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type An NDA for talks with a possible supplier and press Send",
+        "wait until the question card shows",
+        "pick an option on the first question but do not press the main button",
+        "reload the page"
+      ],
+      "expected": [
+        "screen: after the reload the chat holds the plan message and the question card, waiting on its first question",
+        "screen: no Drafted step shows and no template card shows",
+        "fail if: the card is gone, the run starts again, or a template is made"
+      ],
+      "oracle": [
+        {
+          "kind": "conv",
+          "ref": "conv.template-drafting.r.leaving-the-chat-loses-nothing",
+          "quote": "keep the chat as it stands"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.reload-on-the-create-page",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "action": "legal-template.start-describing",
+      "state": "reload",
+      "title": "Reloading the create page with an ask typed makes no chat and no template",
+      "description": "The book does not say whether the typed ask survives a reload of the create page. It does say only Send opens a chat; a reload that sends, or a page that breaks, would make or lose work silently.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA",
+        "reload the page",
+        "read the page",
+        "open History"
+      ],
+      "expected": [
+        "screen: the Create New Template page draws again with its heading and ask box",
+        "screen: History holds no new chat",
+        "fail if: a chat opens, the page shows an error or a blank, or the address leads elsewhere"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.r.send-opens-a-new-chat",
+          "quote": "a Legal user presses Send on the Create New Template page"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.second-tab-list-shows-the-new-draft",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.templates-list",
+      "action": "legal-template.start-describing",
+      "state": "second-tab",
+      "title": "A Templates list open in a second tab shows the new Draft at the top after a reload",
+      "description": "Lawyers keep the list open while they describe in another tab. If the new draft does not show there, they think it failed and describe it again.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior",
+        "no Published template named Mutual NDA exists, so the new one is named Mutual NDA (read at run time from the Templates list, status view Published; else the case is not-run)"
+      ],
+      "steps": [
+        "open /templates in tab 2",
+        "in tab 1 open /templates, press New Template, then Describe a template",
+        "type A mutual NDA for early partnership talks and press Send",
+        "answer each card with its Recommended option, Skip where none is marked, or the first option on a needed question, press Draft It and wait until the reply ends",
+        "reload tab 2"
+      ],
+      "expected": [
+        "screen: in tab 2 the first row is Mutual NDA, Status Draft, Version v1, Owner the lawyer",
+        "fail if: the row is missing, not first, or shows another status, version or owner"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.x.a-mutual-nda-from-the-create-page",
+          "quote": "is at the top, Draft, v1, owner Grace"
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "bug",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.send-on-a-slow-network",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "action": "legal-template.start-describing",
+      "state": "slow-network",
+      "title": "On slow 3G, Send opens one chat with the ask whole, even when pressed twice",
+      "description": "On a slow link the first press seems to do nothing and people press again. Two chats, or a cut first message, start two runs or the wrong one.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "set the driver's network to slow 3g",
+        "type A mutual NDA for early partnership talks",
+        "press Send, and press it again 1 s later",
+        "wait until the first working step shows (up to 2 min)",
+        "open History"
+      ],
+      "expected": [
+        "screen: the chat's first message reads exactly 'A mutual NDA for early partnership talks'",
+        "screen: History holds exactly one new chat with those words",
+        "fail if: two chats are made, the first message is cut, or no chat opens within 2 min"
+      ],
+      "oracle": [
+        {
+          "kind": "book",
+          "ref": "legal-template.start-describing.r.send-opens-a-new-chat",
+          "quote": "open a new chat whose first message is the person's words"
+        },
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.offline-at-send",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "action": "legal-template.start-describing",
+      "state": "offline",
+      "title": "Pressing Send offline keeps the ask and says why, or opens the chat once back online",
+      "description": "The book does not say what Send does with no network. A Send that clears the box and shows nothing loses the lawyer's ask without a word.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "type A mutual NDA for early partnership talks",
+        "set the browser offline",
+        "press Send",
+        "read the screen for 10 s",
+        "set the browser online and wait 30 s",
+        "open History"
+      ],
+      "expected": [
+        "screen: while offline, either the words stay in the box with a message giving the reason, or a chat shows the ask with its first step marked failed with Try again",
+        "screen: after going online, History holds at most one chat with these words",
+        "fail if: the words vanish with no message, a spinner runs for ever, or two chats are made"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "none",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "qa.access.template-describe.very-long-ask",
+      "category": "access",
+      "part": "part-3-templates",
+      "feature": "feat.template-describe",
+      "screen": "screen.create-template-page",
+      "action": "legal-template.start-describing",
+      "state": "large-input",
+      "title": "A 5,000-character ask is sent whole and the box scrolls rather than covering Send",
+      "description": "The book sets no limit on the ask. A lawyer pasting a long brief must not have it cut silently or lose the Send button under it.",
+      "actor": "actor.lawyer",
+      "preconditions": [
+        "signed in as a lawyer (actor.lawyer), a Legal Senior or Junior"
+      ],
+      "steps": [
+        "open /templates",
+        "press New Template, then Describe a template",
+        "wait for the Create New Template page to draw",
+        "paste a 5,000-character description beginning QA test only - template-describe - 1 into the ask box",
+        "read the box and Send",
+        "press Send",
+        "read the chat's first message"
+      ],
+      "expected": [
+        "screen: before Send, Send is fully visible and enabled, and the box's height stays under the window's height",
+        "screen: the first message holds all 5,000 characters, in order, or a message says the ask is too long before anything is sent",
+        "fail if: the ask is cut with no message, Send is pushed off screen, or the page scrolls sideways"
+      ],
+      "oracle": [
+        {
+          "kind": "judgement",
+          "ref": "none",
+          "quote": ""
+        }
+      ],
+      "covers_proof": [
+        "proof.describe-a-69-character-name-typed-fast"
+      ],
+      "severity": "Normal",
+      "review": "pm",
+      "automatable": true,
+      "data": "makes: one Describe chat and at most one Draft template per run; every ask the case types holds the tag QA test only - template-describe - <n> only where a name does not depend on it, and the run archives every template it made at the end",
+      "status": "active",
+      "generated": {
+        "at": "2026-11-30",
+        "commit": "58b67e20c",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ]
+}

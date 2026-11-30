@@ -1,0 +1,3140 @@
+{
+ "feature": "feat.use-template",
+ "part": "part-3-templates",
+ "generated": {
+  "at": "2026-11-30",
+  "commit": "58b67e20c",
+  "model": "claude-opus-5-5"
+ },
+ "not_applicable": [
+  {
+   "screen": "screen.use-template",
+   "state": "normal",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "normal",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "empty",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "empty",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "loading",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "loading",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "error",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "error",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "deleted-item",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "deleted-item",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "long-content",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "long-content",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "narrow",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "narrow",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "transition",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "transition",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "keyboard",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "keyboard",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.use-template",
+   "state": "words",
+   "reason": "the Use Template page is gone since 2026-11-27 (screen.use-template: 'ours: gone since 2026-11-27'); its actions are status: removed"
+  },
+  {
+   "screen": "screen.template-page",
+   "state": "words",
+   "reason": "owned by feat.template-page; this feature only archives, deletes or restores a template there as test setup"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "keyboard",
+   "reason": "owned by feat.intake-submit (qa.ui.intake-submit.escape-closes-the-picker-first-then-the-form, qa.ui.intake-submit.tab-order-through-the-form); the template part adds no key of its own"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "not-allowed",
+   "reason": "every person who may open the form sees every Published template (legal-template.c.may-see); there is no one the form refuses on templates"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "not-found",
+   "reason": "a template that is gone is the linked-gone row (legal-request.r.a-picked-template-that-is-gone)"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "bad-input",
+   "reason": "the picker takes only ticks; search words that match nothing are owned by feat.intake-submit (qa.ui.intake-submit.picker-search-no-match-line)"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "empty-input",
+   "reason": "no template picked is Their paper or Contract review, owned by feat.intake-submit (qa.flow.intake-submit.submit-off-with-no-document); none fitting in chat is proved by proof.use-template-no-published-template-fits-so-clavia-says-so"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "half-way",
+   "reason": "a submit that fails part way is the create run's, owned by feat.intake-submit; the book gives this feature no half-way rule"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "after",
+   "reason": "the screen after a submit is owned by feat.intake-submit (qa.ui.intake-submit.after-submit-the-dialog-closes-and-the-request-opens)"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "reload",
+   "reason": "the form has no address and keeps nothing on reload; owned by feat.intake-submit (qa.access.intake-submit.reload-with-the-form-open-stores-nothing)"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "deep-link",
+   "reason": "the New Request form has no address of its own"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "back",
+   "reason": "owned by feat.intake-submit (qa.access.intake-submit.back-after-submit)"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "large-input",
+   "reason": "the longest name (200 characters) is proof.use-template-long-template-names-in-the-form-picker-and-chips; 60+ templates is the ui long-content case; a large file is feat.intake-submit's"
+  },
+  {
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "part-way",
+   "reason": "a form open while its template goes is the linked-gone and second-tab cases and proofs 900, 901; a chat draft holding a pick when v2 is published has no rule (book hole)"
+  },
+  {
+   "action": "legal-template.download-filled",
+   "state": "all",
+   "reason": "status: removed on 2026-11-27 (Use Template is the Intake part's); no case is written for a removed action"
+  },
+  {
+   "action": "legal-template.fill-with-clavia",
+   "state": "all",
+   "reason": "status: removed on 2026-11-27 (Use Template is the Intake part's); no case is written for a removed action"
+  },
+  {
+   "action": "legal-template.make-a-draft",
+   "state": "all",
+   "reason": "status: removed on 2026-11-27 (Use Template is the Intake part's); no case is written for a removed action"
+  },
+  {
+   "screen": "screen.request-form",
+   "state": "empty",
+   "reason": "proof.use-template-the-template-read-answers-none (agreed) reads the 0 approved tile, the empty picker with no error words and Their paper; its case qa.ui.use-template.empty-library-picker-opens-with-no-row added only the picker foot (read by qa.ui.use-template.words-on-the-tile-loading-error-and-picker) and needed a tenant with no Published template, so it was cut at review"
+  },
+  {
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "linked-gone",
+   "reason": "a template on the card that is archived or deleted is proof.use-template-a-template-archived-under-the-request-beside-the-chat and proof.use-template-a-template-deleted-under-the-request-beside-the-chat (k.deleted-link); this feature adds no corner to them"
+  },
+  {
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "empty-input",
+   "reason": "no Published template fits is proof.use-template-no-published-template-fits-so-clavia-says-so (r.no-template-fits-says-so)"
+  },
+  {
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "large-input",
+   "reason": "a pick over more than fifty Published templates is proof.use-template-a-pick-reads-every-published-template-past-fifty (k.read-cap); long names on the card are proof.use-template-long-template-names-on-the-question-card-and-beside-the-chat"
+  },
+  {
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "same-time",
+   "reason": "k.same-time is the open question q.legal-request-update-draft-same-time, and the action is feat.intake-submit's; no case until it is answered"
+  },
+  {
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "not-allowed",
+   "reason": "k.who-may is the open question q.legal-request-update-draft-who-may, and the action is feat.intake-submit's"
+  },
+  {
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "part-way",
+   "reason": "a template a person picked is kept (proof.use-template-a-template-nora-picked-is-kept); a pick on v1 when v2 is published before submit has no rule (book hole in the writer's note)"
+  }
+ ],
+ "cases": [
+  {
+   "id": "qa.ui.use-template.tile-counts-published-only-as-a-lawyer",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "state": "normal",
+   "title": "As a lawyer, the Our templates tile counts only the Published templates and the picker lists exactly those",
+   "description": "Proofs read the form as a requester only. A lawyer who owns a Draft and can see an Archived template must still be offered the Published ones only, or they would draft a request from paper legal never approved.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Senior (actor.lawyer)",
+    "the lawyer owns 'QA test only - use-template - <run> - draft' (Draft) and 'QA test only - use-template - <run> - archived' (Archived), and 'QA test only - use-template - <run> - pub' is Published",
+    "N is the number of rows template.list view published answers for this lawyer"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "read the Our templates tile",
+    "press Our templates",
+    "type 'QA test only - use-template - <run>' in Find a template…",
+    "read the picker rows",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: the tile's second line reads exactly '<N> approved, ready to fill'",
+    "screen: with the search typed, the picker holds exactly 1 row, 'QA test only - use-template - <run> - pub'",
+    "fail if: the count is not N, or the Draft or the Archived template is listed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-counts-the-templates-it-holds",
+     "quote": "never a Draft, an Archived or a deleted one"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.c.is-offered",
+     "quote": "A Draft, an Archived and a deleted template are offered nowhere"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "approved, ready to fill"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-the-form-counts-every-published-template-and-the-chosen-one"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 3 templates 'QA test only - use-template - <run> - draft|archived|pub'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   },
+   "merged_into_me": [
+    "qa.flow.use-template.two-templates-of-one-type-are-two-choices"
+   ]
+  },
+  {
+   "id": "qa.ui.use-template.fast-template-read-never-flashes-loading",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "state": "loading",
+   "title": "A template read that answers under 300 ms never flashes 'Loading templates…' on the tile",
+   "description": "The held read is proved by a proof row; the other half of the loading cell is that a quick read does not blink a loading line at every person who opens the form.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "the template read answers in under 300 ms (no throttling)"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "read the Our templates tile every 16 ms from the dialog's first paint until the count shows"
+   ],
+   "expected": [
+    "screen: no reading shows the words 'Loading templates…' once the read answered under 300 ms",
+    "screen: the first reading with the count reads '<N> approved, ready to fill'",
+    "fail if: 'Loading templates…' is drawn for a read that answered under 300 ms"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-before-its-templates-are-read",
+     "quote": "show the form drawn at once"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": "a read under 300 ms should not flash a loading line (qa.md loading cell); the book gives no time"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-the-form-draws-before-its-templates-are-read"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.use-template.template-read-fails-twice-keeps-the-words-and-try-again",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "state": "error",
+   "title": "A template read that fails again after Try again still says 'The templates could not be loaded' with Try again",
+   "description": "The proof lets the read through after the first Try again. A person on a bad line who presses Try again and fails again must not be left with a blank or spinning tile.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "the driver makes every template read fail"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "read the tile",
+    "press Try again",
+    "wait for the read to fail",
+    "read the tile again"
+   ],
+   "expected": [
+    "screen: after each failure the tile reads 'The templates could not be loaded' with a Try again control",
+    "screen: after the second failure Their paper is still pressable and opens the file chooser",
+    "fail if: after the second failure the tile is blank, says 'Loading templates…' for more than 10 s, or Try again is gone"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-before-its-templates-are-read",
+     "quote": "the tile says \"The templates could not be loaded\" with Try again, and Their paper still works"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-the-form-template-read-fails-and-their-paper-still-works"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.use-template.two-picked-templates-gone-each-marked",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "state": "deleted-item",
+   "title": "Two picked templates, one archived and one deleted, are each marked no longer available by their own name",
+   "description": "Proofs mark one gone template at a time. With two gone the person must see both names, or they take one off, submit, and are stopped again with no idea why.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester) in one session and a Legal Admin (actor.legal-admin) in another",
+    "'QA test only - use-template - <run> - a', '- b' and '- c' are Published"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - use-template - <run> - gone two' in Request Title",
+    "press Our templates, tick a, b and c, press Done",
+    "as the Legal Admin archive a and delete b",
+    "as the requester press Submit Request",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: the form stays open with the title as typed; 'QA test only - use-template - <run> - a' and 'QA test only - use-template - <run> - b' are each shown by name as no longer available; c is not marked",
+    "stored: 0 legal_request rows titled 'QA test only - use-template - <run> - gone two'",
+    "fail if: a request is raised, only one of the two is marked, c is marked, or a gone one shows a raw key or 'not found'"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.a-picked-template-that-is-gone",
+     "quote": "keep the form or the card open with what was filled in, mark that template as no longer available, raise nothing"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-a-template-archived-after-it-was-picked-on-the-form",
+    "proof.use-template-a-template-deleted-after-it-was-picked-on-the-form"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 3 templates 'QA test only - use-template - <run> - a|b|c'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.use-template.sixty-templates-picker-keeps-done-on-screen",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "state": "long-content",
+   "title": "With more than 60 Published templates the picker list scrolls inside itself and Done stays on screen",
+   "description": "A grown library is the normal case. If the list pushes Done off the screen, nobody can close the picker after ticking.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "at least 60 Published templates, 60 of them named 'QA test only - use-template - <run> - filler <n>'",
+    "window 1280 x 720"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "press Our templates",
+    "scroll the picker list to its last row",
+    "read Done's box",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: the tile reads exactly '<N> approved, ready to fill', where N is the number of rows template.list view published answers for this requester, and N is at least 60",
+    "screen: Done's bounding box lies wholly inside the window before and after the scroll; the page itself does not scroll sideways",
+    "fail if: Done is cut or outside the window, or the list spills past the picker"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "screen.request-form.pick-templates",
+     "quote": "stays where it opened while the list under it grows, so its Done is never off the screen"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-the-form-counts-every-published-template-and-the-chosen-one"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 60 filler templates 'QA test only - use-template - <run> - filler <n>'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.use-template.gone-mark-and-long-names-at-1024-and-768",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "state": "narrow",
+   "title": "At 1024 and 768 wide a long gone template name and its no-longer-available mark stay inside the dialog",
+   "description": "Proofs measure long names at 1280 and 390 wide only. Laptops and tablets in between must still show which template is gone without overflow.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester) and a Legal Admin (actor.legal-admin) in another session",
+    "'QA test only - use-template - <run> - ' followed by 170 letters is Published"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "tick the long template and press Done",
+    "as the Legal Admin archive it",
+    "press Submit Request",
+    "resize to 1024 wide and read the dialog",
+    "resize to 768 wide and read it again",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: at each width the gone item's name ends inside its row (ellipsis allowed, full name on hover) and its no-longer-available mark is fully visible",
+    "screen: Submit Request, Cancel and Close are whole and inside the dialog; the page has no sideways scroll",
+    "fail if: the name or the mark is clipped with no way to read it, or a control is cut"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.a-picked-template-that-is-gone",
+     "quote": "mark that template as no longer available"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": "widths 1024 and 768 are the qa.md narrow cell; the book's long-name proof measures 1280 and 390 only"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-long-template-names-in-the-form-picker-and-chips"
+   ],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - <170 letters>'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.use-template.loading-line-swaps-for-the-count-without-a-jump",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "state": "transition",
+   "title": "When the template read answers, 'Loading templates…' becomes the count in place, with no jump of the dialog",
+   "description": "A form that shifts under the cursor as the read lands makes people click the wrong tile.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "the driver holds the template read for 2 s"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "record the top of Counterparty Name and the tile's height while held",
+    "let the read through",
+    "record them again"
+   ],
+   "expected": [
+    "screen: while held the tile reads 'Loading templates…'; after, '<N> approved, ready to fill'",
+    "screen: the top of Counterparty Name moves by 0 px and the tile's height by 0 px between the two readings",
+    "fail if: the dialog redraws blank between the two states, or a field below the tile moves"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-before-its-templates-are-read",
+     "quote": "with \"Loading templates…\" on the Our templates tile"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": "no jump on the swap is the qa.md transition cell; the book says nothing about layout"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "pm",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.ui.use-template.words-on-the-tile-loading-error-and-picker",
+   "category": "ui",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "state": "words",
+   "title": "The template tile's loading, error and picker words match the book and the prototype letter for letter",
+   "description": "These are the only words a person reads about templates on the form; a different word breaks the Intake help text and the test rows that read them.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "the driver can hold and then fail the template read"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form with the read held; read the tile",
+    "let it fail; read the tile",
+    "press Try again with the read let through; read the tile",
+    "press Our templates; read the search box and the foot"
+   ],
+   "expected": [
+    "screen: held: 'Loading templates…'; failed: 'The templates could not be loaded' and 'Try again'; answered: '<N> approved, ready to fill'",
+    "screen: the search box's placeholder reads 'Find a template…' and the foot reads 'Choose one or more' with 'Done'",
+    "fail if: any of these differs by a letter, a dot or the ellipsis character"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-before-its-templates-are-read",
+     "quote": "with \"Loading templates…\" on the Our templates tile"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-before-its-templates-are-read",
+     "quote": "the tile says \"The templates could not be loaded\" with Try again"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "Find a template…"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "Choose one or more"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "approved, ready to fill"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.use-template.form-template-drafts-from-the-last-published-version",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "A template picked on the form drafts the request's first document from its last published version, not the owner's newer draft",
+   "description": "This is the one browser path that proves Our templates sends the stored template to the create run. A document from unpublished wording would put unapproved paper in front of a counterparty.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "'QA test only - use-template - <run> - v' is Published at v1 holding 'QA <run> words of v1', and its owner has since changed the draft to 'QA <run> words of v2' without publishing"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - use-template - <run> - form' in Request Title",
+    "press Our templates, tick 'QA test only - use-template - <run> - v', press Done",
+    "type 'QA test only - use-template - <run> Ltd' in Counterparty Name",
+    "press Submit Request",
+    "open the new request's Documents tab",
+    "as the Legal Admin, delete the request titled 'QA test only - use-template - <run> - form' this case raised (the request's ⋯ → Delete)",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: before Submit the Documents list holds the one template by name",
+    "screen: the request's Documents tab holds 1 document drafted from 'QA test only - use-template - <run> - v' whose words hold 'QA <run> words of v1' and not 'QA <run> words of v2'",
+    "stored: the request's templateIds holds exactly the key of 'QA test only - use-template - <run> - v'",
+    "fail if: the document holds v2 words, two documents are made, or templateIds is empty"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-counts-the-templates-it-holds",
+     "quote": "each offered from its last published version"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.every-published-template-is-offered-in-intake",
+     "quote": "always from its last published version"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-the-form-counts-every-published-template-and-the-chosen-one"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template and 1 request 'QA test only - use-template - <run> - form'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.use-template.clavia-picks-from-an-uploaded-document",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "happy",
+   "title": "In Submit with AI, an uploaded document, not typed words, is enough for Clavia to pick the Published template that fits",
+   "description": "The proofs type the ask. The rule says an uploaded document must work too; a requester who just drops in the other side's term sheet must still get our approved paper.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "'QA test only - use-template - <run> - NDA Jersey' is Published with type NDA, side mutual, jurisdiction Jersey, language English, and is the only Published one with those four",
+    "'QA test only - use-template - <run> - ask.docx' says, in English, that Acme <run> Ltd of St Helier, Jersey and we want a mutual NDA on our paper"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Submit with AI",
+    "attach 'QA test only - use-template - <run> - ask.docx' in the chat box and press Send with no typed words",
+    "wait until Clavia's reply ends; look again every 5 seconds, up to 2 minutes",
+    "read the request beside the chat",
+    "as the requester, delete the Submit with AI chat this case started from History, which takes its draft request with it",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: the request beside the chat shows 'QA test only - use-template - <run> - NDA Jersey' as the template it starts from, marked as Clavia's pick",
+    "stored: the draft's templateIds holds exactly the key of that template",
+    "fail if: no template, another template, or a question card asking which template, when only one fits"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits",
+     "quote": "in the person's own words or in a document they upload"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.submit-with-ai-picks-the-template-that-fits",
+     "quote": "put on the draft the one Published template that fits all four"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-clavia-picks-the-one-published-template-that-fits"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template, 1 chat and 1 draft request for 'Acme <run> Ltd'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.use-template.three-templates-fit-so-the-card-has-three-options",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-request.legal-intake-update-draft",
+   "state": "too-many",
+   "title": "When three Published templates fit, the card offers exactly those three by name",
+   "description": "The proof has two that fit. A card that drops one, or adds one that does not fit, steers a requester onto the wrong paper.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "'QA test only - use-template - <run> - MSA one', '- MSA two' and '- MSA three' are Published, each type MSA, side supplier, jurisdiction Jersey, language English"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Submit with AI",
+    "type 'I need an MSA on our paper with Northwind <run> Ltd, a St Helier company in Jersey, where we supply the service' and press Send",
+    "wait until Clavia's reply ends; look again every 5 seconds, up to 2 minutes",
+    "read the question card",
+    "pick 'QA test only - use-template - <run> - MSA three'",
+    "as the requester, delete the Submit with AI chat this case started from History, which takes its draft request with it",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: the card asks which template, with exactly 3 options, MSA one, MSA two and MSA three, each by its full name",
+    "screen: after the pick the request beside the chat shows MSA three as the person's pick",
+    "stored: the draft's templateIds holds exactly the key of MSA three",
+    "fail if: the card has 2 or 4 options, Clavia picks one without asking, or the pick is marked as Clavia's"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.legal-intake-update-draft.r.more-than-one-template-fits-asks-with-a-card",
+     "quote": "one option per template that could fit, by its name"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-two-templates-fit-so-a-card-asks"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 3 templates, 1 chat and 1 draft request for 'Northwind <run> Ltd'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.flow.use-template.restored-template-stays-gone-on-an-open-form",
+   "category": "flow",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "linked-gone",
+   "title": "A template archived and then restored while the form is open is still not offered: it came back as a Draft",
+   "description": "Restore brings a template back as a Draft. A form that treats it as live again would draft from paper that is not published.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester) and a Legal Admin (actor.legal-admin) in another session",
+    "'QA test only - use-template - <run> - r' is Published"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "type 'QA test only - use-template - <run> - restored' in Request Title, tick 'QA test only - use-template - <run> - r', press Done",
+    "as the Legal Admin archive it, then Restore it",
+    "as the requester press Submit Request",
+    "press Cancel, open Fill in a form again and press Our templates",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: after Submit Request the form stays open and the template is marked as no longer available",
+    "stored: 0 legal_request rows titled 'QA test only - use-template - <run> - restored'",
+    "screen: the new picker does not list 'QA test only - use-template - <run> - r'",
+    "fail if: a request is raised, or the restored Draft is offered"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.l.templates",
+     "quote": "A restored template comes back as a Draft and is offered again only once it is published."
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.r.a-picked-template-that-is-gone",
+     "quote": "mark that template as no longer available, raise nothing"
+    },
+    {
+     "kind": "judgement",
+     "ref": "",
+     "quote": "legal-request.r.a-picked-template-that-is-gone names a template Archived or deleted by the submit; a picked template that is a Draft again after Restore is not named, so the mark and the raise-nothing at submit are not decided"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-a-template-archived-after-it-was-picked-on-the-form"
+   ],
+   "severity": "One-way door",
+   "review": "pm",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - r'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.use-template.requester-sees-a-published-template-not-shared-with-them",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A Non-legal requester is offered a Published template that nobody shared with them",
+   "description": "Sharing governs the draft, not the published version. A requester who is not offered an unshared published template would fall back to their paper for no reason.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "'QA test only - use-template - <run> - unshared' is owned by a Legal Admin, Published, with an empty share list"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "press Our templates",
+    "type 'QA test only - use-template - <run> - unshared' in Find a template…",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: the picker lists exactly 1 row, 'QA test only - use-template - <run> - unshared'",
+    "fail if: it is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.c.may-see",
+     "quote": "a Non-legal person sees every published template"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.r.every-published-template-is-offered-in-intake",
+     "quote": "offer every Published template in Intake"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - unshared'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.use-template.owner-is-not-offered-their-own-draft",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A Legal Admin who owns a Draft is not offered it on the form, though they may see it on the Templates list",
+   "description": "Seeing a draft is not the same as offering it. An owner who drafts a request from their own unpublished template skips the publish step legal relies on.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin (actor.legal-admin)",
+    "they own 'QA test only - use-template - <run> - mine', a Draft never published"
+   ],
+   "steps": [
+    "open /templates and read the list in All Status",
+    "open /intake, press New Request, then Fill in a form",
+    "press Our templates",
+    "type 'QA test only - use-template - <run> - mine' in Find a template…",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: the Templates list shows the Draft row",
+    "screen: the picker shows no row and the line 'No template called “QA test only - use-template - <run> - mine”'",
+    "fail if: the Draft is listed in the picker"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.c.is-offered",
+     "quote": "A Draft, an Archived and a deleted template are offered nowhere"
+    },
+    {
+     "kind": "proto",
+     "ref": "prototype/src/modules-work.js",
+     "quote": "No template called"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - mine'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.use-template.junior-lawyer-is-offered-published-not-anothers-draft",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "who-may",
+   "title": "A Legal Junior is offered another lawyer's Published template and never their Draft",
+   "description": "A Junior who is not owner, admin or on the share list sees only the published version; the form must follow that.",
+   "actor": "actor.lawyer",
+   "preconditions": [
+    "signed in as a Legal Junior (actor.lawyer) who owns neither template and is on no share list",
+    "'QA test only - use-template - <run> - pub' (Published) and '- draft' (Draft) belong to a Legal Admin"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "press Our templates",
+    "type 'QA test only - use-template - <run>' in Find a template…",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: exactly 1 row, 'QA test only - use-template - <run> - pub'",
+    "fail if: the Draft is listed, or the Published one is missing"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.c.may-see-the-draft",
+     "quote": "A Legal Senior or Junior who is none of these does not see another person's draft"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.c.is-offered",
+     "quote": "A Draft, an Archived and a deleted template are offered nowhere"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Privacy",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 2 templates 'QA test only - use-template - <run> - pub|draft'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.use-template.second-tab-archive-stops-my-own-open-form",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "second-tab",
+   "title": "A Legal Admin who archives a template in a second tab is stopped by their own open form in the first",
+   "description": "The proof uses two people. The same person in two tabs must get the same guard, or a legal admin can raise a request on paper they just withdrew.",
+   "actor": "actor.legal-admin",
+   "preconditions": [
+    "signed in as a Legal Admin (actor.legal-admin) in two tabs of one session",
+    "'QA test only - use-template - <run> - tab' is Published"
+   ],
+   "steps": [
+    "tab 1: open /intake, press New Request, then Fill in a form, type 'QA test only - use-template - <run> - tab form', tick the template, press Done",
+    "tab 2: open /templates and archive 'QA test only - use-template - <run> - tab'",
+    "tab 1: press Submit Request",
+    "as the Legal Admin (actor.legal-admin) on /templates, delete every template whose name starts 'QA test only - use-template - <run>' that this case made (row ⋯ → Delete, Delete in the dialog) and let the message go"
+   ],
+   "expected": [
+    "screen: tab 1's form stays open with its title, and the template is marked as no longer available",
+    "stored: 0 legal_request rows titled 'QA test only - use-template - <run> - tab form'",
+    "fail if: a request is raised from tab 1"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.a-picked-template-that-is-gone",
+     "quote": "keep the form or the card open with what was filled in, mark that template as no longer available, raise nothing"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-a-template-archived-after-it-was-picked-on-the-form"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - tab'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.use-template.slow-3g-template-read-shows-loading-then-the-count",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "slow-network",
+   "title": "On slow 3g the tile reads 'Loading templates…' while the read is out, and the count once it lands",
+   "description": "The proof holds the read by hand; a real slow line must give the same states and never a blank tile.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "the driver sets the network to slow 3g"
+   ],
+   "steps": [
+    "open /intake, press New Request, then Fill in a form",
+    "read the tile every 100 ms until it shows a count, up to 30 s",
+    "press Our templates"
+   ],
+   "expected": [
+    "screen: the dialog with Request Title and Counterparty Name is drawn at the first reading",
+    "screen: every reading before the answer reads 'Loading templates…'; the last reads '<N> approved, ready to fill'",
+    "screen: the picker opens and lists N rows",
+    "fail if: the tile is blank or shows a number before the read lands, or the picker opens empty"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-before-its-templates-are-read",
+     "quote": "show the form drawn at once, with \"Loading templates…\" on the Our templates tile, and open the tile's picker after the read has answered"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-the-form-draws-before-its-templates-are-read"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.access.use-template.offline-at-open-then-try-again-online",
+   "category": "access",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "screen": "screen.request-form",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "offline",
+   "title": "Opened offline, the tile says the templates could not be loaded; back online, Try again lists them",
+   "description": "Intake is opened on trains and in lifts. A form that never recovers once the network returns forces a reload and loses what was typed.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "signed in as a Non-legal requester (actor.requester)",
+    "/intake is open and drawn"
+   ],
+   "steps": [
+    "with /intake open, the driver sets the network offline",
+    "press New Request, then Fill in a form",
+    "type 'QA test only - use-template - <run> - offline' in Request Title",
+    "read the tile",
+    "set the network online",
+    "press Try again",
+    "press Our templates"
+   ],
+   "expected": [
+    "screen: offline, the tile reads 'The templates could not be loaded' with Try again, and the typed title stays",
+    "screen: after Try again online, the tile reads '<N> approved, ready to fill', the picker lists N rows, and the title still reads as typed",
+    "fail if: the form closes, loses the title, or Try again does nothing once online"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.r.the-request-form-before-its-templates-are-read",
+     "quote": "the tile says \"The templates could not be loaded\" with Try again, and Their paper still works"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-the-form-template-read-fails-and-their-paper-still-works"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "none",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.a-new-published-template-is-offered-to-a-requester",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "happy",
+   "title": "A template a Legal Admin publishes is at once in the Published read a requester gets",
+   "description": "Every published template must be offered in Intake. If the requester's read misses a new one, the form and Clavia cannot offer it.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - offered"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "published",
+       "$.data.template.publishedVersion": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - ${run} - offered",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the requester's published read for the new name answers exactly 1 row",
+    "stored: after the publish template.get reads status 'published' and publishedVersion 1",
+    "fail if: the read answers 0 rows, or the row is not Published"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.r.every-published-template-is-offered-in-intake",
+     "quote": "offer every Published template in Intake"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.c.may-see",
+     "quote": "a Non-legal person sees every published template"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - offered'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.an-archived-template-leaves-the-published-read",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-template.archive",
+   "state": "linked-gone",
+   "title": "Archiving a published template takes it out of the Published read every Intake surface uses",
+   "description": "An archived template must be offered nowhere; a stale read would keep it on the form and in Clavia's pick.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - arch"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - ${run} - arch",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 1
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - ${run} - arch",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 0
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "archived"
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "api: before the archive the requester's published read answers 1 row; after it, 0 rows",
+    "stored: the template's status is archived",
+    "fail if: the archived template is still in the published read"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere",
+     "quote": "offer it nowhere, neither in Intake"
+    }
+   ],
+   "covers_proof": [
+    "proof.archive-takes-it-out-of-intake-and-a-picked-form-says-no-longer-available"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - arch'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.a-deleted-template-leaves-the-published-read",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-template.delete",
+   "state": "linked-gone",
+   "title": "Deleting a published template takes it out of the Published read",
+   "description": "A deleted template must be offered nowhere in Intake.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - del"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - ${run} - del",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 1
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - ${run} - del",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 0
+      }
+     }
+    }
+   ],
+   "expected": [
+    "api: after the delete the requester's published read for its name answers 0 rows",
+    "fail if: the deleted template is still in the published read"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-template.delete.r.a-deleted-template-is-offered-nowhere",
+     "quote": "offer it no longer in Intake"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - del' (deleted by the case)",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.a-raised-request-keeps-its-template-after-archive",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-template.archive",
+   "state": "ripple",
+   "title": "A request raised from a template keeps its template key and its one document after the template is archived",
+   "description": "Archive must not reach into requests already raised; a request losing its template link or its document would lose legal work.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - keep-a"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - use-template - ${run} - keep-a",
+      "type": "Drafting",
+      "source": "form",
+      "paper": "ours",
+      "counterpartyName": "QA test only - use-template - ${run} Ltd",
+      "papers": [
+       {
+        "templateKey": "${tk}",
+        "whose": "clavia",
+        "name": "QA test only - use-template - ${run} - keep-a"
+       }
+      ]
+     },
+     "save": {
+      "r": "$.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${r}"
+     },
+     "expect": {
+      "ok": true,
+      "contains": {
+       "$.row.templateIds": "${tk}"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${r}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: after the archive the request's templateIds still holds the template's key",
+    "stored: the request still has exactly 1 document",
+    "fail if: templateIds is emptied, or the document is gone or changed in count"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.l.templates",
+     "quote": "a request keeps the template key it named, whether the template is later Archived or deleted"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.archive.r.drafted-documents-are-untouched",
+     "quote": "leave every document already drafted from it as it is, in its request or its chat"
+    }
+   ],
+   "covers_proof": [
+    "proof.archive-and-delete-leave-a-drafted-document-as-it-was"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template and 1 request 'QA test only - use-template - <run> - keep-a'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.a-raised-request-keeps-its-template-after-delete",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-template.delete",
+   "state": "ripple",
+   "title": "A request raised from a template keeps its template key and its one document after the template is deleted",
+   "description": "A delete is for good; it must still leave every request and drafted document as they were.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - keep-d"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - use-template - ${run} - keep-d",
+      "type": "Drafting",
+      "source": "form",
+      "paper": "ours",
+      "counterpartyName": "QA test only - use-template - ${run} Ltd",
+      "papers": [
+       {
+        "templateKey": "${tk}",
+        "whose": "clavia",
+        "name": "QA test only - use-template - ${run} - keep-d"
+       }
+      ]
+     },
+     "save": {
+      "r": "$.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.get-by-id",
+     "params": {
+      "id": "${r}"
+     },
+     "expect": {
+      "ok": true,
+      "contains": {
+       "$.row.templateIds": "${tk}"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${r}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: after the delete the request's templateIds still holds the key",
+    "stored: the request still has exactly 1 document",
+    "fail if: templateIds is emptied, or the document is removed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.l.templates",
+     "quote": "a request keeps the template key it named, whether the template is later Archived or deleted"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-template.delete.r.drafted-documents-are-not-changed",
+     "quote": "change no document drafted from it before"
+    }
+   ],
+   "covers_proof": [
+    "proof.archive-and-delete-leave-a-drafted-document-as-it-was"
+   ],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template (deleted by the case) and 1 request 'QA test only - use-template - <run> - keep-d'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.a-restored-template-is-offered-only-once-published",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-template.restore",
+   "state": "ripple",
+   "title": "An archived template that is restored comes back as a Draft, out of the Published read, until it is published again",
+   "description": "Restore must not quietly put a template back in Intake; only a publish does.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - rest"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.restore",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - ${run} - rest",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 0
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - ${run} - rest",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 25
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.data.rows": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: after Restore the status is draft",
+    "api: after Restore the requester's published read answers 0 rows; after the new publish, 1 row",
+    "fail if: the restored template is offered before it is published"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.l.templates",
+     "quote": "A restored template comes back as a Draft and is offered again only once it is published."
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - rest'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.a-new-version-leaves-a-raised-requests-document",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-template-version.publish",
+   "state": "ripple",
+   "title": "Publishing v2 leaves the document a request already drafted from v1 as it was",
+   "description": "A request in negotiation must not have its first draft swapped under it when legal publishes a new version.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - ver"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - use-template - ${run} - ver",
+      "type": "Drafting",
+      "source": "form",
+      "paper": "ours",
+      "counterpartyName": "QA test only - use-template - ${run} Ltd",
+      "papers": [
+       {
+        "templateKey": "${tk}",
+        "whose": "clavia",
+        "name": "QA test only - use-template - ${run} - ver"
+       }
+      ]
+     },
+     "save": {
+      "r": "$.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.rename",
+     "params": {
+      "templateId": "${t}",
+      "name": "QA test only - use-template - ${run} - ver two"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 2
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${r}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1,
+       "$.rows[0].versions": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: after v2 is published the request still has exactly 1 document with exactly 1 version",
+    "stored: the template's publishedVersion is 2",
+    "fail if: a second document or version is added, or the document is removed"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-request.l.templates",
+     "quote": "a request whose document was already drafted from the earlier version keeps that document; a draft made after the publish comes from version N"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Part-way",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template and 1 request 'QA test only - use-template - <run> - ver'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.drafting-from-a-template-does-not-touch-the-template",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "history",
+   "title": "Raising a request from a template leaves the template's Last updated and status as they were",
+   "description": "Templates neither counts nor logs drafted documents for now; a create run that writes to the template would also bump Last updated and reorder the library.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - hist"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "templateId": "${t}"
+     },
+     "save": {
+      "lu": "$.data.template.lastUpdated"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - use-template - ${run} - hist",
+      "type": "Drafting",
+      "source": "form",
+      "paper": "ours",
+      "counterpartyName": "QA test only - use-template - ${run} Ltd",
+      "papers": [
+       {
+        "templateKey": "${tk}",
+        "whose": "clavia",
+        "name": "QA test only - use-template - ${run} - hist"
+       }
+      ]
+     },
+     "save": {
+      "r": "$.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.lastUpdated": "${lu}",
+       "$.data.template.status": "published"
+      },
+      "absent": [
+       "$.data.template.draftsMade"
+      ]
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "stored: the template's lastUpdated and status after the request are equal to before",
+    "fail if: lastUpdated moves or a draft count appears on the template"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.use-template.scope.drafted-documents-list",
+     "quote": "Templates neither counts nor logs them"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request~legal-request.l.templates",
+     "quote": "and is never written; ticking it on a request changes nothing about the template itself"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template and 1 request 'QA test only - use-template - <run> - hist'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.a-create-naming-an-archived-template-raises-nothing",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "linked-gone",
+   "title": "A create call that names a template archived since it was picked raises no request",
+   "description": "The create run's own page says a template picked and since Archived or deleted is no longer available and nothing is raised. If only the browser guards it, a stale tab or a retry still raises a request on withdrawn paper. Not built yet, so this is expected to fail until it is.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - gone-api"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.archive",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - use-template - ${run} - gone-api",
+      "type": "Drafting",
+      "source": "form",
+      "paper": "ours",
+      "papers": [
+       {
+        "templateKey": "${tk}",
+        "whose": "clavia",
+        "name": "QA test only - use-template - ${run} - gone-api"
+       }
+      ]
+     },
+     "expect": {
+      "absent": [
+       "$.number"
+      ]
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request.list",
+     "params": {
+      "where": [
+       {
+        "property": "properties.title",
+        "filter": {
+         "operator": "EQUAL",
+         "value": "QA test only - use-template - ${run} - gone-api"
+        }
+       }
+      ],
+      "sort": [
+       {
+        "field": "createdTime",
+        "order": "DESC"
+       }
+      ],
+      "search": "{}",
+      "limit": 25,
+      "offset": 0
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 0
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create answers no request number ($.number absent)",
+    "stored: 0 legal_request rows titled 'QA test only - use-template - <run> - gone-api'",
+    "fail if: a request is raised, with or without the template"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request",
+     "quote": "no longer available, and nothing is raised"
+    },
+    {
+     "kind": "book",
+     "ref": "legal-request.r.a-picked-template-that-is-gone",
+     "quote": "raise nothing"
+    }
+   ],
+   "covers_proof": [],
+   "severity": "One-way door",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template 'QA test only - use-template - <run> - gone-api'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.two-requesters-draft-from-one-template-at-once",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "same-time",
+   "title": "Two requesters raising requests from one template at the same moment each get their request and their one document",
+   "description": "The load target says no draft is refused or queued at 30 people; two at once is the smallest case of it and must never lose one.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)",
+    "a second Non-legal test user plays actor.requester-2 (qa-users.json requester-2)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - same"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "parallel": [
+      {
+       "as": "actor.requester",
+       "call": "request.create",
+       "params": {
+        "title": "QA test only - use-template - ${run} - same one",
+        "type": "Drafting",
+        "source": "form",
+        "paper": "ours",
+        "counterpartyName": "QA test only - use-template - ${run} Ltd",
+        "papers": [
+         {
+          "templateKey": "${tk}",
+          "whose": "clavia",
+          "name": "QA test only - use-template - ${run} - same"
+         }
+        ]
+       },
+       "save": {
+        "r1": "$.id"
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.number": "^RQ-[0-9]+$"
+        }
+       }
+      },
+      {
+       "as": "actor.requester-2",
+       "call": "request.create",
+       "params": {
+        "title": "QA test only - use-template - ${run} - same two",
+        "type": "Drafting",
+        "source": "form",
+        "paper": "ours",
+        "counterpartyName": "QA test only - use-template - ${run} Ltd",
+        "papers": [
+         {
+          "templateKey": "${tk}",
+          "whose": "clavia",
+          "name": "QA test only - use-template - ${run} - same"
+         }
+        ]
+       },
+       "save": {
+        "r2": "$.id"
+       },
+       "expect": {
+        "ok": true,
+        "matches": {
+         "$.number": "^RQ-[0-9]+$"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${r1}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester-2",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${r2}"
+     },
+     "expect": {
+      "ok": true,
+      "length": {
+       "$.rows": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r1}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r2}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "api: both create calls, one as actor.requester and one as actor.requester-2, answer a number matching RQ-<digits>, and the two numbers differ",
+    "stored: each request has exactly 1 document",
+    "fail if: one call is refused, both get one number, or a request has 0 or 2 documents"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "feat.use-template",
+     "quote": "Drafting and filling from a template carry their expected use with no draft or fill refused or queued for load"
+    }
+   ],
+   "covers_proof": [
+    "proof.use-template-thirty-people-at-once-carry-three-hundred-drafts-and-fills"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template and 2 requests 'QA test only - use-template - <run> - same one|same two'",
+   "status": "active",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "58b67e20c",
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "id": "qa.api.use-template.a-request-from-one-template-counts-one-document",
+   "category": "api",
+   "part": "part-3-templates",
+   "feature": "feat.use-template",
+   "action": "legal-intake-settings.legal-intake-create-request",
+   "state": "after",
+   "title": "A request raised from one template answers and stores a document count of 1, the one document it holds",
+   "description": "Since 30 Nov the gated submit writes the number of documents the request holds after the papers are added; before, a request with one paper read 0. A requester drafting from a template must see 1.",
+   "actor": "actor.requester",
+   "preconditions": [
+    "'QA test only - use-template - seed' is Published, made once by a Legal Admin through Upload templates (the callmap has no create call)"
+   ],
+   "api_steps": [
+    {
+     "as": "actor.legal-admin",
+     "read": "template.list",
+     "params": {
+      "view": "published",
+      "search": "QA test only - use-template - seed",
+      "sort": {
+       "field": "name",
+       "order": "asc"
+      },
+      "offset": 0,
+      "limit": 5
+     },
+     "save": {
+      "seed": "$.data.rows[0].id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.rows[0].name": "QA test only - use-template - seed"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.clone",
+     "params": {
+      "templateId": "${seed}",
+      "name": "QA test only - use-template - ${run} - count"
+     },
+     "save": {
+      "tk": "$.data.key"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "read": "template.get",
+     "params": {
+      "key": "${tk}"
+     },
+     "save": {
+      "t": "$.data.template.id"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.template.status": "draft"
+      }
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.publish",
+     "params": {
+      "templateId": "${t}"
+     },
+     "expect": {
+      "ok": true,
+      "equals": {
+       "$.data.version": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "call": "request.create",
+     "params": {
+      "title": "QA test only - use-template - ${run} - count",
+      "type": "Drafting",
+      "source": "form",
+      "paper": "ours",
+      "counterpartyName": "QA test only - use-template - ${run} Ltd",
+      "papers": [
+       {
+        "templateKey": "${tk}",
+        "whose": "clavia",
+        "name": "QA test only - use-template - ${run} - count"
+       }
+      ]
+     },
+     "save": {
+      "r": "$.id"
+     },
+     "expect": {
+      "ok": true,
+      "matches": {
+       "$.number": "^RQ-[0-9]+$"
+      },
+      "equals": {
+       "$.documentCount": 1
+      }
+     }
+    },
+    {
+     "as": "actor.requester",
+     "read": "request-document.list",
+     "params": {
+      "request_id": "${r}"
+     },
+     "expect": {
+      "length": {
+       "$.rows": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "as": "actor.legal-admin",
+     "call": "request.delete",
+     "params": {
+      "id": "${r}"
+     }
+    },
+    {
+     "as": "actor.legal-admin",
+     "call": "template.delete",
+     "params": {
+      "templateId": "${t}"
+     }
+    }
+   ],
+   "expected": [
+    "api: the create answers documentCount 1",
+    "stored: the request's document list holds exactly 1 row",
+    "fail if: the count reads 0 or differs from the rows"
+   ],
+   "oracle": [
+    {
+     "kind": "book",
+     "ref": "legal-intake-settings.legal-intake-create-request.r.the-count-is-the-documents-the-request-holds",
+     "quote": "store that number as the request's document count and answer it"
+    }
+   ],
+   "covers_proof": [
+    "proof.legal-intake-the-count-is-the-papers-the-request-holds"
+   ],
+   "severity": "Normal",
+   "review": "bug",
+   "automatable": true,
+   "data": "makes: 1 template and 1 request 'QA test only - use-template - <run> - count'",
+   "generated": {
+    "at": "2026-11-30",
+    "commit": "43a8d2efa",
+    "model": "claude-opus-5-5"
+   },
+   "status": "active"
+  }
+ ]
+}
