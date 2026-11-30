@@ -224,9 +224,9 @@
       "lines_changed": null,
       "was": "be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json"
     },
-    "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_54.json": {
-      "lines_changed": null,
-      "was": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_52.json"
+    "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_58.json": {
+      "lines_changed": 32,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_54.json"
     },
     "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_35.json": {
       "lines_changed": 14,

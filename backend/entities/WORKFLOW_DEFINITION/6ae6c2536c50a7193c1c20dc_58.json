@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae6c2536c50a7193c1c20dc",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae6c2536c50a7193c1c20dc",
-  "version": 54,
-  "cachedAt": "2026-11-30T00:00:00.000Z",
+  "version": 58,
+  "cachedAt": "2026-12-01T00:00:00.000Z",
   "source": "qa-export",
   "ref": {
     "id": "6ae6c2536c50a7193c1c20dc",
@@ -15,15 +15,15 @@
     "appsUsed": [],
     "createdTime": 1794322904100,
     "deleted": false,
-    "deployedVersion": 32,
+    "deployedVersion": 35,
     "deploymentState": {
-      "deployedAt": 1795986015936,
+      "deployedAt": 1796074143046,
       "deployedBy": 19752,
-      "deployedDefinitionId": "6b0c925fa101da58109d00ac",
-      "deploymentNotes": "LB-1180: review contract key from reader, document and playbook (not the run id), written as create-or-update; a run that loses the race writes again onto the same row",
+      "deployedDefinitionId": "6b0dea9e3f3b26613f91ec13",
+      "deploymentNotes": "LB-1300 on the merged LB-1180 code (v54, lost to the 30 Nov revert): a playbook put away between the pick and Run is refused with \"Refused: this playbook was put away, so it cannot run. Nothing was written.\", with no playbook key",
       "status": "DEPLOYED",
-      "version": 32,
-      "workflowVersion": 54
+      "version": 35,
+      "workflowVersion": 58
     },
     "description": "Word add-in review on Legal Brain objects: reads a live OBJ_lb_playbook and its pinned version snapshot, scores the document's clauses in 4 parallel batches (plus one call for sections no playbook clause covers), joined by a latch, so no playbook size hits the model's answer cap (LB-266), finds or creates the caller's Word OBJ_lb_contract, replaces its OBJ_lb_contract_review_clause rows, sets review_counts, and runs LB | review.complete for the first-pass summary. Returns the contract id and key.",
     "edges": [
@@ -138,7 +138,7 @@
         "name": "no",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_qe8gs",
+        "toNodeId": "n_lmvpr",
         "type": "next"
       },
       {
@@ -149,7 +149,7 @@
         "type": "next"
       },
       {
-        "fromNodeId": "n_qe8gs",
+        "fromNodeId": "n_lmvpr",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_gwl2o",
@@ -771,9 +771,9 @@
     "id": "6ae6c2536c50a7193c1c20dc",
     "lastModifiedBy": 19752,
     "lastPlatformUpdateBy": 19752,
-    "lastPlatformUpdateOn": 1795986015937,
+    "lastPlatformUpdateOn": 1796074143047,
     "lcName": "lb | review.analyse_document",
-    "modifiedTime": 1795986015937,
+    "modifiedTime": 1796074143047,
     "name": "LB | review.analyse_document",
     "nodes": [
       {
@@ -1234,7 +1234,7 @@
             },
             "type": "object"
           },
-          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef pk = txt(val('playbook_key'))\ndef rows = list('playbooks')\nif (rows.isEmpty()) throw new IllegalArgumentException('Refused: no playbook found with key ' + pk + '. Nothing was written.')\ndef p = props(rows[0])\ndef status = txt(p['status'])\ndef pv = num(p['published_version']) ?: 0L\nif (status != 'live') throw new IllegalArgumentException('Refused: playbook ' + pk + ' is ' + (status.isEmpty() ? 'without a status' : status) + ', not live. Nothing was written.')\nif (pv <= 0L) throw new IllegalArgumentException('Refused: playbook ' + pk + ' has no published version. Nothing was written.')\ndef name = txt(p['name'])\nif (name.isEmpty()) name = pk\ndef dt = txt(val('document_title'))\ndef title = dt.isEmpty() ? ('Word document reviewed against ' + name) : dt\nresult = [playbook_name: name.toString(), published_version: pv, contract_title: title.toString()]\n",
+          "code": "def val = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef txt = { v -> v == null ? '' : v.toString().trim() }\ndef num = { v ->\n  if (v == null) return null\n  if (v instanceof Number) return (v as Number).longValue()\n  def s = txt(v)\n  return s.isLong() ? (s as Long) : null\n}\ndef props = { r -> (r instanceof Map && r['properties'] instanceof Map) ? r['properties'] : [:] }\ndef list = { String n -> def v = val(n); (v instanceof List) ? v : [] }\ndef pk = txt(val('playbook_key'))\ndef rows = list('playbooks')\nif (rows.isEmpty()) throw new IllegalArgumentException('Refused: no playbook found with key ' + pk + '. Nothing was written.')\ndef p = props(rows[0])\ndef status = txt(p['status'])\ndef pv = num(p['published_version']) ?: 0L\n// LB-1300 (legal-document.run-playbook.r.a-playbook-put-away-is-refused): a playbook put away between the pick and Run is refused in plain words, with no playbook key\nif (status == 'archived') throw new IllegalArgumentException('Refused: this playbook was put away, so it cannot run. Nothing was written.')\nif (status != 'live') throw new IllegalArgumentException('Refused: playbook ' + pk + ' is ' + (status.isEmpty() ? 'without a status' : status) + ', not live. Nothing was written.')\nif (pv <= 0L) throw new IllegalArgumentException('Refused: playbook ' + pk + ' has no published version. Nothing was written.')\ndef name = txt(p['name'])\nif (name.isEmpty()) name = pk\ndef dt = txt(val('document_title'))\ndef title = dt.isEmpty() ? ('Word document reviewed against ' + name) : dt\nresult = [playbook_name: name.toString(), published_version: pv, contract_title: title.toString()]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1966,7 +1966,7 @@
         "dirty": false,
         "fallbackMode": "CONTINUE",
         "groupId": "n_ljupv@0vmsy-1@n",
-        "id": "n_qe8gs",
+        "id": "n_lmvpr",
         "index": 17,
         "inputs": {
           "useRawPayload": false,
@@ -2027,7 +2027,7 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_qe8gs.outputs.inserted }}",
+              "property": "{{ n_lmvpr.outputs.inserted }}",
               "filter": {
                 "operator": "NOT_EQUAL",
                 "value": 1
@@ -7999,7 +7999,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 54,
+    "version": 58,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

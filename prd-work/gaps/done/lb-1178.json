@@ -60,7 +60,7 @@
   "part": "part-4-requests",
   "target_says": "the same analysis automation writes one OBJ_lb_contract per reader, document and playbook",
   "code_does": "before LB | review.analyse_document v54 two runs at the same moment made two contracts, the key being 'WORD-' + executionId (Atlas LB-1180); v54 on QA keys the contract by reader, document and playbook and writes it as an upsert",
-  "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_54.json \"LB-1180: a second run at the same moment lands on the same row\"",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_58.json \"LB-1180: a second run at the same moment lands on the same row\"",
   "severity": "normal",
   "slice": "slice.lb-1178-document-delete-and-run-races",
   "feature": "feat.request-doc-playbook-ask.scope.playbook-tab",
