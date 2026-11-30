@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Open in Word, or Open in Word (read only) on a locked document" on A request's document beside a chat (the panel's header, drawn for a lawyer or a legal admin only); "Open in Word, or Open in Word (read only) on a locked document" on Request page (the toolbar of the document pane and the document row's ⋯ menu, drawn for a lawyer or a legal admin only. It calls Legal Document | SharePoint `op: "open"` and opens the file in Word for the web, in a new tab; with no SharePoint in the workspace it gives the Word copy instead (legal-document.download). Built in code on feat/lb-561-every-version-editable, not yet proven: the page names the version on show in the call, so that version opens as its own working Word file (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file), built in draft Legal Document | SharePoint v40, not deployed; the deployed one still opens the document's one file. A version stored before every version was editable is given as its own Word file instead (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file), and the read only label shows, on a locked document, on every version that opens as its working file).
 - **Where the code starts it:** `screen.request-page.open-in-word`.
-- **Its own rules:** 13 (13 decided).
+- **Its own rules:** 13 (12 decided, 1 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 2 rows.
 - **At a glance:** legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -55,7 +55,7 @@ says what to do (legal-document.reconnect-editor).
 
 #### legal-document.open-in-editor.r.a-documents-file-is-made-once · A document's editor file is made once and reused after
 **When** a document is opened in an editor and it has no `editor-file` yet, **the system shall** create one inside the request's folder, from the document's current version, and **shall** reuse the same file on every later open — so a second person opening the same document joins the same file rather than starting a second copy.
-- Status: decided.
+- Status: today.
 - Example legal-document.open-in-editor.x.second-open-joins-the-first: Given Ana already has the Northwind NDA open in Word, inside RQ-1052's folder. When Roger, also on the request, presses Open in Word on the same document. Then Roger opens the same file Ana has open, not a second copy; the document row shows both names: "Editing in Word since … by Ana, Roger"; read back: reopening the request's folder in SharePoint afterward still shows exactly one file for the Northwind NDA, open to both Ana and Roger.
 
 #### legal-document.open-in-editor.r.a-locked-document-opens-read-only · A locked document opens read only

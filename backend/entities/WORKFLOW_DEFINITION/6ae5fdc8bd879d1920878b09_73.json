@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae5fdc8bd879d1920878b09",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae5fdc8bd879d1920878b09",
-  "version": 62,
-  "cachedAt": "2026-11-23T16:45:44.976Z",
-  "source": "solution-refresh",
+  "version": 73,
+  "cachedAt": "2026-11-30T00:00:00.000Z",
+  "source": "qa-export",
   "ref": {
     "id": "6ae5fdc8bd879d1920878b09",
     "type": "WORKFLOW_DEFINITION",
@@ -17,15 +17,15 @@
     ],
     "createdTime": 1793614072583,
     "deleted": false,
-    "deployedVersion": 34,
+    "deployedVersion": 40,
     "deploymentState": {
-      "deployedAt": 1795446295367,
-      "deployedBy": 195542,
-      "deployedDefinitionId": "6b045615f18b736e90c641a1",
-      "deploymentNotes": "LB-332 review R1-F1: n_rfDoc, n_rfPlan and n_rfUpd continue on error, so a failed fetch or write on a refused sync still answers with the refusal. Same as uacode PR #65171.",
+      "deployedAt": 1795986831459,
+      "deployedBy": 19752,
+      "deployedDefinitionId": "6b0c958ea101da58109e78e1",
+      "deploymentNotes": "LB-1142: op open, first file of a version: when a file of that name is already there, or SharePoint did not take the upload, wait 3 s, read the document again and, when another open has kept its file on this version, join it (answer its link, add this person to openedBy). Refuses only when no file was made. Rebuilds and normal opens unchanged.",
       "status": "DEPLOYED",
-      "version": 34,
-      "workflowVersion": 62
+      "version": 40,
+      "workflowVersion": 73
     },
     "description": "Open in Word through the workspace's SharePoint library (settings.sharepoint). LB-561: every op takes the version (default the current one); each version has its own working file and its own session at editorFile.versions.<n> (a session opened before LB-561 stays at the top of editorFile), and a read refused for a lost SharePoint sign-in pauses that session (pausedAt) until op reconnect or a good sync. op open (legal only): one file per version in <library>/<RQ-number> <request title>/, made once from that version with every comment thread and reused by everyone who opens it; read only while out for signature or signed. op sync: once the file has been idle (default 10 minutes) Word's changes come back (new text goes onto the newest version's live doc and makes no version, comments become threads), and Clavia's comment changes are written into the file when Word has not changed it since.",
     "edges": [
@@ -108,6 +108,43 @@
         "priority": 0,
         "skip": false,
         "toNodeId": "n_l0ttx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rfDoc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rfPlan",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rfPlan",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rfIf",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rfIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rfUpd",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_rfIf",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_spRefuse",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rfUpd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_spRefuse",
         "type": "next"
       },
       {
@@ -584,11 +621,145 @@
         "fromNodeId": "n_uname",
         "priority": 0,
         "skip": false,
+        "toNodeId": "n_maxex",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_maxex",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sf80t",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_sf80t",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_fl5yr",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_sf80t",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_up",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fl5yr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_g6ctx",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_g6ctx",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_zqwc4",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_zqwc4",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_c8qwi",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_zqwc4",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_up",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_c8qwi",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_cgv15",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_cgv15",
+        "priority": 0,
+        "skip": false,
         "toNodeId": "n_up",
         "type": "next"
       },
       {
         "fromNodeId": "n_up",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_rjdh6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rjdh6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3el2m",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3el2m",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_633tr",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_3el2m",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_orec",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_633tr",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_htfvj",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_htfvj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ih4ms",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ih4ms",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_d4ank",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_ih4ms",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_orec",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_d4ank",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_vxbgp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_vxbgp",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_orec",
@@ -1287,43 +1458,6 @@
         "skip": false,
         "toNodeId": "n_h9zv8",
         "type": "next"
-      },
-      {
-        "fromNodeId": "n_rfDoc",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_rfPlan",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_rfPlan",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_rfIf",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_rfIf",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_rfUpd",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_rfIf",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_spRefuse",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_rfUpd",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_spRefuse",
-        "type": "next"
       }
     ],
     "grants": {
@@ -1339,11 +1473,11 @@
       ]
     },
     "id": "6ae5fdc8bd879d1920878b09",
-    "lastModifiedBy": 195542,
-    "lastPlatformUpdateBy": 195542,
-    "lastPlatformUpdateOn": 1795446295368,
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795986831460,
     "lcName": "legal document | sharepoint",
-    "modifiedTime": 1795446295368,
+    "modifiedTime": 1795986831460,
     "name": "Legal Document | SharePoint",
     "nodes": [
       {
@@ -1784,7 +1918,6 @@
           },
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_spWhich.outputs.result.params.documentId }}",
             "idleMinutes": "{{ n_spWhich.outputs.result.params.idleMinutes }}",
@@ -1795,6 +1928,7 @@
             "viaConnection": "{{ n_spWhich.outputs.result.params.viaConnection }}",
             "wholeRequest": "{{ n_spWhich.outputs.result.params.wholeRequest }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -1859,6 +1993,212 @@
       },
       {
         "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceVersion": 1673,
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_spOkIf@n_spIf@_rr-1@y@n",
+        "id": "n_rfDoc",
+        "index": 10,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "id",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_start.outputs.documentId }}"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fields": [
+            "properties.editorFile",
+            "properties.removed"
+          ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-332: the Word session a refused sync was for",
+        "title": "The document",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_spOkIf@n_spIf@_rr-1@y@n",
+        "id": "n_rfPlan",
+        "index": 11,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "write": {
+                "type": "boolean"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "docs": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "compile_static": false,
+          "code": "def str = { Object v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\n// LB-332: Settings › SharePoint names a connection the platform has marked inactive (its sign-in kept failing). A sync is then\n// refused before SharePoint is read, so the Word session it was for is paused here, as a read refused for a lost sign-in\n// pauses it (legal-document.reconnect-editor): the row shows Word sync paused, and Check again catches it up once renewed\nMap chk = asMap(binding.hasVariable('check') ? binding.getVariable('check') : null)\nMap prm = asMap(binding.hasVariable('params') ? binding.getVariable('params') : null)\nList found = (binding.hasVariable('docs') && binding.getVariable('docs') instanceof List) ? (List) binding.getVariable('docs') : []\nMap doc = found ? asMap(found[0]) : [:]\nMap pr = asMap(doc.properties)\nboolean inactive = chk.inactive == true || str(chk.inactive) == 'true'\nif (!inactive || str(prm.op) != 'sync' || !str(doc.id) || str(pr.removed).toLowerCase() == 'true') return [write: false, updates: [], path: '']\nMap s = lbSess(asMap(pr.editorFile), prm.version)\nMap ef = lbM(s.ef)\nif (s.isNew == true || !lbHas(ef) || str(ef.gone).toLowerCase() == 'true') return [write: false, updates: [], path: '']\nlong now = System.currentTimeMillis()\nString sp = str(s.path)\nList ups = [lbFS(sp, 'syncTriedAt', now), lbFS(sp, 'pausedWhy', str(chk.error))] + (lbL(ef.pausedAt) > 0 ? [] : [lbFS(sp, 'pausedAt', now)])\nreturn [write: true, updates: ups, path: sp]\n",
+          "captureStdOutput": false,
+          "parameters": {
+            "check": "{{ n_spCheck.outputs.result }}",
+            "params": "{{ n_start.outputs }}",
+            "docs": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_rfDoc.outputs.objects }}",
+              "items": "{{ n_rfDoc.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-332: an inactive connection pauses that Word session",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_spOkIf@n_spIf@_rr-1@y@n",
+        "id": "n_rfIf",
+        "index": 12,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_rfPlan.outputs.result.write }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-332: a Word session to pause",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_rfIf@n_spOkIf@n_spIf@_rr-1@y@n@y",
+        "id": "n_rfUpd",
+        "index": 13,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_rfPlan.outputs.result.updates }}",
+            "items": {
+              "actionType": "{{ n_rfPlan.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_rfPlan.outputs.result.updates[0].fieldName }}",
+              "setValue": "{{ n_rfPlan.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-332: paused, as a lost sign-in pauses it",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceVersion": 1395,
           "resourceName": "callables_return_to_automation",
@@ -1869,7 +2209,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_spOkIf@n_spIf@_rr-1@y@n",
         "id": "n_spRefuse",
-        "index": 10,
+        "index": 14,
         "inputs": {
           "result": {
             "code": "sharepoint-connection",
@@ -1898,7 +2238,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_l0ttx",
-        "index": 11,
+        "index": 15,
         "inputs": {
           "filters": [
             {
@@ -1938,18 +2278,18 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_l0ttx@_rr-1@y",
         "id": "n_zdu4f",
-        "index": 12,
+        "index": 16,
         "inputs": {
           "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.add_doc }}), \"6add049cf14ba609d4f92000\", {{ n_settings.outputs.objects[0].properties.automationIds.add_doc }})",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "op": "ownDoc",
             "version": "{{ n_start.outputs.version }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -1974,7 +2314,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_doc",
-        "index": 13,
+        "index": 17,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -2004,7 +2344,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_kdwom",
-        "index": 14,
+        "index": 18,
         "inputs": {
           "filters": [
             {
@@ -2038,7 +2378,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_kdwom@_rr-1@y",
         "id": "n_4kvu3",
-        "index": 15,
+        "index": 19,
         "inputs": {
           "applicationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_settings.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
@@ -2064,7 +2404,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_kdwom@_rr-1@y",
         "id": "n_rcReq",
-        "index": 16,
+        "index": 20,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -2094,7 +2434,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_kdwom@_rr-1@y",
         "id": "n_ma9i8",
-        "index": 17,
+        "index": 21,
         "inputs": {
           "output": {
             "additionalProperties": true,
@@ -2124,18 +2464,18 @@
                 "additionalProperties": true,
                 "type": "object"
               },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "roles": {},
-              "userId": {},
               "teams": {
                 "items": {
                   "type": "string"
                 },
                 "type": "array"
               },
-              "request": {
-                "additionalProperties": true,
-                "type": "object"
-              }
+              "userId": {}
             },
             "required": [],
             "type": "object"
@@ -2146,13 +2486,13 @@
           "parameters": {
             "document": "{{ n_doc.outputs }}",
             "legalAccess": "{{ n_settings.outputs.objects[0].properties.legalAccess }}",
+            "request": "{{ n_rcReq.outputs }}",
             "roles": {
               "ua:type": "mappedArray",
               "source": "{{ n_4kvu3.outputs.userRoles }}",
               "items": "{{ n_4kvu3.outputs.userRoles[0] }}"
             },
-            "userId": "{{ __RUN__.outputs.userId }}",
-            "request": "{{ n_rcReq.outputs }}"
+            "userId": "{{ __RUN__.outputs.userId }}"
           }
         },
         "options": {
@@ -2176,7 +2516,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_kdwom@_rr-1@y",
         "id": "n_wheni",
-        "index": 18,
+        "index": 22,
         "inputSchema": {
           "type": "SCHEMA_AND_LAYOUT",
           "dynamic": false,
@@ -2440,7 +2780,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_kdwom@_rr-1@y",
         "id": "n_hcn47",
-        "index": 19,
+        "index": 23,
         "inputs": {
           "listSource": "{{ n_ma9i8.outputs.result.sessions }}",
           "captureIterations": true
@@ -2466,19 +2806,19 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_hcn47@n_kdwom@_rr-1@y@l",
         "id": "n_fjsbv",
-        "index": 20,
+        "index": 24,
         "inputs": {
           "automationId": "6af2b44dbee3263b44ea6eed",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "mergeEveryChange": true,
             "source": "timer",
             "version": "{{ n_hcn47.outputs.item.n }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -2502,18 +2842,18 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_hcn47@n_kdwom@_rr-1@y@l",
         "id": "n_ygpci",
-        "index": 21,
+        "index": 25,
         "inputs": {
           "automationId": "6ae5fdc8bd879d1920878b09",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "op": "push",
             "version": "{{ n_hcn47.outputs.item.n }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -2537,7 +2877,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hcn47@n_kdwom@_rr-1@y@l",
         "id": "n_4budg",
-        "index": 22,
+        "index": 26,
         "inputs": {
           "itemToAdd": {
             "n": "{{ n_hcn47.outputs.item.n }}",
@@ -2569,7 +2909,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_kdwom@_rr-1@y",
         "id": "n_nt10n",
-        "index": 23,
+        "index": 27,
         "inputs": {
           "output": {
             "additionalProperties": true,
@@ -2629,7 +2969,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_kdwom@_rr-1@y",
         "id": "n_d3xo0",
-        "index": 24,
+        "index": 28,
         "inputs": {
           "result": {
             "action": "{{ n_nt10n.outputs.result.action }}",
@@ -2658,7 +2998,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_nykk9",
-        "index": 25,
+        "index": 29,
         "inputs": {
           "filters": [
             {
@@ -2692,7 +3032,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_nykk9@_rr-1@y",
         "id": "n_ndccm",
-        "index": 26,
+        "index": 30,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -2743,7 +3083,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nykk9@_rr-1@y",
         "id": "n_g9iac",
-        "index": 27,
+        "index": 31,
         "inputs": {
           "output": {
             "additionalProperties": true,
@@ -2818,7 +3158,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nykk9@_rr-1@y",
         "id": "n_y9wqa",
-        "index": 28,
+        "index": 32,
         "inputSchema": {
           "type": "SCHEMA_AND_LAYOUT",
           "dynamic": false,
@@ -3082,7 +3422,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nykk9@_rr-1@y",
         "id": "n_h6sl8",
-        "index": 29,
+        "index": 33,
         "inputs": {
           "listSource": "{{ n_g9iac.outputs.result.files }}",
           "captureIterations": true
@@ -3109,7 +3449,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_h6sl8@n_nykk9@_rr-1@y@l",
         "id": "n_7dnxt",
-        "index": 30,
+        "index": 34,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": {
@@ -3145,7 +3485,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_h6sl8@n_nykk9@_rr-1@y@l",
         "id": "n_wy8db",
-        "index": 31,
+        "index": 35,
         "inputs": {
           "itemToAdd": {
             "del": "{{ n_7dnxt.outputs }}",
@@ -3178,7 +3518,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nykk9@_rr-1@y",
         "id": "n_apy6l",
-        "index": 32,
+        "index": 36,
         "inputs": {
           "output": {
             "additionalProperties": true,
@@ -3264,7 +3604,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nykk9@_rr-1@y",
         "id": "n_1lwgd",
-        "index": 33,
+        "index": 37,
         "inputs": {
           "filters": [
             {
@@ -3298,7 +3638,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_1lwgd@n_nykk9@_rr-1@y@y",
         "id": "n_injn3",
-        "index": 34,
+        "index": 38,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -3338,7 +3678,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nykk9@_rr-1@y",
         "id": "n_ngilb",
-        "index": 35,
+        "index": 39,
         "inputs": {
           "result": {
             "action": "remove",
@@ -3382,7 +3722,7 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_6w0lx",
-        "index": 36,
+        "index": 40,
         "inputs": {
           "filters": [
             {
@@ -3417,7 +3757,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@y",
         "id": "n_req",
-        "index": 37,
+        "index": 41,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -3447,7 +3787,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_6w0lx@_rr-1@y",
         "id": "n_1fego",
-        "index": 38,
+        "index": 42,
         "inputs": {
           "applicationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_settings.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
@@ -3474,7 +3814,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@y",
         "id": "n_opick",
-        "index": 39,
+        "index": 43,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -3595,6 +3935,12 @@
                 "additionalProperties": true,
                 "type": "object"
               },
+              "teams": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "userEmail": {
                 "type": "string"
               },
@@ -3606,12 +3952,6 @@
               },
               "version": {
                 "type": "integer"
-              },
-              "teams": {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
               }
             },
             "required": [],
@@ -3657,7 +3997,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@y",
         "id": "n_c1pv9",
-        "index": 40,
+        "index": 44,
         "inputs": {
           "filters": [
             {
@@ -3691,7 +4031,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_c1pv9@n_6w0lx@_rr-1@y@y",
         "id": "n_bkIf",
-        "index": 41,
+        "index": 45,
         "inputs": {
           "filters": [
             {
@@ -3725,18 +4065,18 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_bkIf@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_bsync",
-        "index": 42,
+        "index": 46,
         "inputs": {
           "automationId": "6af2b44dbee3263b44ea6eed",
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "mergeEveryChange": true,
             "source": "open",
             "version": "{{ n_opick.outputs.result.n }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -3761,7 +4101,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_bkIf@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_bdoc",
-        "index": 43,
+        "index": 47,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -3791,18 +4131,18 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_bkIf@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_bout",
-        "index": 44,
+        "index": 48,
         "inputs": {
           "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}), \"6adf4d01dc9159704c386e3d\", {{ n_settings.outputs.objects[0].properties.automationIds.doc_api }})",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "body": {},
             "method": "GET",
             "path": "/api/doc/{{ n_opick.outputs.result.docId }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -3827,7 +4167,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_bkIf@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_bdl",
-        "index": 45,
+        "index": 49,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": "{{ n_opick.outputs.result.folder }}",
@@ -3861,7 +4201,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_bkIf@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_bstr",
-        "index": 46,
+        "index": 50,
         "inputs": {
           "file": "{{ n_bdl.outputs.file }}",
           "encoding": "base64"
@@ -3887,7 +4227,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_bkIf@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_brev",
-        "index": 47,
+        "index": 51,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -3951,7 +4291,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_c1pv9@n_6w0lx@_rr-1@y@y",
         "id": "n_bdec",
-        "index": 48,
+        "index": 52,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -4061,7 +4401,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_c1pv9@n_6w0lx@_rr-1@y@y",
         "id": "n_dc3e6",
-        "index": 49,
+        "index": 53,
         "inputs": {
           "filters": [
             {
@@ -4095,7 +4435,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_at81k",
-        "index": 50,
+        "index": 54,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -4135,17 +4475,17 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_opush",
-        "index": 51,
+        "index": 55,
         "inputs": {
           "automationId": "6ae5fdc8bd879d1920878b09",
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "op": "push",
             "version": "{{ n_opick.outputs.result.n }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -4170,7 +4510,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@y",
         "id": "n_stopHave",
-        "index": 52,
+        "index": 56,
         "inputs": {
           "result": {
             "action": "opened",
@@ -4203,18 +4543,18 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_wk5xo",
-        "index": 53,
+        "index": 57,
         "inputs": {
           "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}), \"6adf4d01dc9159704c386e3d\", {{ n_settings.outputs.objects[0].properties.automationIds.doc_api }})",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "body": {},
             "method": "GET",
             "path": "/api/doc/{{ n_opick.outputs.result.docId }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -4239,18 +4579,18 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_wc",
-        "index": 54,
+        "index": 58,
         "inputs": {
           "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.word_comments }}), \"6ae5dd923687116aedc93336\", {{ n_settings.outputs.objects[0].properties.automationIds.word_comments }})",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "op": "write",
             "version": "{{ n_opick.outputs.result.n }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -4274,7 +4614,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_a4w9y",
-        "index": 55,
+        "index": 59,
         "inputs": {
           "file": "{{ n_wc.outputs.file }}",
           "encoding": "base64"
@@ -4300,7 +4640,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_jsnke",
-        "index": 56,
+        "index": 60,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -4376,7 +4716,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_tIf",
-        "index": 57,
+        "index": 61,
         "inputs": {
           "filters": [
             {
@@ -4410,7 +4750,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_tIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_tup",
-        "index": 58,
+        "index": 62,
         "inputs": {
           "fileName": "{{ n_opick.outputs.result.fileName }}",
           "base64ContentFormat": "STANDARD",
@@ -4439,7 +4779,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_tpick",
-        "index": 59,
+        "index": 63,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -4499,7 +4839,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_upIf",
-        "index": 60,
+        "index": 64,
         "inputs": {
           "filters": [
             {
@@ -4535,7 +4875,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_fold",
-        "index": 61,
+        "index": 65,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": "{{ n_opick.outputs.result.library }}",
@@ -4571,7 +4911,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_fex",
-        "index": 62,
+        "index": 66,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": {
@@ -4608,7 +4948,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_uname",
-        "index": 63,
+        "index": 67,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -4666,6 +5006,297 @@
       },
       {
         "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
+        "id": "n_maxex",
+        "index": 68,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "wait": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "pick": {},
+              "stage": {},
+              "taken": {},
+              "upload": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// LB-1142: a first open whose file name is already taken, or whose upload SharePoint did not take, may be racing another\n// open of the same version that is writing that file now: give it a moment to finish and keep its file, then read again.\n// A rebuild of a file the document already has (pick.have) never waits: it keeps its old file as before\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap up = asMap(binding.hasVariable('upload') ? upload : null)\nboolean first = !(pk.have == true || str(pk.have) == 'true')\nboolean isTaken = binding.hasVariable('taken') && str(binding.getVariable('taken')) == 'true'\nboolean took = str(asMap(up.d).UniqueId) != ''\n// before the upload (taken given) it waits only for a taken name; after it, only when SharePoint did not take the file\nboolean before = binding.hasVariable('stage') && str(binding.getVariable('stage')) == 'before'\nboolean wait = first && (before ? isTaken : !took)\nif (wait) Thread.sleep(3000)\nreturn [wait: wait]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "pick": "{{ n_opick.outputs.result }}",
+            "stage": "before",
+            "taken": "{{ n_uname.outputs.result.taken }}",
+            "upload": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: a file of this name is there already: maybe the other open of this version just made it",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
+        "id": "n_sf80t",
+        "index": 69,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_maxex.outputs.result.wait }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: did the other open keep its file?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_sf80t@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y",
+        "id": "n_fl5yr",
+        "index": 70,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: the document read again",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_sf80t@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y",
+        "id": "n_g6ctx",
+        "index": 71,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "desktopUrl": {
+                "type": "string"
+              },
+              "joined": {
+                "type": "boolean"
+              },
+              "readOnly": {
+                "type": "boolean"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "document": {},
+              "pick": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// LB-1142 (legal-document.open-in-editor.r.a-documents-file-is-made-once, x.second-open-joins-the-first): two opens of one\n// version at the same moment both read the document before either had a file. The one that did not make the file reads the\n// document again: when the other open has since kept its file on this version's session, this open joins that file\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap raw = asMap(binding.hasVariable('document') ? document : null)\nMap d = [id: str(raw.id)] + asMap(raw.properties)\nMap no = [joined: false, url: '', desktopUrl: '', readOnly: false, updates: []]\nint n = lbN(pk.n)\nif (!d.id || d.removed == true || n <= 0) return no\nMap sess = lbSess(asMap(d.editorFile), n)\nMap ef = asMap(sess.ef)\nif (sess.isNew == true || !str(ef.uniqueId) || str(ef.gone).toLowerCase() == 'true') return no\nString me = str(asMap(pk.me).userId), meName = str(asMap(pk.me).name)\nlong now = System.currentTimeMillis()\nList ob = asList(ef.openedBy).collect { [:] + asMap(it) }\nif (me) {\n    int mine = ob.findIndexOf { str(it.userId) == me }\n    if (mine >= 0) ob[mine] = ob[mine] + [at: now] + (meName ? [name: meName] : [:])\n    else ob << [userId: me, name: meName, at: now]\n}\nboolean ro = pk.readOnly == true\nreturn [joined: true, url: docLink(str(pk.host), str(pk.site), str(ef.uniqueId), ro), desktopUrl: ro ? '' : str(ef.desktopUrl), readOnly: ro,\n        updates: [lbFS(sess.path, 'openedBy', ob), lbFS(sess.path, 'openedAt', now)]]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_fl5yr.outputs }}",
+            "pick": "{{ n_opick.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: join the other open's file, if it kept one",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_sf80t@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y",
+        "id": "n_zqwc4",
+        "index": 72,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_g6ctx.outputs.result.joined }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: the other open made the file",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zqwc4@n_sf80t@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y@y",
+        "id": "n_c8qwi",
+        "index": 73,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_g6ctx.outputs.result.updates }}",
+            "items": {
+              "actionType": "{{ n_g6ctx.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_g6ctx.outputs.result.updates[0].fieldName }}",
+              "setValue": "{{ n_g6ctx.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: this person is on the file too",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zqwc4@n_sf80t@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y@y",
+        "id": "n_cgv15",
+        "index": 74,
+        "inputs": {
+          "result": {
+            "action": "opened",
+            "behind": false,
+            "desktopUrl": "{{ n_g6ctx.outputs.result.desktopUrl }}",
+            "error": "=\"\"",
+            "ok": true,
+            "readOnly": "{{ n_g6ctx.outputs.result.readOnly }}",
+            "url": "{{ n_g6ctx.outputs.result.url }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
           "appName": "microsoft_sharepoint",
           "resourceVersion": 0,
           "connectionId": "6a5dd9741001c143f099d23d",
@@ -4677,7 +5308,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_up",
-        "index": 64,
+        "index": 75,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "file": "{{ n_tpick.outputs.result.file }}",
@@ -4707,6 +5338,297 @@
       {
         "context": {
           "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
+        "id": "n_rjdh6",
+        "index": 76,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "wait": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "pick": {},
+              "stage": {},
+              "taken": {},
+              "upload": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// LB-1142: a first open whose file name is already taken, or whose upload SharePoint did not take, may be racing another\n// open of the same version that is writing that file now: give it a moment to finish and keep its file, then read again.\n// A rebuild of a file the document already has (pick.have) never waits: it keeps its old file as before\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap up = asMap(binding.hasVariable('upload') ? upload : null)\nboolean first = !(pk.have == true || str(pk.have) == 'true')\nboolean isTaken = binding.hasVariable('taken') && str(binding.getVariable('taken')) == 'true'\nboolean took = str(asMap(up.d).UniqueId) != ''\n// before the upload (taken given) it waits only for a taken name; after it, only when SharePoint did not take the file\nboolean before = binding.hasVariable('stage') && str(binding.getVariable('stage')) == 'before'\nboolean wait = first && (before ? isTaken : !took)\nif (wait) Thread.sleep(3000)\nreturn [wait: wait]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "pick": "{{ n_opick.outputs.result }}",
+            "stage": "after",
+            "taken": "false",
+            "upload": "{{ n_up.outputs }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: SharePoint did not take the file: maybe the other open of this version is writing it",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
+        "id": "n_3el2m",
+        "index": 77,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_rjdh6.outputs.result.wait }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: did the other open keep its file?",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_get_record_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_3el2m@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y",
+        "id": "n_633tr",
+        "index": 78,
+        "inputs": {
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "id": "{{ n_start.outputs.documentId }}",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: the document read again",
+        "title": "Fetch record by ID",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3el2m@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y",
+        "id": "n_htfvj",
+        "index": 79,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "desktopUrl": {
+                "type": "string"
+              },
+              "joined": {
+                "type": "boolean"
+              },
+              "readOnly": {
+                "type": "boolean"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "document": {},
+              "pick": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\ndef docLink = { String host, String site, String uid, boolean view -> host + '/' + site + '/_layouts/15/Doc.aspx?sourcedoc=%7B' + uid + '%7D&action=' + (view ? 'view' : 'edit') }\n// LB-1142 (legal-document.open-in-editor.r.a-documents-file-is-made-once, x.second-open-joins-the-first): two opens of one\n// version at the same moment both read the document before either had a file. The one that did not make the file reads the\n// document again: when the other open has since kept its file on this version's session, this open joins that file\nMap pk = asMap(binding.hasVariable('pick') ? pick : null)\nMap raw = asMap(binding.hasVariable('document') ? document : null)\nMap d = [id: str(raw.id)] + asMap(raw.properties)\nMap no = [joined: false, url: '', desktopUrl: '', readOnly: false, updates: []]\nint n = lbN(pk.n)\nif (!d.id || d.removed == true || n <= 0) return no\nMap sess = lbSess(asMap(d.editorFile), n)\nMap ef = asMap(sess.ef)\nif (sess.isNew == true || !str(ef.uniqueId) || str(ef.gone).toLowerCase() == 'true') return no\nString me = str(asMap(pk.me).userId), meName = str(asMap(pk.me).name)\nlong now = System.currentTimeMillis()\nList ob = asList(ef.openedBy).collect { [:] + asMap(it) }\nif (me) {\n    int mine = ob.findIndexOf { str(it.userId) == me }\n    if (mine >= 0) ob[mine] = ob[mine] + [at: now] + (meName ? [name: meName] : [:])\n    else ob << [userId: me, name: meName, at: now]\n}\nboolean ro = pk.readOnly == true\nreturn [joined: true, url: docLink(str(pk.host), str(pk.site), str(ef.uniqueId), ro), desktopUrl: ro ? '' : str(ef.desktopUrl), readOnly: ro,\n        updates: [lbFS(sess.path, 'openedBy', ob), lbFS(sess.path, 'openedAt', now)]]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "document": "{{ n_633tr.outputs }}",
+            "pick": "{{ n_opick.outputs.result }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: join the other open's file, if it kept one",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_3el2m@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y",
+        "id": "n_ih4ms",
+        "index": 80,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_htfvj.outputs.result.joined }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: the other open made the file",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_ih4ms@n_3el2m@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y@y",
+        "id": "n_d4ank",
+        "index": 81,
+        "inputs": {
+          "recordId": "{{ n_start.outputs.documentId }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_document",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_htfvj.outputs.result.updates }}",
+            "items": {
+              "actionType": "{{ n_htfvj.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_htfvj.outputs.result.updates[0].fieldName }}",
+              "setValue": "{{ n_htfvj.outputs.result.updates[0].setValue }}"
+            }
+          },
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-1142: this person is on the file too",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_ih4ms@n_3el2m@n_upIf@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y@y@y",
+        "id": "n_vxbgp",
+        "index": 82,
+        "inputs": {
+          "result": {
+            "action": "opened",
+            "behind": false,
+            "desktopUrl": "{{ n_htfvj.outputs.result.desktopUrl }}",
+            "error": "=\"\"",
+            "ok": true,
+            "readOnly": "{{ n_htfvj.outputs.result.readOnly }}",
+            "url": "{{ n_htfvj.outputs.result.url }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
           "resourceVersion": 1072,
           "resourceName": "code_by_unifyapps_groovy",
           "type": "APPLICATION"
@@ -4716,7 +5638,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_orec",
-        "index": 65,
+        "index": 83,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -4821,7 +5743,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n",
         "id": "n_6grzg",
-        "index": 66,
+        "index": 84,
         "inputs": {
           "filters": [
             {
@@ -4855,7 +5777,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6grzg@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_l7zr0",
-        "index": 67,
+        "index": 85,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -4896,7 +5818,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6grzg@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@y",
         "id": "n_stopUp",
-        "index": 68,
+        "index": 86,
         "inputs": {
           "result": {
             "action": "{{ n_orec.outputs.result.action }}",
@@ -4929,7 +5851,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6grzg@n_dc3e6@n_c1pv9@n_6w0lx@_rr-1@y@y@n@n",
         "id": "n_c38bk",
-        "index": 69,
+        "index": 87,
         "inputs": {
           "result": {
             "error": "{{ n_orec.outputs.result.error }}",
@@ -4957,7 +5879,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_c1pv9@n_6w0lx@_rr-1@y@n",
         "id": "n_uqfms",
-        "index": 70,
+        "index": 88,
         "inputs": {
           "result": {
             "code": "{{ n_opick.outputs.result.code }}",
@@ -4986,7 +5908,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@n",
         "id": "n_rolIf",
-        "index": 71,
+        "index": 89,
         "inputs": {
           "filters": [
             {
@@ -5020,7 +5942,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_rolIf@n_6w0lx@_rr-1@n@y",
         "id": "n_9oa6v",
-        "index": 72,
+        "index": 90,
         "inputs": {
           "applicationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_settings.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
@@ -5047,7 +5969,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@n",
         "id": "n_spick",
-        "index": 73,
+        "index": 91,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -5081,14 +6003,14 @@
                 },
                 "type": "array"
               },
-              "userId": {
-                "type": "string"
-              },
               "teams": {
                 "items": {
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "userId": {
+                "type": "string"
               }
             },
             "required": [],
@@ -5129,7 +6051,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_6w0lx@_rr-1@n",
         "id": "n_0xqw6",
-        "index": 74,
+        "index": 92,
         "inputs": {
           "filters": [
             {
@@ -5163,7 +6085,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_0xqw6@n_6w0lx@_rr-1@n@y",
         "id": "n_s8whz",
-        "index": 75,
+        "index": 93,
         "inputs": {
           "result": {
             "code": "{{ n_spick.outputs.result.code }}",
@@ -5192,7 +6114,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_0xqw6@n_6w0lx@_rr-1@n@n",
         "id": "n_39u4f",
-        "index": 76,
+        "index": 94,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -5282,7 +6204,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_0xqw6@n_6w0lx@_rr-1@n@n",
         "id": "n_4c1qe",
-        "index": 77,
+        "index": 95,
         "inputs": {
           "filters": [
             {
@@ -5318,7 +6240,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_det",
-        "index": 78,
+        "index": 96,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": "{{ n_39u4f.outputs.result.parent }}",
@@ -5353,7 +6275,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_n0gky",
-        "index": 79,
+        "index": 97,
         "inputSchema": {
           "type": "SCHEMA_AND_LAYOUT",
           "dynamic": false,
@@ -5441,7 +6363,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_7wby0",
-        "index": 80,
+        "index": 98,
         "inputSchema": {
           "type": "SCHEMA_AND_LAYOUT",
           "dynamic": false,
@@ -5705,7 +6627,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_hme1g",
-        "index": 81,
+        "index": 99,
         "inputs": {
           "condition": {
             "operator": "AND",
@@ -5749,7 +6671,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hme1g@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@l",
         "id": "n_cdgdg",
-        "index": 82,
+        "index": 100,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -5804,7 +6726,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hme1g@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@l",
         "id": "n_vbw4k",
-        "index": 83,
+        "index": 101,
         "inputs": {
           "captureAddedItems": false,
           "insertLocation": "END",
@@ -5836,7 +6758,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hme1g@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@l",
         "id": "n_irqa2",
-        "index": 84,
+        "index": 102,
         "inputs": {
           "output": {
             "additionalProperties": true,
@@ -5888,7 +6810,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hme1g@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@l",
         "id": "n_r8870",
-        "index": 85,
+        "index": 103,
         "inputs": {
           "variables": [
             {
@@ -5926,7 +6848,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_e37o5",
-        "index": 86,
+        "index": 104,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -6070,7 +6992,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_pn87r",
-        "index": 87,
+        "index": 105,
         "inputs": {
           "filters": [
             {
@@ -6104,7 +7026,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_pn87r@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_2kxgq",
-        "index": 88,
+        "index": 106,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -6144,7 +7066,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y",
         "id": "n_icw06",
-        "index": 89,
+        "index": 107,
         "inputs": {
           "filters": [
             {
@@ -6186,7 +7108,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_wn18b",
-        "index": 90,
+        "index": 108,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": "{{ n_39u4f.outputs.result.parent }}",
@@ -6220,7 +7142,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_3g51u",
-        "index": 91,
+        "index": 109,
         "inputs": {
           "file": "{{ n_wn18b.outputs.file }}",
           "encoding": "base64"
@@ -6246,7 +7168,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_mtxl3",
-        "index": 92,
+        "index": 110,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -6309,7 +7231,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_pdec",
-        "index": 93,
+        "index": 111,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -6376,7 +7298,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y",
         "id": "n_b6u5l",
-        "index": 94,
+        "index": 112,
         "inputs": {
           "filters": [
             {
@@ -6418,13 +7340,12 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_newv",
-        "index": 95,
+        "index": 113,
         "inputs": {
           "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.add_doc }}), \"6add049cf14ba609d4f92000\", {{ n_settings.outputs.objects[0].properties.automationIds.add_doc }})",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "editedAt": "{{ n_e37o5.outputs.result.modified }}",
@@ -6435,6 +7356,7 @@
             "version": "{{ n_39u4f.outputs.result.n }}",
             "whose": "ours"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -6458,7 +7380,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_f4ra6",
-        "index": 96,
+        "index": 114,
         "inputs": {
           "filters": [
             {
@@ -6492,13 +7414,12 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_f4ra6@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y@y",
         "id": "n_pp2e4",
-        "index": 97,
+        "index": 115,
         "inputs": {
           "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.word_comments }}), \"6ae5dd923687116aedc93336\", {{ n_settings.outputs.objects[0].properties.automationIds.word_comments }})",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "file": "{{ n_wn18b.outputs.file }}",
@@ -6506,6 +7427,7 @@
             "op": "read",
             "version": "{{ n_39u4f.outputs.result.n }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -6529,7 +7451,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_31596",
-        "index": 98,
+        "index": 116,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -6560,7 +7482,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_move",
-        "index": 99,
+        "index": 117,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -6647,7 +7569,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y",
         "id": "n_nv9e6",
-        "index": 100,
+        "index": 118,
         "inputs": {
           "filters": [
             {
@@ -6681,7 +7603,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nv9e6@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y@y",
         "id": "n_4nre4",
-        "index": 101,
+        "index": 119,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -6722,7 +7644,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nv9e6@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y@y",
         "id": "n_stopNew",
-        "index": 102,
+        "index": 120,
         "inputs": {
           "result": {
             "action": "{{ n_move.outputs.result.action }}",
@@ -6751,7 +7673,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nv9e6@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y@n",
         "id": "n_jktc8",
-        "index": 103,
+        "index": 121,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -6792,7 +7714,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_nv9e6@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@y@n",
         "id": "n_stopNewE",
-        "index": 104,
+        "index": 122,
         "inputs": {
           "result": {
             "action": "failed",
@@ -6821,7 +7743,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_cpdmq",
-        "index": 105,
+        "index": 123,
         "inputs": {
           "filters": [
             {
@@ -6855,13 +7777,12 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_cpdmq@n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n@y",
         "id": "n_f26hl",
-        "index": 106,
+        "index": 124,
         "inputs": {
           "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.word_comments }}), \"6ae5dd923687116aedc93336\", {{ n_settings.outputs.objects[0].properties.automationIds.word_comments }})",
           "runtimeConnections": {},
           "inheritParentRuntimeConnections": false,
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
             "file": "{{ n_wn18b.outputs.file }}",
@@ -6869,6 +7790,7 @@
             "op": "read",
             "version": "{{ n_39u4f.outputs.result.n }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -6892,7 +7814,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_rxuwb",
-        "index": 107,
+        "index": 125,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -6922,7 +7844,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_wgj6n",
-        "index": 108,
+        "index": 126,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -7023,7 +7945,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_dpgny",
-        "index": 109,
+        "index": 127,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -7063,7 +7985,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_b6u5l@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@y@n",
         "id": "n_9yjzg",
-        "index": 110,
+        "index": 128,
         "inputs": {
           "result": {
             "action": "{{ n_wgj6n.outputs.result.action }}",
@@ -7092,7 +8014,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n",
         "id": "n_pyq17",
-        "index": 111,
+        "index": 129,
         "inputs": {
           "filters": [
             {
@@ -7127,7 +8049,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_mfts1",
-        "index": 112,
+        "index": 130,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "parent_folder": "{{ n_39u4f.outputs.result.parent }}",
@@ -7161,7 +8083,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_xv7hx",
-        "index": 113,
+        "index": 131,
         "inputs": {
           "file": "{{ n_mfts1.outputs.file }}",
           "encoding": "base64"
@@ -7188,7 +8110,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_xprep",
-        "index": 114,
+        "index": 132,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -7266,7 +8188,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_xwrite",
-        "index": 115,
+        "index": 133,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -7366,7 +8288,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_xfile",
-        "index": 116,
+        "index": 134,
         "inputs": {
           "fileName": "{{ n_xwrite.outputs.result.name }}",
           "base64ContentFormat": "STANDARD",
@@ -7395,7 +8317,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_ugsb7",
-        "index": 117,
+        "index": 135,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -7460,7 +8382,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_w03wi",
-        "index": 118,
+        "index": 136,
         "inputs": {
           "filters": [
             {
@@ -7496,7 +8418,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_xup",
-        "index": 119,
+        "index": 137,
         "inputs": {
           "site_name": "{{ n_settings.outputs.objects[0].properties.sharepoint.site }}",
           "file": "{{ n_ugsb7.outputs.result.file }}",
@@ -7534,7 +8456,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_sbezh",
-        "index": 120,
+        "index": 138,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -7564,7 +8486,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_vnu4g",
-        "index": 121,
+        "index": 139,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -7647,7 +8569,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_yiwhr",
-        "index": 122,
+        "index": 140,
         "inputs": {
           "filters": [
             {
@@ -7681,7 +8603,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_yiwhr@n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y@y",
         "id": "n_lfd26",
-        "index": 123,
+        "index": 141,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -7721,7 +8643,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_yiwhr@n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y@y",
         "id": "n_eoxsw",
-        "index": 124,
+        "index": 142,
         "inputs": {
           "filters": [
             {
@@ -7755,7 +8677,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eoxsw@n_yiwhr@n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y@y@y",
         "id": "n_imn1j",
-        "index": 125,
+        "index": 143,
         "inputs": {
           "result": {
             "action": "push",
@@ -7785,7 +8707,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_eoxsw@n_yiwhr@n_w03wi@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y@y@n",
         "id": "n_stopPush",
-        "index": 126,
+        "index": 144,
         "inputs": {
           "result": {
             "action": "comments to Word",
@@ -7814,7 +8736,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y",
         "id": "n_hc2wc",
-        "index": 127,
+        "index": 145,
         "inputs": {
           "filters": [
             {
@@ -7848,7 +8770,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hc2wc@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@y",
         "id": "n_b4hcz",
-        "index": 128,
+        "index": 146,
         "inputs": {
           "result": {
             "error": "{{ n_ugsb7.outputs.result.error }}{{ n_vnu4g.outputs.result.error }}",
@@ -7877,7 +8799,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_hc2wc@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@y@n",
         "id": "n_stopPushLater",
-        "index": 129,
+        "index": 147,
         "inputs": {
           "result": {
             "action": "not written this round (SharePoint did not take it, or the file could not be written); next round",
@@ -7906,7 +8828,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n",
         "id": "n_ypux1",
-        "index": 130,
+        "index": 148,
         "inputs": {
           "filters": [
             {
@@ -7940,7 +8862,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@y",
         "id": "n_dccae",
-        "index": 131,
+        "index": 149,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -7980,7 +8902,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@y",
         "id": "n_b203u",
-        "index": 132,
+        "index": 150,
         "inputs": {
           "result": {
             "action": "failed",
@@ -8009,7 +8931,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n",
         "id": "n_g3mte",
-        "index": 133,
+        "index": 151,
         "inputs": {
           "filters": [
             {
@@ -8043,7 +8965,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@y",
         "id": "n_68d1t",
-        "index": 134,
+        "index": 152,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -8074,7 +8996,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@y",
         "id": "n_stG",
-        "index": 135,
+        "index": 153,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -8141,7 +9063,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@y",
         "id": "n_586wm",
-        "index": 136,
+        "index": 154,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -8182,7 +9104,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@y",
         "id": "n_stopGone",
-        "index": 137,
+        "index": 155,
         "inputs": {
           "result": {
             "action": "gone; the next Open in Word puts it up again",
@@ -8211,7 +9133,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n",
         "id": "n_tmpiv",
-        "index": 138,
+        "index": 156,
         "inputs": {
           "filters": [
             {
@@ -8245,7 +9167,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
         "id": "n_d5z90",
-        "index": 139,
+        "index": 157,
         "inputs": {
           "object_type": "legal_document",
           "includeRoleMappings": false,
@@ -8275,7 +9197,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
         "id": "n_ijlqp",
-        "index": 140,
+        "index": 158,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -8338,7 +9260,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
         "id": "n_gkxds",
-        "index": 141,
+        "index": 159,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -8378,7 +9300,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@y",
         "id": "n_wmx68",
-        "index": 142,
+        "index": 160,
         "inputs": {
           "result": {
             "action": "session closed",
@@ -8407,7 +9329,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@n",
         "id": "n_gs73j",
-        "index": 143,
+        "index": 161,
         "inputs": {
           "filters": [
             {
@@ -8441,7 +9363,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_gs73j@n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@n@y",
         "id": "n_3oava",
-        "index": 144,
+        "index": 162,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -8481,7 +9403,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_tmpiv@n_g3mte@n_ypux1@n_pyq17@n_icw06@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@y@n@n@n@n@n",
         "id": "n_9v0zi",
-        "index": 145,
+        "index": 163,
         "inputs": {
           "result": {
             "action": "{{ n_e37o5.outputs.result.action }}",
@@ -8510,7 +9432,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n",
         "id": "n_r3a1d",
-        "index": 146,
+        "index": 164,
         "inputs": {
           "filters": [
             {
@@ -8544,7 +9466,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@y",
         "id": "n_9rokh",
-        "index": 147,
+        "index": 165,
         "inputs": {
           "result": {
             "action": "none",
@@ -8573,7 +9495,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n",
         "id": "n_83jim",
-        "index": 148,
+        "index": 166,
         "inputs": {
           "filters": [
             {
@@ -8607,7 +9529,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@y",
         "id": "n_jn25b",
-        "index": 149,
+        "index": 167,
         "inputs": {
           "recordId": "{{ n_start.outputs.documentId }}",
           "writeThroughSessionVariables": false,
@@ -8647,7 +9569,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@y",
         "id": "n_h9zv8",
-        "index": 150,
+        "index": 168,
         "inputs": {
           "result": {
             "action": "not in SharePoint",
@@ -8676,7 +9598,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_83jim@n_r3a1d@n_4c1qe@n_0xqw6@n_6w0lx@_rr-1@n@n@n@n@n",
         "id": "n_mmjcp",
-        "index": 151,
+        "index": 169,
         "inputs": {
           "result": {
             "action": "not in SharePoint",
@@ -8693,215 +9615,12 @@
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
-          "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "CONTINUE",
-        "groupId": "n_spOkIf@n_spIf@_rr-1@y@n",
-        "id": "n_rfDoc",
-        "index": 152,
-        "inputs": {
-          "triggerInputCondition": {
-            "filters": [
-              {
-                "filter": {
-                  "operator": "EQUAL",
-                  "value": "{{ n_start.outputs.documentId }}"
-                },
-                "property": "id"
-              }
-            ],
-            "operator": "AND"
-          },
-          "shouldSearchInAnalyticsStore": false,
-          "object_type": "legal_document",
-          "includeRoleMappings": false,
-          "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
-          "page": {
-            "limit": 1,
-            "paginateBy": "OFFSET"
-          },
-          "includeTotalCount": false,
-          "numberOfRecordsToFetch": "MULTIPLE",
-          "readThroughSessionVariables": false,
-          "fields": [
-            "properties.editorFile",
-            "properties.removed"
-          ]
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "CONTINUE"
-        },
-        "skip": false,
-        "subTitle": "LB-332: the Word session a refused sync was for",
-        "title": "The document",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "code_by_unifyapps",
-          "resourceVersion": 1072,
-          "resourceName": "code_by_unifyapps_groovy",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "CONTINUE",
-        "groupId": "n_spOkIf@n_spIf@_rr-1@y@n",
-        "id": "n_rfPlan",
-        "index": 153,
-        "inputs": {
-          "output": {
-            "additionalProperties": false,
-            "properties": {
-              "write": {
-                "type": "boolean"
-              },
-              "updates": {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "path": {
-                "type": "string"
-              }
-            },
-            "required": [],
-            "type": "object"
-          },
-          "input": {
-            "additionalProperties": false,
-            "properties": {
-              "check": {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              "params": {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              "docs": {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              }
-            },
-            "required": [],
-            "type": "object"
-          },
-          "compile_static": false,
-          "code": "def str = { Object v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef lbN = { Object lbx -> lbx instanceof Number ? ((Number) lbx).intValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as int) : 0) }\ndef lbL = { Object lbx -> lbx instanceof Number ? ((Number) lbx).longValue() : (lbx != null && lbx.toString().trim() ==~ /\\d+/ ? (lbx.toString().trim() as long) : 0L) }\ndef lbM = { Object lbx -> (lbx instanceof Map) ? (Map) lbx : [:] }\ndef lbTop = { Map lbe -> lbe.findAll { lbk, lbv -> !(lbk in ['versions', 'syncLease', 'syncToken', 'syncDoneAt']) } }\ndef lbHas = { Map lbe -> lbe.uniqueId != null && lbe.uniqueId.toString().trim() != '' }\ndef lbAll = { Map lbe -> List lbOut = []\n    lbM(lbe.versions).each { lbk, lbv -> if (lbv instanceof Map && lbHas((Map) lbv)) lbOut << [n: lbN(lbk) ?: lbN(((Map) lbv).version), ef: (Map) lbv, path: 'editorFile.versions.' + lbk, top: false, isNew: false] }\n    if (lbHas(lbe) && !lbOut.any { it.n == lbN(lbe.version) }) lbOut << [n: lbN(lbe.version), ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    lbOut.sort { it.n } }\ndef lbSess = { Map lbe, Object lbvn -> int lbk = lbN(lbvn); Map lbvs = lbM(lbe.versions)\n    if (lbk <= 0) { List lbA = lbAll(lbe); return lbA ? lbA.max { lbL(lbM(it.ef).openedAt) } : [n: 0, ef: [:], path: 'editorFile.versions.0', top: false, isNew: true] }\n    Map lbOwn = lbM(lbvs[lbk.toString()])\n    if (lbHas(lbOwn)) return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: false]\n    if (lbHas(lbe) && lbN(lbe.version) == lbk) return [n: lbk, ef: lbTop(lbe), path: 'editorFile', top: true, isNew: false]\n    return [n: lbk, ef: lbOwn, path: 'editorFile.versions.' + lbk, top: false, isNew: true] }\ndef lbFS = { Object lbp, String lbk, Object lbv -> [actionType: 'SET', fieldName: 'properties.' + lbp.toString() + '.' + lbk, setValue: lbv] }\n// LB-332: Settings › SharePoint names a connection the platform has marked inactive (its sign-in kept failing). A sync is then\n// refused before SharePoint is read, so the Word session it was for is paused here, as a read refused for a lost sign-in\n// pauses it (legal-document.reconnect-editor): the row shows Word sync paused, and Check again catches it up once renewed\nMap chk = asMap(binding.hasVariable('check') ? binding.getVariable('check') : null)\nMap prm = asMap(binding.hasVariable('params') ? binding.getVariable('params') : null)\nList found = (binding.hasVariable('docs') && binding.getVariable('docs') instanceof List) ? (List) binding.getVariable('docs') : []\nMap doc = found ? asMap(found[0]) : [:]\nMap pr = asMap(doc.properties)\nboolean inactive = chk.inactive == true || str(chk.inactive) == 'true'\nif (!inactive || str(prm.op) != 'sync' || !str(doc.id) || str(pr.removed).toLowerCase() == 'true') return [write: false, updates: [], path: '']\nMap s = lbSess(asMap(pr.editorFile), prm.version)\nMap ef = lbM(s.ef)\nif (s.isNew == true || !lbHas(ef) || str(ef.gone).toLowerCase() == 'true') return [write: false, updates: [], path: '']\nlong now = System.currentTimeMillis()\nString sp = str(s.path)\nList ups = [lbFS(sp, 'syncTriedAt', now), lbFS(sp, 'pausedWhy', str(chk.error))] + (lbL(ef.pausedAt) > 0 ? [] : [lbFS(sp, 'pausedAt', now)])\nreturn [write: true, updates: ups, path: sp]\n",
-          "captureStdOutput": false,
-          "parameters": {
-            "check": "{{ n_spCheck.outputs.result }}",
-            "params": "{{ n_start.outputs }}",
-            "docs": {
-              "items": "{{ n_rfDoc.outputs.objects[0] }}",
-              "source": "{{ n_rfDoc.outputs.objects }}",
-              "ua:type": "mappedArray"
-            }
-          }
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "CONTINUE"
-        },
-        "skip": false,
-        "subTitle": "LB-332: an inactive connection pauses that Word session",
-        "title": "Execute Groovy code",
-        "type": "ACTION"
-      },
-      {
-        "context": {
-          "appName": "if_else",
-          "resourceName": "if_else_condition",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "STOP",
-        "groupId": "n_spOkIf@n_spIf@_rr-1@y@n",
-        "id": "n_rfIf",
-        "index": 154,
-        "inputs": {
-          "filters": [
-            {
-              "filter": {
-                "operator": "EQUAL",
-                "value": "true"
-              },
-              "property": "{{ n_rfPlan.outputs.result.write }}"
-            }
-          ],
-          "operator": "AND"
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "STOP"
-        },
-        "skip": false,
-        "subTitle": "LB-332: a Word session to pause",
-        "title": "Condition",
-        "type": "IF_ELSE"
-      },
-      {
-        "context": {
-          "appName": "storage_by_unifyapps",
-          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
-          "type": "APPLICATION"
-        },
-        "debug": false,
-        "dirty": false,
-        "fallbackMode": "CONTINUE",
-        "groupId": "n_rfIf@n_spOkIf@n_spIf@_rr-1@y@n@y",
-        "id": "n_rfUpd",
-        "index": 155,
-        "inputs": {
-          "recordId": "{{ n_start.outputs.documentId }}",
-          "writeThroughSessionVariables": false,
-          "object_type": "legal_document",
-          "skipIfBlank": false,
-          "skipPermissionCheck": false,
-          "updateFields": {
-            "items": {
-              "actionType": "{{ n_rfPlan.outputs.result.updates[0].actionType }}",
-              "fieldName": "{{ n_rfPlan.outputs.result.updates[0].fieldName }}",
-              "setValue": "{{ n_rfPlan.outputs.result.updates[0].setValue }}"
-            },
-            "source": "{{ n_rfPlan.outputs.result.updates }}",
-            "ua:type": "mappedArray"
-          },
-          "skipSchemaValidation": true,
-          "unsetIfNull": false
-        },
-        "options": {
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "stepError": "CONTINUE"
-        },
-        "skip": false,
-        "subTitle": "LB-332: paused, as a lost sign-in pauses it",
-        "title": "Update an existing record's fields",
-        "type": "ACTION"
       }
     ],
     "ownerUserId": 197426,
+    "runtimeConnectionAppNames": [
+      "microsoft_sharepoint"
+    ],
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -8911,11 +9630,11 @@
         "tierName": "global"
       }
     },
-    "standard": false,
+    "standard": true,
     "tags": [
       "AI Generated"
     ],
-    "version": 62,
+    "version": 73,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

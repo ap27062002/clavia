@@ -208,6 +208,11 @@ examples: [legal-document.run-playbook.x.ana-runs-the-nda-playbook, legal-docume
 proofs: []
 sources:
   - fe:data/wordPlaybooks.ts "The automation keeps one contract per (reader, source 'word', document, playbook) and updates"
+  - be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_54.json "LB-1180 (legal-document.run-playbook.r.where-a-run-is-kept): one contract per reader, document and playbook, so the new key comes from those, never the run"
+  - be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_54.json "LB-1180: a second run at the same moment lands on the same row"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1178 (legal-document.run-playbook.r.where-a-run-is-kept): the document's runs, kept as contracts naming it"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1178: this run's review clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1178: then the runs' contracts"
   - pm:answers.md "the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows; the pane does not reopen them after a reload, and a document's delete takes them with it"
 ```
 

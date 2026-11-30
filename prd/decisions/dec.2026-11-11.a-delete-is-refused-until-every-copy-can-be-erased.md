@@ -24,7 +24,7 @@ reason: the PM's answer 9B: pm:answers.md "if the platform cannot fully erase a 
 door: one-way
 decided_by: person: Apoorva Ankit, 2026-11-11
 date: 2026-11-11
-answers: [q.legal-document-delete-when-a-copy-cannot-be-erased]
+answers: []
 cases: [legal-document.delete.k.copy-cannot-be-erased]
 row_answer: block
 changes: [legal-document.delete.r.refused-until-every-copy-can-be-erased, legal-document.delete.k.call-fails]

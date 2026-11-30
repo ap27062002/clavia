@@ -76,7 +76,7 @@ sources:
   - pm:answers.md "the edits land on the same version, the newest version's live doc, exactly as in-app typing does"
   - pm:answers.md "30 seconds, the same for both SharePoint and Google Docs"
   - pm:answers.md "reclaimedAt being set is what"
-  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_62.json "LB-493: the file's new text is now on the newest version's live doc; no version is made"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_73.json "LB-493: the file's new text is now on the newest version's live doc; no version is made"
   - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json "LB-493: a Word session's text goes onto the newest version's live doc, and no version is made"
 ```
 
