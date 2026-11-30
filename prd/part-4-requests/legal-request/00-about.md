@@ -943,7 +943,7 @@ proof: none
 ```
 
 #### legal-request.r.the-request-form-counts-the-templates-it-holds · The request form counts the templates it can offer and the ones chosen
-**The system shall** say on the new request form how many templates it can offer, until one is chosen, and then how many are chosen, counting every Published template of the one stored library (legal-template.c.is-offered), each offered from its last published version, and never a Draft, an Archived or a deleted one. Not built yet: today the form counts the templates whose status is live in a list the browser holds and no server read fills (legal-template.conflict.screens-read-another-store).
+**The system shall** say on the new request form how many templates it can offer, until one is chosen, and then how many are chosen, counting every Published template of the one stored library (legal-template.c.is-offered), each offered from its last published version, and never a Draft, an Archived or a deleted one.
 
 ```rule
 id: legal-request.r.the-request-form-counts-the-templates-it-holds
@@ -960,15 +960,14 @@ proofs: []
 sources:
   - pm:request-2026-11-26-templates.md "is offered in Intake: the New Request form's"
   - pm:request-2026-11-26-templates.md "Intake always uses the published version."
-  - fe:clavia/intake/RequestForm.tsx "approved, ready to fill"
+  - fe:clavia/intake/requestFormTemplates.ts "approved, ready to fill"
 ```
 
-**What runs today.** The form filters the browser's own template list on a `published` status
-(`fe:clavia/intake/RequestForm.tsx "const templates = useMemo(() => offeredTemplates(all), [all])"`),
-and that list is a seed built into the app (`fe:clavia/data/templateStore.ts "templates: structuredClone(SEED_TEMPLATES),"`), so
-the form draws at once and a template published on the Templates page is not counted until the form reads the
-stored library. The words on the row stay as today's. What the form shows before that read answers is
-legal-request.r.the-request-form-before-its-templates-are-read.
+**What runs today (LB-1580).** The form reads the Published templates of the stored library as it opens, through
+Legal Template | Read, op list, view published, every piece until the total is in
+(`fe:clavia/intake/requestFormTemplates.ts "view: 'published',"`), and holds each by its key, which is what
+Create Request's papers find a template by. The words on the row stay as before. What the form shows before that
+read answers is legal-request.r.the-request-form-before-its-templates-are-read.
 
 ```example
 id: legal-request.x.three-approved-then-one-chosen
@@ -1042,7 +1041,8 @@ sources:
   - pm:request-2026-11-26-templates.md "changed to the Templates request's"
 ```
 
-Not built yet: today the form reads its templates from the browser's list, which nothing archives or deletes.
+Since LB-1580 the form reads the Published templates from the server, and Submit reads them again before it
+sends, so a template archived or deleted while the form is open is marked no longer available.
 A request already raised keeps the template it named (legal-request.l.templates), and its drafted document is not
 changed.
 
