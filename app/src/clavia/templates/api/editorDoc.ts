@@ -210,6 +210,17 @@ const bumpEpoch = (id: string, pageId: string) => {
 /** What the person typed, said back in a refusal, so no words go silently. */
 const withTyped = (words: string, typed: string | undefined) => (typed?.trim() ? `${words} What you typed: “${typed.trim()}”` : words)
 
+/**
+ * The words of a clash the page shows (LB-1557): what the refused save held and, when it is not the same, the newer
+ * words still waiting on the page, which are let go too. Empty words are never quoted.
+ */
+export function clashSaid(refused: string | undefined, waiting: string | undefined): string {
+  const a = refused?.trim() ?? ''
+  const b = waiting?.trim() ?? ''
+  if (a && b && a !== b) return `${withTyped(CHANGED_FIRST, a)}, and then: “${b}”`
+  return withTyped(CHANGED_FIRST, a || b)
+}
+
 /** The editor says a paragraph holds words typed and not yet sent (on), or that they went (off). */
 export function noteTyping(id: string, pageId: string, on: boolean) {
   const set = typing.get(id) ?? new Set<string>()
@@ -328,11 +339,29 @@ function newMd(text: string, heading: number | undefined): string {
 const RUN = '\uE000'
 
 /**
+ * A run of three or more underscores that is a blank line to fill, each underscore swapped for RUN. A run with a word
+ * on neither side is one; so is a run against a word on one side (a letter typed right after the blank line,
+ * LB-1558) unless a run of three or more on the word's other side closes it as emphasis (`___bold italic___`).
+ */
+function blankRuns(md: string): string {
+  return md.replace(/_{3,}/g, (m, at: number) => {
+    const before = md[at - 1] ?? ''
+    const after = md[at + m.length] ?? ''
+    // escaped, or a run with a word on both sides: left to the reader as it is
+    if (before === '\\' || (/\w/.test(before) && /\w/.test(after))) return m
+    const opens = /\w/.test(after) && /[^\s\\_]_{3,}(?!\w)/.test(md.slice(at + m.length))
+    const closes = /\w/.test(before) && /(?<![\w\\])_{3,}[^\s_]/.test(md.slice(0, at))
+    return opens || closes ? m : RUN.repeat(m.length)
+  })
+}
+
+/**
  * A block's markdown as the words the page shows, each tied to its markdown (documentHost/web/docText.ts), with a run
- * of three or more underscores shown as underscores: blockText would read it as emphasis marks and hide it.
+ * of underscores that is a blank line shown as underscores (blankRuns): blockText would read it as emphasis marks
+ * and hide it.
  */
 export function wordsOf(md: string) {
-  const r = blockText(md.replace(/(?<![\w\\])_{3,}(?!\w)/g, (m) => RUN.repeat(m.length)))
+  const r = blockText(blankRuns(md))
   return { ...r, text: r.text.split(RUN).join('_'), chars: r.chars.map((c) => (c.ch === RUN ? { ...c, ch: '_' } : c)) }
 }
 
@@ -364,10 +393,14 @@ function tidyAround(md: string, from: number, to: number): string {
   return out
 }
 
-/** How many times an emphasis token stands in `md` (`*` not counting the halves of `**`). */
+/**
+ * How many times an emphasis token stands in `md`, counted by runs of its mark that are not escaped: `**` in each run
+ * of two or more, `*` in each run of odd length (`***` is both, LB-1559). A blank line of underscores is no mark.
+ */
 const countToken = (md: string, t: string) => {
   const c = t[0] === '*' ? '\\*' : t[0] === '_' ? '_' : '~'
-  return [...md.matchAll(new RegExp(t.length === 2 ? `${c}${c}` : `(?<!${c})${c}(?!${c})`, 'g'))].length
+  const runs = [...md.matchAll(new RegExp(`(?<!\\\\)${c}+`, 'g'))].map((m) => m[0].length)
+  return runs.filter((n) => (t.length === 2 ? n >= 2 : n % 2 === 1)).length
 }
 
 /**
@@ -375,6 +408,7 @@ const countToken = (md: string, t: string) => {
  * link, a tracked insertion), never inside it, and before the markup that opens the next character's mark.
  */
 function afterClosers(md: string, at: number, end: number): number {
+  const marks = blankRuns(md)
   let i = at
   while (i < end) {
     const rest = md.slice(i, end)
@@ -385,7 +419,7 @@ function afterClosers(md: string, at: number, end: number): number {
     }
     const em = /^(\*\*|__|~~|\*|_)/.exec(rest)?.[0]
     // an emphasis token closes when the markdown before it holds an odd number of them
-    if (em && countToken(md.slice(0, i), em) % 2 === 1) {
+    if (em && countToken(marks.slice(0, i), em) % 2 === 1) {
       i += em.length
       continue
     }
@@ -425,6 +459,7 @@ export function mdForWords(doc: Pick<DocBlock, 'md' | 'heading'>, text: string):
   const gone = chars.slice(p, was.length - q)
   let add = wordsToMd(text.slice(p, text.length - q))
   let at = gone.length ? gone[gone.length - 1]!.e : p > 0 ? chars[p - 1]!.e : (chars[0]?.s ?? 0)
+  const inside = at
   // typed after a marked word, not into it: past the markup that closes it (up to the next word's own place)
   if (!gone.length && p > 0) at = afterClosers(doc.md, at, chars[p]?.s ?? doc.md.length - (lookOf(doc.md) ? 4 : 0))
   if (at === (chars[0]?.s ?? 0) && p === 0) add = add.replace(/^(#|>|[-+]\s|\d+[.)]\s)/, '\\$1')
@@ -435,8 +470,11 @@ export function mdForWords(doc: Pick<DocBlock, 'md' | 'heading'>, text: string):
     const removed = gone.reduce((n, c) => n + (c.e - c.s), 0)
     md = tidyAround(md, gone[0]!.s, at - removed + add.length)
   }
-  if (squashed(wordsOf(md).text) !== squashed(text)) throw new TemplateError('failed', 'This paragraph’s formatting could not be kept for that change, so it was not saved. Change it in Word.')
-  return md
+  if (squashed(wordsOf(md).text) === squashed(text)) return md
+  // a mark that cannot close against a letter (`___bold___y` is no emphasis): the words go inside it instead
+  const into = doc.md.slice(0, inside) + add + doc.md.slice(inside)
+  if (at !== inside && squashed(wordsOf(into).text) === squashed(text)) return into
+  throw new TemplateError('failed', 'This paragraph’s formatting could not be kept for that change, so it was not saved. Change it in Word.')
 }
 
 type Op =

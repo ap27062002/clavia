@@ -16,6 +16,18 @@ const plan = (blocks: WritableBlock[], oldText: string, newText: string, tracked
   planReplace({ blocks, revision: 9, oldText, newText, tracked, author: me })
 
 describe('reading a block as words', () => {
+  it('LB-1559: three marks on each side read as bold italic, with no mark left over', () => {
+    expect(blockText('A ***bold italic*** word').text).toBe('A bold italic word')
+    expect(blockText('A ___bold italic___ word').text).toBe('A bold italic word')
+    expect(blockText('A __*bold italic*__ and **_more_** word').text).toBe('A bold italic and more word')
+  })
+
+  it('LB-1559: an escaped mark is a plain character, never half of an emphasis pair', () => {
+    expect(blockText('Name \\__x_ here').text).toBe('Name _x here')
+    expect(blockText('{{a\\_b}} _x_').text).toBe('{{a_b}} x')
+    expect(blockText('*a\\* b*').text).toBe('a* b')
+  })
+
   it('leaves out struck words and markup, keeps inserted words', () => {
     const md =
       'Invoices are due within <del data-name="Priya" data-at="1" data-kind="person">thirty (30)</del><ins data-name="Priya" data-at="1" data-kind="person">sixty (60)</ins> days of **receipt**.'

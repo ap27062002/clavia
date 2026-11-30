@@ -199,22 +199,37 @@ async function addFieldOnServer(id: string, field: { key?: string; name: string;
   const blocks = t.blocks
   const at = place ? place.index : blocks.map((b, i) => ({ b, i })).filter(({ b }) => 'p' in b).pop()?.i
   const pageId = at === undefined ? undefined : pageIdAt(id, at)
+  const textHere = () => {
+    const b = pageId ? store().templates.find((x) => x.id === id)?.blocks.find((y) => y.id === pageId) : undefined
+    return b ? textOf(b) : undefined
+  }
+  // the paragraph's words as the add starts (should it go meanwhile, its write says so)
+  const start = textHere()
   const data = await queued(id, () => change<{ key?: string; name?: string; existed?: boolean }>({ op: 'field-add', templateId: id, name, ...(field.example ? { example: field.example } : {}) }))
   const key = data.key || field.key || fieldKeyFor(t, name)
   const has = store().templates.find((x) => x.id === id)?.fields.some((f) => f.key === key)
   if (!data.existed && !has) store().edit(id, (x) => void x.fields.push({ key, name: data.name ?? name, example: field.example ?? '' }))
   const asked = field.key ?? key
-  const words = (now: string) => (place ? place.text.split(`{{${asked}}}`).join(`{{${key}}}`) : `${now} {{${key}}}`)
+  const withKey = (text: string) => text.split(`{{${asked}}}`).join(`{{${key}}}`)
   if (!pageId) {
     await writeAllBlocks(id, [{ p: `{{${key}}}` }])
     return key
   }
-  const now = place ? '' : textOf(blocks[at!]!)
+  /* LB-1560: the paragraph's words are read again right before each try, never kept from the moment the bracket
+     closed. Words typed there while the field was added went to the page (their write queued behind the add) with
+     the typed placeholder in them: those words are placed, the placeholder taking the server's key. With no typed
+     placeholder in the paragraph (nothing typed meanwhile, or the doc's words came back after a failed try) the words
+     the bracket closed in go. */
+  const words = () => {
+    const now = textHere()
+    if (!place) return `${now ?? start ?? ''} {{${key}}}`
+    return withKey(now?.includes(`{{${asked}}}`) ? now : place.text)
+  }
   try {
-    await writeBlockById(id, pageId, words(now)).catch((e) => {
+    await writeBlockById(id, pageId, words()).catch((e) => {
       // tried once more, unless someone else's newer words are in that paragraph now
       if (isClash(e)) throw e
-      return writeBlockById(id, pageId, words(now))
+      return writeBlockById(id, pageId, words())
     })
   } catch (e) {
     // the field is made; only its place is missing. Retry puts it at the end of that paragraph as it is now.

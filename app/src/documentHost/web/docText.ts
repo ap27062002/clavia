@@ -32,11 +32,29 @@ const TC_OPEN = /^<(ins|del)((?:\s+data-(?:by|name|at|kind|in)="[^"<>]*")*)\s*>/
 const OTHER_TAG = /^<(?:\/(?:ins|del|span|u|mark|p)|span\s+style="[^"]*"|u|mark|br\s*\/?)>/i
 const LIST_LINE = /^\s*([-*+]|\d+[.)])\s+/
 
-/** The markdown positions of single `*` or `_` that are emphasis marks, as `liveDocMd` reads them. */
+/** Stands in for a character that is no mark: an escaped one (`\*`), or a run already read as marks. */
+const NOT_A_MARK = '\u0001'
+
+/**
+ * The markdown positions of single `*` or `_` that are emphasis marks, as `liveDocMd` reads them. An escaped mark
+ * (`\_`) is a plain character, never half of a pair (LB-1559). Three marks on each side (`***x***`, `___x___`) are
+ * bold and italic: the reader skips the first two of each run as bold, so the third is the italic mark. A `*` may
+ * stand against an underscore (`__*x*__`), as liveDocMd draws it.
+ */
 function emphasisMarks(md: string): Set<number> {
   const at = new Set<number>()
-  for (const re of [/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g, /(^|[^_\w])_(?!\s)(.+?)_(?!\w)/g]) {
-    for (const m of md.matchAll(re)) {
+  let plain = md.replace(/\\[\\*_]/g, NOT_A_MARK.repeat(2))
+  for (const re of [/(^|[^*\p{L}\p{N}])\*\*\*(?!\s)(.+?)\*\*\*(?!\*)/gu, /(^|[^_\w])___(?!\s)(.+?)___(?!\w)/g]) {
+    for (const m of plain.matchAll(re)) {
+      const open = (m.index ?? 0) + m[1].length
+      const close = open + 3 + m[2].length
+      at.add(open + 2)
+      at.add(close + 2)
+      plain = plain.slice(0, open) + NOT_A_MARK.repeat(3) + plain.slice(open + 3, close) + NOT_A_MARK.repeat(3) + plain.slice(close + 3)
+    }
+  }
+  for (const re of [/(^|[^*\p{L}\p{N}])\*(?!\s)(.+?)\*(?![\p{L}\p{N}])/gu, /(^|[^_\w])_(?!\s)(.+?)_(?!\w)/g]) {
+    for (const m of plain.matchAll(re)) {
       const open = (m.index ?? 0) + m[1].length
       at.add(open)
       at.add(open + 1 + m[2].length)

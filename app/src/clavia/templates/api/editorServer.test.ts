@@ -20,6 +20,8 @@ import {
 } from '@/clavia/templates/api/editor'
 import {
   CHANGED_FIRST,
+  clashSaid,
+  mdForWords,
   wordsOf,
   FIXED_PART,
   bindTemplateDoc,
@@ -657,5 +659,94 @@ describe('third review of #1045', () => {
     // the blank-line rule does not touch a run against a word: the text is what blockText reads
     expect(wordsOf('A ___bold italic___ word').text).toBe(blockText('A ___bold italic___ word').text)
     expect(wordsOf('Name: ______ here').text).toBe('Name: ______ here')
+  })
+})
+
+describe('fourth review of #1045 (LB-1557 to LB-1560)', () => {
+  const reread = async (blocks: { id: string; md: string }[]) => {
+    server.doc.blocks = blocks.map((b) => ({ type: 'paragraph' as const, ...b }))
+    server.doc.revision++
+    await readWording(ID)
+  }
+
+  it('LB-1557: a clash says the refused save’s words and the newer words still waiting, and never quotes empty words', () => {
+    expect(clashSaid('Kept for one year.', 'Kept for one year. Or two.')).toBe(`${CHANGED_FIRST} What you typed: “Kept for one year.”, and then: “Kept for one year. Or two.”`)
+    expect(clashSaid('Kept for one year.', undefined)).toBe(`${CHANGED_FIRST} What you typed: “Kept for one year.”`)
+    expect(clashSaid(undefined, 'Or two.')).toBe(`${CHANGED_FIRST} What you typed: “Or two.”`)
+    expect(clashSaid(' Same. ', 'Same.')).toBe(`${CHANGED_FIRST} What you typed: “Same.”`)
+    expect(clashSaid('', '  ')).toBe(CHANGED_FIRST)
+    expect(clashSaid(undefined, undefined)).toBe(CHANGED_FIRST)
+  })
+
+  it('LB-1558: a letter typed right after a blank line of underscores is kept, and the blank line stays', async () => {
+    await reread([{ id: 'u3', md: 'Date: ________' }])
+    await updateBlock(ID, 0, 'Date: ________a')
+    expect(server.doc.blocks[0]!.md).toBe('Date: ________a')
+    expect(words()[0]).toBe('Date: ________a')
+    await readWording(ID)
+    expect(words()[0]).toBe('Date: ________a')
+    await reread([{ id: 'u4', md: 'Signed ________ by' }])
+    await updateBlock(ID, 0, 'Signed ________7 by')
+    expect(server.doc.blocks[0]!.md).toBe('Signed ________7 by')
+    // a run against a word on its other side too
+    expect(wordsOf('Name: x______').text).toBe('Name: x______')
+    // a run that does close an emphasis is still emphasis
+    expect(wordsOf('A ___bold italic___ word').text).toBe('A bold italic word')
+  })
+
+  it('LB-1559: bold italic written with three marks reads with no extra mark, and words typed after it go after it', () => {
+    expect(wordsOf('A ___bold italic___ word').text).toBe('A bold italic word')
+    expect(wordsOf('A ***bold italic*** word').text).toBe('A bold italic word')
+    expect(mdForWords({ md: 'A ***bold*** end' }, 'A boldy end')).toBe('A ***bold***y end')
+    // an underscore mark cannot close against a letter, so a letter typed right after it goes inside it
+    expect(mdForWords({ md: 'A ___bold___ end' }, 'A boldy end')).toBe('A ___boldy___ end')
+    expect(mdForWords({ md: 'A ___bold___ end' }, 'A bold, end')).toBe('A ___bold___, end')
+    expect(mdForWords({ md: 'A ***bold*** end' }, 'A bxld end')).toBe('A ***bxld*** end')
+    // a blank line before a mark does not change how the mark closes
+    expect(mdForWords({ md: 'Date: ________ and __bold__ end' }, 'Date: ________ and boldy end')).toBe('Date: ________ and __bold__y end')
+  })
+
+  it('LB-1560: words typed in the paragraph while the field is added are kept when it is placed', async () => {
+    let typed: Promise<void> | undefined
+    server.change['field-add'] = () => {
+      // the person keeps typing after the closing bracket while Change field-add goes
+      typed = updateBlock(ID, 2, 'Each party keeps it secret for {{term}} and a day.')
+      return { ok: true, data: { key: 'term', name: 'Term' } }
+    }
+    await addField(ID, { key: 'term', name: 'Term' }, { index: 2, text: 'Each party keeps it secret for {{term}}.' })
+    await typed
+    expect(server.doc.blocks[2]!.md).toBe('Each party keeps it secret for {{term}} and a day.')
+    expect(words()[2]).toBe('Each party keeps it secret for {{term}} and a day.')
+  })
+
+  it('LB-1560: words typed while the first try to place the field fails are kept by the second try', async () => {
+    server.change['field-add'] = { ok: true, data: { key: 'term', name: 'Term' } }
+    let typed: Promise<void> | undefined
+    let failed = false
+    bindTemplateDoc(async (request) => {
+      const p = (request as { inputs: { parameters: { method?: string; path?: string } } }).inputs.parameters
+      if (!failed && p.method === 'POST' && String(p.path).endsWith('/ops')) {
+        failed = true
+        typed = updateBlock(ID, 2, 'Each party keeps it secret for {{term}} and a day.')
+        return { response: { ok: false, status: 502, error: 'The document service did not answer.' } }
+      }
+      return server.send(request)
+    })
+    await addField(ID, { key: 'term', name: 'Term' }, { index: 2, text: 'Each party keeps it secret for {{term}}.' })
+    await typed
+    expect(server.doc.blocks[2]!.md).toBe('Each party keeps it secret for {{term}} and a day.')
+    expect(words()[2]).toBe('Each party keeps it secret for {{term}} and a day.')
+  })
+
+  it('LB-1560: the server’s key replaces the page’s key in the words typed meanwhile too', async () => {
+    let typed: Promise<void> | undefined
+    server.change['field-add'] = () => {
+      typed = updateBlock(ID, 2, 'Each party keeps it secret for {{term_2}} and a day.')
+      return { ok: true, data: { key: 'term', name: 'Term' } }
+    }
+    await addField(ID, { key: 'term_2', name: 'Term' }, { index: 2, text: 'Each party keeps it secret for {{term_2}}.' })
+    await typed
+    expect(words()[2]).toBe('Each party keeps it secret for {{term}} and a day.')
+    expect(server.doc.blocks[2]!.md).toBe('Each party keeps it secret for {{term}} and a day.')
   })
 })

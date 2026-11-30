@@ -21,7 +21,7 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import { RingWords } from '@/clavia/shared/Ring'
 import { drawPlaceholder, textOf, type TemplateBlock } from '@/clavia/data/templates'
 import { addField, fieldKeyFor, insertBlockAfter, renameTemplate, updateBlock } from '@/clavia/templates/api/editor'
-import { CHANGED_FIRST, FIXED_PART, fixedBlock, isClash, noteTyping, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
+import { clashSaid, FIXED_PART, fixedBlock, isClash, noteTyping, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
 import { TemplateError } from '@/clavia/templates/api/_shared'
 import { createSuggestion, trackedChange } from '@/clavia/templates/api/review'
 import { usePage } from '@/clavia/templates/page/context'
@@ -118,12 +118,13 @@ function Block({ b, index, rkey, editable, tracking, label, resolve, save, commi
   const revert = useCallback((e: unknown) => {
     if (isClash(e) && pending.current != null) {
       // someone else changed this paragraph first: words still waiting here were typed on the old words too, so they
-      // are let go (said back, never sent over theirs) and the paragraph shows their words
+      // are let go (said back, never sent over theirs) and the paragraph shows their words; the refused save's own
+      // words are said back with them (LB-1557)
       clearTimeout(timer.current)
       const lost = pending.current
       pending.current = null
       shown.current = null
-      say(new TemplateError('failed', `${CHANGED_FIRST} What you typed: “${lost.trim()}”`))
+      say(new TemplateError('failed', clashSaid(e.typed, lost)))
       latest.current.typing(latest.current.b, false)
       redraw()
       return
