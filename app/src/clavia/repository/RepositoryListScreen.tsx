@@ -160,11 +160,31 @@ type HeldGroupsView = { group: RepositoryGroupBy; groups: RepositoryGroup[]; byK
 type Batches = { asked: string; at: number; batches: Record<number, ListBatchRead> }
 
 /**
- * Batches read as you scroll, kept against what was asked: a new filter, search or sort starts
- * again at the first batch in the same render (IntakeListScreen's own pattern).
+ * The list's scroll place and the batches it had read, kept while a document's details page is
+ * open and brought back on return, so the same row is on screen
+ * (legal-repository-document.r.the-details-page-opens-in-place, LB-1432). Grouped, the groups and
+ * their rows are kept too: grouped the rows come from the groups alone, never from `useBatches`'
+ * batches, so without them the grouped list would draw nothing until its own read answers and the
+ * browser would clamp the scroll place to the one viewport it then holds.
  */
-function useBatches(asked: string) {
-  const [store, setStore] = useState<Batches>({ asked, at: 0, batches: {} })
+type ListPlace = {
+  asked: string
+  scrollTop: number
+  store: Batches
+  /** grouped: the groups last drawn and their rows, so the grouped list draws them again from its
+   * first paint and the scroller is already as tall as the place needs (LB-1432) */
+  groups?: HeldGroupsView
+}
+let lastPlace: ListPlace | null = null
+
+/**
+ * Batches read as you scroll, kept against what was asked: a new filter, search or sort starts
+ * again at the first batch in the same render (IntakeListScreen's own pattern). `seed` is the
+ * store the list had when it was last here, drawn at once while its batches are read again
+ * (LB-1432).
+ */
+function useBatches(asked: string, seed?: Batches | null) {
+  const [store, setStore] = useState<Batches>(() => (seed && seed.asked === asked ? seed : { asked, at: 0, batches: {} }))
   const now = store.asked === asked ? store : { asked, at: 0, batches: {} }
   const fresh = useCallback((s: Batches): Batches => (s.asked === asked ? s : { asked, at: 0, batches: {} }), [asked])
   const loadMore = useCallback(() => setStore((s) => ({ ...fresh(s), at: fresh(s).at + 1 })), [fresh])
@@ -176,7 +196,7 @@ function useBatches(asked: string) {
     () => mergeBatches(Array.from({ length: now.at + 1 }, (_, i) => now.batches[i]), (r) => r.id),
     [now.batches, now.at],
   )
-  return { at: now.at, first: now.batches[0], list, loadMore, onBatch }
+  return { at: now.at, first: now.batches[0], list, loadMore, onBatch, store }
 }
 
 /** One batch of the list, read and handed up; it draws nothing. */
@@ -432,7 +452,48 @@ function ConnectedList() {
 
   // ── the reads ──
   const asked = JSON.stringify([state, today])
-  const { at, first, list, loadMore, onBatch } = useBatches(asked)
+  // The place the list was left in: what it had read and how far it was scrolled when a row
+  // opened a document, brought back on return (LB-1432). Read once, at mount, so a filter,
+  // search, grouping or sort changed while away is never given the old place.
+  // It is given back ONLY to a return FROM a document: the details page's three ways back —
+  // ← Repository, ×, Escape — carry the marker (`KEEP_PLACE`, RepositoryDocumentPage). The
+  // browser's own Back pops the document entry and lands on the list's own entry, which carries no
+  // marker, so that is an arrival here any other way too, and so is the rail, a link or a typed
+  // address: the place is dropped there
+  // and then, so a later visit opens at its top and reads its first batch again
+  // (prd-work/slices/slice.legal-repository-details-layout/chg.md "leaving the list any other way
+  // drops the place", LB-1432). Read once, at mount: the place is decided then.
+  const returning = useRef((location.state as { keepPlace?: boolean } | null)?.keepPlace === true)
+  const place = useRef<ListPlace | null>(returning.current && lastPlace && lastPlace.asked === asked ? lastPlace : null)
+  // an arrival that is not a return drops whatever was parked, so nothing survives that leave
+  useEffect(() => {
+    if (!returning.current) lastPlace = null
+  }, [])
+  const { at, first, list, loadMore, onBatch, store } = useBatches(asked, place.current?.store)
+  // The scroller is `.view`, the same scroll container ScrollMore watches (ScrollMore.tsx's
+  // `scrollerOf`), never the window. The place is put back ONCE the list has drawn rows again:
+  // grouped, that is a commit (or more) after mount, because the grouped rows come from the
+  // groups' own first batches, so a restore at mount would land on a one-viewport scroller and the
+  // browser would clamp the offset (LB-1432). It is then dropped, so a later render never pulls
+  // the person back.
+  const rootRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const sc = rootRef.current?.closest('.view') as HTMLElement | null
+    const p = place.current
+    if (!sc || !p) return
+    const table = sc.querySelector('.pb-table:not([hidden])')
+    if (!table || !table.querySelector('.pb-row')) return
+    sc.scrollTop = p.scrollTop
+    place.current = null
+    lastPlace = null
+  })
+  // what the list is left in, written as a row opens its document (LB-1432); the scroller is
+  // still mounted inside the click handler, so its own offset is read live, and the place is
+  // dropped again the moment the list takes it back
+  const leavePlace = () => {
+    const sc = rootRef.current?.closest('.view') as HTMLElement | null
+    lastPlace = { asked, scrollTop: sc ? sc.scrollTop : 0, store, groups: heldGroups.current ?? undefined }
+  }
   // A new sort, filter or search keeps what is on screen until its first batch answers, drawn
   // faded and taking no clicks (as Intake's does): the table blanking on every click read as lost.
   const held = useRef<{ rows: RepositoryRow[]; answer?: RepositoryList }>({ rows: [] })
@@ -513,7 +574,10 @@ function ConnectedList() {
     groupRows.current.byKey[key] = got
   }, [])
   const waiting = groupsLoading(group, !!first?.answer, list.loading, firstScreenReady(firstKeys, firstBatch))
-  const heldGroups = useRef<HeldGroupsView | null>(null)
+  // The groups last shown: seeded from the place when a document is opened from a grouped list, so
+  // the grouped list draws them (and their rows) from its first paint instead of a one-viewport
+  // spinner — which is what clamped the scroll offset the place holds (LB-1432).
+  const heldGroups = useRef<HeldGroupsView | null>(place.current?.groups ?? null)
   if (group && !waiting && !list.failed && !first?.forbidden) {
     // an empty answer is not held: its "nothing matches" would stand in for the next read's
     heldGroups.current = groups.length ? { group, groups, byKey: groupRows.current.byKey } : null
@@ -563,7 +627,14 @@ function ConnectedList() {
   const cols = columnsFor(group)
 
   const from = location.search
-  const openRow = (r: RepositoryRow) => navigate(`/repository/${encodeURIComponent(r.id)}`, { state: { from } })
+  const openRow = (r: RepositoryRow) => {
+    // what the list is left in: the batches it read and how far it was scrolled, brought back on a
+    // return here (legal-repository-document.r.the-details-page-opens-in-place, LB-1432). Only the
+    // details page's three ways back (← Repository, ×, Escape) carry the marker (`KEEP_PLACE`);
+    // the browser's own Back, the rail, a link and a typed address all drop the place.
+    leavePlace()
+    navigate(`/repository/${encodeURIComponent(r.id)}`, { state: { from } })
+  }
 
   // ── Download and Delete (feat.repository-download-and-delete) ──
   const { run: runDownload } = useRepositoryDownload()
@@ -946,7 +1017,7 @@ function ConnectedList() {
   }, [keepGroups, heldFits])
 
   return (
-    <div className="pb mx is-list rp">
+    <div ref={rootRef} className="pb mx is-list rp">
       <Head uploads={uploads} uploadRef={uploadRef} headingRef={headingRef} onChosen={() => setList({ sort: DEFAULT_SORT })} />
       {/* the upload, floating in the bottom-right corner, moving nothing on the list; its × sends
           focus to the page heading, since Upload is off while the batch runs */}

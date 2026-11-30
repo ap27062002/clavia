@@ -2183,7 +2183,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.the-details-page-opens-in-place · The details page replaces the list, and closing it gives the list back as it was
-**When** a Legal user opens a document (a row click, Enter on a row, or View details), **the system shall** show its details page in place of the list with the navigation kept, and on "← Repository", × or Escape shall bring the list back with its filters, search, grouping and sort as they were; Escape shall first close any open menu, editor, calendar or dialog.
+**When** a Legal user opens a document (a row click, Enter on a row, or View details), **the system shall** show its details page in place of the list with the navigation kept, and on "← Repository", × or Escape shall bring the list back with its filters, search, grouping and sort as they were, and scrolled to the place it was left in, with the rows it had already read drawn again; Escape shall first close any open menu, editor, calendar or dialog.
 
 ```rule
 id: legal-repository-document.r.the-details-page-opens-in-place

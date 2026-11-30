@@ -10,7 +10,7 @@
 // `Legal Repository | Update` (op switch: counterparties/type/terminated/status/endDate/field),
 // which also writes the matching Activity-free "Last updated" move; a stale page (someone else
 // changed it a moment ago) or a deleted document is read back and shown, never silently retried.
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Paperclip } from 'lucide-react'
@@ -54,11 +54,15 @@ import {
 import { saveFromUrl } from '@/lib/saveFile'
 import { RingNote, RingWords } from '@/clavia/shared/Ring'
 
-/** How long typing in a server-searched box waits for a pause before asking (as the Repository
- * list's own search does, RepositoryListScreen's `SEARCH_PAUSE_MS`). */
-const SEARCH_PAUSE_MS = 300
-
 const TYPE_OPTIONS = REPOSITORY_TYPES.map((t) => ({ code: t, label: TYPE_LABEL[t] }))
+
+/**
+ * The navigation state the page's three ways back to the list carry (← Repository, ×, Escape): the
+ * list gives its scroll place back only to a return that says so, so leaving it any other way — the
+ * rail, a link, a typed address — drops the place
+ * (legal-repository-document.r.the-details-page-opens-in-place, LB-1432).
+ */
+const KEEP_PLACE = { keepPlace: true } as const
 
 /** Intake's own download glyph (RequestPage.tsx's `DOWN_D`), so the two pages' Download reads
  * the same (screen.repository-details.download). */
@@ -90,11 +94,12 @@ const ChevDownIc = () => (
 
 /** "← Repository" at the top left of the details pane (screen.repository-details.back): the
  * request page's own way back (`.br-back` with its arrow), as the prototype draws it
- * (proto:prototype/src/repository.js "h('button', { class: 'br-back', type: 'button', onclick: rpBack }"). */
+ * (proto:prototype/src/repository.js "h('button', { class: 'br-back', type: 'button', onclick: rpBack }").
+ * One of the page's three ways back to the list, so it carries KEEP_PLACE (LB-1432). */
 function RepositoryBack({ to }: { to: string }) {
   const navigate = useNavigate()
   return (
-    <button className="br-back" type="button" onClick={() => navigate(to)}>
+    <button className="br-back" type="button" onClick={() => navigate(to, { state: KEEP_PLACE })}>
       <span className="br-back-a">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -640,7 +645,7 @@ function DocumentPage() {
       // every open menu, popover, date picker and text editor on this page closes on Escape
       // BEFORE this fires. The Clavia `Popover` stops the keystroke in the capture phase; the
       // date picker (Radix) marks it `defaultPrevented`, which the check below reads.
-      if (e.key === 'Escape' && !e.defaultPrevented) navigate(back)
+      if (e.key === 'Escape' && !e.defaultPrevented) navigate(back, { state: KEEP_PLACE })
     }
     addEventListener('keydown', esc)
     return () => removeEventListener('keydown', esc)
@@ -977,7 +982,7 @@ function DocumentPage() {
             {/* item 8: `.rqp-fold` (Intake's own close button, and the prototype's) carries the
                 hover state this lacked under the unrelated `.rp-fold` class */}
             <Tip label="Close">
-              <button className="rqp-fold" type="button" aria-label="Close the document" onClick={() => navigate(back)}>
+              <button className="rqp-fold" type="button" aria-label="Close the document" onClick={() => navigate(back, { state: KEEP_PLACE })}>
                 <CloseIc />
               </button>
             </Tip>
