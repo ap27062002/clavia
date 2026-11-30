@@ -208,8 +208,8 @@ examples: [legal-document.run-playbook.x.ana-runs-the-nda-playbook, legal-docume
 proofs: []
 sources:
   - fe:data/wordPlaybooks.ts "The automation keeps one contract per (reader, source 'word', document, playbook) and updates"
-  - be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_54.json "LB-1180 (legal-document.run-playbook.r.where-a-run-is-kept): one contract per reader, document and playbook, so the new key comes from those, never the run"
-  - be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_54.json "LB-1180: a second run at the same moment lands on the same row"
+  - be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_58.json "LB-1180 (legal-document.run-playbook.r.where-a-run-is-kept): one contract per reader, document and playbook, so the new key comes from those, never the run"
+  - be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_58.json "LB-1180: a second run at the same moment lands on the same row"
   - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1178 (legal-document.run-playbook.r.where-a-run-is-kept): the document's runs, kept as contracts naming it"
   - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1178: this run's review clause rows"
   - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_34.json "LB-1178: then the runs' contracts"
@@ -353,6 +353,25 @@ sources:
   - pm:request-2026-11-13-missing-clause-suggestions.md "We want suggestion card for these too based on playbook's starting position and fallbacks."
   - fe:review/labels.ts "export const MISSING_SECTION_LABEL = 'Missing from this document'"
   - pm:answers.md "after an insert the row stays under Missing from this document"
+```
+
+#### legal-document.run-playbook.r.a-playbook-put-away-is-refused · A playbook put away between the pick and Run is refused in plain words
+**If** the playbook a person picked is put away (archived) before they press Run, **then the system shall** refuse the run on the server, write nothing, and give the reason "Refused: this playbook was put away, so it cannot run. Nothing was written.", with no playbook key in the words; the run stops the way every automation stops, and the pane shows that reason in its failed state (legal-document.run-playbook.r.the-pane-shows-words-states).
+
+```rule
+id: legal-document.run-playbook.r.a-playbook-put-away-is-refused
+ears: unwanted
+uses: []
+cases: [deleted-link]
+states: []
+status: decided
+decision: dec.2026-11-29.a-run-on-a-playbook-put-away-is-refused
+questions: []
+examples: [legal-document.run-playbook.x.the-playbook-is-put-away-before-run]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_58.json "Refused: this playbook was put away, so it cannot run. Nothing was written."
+  - fe:data/callable.ts "export const REFUSED_PREFIX = 'Refused:'"
 ```
 
 ## 3. Examples
@@ -570,6 +589,22 @@ when: Ana looks at the list, then presses Re-run
 then:
   - before the re-run, the row is still under Missing from this document, marked added, with Undo, and the risk bar counts are as they were
   - after the re-run, Refund on Termination is in the main list at its position, with its number 9.3
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.the-playbook-is-put-away-before-run
+rules: [legal-document.run-playbook.r.a-playbook-put-away-is-refused]
+case: deleted-link
+states: [legal-document.s.live]
+given:
+  - Ana opened the Playbook tab of the Northwind NDA and picked the NDA playbook
+  - its owner put the NDA playbook away before Ana pressed Run
+when: Ana presses Run
+then:
+  - the pane shows its failed state with the reason "Refused: this playbook was put away, so it cannot run. Nothing was written."
+  - the reason names no playbook key
+  - read back: no contract and no review clause row was written for this run
 proof: none
 ```
 

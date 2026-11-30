@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Re-run playbook, and Re-run in the tab's head" on Playbook tab of a request document's side pane (target, no code yet: the head of the Playbook tab, and under Couldn't run the playbook); "Run" on Playbook tab of a request document's side pane (target, no code yet: on each playbook's row in the Playbook tab).
 - **Where the code starts it:** `screen.request-doc-playbook.run`, `screen.request-doc-playbook.rerun`.
-- **Its own rules:** 16 (15 decided, 1 unknown).
+- **Its own rules:** 17 (16 decided, 1 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.contract → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -113,6 +113,11 @@ The code does not do this yet. Today the pane draws the Playbook tab turned off,
 **While** a missing clause stands inserted and no run has checked it since, **the system shall** keep its row under Missing from this document, marked added, with Undo, and the risk bar's counts **shall** not change; the next run **shall** check the clause like any other and list it by its position, with its section number (legal-document.run-playbook.r.a-clause-shows-its-section-number).
 - Status: decided; answered: q.legal-document-missing-clause-after-insert.
 - Example legal-document.run-playbook.x.an-inserted-clause-after-a-rerun: Given Ana inserted Refund on Termination after 9.2, at the Starting Position wording. When Ana looks at the list, then presses Re-run. Then before the re-run, the row is still under Missing from this document, marked added, with Undo, and the risk bar counts are as they were; after the re-run, Refund on Termination is in the main list at its position, with its number 9.3.
+
+#### legal-document.run-playbook.r.a-playbook-put-away-is-refused · A playbook put away between the pick and Run is refused in plain words
+**If** the playbook a person picked is put away (archived) before they press Run, **then the system shall** refuse the run on the server, write nothing, and give the reason "Refused: this playbook was put away, so it cannot run. Nothing was written.", with no playbook key in the words; the run stops the way every automation stops, and the pane shows that reason in its failed state (legal-document.run-playbook.r.the-pane-shows-words-states).
+- Status: decided.
+- Example legal-document.run-playbook.x.the-playbook-is-put-away-before-run: Given Ana opened the Playbook tab of the Northwind NDA and picked the NDA playbook; its owner put the NDA playbook away before Ana pressed Run. When Ana presses Run. Then the pane shows its failed state with the reason "Refused: this playbook was put away, so it cannot run. Nothing was written."; the reason names no playbook key; read back: no contract and no review clause row was written for this run.
 
 ## 3. What happens to linked things
 

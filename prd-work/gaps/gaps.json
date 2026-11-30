@@ -15513,6 +15513,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.run-playbook.r.a-playbook-put-away-is-refused.lb-1300",
+   "kind": "rule-differs",
+   "book_id": "legal-document.run-playbook.r.a-playbook-put-away-is-refused",
+   "part": "part-4-requests",
+   "target_says": "If the playbook a person picked is put away (archived) before they press Run, then the system shall refuse the run on the server, write nothing, and give the reason \"Refused: this playbook was put away, so it cannot run. Nothing was written.\", with no playbook key in the words; the run stops the way every automation stops, and the pane shows that reason in its failed state.",
+   "code_does": "the not-live check of LB | review.analyse_document refused an archived playbook with the not-live words, which name the playbook key: 'Refused: playbook playbook-rradb8 is archived, not live. Nothing was written.' (Atlas LB-1300)",
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_58.json \"Refused: this playbook was put away, so it cannot run. Nothing was written.\"",
+   "severity": "normal",
+   "slice": "slice.lb-1300-a-playbook-put-away-is-refused",
+   "feature": "feat.request-doc-playbook-ask.scope.playbook-tab",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1300: read on origin/main and on QA (LB | review.analyse_document v56, deployed v55); the book said nothing about a playbook put away between the pick and Run, so the rule was added from the engineering decision on Atlas (Harshal Kotti, 2026-11-29). Found by the QA run 2026-11-28 (LB-1126). Severity normal.",
+   "found_by": "build-loop LB-1300",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause.anchor-clause-itself-split",
    "kind": "rule-differs",
    "book_id": "legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause",
@@ -15627,7 +15645,7 @@
    "part": "part-4-requests",
    "target_says": "the same analysis automation writes one OBJ_lb_contract per reader, document and playbook",
    "code_does": "before LB | review.analyse_document v54 two runs at the same moment made two contracts, the key being 'WORD-' + executionId (Atlas LB-1180); v54 on QA keys the contract by reader, document and playbook and writes it as an upsert",
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_54.json \"LB-1180: a second run at the same moment lands on the same row\"",
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_58.json \"LB-1180: a second run at the same moment lands on the same row\"",
    "severity": "normal",
    "slice": "slice.lb-1178-document-delete-and-run-races",
    "feature": "feat.request-doc-playbook-ask.scope.playbook-tab",
