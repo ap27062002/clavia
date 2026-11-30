@@ -106,7 +106,7 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
     <div className="msg msg-bot">
       {m.steps.length > 0 && (
         <div className="trace-host">
-          <Trace steps={m.steps} open={open} busy={!!m.thinking} onToggle={setTraceOpen} seenCount={seen.current} />
+          <Trace steps={m.steps} open={open} busy={!!m.thinking} onToggle={setTraceOpen} seenCount={seen.current} kind={m.trace} />
         </div>
       )}
       {m.text && (

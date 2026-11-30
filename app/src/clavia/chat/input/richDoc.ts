@@ -179,7 +179,10 @@ function maskedBefore(doc: Doc, caret: Offset): string {
   return s.slice(0, Math.max(0, caret))
 }
 
-const AT_RE = /(^|\s)@([^\s@￼]{0,30}(?: [^\s@￼]{0,20})?)$/
+// the @ query holds single spaces, so a name with several words can be found (LB-1631); two spaces
+// in a row, a newline or 60 characters end it. The prototype's atScan stops at one space, which cut
+// off a name such as "QA test only - chat-composer - 13" at its second word
+const AT_RE = /(^|\s)@((?:[^\s@￼]| (?! )){0,60})$/
 const SLASH_RE = /(^|\s)\/([^\s/￼]{0,24})$/
 
 function scan(re: RegExp, doc: Doc, caret: Offset): Trigger | null {
@@ -189,7 +192,7 @@ function scan(re: RegExp, doc: Doc, caret: Offset): Trigger | null {
   return { from, to: caret, query: m[2] }
 }
 
-/** The @ query at the caret, as the prototype's `atScan`: `@` at a word's start, then up to one space. */
+/** The @ query at the caret: `@` at a word's start, then words with single spaces between them. */
 export const atTrigger = (doc: Doc, caret: Offset): Trigger | null => scan(AT_RE, doc, caret)
 
 /** The / query at the caret: `/` at a word's start, no spaces, at most 24 characters. */

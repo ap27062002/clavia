@@ -2,7 +2,8 @@
 // inside the text, as the chat input prototype's #ta does (prototype/chat-input-v1/chat-input.html,
 // LB-1562). Shift+Enter is a newline, paste is plain text, a dropped file never lands in the text,
 // Backspace after a pill takes the whole pill, an emptied box is truly empty so the placeholder
-// shows, and the height grows smoothly from 52px to 168px (the PM's cap, LB-920) and then scrolls inside itself.
+// shows, and the height grows smoothly from one line (30px) to 168px (the PM's cap, LB-920) and then
+// scrolls inside itself.
 //
 // It is controlled, but the DOM stays the source of truth while the person types: the box draws
 // `value` only when it reads differently from what is already there (compared by `wireText`), so
@@ -40,7 +41,7 @@ export interface RichInputProps {
   readOnly?: boolean
   /** px; the box scrolls inside itself past this (default 168) */
   maxHeight?: number
-  /** px (default 52) */
+  /** px (default 30: one 26px line and the 4px under it, dec.2026-11-29.new-chat-box-holds-one-line) */
   minHeight?: number
   className?: string
   /** called first; when it calls preventDefault the box does nothing more with the key */
@@ -78,7 +79,7 @@ const RichInput = forwardRef<RichInputHandle, RichInputProps>(function RichInput
     autoFocus,
     readOnly,
     maxHeight = 168,
-    minHeight = 52,
+    minHeight = 30,
     className,
     onKeyDown,
     onCaret,

@@ -779,7 +779,8 @@ function describeDraft(r: Run, first?: string): ChatTurn {
       const own = publishedOfType(d.type)[0]
       if (own) steps.push(step('template', `Based on ${own.name} v${publishedVersion(own)?.number ?? 1}`, 'market standard for the rest'))
     }
-    steps.push(step('edit', `Drafted ${sections(blocks)} sections`))
+    // the result is the version it made: a new Draft starts at v1 (makeDraft)
+    steps.push(step('edit', `Drafted ${sections(blocks)} sections`, 'v1'))
   }
   // the One-way NDA's discloser (describe-use-the-question-sets.r.only-we-or-they-share-makes-a-one-way-nda)
   if (d.direction === 'they') blocks = blocks.map((b) => ('p' in b ? { p: b.p.replace('between us, the Discloser, and {{counterparty}}, the Recipient', 'between {{counterparty}}, the Discloser, and us, the Recipient') } : b))

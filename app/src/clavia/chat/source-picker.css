@@ -11,6 +11,11 @@
 }
 .srcp-in { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 
+/* the window's title, "Add context" (screen.composer.source-window), in the prototype's window
+   heading (.cw-h: 15px, medium, ink) with the close at its right */
+.srcp-h { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px 0 18px; }
+.srcp-ttl { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--cv-text); }
+
 .srcp-find {
   flex: none; display: flex; align-items: center; gap: 10px;
   padding: 14px 12px 12px 18px; color: var(--cv-text-faint);

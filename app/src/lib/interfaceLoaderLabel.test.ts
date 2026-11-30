@@ -51,3 +51,44 @@ describe('the frame-loader decision names every New Chat address (LB-1363)', () 
     expect(why).toContain('(`/`, `/chat` and `/chat/c/<caseId>`)')
   })
 })
+
+// LB-1632: index.html draws a plain copy of the frame's loader in #root, so a slow line shows it from
+// the first frame instead of a blank page. Its words come from a small inline script, which must say
+// what interfaceLoaderLabel says on every address, or the words change when React takes over.
+const INDEX_HTML = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+
+function staticLoaderLabel(pathname: string, base: string): string {
+  const script = [...INDEX_HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map((match) => match[1])
+    .find((body) => body.includes('boot-loader-label'))
+  if (!script) throw new Error('index.html has no boot-loader-label script')
+  const label = { textContent: '' }
+  const document = { getElementById: (id: string) => (id === 'boot-loader-label' ? label : null) }
+  const window = { location: { pathname } }
+  new Function('window', 'document', script.replace('%BASE_URL%', base))(window, document)
+  return label.textContent
+}
+
+describe('the first-paint loader in index.html (LB-1632)', () => {
+  it('sits inside #root, so React replaces it on mount', () => {
+    expect(INDEX_HTML).toMatch(/<div id="root"><div class="boot-loader">[\s\S]*?role="status"[\s\S]*?<\/div><\/div>/)
+  })
+  it('stops turning for someone who asks for less motion', () => {
+    expect(INDEX_HTML).toMatch(/@media \(prefers-reduced-motion: reduce\) \{ \.boot-loader-ring \{ animation: none; \} \}/)
+  })
+  it.each([
+    ['/', '/'],
+    ['/chat', '/'],
+    ['/chat/c/e_1', '/'],
+    ['/login', '/'],
+    ['/playbooks/key', '/'],
+    ['/chat/t_1', '/'],
+    ['/c/app_1/', '/c/app_1/'],
+    ['/c/app_1/chat/c/e_1', '/c/app_1/'],
+    ['/c/app_1/history', '/c/app_1/'],
+    ['/chat', './'],
+    ['/requests', './'],
+  ])('says what the frame says on %s (base %s)', (pathname, base) => {
+    expect(staticLoaderLabel(pathname, base)).toBe(interfaceLoaderLabel(pathname, base === './' ? '' : base))
+  })
+})

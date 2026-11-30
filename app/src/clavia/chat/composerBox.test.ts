@@ -39,6 +39,17 @@ describe('the composer box starts at one line', () => {
     expect(source).toContain('rows={rows ?? 1}')
   })
 
+  it('gives the copilot box (New Chat, where the agent answers) a floor of one line too (LB-1642)', () => {
+    // the box draws 14px words on a 26px line with 4px under them (input/rich-input.css); its floor
+    // was 52px, two lines, so the empty greeting box drew as two rows
+    const richSheet = readFileSync(resolve(__dirname, 'input/rich-input.css'), 'utf8')
+    expect(richSheet).toMatch(/font: 400 14px\/26px/)
+    expect(richSheet).toMatch(/padding: 0 10px 4px;/)
+    expect(source).toContain('const richFloor = (lines: number) => 26 * lines + 4')
+    expect(source).toContain('minHeight={mini ? 26 : richFloor(rows ?? 1)}')
+    expect(source).not.toContain('minHeight={mini ? 26 : 52}')
+  })
+
   it('carries a floor of one line, not two, on New Chat\u2019s own box alone', () => {
     // the floor left the shared rule, where it reached every box: Projects, a new playbook and the
     // docked box each bring their own, and the greeting box is the one with none (LB-1409, comment 2)

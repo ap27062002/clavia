@@ -81,8 +81,9 @@ export default function PromptLibrary({
           onDelete={(p) => setDeleting(p)}
         />
       )}
-      {editing && <PromptEditor prompt={editing.prompt} onClose={() => setEditing(null)} />}
-      {deleting && <DeletePromptCard prompt={deleting} onClose={() => setDeleting(null)} />}
+      {/* the list that opened it has shut by then: the focus goes back to Prompts */}
+      {editing && <PromptEditor prompt={editing.prompt} returnTo={btn} onClose={() => setEditing(null)} />}
+      {deleting && <DeletePromptCard prompt={deleting} returnTo={btn} onClose={() => setDeleting(null)} />}
     </>
   )
 }

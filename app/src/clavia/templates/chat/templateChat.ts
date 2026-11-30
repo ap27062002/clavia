@@ -111,7 +111,8 @@ export async function runTurn(chatId: string, call: () => Promise<ChatTurn>, use
     // the person's own message lands first, so the thread follows it down
     if (STEP_MS) await wait(40)
   }
-  push(chatId, { role: 'bot', steps: [], text: '', thinking: true })
+  // a template flow's reply draws the design's steps line (conv.template-drafting.r.working-steps-name-what-and-the-result)
+  push(chatId, { role: 'bot', steps: [], text: '', thinking: true, trace: 'template' })
   setIn('busy', chatId, true)
   const before = useTplChat.getState().cards[chatId]
   setIn('cards', chatId, undefined)

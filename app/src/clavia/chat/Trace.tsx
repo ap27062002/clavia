@@ -2,10 +2,14 @@
 // while the turn runs, folded behind one line once the answer lands — it is
 // evidence, not the reply — and the summary says how many kinds of work there
 // were, in the tense they are in.
+//
+// A template flow's reply (kind 'template') reads the design's way: the line leads with "Reasoned over the
+// results · …", and each step names what it did and, after a middle dot, its result
+// (conv.template-drafting.r.working-steps-name-what-and-the-result). Every other chat is drawn as before.
 import { useLayoutEffect, useRef } from 'react'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { DOING, Glyph, SOURCES } from '@/clavia/chat/sources'
-import type { TraceRow, TraceStep } from '@/clavia/chat/types'
+import type { TraceKind, TraceRow, TraceStep } from '@/clavia/chat/types'
 
 function Row({ row }: { row: TraceRow & { source: NonNullable<TraceRow['source']> } }) {
   return (
@@ -19,7 +23,7 @@ function Row({ row }: { row: TraceRow & { source: NonNullable<TraceRow['source']
   )
 }
 
-function Step({ step, fresh }: { step: TraceStep; fresh: boolean }) {
+function Step({ step, fresh, kind }: { step: TraceStep; fresh: boolean; kind?: TraceKind }) {
   const rows = step.rows ?? []
   const count = step.running ? null : step.count ?? (rows.length > 1 ? `${rows.length} results` : null)
   const cls = `step${step.running ? ' step-running' : ''}${rows.length ? '' : ' step-line'}${fresh ? ' step-new' : ''}`
@@ -30,7 +34,7 @@ function Step({ step, fresh }: { step: TraceStep; fresh: boolean }) {
           <Glyph source={step.source} cls="step-ico" />
         </span>
         <span className="step-query">{step.query}</span>
-        {count && <span className="step-count">{count}</span>}
+        {count && <span className="step-count">{kind === 'template' ? `· ${count}` : count}</span>}
       </div>
       {/* one result is a fact, not a list — a card around it is packaging */}
       {rows.length === 1 ? (
@@ -52,13 +56,20 @@ function Step({ step, fresh }: { step: TraceStep; fresh: boolean }) {
   )
 }
 
-export function traceSummary(steps: TraceStep[], busy: boolean) {
+export function traceSummary(steps: TraceStep[], busy: boolean, kind?: TraceKind) {
   const seen: string[] = []
   for (const s of steps) {
+    if (kind === 'template' && s.source === 'think') continue
     const src = SOURCES[s.source] ?? SOURCES.web
     const verb = (busy && s.running && DOING[src.verb]) || src.verb
     const k = `${verb} ${src.label}`
     if (!seen.includes(k)) seen.push(k)
+  }
+  if (kind === 'template') {
+    // the design's "Reasoned over the results · …" line: the reasoning leads, whatever else the steps did follows
+    const think = SOURCES.think
+    const thinking = busy && steps.some((s) => s.source === 'think' && s.running)
+    seen.unshift(`${(thinking && DOING[think.verb]) || think.verb} ${think.label}`)
   }
   // a label, not an inventory — past two it says how many more
   return seen.length <= 2 ? seen.join(' · ') : `${seen.slice(0, 2).join(' · ')} · +${seen.length - 2} more`
@@ -70,6 +81,7 @@ export default function Trace({
   busy,
   onToggle,
   seenCount,
+  kind,
 }: {
   steps: TraceStep[]
   open: boolean
@@ -77,6 +89,7 @@ export default function Trace({
   onToggle: (open: boolean) => void
   /** Steps already shown once; later ones get the arrival animation. */
   seenCount: number
+  kind?: TraceKind
 }) {
   const body = useRef<HTMLDivElement>(null)
   // height is animated, so it has to be a number, measured once laid out
@@ -89,12 +102,12 @@ export default function Trace({
     <div className="trace" data-open={String(open)}>
       <button className="trace-head" type="button" aria-expanded={open} onClick={() => onToggle(!open)}>
         {busy && <ClaviaQuill tone="paper" state="work" className="trace-load" />}
-        {traceSummary(steps, busy)}
+        {traceSummary(steps, busy, kind)}
         <span className="caret" aria-hidden="true" />
       </button>
       <div className="trace-body" ref={body}>
         {steps.map((s, i) => (
-          <Step key={i} step={s} fresh={i >= seenCount} />
+          <Step key={i} step={s} fresh={i >= seenCount} kind={kind} />
         ))}
       </div>
     </div>

@@ -140,6 +140,14 @@
   box-shadow: 0 0 0 .5px rgba(24, 24, 24, .12), 0 4px 10px rgba(0, 0, 0, .05), 0 16px 36px -10px rgba(0, 0, 0, .16);
   font-family: var(--ci-font); font-size: 14px; line-height: 21px;
 }
+/* the words typed after the @, mirrored as the menu's search line (LB-1631) */
+.tokmenu.atmenu .tagq {
+  flex: none; gap: 10px; margin: 0; padding: 10px 16px 9px;
+  border-bottom: .5px solid var(--ci-line);
+  font-size: 13.5px; line-height: 21px; color: var(--ci-ink);
+}
+.tokmenu.atmenu .tagq svg { color: var(--ci-ink-3); }
+.tokmenu.atmenu .tagq .ph { color: var(--ci-ink-ph); }
 .tokmenu.atmenu .toklist { height: 300px; max-height: none; flex: none; padding: 4px 6px 6px; overscroll-behavior: contain; scrollbar-width: auto; }
 .tokmenu.atmenu .hd {
   position: sticky; top: -4px; z-index: 1;

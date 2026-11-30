@@ -2,10 +2,13 @@
 // attach a file whose wording is used ("use the termination clause from this":
 // legal-template.edit-with-chat-answer-other-asks.r.ask-use-a-files-wording). PDF, DOC and DOCX only, refused when
 // added with the book's words (legal-template.describe-name-and-use-files.r.only-pdf-doc-docx). The file goes with
-// the message as a chip; Send is off while the box holds neither words nor a file.
+// the message as a chip; Send is off while the box holds neither words nor a file. While Clavia's reply runs, Send
+// is off and Enter sends nothing: the words wait in the box, and Send comes on again when the reply ends
+// (chat-thread.ask.r.a-template-chat-keeps-a-typed-message-in-the-box). Nothing is posted and no line is shown.
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
+import { askSendOn } from '@/clavia/templates/chat/chatKeys'
 import '@/clavia/templates/chat/chat.css'
 
 const PLUS = (
@@ -28,7 +31,7 @@ export default function TemplateAskBox({ busy, onSend }: { busy: boolean; onSend
   const [text, setText] = useState('')
   const [files, setFiles] = useState<ChatFile[]>([])
   const input = useRef<HTMLInputElement>(null)
-  const ready = !!text.trim() || files.length > 0
+  const ready = askSendOn(text, files.length, busy)
 
   const add = (list: FileList | null | undefined) =>
     setFiles((have) => {
@@ -38,7 +41,6 @@ export default function TemplateAskBox({ busy, onSend }: { busy: boolean; onSend
     })
   const send = () => {
     if (!ready) return
-    if (busy) return void toast('Clavia is still answering — send that once it lands.')
     if (onSend(text.trim(), files) === false) return
     setText('')
     setFiles([])
@@ -82,7 +84,7 @@ export default function TemplateAskBox({ busy, onSend }: { busy: boolean; onSend
           </button>
         </span>
         <span className="pb-grow" />
-        <button className="tc-send" type="button" aria-label="Send message" title="Send message" disabled={!ready} onClick={send}>
+        <button className="tc-send" type="button" aria-label="Send" title="Send" disabled={!ready} onClick={send}>
           {SEND}
         </button>
       </div>
