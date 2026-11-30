@@ -3,7 +3,7 @@
   "key": "WORKFLOW_DEFINITION:6ae3110f56c6807dc1e6dbdf",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae3110f56c6807dc1e6dbdf",
-  "version": 31,
+  "version": 34,
   "cachedAt": "2026-11-30T00:00:00.000Z",
   "source": "qa-export",
   "ref": {
@@ -15,176 +15,176 @@
     "appsUsed": [],
     "createdTime": 1793614071866,
     "deleted": false,
-    "deployedVersion": 19,
+    "deployedVersion": 21,
     "deploymentState": {
-      "deployedAt": 1795986146290,
+      "deployedAt": 1796058568044,
       "deployedBy": 19752,
-      "deployedDefinitionId": "6b0c92e291f33f70ab7e282d",
-      "deploymentNotes": "LB-1325, LB-1157, LB-1158: the routing line is recorded as Clavia with no user id, the asker in onBehalfOf. LB-1229: with no rule and no date asked, due 17:00 team time on the 3rd working day (dueAfter).",
+      "deployedDefinitionId": "6b0dadc6c732723010714dc6",
+      "deploymentNotes": "Restores v31 (PR #1006: LB-1325 routing line as Clavia, LB-1229 default due in 3 working days), lost when v32 (an older copy) was deployed at 08:53 UTC.",
       "status": "DEPLOYED",
-      "version": 19,
-      "workflowVersion": 31
+      "version": 21,
+      "workflowVersion": 34
     },
     "description": "Runs the ordered routing rules over one legal_request and writes the first fit's owner, handling, rule name and due date onto it, with one assign entry on its activity thread. The matched rule's working days are a floor under a date the requester asked for. A request already triaged is refused unless the caller asks for it again on purpose. The caller gate is the signed-in platform user (RUN.userId and the session's name and email): no OBJ_lb_member record is read for it and no role is checked; roles come later (dec.2026-10-31). No OBJ_lb_member record is read at all: a rule's assign_to is the owner's platform user id (blank means no owner) and the owner's name comes from the platform users; a team condition matches the request's own team code or one of the submitter's platform team ids. Refuses an anonymous, missing, 0 or -1 user.",
     "edges": [
       {
         "fromNodeId": "n_smn6f",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_w7l2w",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_w7l2w",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_wixpl",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_w7l2w",
-        "name": "no",
+        "toNodeId": "n_mwx5o",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_mwx5o",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_wixpl",
+        "toNodeId": "n_mwx5o",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_mwx5o",
         "type": "next"
       },
       {
         "fromNodeId": "n_mwx5o",
+        "toNodeId": "n_fg66f",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_fg66f",
         "type": "next"
       },
       {
         "fromNodeId": "n_fg66f",
+        "toNodeId": "n_tytb8",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_tytb8",
         "type": "next"
       },
       {
         "fromNodeId": "n_tytb8",
+        "toNodeId": "n_03rgh",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_03rgh",
         "type": "next"
       },
       {
         "fromNodeId": "n_03rgh",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_k9xnr",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_k9xnr",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_ohk9x",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_k9xnr",
-        "name": "no",
+        "toNodeId": "n_mnm4s",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_mnm4s",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_ohk9x",
+        "toNodeId": "n_mnm4s",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_mnm4s",
         "type": "next"
       },
       {
         "fromNodeId": "n_mnm4s",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_2ch7l",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_2ch7l",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_e19iz",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_2ch7l",
-        "name": "no",
+        "toNodeId": "n_bk3m4",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_bk3m4",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_e19iz",
+        "toNodeId": "n_bk3m4",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_bk3m4",
         "type": "next"
       },
       {
         "fromNodeId": "n_bk3m4",
+        "toNodeId": "n_ty843",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_ty843",
         "type": "next"
       },
       {
         "fromNodeId": "n_ty843",
+        "toNodeId": "n_5kubk",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_5kubk",
         "type": "next"
       },
       {
         "fromNodeId": "n_5kubk",
+        "toNodeId": "n_v93n6",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_v93n6",
         "type": "next"
       },
       {
         "fromNodeId": "n_v93n6",
+        "toNodeId": "n_r0g9g",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_r0g9g",
         "type": "next"
       },
       {
         "fromNodeId": "n_r0g9g",
+        "toNodeId": "n_nria9",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_nria9",
         "type": "next"
       },
       {
         "fromNodeId": "n_nria9",
+        "toNodeId": "n_z3lh0",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_z3lh0",
         "type": "next"
       },
       {
         "fromNodeId": "n_z3lh0",
+        "toNodeId": "n_ixbl3",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_ixbl3",
         "type": "next"
       }
     ],
@@ -204,9 +204,9 @@
     "id": "6ae3110f56c6807dc1e6dbdf",
     "lastModifiedBy": 19752,
     "lastPlatformUpdateBy": 19752,
-    "lastPlatformUpdateOn": 1795986146291,
+    "lastPlatformUpdateOn": 1796058568545,
     "lcName": "legal intake | route request",
-    "modifiedTime": 1795986146291,
+    "modifiedTime": 1796058568545,
     "name": "Legal Intake | Route Request",
     "nodes": [
       {
@@ -325,10 +325,10 @@
         "skip": false,
         "subTitle": "Callable",
         "title": "Trigger from automation",
+        "type": "START",
         "trigger": {
           "type": "CALLABLE"
-        },
-        "type": "START"
+        }
       },
       {
         "context": {
@@ -343,6 +343,7 @@
         "id": "n_w7l2w",
         "index": 2,
         "inputs": {
+          "operator": "OR",
           "filters": [
             {
               "property": "{{ n_smn6f.outputs.id }}",
@@ -357,8 +358,7 @@
                 "value": "=\"\""
               }
             }
-          ],
-          "operator": "OR"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -438,9 +438,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the request being routed",
@@ -490,9 +490,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
@@ -516,9 +516,9 @@
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the caller's roles in the app (a failed read holds no role)",
@@ -624,9 +624,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Resolve the acting member and decide whether they may act on this request",
@@ -646,6 +646,7 @@
         "id": "n_k9xnr",
         "index": 8,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_03rgh.outputs.result.verdict }}",
@@ -654,8 +655,7 @@
                 "value": "deny"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -772,9 +772,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Decide whether this run may route the request at all",
@@ -794,6 +794,7 @@
         "id": "n_2ch7l",
         "index": 11,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_mnm4s.outputs.result.verdict }}",
@@ -802,8 +803,7 @@
                 "value": "refuse"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -902,9 +902,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the intake settings, for the working-day arithmetic",
@@ -957,9 +957,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the rules that are switched on, in rule order, at most two hundred of them",
@@ -994,9 +994,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the platform users the rules assign to, to name the owner; a failed read leaves the name blank",
@@ -1030,9 +1030,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the submitter as a platform user, for their platform teams; a failed read means no team",
@@ -1245,9 +1245,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Find the first rule that fits, and work out the owner, handling and due date",
@@ -1318,9 +1318,9 @@
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Write the owner, handling, rule and due date, and mark it triaged",
@@ -1351,9 +1351,9 @@
           "batching": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Add the assign entry to the activity thread",
@@ -1425,6 +1425,6 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 31
+    "version": 34
   }
 }

@@ -3,7 +3,7 @@
   "key": "WORKFLOW_DEFINITION:6ae307518ca2527ac1dab5bb",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae307518ca2527ac1dab5bb",
-  "version": 74,
+  "version": 79,
   "cachedAt": "2026-11-30T00:00:00.000Z",
   "source": "qa-export",
   "ref": {
@@ -15,902 +15,961 @@
     "appsUsed": [],
     "createdTime": 1793614072134,
     "deleted": false,
-    "deployedVersion": 45,
+    "deployedVersion": 49,
     "deploymentState": {
-      "deployedAt": 1795986188391,
+      "deployedAt": 1796059654923,
       "deployedBy": 19752,
-      "deployedDefinitionId": "6b0c930ca101da58109dca17",
-      "deploymentNotes": "LB-1157, LB-1158: Clavia opening line kept, carrying the routing outcome, not deleted. LB-1154, LB-1155, LB-1248: legal = caller app roles hold a legalAccess.legalSideRoleIds id (no fixed team id). LB-1140, LB-1141: submitter name/email forwarded only on a channel call, else the signed-in person. LB-1308: documentCount written on the request after the papers step and answered.",
+      "deployedDefinitionId": "6b0db206c7327230108eb653",
+      "deploymentNotes": "LB-1207, LB-1313 review fixes: keep draft/stored templateIds (write only when a template paper added), submitted line built on its own words, onError CONTINUE",
       "status": "DEPLOYED",
-      "version": 45,
-      "workflowVersion": 74
+      "version": 49,
+      "workflowVersion": 79
     },
     "description": "The authority-gated entry point the Legal Brain app calls to create a request (LB-108, LB-113, LB-93). It checks there is a signed-in platform user and refuses with { error } when there is none; any signed-in user may create a request (no OBJ_lb_member record is read and no role is checked; roles come later, dec.2026-10-31). Otherwise it stores the request through Legal Intake | Create Request (6adca356a9322f77ca4a336b) with a fixed placeholder route, so neither the screen nor Create Request's legacy rules decide routing, then routes every submission on the server with Legal Intake | Route Request (6ae3110f56c6807dc1e6dbdf) and answers its decision under route. Create Request's refusals that write nothing are passed straight back. If the submission breaks part way (the call fails, a promised document was not made, or routing fails), it takes back everything this run wrote, in reverse order: its documents, its activity lines, the request (deleted, or a pre-existing draft put back exactly as it was) and its number (by compare-and-set), and answers { error, undo }. Legal Intake | Create Request must NOT be called directly: it has no authority gate and no undo of its own. This wrapper holds both because that automation is not round-trippable - open_workflow refuses it, and compile_and_save_workflow replaces a whole automation, so neither could be added inside it.",
     "edges": [
       {
         "fromNodeId": "n_h39fr",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_cIf",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_cIf",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_chan",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_cIf",
-        "name": "no",
+        "toNodeId": "n_fIf",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_fIf",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_chan",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_fIf",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_fIf",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_fUser",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_fIf",
-        "name": "no",
+        "toNodeId": "n_n9lrd",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_n9lrd",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_fUser",
+        "toNodeId": "n_n9lrd",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_n9lrd",
         "type": "next"
       },
       {
         "fromNodeId": "n_n9lrd",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_zdbtx",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_zdbtx",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_pgjgs",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_zdbtx",
-        "name": "no",
+        "toNodeId": "n_zzouf",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_zzouf",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_pgjgs",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_zzouf",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_zzouf",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_aFirst",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_zzouf",
-        "name": "no",
+        "toNodeId": "n_4ggya",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_4ggya",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_aFirst",
+        "toNodeId": "n_aLast",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_aLast",
         "type": "next"
       },
       {
         "fromNodeId": "n_aLast",
+        "toNodeId": "n_aOffer",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_aOffer",
         "type": "next"
       },
       {
         "fromNodeId": "n_aOffer",
+        "toNodeId": "n_aLastP",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_aLastP",
         "type": "next"
       },
       {
         "fromNodeId": "n_aLastP",
+        "toNodeId": "n_ksxar",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_ksxar",
         "type": "next"
       },
       {
         "fromNodeId": "n_ksxar",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_4ggya",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_4ggya",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_aStop",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_4ggya",
-        "name": "no",
+        "toNodeId": "n_8n3x6",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_8n3x6",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_aStop",
+        "toNodeId": "n_8n3x6",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_8n3x6",
         "type": "next"
       },
       {
         "fromNodeId": "n_8n3x6",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_8qc8c",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_8qc8c",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_o5stl",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_8qc8c",
-        "name": "no",
+        "toNodeId": "n_a6uq5",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_a6uq5",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_o5stl",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_a6uq5",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_a6uq5",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_1zb3t",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_a6uq5",
-        "name": "no",
+        "toNodeId": "n_di2zv",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_di2zv",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_1zb3t",
+        "toNodeId": "n_di2zv",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_di2zv",
         "type": "next"
       },
       {
         "fromNodeId": "n_di2zv",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_77st9",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_77st9",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_9slfm",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_77st9",
-        "name": "no",
+        "toNodeId": "n_f7dm8",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_f7dm8",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_9slfm",
+        "toNodeId": "n_5azzg",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_5azzg",
         "type": "next"
       },
       {
         "fromNodeId": "n_5azzg",
+        "toNodeId": "n_f7dm8",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_f7dm8",
         "type": "next"
       },
       {
         "fromNodeId": "n_f7dm8",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_g2lkq",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_g2lkq",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_join",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_g2lkq",
-        "name": "no",
+        "toNodeId": "n_xgkji",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_xgkji",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_join",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_g9hog",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_g9hog",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_9t9x5",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_g9hog",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_xgkji",
-        "type": "next"
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_9t9x5",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_mfztc",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_9t9x5",
-        "name": "no",
+        "toNodeId": "n_lxbrb",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_lxbrb",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_mfztc",
+        "toNodeId": "n_lxbrb",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_lxbrb",
         "type": "next"
       },
       {
         "fromNodeId": "n_lxbrb",
+        "toNodeId": "n_xgkji",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_xgkji",
         "type": "next"
       },
       {
         "fromNodeId": "n_xgkji",
+        "toNodeId": "n_u2ru2",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_u2ru2",
         "type": "next"
       },
       {
         "fromNodeId": "n_u2ru2",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_7g1gt",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_7g1gt",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_kygvy",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_7g1gt",
-        "name": "no",
+        "toNodeId": "n_xhzeh",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_xhzeh",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_kygvy",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_xhzeh",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_xhzeh",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_x7l02",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_xhzeh",
-        "name": "no",
+        "toNodeId": "n_8b3tt",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_8b3tt",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_x7l02",
+        "toNodeId": "n_8b3tt",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_8b3tt",
         "type": "next"
       },
       {
         "fromNodeId": "n_8b3tt",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_714tx",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_714tx",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_tac3x",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_714tx",
-        "name": "no",
+        "toNodeId": "n_1xikt",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_1xikt",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_tac3x",
+        "toNodeId": "n_zezpk",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_clyh1",
         "type": "next"
       },
       {
-        "fromNodeId": "n_clyh1",
+        "fromNodeId": "n_zezpk",
+        "toNodeId": "n_qhe8l",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_qhe8l",
         "type": "next"
       },
       {
         "fromNodeId": "n_qhe8l",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_9asx9",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_9asx9",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_ajp8r",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_9asx9",
-        "name": "no",
+        "toNodeId": "n_t223x",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_t223x",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_ajp8r",
+        "toNodeId": "n_7wbgf",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_7wbgf",
         "type": "next"
       },
       {
         "fromNodeId": "n_7wbgf",
+        "toNodeId": "n_1xikt",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_1xikt",
         "type": "next"
       },
       {
         "fromNodeId": "n_t223x",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_1xikt",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_1xikt",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_1a7lt",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_1xikt",
-        "name": "no",
+        "toNodeId": "n_eqnzd",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_eqnzd",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_1a7lt",
+        "toNodeId": "n_eqnzd",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_eqnzd",
         "type": "next"
       },
       {
         "fromNodeId": "n_eqnzd",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_zwqat",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_zwqat",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_dxwmt",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_zwqat",
-        "name": "no",
+        "toNodeId": "n_r1ylj",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_r1ylj",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_dxwmt",
+        "toNodeId": "n_zcx08",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_zcx08",
         "type": "next"
       },
       {
         "fromNodeId": "n_zcx08",
+        "toNodeId": "n_93sf5",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_93sf5",
         "type": "next"
       },
       {
         "fromNodeId": "n_93sf5",
+        "toNodeId": "n_gl60h",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_gl60h",
         "type": "loop"
       },
       {
         "fromNodeId": "n_93sf5",
+        "toNodeId": "n_vhpcw",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_vhpcw",
         "type": "next"
       },
       {
         "fromNodeId": "n_gl60h",
-        "name": "loopback",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_93sf5",
-        "type": "next"
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "loopback"
       },
       {
         "fromNodeId": "n_vhpcw",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_ks47i",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_vhpcw",
-        "name": "no",
+        "toNodeId": "n_5xnrx",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_5xnrx",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_ks47i",
+        "toNodeId": "n_5xnrx",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_5xnrx",
         "type": "next"
       },
       {
         "fromNodeId": "n_5xnrx",
+        "toNodeId": "n_hq24a",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_hq24a",
         "type": "next"
       },
       {
         "fromNodeId": "n_hq24a",
+        "toNodeId": "n_tvkc1",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_tvkc1",
         "type": "next"
       },
       {
         "fromNodeId": "n_tvkc1",
+        "toNodeId": "n_meqy6",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_meqy6",
         "type": "next"
       },
       {
         "fromNodeId": "n_meqy6",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_f948u",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_f948u",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_yq5au",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_f948u",
-        "name": "no",
+        "toNodeId": "n_es7p3",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_es7p3",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_yq5au",
+        "toNodeId": "n_es7p3",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_es7p3",
         "type": "next"
       },
       {
         "fromNodeId": "n_es7p3",
+        "toNodeId": "n_5zvwj",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_5idgm",
         "type": "next"
       },
       {
-        "fromNodeId": "n_5idgm",
+        "fromNodeId": "n_5zvwj",
+        "toNodeId": "n_4oar0",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_dwmmg",
         "type": "next"
       },
       {
-        "fromNodeId": "n_dwmmg",
+        "fromNodeId": "n_4oar0",
+        "toNodeId": "n_5cljt",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_netfn",
         "type": "next"
       },
       {
-        "fromNodeId": "n_netfn",
+        "fromNodeId": "n_5cljt",
+        "toNodeId": "n_r8oh4",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_onrk7",
         "type": "next"
       },
       {
-        "fromNodeId": "n_onrk7",
-        "name": "yes",
+        "fromNodeId": "n_r8oh4",
+        "toNodeId": "n_q7pzu",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_7karq",
-        "type": "if"
+        "type": "next"
       },
       {
-        "fromNodeId": "n_onrk7",
-        "name": "no",
+        "fromNodeId": "n_q7pzu",
+        "toNodeId": "n_fwnax",
         "priority": 0,
         "skip": false,
+        "type": "loop"
+      },
+      {
+        "fromNodeId": "n_q7pzu",
+        "toNodeId": "n_ewugv",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_fwnax",
+        "toNodeId": "n_q7pzu",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "loopback"
+      },
+      {
+        "fromNodeId": "n_ewugv",
+        "toNodeId": "n_jrnpx",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_jrnpx",
+        "toNodeId": "n_ss303",
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
+      },
+      {
+        "fromNodeId": "n_jrnpx",
+        "toNodeId": "n_t1nms",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "no"
+      },
+      {
+        "fromNodeId": "n_ss303",
+        "toNodeId": "n_t1nms",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_t1nms",
+        "toNodeId": "n_6mr6e",
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
+      },
+      {
+        "fromNodeId": "n_t1nms",
         "toNodeId": "n_pa7wv",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_7karq",
         "priority": 0,
         "skip": false,
+        "type": "next",
+        "name": "no"
+      },
+      {
+        "fromNodeId": "n_6mr6e",
         "toNodeId": "n_pa7wv",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_pa7wv",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_r1ylj",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_r1ylj",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_q1enk",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_r1ylj",
-        "name": "no",
+        "toNodeId": "n_y63bk",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_y63bk",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_q1enk",
+        "toNodeId": "n_cxmd2",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_cxmd2",
         "type": "next"
       },
       {
         "fromNodeId": "n_cxmd2",
+        "toNodeId": "n_bg08t",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_bg08t",
         "type": "next"
       },
       {
         "fromNodeId": "n_bg08t",
+        "toNodeId": "n_c3pnv",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_c3pnv",
         "type": "next"
       },
       {
         "fromNodeId": "n_c3pnv",
+        "toNodeId": "n_bngmv",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_bngmv",
         "type": "next"
       },
       {
         "fromNodeId": "n_bngmv",
+        "toNodeId": "n_qye62",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_qye62",
         "type": "loop"
       },
       {
         "fromNodeId": "n_bngmv",
+        "toNodeId": "n_0hcdt",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_0hcdt",
         "type": "next"
       },
       {
         "fromNodeId": "n_qye62",
-        "name": "loopback",
+        "toNodeId": "n_bngmv",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_bngmv",
-        "type": "next"
+        "type": "next",
+        "name": "loopback"
       },
       {
         "fromNodeId": "n_0hcdt",
+        "toNodeId": "n_tms53",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_tms53",
         "type": "loop"
       },
       {
         "fromNodeId": "n_0hcdt",
+        "toNodeId": "n_64oi1",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_64oi1",
         "type": "next"
       },
       {
         "fromNodeId": "n_tms53",
-        "name": "loopback",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_0hcdt",
-        "type": "next"
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "loopback"
       },
       {
         "fromNodeId": "n_64oi1",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_noa5v",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_64oi1",
-        "name": "no",
+        "toNodeId": "n_7eo6w",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_7eo6w",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_noa5v",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_2q58d",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_2q58d",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_9uvtw",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_2q58d",
-        "name": "no",
+        "toNodeId": "n_7eo6w",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_7eo6w",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_9uvtw",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_7eo6w",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_7eo6w",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_uzkr9",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_7eo6w",
-        "name": "no",
+        "toNodeId": "n_kn3p5",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_kn3p5",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_uzkr9",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_kn3p5",
+        "priority": 0,
+        "skip": false,
         "type": "next"
       },
       {
         "fromNodeId": "n_kn3p5",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
         "toNodeId": "n_69tng",
-        "type": "if"
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
       },
       {
         "fromNodeId": "n_kn3p5",
-        "name": "no",
+        "toNodeId": "n_gjymg",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_gjymg",
-        "type": "next"
+        "type": "next",
+        "name": "no"
       },
       {
         "fromNodeId": "n_69tng",
+        "toNodeId": "n_gjymg",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_gjymg",
         "type": "next"
       },
       {
         "fromNodeId": "n_gjymg",
+        "toNodeId": "n_4qt97",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_4qt97",
         "type": "next"
       },
       {
         "fromNodeId": "n_4qt97",
+        "toNodeId": "n_2337j",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_2337j",
         "type": "next"
       },
       {
         "fromNodeId": "n_2337j",
+        "toNodeId": "n_y63bk",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_y63bk",
         "type": "next"
       },
       {
         "fromNodeId": "n_y63bk",
+        "toNodeId": "n_8e4jz",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_8e4jz",
         "type": "next"
       }
     ],
@@ -930,9 +989,9 @@
     "id": "6ae307518ca2527ac1dab5bb",
     "lastModifiedBy": 19752,
     "lastPlatformUpdateBy": 19752,
-    "lastPlatformUpdateOn": 1795986188392,
+    "lastPlatformUpdateOn": 1796059654924,
     "lcName": "legal intake | create request (gated)",
-    "modifiedTime": 1795986188392,
+    "modifiedTime": 1796059654924,
     "name": "Legal Intake | Create Request (gated)",
     "nodes": [
       {
@@ -1176,10 +1235,10 @@
         "skip": false,
         "subTitle": "Callable",
         "title": "Trigger from automation",
+        "type": "START",
         "trigger": {
           "type": "CALLABLE"
-        },
-        "type": "START"
+        }
       },
       {
         "context": {
@@ -1224,9 +1283,9 @@
       {
         "context": {
           "appName": "callables",
-          "resourceVersion": 524,
           "resourceName": "callables_call_automation",
-          "type": "APPLICATION"
+          "type": "APPLICATION",
+          "resourceVersion": 524
         },
         "debug": false,
         "dirty": false,
@@ -1246,9 +1305,9 @@
           "executeOnSameVM": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Callable",
@@ -1299,9 +1358,9 @@
       {
         "context": {
           "appName": "standard_entities",
-          "resourceVersion": 2,
           "resourceName": "standard_entities_fetch_users_by_criteria",
-          "type": "APPLICATION"
+          "type": "APPLICATION",
+          "resourceVersion": 2
         },
         "debug": false,
         "dirty": false,
@@ -1325,9 +1384,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Standard Entities",
@@ -1454,9 +1513,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Resolve the acting member and decide whether they may create a request",
@@ -1476,6 +1535,7 @@
         "id": "n_zdbtx",
         "index": 7,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_n9lrd.outputs.result.verdict }}",
@@ -1484,8 +1544,7 @@
                 "value": "deny"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -1537,6 +1596,7 @@
         "id": "n_zzouf",
         "index": 9,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_n9lrd.outputs.result.resolved_by }}",
@@ -1557,8 +1617,7 @@
                 "operator": "MISSING"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -1573,9 +1632,9 @@
       {
         "context": {
           "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
           "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
+          "type": "APPLICATION",
+          "resourceVersion": 1673
         },
         "debug": false,
         "dirty": false,
@@ -1629,9 +1688,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Storage",
@@ -1641,9 +1700,9 @@
       {
         "context": {
           "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
           "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
+          "type": "APPLICATION",
+          "resourceVersion": 1673
         },
         "debug": false,
         "dirty": false,
@@ -1697,9 +1756,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Storage",
@@ -1709,9 +1768,9 @@
       {
         "context": {
           "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
           "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
+          "type": "APPLICATION",
+          "resourceVersion": 1673
         },
         "debug": false,
         "dirty": false,
@@ -1772,9 +1831,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Storage",
@@ -1784,9 +1843,9 @@
       {
         "context": {
           "appName": "storage_by_unifyapps",
-          "resourceVersion": 1673,
           "resourceName": "storage_by_unifyapps_fetch_records",
-          "type": "APPLICATION"
+          "type": "APPLICATION",
+          "resourceVersion": 1673
         },
         "debug": false,
         "dirty": false,
@@ -1822,9 +1881,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Storage",
@@ -1914,44 +1973,44 @@
           }
         },
         "options": {
-          "bulkheadConfig": {
-            "enabled": false,
-            "maxLeaseTimeUnit": "SECONDS",
-            "maxWaitDurationUnit": "SECONDS"
-          },
-          "businessHoursConfig": {
-            "enabled": false,
-            "waitForNextWindow": false
-          },
+          "enabledForReExecution": false,
+          "stepError": "STOP",
           "cacheConfig": {
             "enabled": false,
             "useInMemoryCache": false
-          },
-          "circuitBreakerConfig": {
-            "enabled": false
-          },
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "hookConfig": {
-            "enabled": false
-          },
-          "logConfig": {
-            "enabled": false
-          },
-          "rateLimitConfig": {
-            "enabled": false,
-            "waitForNextWindow": false
           },
           "retryConfig": {
             "captureRetries": false,
             "enabled": false
           },
-          "stepError": "STOP",
+          "circuitBreakerConfig": {
+            "enabled": false
+          },
           "telemetryConfig": {
             "enableTelemetry": false
           },
+          "rateLimitConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
           "timeoutConfig": {
             "enabled": false
+          },
+          "disableLogging": false,
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "logConfig": {
+            "enabled": false
+          },
+          "hookConfig": {
+            "enabled": false
+          },
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
           }
         },
         "skip": false,
@@ -1972,6 +2031,7 @@
         "id": "n_4ggya",
         "index": 15,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_ksxar.outputs.result.other }}",
@@ -1980,8 +2040,7 @@
                 "value": "true"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -2088,9 +2147,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Note when the run started and which draft, if any, is being submitted",
@@ -2110,6 +2169,7 @@
         "id": "n_8qc8c",
         "index": 18,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_8n3x6.outputs.result.by_id }}",
@@ -2118,8 +2178,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -2171,9 +2230,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the draft as it is before the submission",
@@ -2193,6 +2252,7 @@
         "id": "n_a6uq5",
         "index": 20,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_8n3x6.outputs.result.by_case }}",
@@ -2201,8 +2261,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -2261,9 +2320,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the chat's draft as it is before the submission",
@@ -2338,9 +2397,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Keep the draft's id and properties, so a broken run can put it back",
@@ -2360,6 +2419,7 @@
         "id": "n_77st9",
         "index": 23,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_di2zv.outputs.result.draft_found }}",
@@ -2368,8 +2428,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -2421,9 +2480,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the draft's activity lines before the submission",
@@ -2470,9 +2529,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the draft's documents before the submission",
@@ -2549,9 +2608,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "List the ids of the rows that existed before this run",
@@ -2571,6 +2630,7 @@
         "id": "n_g2lkq",
         "index": 27,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_n9lrd.outputs.result.resolved_by }}",
@@ -2591,8 +2651,7 @@
                 "operator": "MISSING"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -2607,9 +2666,9 @@
       {
         "context": {
           "appName": "callables",
-          "resourceVersion": 89,
           "resourceName": "callables_call_automation",
-          "type": "APPLICATION"
+          "type": "APPLICATION",
+          "resourceVersion": 89
         },
         "debug": false,
         "dirty": false,
@@ -2630,49 +2689,49 @@
           "executeOnSameVM": false
         },
         "options": {
-          "bulkheadConfig": {
-            "enabled": false,
-            "maxLeaseTimeUnit": "SECONDS",
-            "maxWaitDurationUnit": "SECONDS"
-          },
-          "businessHoursConfig": {
-            "enabled": false,
-            "waitForNextWindow": false
-          },
+          "enabledForReExecution": false,
+          "stepError": "STOP",
           "cacheConfig": {
             "enabled": false,
             "usagePolicy": "ALWAYS",
             "useInMemoryCache": false
           },
+          "retryConfig": {
+            "captureRetries": false,
+            "enabled": false
+          },
           "circuitBreakerConfig": {
             "enabled": false
           },
-          "disableLogging": false,
-          "enabledForReExecution": false,
-          "hookConfig": {
-            "enabled": false,
-            "postHooks": [],
-            "preHooks": []
-          },
-          "logConfig": {
-            "enabled": false,
-            "logPolicies": []
+          "telemetryConfig": {
+            "enableTelemetry": false,
+            "metricConfigs": []
           },
           "rateLimitConfig": {
             "enabled": false,
             "waitForNextWindow": false
           },
-          "retryConfig": {
-            "captureRetries": false,
-            "enabled": false
-          },
-          "stepError": "STOP",
-          "telemetryConfig": {
-            "enableTelemetry": false,
-            "metricConfigs": []
-          },
           "timeoutConfig": {
             "enabled": false
+          },
+          "disableLogging": false,
+          "businessHoursConfig": {
+            "enabled": false,
+            "waitForNextWindow": false
+          },
+          "logConfig": {
+            "enabled": false,
+            "logPolicies": []
+          },
+          "hookConfig": {
+            "enabled": false,
+            "postHooks": [],
+            "preHooks": []
+          },
+          "bulkheadConfig": {
+            "enabled": false,
+            "maxLeaseTimeUnit": "SECONDS",
+            "maxWaitDurationUnit": "SECONDS"
           }
         },
         "skip": false,
@@ -2693,6 +2752,7 @@
         "id": "n_g9hog",
         "index": 29,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_join.outputs.joined }}",
@@ -2701,8 +2761,7 @@
                 "value": "true"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -2727,6 +2786,7 @@
         "id": "n_9t9x5",
         "index": 30,
         "inputs": {
+          "operator": "OR",
           "filters": [
             {
               "property": "{{ n_chan.outputs.source }}",
@@ -2742,8 +2802,7 @@
                 "value": "outlook"
               }
             }
-          ],
-          "operator": "OR"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -2784,9 +2843,9 @@
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-867: give the request to the person who raised it; no rule, no due date, no routing line",
@@ -2858,7 +2917,7 @@
             "governingLaw": "{{ n_h39fr.outputs.governingLaw }}",
             "paper": "{{ n_h39fr.outputs.paper }}",
             "received": "{{ n_8n3x6.outputs.result.received }}",
-            "requestId": "{{ n_h39fr.outputs.requestId }}",
+            "requestId": "{{ n_di2zv.outputs.result.draft_id }}",
             "route": {
               "assigneeName": "=\"\"",
               "fell": false,
@@ -2892,9 +2951,9 @@
           "executeOnSameVM": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Create the request through Legal Intake | Create Request; routing is left to Route Request",
@@ -2949,9 +3008,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Sort Create Request's answer: a refusal that wrote nothing, a clean answer, or a broken run",
@@ -2971,6 +3030,7 @@
         "id": "n_7g1gt",
         "index": 35,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_u2ru2.outputs.result.verdict }}",
@@ -2979,8 +3039,7 @@
                 "value": "pass"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -3041,6 +3100,7 @@
         "id": "n_xhzeh",
         "index": 37,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_u2ru2.outputs.result.verdict }}",
@@ -3056,8 +3116,7 @@
                 "value": 0
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -3109,9 +3168,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the documents now on the request",
@@ -3210,9 +3269,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Check every promised document was made",
@@ -3232,6 +3291,7 @@
         "id": "n_714tx",
         "index": 40,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_8b3tt.outputs.result.go_route }}",
@@ -3240,8 +3300,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -3293,9 +3352,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-867: read which platform team is the Legal team (legal_intake_settings.legalAccess)",
@@ -3312,16 +3371,16 @@
         "dirty": false,
         "fallbackMode": "CONTINUE",
         "groupId": "n_714tx@1zweo-1@y",
-        "id": "n_clyh1",
+        "id": "n_zezpk",
         "index": 42,
         "inputs": {
           "applicationId": "{{ n_tac3x.outputs.objects[0].properties.legalAccess.applicationId }}",
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-1154: read the caller's roles in the app (a failed read holds no role)",
@@ -3387,8 +3446,8 @@
                 "type": "boolean"
               },
               "roles": {
-                "additionalProperties": true,
-                "type": "object"
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": [],
@@ -3403,13 +3462,13 @@
             "user_id": "{{ __RUN__.outputs.userId }}",
             "user_name": "{{ n_n9lrd.outputs.result.full_name }}",
             "lifted": "{{ n_n9lrd.outputs.result.lifted }}",
-            "roles": "{{ n_clyh1.outputs }}"
+            "roles": "{{ n_zezpk.outputs }}"
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-867: is the caller, who raises the request, on the Legal team?",
@@ -3429,6 +3488,7 @@
         "id": "n_9asx9",
         "index": 44,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_qhe8l.outputs.result.legal }}",
@@ -3437,8 +3497,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -3489,9 +3548,9 @@
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-867: give the request to the person who raised it; no rule, no due date, no routing line",
@@ -3538,9 +3597,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-867: read the request back, so a failed owner write is taken back",
@@ -3571,9 +3630,9 @@
           "executeOnSameVM": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Route the request on the server with Legal Intake | Route Request",
@@ -3593,6 +3652,7 @@
         "id": "n_1xikt",
         "index": 48,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_8b3tt.outputs.result.need_lookup }}",
@@ -3601,8 +3661,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -3654,9 +3713,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Find the request this run stored, by its received time",
@@ -3895,9 +3954,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Decide the outcome and what a broken run must take back",
@@ -3917,6 +3976,7 @@
         "id": "n_zwqat",
         "index": 51,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_eqnzd.outputs.result.outcome }}",
@@ -3925,8 +3985,7 @@
                 "value": "ok"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -3985,9 +4044,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read Create Request's provisional routing lines",
@@ -4029,13 +4088,6 @@
           "input": {
             "additionalProperties": false,
             "properties": {
-              "legal": {
-                "type": "boolean"
-              },
-              "route": {
-                "additionalProperties": true,
-                "type": "object"
-              },
               "before_ids": {
                 "items": {
                   "type": "string"
@@ -4048,6 +4100,13 @@
                   "type": "object"
                 },
                 "type": "array"
+              },
+              "legal": {
+                "type": "boolean"
+              },
+              "route": {
+                "type": "object",
+                "additionalProperties": true
               }
             },
             "required": [],
@@ -4072,9 +4131,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Keep only the lines this run wrote",
@@ -4141,9 +4200,9 @@
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-1157: keep Clavia's opening line and give it the routing outcome",
@@ -4163,6 +4222,7 @@
         "id": "n_vhpcw",
         "index": 56,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_eqnzd.outputs.result.has_delegate }}",
@@ -4171,8 +4231,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -4213,9 +4272,9 @@
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Mark who the request is delegated to",
@@ -4269,9 +4328,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the provisional routing lines after the clean-up",
@@ -4318,9 +4377,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the routed request to check delegatedTo",
@@ -4425,9 +4484,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Warn when the clean-up or delegatedTo did not land",
@@ -4482,9 +4541,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-561: the asker's papers, each to be added to the new request by this run",
@@ -4504,6 +4563,7 @@
         "id": "n_f948u",
         "index": 62,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_meqy6.outputs.result.has }}",
@@ -4512,8 +4572,7 @@
                 "value": "true"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -4555,9 +4614,9 @@
           "version": "-1"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Add each paper through Legal Document | Add, this run being its caller",
@@ -4609,9 +4668,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "What became of each paper",
@@ -4628,7 +4687,7 @@
         "dirty": false,
         "fallbackMode": "CONTINUE",
         "groupId": "n_zwqat@1zweo-1@y",
-        "id": "n_5idgm",
+        "id": "n_5zvwj",
         "index": 65,
         "inputs": {
           "triggerInputCondition": {
@@ -4662,9 +4721,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-1308: read the documents the request now holds, after the papers step",
@@ -4681,7 +4740,7 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "n_zwqat@1zweo-1@y",
-        "id": "n_dwmmg",
+        "id": "n_4oar0",
         "index": 66,
         "inputs": {
           "output": {
@@ -4695,18 +4754,10 @@
             "type": "object"
           },
           "input": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "properties": {
-              "rows": {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "fallback": {
-                "type": "integer"
-              }
+              "rows": {},
+              "fallback": {}
             },
             "required": [],
             "type": "object"
@@ -4717,11 +4768,176 @@
           "parameters": {
             "rows": {
               "ua:type": "mappedArray",
-              "source": "{{ n_5idgm.outputs.objects }}",
-              "items": "{{ n_5idgm.outputs.objects[0] }}"
+              "source": "{{ n_5zvwj.outputs.objects }}",
+              "items": "{{ n_5zvwj.outputs.objects[0] }}"
             },
             "fallback": "{{ n_xgkji.outputs.documentCount }}"
           }
+        },
+        "options": {
+          "enabledForReExecution": false,
+          "stepError": "STOP",
+          "disableLogging": false
+        },
+        "skip": false,
+        "subTitle": "LB-1308: count them",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zwqat@1zweo-1@y",
+        "id": "n_5cljt",
+        "index": 67,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_requestId",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_xgkji.outputs.id }}"
+                }
+              },
+              {
+                "property": "properties_ev",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "submit"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_activity",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 50,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE",
+          "disableLogging": false
+        },
+        "skip": false,
+        "subTitle": "LB-1207: read the request's submitted line",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_zwqat@1zweo-1@y",
+        "id": "n_r8oh4",
+        "index": 68,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "submit_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "what": {
+                "type": "string"
+              },
+              "template_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "templates_changed": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": true,
+            "properties": {
+              "papers": {},
+              "answers": {},
+              "stored_template_ids": {},
+              "before_ids": {},
+              "submit_rows": {}
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\n// LB-1207 (legal-intake-settings.legal-intake-create-request.r.writes-two-lines): the submitted line names the files that came\n// with the request. Create Request named the files it was given; the papers this run added are named after them, in its own\n// words. Nothing added keeps the line as Create Request wrote it.\n// LB-1313 (legal-intake-settings.legal-intake-create-request~legal-request.l.templates): the request keeps the key of each\n// template paper this run added, beside the templates Create Request stored (a draft's own included); written only when one was added\nList papers = asList(value('papers')).collect { asMap(it) }\nList done = asList(value('answers')).collect { asMap(it) }\nList stored = asList(value('stored_template_ids')).collect { str(it) }.findAll { it }\nList names = []\nList newKeys = []\npapers.eachWithIndex { Map p, int i ->\n    Map a = i < done.size() ? done[i] : [:]\n    if (!str(a.documentId)) return\n    if (str(a.name)) names << str(a.name)\n    String whose = str(p.whose) ?: (asMap(p.file) ? 'theirs' : 'clavia')\n    if (whose == 'clavia' && str(p.templateKey)) newKeys << str(p.templateKey)\n}\nList keys = (stored + newKeys).unique()\nboolean templatesChanged = keys.size() > stored.unique().size()\nSet before = asList(value('before_ids')).collect { str(it) } as Set\nList rows = asList(value('submit_rows')).findAll { it instanceof Map && str(it.id) && !before.contains(str(it.id)) }\nString base = rows ? (str(asMap(rows[0].properties).what) ?: str(rows[0].what)) : ''\nList fresh = names.unique().findAll { String n -> !base.contains(n) }\nString what = ''\nif (rows && fresh) {\n    what = base.startsWith('submitted the request with ') ? (base + ', ' + fresh.join(', ')) : ('submitted the request with ' + fresh.join(', '))\n}\nreturn [submit_ids: what ? rows.collect { str(it.id) }.unique() : [], what: what, template_ids: keys, templates_changed: templatesChanged]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "papers": "{{ n_h39fr.outputs.papers }}",
+            "answers": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_es7p3.outputs.result.papers }}",
+              "items": "{{ n_es7p3.outputs.result.papers[0] }}"
+            },
+            "stored_template_ids": "{{ n_xgkji.outputs.request.templateIds }}",
+            "before_ids": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_f7dm8.outputs.result.act_ids }}",
+              "items": "{{ n_f7dm8.outputs.result.act_ids[0] }}"
+            },
+            "submit_rows": {
+              "ua:type": "mappedArray",
+              "source": "{{ n_5cljt.outputs.objects }}",
+              "items": "{{ n_5cljt.outputs.objects[0] }}"
+            }
+          }
+        },
+        "options": {
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE",
+          "disableLogging": false
+        },
+        "skip": false,
+        "subTitle": "LB-1207, LB-1313: the submitted line's words and the templates the request keeps",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "loop",
+          "resourceName": "loop_for_each",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zwqat@1zweo-1@y",
+        "id": "n_q7pzu",
+        "index": 69,
+        "inputs": {
+          "listSource": "{{ n_r8oh4.outputs.result.submit_ids }}",
+          "captureIterations": true
         },
         "options": {
           "disableLogging": false,
@@ -4729,8 +4945,46 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "LB-1308: count them",
-        "title": "Execute Groovy code",
+        "subTitle": "LB-1207: for each submitted line this run wrote",
+        "title": "For each loop",
+        "type": "LOOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_q7pzu@n_zwqat@1zweo-1@y@l",
+        "id": "n_fwnax",
+        "index": 70,
+        "inputs": {
+          "recordId": "{{ n_q7pzu.outputs.item }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_activity",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.what",
+              "setValue": "{{ n_r8oh4.outputs.result.what }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE",
+          "disableLogging": false
+        },
+        "skip": false,
+        "subTitle": "LB-1207: name the files that came with the request in the submitted line",
+        "title": "Update an existing record's fields",
         "type": "ACTION"
       },
       {
@@ -4743,8 +4997,8 @@
         "dirty": false,
         "fallbackMode": "CONTINUE",
         "groupId": "n_zwqat@1zweo-1@y",
-        "id": "n_netfn",
-        "index": 67,
+        "id": "n_ewugv",
+        "index": 71,
         "inputs": {
           "recordId": "{{ n_xgkji.outputs.id }}",
           "writeThroughSessionVariables": false,
@@ -4755,16 +5009,16 @@
             {
               "actionType": "SET",
               "fieldName": "properties.documentCount",
-              "setValue": "{{ n_dwmmg.outputs.result.count }}"
+              "setValue": "{{ n_4oar0.outputs.result.count }}"
             }
           ],
           "skipSchemaValidation": true,
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-1308: write the count on the request row",
@@ -4781,9 +5035,79 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "n_zwqat@1zweo-1@y",
-        "id": "n_onrk7",
-        "index": 68,
+        "id": "n_jrnpx",
+        "index": 72,
         "inputs": {
+          "operator": "AND",
+          "filters": [
+            {
+              "property": "{{ n_r8oh4.outputs.result.templates_changed }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": true
+              }
+            }
+          ]
+        },
+        "skip": false,
+        "subTitle": "LB-1313: a template paper was added?",
+        "title": "Condition",
+        "type": "IF_ELSE",
+        "options": {
+          "stepError": "STOP"
+        }
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_update_record_fields_by_id",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_jrnpx@n_zwqat@1zweo-1@y@y",
+        "id": "n_ss303",
+        "index": 73,
+        "inputs": {
+          "recordId": "{{ n_xgkji.outputs.id }}",
+          "writeThroughSessionVariables": false,
+          "object_type": "legal_request",
+          "skipIfBlank": false,
+          "skipPermissionCheck": false,
+          "updateFields": [
+            {
+              "actionType": "SET",
+              "fieldName": "properties.templateIds",
+              "setValue": "{{ n_r8oh4.outputs.result.template_ids }}"
+            }
+          ],
+          "skipSchemaValidation": true,
+          "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "LB-1313: keep the templates on the request row",
+        "title": "Update an existing record's fields",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_zwqat@1zweo-1@y",
+        "id": "n_t1nms",
+        "index": 74,
+        "inputs": {
+          "operator": "OR",
           "filters": [
             {
               "property": "{{ n_chan.outputs.source }}",
@@ -4799,8 +5123,7 @@
                 "value": "outlook"
               }
             }
-          ],
-          "operator": "OR"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -4821,9 +5144,9 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "CONTINUE",
-        "groupId": "n_onrk7@n_zwqat@1zweo-1@y@y",
-        "id": "n_7karq",
-        "index": 69,
+        "groupId": "n_t1nms@n_zwqat@1zweo-1@y@y",
+        "id": "n_6mr6e",
+        "index": 75,
         "inputs": {
           "recordId": "{{ n_h39fr.outputs.caseId }}",
           "writeThroughSessionVariables": false,
@@ -4841,9 +5164,9 @@
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "LB-867: give the request to the person who raised it; no rule, no due date, no routing line",
@@ -4861,10 +5184,10 @@
         "fallbackMode": "STOP",
         "groupId": "n_zwqat@1zweo-1@y",
         "id": "n_pa7wv",
-        "index": 70,
+        "index": 76,
         "inputs": {
           "result": {
-            "documentCount": "{{ n_dwmmg.outputs.result.count }}",
+            "documentCount": "{{ n_4oar0.outputs.result.count }}",
             "error": "=\"\"",
             "id": "{{ n_xgkji.outputs.id }}",
             "number": "{{ n_xgkji.outputs.number }}",
@@ -4903,8 +5226,9 @@
         "fallbackMode": "STOP",
         "groupId": "1zweo-1",
         "id": "n_r1ylj",
-        "index": 71,
+        "index": 77,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_eqnzd.outputs.result.has_target }}",
@@ -4913,8 +5237,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -4937,7 +5260,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_q1enk",
-        "index": 72,
+        "index": 78,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -4966,9 +5289,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the request as the broken run left it",
@@ -4986,7 +5309,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_cxmd2",
-        "index": 73,
+        "index": 79,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -5015,9 +5338,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the request's activity lines",
@@ -5035,7 +5358,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_bg08t",
-        "index": 74,
+        "index": 80,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -5064,9 +5387,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the request's documents",
@@ -5084,7 +5407,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_c3pnv",
-        "index": 75,
+        "index": 81,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -5234,9 +5557,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Work out exactly which rows this run wrote, and how to put the request back",
@@ -5254,7 +5577,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_bngmv",
-        "index": 76,
+        "index": 82,
         "inputs": {
           "listSource": "{{ n_c3pnv.outputs.result.doc_ids }}",
           "captureIterations": true
@@ -5280,16 +5603,16 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_bngmv@n_r1ylj@1zweo-1@y@l",
         "id": "n_qye62",
-        "index": 77,
+        "index": 83,
         "inputs": {
           "writeThroughSessionVariables": false,
           "object_type": "legal_document",
           "entityId": "{{ n_bngmv.outputs.item }}"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Delete the document",
@@ -5307,7 +5630,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_0hcdt",
-        "index": 78,
+        "index": 84,
         "inputs": {
           "listSource": "{{ n_c3pnv.outputs.result.act_ids }}",
           "captureIterations": true
@@ -5333,16 +5656,16 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_0hcdt@n_r1ylj@1zweo-1@y@l",
         "id": "n_tms53",
-        "index": 79,
+        "index": 85,
         "inputs": {
           "writeThroughSessionVariables": false,
           "object_type": "legal_activity",
           "entityId": "{{ n_0hcdt.outputs.item }}"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Delete the activity line",
@@ -5360,8 +5683,9 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_64oi1",
-        "index": 80,
+        "index": 86,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_c3pnv.outputs.result.action }}",
@@ -5370,8 +5694,7 @@
                 "value": "restore"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -5394,7 +5717,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_64oi1@n_r1ylj@1zweo-1@y@y",
         "id": "n_noa5v",
-        "index": 81,
+        "index": 87,
         "inputs": {
           "recordId": "{{ n_eqnzd.outputs.result.target_id }}",
           "useRawPayload": false,
@@ -5407,9 +5730,9 @@
           "skipSchemaValidation": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Write the draft's properties back as they were",
@@ -5427,8 +5750,9 @@
         "fallbackMode": "STOP",
         "groupId": "n_64oi1@n_r1ylj@1zweo-1@y@y",
         "id": "n_2q58d",
-        "index": 82,
+        "index": 88,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_c3pnv.outputs.result.has_unset }}",
@@ -5437,8 +5761,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -5461,7 +5784,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_2q58d@n_64oi1@n_r1ylj@1zweo-1@y@y@y",
         "id": "n_9uvtw",
-        "index": 83,
+        "index": 89,
         "inputs": {
           "recordId": "{{ n_eqnzd.outputs.result.target_id }}",
           "writeThroughSessionVariables": false,
@@ -5481,9 +5804,9 @@
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Remove the properties the run added",
@@ -5501,8 +5824,9 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_7eo6w",
-        "index": 84,
+        "index": 90,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_c3pnv.outputs.result.action }}",
@@ -5511,8 +5835,7 @@
                 "value": "delete"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -5535,16 +5858,16 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_7eo6w@n_r1ylj@1zweo-1@y@y",
         "id": "n_uzkr9",
-        "index": 85,
+        "index": 91,
         "inputs": {
           "writeThroughSessionVariables": false,
           "object_type": "legal_request",
           "entityId": "{{ n_eqnzd.outputs.result.target_id }}"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Delete the request",
@@ -5562,8 +5885,9 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_kn3p5",
-        "index": 86,
+        "index": 92,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_c3pnv.outputs.result.claimed }}",
@@ -5572,8 +5896,7 @@
                 "value": true
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -5596,7 +5919,7 @@
         "fallbackMode": "CONTINUE",
         "groupId": "n_kn3p5@n_r1ylj@1zweo-1@y@y",
         "id": "n_69tng",
-        "index": 87,
+        "index": 93,
         "inputs": {
           "numberOfRecordsToUpdate": "SINGLE",
           "triggerInputCondition": {
@@ -5632,9 +5955,9 @@
           "unsetIfNull": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "CONTINUE"
+          "stepError": "CONTINUE",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Give the number back, only if no later request has taken the next one",
@@ -5652,7 +5975,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_gjymg",
-        "index": 88,
+        "index": 94,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -5681,9 +6004,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the activity lines after the undo",
@@ -5701,7 +6024,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_4qt97",
-        "index": 89,
+        "index": 95,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -5730,9 +6053,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the documents after the undo",
@@ -5750,7 +6073,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_r1ylj@1zweo-1@y",
         "id": "n_2337j",
-        "index": 90,
+        "index": 96,
         "inputs": {
           "triggerInputCondition": {
             "operator": "AND",
@@ -5779,9 +6102,9 @@
           "readThroughSessionVariables": false
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the request after the undo",
@@ -5799,7 +6122,7 @@
         "fallbackMode": "STOP",
         "groupId": "1zweo-1",
         "id": "n_y63bk",
-        "index": 91,
+        "index": 97,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -5920,9 +6243,9 @@
           }
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "STOP"
+          "stepError": "STOP",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Check what was taken back and word the failure",
@@ -5940,7 +6263,7 @@
         "fallbackMode": "STOP",
         "groupId": "1zweo-1",
         "id": "n_8e4jz",
-        "index": 92,
+        "index": 98,
         "inputs": {
           "result": {
             "documentCount": 0,
@@ -5972,11 +6295,11 @@
         "tierName": "global"
       }
     },
-    "standard": true,
+    "standard": false,
     "tags": [
       "AI Generated",
       "Nebula"
     ],
-    "version": 74
+    "version": 79
   }
 }

@@ -19,7 +19,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 
 ## 1. What it does
 
-Not built yet (`ours: no-code-yet`). A request raised from Slack, Teams or a mailbox is made by the one create run, `Legal Intake | Create Request`, called as the channel. Today the wrapper in front of that run lets a call through only when a person is signed in (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "boolean signedIn = hasId || email"`), so it would refuse every channel call. This piece lets a real channel call through and keeps the sender it names. A browser that only says it is Slack must not get through. How the run tells the two apart is a one-way question for engineering.
+Not built yet (`ours: no-code-yet`). A request raised from Slack, Teams or a mailbox is made by the one create run, `Legal Intake | Create Request`, called as the channel. Today the wrapper in front of that run lets a call through only when a person is signed in (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "boolean signedIn = hasId || email"`), so it would refuse every channel call. This piece lets a real channel call through and keeps the sender it names. A browser that only says it is Slack must not get through. How the run tells the two apart is a one-way question for engineering.
 
 (from [part-9-settings/legal-intake-settings/let-a-channel-caller-create.md](../part-9-settings/legal-intake-settings/let-a-channel-caller-create.md))
 

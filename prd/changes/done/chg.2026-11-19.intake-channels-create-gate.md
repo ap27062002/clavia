@@ -8,7 +8,7 @@ status: done
 # A channel gets its own piece of work to pass the create run's gate, and 61 older rules name their own feature again
 
 ## 1. Why
-Saumya Pandey, engineering lead, asked for Intake part 2's tickets to cover the work end to end. Nothing let a channel through the create run's gate: today it lets in only a signed-in person (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_72.json "boolean signedIn = hasId || email"`), so every request raised from a channel would be refused. This note gives that its own action page, not built yet, and moves the rule that says it there with rename_ids.py. The open one-way q.legal-request-channel-how-the-run-knows-the-channel-called is reused, not asked again.
+Saumya Pandey, engineering lead, asked for Intake part 2's tickets to cover the work end to end. Nothing let a channel through the create run's gate: today it lets in only a signed-in person (`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "boolean signedIn = hasId || email"`), so every request raised from a channel would be refused. This note gives that its own action page, not built yet, and moves the rule that says it there with rename_ids.py. The open one-way q.legal-request-channel-how-the-run-knows-the-channel-called is reused, not asked again.
 
 It also fixes F-2026-11-19-728659: adding Intake part 2's actions moved 61 thing rules into feat.intake-channels, because a thing rule with no `feature:` takes the home of its thing's first action by name. Each now names the home it had before 83698fac.
 

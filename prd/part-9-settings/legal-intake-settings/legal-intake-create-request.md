@@ -95,8 +95,8 @@ on the delete page, where the control that would free a number lives.
 taken back by the gated wrapper, and the last thing that undo does is lower the counter by one —
 under a filter matching the value it had just read, so it lowers it only when no later submission has
 already taken the next number
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "DECREMENT"`,
-`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "Give the number back, only if no later request has taken the next one"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "DECREMENT"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "Give the number back, only if no later request has taken the next one"`).
 That cannot hand a number out twice: the number being given back was never on a request anybody saw,
 because the request it was claimed for has been deleted in the same undo. Which is why this is
 consistent with the reservation rather than an exception to it.
@@ -186,8 +186,8 @@ routing that counts is no longer this run's. Since LB-113
 (chg.2026-10-29.create-routes-on-the-server) the app calls this automation through
 `Legal Intake | Create Request (gated)`, which calls it without a route, runs `Legal Intake | Route Request`
 on the stored row, and then keeps the opening Clavia line this run wrote and gives it Route Request's outcome
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "6ae3110f56c6807dc1e6dbdf"`,
-`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "LB-1157: keep Clavia's opening line and give it the routing outcome"`; until 2026-11-30 it
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "6ae3110f56c6807dc1e6dbdf"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1157: keep Clavia's opening line and give it the routing outcome"`; until 2026-11-30 it
 deleted that line, dec.2026-11-30.clavia-opens-every-thread).
 A route the form worked out in the browser and sent in is therefore ignored. What this rule describes
 is still what this automation does when called directly — which the agent's own submit tool does, so
@@ -220,16 +220,16 @@ date and no due source, so
 [legal-request.f.due-source](../../part-4-requests/legal-request/00-about.md#2-fields) is empty
 when the row is first stored. Legal Intake | Route Request, which the gated wrapper calls once the
 row exists, writes it
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "properties.dueSource"`):
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "properties.dueSource"`):
 `requester` when the person asked for a date
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "dueSource = 'requester'"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "dueSource = 'requester'"`),
 `rule` when the matched rule's days set it
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "dueSource = 'rule'"`), and
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "dueSource = 'rule'"`), and
 `default` when no rule fitted and no date was asked
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "dueSource = 'default'"`,
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "dueSource = 'default'"`,
 legal-intake-settings.legal-intake-create-request.r.no-rule-and-no-date-is-due-in-three-working-days),
 and otherwise the source the row already had, which is often empty
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "dueSource = existingSource"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "dueSource = existingSource"`).
 A due date set by hand later records `manual`
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "set('dueSource', 'manual')"`).
 [legal-request.conflict.due-source-values](../../part-4-requests/legal-request/00-about.md#13-conflicts)
@@ -252,8 +252,8 @@ examples: [legal-intake-settings.legal-intake-create-request.x.rules-off-is-due-
 proofs: [proof.legal-intake-with-no-rule-that-fits-a-request-is-due-in-three-working-days]
 sources:
   - pm:answers.md "a new request arrives unassigned with three working days to run"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "long floorMs = (!matched && neededBy <= 0) ? dueAfter(now, 3, st) : 0L"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "dueSource = 'default'"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "long floorMs = (!matched && neededBy <= 0) ? dueAfter(now, 3, st) : 0L"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "dueSource = 'default'"
 ```
 
 Built on 2026-11-30 (Atlas LB-1229), in Route Request v31 on QA. Before it, the same branch said
@@ -264,7 +264,7 @@ chat draft submitted straight through Create Request, which skips Route Request,
 nor does a request somebody on the legal team raises, which is not routed. The three is fixed in the
 run: the settings row's default number of days
 ([legal-intake-settings.f.default-due-in](00-about.md#2-fields)) is read and not used on this path
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "int defaultDueIn = intOf(st.defaultDueIn)"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "int defaultDueIn = intOf(st.defaultDueIn)"`),
 so a workspace that sets another number still gets three; F-2026-11-30-115703 in
 `prd-work/findings/part-9-settings.md` asks whether the setting should win. Re-route calls the same run,
 so re-routing an older request with no due date and no rule that fits now gives it one, counted from
@@ -388,13 +388,41 @@ examples: [legal-intake-settings.legal-intake-create-request.x.one-paper-counts-
 proofs: [proof.legal-intake-the-count-is-the-papers-the-request-holds]
 sources:
   - pm:answers.md "developers' call"
-  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "LB-1308: read the documents the request now holds, after the papers step"
-  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "LB-1308: write the count on the request row"
-  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "properties.documentCount"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1308: read the documents the request now holds, after the papers step"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1308: write the count on the request row"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "properties.documentCount"
 ```
 
 Built on 2026-11-30 (Atlas LB-1308), in Create Request (gated) v74 on QA. Before it, the gated run
 added the papers after Create Request had stored a count of nought, so a request with one paper read 0.
+
+#### legal-intake-settings.legal-intake-create-request.r.the-request-keeps-the-templates-its-papers-were-made-from · A template picked on the gated path stays on the request
+**When** the gated submit has added a paper made from one of our templates to a new request, **the system shall** keep that template's key in the request's templates, beside every template the request already held (a draft's own included), **shall** make no second document for it, and **shall** leave the request's templates untouched when no template paper was added and the template itself unchanged.
+
+```rule
+id: legal-intake-settings.legal-intake-create-request.r.the-request-keeps-the-templates-its-papers-were-made-from
+ears: event
+uses: [legal-request.f.template-ids]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-30.a-picked-template-is-kept-on-the-request
+questions: []
+examples: [legal-intake-settings.legal-intake-create-request.x.a-picked-template-stays-on-the-request]
+proofs: [proof.legal-intake-a-picked-template-stays-on-the-request]
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1313 (legal-intake-settings.legal-intake-create-request~legal-request.l.templates): the request keeps the key of each"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1313: keep the templates on the request row"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "properties.templateIds"
+```
+
+The form sends a picked template inside `papers`, not as `templateIds`, so Create Request stored an empty
+list and the gated run added the first draft itself. Built on 2026-11-30 (Atlas LB-1313), Create Request
+(gated) v78 on QA; since v79 (the same day) it starts from the templates Create Request stored, so a
+draft submitted from chat keeps its own, adds the key of each template paper it added, and writes
+`templateIds` only when that added a key; the document count is a write of its own. The keys are not passed into
+Create Request, whose own loop would make a second document for each. A paper that could not be added is
+not kept. The template row is still only read (legal-intake-settings.legal-intake-create-request~legal-request.l.templates).
 
 #### legal-intake-settings.legal-intake-create-request.r.writes-two-lines · Every new request opens its thread with two lines, one from the submitter and one from Clavia
 **When** a request is stored, **the system shall** write two lines on its activity thread: a submitted line recorded as the submitter, naming the files that came with it, and, a second later, a line recorded as Clavia carrying the routing sentence and saying who the request went to or that it went to nobody.
@@ -408,24 +436,33 @@ states: []
 status: decided
 decision: dec.2026-11-30.clavia-opens-every-thread
 questions: []
-examples: [legal-intake-settings.legal-intake-create-request.x.the-thread-opens-with-two-lines]
-proofs: [proof.legal-intake-a-non-legal-admin-raises-a-request-and-it-is-routed]
+examples: [legal-intake-settings.legal-intake-create-request.x.the-thread-opens-with-two-lines, legal-intake-settings.legal-intake-create-request.x.the-submitted-line-names-the-paper]
+proofs: [proof.legal-intake-a-non-legal-admin-raises-a-request-and-it-is-routed, proof.legal-intake-the-submitted-line-names-the-papers]
 sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "ev: 'submit'"
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "ev: 'clavia', rule: ruleLine"
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "at: received + 1000"
-  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "LB-1157: keep Clavia's opening line and give it the routing outcome"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "Map who = [name: 'Clavia', agent: true, onBehalfOf: me]"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1157: keep Clavia's opening line and give it the routing outcome"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "Map who = [name: 'Clavia', agent: true, onBehalfOf: me]"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1207: name the files that came with the request in the submitted line"
 ```
 
 **On the gated path, the one the app calls, three automations make these two lines.** Create Request
 writes both. The gated wrapper keeps the Clavia line and, once Route Request has run, gives it Route
 Request's outcome: its words say who the request went to or that it went to nobody, and its rule is
 the routing sentence
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "LB-1157: Clavia's opening line is kept and carries the routing outcome (the sentence Route Request wrote), never deleted"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1157: Clavia's opening line is kept and carries the routing outcome (the sentence Route Request wrote), never deleted"`).
+The asker's papers reach Create Request after it has written the submitted line, so on its own that line
+named no file. Once the papers step has run, the gated wrapper rewrites the submitted line this run wrote
+from the words Create Request gave it: "submitted the request with" and the files it named, then each paper
+this run added and that line does not already name, a template paper by its template's name (v79); a paper
+that could not be added is not named, and with no paper added the line stays as Create Request wrote it
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1207 (legal-intake-settings.legal-intake-create-request.r.writes-two-lines): the submitted line names the files that came"`).
+Built on 2026-11-30 (Atlas LB-1207), Create Request (gated) v78 on QA,
+decided by engineering (dec.2026-11-30.the-submitted-line-names-the-papers-the-gated-run-added).
 Route Request's own assign line, which the thread does not show, is recorded as Clavia with no user id
 and the person who asked in `onBehalfOf`, on every call and not only an agent's
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "LB-1325: the routing line is always recorded as Clavia, with no user id of its own; the person who asked is kept in onBehalfOf"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "LB-1325: the routing line is always recorded as Clavia, with no user id of its own; the person who asked is kept in onBehalfOf"`).
 Built on 2026-11-30 (Atlas LB-1157, LB-1158, LB-1325), Create Request (gated) v74 and Route Request
 v31 on QA, decided by engineering (dec.2026-11-30.clavia-opens-every-thread). Until then the gated run
 deleted the Clavia line, so a form request opened with the submitted line and a line recorded as the
@@ -433,7 +470,7 @@ person who asked.
 
 **A request legal raises gets this Clavia line too, and the PM's rule says it should not.** The gated
 run writes it as "gave this to <name>, who raised it", with a rule saying no routing rule was run
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "gave this to "`). That breaks
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "gave this to "`). That breaks
 legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing ("no routing line is written to its thread")
 and its proof, proof.legal-intake-a-request-legal-raises-is-not-routed, which wants exactly one line.
 q.legal-intake-settings-create-request-a-legal-raised-request-gets-clavias-opening-line asks the PM.
@@ -472,7 +509,7 @@ person it failed. That is built. Since LB-93 the app calls this automation throu
 of every row that existed before the run, and on a broken run deletes the documents and the thread
 lines that run wrote, deletes the request it made, writes a submitted draft's properties back as they
 were, gives the number back where it safely can, and tells the person nothing was kept
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "The submission failed, so nothing was kept"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "The submission failed, so nothing was kept"`).
 
 **The second answer, of 2026-10-29, asked for a shape, and the code still has the opposite shape.**
 It said no rollback need be built at all, because the request would be written *last* — after the
@@ -506,8 +543,8 @@ sources:
   - pm:answers.md "the matched routing rule's working days are a floor, so a requester may ask for more time than the rule gives and never for less"
   - pm:answers.md "the source records the requester, because they did answer and their date was only overridden by the floor"
   - pm:answers.md "keep the date the requester actually asked for, always, in a field of its own beside the stored one"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "due = Math.max(neededBy, floorMs)"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "due = Math.max(neededBy, existingDue)"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "due = Math.max(neededBy, floorMs)"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "due = Math.max(neededBy, existingDue)"
   - be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json "set.neededBy = fromPhrase ? onWorkingDay(e) : e"
 ```
 
@@ -682,10 +719,10 @@ was a few lines inside the submitting run with no way in of its own, and the tri
 written by nothing — so there was nothing to refuse and nothing to test. LB-113 made routing an
 automation again: `Legal Intake | Route Request` sets the triaged mark and refuses a second run on an
 already-triaged request unless the caller asks for it again on purpose
-(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "triaged is refused unless the caller asks for it again on purpose"`),
+(`be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "triaged is refused unless the caller asks for it again on purpose"`),
 which is the refusal the PM asked for, word for word. The gated wrapper runs it exactly once per
 submission and never passes the ask-again flag
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "again"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "again"`).
 
 **One seam is left and it is harmless today.** `Legal Intake | Create Request` itself never sets the
 mark, so a request submitted by the agent's own tool — which calls this automation directly rather
@@ -806,8 +843,8 @@ the old Legal team (dec.2026-11-19.side-and-level-roles-given-by-six-teams).
 wrapper reads the caller's app roles and counts them as legal when one of them is in the settings row's
 `legalAccess.legalSideRoleIds`, with no team id and no fixed fallback, and a failed read or an empty
 setting counts as not legal
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "List legalSide = idsIn(asMap(value('legal_access')).legalSideRoleIds)"`,
-`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "LB-1154: read the caller's roles in the app (a failed read holds no role)"`;
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "List legalSide = idsIn(asMap(value('legal_access')).legalSideRoleIds)"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "LB-1154: read the caller's roles in the app (a failed read holds no role)"`;
 dec.2026-11-30.legal-on-create-is-the-legal-side-role). Until then it tested the caller's teams for the
 old Legal team, so a first-level lawyer or a legal admin who held the side role got no owner. Create
 Request itself still reads nothing of the kind: the rules read the
@@ -868,11 +905,11 @@ instead with the signed-in person's handle still attached
 (`be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "Map submitter = [userId: channelAsk ? str(p.submitterUserId) : userId, name: str(p.submitterName) ?: userName"`).
 The gate is on the wrapper the app calls: it decides whether the caller may create a request, and
 refuses without creating anything when they may not
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "Resolve the acting member and decide whether they may create a request"`,
-`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "Refuse without creating anything"`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "Resolve the acting member and decide whether they may create a request"`,
+`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "Refuse without creating anything"`).
 It once read the team and resolved a member row; since dec.2026-10-31.intake-people-are-platform-users
 it reads no member row and checks no role, and refuses only a caller who is not signed in
-(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "The caller is the signed-in platform user (dec.2026-10-31): no member record is read and no role is checked; roles come later."`).
+(`be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "The caller is the signed-in platform user (dec.2026-10-31): no member record is read and no role is checked; roles come later."`).
 That is the same gate as the one on legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked
 today, which the answer asked for in shape — gate it like the others — but not in what it tests: any
 signed-in user may file, so a caller who may not touch the request is not refused and
@@ -909,8 +946,8 @@ examples: [legal-intake-settings.legal-intake-create-request.x.a-browser-names-s
 proofs: [proof.legal-intake-a-browser-naming-somebody-else-files-as-the-signed-in-person]
 sources:
   - pm:answers.md "gate it like the others, and refuse a caller who may not touch the request"
-  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "fwd_submitter_name: (channelCall ? text(value('submitter_name')) : name).toString(),"
-  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_74.json "fwd_submitter_email: (channelCall ? text(value('submitter_email')) : email).toString()"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "fwd_submitter_name: (channelCall ? text(value('submitter_name')) : name).toString(),"
+  - be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "fwd_submitter_email: (channelCall ? text(value('submitter_email')) : email).toString()"
 ```
 
 Built on 2026-11-30 (Atlas LB-1140, LB-1141), in Create Request (gated) v74 on QA. Before it, the
@@ -960,9 +997,9 @@ examples: [legal-intake-settings.legal-intake-create-request.x.no-rule-fits]
 proofs: []
 sources:
   - pm:answers.md "routing leaves the status alone"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "properties.assigneeName"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "properties.handling"
-  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_31.json "properties.triaged"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "properties.assigneeName"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "properties.handling"
+  - be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_34.json "properties.triaged"
 ```
 
 Honoured at this end. Route Request's write sets the owner, the handling, the rule's name, the due
@@ -1378,6 +1415,38 @@ proof: proof.legal-intake-the-count-is-the-papers-the-request-holds
 ```
 
 ```example
+id: legal-intake-settings.legal-intake-create-request.x.a-picked-template-stays-on-the-request
+rules: [legal-intake-settings.legal-intake-create-request.r.the-request-keeps-the-templates-its-papers-were-made-from]
+case: outside
+states: []
+given:
+  - Nora, a requester, fills in the form, picks our Mutual NDA template and submits it
+when: the request is stored and the template's first draft is added
+then:
+  - the request's templates hold Mutual NDA's key
+  - the request holds exactly one document, the first draft, and its count reads 1
+  - the Mutual NDA template is unchanged
+  - a request she submits with no template paper keeps the templates it already held, a chat draft's included
+  - read back: the reopened request still holds Mutual NDA's key and one document
+proof: proof.legal-intake-a-picked-template-stays-on-the-request
+```
+
+```example
+id: legal-intake-settings.legal-intake-create-request.x.the-submitted-line-names-the-paper
+rules: [legal-intake-settings.legal-intake-create-request.r.writes-two-lines]
+case: outside
+states: []
+given:
+  - Nora, a requester, fills in the form, picks one file of her own under Their paper and submits it
+when: the request is stored and her paper is added
+then:
+  - the submitted line, recorded as Nora, reads "submitted the request with" and the file's name
+  - a request she submits with no paper keeps the line "submitted the request"
+  - read back: the reopened request's Activity tab shows the submitted line naming the file
+proof: proof.legal-intake-the-submitted-line-names-the-papers
+```
+
+```example
 id: legal-intake-settings.legal-intake-create-request.x.a-browser-names-somebody-else
 rules: [legal-intake-settings.legal-intake-create-request.r.a-browser-call-files-as-the-signed-in-person]
 case: who-may
@@ -1395,7 +1464,7 @@ proof: proof.legal-intake-a-browser-naming-somebody-else-files-as-the-signed-in-
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-intake-settings.legal-intake-create-request~legal-request.l.submitter | legal-request.l.submitter | keep | the platform's own user record is never written: the run takes the signed-in person's handle from the run context and copies it onto the request it makes, and reads no row to do it | n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "Map submitter = [userId: channelAsk ? str(p.submitterUserId) : userId, name: str(p.submitterName) ?: userName" |
-| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | legal-request.l.templates | keep | a template row is read for its key and whether it is offered, its live flag today and its Published status once Templates is built (legal-template.c.is-offered), and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it, from its last published version, is a document of its own | n/a: the template row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "legal_template" |
+| legal-intake-settings.legal-intake-create-request~legal-request.l.templates | legal-request.l.templates | keep | a template row is read for its key and whether it is offered, its live flag today and its Published status once Templates is built (legal-template.c.is-offered), and is never written; ticking it on a request changes nothing about the template itself, and the first draft made from it, from its last published version, is a document of its own; the request keeps the template's key in its templates, also when the template came as a paper on the gated path (legal-intake-settings.legal-intake-create-request.r.the-request-keeps-the-templates-its-papers-were-made-from) | n/a: the template row itself is not touched | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "legal_template" · be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_79.json "properties.templateIds" |
 | legal-intake-settings.legal-intake-create-request~legal-activity.l.request | legal-activity.l.request | keep | the two lines this run opens the thread with are given the id of the request it has just written, and the request row is not read or changed again to attach them | n/a: the request row is not touched by the pointer; what the request itself gets is in writes_fields | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "asMap(a) + [requestId: requestId]" |
 | legal-intake-settings.legal-intake-create-request~legal-activity.l.who | legal-activity.l.who | copy | whoever the run is acting as is copied into each of the two lines rather than pointed at, so the lines read the same for ever afterwards however the platform user behind them changes; the Clavia line carries no handle at all | legal-intake-settings.legal-intake-create-request.r.writes-two-lines | today | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json "acts << [who: submitter, ev: 'submit'" |
 
