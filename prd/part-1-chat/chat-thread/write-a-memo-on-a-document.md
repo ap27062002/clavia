@@ -101,7 +101,7 @@ of this book holds its id.
 | chat-thread.write-a-memo-on-a-document.k.who-may | who-may | q.chat-thread-who-may-run-a-job |
 | chat-thread.write-a-memo-on-a-document.k.time | time | n/a: nothing in the job turns on a date or a timer |
 | chat-thread.write-a-memo-on-a-document.k.empty-input | empty-input | chat-turn.write-a-document.r.a-memo-follows-the-format-it-was-given |
-| chat-thread.write-a-memo-on-a-document.k.deleted-link | deleted-link | q.chat-thread-a-job-input-is-gone |
+| chat-thread.write-a-memo-on-a-document.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.write-a-memo-on-a-document.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
 
 ## 7. Screen text that must match

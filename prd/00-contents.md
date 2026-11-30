@@ -77,7 +77,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Improve a half-written ask into the five-part shape](part-1-chat/chat-thread/improve-an-ask.md) | chat-thread.improve-an-ask | action | draft | 3 | 0 | 0 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 9 | 0 | 0 |
 | [Pull the issues out of a document into a table](part-1-chat/chat-thread/pull-an-issues-list.md) | chat-thread.pull-an-issues-list | action | draft | 2 | 1 | 5 |
-| [Redline a contract against a playbook, and flag what is off-position](part-1-chat/chat-thread/redline-against-a-playbook.md) | chat-thread.redline-against-a-playbook | action | draft | 4 | 0 | 7 |
+| [Redline a contract against a playbook, and flag what is off-position](part-1-chat/chat-thread/redline-against-a-playbook.md) | chat-thread.redline-against-a-playbook | action | draft | 5 | 0 | 7 |
 | [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 1 | 0 |
 | [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 7 | 0 | 0 |
 | [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | removed | 2 | 0 | 0 |
@@ -1125,6 +1125,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A delete that finds the chat already gone says so, reads the lists again and leaves it](decisions/dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so.md) | dec.2026-11-30.a-delete-that-finds-the-chat-gone-says-so | decision | agreed | 0 | 0 | 0 |
 | [A deleted review table takes everything that is its own with it, at once and for good](decisions/dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once.md) | dec.2026-11-30.a-deleted-table-takes-all-its-own-at-once | decision | agreed | 0 | 0 | 0 |
 | [A deleted table's chat stays with everyone who could read it at the delete](decisions/dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it.md) | dec.2026-11-30.a-deleted-tables-chat-stays-with-everyone-who-had-it | decision | agreed | 0 | 0 | 0 |
+| [A job whose input is gone says which one and runs nothing until another is picked](decisions/dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs.md) | dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs | decision | agreed | 0 | 0 | 0 |
 | [A Repository document deleted or erased leaves its review-table rows, marked No longer in the Repository](decisions/dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked.md) | dec.2026-11-30.a-gone-repository-document-leaves-its-row-marked | decision | agreed | 0 | 0 | 0 |
 | [A mention added by editing a comment is treated as a new comment's mention](decisions/dec.2026-11-30.a-mention-added-by-an-edit-is-a-new-mention.md) | dec.2026-11-30.a-mention-added-by-an-edit-is-a-new-mention | decision | agreed | 0 | 0 | 0 |
 | [A mention notice names who, the document, the column and the table, never the comment's words](decisions/dec.2026-11-30.a-mention-notice-holds-no-comment-words.md) | dec.2026-11-30.a-mention-notice-holds-no-comment-words | decision | agreed | 0 | 0 | 0 |

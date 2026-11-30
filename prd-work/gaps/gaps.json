@@ -3617,6 +3617,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs.lb-1187",
+   "kind": "rule-differs",
+   "book_id": "chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs",
+   "part": "part-1-chat",
+   "target_says": "A redline whose playbook is gone says so and runs nothing until another is picked: If the playbook named for a redline is deleted, or is not the person's to open, before Send, then the system shall say in the reply which input is gone or is not theirs to open, and shall run nothing until the person picks another playbook.",
+   "code_does": "nothing runs this job, so a redline sent with a playbook that was put away says nothing about it and no reply names the input that is gone (Atlas LB-1187)",
+   "source": "be:entities/ai_agent/clavia_agent_2919.json \"judging it against a playbook, the law\"",
+   "severity": "normal",
+   "slice": "slice.lb-1187-a-gone-job-input-is-named",
+   "feature": "feat.chat-flows.scope.job-playbook-redline",
+   "level": "",
+   "status": "dropped",
+   "reason": "the book was silent, not the code: the Redline job is ours: no-code-yet (nothing runs it), and the case it names was an open question (q.chat-thread-a-job-input-is-gone) that the book had never answered. Engineering decided on 2026-11-30 (Harshal Kotti) that the reply says which input is gone or is not theirs to open and runs nothing until the person picks another: the book gains that rule, its example and its proof row through chg.2026-11-30.lb-1187-a-gone-job-input-is-named and dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, and no code changes because there is none to change (Atlas LB-1187). Was: rule-differs on a rule the book had not written",
+   "found_by": "build-loop LB-1187",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:chat-thread.rename.r.sets-the-name.lb-1192",
    "kind": "rule-differs",
    "book_id": "chat-thread.rename.r.sets-the-name",

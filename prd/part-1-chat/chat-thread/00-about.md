@@ -1806,9 +1806,9 @@ recommended: the reply says which input is gone or is not theirs to open, and ru
 default_if_no_answer: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another
 door: two-way
 level: edge
-who: the PM, Apoorva Ankit
-status: open
-answer: none
+who: [engineering]
+status: answered
+answer: the recommended option, decided by engineering (Harshal Kotti) on 2026-11-30: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another. Atlas LB-1187, where a redline against a put-away playbook did not say it was gone. Carried by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs
 ```
 
 ```question

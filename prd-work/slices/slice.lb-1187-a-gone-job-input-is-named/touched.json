@@ -1,0 +1,182 @@
+{
+ "slice": "slice.lb-1187-a-gone-job-input-is-named",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-30T15:01:36Z",
+ "seeds": [
+  "chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs"
+   ]
+  },
+  {
+   "id": "chat-thread.redline-against-a-playbook",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/redline-against-a-playbook.md",
+   "why": [
+    "action of chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs"
+   ]
+  },
+  {
+   "id": "chat-thread.redline-against-a-playbook.k.deleted-link",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/redline-against-a-playbook.md",
+   "why": [
+    "names chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs"
+   ]
+  },
+  {
+   "id": "chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/redline-against-a-playbook.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.redline-against-a-playbook.x.the-playbook-was-put-away-before-send",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/redline-against-a-playbook.md",
+   "why": [
+    "named by chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs"
+   ]
+  },
+  {
+   "id": "dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs.md",
+   "why": [
+    "named by chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs"
+   ]
+  },
+  {
+   "id": "proof.a-redline-whose-playbook-was-put-away-before-send-says-so-and-runs-nothing",
+   "kind": "proof",
+   "page": "proofs.md",
+   "why": [
+    "named by chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_template_12.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 64,
+   "highest": 64
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 60,
+   "highest": 60
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_49.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 49,
+   "highest": 49
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 36,
+   "highest": 36
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "pm:engineering-2026-11-30-lb-1187.md",
+   "why": [
+    "source of chat-thread.redline-against-a-playbook.r.a-gone-input-is-named-and-nothing-runs"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

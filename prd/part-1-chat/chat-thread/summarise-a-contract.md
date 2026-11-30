@@ -158,7 +158,7 @@ of this book holds its id.
 | chat-thread.summarise-a-contract.k.who-may | who-may | q.chat-thread-who-may-run-a-job |
 | chat-thread.summarise-a-contract.k.time | time | n/a: nothing in the job turns on a date or a timer; the dates it writes are the contract's own |
 | chat-thread.summarise-a-contract.k.empty-input | empty-input | canvas.open-an-output-from-its-card.x.no-card-for-a-doc-that-was-never-made |
-| chat-thread.summarise-a-contract.k.deleted-link | deleted-link | q.chat-thread-a-job-input-is-gone |
+| chat-thread.summarise-a-contract.k.deleted-link | deleted-link | n/a: settled by dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs, which answered q.chat-thread-a-job-input-is-gone: the reply says which input is gone or is not theirs to open, and runs nothing until the person picks another |
 | chat-thread.summarise-a-contract.k.read-cap | read-cap | n/a: it reads one contract, the one sent with the message, and never a list |
 | chat-thread.summarise-a-contract.k.server-check | server-check | q.chat-thread-a-job-checks-who-may-on-the-server |
 | chat-thread.summarise-a-contract.k.input-while-busy | input-while-busy | chat-thread.ask.r.one-typed-message-at-a-time |
