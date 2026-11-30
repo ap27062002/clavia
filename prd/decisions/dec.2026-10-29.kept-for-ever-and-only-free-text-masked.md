@@ -18,7 +18,7 @@ status: agreed
 > reversal: the run that changes one field of a request called `Legal Intake | Mask at completion` when
 > the call was the one that moved the request into Done, up to version 5. LB-95 then took the call out
 > (PR #121), so neither run that can finish a request masks anything now
-> (be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_51.json "No longer returned: nothing is masked at completion"),
+> (be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "No longer returned: nothing is masked at completion"),
 > the app reads no masked count, and since 2026-10-31 those are the files on main. That
 > never revived this half of the page: the PM reversed masking on 2026-10-29, on their own ground and not in
 > answer to any code, and the code now does what the decision says.

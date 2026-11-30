@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**755 confirmed, 0 still to check, 584 dropped.**
+**756 confirmed, 0 still to check, 584 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 1 |
 | privacy | 12 |
 | part-way | 2 |
-| normal | 740 |
+| normal | 741 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 384 |
+| rule-differs | 385 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -123,6 +123,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1045-signed-card-middle | 1 |
 | slice.lb-1047-signed-card-filing-line | 1 |
 | slice.lb-1151-a-gone-playbook-keeps-its-way-back | 1 |
+| slice.lb-1160-refused-move-answers-a-reader | 1 |
 | slice.lb-1173-chat-dock-refuses-a-send-while-a-reply-runs | 2 |
 | slice.lb-1189-chat-delete-already-gone | 1 |
 | slice.lb-1192-saving-an-unchanged-name-writes-nothing | 1 |
@@ -481,7 +482,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 96 |
 | part-2-playbooks | 100 |
 | part-3-templates | 154 |
-| part-4-requests | 216 |
+| part-4-requests | 217 |
 | part-6-vault | 101 |
 | part-9-settings | 33 |
 | screens | 54 |
@@ -517,7 +518,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (740)
+## Confirmed: normal (741)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -922,6 +923,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | rule-differs | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen text: "Or reply to the <channel>; it lands here too.". Real effect: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | the requester view tells the person asked that a reply on the channel they first used lands on the request. Nothing in the app reads or watches a channel for replies, so such a reply is lost and legal never sees it. | fe:clavia/intake/RequesterPortal.tsx "Or reply to the {via}; it lands here too." | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-add-note.t.sent-to-the-assignee | rule-differs | legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen text: "Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ")". Real effect: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | after the requester answers, the toast says Sent to <first name of whoever has the request>, or Sent to legal. The run only writes a reply line on the request. No message goes to that person and nobody is told. | fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ${assignee ? assignee.split" | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-change-deal-team.t.remove | rule-differs | legal-activity.legal-intake-change-deal-team.t.remove | screen text: "Remove, inside the ⋯ (More for <name>)". Real effect: on a deal-team row the person's entry is taken off, and if they had the request it is unassigned too, which the item does not say. On the row of the person who has the request the same item unassigns them through legal-activity.legal-intake-update-field instead, for a legal admin only, which since 2026-11-23 is the wrong gate at both ends; anyone else sees it greyed with the tooltip Only a legal admin can assign a request., which names the wrong action and, under dec.2026-11-23.who-changes-the-deal-team-and-what-a-removal-takes-away, the wrong person — removing is the assignee's, or a legal requester's, and an admin who is neither does not remove. The words and the gate both have to be rewritten (f.2026-11-23-remove-tooltip-names-the-wrong-gate); On the row of the person who asked it is shown and cannot be picked | On the assignee's row the Remove item is gated by canAssign (a legal admin) and unassigns through Update Field (assign(r, null)), not the deal-team remove; anyone else sees it greyed with the tooltip Only a legal admin can assign a request. So the assignee who is not an admin cannot take themselves off, a legal admin who is neither assignee nor legal requester can, and the item's word Remove does not say it unassigns. | fe:clavia/intake/RequestPage.tsx "Only a legal admin can assign a request." | slice.legal-activity-legal-intake-change-deal-team |
+| rule-differs:legal-activity.legal-intake-update-field.r.a-refused-change-writes-nothing-and-still-answers-with-the-request.lb-1160 | rule-differs | legal-activity.legal-intake-update-field.r.a-refused-change-writes-nothing-and-still-answers-with-the-request | A refused change writes nothing, and the run still answers with the request as it stands: If the run gathers any fault at all, or refuses the caller because they may not make this change, then the system shall write neither the change nor the activity line, shall not touch the last-activity moment, and shall still answer with the request as it stands beside the faults, so a caller that is refused gets the record back rather than nothing; where the caller is refused because they may not make this change, the system shall answer with the request only when the caller may read it under legal-request.r.who-may-read-a-request and legal-request.r.roles-widen-who-may-read (an Admin, for a request that is not deleted; its requester; and, once it is submitted, the person it is assigned to or somebody on its deal team), without its portal token, and shall answer anybody else with the faults alone, so they learn nothing of the request. | the who-may refusal of Legal Intake \| Update Field answers only its sentence and ok false, with no request, so a refused status move answers with no request while the two later refusals answer with it (Atlas LB-1160) | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json "Only the assignee or a legal admin can change the status, so nothing was changed." | slice.lb-1160-refused-move-answers-a-reader |
 | rule-differs:legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line.field-date-drops-year | rule-differs | legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line | the line says what changed in the words that change has | a field set to a date is stored as "changed Due to 2027-11-07"; the Activity tab reads the date with fmtDay, which says day and month only, so a date in another year reads "7 Nov" with its year lost (similar miss of LB-630, sm.05) | fe:clavia/intake/activityLine.ts "if (set) w = set[1] + fmtDay(" | slice.activity-field-date-keeps-year |
 | rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed | rule-differs | legal-activity.legal-intake-update-field.t.row-mark-completed | screen text: "Mark as Completed". Real effect: the request is stored as done, which the screens show as Done; while fewer of its documents are signed than are out to be signed the run refuses, and the screen offers no way to pass the force the refusal asks for. The thread records answered, sent or signed depending on the request's ladder, and never the word completed | Mark as Completed moves the request to done, which every menu and toast names Signed (REQUEST_STATUS_LABEL.done), also on an advice ask or a notice. On a request with documents not yet signed the run refuses with its own words, pass force=true to mark it signed, and the screen shows those words with no way to pass force. | fe:clavia/intake/IntakeListScreen.tsx "label: 'Mark as Completed', icon: 'use'" | slice.legal-activity-legal-intake-update-field |
 | rule-differs:legal-comment.r.phase-1-comments-are-read-only.writes-offered | rule-differs | legal-comment.r.phase-1-comments-are-read-only | in Phase 1 a thread is read only everywhere it shows, with replies nested, mentions as names and the filters working, and the Comments tab reads statuses again once a minute while on screen | the Comments tab and the requester view offered reply, resolve, reopen, edit, delete and reassign, and the comments were read again only on focus or while a Word session was open | fe:clavia/intake/commentWriting.ts "if (!writing) return { canReply: false, canChangeStatus: false }" | slice.phase-1-side-pane-off-comments-read-only |

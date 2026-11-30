@@ -1,0 +1,15 @@
+{
+  "slice": "slice.lb-1160-refused-move-answers-a-reader",
+  "decision": "full",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "changes an automation with 2 or more callers: {'Legal Intake | Update Field': 22}",
+    "chg.md hits door word(s): [('permissions', 'who may')]",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:legal-activity.legal-intake-update-field.r.a-refused-change-writes-nothing-and-still-answers-with-the-request.lb-1160"
+  ],
+  "gap_row_count": 1
+}

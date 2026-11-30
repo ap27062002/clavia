@@ -3,188 +3,15 @@
   "key": "WORKFLOW_DEFINITION:6af873796201ab116dd82039",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6af873796201ab116dd82039",
-  "version": 6,
-  "cachedAt": "2026-11-23T16:45:44.439Z",
-  "source": "solution-refresh",
+  "version": 12,
+  "cachedAt": "2026-11-30T17:19:49.000Z",
+  "source": "qa-save-lb-1160",
   "ref": {
     "id": "6af873796201ab116dd82039",
     "type": "WORKFLOW_DEFINITION",
     "state": "COMPLETED"
   },
   "entity": {
-    "appsUsed": [],
-    "createdTime": 1794667385418,
-    "deleted": false,
-    "description": "Temporary QA-only helper for LB-506 (Vinay approved): reads (find), clears (clear) or sets back (restore) the standard flag on Word Comments, List Comments (gated), Get Request and (LB-612) Change Deal Team only. Not deployed.",
-    "edges": [
-      {
-        "fromNodeId": "n_qvux2",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_xxjqg",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_xxjqg",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_itdoc",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_xxjqg",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3uwai",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_itdoc",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_p1thh",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_itdoc",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_pz934",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_p1thh",
-        "name": "success",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_wf37i",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_p1thh",
-        "name": "error",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_rmtyy",
-        "type": "error"
-      },
-      {
-        "fromNodeId": "n_wf37i",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3uwai",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_rmtyy",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3uwai",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_pz934",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_kxb8a",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_pz934",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_k7se0",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_kxb8a",
-        "name": "success",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_xf72t",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_kxb8a",
-        "name": "error",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_iq6t9",
-        "type": "error"
-      },
-      {
-        "fromNodeId": "n_xf72t",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3uwai",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_iq6t9",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3uwai",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_k7se0",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_0o4rq",
-        "type": "if"
-      },
-      {
-        "fromNodeId": "n_k7se0",
-        "name": "no",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3uwai",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_0o4rq",
-        "name": "success",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_m5spe",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_0o4rq",
-        "name": "error",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_tacvk",
-        "type": "error"
-      },
-      {
-        "fromNodeId": "n_m5spe",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3uwai",
-        "type": "next"
-      },
-      {
-        "fromNodeId": "n_tacvk",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_3uwai",
-        "type": "next"
-      }
-    ],
-    "id": "6af873796201ab116dd82039",
-    "lastModifiedBy": 201467,
-    "lastPlatformUpdateBy": 201467,
-    "lastPlatformUpdateOn": 1794987023257,
-    "lcName": "lb-506 qa standard flag (claude, temp, delete me)",
-    "modifiedTime": 1794987023257,
     "name": "LB-506 QA standard flag (Claude, temp, delete me)",
     "nodes": [
       {
@@ -240,10 +67,10 @@
         "skip": false,
         "subTitle": "Callable",
         "title": "Trigger from automation",
+        "type": "START",
         "trigger": {
           "type": "CALLABLE"
-        },
-        "type": "START"
+        }
       },
       {
         "context": {
@@ -258,6 +85,7 @@
         "id": "n_xxjqg",
         "index": 2,
         "inputs": {
+          "operator": "OR",
           "filters": [
             {
               "property": "{{ n_qvux2.outputs.workflow_id }}",
@@ -292,6 +120,13 @@
               "filter": {
                 "operator": "EQUAL",
                 "value": "6ae307518ca2527ac1dab5bb"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae3110f56c6807dc1e6dbdf"
               }
             },
             {
@@ -391,9 +226,57 @@
                 "operator": "EQUAL",
                 "value": "6ae182ccf0959a6e5a711f6f"
               }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6aff2881265d1d43be5f8aa9"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6b016e524116f0432c093de3"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae7293a2d67f044dba61625"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6add049ef14ba609d4f9200e"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adf4d01dc9159704c386e3d"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6ae5fdc8bd879d1920878b09"
+              }
+            },
+            {
+              "property": "{{ n_qvux2.outputs.workflow_id }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "6adca4097922217b4163b717"
+              }
             }
-          ],
-          "operator": "OR"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -401,7 +284,7 @@
           "stepError": "STOP"
         },
         "skip": false,
-        "subTitle": "Only the three LB-506 automations, (LB-612) Change Deal Team (LB-867) Create Request (gated) (LB-871) the 8 Legal Repository automations and (link-grant fix) Legal Playbook | Comments and LB | playbook.edit may be touched",
+        "subTitle": "Only the three LB-506 automations, (LB-612) Change Deal Team (LB-867) Create Request (gated) (LB-871) the 8 Legal Repository automations (link-grant fix) Legal Playbook | Comments and LB | playbook.edit, and (LB-1028) Legal Intake | Channel Sender and Legal Intake | Take Channel Reply, and (LB-1291) Legal Intake | List Activity (gated), and (LB-1160) Legal Intake | Update Field may be touched",
         "title": "Condition",
         "type": "IF_ELSE"
       },
@@ -418,6 +301,7 @@
         "id": "n_itdoc",
         "index": 3,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_qvux2.outputs.action }}",
@@ -426,8 +310,7 @@
                 "value": "find"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -504,9 +387,9 @@
           "certificateType": "CERT_STRING"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "MANUAL"
+          "stepError": "MANUAL",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Read the WorkflowDefinition document without changing it",
@@ -586,6 +469,7 @@
         "id": "n_pz934",
         "index": 7,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_qvux2.outputs.action }}",
@@ -594,8 +478,7 @@
                 "value": "clear"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -680,9 +563,9 @@
           "certificateType": "CERT_STRING"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "MANUAL"
+          "stepError": "MANUAL",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Set standard=false on the workflow definition",
@@ -762,6 +645,7 @@
         "id": "n_k7se0",
         "index": 11,
         "inputs": {
+          "operator": "AND",
           "filters": [
             {
               "property": "{{ n_qvux2.outputs.action }}",
@@ -770,8 +654,7 @@
                 "value": "restore"
               }
             }
-          ],
-          "operator": "AND"
+          ]
         },
         "options": {
           "disableLogging": false,
@@ -856,9 +739,9 @@
           "certificateType": "CERT_STRING"
         },
         "options": {
-          "disableLogging": false,
           "enabledForReExecution": false,
-          "stepError": "MANUAL"
+          "stepError": "MANUAL",
+          "disableLogging": false
         },
         "skip": false,
         "subTitle": "Set standard=true back on the workflow definition",
@@ -956,7 +839,170 @@
         "type": "STOP"
       }
     ],
-    "ownerUserId": 195435,
+    "edges": [
+      {
+        "fromNodeId": "n_qvux2",
+        "toNodeId": "n_xxjqg",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_xxjqg",
+        "toNodeId": "n_itdoc",
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
+      },
+      {
+        "fromNodeId": "n_xxjqg",
+        "toNodeId": "n_3uwai",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "no"
+      },
+      {
+        "fromNodeId": "n_itdoc",
+        "toNodeId": "n_p1thh",
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
+      },
+      {
+        "fromNodeId": "n_itdoc",
+        "toNodeId": "n_pz934",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "no"
+      },
+      {
+        "fromNodeId": "n_p1thh",
+        "toNodeId": "n_wf37i",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "success"
+      },
+      {
+        "fromNodeId": "n_p1thh",
+        "toNodeId": "n_rmtyy",
+        "priority": 0,
+        "skip": false,
+        "type": "error",
+        "name": "error"
+      },
+      {
+        "fromNodeId": "n_wf37i",
+        "toNodeId": "n_3uwai",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_rmtyy",
+        "toNodeId": "n_3uwai",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_pz934",
+        "toNodeId": "n_kxb8a",
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
+      },
+      {
+        "fromNodeId": "n_pz934",
+        "toNodeId": "n_k7se0",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "no"
+      },
+      {
+        "fromNodeId": "n_kxb8a",
+        "toNodeId": "n_xf72t",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "success"
+      },
+      {
+        "fromNodeId": "n_kxb8a",
+        "toNodeId": "n_iq6t9",
+        "priority": 0,
+        "skip": false,
+        "type": "error",
+        "name": "error"
+      },
+      {
+        "fromNodeId": "n_xf72t",
+        "toNodeId": "n_3uwai",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iq6t9",
+        "toNodeId": "n_3uwai",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_k7se0",
+        "toNodeId": "n_0o4rq",
+        "priority": 0,
+        "skip": false,
+        "type": "if",
+        "name": "yes"
+      },
+      {
+        "fromNodeId": "n_k7se0",
+        "toNodeId": "n_3uwai",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "no"
+      },
+      {
+        "fromNodeId": "n_0o4rq",
+        "toNodeId": "n_m5spe",
+        "priority": 0,
+        "skip": false,
+        "type": "next",
+        "name": "success"
+      },
+      {
+        "fromNodeId": "n_0o4rq",
+        "toNodeId": "n_tacvk",
+        "priority": 0,
+        "skip": false,
+        "type": "error",
+        "name": "error"
+      },
+      {
+        "fromNodeId": "n_m5spe",
+        "toNodeId": "n_3uwai",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tacvk",
+        "toNodeId": "n_3uwai",
+        "priority": 0,
+        "skip": false,
+        "type": "next"
+      }
+    ],
+    "description": "Temporary QA-only helper for LB-506 (Vinay approved): reads (find), clears (clear) or sets back (restore) the standard flag on Word Comments, List Comments (gated), Get Request and (LB-612) Change Deal Team only. Not deployed.",
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -966,12 +1012,22 @@
         "tierName": "global"
       }
     },
+    "appsUsed": [],
+    "createdTime": 1794667385418,
+    "deleted": false,
+    "id": "6af873796201ab116dd82039",
+    "lastModifiedBy": 19752,
+    "lastPlatformUpdateBy": 19752,
+    "lastPlatformUpdateOn": 1795986016670,
+    "lcName": "lb-506 qa standard flag (claude, temp, delete me)",
+    "modifiedTime": 1795986016670,
+    "ownerUserId": 195435,
     "standard": false,
     "tags": [
       "AI Generated",
       "UnifyApps Headless"
     ],
-    "version": 6,
+    "version": 12,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

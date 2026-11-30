@@ -13929,6 +13929,24 @@
    ]
   },
   {
+   "id": "rule-differs:legal-activity.legal-intake-update-field.r.a-refused-change-writes-nothing-and-still-answers-with-the-request.lb-1160",
+   "kind": "rule-differs",
+   "book_id": "legal-activity.legal-intake-update-field.r.a-refused-change-writes-nothing-and-still-answers-with-the-request",
+   "part": "part-4-requests",
+   "target_says": "A refused change writes nothing, and the run still answers with the request as it stands: If the run gathers any fault at all, or refuses the caller because they may not make this change, then the system shall write neither the change nor the activity line, shall not touch the last-activity moment, and shall still answer with the request as it stands beside the faults, so a caller that is refused gets the record back rather than nothing; where the caller is refused because they may not make this change, the system shall answer with the request only when the caller may read it under legal-request.r.who-may-read-a-request and legal-request.r.roles-widen-who-may-read (an Admin, for a request that is not deleted; its requester; and, once it is submitted, the person it is assigned to or somebody on its deal team), without its portal token, and shall answer anybody else with the faults alone, so they learn nothing of the request.",
+   "code_does": "the who-may refusal of Legal Intake | Update Field answers only its sentence and ok false, with no request, so a refused status move answers with no request while the two later refusals answer with it (Atlas LB-1160)",
+   "source": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_56.json \"Only the assignee or a legal admin can change the status, so nothing was changed.\"",
+   "severity": "normal",
+   "slice": "slice.lb-1160-refused-move-answers-a-reader",
+   "feature": "feat.intake-work.scope.status",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1160: read on origin/main b1a7ba11a; a code error found by the build loop from the ticket. Severity normal.",
+   "found_by": "build-loop LB-1160",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line.field-date-drops-year",
    "kind": "rule-differs",
    "book_id": "legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line",
