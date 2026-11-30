@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**738 confirmed, 0 still to check, 569 dropped.**
+**738 confirmed, 0 still to check, 571 dropped.**
 
 ## Counts
 
@@ -1234,7 +1234,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:screen-request-page-tab-comments-the | rule-differs | screen.request-page.tab-comments | The document switcher's list opens below its button, or above it when it does not fit below and there is more room above; it never runs past the edge of the window, and past 320 pixels, or past the room it has, it scrolls inside itself | On origin/main PopMenu flips the list above its button whenever it does not fit below (const flip = innerHeight - r.bottom < m.offsetHeight + 16), whatever the room above, and sets its top to r.top - m.offsetHeight - 6 with no height cap; the .menu style has no max-height and the cmtdoc PopMenu passes none, so a request with many documents pushes the list off the top of the window. | fe:clavia/chat/PopMenu.tsx "const r = anchor.getBoundingClientRect()" | slice.lb-920-chat-boxes-grow |
 | seed:f-2026-11-21-a-deleted | rule-differs | legal-document.delete.k.changed-while-open | n/a: the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab | After Legal Document \| Change answers ok, doDeleteDoc only marks the documents read stale (refresh, a React Query invalidate of the gated Legal Intake \| List Documents read); nothing takes the deleted document out of what the tab shows. The tab draws only the rows of that re-read, so a re-read that still returns the row (as QA saw in R-20) keeps it on screen, and a re-read that fails keeps the old rows, the deleted one included, under an error line (docsView: rows?.length gives kind list with a reason). | fe:clavia/intake/RequestPage.tsx "refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalComment, ENTITY.legalRequest)" | slice.legal-document-delete |
 
-## Dropped (569)
+## Dropped (571)
 
 | id | reason |
 |---|---|
@@ -1356,6 +1356,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:chat-turn.f.text.reply-rating-dialog | fixed: LB-911 (fccefaf4, 10774e8b): the rating dialog's fields get their border back and the reason list opens under its field, at fe:clavia/clavia.css ".cv-copilot .MuiModalDialog-root .MuiAutocomplete-root {" (rechecked 2026-11-19); book rows for rating a reply are still owed (book work) |
 | rule-differs:screen.document-editor.how-records-open | same as missing-action:canvas.open-an-output-from-its-card: the document editor is not drawn at all, and the rule each-card-reopens-its-own-output belongs to that action |
 | rule-differs:screen.document-editor.where-actions-sit | same as missing-action:canvas.settle-a-change and the other missing-action rows of this list: the document editor is not drawn at all, so each control is missing with its own action, not misplaced |
+| rule-differs:screen.forgot-password.resend.lb-1251 | the book was silent, not the code: the Check your email card has drawn the Resend email button since before Atlas LB-779 and no row named it, so the screen's own words left it as plain text. Engineering decided on 2026-11-30 (Harshal Kotti) to keep the control and give it the row it was owed: the book gains screen.forgot-password.resend through chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row and dec.2026-11-30.the-check-your-email-card-names-its-resend-control, and app/ keeps doing what it already did (Atlas LB-1251). Was: rule-differs on a control the book had no row for |
+| rule-differs:screen.forgot-password.send.lb-1251 | the book was silent, not the code: the Send Reset Link row listed the Check your email card's Haven’t received the email? line as plain words, which left the Resend email control drawn beside it unnamed. Engineering decided on 2026-11-30 (Harshal Kotti) to keep the control and name it: the row now points at screen.forgot-password.resend, through chg.2026-11-30.lb-1251-the-resend-email-control-gets-a-row and dec.2026-11-30.the-check-your-email-card-names-its-resend-control, and app/ keeps doing what it already did (Atlas LB-1251). Was: rule-differs on the card's words naming no control |
 | rule-differs:screen.rail.collapse.folds-beside-a-playbook | fixed: LB-576 (20722842, 2026-11-11): the rail folds while a playbook is docked beside its chat and unfolds on leaving, at fe:clavia/chat/ThreadScreen.tsx "useFoldedRail(useArtifactStore((s) => playbookDockedBeside(s.open, pbId)))" (rechecked 2026-11-19) |
 | rule-differs:obj-lb-playbook.r.an-admin-reads-drafts-too | fixed: LB-766 adds the Admin case to canSee (a 4th `admin` argument) and to the title menu's Archive/Restore, called from the Playbooks list and the playbook page with isLegalAdmin(me); PR fix/lb-766-admin-sees-all (2026-11-15) |
 | missing-action:obj-lb-playbook.set-audience | fixed: LB-765 (2026-11-15) |
