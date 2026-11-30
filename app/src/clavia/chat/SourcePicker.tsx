@@ -5,7 +5,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
 import { kindName, listRows, sourceConfirmLabel, sourceList, useTagSources, type SourceTab, type TagItem } from '@/clavia/chat/tagSources'
-import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
+import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { RingNote } from '@/clavia/shared/Ring'
 
 import './source-picker.css'
@@ -36,16 +36,48 @@ export function TagKindIcon({ kind, className }: { kind: TagItem['kind']; classN
   )
 }
 
+/** The Add context window's own marks, as the chat input prototype draws them
+ * (prototype/chat-input-v1, LB-1562): a playbook is a bound book, a template a page with blanks,
+ * a review table a page with a grid, an artifact the document tile. People and the web keep the
+ * line marks they wear in the @ menu. */
+const PICK_ICON: Partial<Record<TagItem['kind'], { box: string; svg: string }>> = {
+  playbook: {
+    box: '0 0 24 24',
+    svg: '<defs><linearGradient id="srcp-skB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c8a9e"/><stop offset="1" stop-color="#5d6b80"/></linearGradient></defs><path d="M6.6 4.2h12.6a1 1 0 0 1 1 1v15.3a1 1 0 0 1-1 1H6.6Z" fill="#f6f5f1" stroke="rgba(24,24,24,.3)" stroke-width=".8"/><path d="M19 6v13.8M17.9 6v13.8" stroke="#dcdad4" stroke-width=".6"/><rect x="3.8" y="2.6" width="14.4" height="17.6" rx="1.4" fill="url(#srcp-skB)" stroke="rgba(24,24,24,.38)" stroke-width=".8"/><path d="M6.4 2.9v17" stroke="rgba(0,0,0,.18)" stroke-width="1"/><path d="M7 2.9v17" stroke="rgba(255,255,255,.18)" stroke-width=".6"/><rect x="9" y="6.6" width="6.6" height="3" rx=".6" fill="#fff" opacity=".93"/><path d="M14 20v2.6l1-.8 1 .8V20" fill="#c9a463" stroke="rgba(24,24,24,.25)" stroke-width=".4"/>',
+  },
+  template: {
+    box: '0 0 24 24',
+    svg: '<defs><linearGradient id="srcp-skP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f1f1ef"/></linearGradient><linearGradient id="srcp-skF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset="1" stop-color="#dcdcd8"/></linearGradient></defs><path d="M6 2.5h8.2l4.3 4.3v13.7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z" fill="url(#srcp-skP)" stroke="rgba(24,24,24,.3)" stroke-width=".8"/><path d="M14.2 2.6v3.4c0 .5.4.8.8.8h3.4" fill="url(#srcp-skF)" stroke="rgba(24,24,24,.24)" stroke-width=".8" stroke-linejoin="round"/><path d="M7.8 8.2h4.6" stroke="#8c8c8c" stroke-width="1.3" stroke-linecap="round"/><rect x="7.6" y="10.9" width="8.8" height="2.9" rx=".8" fill="#fbf7ee" stroke="#c9a463" stroke-width=".75" stroke-dasharray="1.3 .9"/><rect x="7.6" y="15.6" width="5.6" height="2.9" rx=".8" fill="#fbf7ee" stroke="#c9a463" stroke-width=".75" stroke-dasharray="1.3 .9"/>',
+  },
+  'review-table': {
+    box: '0 0 24 24',
+    svg: '<defs><linearGradient id="srcp-rtP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f1f1ef"/></linearGradient><linearGradient id="srcp-rtF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset="1" stop-color="#dcdcd8"/></linearGradient></defs><path d="M6 2.5h8.2l4.3 4.3v13.7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z" fill="url(#srcp-rtP)" stroke="rgba(24,24,24,.3)" stroke-width=".8"/><path d="M14.2 2.6v3.4c0 .5.4.8.8.8h3.4" fill="url(#srcp-rtF)" stroke="rgba(24,24,24,.24)" stroke-width=".8" stroke-linejoin="round"/><rect x="7.4" y="10" width="9.2" height="8.6" rx=".8" fill="#fff" stroke="#b9b9b9" stroke-width=".8"/><path d="M7.4 12.9h9.2M7.4 15.8h9.2M10.6 10v8.6" stroke="#b9b9b9" stroke-width=".8"/><path d="M7.8 7.8h4" stroke="#8c8c8c" stroke-width="1.3" stroke-linecap="round"/>',
+  },
+  artifact: {
+    box: '0 0 52 52',
+    svg: '<defs><radialGradient id="srcp-arA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(4 -7) scale(62)"><stop stop-color="#5E58F2"/><stop offset="1" stop-color="#2A2390"/></radialGradient><linearGradient id="srcp-arB" x1="50" y1="1" x2="33" y2="16" gradientUnits="userSpaceOnUse"><stop stop-color="#F1F0FF"/><stop offset="1" stop-color="#C9C5FA"/></linearGradient></defs><path d="M0 5.909C0 2.646 2.918 0 6.518 0H31.496L51.236 17.035C51.725 17.478 52 18.079 52 18.706V46.091C52 49.354 49.082 52 45.482 52H6.518C2.918 52 0 49.354 0 46.091V5.909Z" fill="url(#srcp-arA)"/><path d="M31.49 12.64V.01L50.77 16.68H35.94C33.48 16.68 31.49 14.87 31.49 12.64Z" fill="url(#srcp-arB)"/><path d="M17 13a.75.75 0 0 1 .75.75v.57a.75.75 0 0 1-1.48.18h-1.52V27h1.5a.75.75 0 0 1 1.5.05v.7a.75.75 0 0 1-.75.75h-6a.75.75 0 0 1-.75-.75v-.7a.75.75 0 0 1 1.5-.05h1.5V14.5h-1.52a.75.75 0 0 1-1.48-.18v-.57A.75.75 0 0 1 11 13h6Z" fill="#E6E4FF"/><path d="M40 29.82H11c-1.1 0-2 1.19-2 2.67V38h33v-5.51c0-1.48-.9-2.67-2-2.67Z" fill="#5B51F5"/><path d="M40 46.18H11c-1.1 0-2-1.2-2-2.67V38h33v5.51c0 1.47-.9 2.67-2 2.67Z" fill="#9D97F7"/>',
+  },
+}
+
+/** A row's mark in the Add context window. */
+function PickIcon({ kind }: { kind: TagItem['kind'] }) {
+  // each mark gets its own gradient ids, so a list of twenty playbooks holds no id twice
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const own = PICK_ICON[kind]
+  if (!own) return <TagKindIcon kind={kind} className="srcp-ic" />
+  return <svg className="srcp-ic is-own" viewBox={own.box} fill="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: own.svg.replace(/srcp-/g, `srcp-${uid}-`) }} />
+}
+
 const Check = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3.5 8.5l3 3 6-7" />
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6 9 17l-5-5" />
   </svg>
 )
 
 const Find = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-    <circle cx="7" cy="7" r="4.6" />
-    <path d="M10.4 10.4L14 14" />
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m20 20-4.2-4.2" />
   </svg>
 )
 
@@ -66,6 +98,8 @@ export default function SourcePicker({
   const [tab, setTab] = useState<SourceTab>('all')
   const [chosen, setChosen] = useState<Map<string, TagItem>>(() => new Map())
   const [cur, setCur] = useState(0)
+  // the highlight shows once the person moves through the list or types, so Enter never acts on a hidden row
+  const [moved, setMoved] = useState(false)
   const search = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const listId = useId()
@@ -95,6 +129,7 @@ export default function SourcePicker({
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       if (!rows.length) return
+      setMoved(true)
       setCur((at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length)
     } else if (e.key === 'Enter') {
       // Enter on a tab or a footer button is that button's own
@@ -115,20 +150,23 @@ export default function SourcePicker({
         role="option"
         aria-selected={on}
         tabIndex={-1}
-        className={`srcp-row${on ? ' on' : ''}${i === at ? ' at' : ''}`}
-        onMouseMove={() => i !== at && setCur(i)}
+        className={`srcp-row${on ? ' on' : ''}${(moved || query) && i === at ? ' at' : ''}`}
+        title={item.sub || undefined}
+        onMouseMove={() => {
+          setMoved(true)
+          if (i !== at) setCur(i)
+        }}
         onClick={() => {
           setCur(i)
           toggle(item)
         }}
       >
-        <span className="pb-src-box srcp-box">
+        <span className="srcp-box">
           <Check />
         </span>
-        <TagKindIcon kind={item.kind} className="srcp-ic" />
+        <PickIcon kind={item.kind} />
         <span className="srcp-txt">
           <span className="srcp-name">{item.label}</span>
-          {item.sub && <span className="srcp-sub">{item.sub}</span>}
         </span>
         {showKind && <span className="srcp-kind">{kindName(item.kind)}</span>}
       </button>
@@ -145,10 +183,7 @@ export default function SourcePicker({
     let i = 0
     return list.sections.map((s) => (
       <div key={s.kind} role="group" aria-label={s.label} className="srcp-group">
-        <div className="srcp-sec">
-          <span>{s.label}</span>
-          <span className="srcp-n">{kinds.find((k) => k.kind === s.kind)?.items.length ?? s.items.length}</span>
-        </div>
+        <div className="srcp-sec">{s.label}</div>
         {s.items.map((item) => row(item, i++, false))}
       </div>
     ))
@@ -156,8 +191,8 @@ export default function SourcePicker({
 
   const tabBtn = (key: SourceTab, label: string, n: number) => (
     <button key={key} type="button" role="tab" aria-selected={shownTab === key} className={`srcp-tab${shownTab === key ? ' on' : ''}`} onClick={() => setTab(key)}>
-      <span>{label}</span>
-      <span className="srcp-n">{n}</span>
+      {label}
+      <em className="srcp-n">{n}</em>
     </button>
   )
 
@@ -178,14 +213,18 @@ export default function SourcePicker({
               ref={search}
               type="search"
               className="srcp-q"
-              placeholder="Search sources"
+              placeholder="Search your playbooks, templates and documents"
               aria-label="Search sources"
               aria-controls={listId}
               aria-activedescendant={at >= 0 ? `${listId}-${at}` : undefined}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <CloseX onClick={close} />
+            <button className="pb-icon-btn" type="button" aria-label="Close" onClick={close}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
           </div>
           {kinds.length > 0 && (
             <div className="srcp-tabs" role="tablist" aria-label="Kinds">
@@ -197,12 +236,12 @@ export default function SourcePicker({
             {body()}
           </div>
           <footer className="srcp-foot">
-            <button type="button" className="pb-btn" onClick={close}>
+            <button type="button" className="srcp-btn" onClick={close}>
               Cancel
             </button>
             <button
               type="button"
-              className="pb-btn pb-btn--primary"
+              className="srcp-btn srcp-btn--primary"
               onClick={() => {
                 onConfirm([...chosen.values()])
                 close()

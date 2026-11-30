@@ -258,7 +258,7 @@ export function sentFilesLayout(files: readonly SentFile[]): { tiles: boolean; u
 export type ComposerTool = 'deepResearch'
 
 export const TOOL_LABEL: Record<ComposerTool, { menu: string; pill: string }> = {
-  deepResearch: { menu: 'Deep Research', pill: 'Research' },
+  deepResearch: { menu: 'Deep research', pill: 'Research' },
 }
 
 /**

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Tag (the tooltip; the control is an @ with no label)" on The ask box (second in the control row; typing @ in the box opens the same menu at the cursor).
+- **Started from:** "Add context (the tooltip) in the box where Clavia's agent answers, drawn as the chat input prototype's context mark, and Tag drawn as an @ in every other box; the control has no label, and until Atlas LB-1562 it was an @ with the tooltip Tag everywhere (pm:answers.md "the + reads Add files and the @ control reads Add context")" on The ask box (second in the control row; typing @ in the box opens the same menu at the cursor).
 - **Where the code starts it:** `screen.composer.tag`.
 - **Its own rules:** 1 (1 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.

@@ -44,6 +44,7 @@ import {
 } from '@/data/composerAttachments'
 import { useAgentSkills, useAgentStandardTools } from '@/data/composerPlatform'
 import '@/clavia/chat/composer-plus.css'
+import '@/clavia/chat/chat-input.css'
 import Ring, { RingNote } from '@/clavia/shared/Ring'
 import { IMPROVE_ALREADY, IMPROVE_EMPTY, improveOutcome } from '@/clavia/chat/improvePrompt'
 import RepositoryPicker from '@/clavia/chat/RepositoryPicker'
@@ -74,8 +75,17 @@ const PI = {
   person: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.9-5 7-5s5.8 1.7 7 5"/>',
   at: '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',
   pencil: '<path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5z"/><path d="M13.8 7l3.2 3.2"/>',
+  // the chat input prototype's own marks (prototype/chat-input-v1, LB-1562)
+  uploadFiles: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/>',
+  folder: '<path d="M3.5 7.5V17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-6.3L10.4 5H5.5a2 2 0 0 0-2 2.5Z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/>',
+  repository: '<rect x="3.5" y="4.5" width="17" height="5" rx="1.5"/><path d="M5 9.5v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8M10 13.5h4"/>',
+  research: '<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5.2-5.2M10.5 7.5v6M7.5 10.5h6"/>',
+  context: '<circle cx="12" cy="12" r="3.1"/><path d="M15.1 9.2v3.6a2.3 2.3 0 0 0 4.6 0V12a7.7 7.7 0 1 0-3.2 6.25"/>',
+  improve: '<path d="M4 6.5h11M4 11h6M4 15.5h4"/><path d="M16.8 10.2c.4 2.9 1.5 4 4.4 4.4-2.9.4-4 1.5-4.4 4.4-.4-2.9-1.5-4-4.4-4.4 2.9-.4 4-1.5 4.4-4.4Z"/>',
 } as const
 const TOOL_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'telescope' }
+/** the Add menu's mark for a tool (the pill keeps its own) */
+const TOOL_MENU_ICON: Record<ComposerTool, IconKey> = { deepResearch: 'research' }
 
 /**
  * Dictation in the chat boxes. Off: QA asked for the mic to go from every chat box (LB-316). The
@@ -87,18 +97,20 @@ const DICTATION = false
 /** what a screen reader hears while the agent's skills load: a ring is drawn, not the words */
 const AGENT_SKILLS_LOADING = 'Loading skills…'
 
-/** Microsoft's four squares, as the enterprise chat's SvgMicrosoft. */
-const MsLogo = () => (
+/** SharePoint's mark, as the chat input prototype's Add menu draws it. */
+const SpLogo = () => (
   <svg className="ic ms" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="2" y="2" width="9.5" height="9.5" fill="#F25022" />
-    <rect x="12.5" y="2" width="9.5" height="9.5" fill="#7FBA00" />
-    <rect x="2" y="12.5" width="9.5" height="9.5" fill="#00A4EF" />
-    <rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#FFB900" />
+    <circle cx="9.3" cy="7.1" r="4.6" fill="#036C70" />
+    <circle cx="15.1" cy="12.1" r="4.9" fill="#1A9BA1" />
+    <circle cx="10.2" cy="17.6" r="3.9" fill="#37C6D0" />
+    <path d="M4.2 8.4h7.2v9.9H4.2z" fill="#000" opacity=".12" />
+    <rect x="1.6" y="7.4" width="9.6" height="9.6" rx="1.2" fill="#03787C" />
+    <path d="M8.6 10.3a2.4 2.4 0 0 0-3.4.3c-.5.9.2 1.6 1.1 1.9 1 .4 1.9.9 1.6 1.9-.3.9-1.7 1.2-2.9.5" fill="none" stroke="#fff" strokeWidth="1.05" strokeLinecap="round" />
   </svg>
 )
 type IconKey = keyof typeof PI
 
-const Ic = ({ k, on }: { k: IconKey; on?: boolean }) => (
+const Ic = ({ k, on, w = 1.7 }: { k: IconKey; on?: boolean; w?: number }) => (
   <svg
     className={`ic${on ? ' on' : ''}`}
     width="16"
@@ -106,7 +118,7 @@ const Ic = ({ k, on }: { k: IconKey; on?: boolean }) => (
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.7"
+    strokeWidth={w}
     strokeLinecap="round"
     strokeLinejoin="round"
     dangerouslySetInnerHTML={{ __html: PI[k] }}
@@ -841,7 +853,7 @@ export default function Composer({
   }
 
   return (
-    <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
+    <div className={`ask${mini ? ' ask-mini' : ''}${cp && !mini ? ' ci' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       <div className="modebar" hidden={!sorted.length}>
         {sorted.map((p) => (
           // the chip keeps a skill's description on hover (chat-thread.ask.r.slash-opens-the-skill-library);
@@ -1013,8 +1025,9 @@ export default function Composer({
             ref={plusBtn}
             className={`iconbtn${plusOpen ? ' on' : ''}`}
             type="button"
-            aria-label={cp ? 'Add attachments' : 'Add'}
-            title="Add"
+            aria-label={cp ? 'Add files' : 'Add'}
+            title={cp ? undefined : 'Add'}
+            data-tip={cp && !plusOpen ? 'Add files' : undefined}
             disabled={cp && (files.isUploading || fetchingRepo > 0)}
             onClick={(e) => {
               e.stopPropagation()
@@ -1022,9 +1035,15 @@ export default function Composer({
               setPlusOpen((o) => !o)
             }}
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            {cp ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 4.5v15M4.5 12h15" />
+              </svg>
+            ) : (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            )}
           </button>
           {cp && (
             <>
@@ -1068,40 +1087,24 @@ export default function Composer({
           <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()} onKeyDown={walkMenu}>
             {cp ? (
               <>
-                {row('attach', 'Upload files', null, {
+                {row('uploadFiles', 'Upload files', null, {
                   disabled: files.slotsLeft <= 0,
                   onClick: pickFiles,
                 })}
-                {row('folderup', 'Upload folder', null, {
+                {row('folder', 'Upload folder', null, {
                   disabled: files.slotsLeft <= 0,
                   onClick: pickFolder,
                 })}
-                {row('repo', 'Add from Repository', null, {
+                {row('repository', 'Add from Repository', null, {
                   disabled: files.slotsLeft <= 0,
                   onClick: () => {
                     setPlusOpen(false)
                     setRepoOpen(true)
                   },
                 })}
-                {/* the organization's SharePoint (dec.2026-11-16.connector-levels): Connect SharePoint opens Settings › Connectors */}
-                <button
-                  type="button"
-                  disabled={sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
-                  onClick={() => {
-                    setPlusOpen(false)
-                    if (sp.row === 'connect') sp.connect()
-                    else if (sp.row === 'add') setSpOpen(true)
-                  }}
-                >
-                  <MsLogo />
-                  <span className="lbl">
-                    <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
-                  </span>
-                  {sp.row === 'loading' && <Ring className="sp-row-spin" />}
-                </button>
-                {offered.length > 0 && <div className="cpa-rule" />}
+                {offered.length > 0 && <div className="sep" />}
                 {offered.map((k) =>
-                  row(TOOL_ICON[k], TOOL_LABEL[k].menu, <Tick />, {
+                  row(TOOL_MENU_ICON[k], TOOL_LABEL[k].menu, <Tick />, {
                     key: k,
                     className: tools.has(k) ? 'on' : '',
                     'aria-pressed': tools.has(k),
@@ -1116,6 +1119,23 @@ export default function Composer({
                     },
                   }),
                 )}
+                <div className="sep" />
+                {/* the organization's SharePoint (dec.2026-11-16.connector-levels): Connect SharePoint opens Settings › Connectors */}
+                <button
+                  type="button"
+                  disabled={sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
+                  onClick={() => {
+                    setPlusOpen(false)
+                    if (sp.row === 'connect') sp.connect()
+                    else if (sp.row === 'add') setSpOpen(true)
+                  }}
+                >
+                  <SpLogo />
+                  <span className="lbl">
+                    <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
+                  </span>
+                  {sp.row === 'loading' && <Ring className="sp-row-spin" />}
+                </button>
               </>
             ) : (
             <>
@@ -1156,8 +1176,9 @@ export default function Composer({
         <button
           className="iconbtn ask-tag"
           type="button"
-          aria-label="Tag"
-          title="Tag"
+          aria-label={cp ? 'Add context' : 'Tag'}
+          title={cp ? undefined : 'Tag'}
+          data-tip={cp ? 'Add context' : undefined}
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => {
             e.stopPropagation()
@@ -1165,14 +1186,15 @@ export default function Composer({
             startTag()
           }}
         >
-          <Ic k="at" />
+          {cp ? <Ic k="context" w={1.6} /> : <Ic k="at" />}
         </button>
         <button
           key={`improve-${shake}`}
           className={`iconbtn ask-improve${improving ? ' is-working' : ''}${shake ? ' is-nudged' : ''}`}
           type="button"
-          aria-label="Improve prompt"
-          title="Improve prompt"
+          aria-label="Improve Prompt"
+          title={cp ? undefined : 'Improve Prompt'}
+          data-tip={cp ? 'Improve Prompt' : undefined}
           aria-busy={improving || undefined}
           disabled={dictation.listening}
           onMouseDown={(e) => e.preventDefault()}
@@ -1182,7 +1204,7 @@ export default function Composer({
             improve()
           }}
         >
-          <Ic k="pencil" />
+          {cp ? <Ic k="improve" w={1.6} /> : <Ic k="pencil" />}
         </button>
         <span className="srcchips">
           {cp &&
@@ -1228,7 +1250,8 @@ export default function Composer({
               className="iconbtn cpa-mic"
               type="button"
               aria-label="Dictate"
-              title="Dictate"
+              title={cp ? undefined : 'Dictate'}
+              data-tip={cp ? 'Dictate' : undefined}
               onMouseDown={(e) => e.preventDefault()}
               onClick={(e) => {
                 e.stopPropagation()
@@ -1245,7 +1268,13 @@ export default function Composer({
           {/* Send always stands at the far right, greyed while there is nothing to send, so nothing
               moves as the person types (r.the-bar-keeps-its-order-and-send-never-moves) */}
           <button className="send" type="button" aria-label="Send message" title="Send message" disabled={!canSend || dictation.listening || improving || fetchingRepo > 0 || (cp && !!files.held)} onClick={submit}>
-            <SendArrow />
+            {cp ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </svg>
+            ) : (
+              <SendArrow />
+            )}
           </button>
           </>
         )}

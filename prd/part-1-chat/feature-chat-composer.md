@@ -229,3 +229,17 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: the second option, anyone on the legal side — pm:answers.md "any role can create and edit prompts: no gate on replacing, so any legal person's shared copy replaces the house prompt for everyone it reaches and the last share wins". Apoorva Ankit on 2026-11-28. Not the recommended option, and she chose it after being shown in those words that it lets a Junior overwrite the firm's standard prompt for the whole workspace with nobody's approval, and that the firm cannot take it back. Carried by chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers under dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches
 ```
+
+```question
+id: q.chat-composer-bar-labels
+blocks: [feat.chat-composer.scope.one-bar]
+ask: The chat input prototype (prototype/chat-input-v1, Atlas LB-1562) draws the bar as Add files, Add context, Improve prompt, Save as prompt, Dictate, Send, with a Save as prompt control beside Send while the person writes. The book says Add, Tag, Improve Prompt, a flexible gap, Dictate, Send, and chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once shows no way to save while writing. Should the book change?
+options: [no, drop the Save as prompt control and the new labels and keep the six decided controls; yes, change the book first, so the bar may carry a Save as prompt control and these labels]
+recommended: no, drop the Save as prompt control and the new labels and keep the six decided controls
+default_if_no_answer: no, drop the Save as prompt control and the new labels and keep the six decided controls
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the second option — pm:answers.md "the + reads Add files and the @ control reads Add context". Apoorva Ankit on 2026-11-30, on Atlas LB-1562. The labels are in screen.composer.add, screen.composer.plus and screen.composer.tag. **Save as prompt is not in the book yet:** what it saves while the prompt library has no store (q.chat-composer-what-a-saved-prompt-is-stored-as names the shape, and the thing page is owed) is a change to chat-thread.use-the-prompt-library.r.the-save-offer-comes-after-sending-and-once that a later slice writes; until then no box draws it
+```

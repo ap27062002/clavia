@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Add (the tooltip; the control is a + with no label)" on The ask box (first in the box's control row); "Upload files" on The ask box (first item of the add menu (dec.2026-11-29.the-add-menu-holds-the-pms-list)).
+- **Started from:** "Add files (the tooltip; the control is a + with no label); until Atlas LB-1562 the tooltip said Add (pm:answers.md "the + reads Add files and the @ control reads Add context")" on The ask box (first in the box's control row); "Upload files" on The ask box (first item of the add menu (dec.2026-11-29.the-add-menu-holds-the-pms-list)).
 - **Where the code starts it:** `screen.composer.add`.
 - **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.

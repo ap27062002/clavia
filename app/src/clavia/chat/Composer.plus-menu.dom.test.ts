@@ -71,7 +71,7 @@ describe('the composer + menu, where an agent answers', () => {
         }),
       )
     })
-    const plus = document.querySelector<HTMLButtonElement>('button[aria-label="Add attachments"]')
+    const plus = document.querySelector<HTMLButtonElement>('button[aria-label="Add files"]')
     expect(plus).not.toBeNull()
     await act(async () => plus!.click())
     const menu = document.querySelector('.plusmenu')
