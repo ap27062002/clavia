@@ -116,6 +116,31 @@ describe('a lost answer looks again (legal-template-version.publish.r.a-lost-ans
     expect(clock).toBe(30_000)
     expect(reads).toBe(31)
   })
+
+  it('LB-1602: slow reads do not stretch the look past 30 seconds of real time', async () => {
+    let clock = 0
+    let reads = 0
+    const ok = await lookAgain('e_1', 1, {
+      // each read takes 10 seconds before it answers
+      read: async () => {
+        reads++
+        clock += 10_000
+        return answer('draft', 0)
+      },
+      wait: async (ms) => void (clock += ms),
+      now: () => clock,
+    })
+    expect(ok).toBe(false)
+    expect(reads).toBe(3)
+    expect(clock).toBeLessThanOrEqual(32_000)
+  })
+
+  it('LB-1602: a read still out when the time is up is not waited for', async () => {
+    const t0 = Date.now()
+    const ok = await lookAgain('e_1', 1, { read: () => new Promise(() => {}), forMs: 50, everyMs: 10 })
+    expect(ok).toBe(false)
+    expect(Date.now() - t0).toBeLessThan(1_000)
+  })
 })
 
 describe('the beside-chat picker’s number (legal-template-version.r.who-sees-a-clavia-version)', () => {

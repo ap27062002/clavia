@@ -22,11 +22,14 @@ import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { useSignedInUser } from '@/data/signedInUser'
+import { useQueryClient } from '@tanstack/react-query'
+import { TEMPLATE_READS } from '@/data/templateCall'
+import { readOnReturn } from '@/clavia/intake/readOnReturn'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { RingWords } from '@/clavia/shared/Ring'
 import { drawPlaceholder, textOf, type TemplateBlock, type TemplateField } from '@/clavia/data/templates'
 import { addField, fieldKeyFor, insertBlockAfter, joinTracked, renameTemplate, splitTracked, suggestBlock, updateBlock } from '@/clavia/templates/api/editor'
-import { clashSaid, docMdOf, FIXED_PART, fixedBlock, isClash, noteTyping, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
+import { clashSaid, docMdOf, FIXED_PART, fixedBlock, isClash, noteTyping, refreshWording, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
 import { tcSegments, type TcSegment, type Typist } from '@/clavia/templates/api/trackedDoc'
 import { TemplateError } from '@/clavia/templates/api/_shared'
 import { createSuggestion, trackedChange } from '@/clavia/templates/api/review'
@@ -632,9 +635,13 @@ export function EditorTools() {
   )
 }
 
+/** How often an open, visible template page reads its wording again (LB-1597). */
+const REFRESH_EVERY_MS = 20_000
+
 /** A server draft's wording, read from its doc: null while there is nothing to wait for (a store-only template, a published-only viewer, an older version on show). */
 function useDraftWording(id: string, onServer: boolean, older: boolean) {
   useTemplateDocCalls()
+  const queryClient = useQueryClient()
   const server = useServerDrafts((s) => (onServer ? s.byId[id] : undefined))
   const wording = useServerDrafts((s) => s.wording[id])
   const reads = !!server?.seeDraft && !older
@@ -643,6 +650,26 @@ function useDraftWording(id: string, onServer: boolean, older: boolean) {
   useEffect(() => {
     if (reads && artifactId) void rereadWording(id).catch(() => undefined)
   }, [id, reads, artifactId])
+  // LB-1597: a change made elsewhere (another tab, another person) shows here: the wording and the page's reads are
+  // read again when the window gets focus or the tab comes back into view, and every REFRESH_EVERY_MS while it is seen
+  useEffect(() => {
+    if (!reads || !artifactId) return
+    let last = 0
+    const again = () => {
+      // coming back to a tab fires both focus and visibilitychange: one read for the two
+      if (Date.now() - last < 1_000) return
+      last = Date.now()
+      // this page's reads only (Read get, Activity, Versions, comments), not the Templates list behind it
+      void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === TEMPLATE_READS && q.queryKey[1] !== 'list' })
+      void refreshWording(id).catch(() => undefined)
+    }
+    const stop = readOnReturn(again)
+    const timer = setInterval(() => document.visibilityState === 'visible' && again(), REFRESH_EVERY_MS)
+    return () => {
+      stop()
+      clearInterval(timer)
+    }
+  }, [id, reads, artifactId, queryClient])
   if (!onServer || older) return null
   // the Read answer has not been remembered yet
   if (!server) return { kind: 'loading' as const }

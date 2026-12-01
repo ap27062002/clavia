@@ -13,6 +13,7 @@ import { useTemplateStore, personName } from '@/clavia/data/templateStore'
 import { CONTRACT_TYPES, typeLabel, type Template, type TemplateStatus } from '@/clavia/data/templates'
 import { DocStatus } from '@/clavia/shared/cells'
 import { Face } from '@/clavia/shared/Face'
+import { TruncatedText } from '@/clavia/shared/TruncatedText'
 import { ChoiceMenu } from '@/clavia/shared/Menus'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
 import { setDetail, versionDetail, type TemplateDetailKey } from '@/clavia/templates/api/publish'
@@ -110,7 +111,7 @@ function DetailRow({ t, k, value, mayChange }: { t: Template; k: TemplateDetailK
                 {langCode(shown)}
               </span>
             )}
-            <span className="tpl-prop-n">{shown}</span>
+            <TruncatedText className="tpl-prop-n" text={shown} />
           </>
         ) : (
           <span className="tpl-prop-n tpl-prop-none">—</span>
@@ -184,7 +185,7 @@ export default function DetailsTab() {
       <Row label="Owner">
         <Plain>
           <Face name={owner} className="tpl-prop-av" />
-          <span className="tpl-prop-n">{owner}</span>
+          <TruncatedText className="tpl-prop-n" text={owner} />
         </Plain>
       </Row>
       {viewing ? (

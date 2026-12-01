@@ -23,12 +23,22 @@ export async function lookAgain(
     wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
     forMs = LOOK_FOR_MS,
     everyMs = LOOK_EVERY_MS,
-  }: { read?: () => Promise<GetAnswer | undefined>; wait?: (ms: number) => Promise<void>; forMs?: number; everyMs?: number } = {},
+    now = Date.now,
+  }: { read?: () => Promise<GetAnswer | undefined>; wait?: (ms: number) => Promise<void>; forMs?: number; everyMs?: number; now?: () => number } = {},
 ): Promise<boolean> {
+  // LB-1602: the 30 seconds are real time. Counting only the waits let slow reads stretch the look to minutes,
+  // so the deadline is on the clock too, and a read still out when the time is up is not waited for.
+  const end = now() + forMs
   for (let waited = 0; waited <= forMs; waited += everyMs) {
+    const left = end - now()
+    if (left <= 0) break
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const late = new Promise<undefined>((r) => (timer = setTimeout(() => r(undefined), left)))
     // a read that fails too is no answer yet: look again
-    if (landed(await read().catch(() => undefined), number)) return true
-    if (waited + everyMs > forMs) break
+    const a = await Promise.race([read().catch(() => undefined), late])
+    clearTimeout(timer)
+    if (landed(a, number)) return true
+    if (waited + everyMs > forMs || now() + everyMs > end) break
     await wait(everyMs)
   }
   return false

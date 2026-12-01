@@ -45,7 +45,8 @@ export default function PublishButton() {
   const state = publishButtonState(server)
   return (
     <>
-      <Tip label={publishHover(server)}>
+      {/* LB-1598: the hover words wrap in the bubble (lines), so a long one stays inside the window */}
+      <Tip label={publishHover(server)} lines>
         {/* the header's Publish (.xp-publish): off before any Publish, stale (a dot after it) with changes since,
             live once nothing changed since */}
         <button

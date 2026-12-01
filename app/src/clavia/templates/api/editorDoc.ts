@@ -20,7 +20,7 @@ import type { LegalTemplateDocInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_DOC } from '@/data/callables'
 import { BLANK_PARAGRAPH, idsWritten } from '@/data/liveDocMd'
 import { isConflict, readOutline } from '@/data/liveDoc'
-import { templateRequest, type TemplateSend } from '@/data/templateCall'
+import { templateRequest, templateWritten, type TemplateSend } from '@/data/templateCall'
 import { readWebDoc } from '@/documentHost/web/read'
 import { wordsToMd } from '@/documentHost/web/replace'
 import { afterClosers, wordsOf } from '@/clavia/templates/api/docWords'
@@ -60,6 +60,19 @@ export const useServerDrafts = create<Drafts>(() => ({
 
 const docChanged = (id: string) => useServerDrafts.setState((s) => ({ docRev: { ...s.docRev, [id]: (s.docRev[id] ?? 0) + 1 } }))
 
+/** How long after the last saved change the page's reads are asked again (LB-1590). */
+export const REREAD_AFTER_SAVE_MS = 1_500
+let rereadTimer: ReturnType<typeof setTimeout> | undefined
+/**
+ * LB-1590 (legal-template-version.open-publish-box.r.the-button-follows-the-state): a saved change makes the draft
+ * differ from the version in use, so the page's Read get (Publish, Details' Version row, Activity) is read again,
+ * once typing pauses, not on every keystroke.
+ */
+const rereadAfterSave = () => {
+  clearTimeout(rereadTimer)
+  rereadTimer = setTimeout(() => templateWritten(), REREAD_AFTER_SAVE_MS)
+}
+
 /** Remembers the name of a field a tracked placeholder suggested, so its placeholder shows the name (LB-1491). */
 export const rememberSuggestedField = (id: string, key: string, name: string) =>
   useServerDrafts.setState((s) => ({ suggestedFields: { ...s.suggestedFields, [id]: { ...s.suggestedFields[id], [key]: name } } }))
@@ -77,6 +90,7 @@ export const serverTemplateOf = (id: string): ServerTemplate | undefined => useS
 /** For tests: forgets every server template and every doc read. */
 export function forgetServerTemplates() {
   useServerDrafts.setState({ byId: {}, wording: {}, docRev: {}, suggestedFields: {} })
+  clearTimeout(rereadTimer)
   docs.clear()
   chains.clear()
   holds.clear()
@@ -293,7 +307,7 @@ export const fixedBlock = (id: string, pageId: string | undefined) => !!pageId &
  * refused if someone else changed it meanwhile — never written over their words. `force` takes the doc's words
  * for those paragraphs anyway (a refused write); `stale` shows the page as loading until the read lands.
  */
-export async function readWording(id: string, opts: { stale?: boolean; force?: Set<string> } = {}): Promise<void> {
+export async function readWording(id: string, opts: { stale?: boolean; force?: Set<string>; quiet?: boolean } = {}): Promise<void> {
   const server = serverTemplateOf(id)
   if (!server?.artifactId) return
   const artifactId = server.artifactId
@@ -332,7 +346,8 @@ export async function readWording(id: string, opts: { stale?: boolean; force?: S
     docChanged(id)
     setWording(id, { kind: 'ready' })
   } catch (e) {
-    setWording(id, { kind: 'failed', why: reasonOf(e) })
+    // a background read again (LB-1597) that fails keeps the wording on show: the next one tries again
+    if (!opts.quiet || useServerDrafts.getState().wording[id]?.kind !== 'ready') setWording(id, { kind: 'failed', why: reasonOf(e) })
     throw e
   }
 }
@@ -342,6 +357,16 @@ export async function readWording(id: string, opts: { stale?: boolean; force?: S
  * something else changed the draft on the server (Publish's restore-a-version names a new `artifactId`). It waits for
  * the writes already going.
  */
+/**
+ * LB-1597 (legal-template.update.r.two-people-in-one-paragraph: the other person "sees it at once"): the wording read
+ * again in place, with no loading state, after a change made in another tab or by someone else. A paragraph still
+ * being typed or saved here keeps the words on the page (readWording keeps what is unsaved).
+ */
+export function refreshWording(id: string): Promise<void> {
+  if (!serverTemplateOf(id)?.artifactId) return Promise.resolve()
+  return queued(id, () => readWording(id, { quiet: true }))
+}
+
 export function rereadWording(id: string, artifactId?: string): Promise<void> {
   const server = serverTemplateOf(id)
   if (artifactId && server && server.artifactId !== artifactId) rememberServerTemplate(id, { ...server, artifactId })
@@ -501,6 +526,7 @@ async function send(id: string, planned: Planned[], typed?: string, logSuggestio
     p.out.forEach((o, k) => d.blocks.set(o.pageId!, { docId: ids[k] ?? was!.docId, md: o.md, hash: '', heading: o.heading, fixed: false }))
   })
   docChanged(id)
+  rereadAfterSave()
   if (reshaped) await readWording(id, { force: new Set(planned.flatMap((p) => (p.pageId ? [p.pageId] : []))) }).catch(() => undefined)
   else await refreshGuards(id)
 }

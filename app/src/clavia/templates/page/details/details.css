@@ -17,6 +17,8 @@
 }
 .tpl-prop-chev svg { width: 12px; height: 12px; display: block; }
 .tpl-prop-v.is-act:hover .tpl-prop-chev, .tpl-prop-v.is-act:focus-visible .tpl-prop-chev { opacity: 1; }
+/* LB-1599: the chevron takes its own room on hover, so a cut value keeps its "…" in view */
+.tpl-prop-v.is-act:hover, .tpl-prop-v.is-act:focus-visible, .tpl-prop-v.is-act[aria-expanded="true"] { padding-right: 24px; }
 .tpl-prop-who { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
 .tpl-prop-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tpl-prop-none { color: var(--text-faint); }

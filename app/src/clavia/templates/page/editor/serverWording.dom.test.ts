@@ -224,4 +224,29 @@ describe('the template page draws its draft’s wording from the doc (LB-1550)',
     for (let i = 0; i < 5; i++) await settle()
     expect(server.doc.blocks[1]!.md).toBe('This agreement is made with {{counterparty}}. Left at once.')
   })
+
+  it('LB-1597: a change someone else saved shows when the window gets focus again, with no reload', async () => {
+    await open()
+    server.someoneTypes('b2', 'This agreement is made with {{counterparty}}. Changed elsewhere.')
+    await act(async () => void window.dispatchEvent(new Event('focus')))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(paras()[1]!.textContent).toContain('Changed elsewhere.')
+    expect(host.querySelector('.mx-tpl-no-wording')).toBeNull()
+  })
+
+  it('LB-1597: a read again that fails keeps the wording on show; the next one picks the change up', async () => {
+    await open()
+    server.docDown = true
+    await act(async () => void window.dispatchEvent(new Event('focus')))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(host.querySelector('.mx-tpl-no-wording')).toBeNull()
+    expect(paras()).toHaveLength(2)
+    server.docDown = false
+    server.someoneTypes('b2', 'Back again.')
+    // two returns within a second count as one: the next is a second later
+    await new Promise((r) => setTimeout(r, 1_050))
+    await act(async () => void window.dispatchEvent(new Event('focus')))
+    for (let i = 0; i < 4; i++) await settle()
+    expect(paras()[1]!.textContent).toBe('Back again.')
+  })
 })

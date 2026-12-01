@@ -7,6 +7,7 @@ import { act, createElement, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import type { TemplateVersion } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
@@ -66,7 +67,8 @@ function ctxFor(id: string, viewing?: TemplateVersion, serverRead?: GetAnswer): 
 }
 
 let client: QueryClient
-const render = (node: ReactNode) => act(() => root.render(createElement(QueryClientProvider, { client }, node)))
+// the app's root gives every Tooltip its provider; a cut value's full text is one (LB-1599)
+const render = (node: ReactNode) => act(() => root.render(createElement(QueryClientProvider, { client }, createElement(TooltipProvider, null, node))))
 const page = (id: string, child: () => ReactNode, viewing?: TemplateVersion, server?: GetAnswer) =>
   render(createElement(PageContext.Provider, { value: ctxFor(id, viewing, server) }, child()))
 let sent: Record<string, unknown>[]
