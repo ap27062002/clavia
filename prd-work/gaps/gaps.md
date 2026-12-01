@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**772 confirmed, 0 still to check, 587 dropped.**
+**773 confirmed, 0 still to check, 587 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 15 |
 | part-way | 2 |
-| normal | 752 |
+| normal | 753 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 400 |
+| rule-differs | 401 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -165,6 +165,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1406-search-box-focus-ring | 1 |
 | slice.lb-1418-gate-side-view-steps-aside | 1 |
 | slice.lb-1711-extract-context-hint | 2 |
+| slice.lb-1714-a-gone-template-refuses-a-change | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-621-commenter-chat | 2 |
@@ -490,7 +491,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 98 |
 | part-2-playbooks | 103 |
-| part-3-templates | 156 |
+| part-3-templates | 157 |
 | part-4-requests | 226 |
 | part-6-vault | 101 |
 | part-9-settings | 33 |
@@ -532,7 +533,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (752)
+## Confirmed: normal (753)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -878,6 +879,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | reader-misses-shape:legal-template.f.status.templates-list-not-built | reader-misses-shape | legal-template.f.status | no | The stored template has no status: legal_template v12 holds key, title, kind, requestType, version, live, description, blocks and fieldList only, so Draft, Published and Archived cannot be stored or read; the browser type has status live or draft only. | fe:clavia/data/templates.ts "status: 'live' \| 'draft'" | slice.legal-template-list |
 | missing-action:legal-template.update.r.renaming-a-published-template | rule-differs | legal-template.update.r.renaming-a-published-template | [decided] A Published template is never renamed to another Published template's name: If the owner, a Legal Admin or an Editor renames a Published template to the name of another Published template, compared ignoring case and spaces at the ends, then the system shall refuse the rename at once, put the old name back and say "A template with that name already exists."; a rename to a free name is kept in the draft, shown on the template page, and the template goes on being listed and offered under its published version's name until the next Publish. | The template page's title box renames any template, Published (live) ones too, straight into the browser's own list: no check against other published names, no old name put back, no 'A template with that name already exists.', and the new name shows in the list at once instead of the published version's name until the next Publish. Nothing is saved to the stored template. | fe:clavia/templates/TemplatePage.tsx "void (x.name = e.target.value" | slice.legal-template-update |
 | rule-differs:feat.template-extract.scope.playbook-wording-option.lb-1711 | rule-differs | feat.template-extract.scope.playbook-wording-option | the book row feat.template-extract.scope.playbook-wording-option | The Extract dialog's Context hint reads 'e.g. Prefer our playbook where they differ' (QA run 2026-12-01, LB-1711) | fe:clavia/templates/chat/FileDialog.tsx "e.g. Prefer our playbook where they differ" | slice.lb-1711-extract-context-hint |
+| rule-differs:legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends.lb-1714 | rule-differs | legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends | A gone template refuses what a page still showing it sends: If a change, a publish, an archive, a share, a download, a Use Template or a second delete arrives for a template that is already deleted, then the system shall refuse it, change nothing, and the page that sent it shall show "This template has been deleted." with the way back to the list. | a change, a publish or any other write the server refuses because the template is already deleted leaves the page as it was: the deleted words and the way back to the list are never shown (Atlas LB-1714) | fe:clavia/templates/api/publish.ts "templateWritten()" | slice.lb-1714-a-gone-template-refuses-a-change |
 | rule-differs:legal-template.r.a-filter-offers-only-values-in-use-with-counts.templates-list-not-built | rule-differs | legal-template.r.a-filter-offers-only-values-in-use-with-counts | When the Type, Owner, Language or Jurisdiction filter opens, the system shall show a search box and then only the values that exist on the templates the person can see, each with the number of templates that have it, as the Repository's filters do, and shall offer no value that no template has. | The list has no Type, Owner or Language filter, no + Add (Jurisdiction, Last updated), no Clear filters and no Group By: ListPage is given tabs, a search and a sort only. | fe:clavia/templates/TemplatesListScreen.tsx "tabs={tabs}" | slice.legal-template-list |
 | rule-differs:legal-template.r.dates-in-the-list.templates-list-not-built | rule-differs | legal-template.r.dates-in-the-list | The system shall show a date in the list as "Today, 14:05", "Yesterday, 09:10" or "24 Sep", with the year when it is not this year. | Last updated is shown as day and month only (fmtDay, en-GB day numeric month short): never Today or Yesterday with a time, and never the year. | fe:clavia/shared/cells.tsx "toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })" | slice.legal-template-list |
 | rule-differs:legal-template.r.empty-no-templates-yet.templates-list-not-built | rule-differs | legal-template.r.empty-no-templates-yet | While the person may see no template at all, the system shall show "No templates yet." with New Template for Legal roles. | The list has one empty state, No templates yet., for every case: no empty state for a status view, for filters that match nothing (with Clear filters), or New Template for Legal roles only. | fe:clavia/templates/TemplatesListScreen.tsx "No templates yet." | slice.legal-template-list |

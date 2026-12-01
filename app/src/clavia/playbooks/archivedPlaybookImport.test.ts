@@ -42,7 +42,8 @@ describe('an archived playbook takes no import (LB-1359)', () => {
   it('a clause write on an archived playbook is refused, and says to restore it to a draft first', () => {
     // obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only: "refuse every clause
     // write on it … write nothing, and say to restore it to a draft first"
-    const body = strings(JSON.parse(readFileSync(resolve(root, 'backend/entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_37.json'), 'utf8')))
+    // _44, not _37: main's LB-1177 (d4e3f847d) renamed the exported file, and this test still named the old one
+    const body = strings(JSON.parse(readFileSync(resolve(root, 'backend/entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_44.json'), 'utf8')))
       .join('\n')
       .replace(/\\n/g, '\n')
     expect(body).toContain('This playbook is archived. Restore it to drafts first to change it. Nothing was written.')

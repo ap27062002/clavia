@@ -21,7 +21,7 @@ import { JURISDICTIONS, LANGUAGES } from '@/clavia/templates/page/details/lists'
 import { blockOf, type GetAnswer, type ServerBlock, type ServerTemplate } from '@/clavia/templates/page/pageRead'
 import type { LegalTemplateChangeInput, LegalTemplateManageInput, LegalTemplateReadInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_CHANGE, LEGAL_TEMPLATE_MANAGE, LEGAL_TEMPLATE_READ } from '@/data/callables'
-import { backendCodeOf, callTemplate, isNoAnswer, templateWritten, type TemplateSendOptions } from '@/data/templateCall'
+import { callTemplate, templateRefused, templateWritten, type TemplateSendOptions } from '@/data/templateCall'
 import { queued, rereadWording } from '@/clavia/templates/api/editorDoc'
 import { flushAll } from '@/clavia/templates/page/editor/editorUi'
 
@@ -127,9 +127,7 @@ async function write<T>(binding: typeof LEGAL_TEMPLATE_MANAGE | typeof LEGAL_TEM
     templateWritten()
     return data
   } catch (e) {
-    // conflict: someone changed the template first. No answer: the write may have landed. Either way read again, so
-    // the screen shows the template as it is now. A plain refusal changed nothing, so it re-reads nothing.
-    if (backendCodeOf(e) === 'conflict' || isNoAnswer(e)) templateWritten()
+    templateRefused(e)
     throw e
   }
 }

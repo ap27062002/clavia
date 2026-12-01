@@ -10,6 +10,7 @@ import {
   callTemplate,
   isNoAnswer,
   templateOutcome,
+  templateRefused,
   templateRetry,
   type TemplateSendOptions,
 } from './templateCall'
@@ -79,6 +80,34 @@ describe('the bound caller (LB-1544)', () => {
     expect(templateRetry(0, new TemplateError('failed', NOT_CONNECTED))).toBe(false)
     expect(templateRetry(0, new Error('network'))).toBe(true)
     expect(templateRetry(1, new Error('network'))).toBe(false)
+  })
+
+  // LB-1714: a refused write must leave the page that sent it reading the template again, so it shows the book's
+  // gone-template words with the way back (legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends)
+  it('templateRefused: a template the server says is gone re-reads the page, so it reads it again and says deleted', () => {
+    const seen: string[] = []
+    bindTemplateCalls({ send: async () => '', written: () => void seen.push('written'), removed: () => void seen.push('removed') })
+    templateRefused(refusal(answer({ ok: false, code: 'not_found', error: 'This template has been deleted.' })))
+    templateRefused(refusal(answer({ ok: false, code: 'deleted', error: 'This template has been deleted.' })))
+    templateRefused(refusal(answer({ ok: false, code: 'not_available', error: 'This template has been deleted.' })))
+    expect(seen).toEqual(['written', 'written', 'written'])
+  })
+
+  it('templateRefused: a refusal this app made, or one about a paragraph, re-reads nothing', () => {
+    const seen: string[] = []
+    bindTemplateCalls({ send: async () => '', written: () => void seen.push('written'), removed: () => void seen.push('removed') })
+    // a value off the book's lists is refused here, before any call: no backend code, so it is not a gone template
+    templateRefused(new TemplateError('not-found', 'Klingon is not on the list.'))
+    templateRefused(refusal(answer({ ok: false, code: 'forbidden', error: 'No.' })))
+    expect(seen).toEqual([])
+  })
+
+  it('templateRefused: a conflict and a call that never answered re-read the lists, as before', () => {
+    const seen: string[] = []
+    bindTemplateCalls({ send: async () => '', written: () => void seen.push('written'), removed: () => void seen.push('removed') })
+    templateRefused(refusal(answer({ ok: false, code: 'conflict', error: 'Someone else got there first.' })))
+    templateRefused(new Error('[UAFetchError] Failed to fetch'))
+    expect(seen).toEqual(['written', 'written'])
   })
 
   it('isNoAnswer: an empty envelope or a call that never landed is no answer; a refusal is an answer, and its code is unchanged', () => {

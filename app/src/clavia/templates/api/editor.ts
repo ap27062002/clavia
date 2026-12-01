@@ -22,7 +22,7 @@ import type { Typist } from '@/clavia/templates/api/trackedDoc'
 import { fieldNamed } from '@/clavia/templates/page/placeholders/chips'
 import type { LegalTemplateChangeInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_CHANGE } from '@/data/callables'
-import { backendCodeOf, callTemplate, templateWritten } from '@/data/templateCall'
+import { backendCodeOf, callTemplate, templateRefused, templateWritten } from '@/data/templateCall'
 
 /* ------------------------------------------------------------------ the server's template */
 
@@ -38,9 +38,16 @@ function needServer(id: string): Template {
 
 /** One Change call; every Templates read is read again once it lands. */
 async function change<T>(input: LegalTemplateChangeInput): Promise<T> {
-  const data = await callTemplate<T>(LEGAL_TEMPLATE_CHANGE, input)
-  templateWritten()
-  return data
+  try {
+    const data = await callTemplate<T>(LEGAL_TEMPLATE_CHANGE, input)
+    templateWritten()
+    return data
+  } catch (e) {
+    // a template already gone drops the cached page reads, so an open page reads it again and says deleted
+    // (legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends)
+    templateRefused(e)
+    throw e
+  }
 }
 
 /** Rename and field-rename answer `conflict` when the name is taken (the guide's Errors table). */

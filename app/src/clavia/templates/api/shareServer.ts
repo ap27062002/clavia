@@ -12,7 +12,7 @@ import { useQuery, type QueryClient } from '@tanstack/react-query'
 import type { ShareRole } from '@/clavia/data/templates'
 import type { LegalTemplateManageInput, LegalTemplateReadInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_MANAGE, LEGAL_TEMPLATE_READ } from '@/data/callables'
-import { TEMPLATE_READS, callTemplate, templateRetry } from '@/data/templateCall'
+import { TEMPLATE_READS, callTemplate, templateRefused, templateRetry } from '@/data/templateCall'
 
 /** [guide] One person (or a group: a link grant) on Read shares. `name` is '' when the server found no user. */
 export interface ServerSharePerson {
@@ -97,11 +97,18 @@ export function useServerShares(templateId: string, thisKey: string | undefined,
 /**
  * legal-template.share on a server template: adds a person or changes their role (r.anyone-in-the-company-with-a-role),
  * or with role null takes them off at once (r.a-removal-takes-access-at-once: Manage role 'none'). The caller reads
- * again once, after all its writes (sharesWritten), so several people make one re-read.
+ * again once, after all its writes (sharesWritten), so several people make one re-read. A share the server refuses for
+ * a template that is gone reads the page again too, so the page showing it becomes the deleted state
+ * (legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends).
  */
 export async function shareOnServer(templateId: string, userId: string, role: ShareRole | null): Promise<void> {
   const input: LegalTemplateManageInput = { op: 'share', templateId, userId, role: role === null ? 'none' : role }
-  await callTemplate(LEGAL_TEMPLATE_MANAGE, input)
+  try {
+    await callTemplate(LEGAL_TEMPLATE_MANAGE, input)
+  } catch (e) {
+    templateRefused(e)
+    throw e
+  }
 }
 
 /**

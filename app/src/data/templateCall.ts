@@ -71,6 +71,25 @@ export const isNoAnswer = (failure: unknown): boolean => !(failure instanceof Te
 /** The backend's own code on a refusal, for a screen that must tell two conflicts apart. */
 export const backendCodeOf = (failure: unknown): string | undefined => (failure as TemplateRefusal | null)?.backendCode
 
+/** The server's codes for a template that is not there any more, whatever it was called (the guide's own words). */
+const GONE_BACKEND = ['not_found', 'deleted', 'not_available']
+
+/**
+ * What a refused write leaves the screens holding, so the page that sent it reads the template again.
+ *
+ * A template the server says is gone is read again, and the read answers not-found, so the page becomes the book's
+ * gone-template state with the way back to the list
+ * (legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends). A conflict, or a call that never
+ * answered, reads again too, as before; a refusal that changed nothing reads nothing.
+ *
+ * Only a code the server sent decides: a refusal this app made on its own (a value off the book's lists, a paragraph
+ * or a thread that went) carries no `backendCode`, so the page is never read as deleted for one of those.
+ */
+export function templateRefused(failure: unknown): void {
+  const code = backendCodeOf(failure)
+  if (GONE_BACKEND.includes(code ?? '') || code === 'conflict' || isNoAnswer(failure)) templateWritten()
+}
+
 /** The request one Legal Template call sends: the binding whole, the parameters in place of its templates. */
 export function templateRequest(binding: Pick<CallableBinding, 'id' | 'context' | 'storedInputs'>, parameters: object) {
   return {

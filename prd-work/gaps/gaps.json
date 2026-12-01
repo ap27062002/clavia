@@ -12360,6 +12360,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends.lb-1714",
+   "kind": "rule-differs",
+   "book_id": "legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends",
+   "part": "part-3-templates",
+   "target_says": "A gone template refuses what a page still showing it sends: If a change, a publish, an archive, a share, a download, a Use Template or a second delete arrives for a template that is already deleted, then the system shall refuse it, change nothing, and the page that sent it shall show \"This template has been deleted.\" with the way back to the list.",
+   "code_does": "a change, a publish or any other write the server refuses because the template is already deleted leaves the page as it was: the deleted words and the way back to the list are never shown (Atlas LB-1714)",
+   "source": "fe:clavia/templates/api/publish.ts \"templateWritten()\"",
+   "severity": "normal",
+   "slice": "slice.lb-1714-a-gone-template-refuses-a-change",
+   "feature": "feat.templates-library.scope.delete",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1714: read on origin/main ef6807f9f; a code error found by the build loop from the ticket. Severity normal.",
+   "found_by": "build-loop LB-1714",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-template.f.type.decided-differently",
    "kind": "rule-differs",
    "book_id": "legal-template.f.type",

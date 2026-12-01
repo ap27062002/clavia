@@ -15,7 +15,7 @@ import type { TemplateStatus } from '@/clavia/data/templates'
 import { TemplateError, sameName } from '@/clavia/templates/api/_shared'
 import type { LegalTemplateManageInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_MANAGE } from '@/data/callables'
-import { callTemplate, templateRemoved, templateWritten } from '@/data/templateCall'
+import { callTemplate, templateRefused, templateRemoved, templateWritten } from '@/data/templateCall'
 
 /** legal-template.r.undo-messages-stay-ten-seconds */
 export const UNDO_MS = 10_000
@@ -26,9 +26,16 @@ export const UNDO_MS = 10_000
  * a screen never retries a write that went through (a second clone).
  */
 async function manage<T extends object>(input: LegalTemplateManageInput, after: () => void = templateWritten): Promise<Partial<T>> {
-  const data = await callTemplate<Partial<T> | null | undefined>(LEGAL_TEMPLATE_MANAGE, input)
-  after()
-  return data && typeof data === 'object' ? data : {}
+  try {
+    const data = await callTemplate<Partial<T> | null | undefined>(LEGAL_TEMPLATE_MANAGE, input)
+    after()
+    return data && typeof data === 'object' ? data : {}
+  } catch (e) {
+    // a template already gone drops the cached page reads, so an open page reads it again and says deleted
+    // (legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends)
+    templateRefused(e)
+    throw e
+  }
 }
 
 /**

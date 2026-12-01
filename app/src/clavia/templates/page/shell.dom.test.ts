@@ -188,6 +188,48 @@ describe('the page opens with Read get, by the key in its address (LB-1544)', ()
   })
 })
 
+describe('a change a deleted template refuses (LB-1714, legal-template.delete.r.a-gone-template-refuses-what-an-open-page-sends)', () => {
+  const SERVER_NDA = {
+    ok: true,
+    data: {
+      template: { id: 'e_6b0c1', key: 'tpl-6b0c9f', name: 'Server NDA', status: 'draft', owner: '518514', type: 'msa', language: 'English', jurisdiction: '', placeholderStyle: 'square', fields: [], lastUpdated: 1796000000000, createdOn: 1795000000000 },
+      rights: { seeDraft: true, change: true, manage: true },
+    },
+  }
+  /** Proof.delete-a-deleted-template-refuses-what-a-page-still-open-sends: a write the server refuses as deleted. */
+  it('the refusal turns the page into the deleted state, with the way back to the list', async () => {
+    answer = SERVER_NDA
+    await drawAt('/templates/tpl-6b0c9f')
+    expect(host.textContent).toContain('Server NDA')
+    // another tab deletes it for good: the write is refused and every read of it now answers not found
+    answer = { ok: false, code: 'not_found', error: 'This template has been deleted.' }
+    await act(async () => host.querySelector<HTMLButtonElement>('.tpl-tab[data-k="details"]')!.click())
+    await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Change type"]')!.click())
+    const dpa = [...document.querySelectorAll<HTMLButtonElement>('.mx-tpk-row')].find((b) => b.textContent?.trim() === 'DPA')!
+    await act(async () => dpa.click())
+    // the refusal re-reads the page: its turn of the event loop, then the read's own
+    for (let i = 0; i < 5; i++) await act(async () => new Promise((r) => setTimeout(r, 0)))
+    expect(host.querySelector('.mx-tpl-gone .cv-empty-t')?.textContent).toBe('This template has been deleted.')
+    const back = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Back to Templates')!
+    expect(back).toBeTruthy()
+    await act(async () => back.click())
+    expect(host.querySelector('.the-list')).toBeTruthy()
+  })
+
+  it('a refusal that changed nothing (a value off the book’s lists) leaves the page as it was', async () => {
+    answer = SERVER_NDA
+    await drawAt('/templates/tpl-6b0c9f')
+    answer = { ok: false, code: 'forbidden', error: 'You do not have permission to do this.' }
+    await act(async () => host.querySelector<HTMLButtonElement>('.tpl-tab[data-k="details"]')!.click())
+    await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Change type"]')!.click())
+    const dpa = [...document.querySelectorAll<HTMLButtonElement>('.mx-tpk-row')].find((b) => b.textContent?.trim() === 'DPA')!
+    await act(async () => dpa.click())
+    await act(async () => new Promise((r) => setTimeout(r, 0)))
+    expect(host.querySelector('.mx-tpl-gone')).toBeNull()
+    expect(host.textContent).toContain('Server NDA')
+  })
+})
+
 describe('the side panel’s knob and edge (legal-template.r.the-side-panel, r.one-side-open-at-a-time)', () => {
   const tab = (k: string) => host.querySelector<HTMLButtonElement>(`.tpl-tab[data-k="${k}"]`)!
   const knob = () => host.querySelector<HTMLButtonElement>('.tpl-knob')!
