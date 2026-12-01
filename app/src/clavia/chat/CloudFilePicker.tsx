@@ -21,6 +21,7 @@ import {
   type CloudRow,
   type CloudRowState,
 } from '@/data/cloudDrives'
+import { DRIVE_ROWS_ENABLED } from '@/data/plusMenu'
 import { stepIndex } from './repositoryPickerModel'
 import drive from '@/clavia/icons/brand/drive.svg'
 import onedrive from '@/clavia/icons/brand/onedrive.svg'
@@ -71,8 +72,10 @@ export function CloudMenuRows({
   return (
     <>
       {rows.map(({ app, state, reason }) => {
-        const disabled = state === 'loading' || state === 'unavailable' || (state === 'add' && full)
-        const hasSub = !!sub && !disabled && sub.has(state)
+        // off until the connectors are supported (dec.2026-12-01.the-drive-rows-are-plain-names-and-off):
+        // the row reads only its name and none of them is choosable
+        const disabled = !DRIVE_ROWS_ENABLED || state === 'loading' || state === 'unavailable' || (state === 'add' && full)
+        const hasSub = DRIVE_ROWS_ENABLED && !!sub && !disabled && sub.has(state)
         const open = hasSub && sub.open === app
         return (
           <button
@@ -80,7 +83,7 @@ export function CloudMenuRows({
             type="button"
             role="menuitem"
             disabled={disabled}
-            title={state === 'unavailable' ? reason : undefined}
+            title={DRIVE_ROWS_ENABLED && state === 'unavailable' ? reason : undefined}
             data-drive={hasSub ? app : undefined}
             className={open ? 'is-sub-open' : undefined}
             aria-haspopup={hasSub ? 'menu' : undefined}
@@ -99,10 +102,10 @@ export function CloudMenuRows({
             <CloudMark app={app} />
             <span className="lbl">
               <span className="nmm">
-                {state === 'connect' ? CLOUD_TEXT.connect(app) : state === 'unavailable' ? CLOUD_TEXT.unavailable(app) : CLOUD_TEXT.add(app)}
+                {!DRIVE_ROWS_ENABLED || state === 'add' ? CLOUD_TEXT.add(app) : state === 'connect' ? CLOUD_TEXT.connect(app) : CLOUD_TEXT.unavailable(app)}
               </span>
             </span>
-            {state === 'loading' && <Ring className="sp-row-spin" />}
+            {DRIVE_ROWS_ENABLED && state === 'loading' && <Ring className="sp-row-spin" />}
             {hasSub && <SubChevron />}
           </button>
         )

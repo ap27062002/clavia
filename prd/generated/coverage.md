@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 360. Rules: 3383 (conflict 6, decided 2738, removed 231, today 206, unknown 202). Ripple rows: 394. Part-way rows: 75. Questions: 1632.
+Things: 42. Actions: 360. Rules: 3383 (conflict 6, decided 2738, removed 231, today 206, unknown 202). Ripple rows: 394. Part-way rows: 75. Questions: 1633.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 311 | 54 | 229 |
+| part-1-chat | 311 | 54 | 230 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 517 | 1 | 138 |
 | part-4-requests | 854 | 74 | 640 |
@@ -33,7 +33,7 @@ Things: 42. Actions: 360. Rules: 3383 (conflict 6, decided 2738, removed 231, to
 |---|---|---|---|
 | part-0-front/features.md | 0 | 0 | 30 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
-| part-1-chat/feature-chat-composer.md | 0 | 0 | 43 |
+| part-1-chat/feature-chat-composer.md | 0 | 0 | 44 |
 | part-1-chat/kinds-chat-job.md | 0 | 0 | 3 |
 | part-1-chat/kinds-panel-surface.md | 0 | 0 | 1 |
 | part-1-chat/canvas/00-about.md | 22 | 1 | 44 |

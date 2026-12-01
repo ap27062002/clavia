@@ -40,7 +40,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
 | [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
-| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 43 |
+| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 44 |
 | [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
@@ -1227,6 +1227,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The assignment message's Open in Clavia button is renamed View, in Slack and Teams](decisions/dec.2026-12-01.the-assignment-button-is-view.md) | dec.2026-12-01.the-assignment-button-is-view | decision | agreed | 0 | 0 | 0 |
 | [The Add menu ends with a Create section, Document, Presentation, Sheet and App, each adding its own chip](decisions/dec.2026-12-01.the-create-section-comes-back.md) | dec.2026-12-01.the-create-section-comes-back | decision | agreed | 0 | 0 | 0 |
 | [Once a conversation starts, the box holds only the words and Send, and the line under it has no Add context](decisions/dec.2026-12-01.the-docked-line-drops-add-context.md) | dec.2026-12-01.the-docked-line-drops-add-context | decision | agreed | 0 | 0 | 0 |
+| [The Add menu's four drive rows read only their names and are disabled for now](decisions/dec.2026-12-01.the-drive-rows-are-plain-names-and-off.md) | dec.2026-12-01.the-drive-rows-are-plain-names-and-off | decision | agreed | 0 | 0 | 0 |
 | [Google Drive, OneDrive and Dropbox are listed in Settings › Connectors and are the organization's connections, as SharePoint is](decisions/dec.2026-12-01.the-drives-are-the-organizations-connections.md) | dec.2026-12-01.the-drives-are-the-organizations-connections | decision | agreed | 0 | 0 | 0 |
 | [The email digest lists every request in three groups Clavia judges, with one line on what changed](decisions/dec.2026-12-01.the-email-digest-is-grouped-with-what-changed.md) | dec.2026-12-01.the-email-digest-is-grouped-with-what-changed | decision | agreed | 0 | 0 | 0 |
 | [Clavia keeps the requester's email subject exactly as sent and never adds the request number](decisions/dec.2026-12-01.the-email-subject-is-left-as-sent.md) | dec.2026-12-01.the-email-subject-is-left-as-sent | decision | agreed | 0 | 0 | 0 |

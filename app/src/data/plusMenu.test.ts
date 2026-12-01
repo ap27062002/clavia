@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { recentListInput, type CloudRow } from './cloudDrives'
 import {
   CREATE_ROWS,
+  DRIVE_ROWS_ENABLED,
   DRIVE_SUB_TEXT,
   closesSub,
   cloudRowHasSub,
@@ -17,14 +18,13 @@ import {
 
 const row = (id: string, isFolder = false): CloudRow => ({ id, name: `${id}.pdf`, isFolder, typeText: 'PDF', modified: '—' })
 
+// The four drive rows are off until the connectors are supported: no row opens a submenu, whatever
+// the organization's connections say (dec.2026-12-01.the-drive-rows-are-plain-names-and-off, LB-1735)
 describe('which rows open a submenu', () => {
-  it('a cloud drive only once connected; Connect, loading and not available keep their row', () => {
-    expect(cloudRowHasSub('add')).toBe(true)
-    for (const s of ['connect', 'loading', 'unavailable'] as const) expect(cloudRowHasSub(s)).toBe(false)
-  })
-  it('SharePoint only once it can be added', () => {
-    expect(sharePointRowHasSub('add')).toBe(true)
-    for (const s of ['connect', 'loading', 'unavailable', 'misconfigured'] as const) expect(sharePointRowHasSub(s)).toBe(false)
+  it('no drive row opens one while the rows are off', () => {
+    expect(DRIVE_ROWS_ENABLED).toBe(false)
+    for (const s of ['add', 'connect', 'loading', 'unavailable'] as const) expect(cloudRowHasSub(s)).toBe(false)
+    for (const s of ['add', 'connect', 'loading', 'unavailable', 'misconfigured'] as const) expect(sharePointRowHasSub(s)).toBe(false)
   })
 })
 

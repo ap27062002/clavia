@@ -92,7 +92,7 @@
 .askbar .ask-tag, .askbar .ask-improve { width: 32px; height: 32px; }
 .askbar .iconbtn.on { background: var(--cv-hover); color: var(--text); }
 .plusmenu.cpa-menu { overflow-y: auto; scrollbar-width: none; }
-.plusmenu button:focus-visible { outline: none; background: var(--cv-hover); }
+.plusmenu button:focus-visible:not(:disabled) { outline: none; background: var(--cv-hover); }
 
 /* Improve Prompt: never greyed; it shakes when it can do nothing, and while it runs the icon pulses,
    the box is read-only with a sweep across its words and a line with a soft glow runs under the box;

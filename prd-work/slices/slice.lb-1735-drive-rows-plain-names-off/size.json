@@ -1,0 +1,16 @@
+{
+  "slice": "slice.lb-1735-drive-rows-plain-names-off",
+  "decision": "short",
+  "reasons": [
+    "2 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse.lb-1735",
+    "rule-differs:chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections.lb-1735"
+  ],
+  "gap_row_count": 2
+}

@@ -108,7 +108,9 @@ describe('the composer + menu, where an agent answers', () => {
     expect(rows[0]).toBe('Upload files')
   })
 
-  it('lists Google Drive, OneDrive and Dropbox after SharePoint, offering Connect where none is connected', async () => {
+  // the four drive rows are off until the connectors are supported: each reads only its own name and
+  // none is choosable (dec.2026-12-01.the-drive-rows-are-plain-names-and-off, LB-1735)
+  it('lists the four drive rows after SharePoint, each reading only its own name and all disabled', async () => {
     await act(async () => {
       root.render(
         createElement(Composer, {
@@ -120,9 +122,19 @@ describe('the composer + menu, where an agent answers', () => {
       )
     })
     await act(async () => document.querySelector<HTMLButtonElement>('button[aria-label="Add files"]')!.click())
-    const rows = [...document.querySelector('.plusmenu')!.querySelectorAll('button')].map((b) => b.textContent)
-    const sp = rows.findIndex((r) => r?.includes('SharePoint'))
-    expect(rows.slice(sp + 1, sp + 4)).toEqual(['Google Drive', 'Connect OneDrive', 'Connect Dropbox'])
+    const menu = document.querySelector('.plusmenu')!
+    const rows = [...menu.querySelectorAll<HTMLButtonElement>('button')]
+    const sp = rows.findIndex((b) => b.textContent === 'SharePoint')
+    expect(rows.slice(sp, sp + 4).map((b) => b.textContent)).toEqual(['SharePoint', 'Google Drive', 'OneDrive', 'Dropbox'])
+    for (const b of rows.slice(sp, sp + 4)) {
+      expect(b.disabled).toBe(true)
+      expect(b.getAttribute('aria-haspopup')).toBeNull()
+      expect(b.hasAttribute('data-drive')).toBe(false)
+    }
+    // OneDrive is not connected and Google Drive is, and neither row says Connect nor carries a
+    // chevron: no submenu and no picker is reachable from the menu
+    expect(menu.querySelector('.cpa-cr')).toBeNull()
+    expect(menu.textContent).not.toContain('Connect')
   })
 })
 

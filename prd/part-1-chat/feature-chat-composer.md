@@ -627,6 +627,20 @@ answer: the recommended option — pm:answers.md "no Add context button there, w
 ```
 
 ```question
+id: q.chat-composer-the-drive-rows-are-off-until-supported
+blocks: [chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse]
+ask: The Add menu's four drive rows read Connect and the drive's name, or open a Recent/Browse submenu, as the organization's connections for now (q.chat-composer-a-connected-drive-opens-recent-and-browse). We do not support these connectors yet. What do the rows do until we do?
+options: [all four rows read only their own names, SharePoint, Google Drive, OneDrive and Dropbox, in the same order and place, and are all disabled for now: not choosable, no submenu, no picker and no Settings jump | keep them built as they are: Connect where a drive is not connected, and a Recent/Browse submenu where it is]
+recommended: all four rows read only their own names, SharePoint, Google Drive, OneDrive and Dropbox, in the same order and place, and are all disabled for now: not choosable, no submenu, no picker and no Settings jump
+default_if_no_answer: keep them built as they are
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: Harshal Kotti on 2026-12-01 (Atlas LB-1735): we do not support these connectors yet, so the four drive rows read only their names and are disabled. Carried by chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse (dec.2026-12-01.the-drive-rows-are-plain-names-and-off)
+```
+
+```question
 id: q.chat-composer-a-connected-drive-opens-recent-and-browse
 blocks: [chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse]
 ask: For a connected Google Drive, OneDrive, Dropbox or SharePoint, the prototype's Add menu row opens a submenu: Recent in <drive> with that drive's newest files, a divider, and Browse <drive> (proto:chat-input-v1/chat-input.html "Recent in ${nm}"). The build opens the drive's picker straight away. Which one?

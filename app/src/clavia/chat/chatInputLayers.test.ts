@@ -8,6 +8,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const sheet = readFileSync(resolve(__dirname, 'chat-input.css'), 'utf8')
+const plusSheet = readFileSync(resolve(__dirname, 'composer-plus.css'), 'utf8')
 
 /** The rule whose selector list contains `selector`, as its selector list and its body. */
 function rule(selector: string): { selector: string; body: string } {
@@ -38,5 +39,15 @@ describe('New Chat opening: the ask box paints above the row under it', () => {
     const ask = value(askRule.body, 'z-index')
     expect(ask).toBeGreaterThan(askUnder)
     expect(askUnder).toBe(2)
+  })
+})
+
+// A disabled row shows no background at all (LB-1735): the + menu's hover and open-submenu rules
+// must not paint a disabled button, since the drives stay off (DRIVE_ROWS_ENABLED false).
+describe('the + menu paints no disabled row', () => {
+  it('guards the hover and the open submenu row with :not(:disabled)', () => {
+    expect(rule('.plusmenu.cpa-menu button:hover:not(:disabled) {').body).toContain('background: var(--ci-hover)')
+    expect(rule('.plusmenu.cpa-menu button.is-sub-open:not(:disabled) {').body).toContain('background: var(--ci-hover)')
+    expect(plusSheet).toContain('.plusmenu button:focus-visible:not(:disabled) { outline: none; background: var(--cv-hover); }')
   })
 })

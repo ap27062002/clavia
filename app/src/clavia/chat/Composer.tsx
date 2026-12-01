@@ -20,7 +20,7 @@ import { useCloudDrives } from '@/clavia/chat/useCloudDrives'
 import CloudFilePicker, { CloudMenuRows, SubChevron } from '@/clavia/chat/CloudFilePicker'
 import DriveSubmenu from '@/clavia/chat/DriveSubmenu'
 import { reducedMotion } from '@/clavia/chat/motion'
-import { CREATE_ROWS, cloudRowHasSub, createModeHint, createModeLabel, opensSub, sharePointRowHasSub, withCreateMode, type CreateMark } from '@/data/plusMenu'
+import { CREATE_ROWS, DRIVE_ROWS_ENABLED, cloudRowHasSub, createModeHint, createModeLabel, opensSub, sharePointRowHasSub, withCreateMode, type CreateMark } from '@/data/plusMenu'
 import { CLOUD_NAME, type CloudApp } from '@/data/cloudDrives'
 import { fileMarkSvg } from '@/clavia/chat/input/fileMarks'
 import { playDictationSound, useDictation } from '@/clavia/chat/useDictation'
@@ -36,7 +36,7 @@ import {
   type DraftRange,
 } from '@/data/dictationTake'
 import { SharePointPicker } from '@/clavia/chat/SharePointPicker'
-import { SHAREPOINT_ROW_TEXT } from '@/data/sharePoint'
+import { SHAREPOINT_ROW_TEXT, SHAREPOINT_TEXT } from '@/data/sharePoint'
 import {
   ATTACHMENT_WARNING,
   TOOL_LABEL,
@@ -438,9 +438,11 @@ export default function Composer({
   const agentSkills = useAgentSkills(copilot?.agentId)
   const [tools, setTools] = useState<ReadonlySet<ComposerTool>>(new Set())
   const [warned, setWarned] = useState(false)
-  const sp = useSharePoint(cp && plusOpen)
+  // the four drive rows are off until the connectors are supported, so nothing reads a connection
+  // from this menu (dec.2026-12-01.the-drive-rows-are-plain-names-and-off)
+  const sp = useSharePoint(DRIVE_ROWS_ENABLED && cp && plusOpen)
   const [spOpen, setSpOpen] = useState(false)
-  const cloud = useCloudDrives(cp && plusOpen, files)
+  const cloud = useCloudDrives(DRIVE_ROWS_ENABLED && cp && plusOpen, files)
   // New Chat's own Add menu (LB-1562; Harshal Kotti, 2026-12-01): a connected drive opens a submenu
   // of its recent files and Browse, and Create rows close the menu; other copilot boxes keep theirs
   const newChat = cp && modelPicker
@@ -1450,9 +1452,11 @@ export default function Composer({
             <div className="sep" />
             {/* the organization's SharePoint (dec.2026-11-16.connector-levels): Connect SharePoint opens Settings › Connectors.
                 In New Chat a connected SharePoint opens a submenu with Browse only: our SharePoint path
-                reads files only through Microsoft's picker, so it has no recent list to show */}
+                reads files only through Microsoft's picker, so it has no recent list to show.
+                Off until the connectors are supported, as the three drives are: the four rows read only
+                their names and none is choosable (dec.2026-12-01.the-drive-rows-are-plain-names-and-off) */}
             {(() => {
-              const disabled = sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)
+              const disabled = !DRIVE_ROWS_ENABLED || sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)
               const hasSub = newChat && !disabled && sharePointRowHasSub(sp.row)
               const open = hasSub && driveSub?.key === 'sharepoint'
               return (
@@ -1480,9 +1484,9 @@ export default function Composer({
                 >
                   <SpLogo />
                   <span className="lbl">
-                    <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
+                    <span className="nmm">{DRIVE_ROWS_ENABLED && sp.row !== 'add' ? SHAREPOINT_ROW_TEXT[sp.row] : SHAREPOINT_TEXT.row}</span>
                   </span>
-                  {sp.row === 'loading' && <Ring className="sp-row-spin" />}
+                  {DRIVE_ROWS_ENABLED && sp.row === 'loading' && <Ring className="sp-row-spin" />}
                   {hasSub && <SubChevron />}
                 </button>
               )

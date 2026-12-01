@@ -12,9 +12,17 @@ export const DRIVE_SUB_TEXT = {
   loading: 'Loading recent files…',
 } as const
 
+/**
+ * The four drive rows are off until the connectors are supported
+ * (dec.2026-12-01.the-drive-rows-are-plain-names-and-off, Harshal Kotti 2026-12-01): each reads only
+ * its own name and none of them is choosable, so no submenu, picker or Settings jump is reached from
+ * the Add menu. Flipping this to true puts their built behaviour back.
+ */
+export const DRIVE_ROWS_ENABLED = false
+
 /** A drive row opens a submenu only once it is connected and can take files: its `add` state. */
-export const cloudRowHasSub = (state: CloudRowState) => state === 'add'
-export const sharePointRowHasSub = (row: SharePointRow) => row === 'add'
+export const cloudRowHasSub = (state: CloudRowState) => DRIVE_ROWS_ENABLED && state === 'add'
+export const sharePointRowHasSub = (row: SharePointRow) => DRIVE_ROWS_ENABLED && row === 'add'
 
 /**
  * What the submenu shows above Browse. `listed`: the drive has a recent list at all (SharePoint has

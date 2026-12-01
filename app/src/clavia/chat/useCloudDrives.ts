@@ -38,6 +38,8 @@ export function useCloudDrives(enabled: boolean, chips: Chips) {
     state: cloudRowState(app, status),
     reason: CLOUD_TEXT.readFailed,
   }))
+  // `reason` is the title a row shows when its state cannot be read; the row only draws it while
+  // DRIVE_ROWS_ENABLED (CloudFilePicker.tsx), so flipping the flag restores it with the rest
 
   const pick = useCallback(
     (app: CloudApp, state: CloudRowState) => {

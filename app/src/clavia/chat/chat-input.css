@@ -205,7 +205,7 @@
   font-size: 13.5px; line-height: 18px; color: var(--ci-ink);
   transition: background-color .14s var(--ci-ease);
 }
-.plusmenu.cpa-menu button:hover { background: var(--ci-hover); }
+.plusmenu.cpa-menu button:hover:not(:disabled) { background: var(--ci-hover); }
 .plusmenu.cpa-menu button svg.ic { width: 16px; height: 16px; color: var(--ci-ink-2); }
 .plusmenu.cpa-menu .nmm { font-size: 13.5px; line-height: 18px; color: var(--ci-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plusmenu.cpa-menu button.on .nmm { font-weight: 400; }
@@ -219,7 +219,7 @@
   color: var(--ci-ink-ph);
 }
 .plusmenu.cpa-menu .cpa-cr { flex: none; width: 13px; height: 13px; margin-left: auto; color: var(--ci-ink-ph); }
-.plusmenu.cpa-menu button.is-sub-open { background: var(--ci-hover); }
+.plusmenu.cpa-menu button.is-sub-open:not(:disabled) { background: var(--ci-hover); }
 .plusmenu.cpa-menu .fti { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; margin: 0 -1px; }
 .plusmenu.cpa-menu .fti svg { width: 100%; height: 100%; display: block; }
 .plusmenu.cpa-menu.cpa-sub {
