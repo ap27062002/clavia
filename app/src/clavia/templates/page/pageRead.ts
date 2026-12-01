@@ -130,7 +130,7 @@ export const hasWording = (answer: GetAnswer) => Array.isArray(answer.published?
 /**
  * Who may do what on a template the server read, from its rights alone (legal-template.r.every-control-shows-only-to-who-may).
  * Only the actions wired to a call are offered (W1: archive, restore, delete, clone; LB-1546: publish, restore a
- * version, set a detail; LB-1550: the editor's; LB-1552: download; LB-1548: comments, and accepting or rejecting a suggestion; LB-1491: making one with Track changes); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
+ * version, set a detail; LB-1550: the editor's; LB-1552: download; LB-1548: comments, and accepting or rejecting a suggestion; LB-1491: making one with Track changes; LB-1588: share); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
  */
 export function serverMay(action: TemplateAction, rights: PageRights | undefined, status: TemplateStatus): boolean {
   if (!rights) return false
@@ -197,6 +197,9 @@ export function rightsSay(action: TemplateAction, rights: PageRights, status: Te
     // legal-template-suggestion.create.r.only-who-may-change-makes-one, r.no-suggestion-while-read-only)
     case 'suggestion-create':
       return !!rights.change && content
+    // LB-1588. share.r.who-may: the owner, Legal Admins and the Editors on its list (the server's `share`), in any status
+    case 'share':
+      return !!rights.share
     default:
       return undefined
   }

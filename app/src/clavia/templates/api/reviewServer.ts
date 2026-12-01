@@ -13,8 +13,8 @@
 // `by` alone. After a settle the wording is read again, so the mark goes and the accepted words show.
 //
 // Making a suggestion is area C's (LB-1491): Track changes writes the marks into the doc (api/trackedDoc.ts, sent by
-// editorDoc.ts with body.logSuggestion), in the shape read here. Not wired here: Share (no server call yet: Manage
-// share needs the chat share read, useChatShare), and comments made in Word (phase 4).
+// editorDoc.ts with body.logSuggestion), in the shape read here. Share is api/shareServer.ts (LB-1588). Not wired
+// here: comments made in Word (phase 4).
 import type { TemplateCommentThread } from '@/clavia/data/templates'
 import { TemplateError } from '@/clavia/templates/api/_shared'
 import { docIdOf, rereadWording, wordsOf } from '@/clavia/templates/api/editorDoc'

@@ -1,5 +1,5 @@
 // TESTS ONLY. A fake of the Legal Template server for the editor's tests (LB-1550): Read get, Change and Doc, in
-// the wiring guide's reply shapes. Doc keeps one doc in memory and guards every replace and delete by the block's
+// the wiring guide's reply shapes; and the share list (LB-1588): Read shares and Manage share. Doc keeps one doc in memory and guards every replace and delete by the block's
 // hash, as the doc service does (data/liveDoc.ts), and gives a replaced block a new id, as the service may.
 // No app file imports this.
 import { LEGAL_TEMPLATE_CHANGE, LEGAL_TEMPLATE_DOC, LEGAL_TEMPLATE_MANAGE, LEGAL_TEMPLATE_READ } from '@/data/callables'
@@ -20,6 +20,11 @@ export interface FakeServer {
   calls: { to: 'read' | 'change' | 'manage' | 'doc'; p: Params }[]
   /** what Read get answers */
   get: Answer
+  /**
+   * The share list Read shares answers and Manage share changes: the owner first, then Editors and Commenters. null
+   * answers as a server without the op does ("Unknown op: shares").
+   */
+  shares: { people: { userId?: string; groupId?: string; name: string; role: string }[]; sameChat: { key: string; name: string }[] } | null
   /** what each Change or Manage op answers (by op); a missing op answers ok with no data */
   change: Record<string, Answer | ((p: Params) => Answer)>
   /** a Doc answer that wins over the doc, e.g. a 423 */
@@ -47,6 +52,7 @@ export function fakeTemplateServer(blocks: FakeBlock[], revision = 40): FakeServ
       code: 'not_found',
       error: 'This template has been deleted.',
     },
+    shares: null,
     change: {},
     docRefusal: null,
     docDown: false,
@@ -62,11 +68,22 @@ export function fakeTemplateServer(blocks: FakeBlock[], revision = 40): FakeServ
       const { __internals__: _, ...p } = r.inputs.parameters
       if (r.id === LEGAL_TEMPLATE_READ.id) {
         s.calls.push({ to: 'read', p })
+        if (p.op === 'shares')
+          return { response: s.shares ? { ok: true, data: structuredClone(s.shares) } : { ok: false, code: 'invalid', error: 'Unknown op: shares' } }
         return { response: s.get }
       }
       if (r.id === LEGAL_TEMPLATE_CHANGE.id || r.id === LEGAL_TEMPLATE_MANAGE.id) {
         s.calls.push({ to: r.id === LEGAL_TEMPLATE_CHANGE.id ? 'change' : 'manage', p })
         const a = s.change[String(p.op)]
+        // Manage share on the list, as the server does, unless a test answers it otherwise
+        if (!a && r.id === LEGAL_TEMPLATE_MANAGE.id && p.op === 'share' && s.shares) {
+          const list = s.shares.people
+          if (list[0]?.userId === p.userId) return { response: { ok: false, code: 'forbidden', error: 'The owner is always on the list.' } }
+          const at = list.findIndex((x) => x.userId === p.userId)
+          if (at >= 0) list.splice(at, 1)
+          if (p.role !== 'none') list.push({ userId: String(p.userId), name: '', role: String(p.role) })
+          return { response: { ok: true, data: {} } }
+        }
         return {
           response: typeof a === 'function' ? a(p) : (a ?? { ok: true, data: {} }),
         }

@@ -213,7 +213,7 @@ export const personOfUser = (u: PickerPerson): Person => ({
 })
 
 /** What was typed, once typing has paused — the enterprise chat's picker waits 400ms too. */
-function useSettled(value: string, ms = 400) {
+export function useSettled(value: string, ms = 400) {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
     const t = setTimeout(() => setSettled(value), ms)

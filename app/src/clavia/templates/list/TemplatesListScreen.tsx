@@ -52,6 +52,7 @@ import { rowMay, rowOf, useTemplateList } from '@/clavia/templates/list/listRead
 import { readColumns, rememberListSearch, rememberedListSearch, useAddressState, useListUi, usePausedSearch, writeColumns } from '@/clavia/templates/list/listUi'
 import { archive, askDelete, restore } from '@/clavia/templates/list/statusActions'
 import { downloadAndSay } from '@/clavia/templates/page/word/downloadEntry'
+import ShareDialog from '@/clavia/templates/page/review/ShareDialog'
 import {
   AddFilterMenu,
   COLUMNS_IC,
@@ -131,6 +132,7 @@ export default function TemplatesListScreen() {
     setPop((p) => (p?.key === key ? null : { key, anchor: el }))
   }
   const [cloneOf, setCloneOf] = useState<Row | null>(null)
+  const [shareOf, setShareOf] = useState<Row | null>(null)
   const [upload, setUpload] = useState<File[] | null>(null)
   const [extract, setExtract] = useState(false)
   // New Template is for Legal roles, as the server says (legal-template.c.may-create)
@@ -209,9 +211,9 @@ export default function TemplatesListScreen() {
       }
     : {}
 
-  // ── the row ⋯: Open, Clone, Download, then Archive or Restore and Delete, each for who may. Share has no server call
-  // yet (Manage share is not wired in LB-1544): an item whose action has no built call is not drawn
-  // (slice.legal-template-list tasks.md 6.1 F.9, task:ui-list-row-controls); it comes back with its call. Download is
+  // ── the row ⋯: Open, Share, Clone, Download, then Archive or Restore and Delete, each for who may
+  // (feat.templates-list.scope.row-menu). Share opens the Share dialog on the server's list (LB-1588: Read shares,
+  // Manage share) for the owner, Legal Admins and Editors, the row's rights.share (legal-template.share.r.who-may). Download is
   // Legal Template | Word (LB-1552), last before the divider (screen.templates-list.row-download), on every row: a row
   // the server lists is one the person may see (legal-template.download.r.who-may). One download per row at a time:
   // a second press while the server builds the file sends nothing, and "Preparing <name>…" shows meanwhile ──
@@ -221,6 +223,7 @@ export default function TemplatesListScreen() {
   const rowMenu = (r: Row): MenuEntry[] => {
     const t = r
     const out: MenuEntry[] = [{ label: 'Open', icon: 'files', run: () => openRow(r) }]
+    if (rowMay.share(r)) out.push({ label: 'Share', icon: 'share', run: () => setShareOf(r) })
     if (rowMay.clone(r)) out.push({ label: 'Clone', icon: 'copy', run: () => setCloneOf(r) })
     if (rowMay.download(r)) out.push({ label: 'Download', icon: 'download', run: () => void downloadAndSay(r.id, r.key, r.name) })
     const manage: MenuEntry[] = []
@@ -610,6 +613,7 @@ export default function TemplatesListScreen() {
         onPick={(way) => (way === 'upload' ? setUpload([]) : setExtract(true))}
       />
       {cloneOf && <CloneDialog of={cloneOf} taken={rows.map((r) => r.name)} onClose={() => setCloneOf(null)} />}
+      {shareOf && <ShareDialog templateId={shareOf.id} server={{ key: shareOf.key, name: shareOf.name, mayShare: rowMay.share(shareOf) }} onClose={() => setShareOf(null)} />}
       {upload && <UploadTemplatesDialog files={upload.length ? upload : undefined} onClose={() => setUpload(null)} />}
       {extract && <ExtractDialog onClose={() => setExtract(false)} />}
     </div>

@@ -117,8 +117,10 @@ describe('the page opens with Read get, by the key in its address (LB-1544)', ()
     await drawAt('/templates/tpl-6b0c9f')
     expect(host.querySelector('.mx-tpl-no-wording .cv-empty-t')?.textContent).toBe('The wording is not shown here yet')
     const buttons = [...host.querySelectorAll('button')].map((b) => (b.textContent ?? '') + (b.getAttribute('aria-label') ?? ''))
-    // the rights say share and comment, but neither has a server call yet: not offered
-    for (const word of ['Share', 'Use Template', 'Open in Word']) expect(buttons.some((b) => b.includes(word))).toBe(false)
+    // Use Template and Open in Word have no server call yet: not offered
+    for (const word of ['Use Template', 'Open in Word']) expect(buttons.some((b) => b.includes(word))).toBe(false)
+    // LB-1588: Share is Read shares and Manage share now, and the rights say share (legal-template.share.r.who-may)
+    expect(buttons.some((b) => b === 'Share')).toBe(true)
     // LB-1546: Publish is a Manage call now, and the rights say publish
     expect(buttons.some((b) => b === 'Publish')).toBe(true)
     // LB-1552: Download is Legal Template | Word now; in Clavia mode the header offers it to everyone who sees the

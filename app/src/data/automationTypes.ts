@@ -1062,8 +1062,8 @@ export type SyncDocumentNowResult = {
  * Name a template by `templateId` or `key`; send only what an op takes.
  */
 
-/** [guide] The Read ops. */
-export type LegalTemplateReadOp = 'list' | 'get' | 'versions' | 'version' | 'activity' | 'words'
+/** [guide] The Read ops. `shares`: the template's share list and the other templates on its chat (LB-1588). */
+export type LegalTemplateReadOp = 'list' | 'get' | 'versions' | 'version' | 'activity' | 'words' | 'shares'
 
 /** [guide] The list's status view. */
 export type LegalTemplateView = 'all' | 'draft' | 'published' | 'archived'
@@ -1178,8 +1178,9 @@ export type LegalTemplateManageInput = {
   by?: string
   at?: string
   blockId?: string
+  /** share: the person, and their role ('none' takes them off) */
   userId?: string
-  role?: string
+  role?: 'editor' | 'commenter' | 'none'
 }
 
 /** [guide] The same three as LEGAL_DOCUMENT_DOC_API. */

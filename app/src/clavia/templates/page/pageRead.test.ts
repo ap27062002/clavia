@@ -111,7 +111,9 @@ describe('the page controls the server rights decide (legal-template.r.every-con
     // LB-1546: publish, restore a version and set a detail follow rights too
     expect(rightsSay('publish', manage, 'draft')).toBe(false)
     expect(rightsSay('restore-a-version', manage, 'draft')).toBe(true)
-    expect(rightsSay('share', manage, 'draft')).toBeUndefined()
+    // LB-1588 legal-template.share.r.who-may: the server's share right, in any status
+    expect(rightsSay('share', manage, 'draft')).toBe(false)
+    for (const st of ['draft', 'published', 'archived'] as const) expect(rightsSay('share', { share: true }, st)).toBe(true)
   })
 
   it('LB-1548 legal-template-comment.add.r.only-those-who-may-comment, r.who-sees-the-threads-on-the-draft, r.an-archived-templates-threads-are-read-only', () => {
@@ -185,7 +187,7 @@ describe('the page controls the server rights decide (legal-template.r.every-con
 
 describe('a server template: its rights alone, and only what W1 wires (legal-template.r.every-control-shows-only-to-who-may)', () => {
   const all = DRAFT_READER.rights
-  it('archive, restore, delete, clone, publish, restore a version, set a detail, the editor and comments follow rights; Edit with Chat follows change; share, Open in Word and use are offered to no one yet', () => {
+  it('archive, restore, delete, clone, publish, restore a version, set a detail, the editor and comments follow rights; Edit with Chat follows change; share follows share (LB-1588); Open in Word and use are offered to no one yet', () => {
     expect(serverMay('archive', all, 'published')).toBe(true)
     expect(serverMay('clone', all, 'published')).toBe(true)
     // LB-1546
@@ -197,7 +199,10 @@ describe('a server template: its rights alone, and only what W1 wires (legal-tem
     expect(serverMay('rename', all, 'draft')).toBe(!!all?.change)
     // LB-1491 wires Track changes: who may change the draft
     expect(serverMay('suggestion-create', all, 'draft')).toBe(!!all?.change && !!all?.editContent)
-    for (const a of ['share', 'open-in-editor', 'use'] as const) expect(serverMay(a, all, 'draft')).toBe(false)
+    for (const a of ['open-in-editor', 'use'] as const) expect(serverMay(a, all, 'draft')).toBe(false)
+    // LB-1588 wires Share: the server's share right
+    expect(serverMay('share', all, 'draft')).toBe(!!all?.share)
+    expect(serverMay('share', { ...all, share: false }, 'draft')).toBe(false)
     // Edit with Chat follows the right to change, never on an archived template
     expect(serverMay('edit-with-chat', all, 'draft')).toBe(!!all?.change && !all?.readOnly)
     expect(serverMay('edit-with-chat', all, 'archived')).toBe(false)
