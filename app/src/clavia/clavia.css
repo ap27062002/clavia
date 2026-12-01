@@ -60,7 +60,11 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-.app { display: flex; height: 100vh; overflow: hidden; }
+/* `clip`, not only `hidden` (LB-1673): the closed side view still keeps its 12px right padding in a
+   0px grid track, so the frame is 12px wider than the window. `hidden` lets a focus() or a
+   scrollIntoView() near the right edge scroll the frame sideways, and the rail then sits 12px off
+   screen until a reload; `clip` cannot be scrolled at all. `hidden` stays for browsers without clip. */
+.app { display: flex; height: 100vh; overflow: hidden; overflow: clip; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-grad); }
 .ico { width: 16px; height: 16px; flex: none; stroke-width: 1.25; }
 .ico-14 { width: 14px; height: 14px; }
