@@ -20,7 +20,7 @@ import { useCloudDrives } from '@/clavia/chat/useCloudDrives'
 import CloudFilePicker, { CloudMenuRows, SubChevron } from '@/clavia/chat/CloudFilePicker'
 import DriveSubmenu from '@/clavia/chat/DriveSubmenu'
 import { reducedMotion } from '@/clavia/chat/motion'
-import { CREATE_ROWS, DRIVE_ROWS_ENABLED, cloudRowHasSub, createModeHint, createModeLabel, opensSub, sharePointRowHasSub, withCreateMode, type CreateMark } from '@/data/plusMenu'
+import { DRIVE_ROWS_ENABLED, cloudRowHasSub, createModeHint, createModeLabel, createRowsFor, createTypeOf, opensSub, sharePointRowHasSub, withCreateMode, type CreateMark } from '@/data/plusMenu'
 import { CLOUD_NAME, type CloudApp } from '@/data/cloudDrives'
 import { fileMarkSvg } from '@/clavia/chat/input/fileMarks'
 import { playDictationSound, useDictation } from '@/clavia/chat/useDictation'
@@ -49,7 +49,7 @@ import {
   type ComposerExtra,
   type ComposerTool,
 } from '@/data/composerAttachments'
-import { useAgentSkills, useAgentStandardTools } from '@/data/composerPlatform'
+import { useAgentCreateTools, useAgentSkills, useAgentStandardTools } from '@/data/composerPlatform'
 import '@/clavia/chat/composer-plus.css'
 import '@/clavia/chat/chat-input.css'
 import Ring, { RingNote } from '@/clavia/shared/Ring'
@@ -155,8 +155,10 @@ function CreateMarkIc({ mark }: { mark: CreateMark }) {
 /**
  * New Chat's Create mode (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section), as
  * the "Create image" mode Harshal Kotti gave as the look: the kind's own mark and its words in the
- * link colour, no border, no background. The whole of it is the Remove button; pointed at or
- * focused, the mark turns into an x.
+ * link colour, no border, no background. It rides IN the text line at its start, so typed words
+ * continue after the words and wrapped lines run under them (LB-1750); the room it takes is measured
+ * from the tag itself (MODE_GAP below). The whole of it is the Remove button; pointed at or focused,
+ * the mark turns into an x.
  */
 function CreateMode({ mark, label, onRemove }: { mark: CreateMark; label: string; onRemove: () => void }) {
   return (
@@ -277,6 +279,8 @@ const IMPROVE_OUT_MS = 240
 const IMPROVE_LAND_MS = 1300
 /** px: the least height an @ or / menu pinned near the window's foot keeps, its search line, a few rows and View all */
 const TOK_MENU_MIN = 180
+/** px: the clear space between New Chat's Create tag and the words typed right after it (LB-1750) */
+const MODE_GAP = 8
 
 /**
  * The copilot box's floor for a number of text lines: its 26px line (input/rich-input.css) times the
@@ -446,6 +450,9 @@ export default function Composer({
   // New Chat's own Add menu (LB-1562; Harshal Kotti, 2026-12-01): a connected drive opens a submenu
   // of its recent files and Browse, and Create rows close the menu; other copilot boxes keep theirs
   const newChat = cp && modelPicker
+  // New Chat's Create rows (LB-1750): only the kinds the answering agent has switched on; while the
+  // flags are read, or when the read fails, every row is kept, and none on leaves the heading out
+  const createRows = createRowsFor(useAgentCreateTools(newChat ? copilot?.agentId : undefined))
   const [driveSub, setDriveSub] = useState<{ key: CloudApp | 'sharepoint'; row: HTMLButtonElement; keys: boolean } | null>(null)
   const driveSubNow = useRef(driveSub)
   driveSubNow.current = driveSub
@@ -807,12 +814,15 @@ export default function Composer({
     const sentMentions = cp ? mentionsOf(doc) : []
     const tagged = [...sorted, ...sentMentions.map((m) => ({ tagId: `${m.kind}:${m.id}`, label: m.label }))]
     const skillIds = skillChips.map((p) => p.skillId!)
+    // a Create mode on the message goes as its kind, the platform's messageContext.create.type (LB-1750)
+    const createMode = sorted.find((p) => p.create)?.create
     const extra: ComposerExtra | undefined = cp
       ? {
           // the order the box shows them, pictures first, as the enterprise chat's do
           ...(files.attachments.length ? { attachments: platformOrder(imagesFirst(files.attachments, (x) => x.mimeType.startsWith('image/'))) } : {}),
           ...(defaultToolsOf(tools) ? { defaultTools: defaultToolsOf(tools)! } : {}),
           ...(skillIds.length ? { skillIds } : {}),
+          ...(createMode ? { create: createTypeOf(createMode) } : {}),
           // the tagged playbooks, templates and artifacts by type and id, for the agent to read; the
           // words below still name them (chat-thread.tag-in-an-ask)
           ...(tagMentions(tagged).length ? { mentions: tagMentions(tagged) } : {}),
@@ -1512,14 +1522,15 @@ export default function Composer({
               }
             />
             {/* the prototype's Create rows, New Chat only: each puts the box in that kind's one Create
-                mode, drawn in the bar (CreateMode) with its own empty-line hint */}
-            {newChat && (
+                mode, drawn in the text line (CreateMode) with its own empty-line hint. A row is drawn
+                only while the answering agent has that kind's capability on (LB-1750) */}
+            {newChat && createRows.length > 0 && (
               <>
                 <div className="sep" role="separator" />
                 <div className="cpa-h" role="presentation">
                   Create
                 </div>
-                {CREATE_ROWS.map((c) => (
+                {createRows.map((c) => (
                   <button
                     key={c.label}
                     type="button"
@@ -1622,13 +1633,62 @@ export default function Composer({
     </button>
   )
 
-  // New Chat's Create mode, after Improve Prompt: in the bar, or on the docked box's row under it
+  // New Chat's Create mode: IN the text line, at its start (LB-1750), on the home box and the
+  // docked one alike. The room it takes on the line is measured from the tag itself, so the words
+  // land right after it and wrapped lines run under it (modeRoom below)
   const modePill = newChat ? pills.find((p) => p.create) : undefined
   const createModeEl = modePill?.create ? <CreateMode mark={modePill.create} label={modePill.label} onRemove={() => removePill(modePill)} /> : null
+  const askEl = useRef<HTMLDivElement>(null)
+  const modeEl = useRef<HTMLSpanElement>(null)
+  // the mode as of the last run, so the caret is re-placed on a change and not on every render
+  const modeWas = useRef<string | null>(null)
+  // The mode is an inline-block tag sitting at the start of the box's first line, and the box gives
+  // that line up by the tag's own width (text-indent), so typed words follow the tag and wrapped
+  // lines run under it. Every number is measured from the box itself — its padding, its line height
+  // and the tag's width — so the opening box and the docked one agree with no offset written down,
+  // and a longer label or a wrapped placeholder still lines up.
+  //
+  // The indent moves the line's text without the browser moving an existing caret, so a caret at
+  // the box's start keeps drawing at the far left (where the tag now is) until something changes
+  // the selection. Re-placing it here, AFTER the indent has been laid out (the forced reflow below),
+  // puts it right after the tag at once (LB-1750, Fix A). The pick's own focusEnd lands at the end of
+  // the words, which is the line's start while the box is empty; taking the mode off puts an empty
+  // box's caret back at the line's start, and a caret inside words is never moved.
+  useLayoutEffect(() => {
+    const ask = askEl.current
+    const tag = modeEl.current
+    const boxed = box.current
+    const el = boxed?.el ?? ask?.querySelector<HTMLElement>('.ri-box, textarea') ?? null
+    const now = modePill?.create ?? null
+    if (!ask) return
+    if (!tag || !el) {
+      for (const p of ['--ci-mode-l', '--ci-mode-t', '--ci-mode-i', '--ci-mode-h']) ask.style.removeProperty(p)
+    } else {
+      const a = ask.getBoundingClientRect()
+      const b = el.getBoundingClientRect()
+      const s = getComputedStyle(el)
+      const pad = Number.parseFloat(s.paddingLeft) || 0
+      const line = Number.parseFloat(s.lineHeight) || 22
+      ask.style.setProperty('--ci-mode-l', `${Math.round(b.left - a.left + pad)}px`)
+      ask.style.setProperty('--ci-mode-t', `${Math.round(b.top - a.top)}px`)
+      ask.style.setProperty('--ci-mode-i', `${Math.round(tag.getBoundingClientRect().width + MODE_GAP)}px`)
+      ask.style.setProperty('--ci-mode-h', `${Math.round(line)}px`)
+      // the indent is set but not laid out yet: read a layout number so the caret placed below is
+      // measured against the indented line, not the one before it
+      void el.offsetWidth
+    }
+    if (modeWas.current === now) return
+    modeWas.current = now
+    if (!boxed) return
+    // the mode on: the caret goes after the words (the line's start while the box is empty); the
+    // mode off: only an empty box's caret is moved, back to the line's start, never one inside words
+    const at = now ? boxed.value.length : boxed.value.length ? null : 0
+    if (at !== null) boxed.setSelectionRange(at, at)
+  }, [modePill?.create, mini])
 
   return (
     <>
-    <div className={`ask${mini && !dockRow ? ' ask-mini' : ''}${cp && (!mini || dockRow) ? ' ci' : ''}${dockRow ? ' ci-dock' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
+    <div ref={askEl} className={`ask${mini && !dockRow ? ' ask-mini' : ''}${cp && (!mini || dockRow) ? ' ci' : ''}${dockRow ? ' ci-dock' : ''}${sorted.length ? ' hasmode' : ''}${createModeEl ? ' has-create' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       {/* where an agent answers, the prototype's one row of chips, tools, skills and files in the
           order added, so the last one is what Backspace takes off (input/ContextChips.tsx); tags are
           pills inside the text, and a Create pick is the box's mode in the bar (CreateMode) */}
@@ -1685,6 +1745,13 @@ export default function Composer({
             <Off />
           </button>
         </div>
+      )}
+      {/* New Chat's Create mode, IN the text line at its start (LB-1750): an inline-block tag the
+          box's first line indents past, so typed words follow it and wrapped lines run under it */}
+      {createModeEl && (
+        <span className="ci-mode-in" ref={modeEl}>
+          {createModeEl}
+        </span>
       )}
       {cp ? (
         <RichInput
@@ -1758,7 +1825,6 @@ export default function Composer({
           </button>
         )}
         {!dockRow && improveEl}
-        {!dockRow && createModeEl}
         {/* the prototype's Save as prompt, after Improve Prompt (prototype/chat-input-v1) */}
         {cp && <SaveAsPrompt text={text} docked={mini} disabled={improving} />}
         {/* outside New Chat, Prompts keeps its place: under the box, or on the docked line */}
@@ -1943,7 +2009,6 @@ export default function Composer({
     <div className={`ask-under${mini ? ' is-docked' : ''}`}>
       {dockRow && plusEl}
       {dockRow && improveEl}
-      {dockRow && createModeEl}
       <PromptLibrary docked={mini} inRow onUse={takePrompt} />
       <span className="ask-under-sp" />
       {models.show && <ModelPicker models={models.models} pick={models.pick} onPick={models.setPick} />}

@@ -15,7 +15,7 @@ import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
-import { modelSendParams } from '@/data/modelPick'
+import { caseSendParams } from '@/data/modelPick'
 import { dockInsets, layoutBox } from '@/clavia/chat/dockInsets'
 import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from '@/clavia/chat/chatStart'
 import { STILL_ANSWERING, sendRefusal } from '@/clavia/chat/busySend'
@@ -216,6 +216,9 @@ export default function CopilotDock({
           // a picked skill goes as its id, so Clavia loads it for this answer (LB-870); the copilot's
           // sendMessage passes its input through to the block, which reads skillIds, though its
           // type names only message and attachments
+          // one merged createCaseParams for the model pick and a Create mode (LB-1750); the pure
+          // merge is caseSendParams, tested in modelPick.test.ts
+          const caseParams = caseSendParams(extra && 'modelId' in extra ? (extra.modelId ?? null) : undefined, extra?.create).createCaseParams
           sendMessage({
             message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text),
             ...(files?.length ? { attachments: files } : {}),
@@ -223,9 +226,7 @@ export default function CopilotDock({
             // the tagged resources by type and id: the block hands referenceMentions on as the send's
             // `mentions`, for the agent's read_mentioned_item (chat-thread.tag-in-an-ask)
             ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
-            // the model the picker chose (LB-1562), null for Auto: it rides as the request's
-            // settings.taskExecutionModel, over the hidden composer's own model
-            ...(extra && 'modelId' in extra ? modelSendParams(extra.modelId ?? null) : {}),
+            ...(caseParams ? { createCaseParams: caseParams } : {}),
           } as Parameters<typeof sendMessage>[0])
         }}
       />

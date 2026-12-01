@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section.lb-1750",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section",
+  "part": "part-1-chat",
+  "target_says": "The Add menu ends with Create: Document, Presentation and Sheet, each putting the box in its Create mode and sending its kind with the message: Where the box is New Chat's, at home or docked, the system shall end the Add menu with a Create heading and three rows, Document, Presentation and Sheet, each with its kind's mark; the system shall not draw an App row, because no capability builds an app, in Clavia or Enterprise Brain. When the person chooses one, the system shall close the menu, put the box in that kind's Create mode, and shall put the cursor back in the box. The mode is not a chip and is not in the chip row above the box: it is the kind's own mark, the same one its menu row shows, then the words Create document, Create presentation or Create sheet, in the accent colour, with no border and no background. It stands in the bar right after its left buttons (after Improve Prompt); on the docked box it stands on the line under the box, right after Improve Prompt. The box holds one ",
+  "code_does": "A Create pick sends only the words: the box's extra carries no create type, so nothing tells the agent what to make, and the Create section still lists an App row (Atlas LB-1750)",
+  "source": "fe:data/plusMenu.ts \"{ label: App, mark: app },\"",
+  "severity": "normal",
+  "slice": "slice.lb-1750-create-sends-its-type",
+  "feature": "feat.chat-composer.scope.one-chip",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1750: read on origin/main df16544; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1750",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:chat-thread.ask.r.a-create-pill-only-changes-the-words.lb-1750",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.ask.r.a-create-pill-only-changes-the-words",
+  "part": "part-1-chat",
+  "target_says": "Choosing something to create adds words and a prompt, and makes nothing: When somebody chooses Document, Presentation, Sheet, App or Routine from the Projects ask box, the system shall add a pill saying what is to be made and change the box's prompt to ask for the detail it would need, and shall make nothing and reserve nothing — that box's choice reaches the turn only as the words in front of the message. In the box where Clavia's agent answers, the Create section's Document, Presentation and Sheet go further: the kind rides with the message as messageContext.create.type, which the platform turns into one instruction for the agent (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section).",
+  "code_does": "A Create pick sends only the words: the box's extra carries no create type, so nothing tells the agent what to make, and the Create section still lists an App row (Atlas LB-1750)",
+  "source": "fe:data/plusMenu.ts \"{ label: App, mark: app },\"",
+  "severity": "normal",
+  "slice": "slice.lb-1750-create-sends-its-type",
+  "feature": "feat.chat-composer.scope.one-chip",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1750: read on origin/main df16544; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1750",
+  "hint": "",
+  "keep_near": ""
+ }
+]

@@ -2,6 +2,7 @@
 // Auto is the default and sends no model, so the agent's own default answers. A picked model is
 // remembered per person in this browser; one the tenant no longer enables falls back to Auto
 // without a word. This file is the picker's pure part: the key, the stored pick and its fallback.
+import type { CreateType } from './plusMenu'
 
 /** The pick that sends no model: the agent's own default. */
 export const AUTO = 'auto'
@@ -48,6 +49,27 @@ export function modelSendParams(modelId: string | null | undefined): {
 } {
   if (modelId === undefined) return {}
   return { createCaseParams: { settings: modelId ? { taskExecutionModel: modelId } : undefined } }
+}
+
+/**
+ * What the copilot's send carries for a pick and a Create mode on one message: one merged
+ * `createCaseParams`, KEY BY KEY. `modelSendParams` already returns its own `createCaseParams`, so
+ * spreading it and also writing `createCaseParams` in the same object keeps only the last one and
+ * silently drops the other pick (LB-1750). A model id rides as `settings.taskExecutionModel`, null
+ * (Auto) clears it, undefined (no picker) leaves it; a Create mode rides as the platform's
+ * `messageContext.create.type`, merged by the chat block over the host's own messageContext. No
+ * model and no Create mode: `{}`, so the send is left as it was.
+ */
+export function caseSendParams(modelId: string | null | undefined, create: CreateType | undefined): {
+  createCaseParams?: { settings?: { taskExecutionModel: string } | undefined; messageContext?: { create: { type: CreateType } } }
+} {
+  if (modelId === undefined && !create) return {}
+  return {
+    createCaseParams: {
+      ...(modelId !== undefined ? { settings: modelId ? { taskExecutionModel: modelId } : undefined } : {}),
+      ...(create ? { messageContext: { create: { type: create } } } : {}),
+    },
+  }
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>

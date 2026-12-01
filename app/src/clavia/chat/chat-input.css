@@ -287,18 +287,29 @@
 
 /* ---- New Chat's Create mode (dec.2026-12-01.create-shows-as-a-mode-in-the-box): the kind's own
    mark, then "Create document" in the link colour, no border and no background, as the "Create image"
-   mode Harshal Kotti gave as the look. Pointed at or focused, the mark turns into an x ---- */
+   mode Harshal Kotti gave as the look. It rides IN the text line at its start, so the words continue
+   after it and wrapped lines run under it (LB-1750): the box's first line is indented past the tag,
+   which is drawn at the point the words begin. Both numbers are measured in Composer (the tag's own
+   width, the box's padding and line) and applied as the three properties here. Pointed at or focused,
+   the mark turns into an x ---- */
+.ci-mode-in {
+  position: absolute; top: var(--ci-mode-t, 0); left: var(--ci-mode-l, 0);
+  z-index: 1; pointer-events: none;
+  display: inline-flex; align-items: center;
+  height: var(--ci-mode-h, 26px);
+  max-width: calc(100% - 24px);
+}
+.lb-copilot-dock .ask.has-create .ri-box,
+.lb-copilot-dock .ask.has-create textarea { text-indent: var(--ci-mode-i, 0); }
 .ci-mode {
-  flex: none;
   display: inline-flex; align-items: center; gap: 6px;
-  height: 28px; margin: 0 0 0 6px; padding: 0 4px;
+  height: 100%; padding: 0;
   border: 0; border-radius: 8px; background: none;
-  font: 500 14px/20px var(--ci-font); color: var(--cv-link);
+  pointer-events: auto;
+  font: 500 14px/1 var(--ci-font); color: var(--cv-link);
   white-space: nowrap; cursor: pointer;
 }
 .ci-mode:focus-visible { outline: 2px solid rgba(29, 54, 40, .35); outline-offset: 1px; }
-/* Save as prompt tucks 4px into Improve Prompt; after the mode it keeps clear of the words */
-.askbar .ci-mode + .ask-savep { margin-left: 2px; }
 .ci-mode-ic { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; }
 .ci-mode-ic > * { grid-area: 1 / 1; transition: opacity .12s var(--ci-ease); }
 .ci-mode-ic .fti { display: inline-grid; place-items: center; width: 16px; height: 16px; }

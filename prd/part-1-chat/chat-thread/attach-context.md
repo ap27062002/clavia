@@ -6,7 +6,7 @@ verb: domain
 title: Attach files and sources to an ask from the Add menu
 feature: feat.chat-composer.scope.one-chip
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.composer.add, screen.composer.drive-recent-file, screen.composer.create-document, screen.composer.create-presentation, screen.composer.create-sheet, screen.composer.create-app]
+started_from: [screen.composer.add, screen.composer.drive-recent-file, screen.composer.create-document, screen.composer.create-presentation, screen.composer.create-sheet]
 started_by: []
 touches: []
 writes_fields: []
@@ -224,28 +224,29 @@ sources:
 
 **One account per drive, for everyone, for now.** Harshal Kotti put the three drives where SharePoint already was (dec.2026-11-16.connector-levels): one connection each, set by an admin outside the app, so any read of a drive and any copy of a picked file go through the same account whoever is signed in. Nothing in the Add menu reaches them while the connectors are not supported: its four rows read only their names and are disabled (dec.2026-12-01.the-drive-rows-are-plain-names-and-off). The words "for now" are kept in the decision's may_change_if.
 
-#### chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section · The Add menu ends with Create: Document, Presentation, Sheet and App, each putting the box in its Create mode
-**Where** the box is New Chat's, at home or docked, **the system shall** end the Add menu with a Create heading and four rows, Document, Presentation, Sheet and App, each with its kind's mark. **When** the person chooses one, **the system shall** close the menu, put the box in that kind's Create mode, **and shall** put the cursor back in the box. The mode is not a chip and is not in the chip row above the box: it is the kind's own mark, the same one its menu row shows, then the words Create document, Create presentation, Create sheet or Create app, in the accent colour, with no border and no background. It stands in the bar right after its left buttons (after Improve Prompt); on the docked box it stands on the line under the box, right after Improve Prompt. The box holds one mode at a time: choosing another kind replaces it, and choosing the same kind again keeps it. **While** a mode is on, the box's empty line reads Describe the document you want, Describe the presentation you want, Describe the sheet you want or Describe the app you want. **When** the person points at the mode or moves the focus to it, its mark turns into an ×, and pressing it takes the mode off; it is a button named Remove Create document (and so on). Backspace at the start of the box takes the mode off when it is the last thing added, as it takes the last chip. The mode alone is enough to send. **When** the message is sent, its words lead with the mode, as Create document — and the words typed, or Create document alone with no words, **and** the box has no mode after it. **The system shall not** make or reserve anything when the row is chosen.
+#### chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section · The Add menu ends with Create: Document, Presentation and Sheet, each putting the box in its Create mode and sending its kind with the message
+**Where** the box is New Chat's, at home or docked, **the system shall** end the Add menu with a Create heading and three rows, Document, Presentation and Sheet, each with its kind's mark; **the system shall not** draw an App row, because no capability builds an app, in Clavia or Enterprise Brain. **The system shall** draw a row only while the agent that will answer has the capability that row makes through, read from that agent's own saved config: Document only with createDocxOrPdf on, Presentation only with createPPTX on, and Sheet only with createExcel on; **when** none of the three is on, **the system shall not** draw the Create heading either. **While** those capabilities are still being read, **or when** they cannot be read, **the system shall** draw all three rows, never none for a read that did not land. **When** the person chooses one, **the system shall** close the menu, put the box in that kind's Create mode, **and shall** put the cursor back in the box. The mode is not a chip and is not in the chip row above the box: it is the kind's own mark, the same one its menu row shows, then the words Create document, Create presentation or Create sheet, in the accent colour, with no border and no background. It stands IN the line the person types, at the start of that line: the kind's mark, then its words, then the cursor, on the one line, so the words typed next continue on the SAME line right after it and text long enough to wrap wraps UNDER the mode. While the box is empty the mode's words stand where the placeholder would, and the empty line's own words read after them. The bar keeps only its own controls — Add, Add context and Improve Prompt, then Dictate and Send — and nothing of the mode stands in the bar or on the row under the docked box. The box holds one mode at a time: choosing another kind replaces it, and choosing the same kind again keeps it. **While** a mode is on, the box's empty line reads Describe the document you want, Describe the presentation you want or Describe the sheet you want. **When** the person points at the mode or moves the focus to it, its mark turns into an ×, and pressing it takes the mode off; it is a button named Remove Create document (and so on). Backspace at the start of the box takes the mode off when it is the last thing added, as it takes the last chip. The mode alone is enough to send. **When** the message is sent, its words lead with the mode, as Create document — and the words typed, or Create document alone with no words, **and** the box has no mode after it; **the system shall** also carry the kind with that message as the platform's own messageContext.create.type, DOCUMENT, PRESENTATION or SHEET, which the platform turns into one hidden instruction for the agent, **and shall not** carry a create key on a message the box had no mode for. **The system shall not** make or reserve anything when the row is chosen.
 
 ```rule
 id: chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section
 ears: complex
-uses: [screen.composer.create-document, screen.composer.create-presentation, screen.composer.create-sheet, screen.composer.create-app]
+uses: [screen.composer.create-document, screen.composer.create-presentation, screen.composer.create-sheet]
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.create-shows-as-a-mode-in-the-box
+decision: dec.2026-12-01.create-sends-its-type
 questions: [q.chat-composer-the-create-section-comes-in, q.chat-composer-create-shows-as-a-mode-in-the-box]
 examples: [chat-thread.attach-context.x.grace-puts-the-box-in-create-document-mode]
 proofs: []
 sources:
-  - pm:answers.md "need to add those 'Create' section (Document, Presentation, Sheet, App) too"
+  - pm:engineering-2026-12-01-lb-1750.md "messageContext.create.type"
+  - pm:engineering-2026-12-01-lb-1750.md "hide the App row"
   - pm:answers.md "only the text should shown and also the image in the front should change"
   - pm:request-2026-11-28-chat-composer-and-prompts.md "then a Create section with Document, Presentation, Sheet and App."
   - proto:chat-input-v1/chat-input.html "CMPX.add('doc','New '+k.slice(4).toLowerCase()"
 ```
 
-**The mode, not what comes of it.** Harshal Kotti brought the section in as the prototype draws it, where each row only adds a chip, then the same day asked for the pick to show as a mode in the box, the kind's mark and its Create words only, as the "Create image" mode of another chat he gave as the look (q.chat-composer-create-shows-as-a-mode-in-the-box). Where it stands in the bar, one mode at a time, the × on hover, the empty line's words and the sent words are ours, decided from his ask (dec.2026-12-01.create-shows-as-a-mode-in-the-box). What Clavia makes once a message with a Create mode is sent (a document, a deck, a sheet or an app, and where it lands) is not decided; it is asked in prd-work/findings/part-1-chat.md. The Projects ask box keeps its own Create list (chat-thread.ask.r.a-create-pill-only-changes-the-words).
+**The mode, and what it sends.** Harshal Kotti brought the section in as the prototype draws it, where each row only adds a chip, then the same day asked for the pick to show as a mode in the box, the kind's mark and its Create words only, as the "Create image" mode of another chat he gave as the look (q.chat-composer-create-shows-as-a-mode-in-the-box). Where it stands in the bar, one mode at a time, the × on hover and the empty line's words are ours, decided from his ask (dec.2026-12-01.create-shows-as-a-mode-in-the-box). What the pick sends, and the App row coming out, he decided on 2026-12-01 for Atlas LB-1750 (dec.2026-12-01.create-sends-its-type): the kind rides as the platform's own messageContext.create.type, so the platform hands the agent one hidden instruction naming no skill, and each agent's own skills pick the engine; the platform half is uacode#67789. The Projects ask box keeps its own Create list (chat-thread.ask.r.a-create-pill-only-changes-the-words).
 
 ## 3. Examples
 
@@ -373,12 +374,12 @@ case: none
 states: []
 given:
   - Grace is in New Chat with an empty box
-when: she opens the Add menu and chooses Document under Create, then chooses Sheet the same way, then presses Backspace with the cursor at the start of the box
+when: she opens the Add menu and chooses Document under Create, sends it, then opens the menu again and chooses Sheet under Create, then presses Backspace with the cursor at the start of the box
 then:
-  - the menu ends with Create, then Document, Presentation, Sheet and App, each with its mark
-  - choosing Document closes the menu and shows the document mark and Create document in the bar after Improve Prompt, with no chip above the box; the box's empty line reads Describe the document you want, and the cursor is in the box
+  - the menu ends with Create, then Document, Presentation and Sheet, each with its mark, and no App row, and each row is drawn only while the answering agent has that kind's capability on
+  - choosing Document closes the menu and shows the document mark and Create document at the start of the box's text line, before the cursor, with no chip above the box and nothing of the mode in the bar; the words she types next continue on that same line after it, a long sentence wraps under it, and while the box is empty the box's empty line reads Describe the document you want
+  - the sent message carries the kind as messageContext.create.type DOCUMENT, and its turn reads Create document, then a dash, then what she typed
   - choosing Sheet replaces it with the sheet mark and Create sheet, and the empty line reads Describe the sheet you want
-  - no document or sheet exists anywhere yet
   - the Backspace takes the mode off, and the empty line reads as before
 proof: none
 ```

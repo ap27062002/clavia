@@ -50,15 +50,42 @@ export const recentHasHead = (v: RecentView) => v.kind !== 'none'
 export const opensSub = (key: string) => key === 'ArrowRight'
 export const closesSub = (key: string) => key === 'ArrowLeft' || key === 'Escape'
 
-/** The prototype's Create rows, in its order, each with its coloured mark (fileMarks.ts). */
+/**
+ * The prototype's Create rows, in its order, each with its coloured mark (fileMarks.ts). No App row:
+ * no capability builds an app, in Clavia or Enterprise Brain (LB-1750, Harshal Kotti 2026-12-01).
+ */
 export const CREATE_ROWS = [
   { label: 'Document', mark: 'edoc' },
   { label: 'Presentation', mark: 'pres' },
   { label: 'Sheet', mark: 'sheet' },
-  { label: 'App', mark: 'app' },
 ] as const
 export type CreateRow = (typeof CREATE_ROWS)[number]
 export type CreateMark = CreateRow['mark']
+
+/**
+ * The capability a Create row needs on the answering agent, by mark: the platform's own tool
+ * records (LB-1750, chat-thread.attach-context.r.a-create-row-shows-only-when-the-agent-can-make-it).
+ */
+export const CREATE_CAPABILITY: Record<CreateMark, string> = {
+  edoc: 'createDocxOrPdf',
+  pres: 'createPPTX',
+  sheet: 'createExcel',
+}
+
+/**
+ * The rows to draw: only the kinds the agent has switched on. `undefined` is the flags still being
+ * read, or a read that failed — then every row is kept, never all hidden for a read that did not
+ * land. An agent with none of the three on draws no Create heading at all.
+ */
+export const createRowsFor = (tools: Readonly<Record<string, boolean>> | undefined): readonly CreateRow[] =>
+  tools ? CREATE_ROWS.filter((r) => tools[CREATE_CAPABILITY[r.mark]] === true) : CREATE_ROWS
+
+/** The kind a Create row makes, as the platform's own messageContext.create.type (LB-1750). */
+export type CreateType = 'DOCUMENT' | 'PRESENTATION' | 'SHEET'
+
+/** A Create row's mark as the type the send carries: edoc → DOCUMENT, pres → PRESENTATION, sheet → SHEET. */
+export const createTypeOf = (mark: CreateMark): CreateType =>
+  mark === 'edoc' ? 'DOCUMENT' : mark === 'pres' ? 'PRESENTATION' : 'SHEET'
 
 /**
  * A Create row puts the box in that kind's one Create mode, shown in the bar as the kind's mark and

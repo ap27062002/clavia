@@ -17,6 +17,7 @@
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { saveFromUrl } from '@/lib/saveFile'
 import type { CopiedFile } from './cloudDrives'
+import type { CreateType } from './plusMenu'
 
 /** At most this many files on one message, those already attached included. */
 export const MAX_FILES = 30
@@ -371,6 +372,9 @@ export interface ComposerExtra {
   mentions?: ReferenceMention[]
   /** the model New Chat's picker chose for this message (LB-1562); absent for Auto, the agent's default */
   modelId?: string | null
+  /** a Create chip on this message: the kind, sent as the platform's messageContext.create.type
+   *  (LB-1750); absent when no Create chip is on the message */
+  create?: CreateType
 }
 
 /** A tagged resource as the copilot's send carries it (`referenceMentions`, sent as `mentions`). */

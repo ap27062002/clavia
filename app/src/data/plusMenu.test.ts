@@ -9,6 +9,8 @@ import {
   cloudRowHasSub,
   createModeHint,
   createModeLabel,
+  createRowsFor,
+  createTypeOf,
   opensSub,
   recentHasHead,
   recentView,
@@ -74,24 +76,43 @@ describe('the submenu words and keys', () => {
 })
 
 describe('Create rows', () => {
-  it('Document, Presentation, Sheet, App, in the prototype’s order and marks', () => {
+  it('Document, Presentation and Sheet, in the prototype’s order and marks, and no App row (LB-1750)', () => {
     expect(CREATE_ROWS.map((r) => [r.label, r.mark])).toEqual([
       ['Document', 'edoc'],
       ['Presentation', 'pres'],
       ['Sheet', 'sheet'],
-      ['App', 'app'],
     ])
   })
   it('each puts the box in its "Create …" mode', () => {
-    expect(CREATE_ROWS.map(createModeLabel)).toEqual(['Create document', 'Create presentation', 'Create sheet', 'Create app'])
+    expect(CREATE_ROWS.map(createModeLabel)).toEqual(['Create document', 'Create presentation', 'Create sheet'])
   })
   it('each mode has its own empty-line hint', () => {
     expect(CREATE_ROWS.map(createModeHint)).toEqual([
       'Describe the document you want',
       'Describe the presentation you want',
       'Describe the sheet you want',
-      'Describe the app you want',
     ])
+  })
+  it('each mark is sent as the platform’s own type (LB-1750)', () => {
+    expect(CREATE_ROWS.map((r) => createTypeOf(r.mark))).toEqual(['DOCUMENT', 'PRESENTATION', 'SHEET'])
+  })
+  it('draws only the rows the answering agent can make, and every row while the flags are unknown (LB-1750)', () => {
+    // nothing read yet, or a read that failed: every row stays, never all hidden
+    expect(createRowsFor(undefined).map((r) => r.label)).toEqual(['Document', 'Presentation', 'Sheet'])
+    // one capability on: its row alone
+    expect(createRowsFor({ createPPTX: true }).map((r) => r.label)).toEqual(['Presentation'])
+    expect(createRowsFor({ createDocxOrPdf: true }).map((r) => r.label)).toEqual(['Document'])
+    expect(createRowsFor({ createExcel: true }).map((r) => r.label)).toEqual(['Sheet'])
+    // all three on, as Clavia on QA (v147)
+    expect(createRowsFor({ createDocxOrPdf: true, createPPTX: true, createExcel: true }).map((r) => r.label)).toEqual([
+      'Document',
+      'Presentation',
+      'Sheet',
+    ])
+    // none on: no rows, so the Create heading is not drawn either
+    expect(createRowsFor({ createDocxOrPdf: false, createPPTX: false, createExcel: false })).toEqual([])
+    // a flag that is off or a name that is not there hides only its own row
+    expect(createRowsFor({ createDocxOrPdf: false, createExcel: true }).map((r) => r.label)).toEqual(['Sheet'])
   })
 })
 

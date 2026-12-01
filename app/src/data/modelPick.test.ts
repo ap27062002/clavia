@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AUTO, isStaleModelPick, modelIdForSend, modelPickKey, modelSendParams, readModelPick, resolveModelPick, writeModelPick } from './modelPick'
+import { AUTO, caseSendParams, isStaleModelPick, modelIdForSend, modelPickKey, modelSendParams, readModelPick, resolveModelPick, writeModelPick } from './modelPick'
 
 const memory = () => {
   const m = new Map<string, string>()
@@ -66,6 +66,23 @@ describe('the model pick', () => {
     expect(JSON.parse(JSON.stringify({ settings: { taskExecutionModel: 'x' }, ...auto.createCaseParams }))).toEqual({})
     // no picker: the send is left as it was
     expect(modelSendParams(undefined)).toEqual({})
+  })
+
+  it('merges the model pick and a Create mode into one createCaseParams (LB-1750)', () => {
+    // the trap: modelSendParams already returns createCaseParams, so writing a second one keeps only
+    // the last and drops the model pick. Both picks land in the SAME object.
+    expect(caseSendParams('m1', 'DOCUMENT')).toEqual({
+      createCaseParams: { settings: { taskExecutionModel: 'm1' }, messageContext: { create: { type: 'DOCUMENT' } } },
+    })
+    // auto (null) still clears the model while the Create mode rides
+    expect(caseSendParams(null, 'SHEET')).toEqual({
+      createCaseParams: { settings: undefined, messageContext: { create: { type: 'SHEET' } } },
+    })
+    // one pick at a time
+    expect(caseSendParams('m1', undefined)).toEqual({ createCaseParams: { settings: { taskExecutionModel: 'm1' } } })
+    expect(caseSendParams(undefined, 'PRESENTATION')).toEqual({ createCaseParams: { messageContext: { create: { type: 'PRESENTATION' } } } })
+    // neither: the send keeps no createCaseParams at all
+    expect(caseSendParams(undefined, undefined)).toEqual({})
   })
 
   it('is remembered per person, and Auto clears it', () => {

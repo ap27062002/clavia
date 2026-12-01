@@ -39,6 +39,7 @@ vi.mock('@/data/cloudDrives', async (importOriginal) => {
 vi.mock('@/data/composerPlatform', () => ({
   useAgentStandardTools: () => undefined,
   useAgentSkills: () => ({ data: undefined, isLoading: false }),
+  useAgentCreateTools: () => ({ createDocxOrPdf: true, createPPTX: true, createExcel: true }),
 }))
 
 vi.mock('@/data/repositoryPicker', async (importOriginal) => {
@@ -138,9 +139,9 @@ describe('the composer + menu, where an agent answers', () => {
   })
 })
 
-// New Chat's Create rows put the box in one Create mode, drawn in the bar after Improve Prompt, as
-// the "Create image" mode Harshal Kotti gave as the look
-// (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section, LB-1562)
+// New Chat's Create rows put the box in one Create mode, drawn IN the text line at its start, as the
+// "Create image" mode Harshal Kotti gave as the look
+// (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section, LB-1562, LB-1750)
 describe('New Chat: a Create row puts the box in its Create mode', () => {
   const onSend = vi.fn()
   const render = async (mini = false) => {
@@ -167,14 +168,18 @@ describe('New Chat: a Create row puts the box in its Create mode', () => {
   const modes = () => [...document.querySelectorAll<HTMLButtonElement>('.ci-mode')]
   const box = () => document.querySelector<HTMLElement>('.ri-box')!
 
-  it('shows the mode after Improve Prompt with its words, its own mark and no chip, and the box hints at it', async () => {
+  it('shows the mode in the text line, with its words, its own mark and no chip, and the box hints at it', async () => {
     await render()
     await create('Document')
     expect(modes().map((m) => m.textContent)).toEqual(['Create document'])
     const mode = modes()[0]!
     expect(mode.getAttribute('aria-label')).toBe('Remove Create document')
-    expect(mode.closest('.askbar')).not.toBeNull()
-    expect(mode.previousElementSibling?.getAttribute('aria-label')).toBe('Improve Prompt')
+    // IN the text line at its start, not in the bar: the tag sits before the box, inside .ask, and
+    // nothing of the mode is left in .askbar (LB-1750)
+    expect(mode.closest('.ci-mode-in')).not.toBeNull()
+    expect(mode.closest('.ask')).not.toBeNull()
+    expect(document.querySelector('.askbar .ci-mode')).toBeNull()
+    expect(document.querySelector('.ask-under .ci-mode')).toBeNull()
     expect(mode.querySelector('.fti svg')).not.toBeNull()
     expect(mode.querySelector('.ci-mode-x')).not.toBeNull()
     expect(document.querySelector('.ctx-chip')).toBeNull()
@@ -201,7 +206,7 @@ describe('New Chat: a Create row puts the box in its Create mode', () => {
 
   it('Backspace at the start of an empty box takes it off', async () => {
     await render()
-    await create('App')
+    await create('Sheet')
     await act(async () => {
       box().dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }))
     })
@@ -210,19 +215,40 @@ describe('New Chat: a Create row puts the box in its Create mode', () => {
 
   it('sends with its words leading, alone too, and clears after the send', async () => {
     await render()
-    await create('App')
+    await create('Sheet')
     const send = document.querySelector<HTMLButtonElement>('button[aria-label="Send"]')!
     expect(send.disabled).toBe(false)
     await act(async () => send.click())
-    expect(onSend.mock.calls[0]?.[0]).toBe('Create app')
+    expect(onSend.mock.calls[0]?.[0]).toBe('Create sheet')
+    // the kind rides on the send as the platform's messageContext.create.type (LB-1750)
+    expect(onSend.mock.calls[0]?.[1]).toMatchObject({ create: 'SHEET' })
     expect(modes()).toEqual([])
   })
 
-  it('on the docked box it stands on the row under it, after Improve Prompt', async () => {
+  it('on the docked box it stands in the text line too, before the words', async () => {
     await render(true)
     await create('Sheet')
     const mode = modes()[0]!
-    expect(mode.closest('.ask-under')).not.toBeNull()
-    expect(mode.previousElementSibling?.getAttribute('aria-label')).toBe('Improve Prompt')
+    expect(mode.closest('.ci-mode-in')).not.toBeNull()
+    expect(mode.closest('.ask')).not.toBeNull()
+    expect(document.querySelector('.ask-under .ci-mode')).toBeNull()
+  })
+
+  // the indent moves the line's text without the browser moving a caret that is already there: a pick
+  // on an empty box used to leave the caret drawing at the far left, over the tag, until the person
+  // typed (LB-1750, Fix A). The pick re-places the caret in the same pass that sets the indent, so
+  // the selection is already in the box when the pick returns — not a frame later.
+  it('a pick on an empty box leaves the caret inside the box, collapsed, with the indent set', async () => {
+    await render()
+    await create('Document')
+    const inBox = box()
+    const ask = document.querySelector<HTMLElement>('.ask')!
+    expect(Number.parseFloat(ask.style.getPropertyValue('--ci-mode-i'))).toBeGreaterThan(0)
+    const sel = window.getSelection()!
+    expect(sel.rangeCount).toBe(1)
+    const range = sel.getRangeAt(0)
+    expect(range.collapsed).toBe(true)
+    expect(inBox.contains(range.startContainer)).toBe(true)
+    expect(range.startOffset).toBe((inBox.textContent ?? '').length)
   })
 })

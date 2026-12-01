@@ -565,7 +565,7 @@ connected to four systems that nothing in the app has ever reached. The same fiv
 the trace of a written reply as systems that were searched, which makes the claim read as confirmed.
 
 #### chat-thread.ask.r.a-create-pill-only-changes-the-words · Choosing something to create adds words and a prompt, and makes nothing
-**When** somebody chooses Document, Presentation, Sheet, App or Routine from the box, **the system shall** add a pill saying what is to be made and change the box's prompt to ask for the detail it would need, and **shall** make nothing and reserve nothing — the choice reaches the turn only as the words in front of the message.
+**When** somebody chooses Document, Presentation, Sheet, App or Routine from the Projects ask box, **the system shall** add a pill saying what is to be made and change the box's prompt to ask for the detail it would need, and **shall** make nothing and reserve nothing — that box's choice reaches the turn only as the words in front of the message. **In** the box where Clavia's agent answers, the Create section's Document, Presentation and Sheet go further: the kind rides with the message as messageContext.create.type, which the platform turns into one instruction for the agent (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section).
 
 ```rule
 id: chat-thread.ask.r.a-create-pill-only-changes-the-words
@@ -573,8 +573,8 @@ ears: event
 uses: [chat-turn.f.text]
 cases: []
 states: []
-status: today
-decision: none
+status: decided
+decision: dec.2026-12-01.create-sends-its-type
 questions: []
 examples: [chat-thread.ask.x.a-create-pill-only-changes-the-words]
 proofs: []
@@ -583,6 +583,8 @@ sources:
   - fe:clavia/chat/Composer.tsx "{ c: 'Document', i: 'doc', hint: 'A document about what? Say the subject and who reads it.' },"
   - fe:clavia/chat/Composer.tsx "(hinted?.hint ?? placeholder)"
 ```
+
+That box is the Projects one: it keeps its own Create list, of five rows, and none of them sends a kind. The box where Clavia's agent answers is the one that both draws the mode and sends the type (dec.2026-12-01.create-sends-its-type).
 
 #### chat-thread.ask.r.a-suggestion-that-names-a-request-opens-it-instead · A suggestion that says Open and a request number leaves the conversation
 **If** a suggestion reads the word open followed by a request number, **then the system shall** go to that request's page instead of sending the suggestion as a message, so no turn is added and no reply runs.
@@ -971,11 +973,12 @@ rules: [chat-thread.ask.r.a-create-pill-only-changes-the-words]
 case: n/a: a plain behaviour, not a case
 states: []
 given:
-  - Ana chooses Document from the box's Create list
+  - Ana chooses Document from the Projects ask box's Create list
 when: Ana reads the box, types "a side letter for Kestrel" and sends it
 then:
   - the box had asked her what the document was about and who reads it
   - her turn reads as the words Create document, then a dash, then what she typed
+  - the message carries no create kind with it, so nothing is made
   - no document exists anywhere afterwards, and the reply is whichever written plan her words matched
   - read back: Ana opens the conversation again from History, and her turn still reads Create document, a dash, and what she typed
 proof: none

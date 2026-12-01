@@ -5,6 +5,7 @@
 //   (e_action_ai_agent, isStandardAction) — useAgentStandardToolRecords;
 // - whether a platform automation is deployed on this tenant: Add from SharePoint shows only
 //   when the connection-auth automation is (useConnection.ts).
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 
 const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
@@ -56,6 +57,28 @@ export function useAgentStandardTools(agentId: string | undefined) {
     },
   })
   return data
+}
+
+/** The three capabilities a Create row makes through, as the platform's own action records name them. */
+export const CREATE_TOOLS = ['createDocxOrPdf', 'createPPTX', 'createExcel'] as const
+
+/**
+ * Which kinds the answering agent can make, name → on: the agent's own standard-action records
+ * (`e_action_ai_agent`, `isStandardAction`), the same read the + menu's tools come from, one record
+ * per capability (`createDocxOrPdf`, `createPPTX`, `createExcel`). New Chat's Create rows show only
+ * for the kinds that agent has switched on (LB-1750,
+ * chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section). `undefined` while the read
+ * is in flight and when it fails, so the menu keeps every row rather than hiding them all for a read
+ * that did not land.
+ */
+export function useAgentCreateTools(agentId: string | undefined) {
+  const records = useAgentStandardTools(agentId)
+  return useMemo(() => {
+    if (!records) return undefined
+    const out: Record<string, boolean> = {}
+    for (const name of CREATE_TOOLS) if (name in records) out[name] = records[name] === true
+    return out
+  }, [records])
 }
 
 /** One skill the "/" menu offers: its record id (sent with the message), its name and description. */
