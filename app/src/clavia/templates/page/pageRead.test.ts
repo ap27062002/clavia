@@ -159,6 +159,20 @@ describe('the page controls the server rights decide (legal-template.r.every-con
     expect(rightsSay('rename', { change: true, readOnly: true }, 'published')).toBe(false)
     expect(rightsSay('rename', { editContent: true }, 'draft')).toBe(false)
   })
+
+  it('LB-1491, LB-1492 Track changes (legal-template.update.r.tracked-changes-in-the-clavia-editor): who may change the draft, in Clavia mode, never read only or archived; never a Commenter', () => {
+    const edit = { seeDraft: true, change: true, editContent: true }
+    expect(rightsSay('suggestion-create', edit, 'draft')).toBe(true)
+    expect(rightsSay('suggestion-create', edit, 'published')).toBe(true)
+    // legal-template-suggestion.create.r.only-who-may-change-makes-one: a Commenter, or anyone who only reads
+    expect(rightsSay('suggestion-create', { seeDraft: true, comment: true }, 'draft')).toBe(false)
+    expect(rightsSay('suggestion-create', { seeDraft: true, editContent: true }, 'draft')).toBe(false)
+    // Word mode: Track changes is Word's own (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia)
+    expect(rightsSay('suggestion-create', { ...edit, wordMode: true }, 'draft')).toBe(false)
+    // r.no-suggestion-while-read-only
+    expect(rightsSay('suggestion-create', { ...edit, readOnly: true }, 'draft')).toBe(false)
+    expect(rightsSay('suggestion-create', edit, 'archived')).toBe(false)
+  })
 })
 
 describe('a server template: its rights alone, and only what W1 wires (legal-template.r.every-control-shows-only-to-who-may)', () => {
@@ -173,8 +187,8 @@ describe('a server template: its rights alone, and only what W1 wires (legal-tem
     // LB-1550 wires the editor
     expect(serverMay('update', all, 'draft')).toBe(!!all?.editContent)
     expect(serverMay('rename', all, 'draft')).toBe(!!all?.change)
-    // Track changes is a suggestion: not wired yet
-    expect(serverMay('suggestion-create', all, 'draft')).toBe(false)
+    // LB-1491 wires Track changes: who may change the draft
+    expect(serverMay('suggestion-create', all, 'draft')).toBe(!!all?.change && !!all?.editContent)
     for (const a of ['share', 'open-in-editor', 'use'] as const) expect(serverMay(a, all, 'draft')).toBe(false)
     // Edit with Chat follows the right to change, never on an archived template
     expect(serverMay('edit-with-chat', all, 'draft')).toBe(!!all?.change && !all?.readOnly)

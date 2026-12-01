@@ -7,7 +7,8 @@
 //
 // A server template (LB-1548): a suggestion is a tracked change in the draft's doc, read off its markdown
 // (dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change), and Accept / Reject go to Legal Template | Manage
-// (api/reviewServer.ts). Its struck words are not in the words the page shows, so the words it puts in are lit instead.
+// (api/reviewServer.ts). The wording itself draws its marks in place, inserted and struck (area C, LB-1491), so this
+// layer lights nothing there and keeps the margin marks with Accept and Reject.
 // A template only the store holds keeps its store suggestions.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -117,7 +118,7 @@ function ServerMarks() {
       blockId: s.pageId,
       insert: s.insert,
       delete: s.delete,
-      lit: s.insert?.split(' … ')[0],
+      // the wording draws the marks in place (WordingEditor paintMarked, LB-1491): nothing more is lit
       name: s.name || 'Someone',
       viaClavia: s.viaClavia,
       when: isoOf(s.at),
