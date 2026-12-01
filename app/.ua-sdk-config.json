@@ -14,7 +14,7 @@
     "hooks/copilot": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/copilot-BPpNp_BJ.js",
     "hooks/auth": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/auth-DUppqGFN.js",
     "index": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/index-B3razKXc.js",
-    "session-chat": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/session-chat-CAlr-sVy.js"
+    "session-chat": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/session-chat-Iy9UBz4A.js"
   },
   "needs": {
     "hooks/object": {
@@ -73,7 +73,7 @@
         "react-dom",
         "react/jsx-runtime"
       ],
-      "stylesheet": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/a/app-builder-sdk-Z_xdNmrc.css"
+      "stylesheet": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/a/app-builder-sdk-U85z1Aax.css"
     }
   }
 }
