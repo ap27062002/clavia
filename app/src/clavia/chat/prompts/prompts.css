@@ -110,13 +110,15 @@
 .prl-row.act { background: #f0f0f0; }
 .prl-mark { flex: none; width: 18px; height: 18px; }
 .prl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: #191919; }
+.prl-row.is-pinned .prl-name { padding-right: 30px; }
 .prl-row:where(:has(.prl-act.is-on)) .prl-name { padding-right: 30px; }
-.prl-row:hover .prl-name, .prl-row:focus-within .prl-name { padding-right: 84px; }
-/* edit, delete and pin appear at the row's right only on hover or keyboard focus inside it, never on
-   the keyboard-active row alone; a pinned row always shows its pin, filled, without hover, and the
-   other two stay hover-only (chat-thread.use-the-prompt-library.r.using-a-prompt-selects-its-first-placeholder) */
+.prl-row:hover .prl-name, .prl-row:focus-within .prl-name, .prl-row.act .prl-name { padding-right: 84px; }
+/* edit, delete and pin appear at the row's right on hover, on keyboard focus inside it, and on the row
+   the keyboard has moved to (.pr.k in the prototype); a pinned prompt always shows its pin, filled,
+   without hover, with room held for it, while edit and delete stay hover-only
+   (chat-thread.use-the-prompt-library.r.using-a-prompt-selects-its-first-placeholder) */
 .prl-acts { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: inline-flex; gap: 2px; visibility: hidden; }
-.prl-row:hover .prl-acts, .prl-row:focus-within .prl-acts { visibility: visible; }
+.prl-row:hover .prl-acts, .prl-row:focus-within .prl-acts, .prl-row.act .prl-acts { visibility: visible; }
 .prl-act.is-on { visibility: visible; color: #474747; }
 .prl-act.is-on svg path:last-child { fill: currentColor; }
 .prl-act {
@@ -125,6 +127,9 @@
 }
 .prl-act svg { width: 15px; height: 15px; }
 .prl-act:hover, .prl-act:focus-visible { background: rgba(0, 0, 0, .06); color: #191919; outline: none; }
+/* a pinned prompt's pin is the exception: it keeps its quieter ink while hovered, as the prototype does
+   (proto:chat-input-v1/chat-input.html "#plmenu .pr .acts [data-a=\"pin\"].pinned{color:var(--ink-2)}") */
+.prl-act.is-on:hover, .prl-act.is-on:focus-visible { color: #474747; }
 .prl-state { padding: 14px 10px; font-size: 13px; line-height: 1.45; color: #676767; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .prl-more { height: 1px; }
 .prl-foot { flex: none; }

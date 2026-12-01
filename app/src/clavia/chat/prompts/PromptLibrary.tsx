@@ -312,7 +312,7 @@ export function PromptRow({
         data-i={i}
         role="option"
         aria-selected={active}
-        className={`prl-row${active ? ' act' : ''}`}
+        className={`prl-row${active ? ' act' : ''}${p.pinned ? ' is-pinned' : ''}`}
         onMouseMove={() => !active && onHover()}
         onMouseDown={(e) => e.preventDefault()}
         onClick={onUse}
