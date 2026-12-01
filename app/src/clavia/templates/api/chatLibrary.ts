@@ -22,6 +22,8 @@ export interface ChatFile {
   label?: string
   /** when it was last changed (the newest file is followed: describe-name-and-use-files.r.several-files-follow-the-newest) */
   modified?: number
+  /** the file itself, picked from the computer: it goes up with the chat's first message (LB-1556) */
+  file?: File
 }
 
 export const fileKindOf = (name: string): ChatFile['kind'] => {

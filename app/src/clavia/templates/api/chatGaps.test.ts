@@ -1,7 +1,6 @@
 // Area F gaps: a file's wording in Edit with Chat, Which file to follow in Describe, a template ask in New Chat and
 // "Turn it into a template" after a redline. Each test is named after its proof.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useChatStore } from '@/clavia/chat/chatStore'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { textOf } from '@/clavia/data/templates'
 import { setLatency } from '@/clavia/templates/api/_shared'
@@ -17,12 +16,11 @@ import {
   type ChatTurn,
   type QuestionsCard,
 } from '@/clavia/templates/api/chat'
-import { describeFromNewChat, setStepMs, useTplChat } from '@/clavia/templates/chat/templateChat'
+import { describeFromNewChat, setStepMs } from '@/clavia/templates/chat/templateChat'
 
 const s = () => useTemplateStore.getState()
 const tpl = (id: string) => s().templates.find((t) => t.id === id)!
 const qs = (c: unknown) => c as QuestionsCard
-const archive = (id: string) => s().edit(id, (t) => void (t.status = 'archived'))
 const allText = (id: string) => tpl(id).blocks.map(textOf).join('\n')
 const DAY = 86_400_000
 
@@ -189,24 +187,13 @@ describe('Describe from New Chat and after a redline (LB-1502)', () => {
     expect(isTemplateAsk(TURN_IT_INTO_A_TEMPLATE)).toBe(false)
   })
 
-  it('proof.describe-a-template-asked-for-in-new-chat-and-a-second-one-is-refused', async () => {
-    archive('mutual-nda')
-    const routes: string[] = []
-    expect(describeFromNewChat('make a template for a mutual NDA', [], (to) => routes.push(to))).toBe(true)
-    const chatId = routes[0]!.replace('/chat/', '')
-    // the chat is in History, its first message the person's words
-    const thread = () => useChatStore.getState().threads.find((t) => t.id === chatId)!
-    expect(thread().messages[0]).toMatchObject({ role: 'user', text: 'make a template for a mutual NDA' })
-    await waitFor(() => !useTplChat.getState().busy[chatId] && !!useTplChat.getState().cards[chatId])
-    const card = useTplChat.getState().cards[chatId]!
-    const done = await answerAll(chatId, { steps: [], text: '', card, made: [] })
-    expect(done.made).toHaveLength(1)
-    expect(done.open).toBe(done.made[0])
-    expect(tpl(done.made[0]!).chatId).toBe(chatId)
-    const second = await sendInTemplateChat(chatId, 'now make a supplier MSA')
-    expect(second.text).toBe('For another template, please start a new chat.')
-    expect(second.made).toEqual([])
-    expect(s().templates.filter((t) => t.chatId === chatId)).toHaveLength(1)
+  // LB-1556: the chat it opens is Clavia's on the server (TemplateServerThread); one template per chat is the
+  // template skill's rule there, no longer the canned engine's
+  it('proof.describe-a-template-asked-for-in-new-chat-and-a-second-one-is-refused: New Chat opens a Describe chat with the words and files', () => {
+    const go: { to: string; state: unknown }[] = []
+    const file = { id: 'f1', name: 'Acme NDA.docx', url: '/api/file/x', source: 'k', sourceType: 'CLOUD_STORAGE' as const, fileType: 'docx', size: 1, type: 'FILE' as const, mimeType: '' }
+    expect(describeFromNewChat('make a template for a mutual NDA', [file], (to, opts) => go.push({ to, state: opts.state }))).toBe(true)
+    expect(go).toEqual([{ to: '/chat/tpl-ses-describe', state: { first: { text: 'make a template for a mutual NDA', attachments: [file] } } }])
   })
 
   it('New Chat: no template ask, or a person who may not describe, goes to the ordinary chat', () => {
@@ -234,8 +221,3 @@ describe('Describe from New Chat and after a redline (LB-1502)', () => {
     expect(s().templates.filter((t) => t.chatId === chatId)).toHaveLength(1)
   })
 })
-
-async function waitFor(ok: () => boolean) {
-  for (let k = 0; k < 50 && !ok(); k++) await new Promise((r) => setTimeout(r, 5))
-  expect(ok()).toBe(true)
-}

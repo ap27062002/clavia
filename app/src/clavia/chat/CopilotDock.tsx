@@ -204,7 +204,7 @@ export default function CopilotDock({
           if (refusal) return false
           const files = extra?.attachments
           // a template ask as New Chat's first message runs Templates' Describe (area F, legal-template.start-describing)
-          if (opening && describeFromNewChat(text, files?.map((f) => f.name) ?? [], navigate)) return
+          if (opening && describeFromNewChat(text, files ?? [], navigate)) return
           // the start screen goes now, not when the copilot's thread catches up; only once the
           // copilot has drawn its input panel, as its sendMessage does nothing before it mounts
           setStarted(true)

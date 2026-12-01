@@ -11,10 +11,15 @@ import { TEMPLATE_MARK } from '@/clavia/templates/chat/marks'
 import PageShell from '@/clavia/templates/page/PageShell'
 import { BesideHeaderSlot } from '@/clavia/templates/page/header/besideSlot'
 import { useChatRights } from '@/clavia/templates/chat/rights'
+import { isServerTemplateKey } from '@/clavia/templates/chat/serverChat'
 import '@/clavia/templates/chat/chat.css'
 
 export default function EditWithChatPanel({ templateId, onClose }: { templateId: string; onClose?: () => void }) {
-  const t = useTemplateStore((s) => s.templates.find((x) => x.id === templateId))
+  // a template the server keeps is opened by its key (a card names the key, LB-1556), and its row lands in the store
+  // only once PageShell has read it
+  const t = useTemplateStore((s) => s.templates.find((x) => x.id === templateId) ?? s.templates.find((x) => !!x.serverKey && x.serverKey === templateId))
+  // not read yet: the page beside reads it and says itself when it is gone or not shared
+  const reading = !t && isServerTemplateKey(templateId)
   const expanded = useArtifactStore((s) => s.expanded)
   const flash = useArtifactStore((s) => s.flash)
   const { close, setExpanded, setFlash } = useArtifactStore.getState()
@@ -41,11 +46,11 @@ export default function EditWithChatPanel({ templateId, onClose }: { templateId:
   // each change Clavia lands is a new version: the page comes back to the latest draft if an older one was on show
   // (legal-template.edit-with-chat-land-the-change.r.the-template-beside-shows-the-change)
   const claviaVersions = t?.versions.filter((v) => v.madeBy === 'clavia').length ?? 0
-  const gone = !t || t.deleted
+  const gone = t ? !!t.deleted : !reading
   // a draft the person may no longer see shows nothing of it (proof.tp-a-card-for-a-draft-the-person-may-no-longer-see-shows-nothing-of-it);
   // asked of the server's rights for a template it read, as the page and its Edit with Chat button are
   const rights = useChatRights(gone ? undefined : t)
-  const hidden = !gone && !rights.loading && !rights.see
+  const hidden = !!t && !gone && !rights.loading && !rights.see
 
   return (
     <div className="deck-view tc-beside" data-kind="template" data-banner="false">
@@ -58,7 +63,7 @@ export default function EditWithChatPanel({ templateId, onClose }: { templateId:
         </div>
         <div className="deck-top-l">
           <div className="deck-title">
-            <span className="deck-title-name">{gone || hidden ? 'Template' : t.name}</span>
+            <span className="deck-title-name">{gone || hidden || !t ? 'Template' : t.name}</span>
           </div>
         </div>
         <div className="deck-top-actions">

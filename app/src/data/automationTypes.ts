@@ -1143,6 +1143,8 @@ export type LegalTemplateChangeInput = {
   /** sent back exactly as an earlier answer gave it */
   undo?: Record<string, unknown>
   chatId?: string
+  /** apply-placeholders: the chat the card was posted in, so the file a template keeps is checked against its attachments */
+  caseId?: string
   artifactId?: string
   rows?: unknown[]
   target?: Record<string, unknown>

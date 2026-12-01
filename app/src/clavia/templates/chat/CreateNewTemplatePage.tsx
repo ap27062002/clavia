@@ -1,17 +1,15 @@
 // Area F — New Template → Describe a template: the Create New Template page, its ask box and + menu; Send
-// opens a new chat whose first message is exactly what was typed, with the files as chips
-// (feat.template-describe.scope.entry, legal-template.start-describing). Route /templates/new.
+// opens a new chat with Clavia on the server (LB-1556) whose first message is exactly what was typed, with the files
+// attached (feat.template-describe.scope.entry, legal-template.start-describing). Route /templates/new.
 // The box takes PDF, DOC and DOCX only, refused at once with the book's words; Send is off while it is empty.
 import { useRef, useState, type DragEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu from '@/clavia/chat/PopMenu'
 import { ClaviaQuill } from '@/clavia/Quill'
-import { useTemplateStore } from '@/clavia/data/templateStore'
-import PickDialog from '@/clavia/shared/PickDialog'
-import { REPOSITORY_SAMPLE, SOURCE_SAMPLE, checkChatFiles, startDescribing, type ChatFile } from '@/clavia/templates/api/chat'
+import { checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
 import { FileChip, PLUS_19, SEND_16, sourceMenu } from '@/clavia/templates/chat/marks'
-import { newTemplateChatId, runTurn, seedTemplateChat } from '@/clavia/templates/chat/templateChat'
+import { filesToSend, serverChatId, type FirstMessage } from '@/clavia/templates/chat/serverChat'
 import { can, useViewer } from '@/clavia/templates/who'
 import '@/clavia/templates/chat/chat.css'
 
@@ -26,12 +24,10 @@ const CHIPS = 4
 export default function CreateNewTemplatePage() {
   const viewer = useViewer()
   const navigate = useNavigate()
-  const sharePoint = useTemplateStore((s) => s.settings.sharePointConnected)
   const [text, setText] = useState('')
   const [files, setFiles] = useState<ChatFile[]>([])
   const [allChips, setAllChips] = useState(false)
   const [menu, setMenu] = useState<HTMLElement | null>(null)
-  const [picker, setPicker] = useState<'repository' | 'sharepoint' | null>(null)
   const [over, setOver] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   if (!can('describe', undefined, viewer)) return <Navigate to="/templates" replace />
@@ -42,7 +38,7 @@ export default function CreateNewTemplatePage() {
       for (const m of r.messages) toast(m)
       return [...have, ...r.kept]
     })
-  const fromComputer = (list: FileList | null | undefined) => add([...(list ?? [])].map((f) => ({ name: f.name, source: 'computer', modified: f.lastModified })))
+  const fromComputer = (list: FileList | null | undefined) => add([...(list ?? [])].map((f) => ({ name: f.name, source: 'computer', modified: f.lastModified, file: f })))
   const onDrop = (e: DragEvent) => {
     e.preventDefault()
     setOver(false)
@@ -53,21 +49,20 @@ export default function CreateNewTemplatePage() {
   const send = () => {
     if (!ready) return
     const ask = text.trim()
-    const id = newTemplateChatId()
     // files alone: the file is the ask (proof.describe-files-only-send-is-off-then-the-file-is-the-ask)
     // PM: the words for several files sent with no description ("Draft a template from these N files.")
-    const first = ask || (files.length === 1 ? `Draft a template from ${files[0]!.name}.` : `Draft a template from these ${files.length} files.`)
-    seedTemplateChat(id, 'New template', { role: 'user', text: first, files: files.map((f) => ({ name: f.name })) })
-    const sent = files
-    navigate(`/chat/${id}`)
-    void runTurn(id, async () => (await startDescribing(ask, sent, { chatId: id })).turn)
+    const first: FirstMessage = {
+      text: ask || (files.length === 1 ? `Draft a template from ${files[0]!.name}.` : `Draft a template from these ${files.length} files.`),
+      files: filesToSend('describe', files),
+    }
+    navigate(`/chat/${serverChatId('describe')}`, { state: { first } })
   }
 
-  // the + menu: Upload files, then the Repository, then the company's connected sources, as the prototype's
-  // composer draws it: a paper clip, the Repository's own mark, each app's logo, no rule between
-  // (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection)
-  // PM: only the SharePoint connection is known to the app; OneDrive, Google Drive, iManage, Dropbox and Box wait for theirs
-  const items = sourceMenu({ upload: { label: 'Upload files', run: () => input.current?.click() }, repository: () => setPicker('repository'), sharePoint: sharePoint ? () => setPicker('sharepoint') : undefined, rule: false })
+  // the + menu: Upload files, as the prototype's composer draws it (a paper clip)
+  // (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection). The Repository and the
+  // connected apps are left out while Clavia's chat is on the server (LB-1556): their pickers list sample documents
+  // only, and the server reads only a file attached in the chat.
+  const items = sourceMenu({ upload: { label: 'Upload files', run: () => input.current?.click() }, repository: () => undefined, rule: false }).filter((e) => 'label' in e && e.label === 'Upload files')
   const chips = allChips || files.length <= CHIPS + 1 ? files : files.slice(0, CHIPS)
 
   return (
@@ -140,26 +135,6 @@ export default function CreateNewTemplatePage() {
         }}
       />
       {menu && <PopMenu anchor={menu} align="start" items={items} onClose={() => setMenu(null)} />}
-      {picker && (
-        <PickDialog
-          title={picker === 'repository' ? 'From the Repository' : 'From SharePoint'}
-          sub="Choose documents to start from"
-          action="Add"
-          groups={[
-            {
-              items: picker === 'repository' ? REPOSITORY_SAMPLE.map((d) => ({ id: d.id, label: d.name, sub: d.party })) : SOURCE_SAMPLE.describe.map((name) => ({ id: name, label: name })),
-            },
-          ]}
-          onDone={(ids) =>
-            add(
-              picker === 'repository'
-                ? ids.map((id) => ({ name: REPOSITORY_SAMPLE.find((d) => d.id === id)!.name, source: 'repository' as const, repositoryId: id }))
-                : ids.map((name) => ({ name, source: 'sharepoint' as const })),
-            )
-          }
-          onClose={() => setPicker(null)}
-        />
-      )}
     </div>
   )
 }

@@ -87,11 +87,27 @@ function FileRow({ f, renamable, onRename, onRemove }: { f: ChatFile; renamable:
   )
 }
 
-export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode: FileDialogMode; initial?: File[]; onClose: () => void; onGo: (files: ChatFile[], note: string) => void }) {
+export default function FileDialog({
+  mode,
+  initial = [],
+  onClose,
+  onGo,
+  sources = true,
+}: {
+  mode: FileDialogMode
+  initial?: File[]
+  onClose: () => void
+  onGo: (files: ChatFile[], note: string) => void
+  /**
+   * Add From's Repository and app pickers. Off for a chat Clavia answers on the server (LB-1556): those pickers list
+   * sample documents only, and the server reads only a file attached in the chat, so only the computer's files go.
+   */
+  sources?: boolean
+}) {
   const up = mode === 'upload'
   const sharePoint = useTemplateStore((s) => s.settings.sharePointConnected)
   // files dropped on the list come in checked like any other: the refused ones are said (legal-template.start-uploading.r.only-pdf-doc-docx)
-  const [first] = useState(() => checkChatFiles([], initial.map((f) => ({ name: f.name, source: 'computer' as const, modified: f.lastModified }))))
+  const [first] = useState(() => checkChatFiles([], initial.map((f): ChatFile => ({ name: f.name, source: 'computer', modified: f.lastModified, file: f }))))
   const [files, setFiles] = useState<ChatFile[]>(first.kept)
   useEffect(() => {
     for (const m of first.messages) toast(m)
@@ -108,7 +124,7 @@ export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode
       for (const m of r.messages) toast(m)
       return [...have, ...r.kept]
     })
-  const fromComputer = (list: FileList | null | undefined) => add([...(list ?? [])].map((f) => ({ name: f.name, source: 'computer', modified: f.lastModified })))
+  const fromComputer = (list: FileList | null | undefined) => add([...(list ?? [])].map((f) => ({ name: f.name, source: 'computer', modified: f.lastModified, file: f })))
   const onDrop = (e: DragEvent) => {
     e.preventDefault()
     setOver(false)
@@ -181,17 +197,19 @@ export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode
                 >
                   Choose Files
                 </button>
-                <button
-                  className="btn"
-                  type="button"
-                  aria-haspopup="menu"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setMenu(e.currentTarget)
-                  }}
-                >
-                  Add From <span className="tc-c">{CHEV}</span>
-                </button>
+                {sources && (
+                  <button
+                    className="btn"
+                    type="button"
+                    aria-haspopup="menu"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setMenu(e.currentTarget)
+                    }}
+                  >
+                    Add From <span className="tc-c">{CHEV}</span>
+                  </button>
+                )}
               </span>
             </div>
           ) : (
@@ -209,7 +227,12 @@ export default function FileDialog({ mode, initial = [], onClose, onGo }: { mode
                   />
                 ))}
               </div>
-              <button className="mx-rqf-more" type="button" aria-haspopup="menu" onClick={(e) => setMenu(e.currentTarget)}>
+              <button
+                className="mx-rqf-more"
+                type="button"
+                aria-haspopup={sources ? 'menu' : undefined}
+                onClick={(e) => (sources ? setMenu(e.currentTarget) : input.current?.click())}
+              >
                 <span className="mx-rqf-more-ic" aria-hidden="true">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                     <path d="M8 3.5v9M3.5 8h9" />

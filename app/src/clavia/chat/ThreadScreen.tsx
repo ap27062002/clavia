@@ -35,6 +35,7 @@ import word from '@/clavia/icons/brand/word.svg'
 const PlaybookAgentThread = lazyWithReload(() => import('@/clavia/playbooks/PlaybookAgentThread'))
 const PlaybookChatGate = lazyWithReload(() => import('@/clavia/playbooks/PlaybookChatGate'))
 const TemplateChatThread = lazyWithReload(() => import('@/clavia/templates/chat/TemplateChatThread'))
+const TemplateServerThread = lazyWithReload(() => import('@/clavia/templates/chat/TemplateServerThread'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 /* an artifact a viewer can show opens beside the conversation; anything else goes to its page */
@@ -418,7 +419,15 @@ export default function ThreadScreen() {
         </PlaybookChatGate>
       </Suspense>
     )
-  // a Templates flow's chat (Describe, Upload, Extract, Edit with Chat): area F answers it
+  // a Templates flow's chat with Clavia on the server (Upload, Extract, Describe, Edit with Chat on a server template,
+  // LB-1556): the copilot answers it, area F draws its cards
+  if (threadId?.startsWith('tpl-ses-'))
+    return (
+      <Suspense fallback={<PageLoader label="Opening this chat…" />}>
+        <TemplateServerThread key={threadId} threadId={threadId} />
+      </Suspense>
+    )
+  // a Templates flow's chat the app answers itself (Edit with Chat on a template only the in-memory store holds)
   if (threadId?.startsWith('tpl-chat-'))
     return (
       <Suspense fallback={<PageLoader label="Opening this chat…" />}>

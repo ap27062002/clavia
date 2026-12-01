@@ -10,7 +10,9 @@ import type { BotMessage, ChatArtifact, Message, Thread, UserMessage } from '@/c
 import { findTemplate, useTemplateStore } from '@/clavia/data/templateStore'
 import { versionNumber, type Template } from '@/clavia/data/templates'
 import { TemplateError } from '@/clavia/templates/api/_shared'
-import { isTemplateAsk, startDescribing, type ChatFile, type ChatTurn, type TemplateCard } from '@/clavia/templates/api/chat'
+import { isTemplateAsk, type ChatTurn, type TemplateCard } from '@/clavia/templates/api/chat'
+import { serverChatId, type FirstMessage } from '@/clavia/templates/chat/serverChat'
+import type { MessageAttachment } from '@/data/composerAttachments'
 import { can, viewerNow } from '@/clavia/templates/who'
 
 /** Every template flow's chat id starts so; ThreadScreen hands these to TemplateChatThread. */
@@ -86,20 +88,16 @@ async function play(chatId: string, turn: ChatTurn) {
 }
 
 /**
- * A template ask typed as New Chat's first message ("make a template for a mutual NDA") runs Describe: the chat
- * that message starts is a template flow's chat, its first message the person's words with their files as chips,
- * and the template it makes opens beside it (legal-template.start-describing.r.new-chat-and-turn-it-into-a-template-run-the-same-flow).
+ * A template ask typed as New Chat's first message ("make a template for a mutual NDA") runs Describe: the chat that
+ * message starts is a template flow's chat with Clavia on the server (LB-1556), its first message the person's words
+ * with their files attached, and the template it makes opens beside it
+ * (legal-template.start-describing.r.new-chat-and-turn-it-into-a-template-run-the-same-flow).
  * Returns false when it is no template ask, or the person may not describe one: the ordinary chat answers then.
- * CANNED: the real agent reads the ask in New Chat itself; this is the front end's stand-in until it does.
  */
 // PM: only New Chat's first message is read for a template ask; later in a conversation the agent answers it
-export function describeFromNewChat(text: string, fileNames: string[], go: (route: string) => void): boolean {
+export function describeFromNewChat(text: string, attachments: MessageAttachment[], go: (route: string, opts: { state: { first: FirstMessage } }) => void): boolean {
   if (!isTemplateAsk(text) || !can('describe', undefined, viewerNow())) return false
-  const id = newTemplateChatId()
-  const files: ChatFile[] = fileNames.map((name) => ({ name, source: 'computer' }))
-  seedTemplateChat(id, 'New template', { role: 'user', text: text.trim(), ...(files.length ? { files: files.map((f) => ({ name: f.name })) } : {}) })
-  go(`/chat/${id}`)
-  void runTurn(id, async () => (await startDescribing(text.trim(), files, { chatId: id })).turn)
+  go(`/chat/${serverChatId('describe')}`, { state: { first: { text: text.trim(), attachments } } })
   return true
 }
 

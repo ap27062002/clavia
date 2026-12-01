@@ -54,7 +54,12 @@ pages (on branch `worktree-templates-next-step`). Prototype screens: `prototype/
 | `EditWithChatPanel.tsx` | the conversation beside a template | built |
 | `TemplateAskBox.tsx` | the ask box under a template chat: words, and Add (+) to attach a file whose wording is used | built |
 | `BlanksCard.tsx` | the blanks / placeholders card (Upload, Extract, Describe with a filled file) | built |
+| `TemplateServerThread.tsx` | a flow's chat with Clavia on the server (`/chat/tpl-ses-<flow>`, `/chat/tpl-ses-edit-<key>`): the copilot, the first message with its files, the server's cards over the box | built (LB-1556) |
+| `serverCards.ts`, `serverChat.ts` | the server's cards read back into BlanksCard / GroupingCard props; the route, runtime context and Apply call | built (LB-1556) |
+| `CONTRACT.md` | what the chat and the backend agree on, with the uacode files and PRs | |
 
 `marks.tsx` holds the shared glyphs, chips, tiles and source menus; `beside.ts` the beside-chat context.
 
-API: `templates/api/chat.ts` (canned results that create or change a Draft).
+API: Upload, Extract, Describe (the dialogs, the Create New Template page, a template ask in New Chat) and Edit with
+Chat on a template the server keeps run Clavia on the server (CONTRACT.md). `templates/api/chat.ts` (canned results
+that create or change a Draft) answers only Edit with Chat on a template the in-memory store alone holds.

@@ -92,6 +92,16 @@
 .tb-cb i { width: 8px; height: 1.8px; border-radius: 1px; background: #fff; }
 .tb-cb:disabled { cursor: default; opacity: .55; }
 .tb-ft { display: flex; justify-content: flex-end; margin: 0 -16px; padding: 12px 16px; border-top: 1px solid #f0ede7; }
+/* the card over a server chat's box (LB-1556): the message column's width, as the box under it */
+.tc-server-card { padding: 0 24px; }
+.tc-server-card > * { margin-inline: auto; max-width: 760px; }
+/* folded after Apply: Applied N placeholders · M kept as written, opened to read */
+.tb.tb-fold { padding: 0 16px; }
+.tb-fold-t { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--text-soft, #4a4745); }
+.tb-fold-rows { margin: 0; padding: 0 0 8px; list-style: none; }
+.tb-fold-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 34px; border-top: 1px solid #f0ede7; }
+.tb-fold-rows li.is-off .tb-ph { opacity: .42; text-decoration: line-through; }
+@media (max-width: 720px) { .tc-server-card { padding: 0 16px; } }
 
 /* ── the Upload / Extract dialog ── */
 .pb-dlg.tc-dlg { width: min(620px, calc(100vw - 32px)); padding: 18px 18px 14px; max-height: min(720px, 82vh); display: flex; flex-direction: column; }

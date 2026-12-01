@@ -1,0 +1,112 @@
+// Area F, LB-1556 — a template flow's chat with Clavia on the server: where it lives, what tells Clavia which flow it
+// is, how its first message goes, and the one call the app makes itself (the blanks card's Apply). The contract is
+// CONTRACT.md beside this file. The canned engine (api/chat.ts) is not used here.
+import type { BlanksGroup, ChatFile } from '@/clavia/templates/api/chat'
+import type { ServerCard } from '@/clavia/templates/chat/serverCards'
+import { applyRowsOf } from '@/clavia/templates/chat/serverCards'
+import { FILES_ONLY_TEXT, uploadName, type MessageAttachment } from '@/data/composerAttachments'
+import { LEGAL_TEMPLATE_CHANGE } from '@/data/callables'
+import { callTemplate, templateWritten } from '@/data/templateCall'
+
+/** The flows a template chat runs: the three that make a template, and Edit with Chat on one. */
+export type TemplateFlow = 'upload' | 'extract' | 'describe'
+
+/** Every server template chat's route id starts so; ThreadScreen hands these to TemplateServerThread. */
+export const TPL_SES = 'tpl-ses-'
+const EDIT = 'edit-'
+export const isServerTemplateChat = (id: string | undefined) => !!id?.startsWith(TPL_SES)
+export const serverChatId = (flow: TemplateFlow) => `${TPL_SES}${flow}`
+export const editServerChatId = (templateKey: string) => `${TPL_SES}${EDIT}${templateKey}`
+
+/** What a route id says: the flow that makes a template, or the template a chat edits. */
+export function chatOfRoute(id: string): { flow: TemplateFlow } | { templateKey: string } | undefined {
+  if (!id.startsWith(TPL_SES)) return undefined
+  const rest = id.slice(TPL_SES.length)
+  if (rest.startsWith(EDIT) && rest.length > EDIT.length) return { templateKey: rest.slice(EDIT.length) }
+  return rest === 'upload' || rest === 'extract' || rest === 'describe' ? { flow: rest } : undefined
+}
+
+/**
+ * The runtime context that makes the chat a template chat: Clavia's first reply loads clavia-template-drafting in a
+ * chat whose runtime context names a template flow (`templateChat`) or a template (`templateKey`), and Before Turn
+ * tells it which template a `templateKey` chat is about (uacode #67443 clavia_agent.json, #67282 Before Turn).
+ */
+export function runtimeContextOf(route: { flow: TemplateFlow } | { templateKey: string }): Record<string, string> {
+  return 'flow' in route ? { templateChat: route.flow } : { templateKey: route.templateKey }
+}
+
+/** The keys of server templates opened beside a chat: the panel there reads them from the server, not the store. */
+const serverKeys = new Set<string>()
+export const openedFromServer = (templateKey: string) => void serverKeys.add(templateKey)
+export const isServerTemplateKey = (id: string) => serverKeys.has(id)
+
+/** What the route's state carries to the chat it opens: the first message and the files to go up with it. */
+export interface FirstMessage {
+  text: string
+  /** files from the computer, to go up as the chat's own attachments before the message is sent */
+  files?: File[]
+  /** files already up (New Chat's box uploads as they are picked) */
+  attachments?: MessageAttachment[]
+}
+
+/**
+ * The first message of a flow, as the dialogs and the Create New Template page say it
+ * (legal-template.start-uploading.r.the-context-is-the-first-message, start-extracting, start-describing): the note,
+ * else the flow's own words; files alone send no words.
+ */
+export function firstText(flow: TemplateFlow, note: string, count: number): string {
+  if (note.trim()) return note.trim()
+  if (flow === 'upload') return count === 1 ? 'Turn this into a template.' : `Turn these ${count} documents into templates.`
+  if (flow === 'extract') return count === 1 ? 'Build a template from this signed contract.' : `Build templates from these ${count} signed contracts.`
+  return count ? FILES_ONLY_TEXT : ''
+}
+
+/**
+ * The files from the computer, ready to go up. A file renamed in the Upload dialog goes up under its new name, so the
+ * template made from it takes that name (legal-template.start-uploading.r.a-renamed-file-names-its-template); Extract's
+ * names stay the contracts' own (start-extracting.r.renaming-a-file-changes-nothing). Spaces become `_`, as the
+ * composer's uploads do. A file from the Repository or an app has no File here, so it is not sent.
+ */
+export function filesToSend(flow: TemplateFlow, picked: readonly ChatFile[]): File[] {
+  return picked.flatMap((f) => {
+    if (!f.file) return []
+    const ext = /\.[a-z0-9]{2,4}$/i.exec(f.file.name)?.[0] ?? ''
+    const name = uploadName(flow === 'upload' && f.label ? `${f.label}${ext}` : f.file.name)
+    return [name === f.file.name ? f.file : new File([f.file], name, { type: f.file.type, lastModified: f.file.lastModified })]
+  })
+}
+
+/** What Apply answers: the template made (a Draft, v1) or the next version of a kept one. */
+export interface Applied {
+  key: string
+  name?: string
+  version?: number
+  artifactId?: string
+}
+
+/**
+ * The blanks card's Apply for one card: Change `apply-placeholders` with the card's doc, the rows as the person left
+ * them, the card's `target` sent back as it was given, and the chat (`caseId`), so a file the template keeps is checked
+ * against the chat's attachments (templates-api.md "Making a template from files", LB-1106 B). A `target.mode: version`
+ * names the kept template's `key`. Every Templates read is read again once it lands, so /templates lists the Draft.
+ */
+export async function applyPlaceholders(card: Extract<ServerCard, { kind: 'placeholders' }>, edited: BlanksGroup, caseId: string | undefined): Promise<Applied> {
+  const target = card.target
+  const key = typeof target.templateKey === 'string' && target.templateKey ? target.templateKey : card.templateKey || undefined
+  const data = await callTemplate<Applied>(LEGAL_TEMPLATE_CHANGE, {
+    op: 'apply-placeholders',
+    artifactId: card.artifactId,
+    rows: applyRowsOf(card, edited),
+    target,
+    ...(target.mode === 'version' && key ? { key } : {}),
+    ...(caseId ? { caseId } : {}),
+  })
+  templateWritten()
+  return data
+}
+
+/** A template's chat kept on it (Change `save-chat-id`), so its Edit with Chat opens this conversation again. */
+export async function saveTemplateChat(templateKey: string, chatId: string) {
+  await callTemplate(LEGAL_TEMPLATE_CHANGE, { op: 'save-chat-id', key: templateKey, chatId })
+  templateWritten()
+}
