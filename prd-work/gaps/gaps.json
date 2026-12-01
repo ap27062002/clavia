@@ -4049,6 +4049,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.home-screen.lb-1733",
+   "kind": "rule-differs",
+   "book_id": "screen.home-screen",
+   "part": "part-1-chat",
+   "target_says": "the book row screen.home-screen",
+   "code_does": "On New Chat the home quill restarted its greet animation when CopilotDock re-rendered, so a page load played the greet twice: first cut short, then again in full (Atlas LB-1733)",
+   "source": "fe:clavia/Quill.tsx \"dangerouslySetInnerHTML={{ __html: QUILL_SVG }}\"",
+   "severity": "normal",
+   "slice": "slice.lb-1733-quill-greet-plays-once",
+   "feature": "feat.chat-ask.scope.composer",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1733: read on origin/main c4c32bdb6b; a code error found by the build loop from the ticket. Severity normal.",
+   "found_by": "build-loop LB-1733",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.home-screen.send.home-box-look",
    "kind": "rule-differs",
    "book_id": "screen.home-screen.send",
