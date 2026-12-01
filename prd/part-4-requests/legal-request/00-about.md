@@ -965,16 +965,13 @@ sources:
   - pm:answers.md "the old readers keep offering the ones whose live is on"
 ```
 
-**What runs today (LB-1580).** The form reads the Published templates of the stored library as it opens, through
-Legal Template | Read, op list, view published, every piece until the total is in
-(`fe:clavia/intake/requestFormTemplates.ts "view: 'published',"`), and holds each by its key, which is what
-Create Request's papers find a template by. The words on the row stay as before. What the form shows before that
-read answers is legal-request.r.the-request-form-before-its-templates-are-read.
-
-Not built yet: under dec.2026-11-30.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty the picker
-also offers the six templates stored before the library whose live switch is on, until it moves to the status in
-slice.intake-template-readers-read-status. LB-1580 moved it to the list's read, which never shows the six, so today it
-offers none of them (finding F-2026-11-30-766675).
+**What runs today (LB-1554).** The form reads the templates Intake may offer as it opens, through
+Legal Intake | List Templates, by its platform automation row
+(`fe:clavia/intake/requestFormTemplates.ts "LIST_TEMPLATES = 'LEGAL_INTAKE_LIST_TEMPLATES'"`), and holds each by its
+key, which is what Create Request's papers find a template by. That read answers the Published templates of the
+library and the six templates stored before it whose live switch is on, as
+dec.2026-11-30.legal-template-list-what-the-old-readers-offer-while-the-list-is-empty says. The words on the row stay
+as before. What the form shows before that read answers is legal-request.r.the-request-form-before-its-templates-are-read.
 
 ```example
 id: legal-request.x.three-approved-then-one-chosen

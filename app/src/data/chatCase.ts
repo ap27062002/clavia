@@ -22,7 +22,7 @@
 // they are looked up here and not read off that config.
 import { useCallback, useMemo } from 'react'
 import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
-import { getFindEntitiesByIdsQueryKey, useFindEntitiesByIds } from '@unifyapps/app-builder-sdk/hooks/object'
+import { getFindEntitiesByIdsQueryKey } from '@unifyapps/app-builder-sdk/hooks/object'
 import {
   executeWorkflowNode,
   getExecuteWorkflowNodeQueryKey,
@@ -31,7 +31,7 @@ import {
   useExecuteWorkflowNodeMutation,
 } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import { CLAVIA_AGENT_ID, NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
-import { CALLABLES_CONTEXT } from '@/data/copilotCase'
+import { callAutomation, usePlatformAutomations } from '@/data/platformAutomation'
 import { forgetChatEverywhere } from '@/clavia/playbooks/playbookCaseMemory'
 
 /** The platform automations a conversation's menu calls, by their `platform_automation` id. */
@@ -49,10 +49,7 @@ type CaseAutomation = (typeof CASE_AUTOMATION)[keyof typeof CASE_AUTOMATION]
 
 const CASE_OBJECT = 'service_hub_case'
 
-/** One call to a platform automation, as the callables app takes it. */
-export function callAutomation(automationId: string, parameters: Record<string, unknown>) {
-  return { context: CALLABLES_CONTEXT, inputs: { automationId, synchronous: true, parameters } }
-}
+export { callAutomation }
 
 /** Pin and unpin take the same two fields; the person is the caller. */
 export const pinParameters = (caseId: string, aiAgentId = CLAVIA_AGENT_ID) => ({ aiAgentId, caseId })
@@ -238,16 +235,7 @@ export const hasMoreOf = (envelope: unknown) => (envelope as { response?: { hasM
 
 /** The ids of every platform automation above, read once for the session. */
 export function useCaseAutomations() {
-  const ids = useMemo(() => Object.values(CASE_AUTOMATION), [])
-  const { data, isLoading } = useFindEntitiesByIds('platform_automation', { ids }, { query: { staleTime: Infinity } })
-  const byType = useMemo(() => {
-    const out: Partial<Record<CaseAutomation, string>> = {}
-    for (const o of (data as { objects?: { id?: string; properties?: { automationId?: unknown } }[] } | undefined)?.objects ?? []) {
-      const id = o.properties?.automationId
-      if (o.id && typeof id === 'string') out[o.id as CaseAutomation] = id
-    }
-    return out
-  }, [data])
+  const { byType, isLoading } = usePlatformAutomations<CaseAutomation>(Object.values(CASE_AUTOMATION))
   return { byType, isLoading }
 }
 
