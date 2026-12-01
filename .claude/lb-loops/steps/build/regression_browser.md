@@ -11,11 +11,16 @@ DO:
    pw-login starts the dev server and gets Chromium itself.
 3. Pick the user by the qa-users.json "pick" rule. None fits: <qaUser from FACTS>.
 4. For each area: one pw-check (sandbox rule 12b). Name regression/area-<n>. Steps in .loop/steps/area-<n>.mjs.
-5. Judge each area:
+5. A layer area (a menu or pop-up): open it, then for EVERY row run document.elementFromPoint at that row's centre and at
+   its left and right ends. Each point must land inside the menu. Where it does not, name the element on top: broken.
+   A high z-index number proves nothing: a parent with its own layer caps it.
+   Look at each area's screenshot yourself (open the png). Anything covering, cut off or overlapping that main does not
+   show is broken, even when every computed value looks right.
+6. Judge each area:
    - It shows the area's expected (its source's words): pass.
    - It shows nothing on a failure, shows raw error words, or differs from mainShows with no row for the new way:
      broken. Add it to bookGaps.
-6. Sandbox rule 15: delete what you made on QA.
+7. Sandbox rule 15: delete what you made on QA.
 ANSWER (this shape, your values):
 {"pass":true,"user":"lb-qa-legal-admin","areas":[{"screen":"/requests","pass":true,"screenshot":".loop/proof/regression/area-1.png"}],"broken":[],"notRun":[],"deleted":[],"bookGaps":[]}
 STOP: Areas from FACTS is empty ([]): sign in to nothing, answer {"pass":true,"user":"","areas":[],"broken":[],"notRun":["no areas outside the ticket"],"deleted":[],"bookGaps":[]}.

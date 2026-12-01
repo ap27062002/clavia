@@ -376,7 +376,7 @@
               "stop"
             ]
           },
-          "with": "Loop legal-brain-build-loop, step \"build\". Open .claude/lb-loops/steps/build/build.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nDecision: {{steps.decide.output}}\nParent plan: {{steps.parent_plan.output}}",
+          "with": "Loop legal-brain-build-loop, step \"build\". Open .claude/lb-loops/steps/build/build.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nDecision: {{steps.decide.output}}\nParent plan: {{steps.parent_plan.output}}",
           "tools": {
             "ownTargets": [
               "agent/loop-{{loopRunId}}",
@@ -418,7 +418,7 @@
           "name": "verify",
           "run": "coder",
           "retries": 1,
-          "with": "Loop legal-brain-build-loop, step \"verify\". Open .claude/lb-loops/steps/build/verify.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nBook ids: {{steps.build.output.bookIds}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}\nParent plan: {{steps.parent_plan.output}}",
+          "with": "Loop legal-brain-build-loop, step \"verify\". Open .claude/lb-loops/steps/build/verify.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nBook ids: {{steps.build.output.bookIds}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}\nParent plan: {{steps.parent_plan.output}}",
           "outputSchema": {
             "required": [
               "pass",
@@ -647,7 +647,7 @@
               "ok"
             ]
           },
-          "with": "Loop legal-brain-build-loop, step \"review\". Open .claude/lb-loops/steps/build/review.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nBuild: {{steps.build.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}",
+          "with": "Loop legal-brain-build-loop, step \"review\". Open .claude/lb-loops/steps/build/review.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nBuild: {{steps.build.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}",
           "tools": {
             "mode": "read-only"
           },
@@ -706,7 +706,7 @@
           "name": "final_verify",
           "run": "coder",
           "retries": 1,
-          "with": "Loop legal-brain-build-loop, step \"final_verify\". Open .claude/lb-loops/steps/build/final_verify.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nFixes: {{steps.regression_fix.output.summary}} {{steps.review_fix.output.summary}}\nTicket checks: {{steps.verify.output.checks}}\nAreas: {{steps.regression_plan.output.areas}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}\nParent plan: {{steps.parent_plan.output}}",
+          "with": "Loop legal-brain-build-loop, step \"final_verify\". Open .claude/lb-loops/steps/build/final_verify.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nFixes: {{steps.regression_fix.output.summary}} {{steps.review_fix.output.summary}}\nTicket checks: {{steps.verify.output.checks}}\nAreas: {{steps.regression_plan.output.areas}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}\nParent plan: {{steps.parent_plan.output}}",
           "outputSchema": {
             "required": [
               "pass"

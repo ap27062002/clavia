@@ -17,6 +17,12 @@ DO:
 6. Siblings: list every screen that calls the same changed helper or component.
    Compare what each shows in the same case on this branch. One differs from the others: bookGaps, with siblingsShow.
 7. otherScreens true when any area is a screen the ticket does not name.
+8. Layers. The diff adds or changes z-index, isolation, position, transform, filter, opacity below 1, or overflow on an
+   element (`git diff origin/main...HEAD -- '*.css' '*.tsx' | grep -nE "z-index|isolation|position|transform|filter|opacity|overflow"`):
+   that element now caps the layer of everything inside it. Add an area for EVERY menu, pop-up, tooltip or list that opens
+   from inside it or next to it on that screen (the + menu, @, model picker, any dropdown). Its expected: nothing else on
+   the page covers any row of it, the same as on main. Never write the expected only as "it is above the new layer".
+   Layer areas count on top of the 6.
 ANSWER (this shape, your values):
 {"areas":[{"screen":"/requests (Requests list)","steps":"Open the list, set Status = Open, press Reset, check every filter clears","why":"RequestFilters.tsx changed and the list renders it","expected":"Reset clears every filter","source":"request.filter.r.reset-clears-all","mainShows":"Reset clears status only"}],"otherScreens":true,"bookGaps":[{"screen":"/login","case":"500 with empty body","shows":"nothing","siblingsShow":"Forgot password and Update password show their own fallback words","why":"screen.login.error gives no words for no reason","question":"What does sign-in say when the platform gives no reason?","options":["Couldn’t sign in","Show nothing"],"recommended":"Couldn’t sign in"}]}
 STOP: nothing outside the ticket uses the changed files: answer {"areas":[]}.

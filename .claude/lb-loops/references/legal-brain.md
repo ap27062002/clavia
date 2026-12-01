@@ -66,6 +66,17 @@ Never revert a deliberate change to match a today row.
 A behaviour that `prd-work/findings/` names as a doubt is not a rule either: `needs-pm`. And a build never
 rewrites what an undecided rule says to fit its change; it may only refresh that rule's sources and quotes.
 
+## Writing a ticket for the build loop
+
+- One ticket per screen control or behaviour. Before filing, read the parent's open sub-tickets: a control another
+  ticket already changes goes in that ticket, never a second one (LB-1746 and LB-1750 both moved the Create mode).
+- Say in words everything a picture shows: the place ("inside the text line, before the caret"), the look, the order.
+  A run may not be able to open an Atlas picture.
+- A person's decision that the book changes is written as "Strict requirement, decided by <person> <date>: change the
+  book where it disagrees. Not a PM question." decide reads it (step 4).
+- Never start more runs at once than AI Factory has free sandboxes; 4 at a time is safe. Runs on the same screen
+  file go one after another, or each PR needs a refresh (`scripts/refresh-pr.sh <PR>`) when the other merges.
+
 ## What counts as expected (every step that judges a result)
 
 A check passes only against an expected result someone decided. The loop never decides one itself.

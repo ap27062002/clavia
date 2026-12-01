@@ -17,6 +17,10 @@ DO:
    - prUrl is "" and the verdict asks nothing: case PARENT, status "" (the sub-ticket runs move their own tickets).
      Body: "Shared part: <Parent plan base, or none needed>." then the sub-ticket lines.
 3. Pick ONE case. Ask IN ORDER, stop at the first yes:
+   0. Ticket now from FACTS shows a status past this run: In QA, QA Rejected, UAT, Done, Duplicate, Canceled, or
+      "Dev Review" with a PR other than this run's prUrl, or a PR on its links that is already merged? -> case LATE.
+      status "" (a person or another run moved it on; never move it back). Body: "This run finished after the ticket
+      moved on to <status>; its status is left as it is." Then the PR line of case READY or NONE.
    A. verdict is against-prd, missing-from-prd or needs-pm? -> case PM. status "Dev Blocked".
    B. Book gaps is not empty? -> case PM. status "Dev Blocked".
    C. Build from FACTS has stop true? -> case STOPPED.
@@ -56,4 +60,4 @@ ANSWER (this shape, your values):
 {"case":"READY","status":"Dev Review","addLink":true,"links":[{"url":"https://example.com/spec","title":"Spec"},{"url":"https://github.com/unify-apps/legal-brain/pull/950","title":"PR #950: Reset clears every request filter"}],"body":"🤖 legal-brain-build-loop: PR ready for review: https://github.com/unify-apps/legal-brain/pull/950.\nCause: Reset cleared only the status filter.\nFix: Reset clears every filter, as request.filter.r.reset-clears-all says.\nChecked on the dev server: set status and owner, pressed Reset, both cleared.\nHow to test: 1. Open Requests. 2. Set Status and Owner. 3. Press Reset: both clear.\nCI: green.\n(AI Factory run e_6b0d)"}
 
 STOP: never move a ticket to any status other than "Dev Review", "Dev Blocked" or "Dev Todo".
-Never leave status "" except case PARENT. Never drop a link.
+Never leave status "" except case PARENT or LATE. Never drop a link.

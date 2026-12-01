@@ -9,6 +9,18 @@ DO:
 1. Sandbox rules 7 and 8.
 2. List the checks. One per expected result, then each case the ticket names (empty, not allowed, error). Happy path first.
    Each check gets expected and source (the row id and its words). A case with no source is not a check: put it in bookGaps.
+   Asks from FACTS: every "in" ask needs at least one check that proves it, with "ask: <the ask>" in what.
+   An "in" ask with no check, or one the build did not do, is a failed check ("ask not built: <the ask>").
+   A value sent to the backend is proved from the request or the saved record (the message as the server stored it),
+   never only from a unit test.
+   State checks for each control the change adds or changes (decide step 4, standard UI). Add the ones that apply:
+   - disabled: hover it and focus it with Tab; its background, colour and cursor must stay the disabled look
+     (read getComputedStyle before and after the hover), and a click does nothing;
+   - a menu or pop-up that opens from it: probe one point in EVERY row with document.elementFromPoint; each point must
+     land inside the menu (name what is on top where it does not);
+   - a text box the app changes (a tag, a chip, a mode, text put in for the person): right after that change and before
+     any typing, read window.getSelection(); the caret must already sit where the next typed letter will go. A still
+     screenshot does not show a caret, so check it by script.
 3. Browser needed false: start no browser. Prove each check with a vitest test in app/ (add or extend only *.test.ts files).
    Run `( cd app && vitest run <test file>; echo "exit=$?" ) > .loop/verify-unit.log 2>&1 &` and poll. Commit the test files.
    Screenshot = "n/a (unit test)". Then go to 7.

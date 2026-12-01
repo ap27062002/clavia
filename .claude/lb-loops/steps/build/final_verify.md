@@ -11,6 +11,7 @@ DO:
 3. Each ticket check with screenshot "n/a (unit test)", or Browser needed false: re-run its vitest test with
    `( cd app && vitest run <test file>; echo "exit=$?" ) > .loop/final-unit.log 2>&1 &` and poll.
 4. Other ticket checks: pw-check (sandbox rule 12b) with `--dump --root main`, name final/check-<n>.
+   Re-run every "ask:" and state check from verify (verify.md step 2). Asks from FACTS: an "in" ask with no passing check fails.
 5. Looks: for each screen in .loop/design.json, run
    `node .claude/lb-loops/scripts/proto.mjs compare design/verify-<n> final/check-<n> --out match/final-<n>`.
    A review fix must not undo the match. A row not allowed by rule 5 of prototype.md fails.

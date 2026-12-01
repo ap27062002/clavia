@@ -36,12 +36,17 @@ DO:
    e. Read .loop/proof/design/build-1.txt and .json. Read the prototype files of that screen, only the part for this control.
    f. Write .loop/design.json (shape in prototype.md). List in protoOnly each control the prototype shows that no book row covers.
 8. Code in app/:
+   Asks from FACTS: build every "in" ask, the place and the look in a ticket picture included. Never leave one for
+   another ticket unless decide marked it "out" with that ticket's merged or open PR.
+   Decision from FACTS names "overlaps #<n>": keep your edits off the lines that PR changes where you can.
    a. `grep -rn "<name>" app/src` for every caller of shared code first.
    b. Fix the cause, in the style around it. Behaviour from the book only.
    c. Screens: build the same controls, words, order, icons, sizes, colours and spacing as the prototype. Use the app's tokens. Never build a protoOnly control's behaviour.
    d. Pure logic gets a vitest *.test.ts. Keep the diff to the ask.
 9. No app sign-in in this step (verify checks our screen). Never edit .claude/skills, .claude/scripts or a lockfile. No deploys, no tenant roles or settings, no real DocuSign, Slack or email.
-10. Run `bash .claude/lb-loops/scripts/ci-local.sh` and fix what it names. Then `git add` the slice folder, prd-work/gaps, book and code.
+10. A test that fails on main too (sandbox-checks.sh names it in failsOnBase) is not this ticket's: never fix it here.
+    Two runs that each fix main's test make the same edit and conflict. Name it in notRun as "fails on main: <file>".
+    Run `bash .claude/lb-loops/scripts/ci-local.sh` and fix what it names. Then `git add` the slice folder, prd-work/gaps, book and code.
     Then `git commit -m "LB-<n>: <what> (<book ids>)"`.
 ANSWER (this shape, your values):
 {"summary":"Reset clears every filter. Slice slice.request-filter-reset, short path. Prototype #requests read.","files":["app/src/clavia/intake/RequestFilters.tsx"],"bookIds":["slice.request-filter-reset","request.filter.r.reset-clears-all"],"design":"#requests","notRun":[],"stop":false}
