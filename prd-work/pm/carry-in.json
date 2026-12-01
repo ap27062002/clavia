@@ -7,6 +7,10 @@
     "q.canvas-which-card-kinds-open-beside-the-conversation": {
       "after_line": 559,
       "reason": "the question is still open in the book"
+    },
+    "q.legal-document-delete-when-a-copy-cannot-be-erased": {
+      "after_line": 384,
+      "reason": "the question is still open in the book"
     }
   },
   "running": null

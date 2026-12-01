@@ -31,8 +31,12 @@ Nothing is added to the request: the ask is not brought in as a reply line
 (legal-activity.take-channel-reply). Section 7 of the 2026-11-21 request asks for this.
 
 Since 2026-11-24 the same holds for a request raised from a mail: the requester replies in the mail
-thread asking how it stands, and Clavia answers with one email made from the update-answer template
-(pm:request-2026-11-24-intake-by-email.md, section 6). The email that points to Clavia keeps its link,
+thread asking how it stands, and Clavia answers with one email, a plain email in its own words since
+2026-12-01 (pm:request-2026-11-24-intake-by-email.md, section 6; dec.2026-12-01.emails-are-plain-and-written-freely).
+
+Since 2026-12-01 a person who asks for their requests, by email, in Slack or in Teams, gets them
+listed where they asked (dec.2026-12-01.all-my-requests-is-listed-where-asked,
+legal-request.answer-update-ask.r.lists-a-persons-requests). The email that points to Clavia keeps its link,
 which opens the request in Clavia and not the requester view (dec.2026-11-24.the-view-in-clavia-email-keeps-its-link,
 legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link).
 
@@ -146,7 +150,7 @@ sources:
 ```
 
 #### legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered · Anybody who asks in the request's thread gets the same status line
-**When** an ask for an update in a joined Slack thread, or in the replies to a request's Teams post, comes from anybody but its requester, **the system shall** give them the same one status line as the requester gets, on the deal team or not; no pop-up offers them to the deal team any more (legal-activity.take-channel-reply.r.someone-else-is-always-added).
+**When** an ask for an update in a joined Slack thread, in the replies to a request's Teams post, or in a request's mail thread, comes from anybody but its requester, **the system shall** give them the same one status line as the requester gets, on the deal team or not; no pop-up offers them to the deal team any more (legal-activity.take-channel-reply.r.someone-else-is-always-added).
 
 ```rule
 id: legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered
@@ -158,13 +162,14 @@ status: decided
 decision: dec.2026-11-28.anybody-in-the-thread-gets-the-status-line
 questions: [q.legal-request-channel-who-else-writes-in-the-thread, q.legal-request-channel-someone-else-asks-for-an-update]
 level: edge
-examples: [legal-request.answer-update-ask.x.ken-asks-for-news, legal-request.answer-update-ask.x.priya-asks-for-news]
+examples: [legal-request.answer-update-ask.x.ken-asks-for-news, legal-request.answer-update-ask.x.priya-asks-for-news, legal-request.answer-update-ask.x.joe-asks-how-it-stands-by-mail]
 proofs: [proof.anybody-in-the-thread-gets-the-status-line]
 sources:
   - pm:request-2026-11-21-slack-form-and-updates.md "If the requester asks for an update, Clavia replies with who has the request and its status."
   - pm:answers.md "the reply is added to the request as coming from them, and they get the note only they see"
   - pm:answers.md "yes: anybody who asks in the request's thread gets the same one status line, as the Slack doc shows"
   - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
+  - pm:request-2026-12-01-plain-email-format.md "Anyone gets status, Move-back with reason, Unclear yes asked again"
 ```
 
 Until 2026-11-28 somebody off the deal team was offered to it and not answered. Nishtha Sharma
@@ -322,8 +327,8 @@ Who has it and its status, adding nothing, is already
 legal-request.answer-update-ask.r.replies-with-who-has-it-and-its-status and
 legal-request.answer-update-ask.r.adds-nothing. Below is the email it goes out as.
 
-#### legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email · An ask for an update by mail is answered with one email made from the update-answer template
-**When** the person who asked asks for an update in the mail thread of their request, **the system shall** reply in that thread, to everyone on the mail, with one email made from the update-answer template (kind.intake-mail-template.update-answer), filled with the request number, who has it and its status, and **shall** send no passed-on email for it.
+#### legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email · An ask for an update by mail is answered with one plain email
+**When** anybody on the mail, the person who asked or anybody else on it, asks for an update in the mail thread of a request, **the system shall** reply in that thread, to everyone on the mail, with one plain email Clavia writes, naming the request number in its body, with **Status:** and **Assigned to:** bullets, Not assigned yet when nobody has it, and View Request ↗, and **shall** send no passed-on email for it.
 
 ```rule
 id: legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email
@@ -332,26 +337,28 @@ uses: [legal-request.f.assignee-name, legal-request.f.status, legal-request.f.th
 cases: [outside, outside-value]
 states: []
 status: decided
-decision: dec.2026-11-21.a-mail-reply-goes-to-everyone-on-the-mail
+decision: dec.2026-12-01.email-takes-four-slack-behaviours
 questions: []
 feature: feat.intake-channels.scope.mail-an-ask-for-an-update
-examples: [legal-request.answer-update-ask.x.kim-asks-how-it-stands-by-mail]
-proofs: []
+examples: [legal-request.answer-update-ask.x.kim-asks-how-it-stands-by-mail, legal-request.answer-update-ask.x.joe-asks-how-it-stands-by-mail]
+proofs: [proof.mail-update-ask-gets-one-email-to-everyone]
 sources:
   - pm:request-2026-11-24-intake-by-email.md "If the requester asks for an update, Clavia replies with who has the request and its status."
   - pm:request-2026-11-24-intake-by-email.md "Nothing is added to the request."
   - pm:request-2026-11-24-intake-by-email.md "Clavia replies to everyone on the email;"
   - pm:answers.md "everyone on the mail, as reply-all"
+  - pm:request-2026-12-01-plain-email-format.md "**When listing facts about a request**, such as status, lawyer or due date: a bullet list, one fact per line, written as **Label:** value."
+  - pm:request-2026-12-01-plain-email-format.md "Anyone gets status, Move-back with reason, Unclear yes asked again"
 ```
 
-Who may be answered is still legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered.
-A reply-all from somebody copied on the mail lands on Activity under their own name
-(legal-activity.take-channel-reply.r.a-copied-persons-reply-lands-under-their-name); whether such a
-person asking for an update is answered when they are off the deal team is not said, so that rule
-stands.
+Since 2026-12-01 anybody on the mail who asks gets the status email, as in Slack and Teams
+(dec.2026-12-01.email-takes-four-slack-behaviours, legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered). Any
+other reply-all from somebody copied still only lands on Activity under their own name
+(legal-activity.take-channel-reply.r.a-copied-persons-reply-lands-under-their-name); copied people
+are not added to anything.
 
 #### legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link · The email that points to Clavia keeps its link to the request in Clavia
-**If** an ask by mail wants something of a request that is not on its requester view, **then the system shall** reply with one email made from the update-answer template, saying "This includes information that not everyone has permission to see. Open it in Clavia.", with its link to the request in Clavia, which opens the request in Clavia and not the requester view.
+**If** an ask by mail wants something of a request that is not on its requester view, **then the system shall** reply with one plain email, in Clavia's own words, saying it cannot share that by email and that it can be seen in Clavia, with View Request ↗ linking to the request in Clavia, which opens the request in Clavia and not the requester view.
 
 ```rule
 id: legal-request.answer-update-ask.r.the-view-in-clavia-email-and-its-link
@@ -367,16 +374,119 @@ examples: [legal-request.answer-update-ask.x.kim-asks-what-legal-noted-by-mail, 
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "It's the only email in the thread with a link like this."
-  - pm:request-2026-11-24-intake-by-email.md "Every email Clavia sends is made from a template."
+  - pm:request-2026-12-01-plain-email-format.md "Clavia should **write freely**."
   - pm:answers.md "Keep it, as a link to the request in Clavia"
 ```
 
 The message and its link for every asker are dec.2026-11-23.the-view-in-clavia-message-links-every-asker,
-and it holds in mail too (dec.2026-11-23.the-sharing-rule-covers-every-channel-and-mailbox). The
-2026-11-24 words make the request-created email the only one in the thread with a link to the
-requester view. The link here opens the request in Clavia, not the requester view, so the two do not
-clash, and the email is made from the update-answer template (dec.2026-11-24.the-view-in-clavia-email-keeps-its-link).
+and it holds in mail too (dec.2026-11-23.the-sharing-rule-covers-every-channel-and-mailbox). Since
+2026-12-01 every email about a request ends with View Request ↗
+(dec.2026-12-01.every-email-about-a-request-links-to-it); here it opens the request in Clavia, as
+dec.2026-11-24.the-view-in-clavia-email-keeps-its-link says, and the words are Clavia's own.
 legal-request.answer-update-ask.r.what-the-view-in-clavia-message-says stands as it is.
+
+### Added on 2026-12-01: a person's list of their requests, by email, in Slack and in Teams
+
+Nishtha Sharma's doc of 2026-12-01 lists all of someone's requests when they ask, and on cards she
+asked for it in Slack and Teams too, chosen from their words, and replied where asked (dec.2026-12-01.all-my-requests-is-listed-where-asked).
+It is a different ask from an ask for an update about one request
+(legal-request.answer-update-ask.r.reads-only-the-joined-request), which stays as it is.
+
+#### legal-request.answer-update-ask.r.lists-a-persons-requests · A person who asks for their requests gets them listed, each with what the requester view shows
+**When** a person asks Clavia for their requests, by email, in Slack or in Teams, **the system shall** list the requests they submitted, each with its number and title and, as its requester view shows them, its status, who has it (Not assigned yet when nobody does) and its due date (Not given when there is none), and nothing the requester view does not show.
+
+```rule
+id: legal-request.answer-update-ask.r.lists-a-persons-requests
+ears: event
+uses: [legal-request.f.submitter, legal-request.f.number, legal-request.f.title, legal-request.f.status, legal-request.f.assignee-name, legal-request.f.due]
+cases: [outside, empty-input, outside-must-not-hold]
+states: []
+status: decided
+decision: dec.2026-12-01.all-my-requests-is-listed-where-asked
+questions: []
+feature: feat.intake-channels.scope.all-my-requests
+examples: [legal-request.answer-update-ask.x.kim-asks-for-all-her-requests, legal-request.answer-update-ask.x.omar-has-none]
+proofs: [proof.all-my-requests-by-email-lists-ten-and-links-the-rest]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "list them as in my doc and also apply this change for slack, teams"
+  - pm:request-2026-12-01-plain-email-format.md "**Listing all of someone's requests:** sort them by due date, soonest first."
+  - pm:request-2026-11-23-what-clavia-shares-in-slack.md "In Slack, Clavia replies with information only if it can be seen by every"
+```
+
+"Theirs" is the requests they submitted (legal-request.f.submitter). What each line holds is held to
+the requester view (legal-request.answer-update-ask.r.only-the-requester-view-is-said-about-a-request).
+A person with none gets one plain message or email saying they have no requests with legal yet.
+
+#### legal-request.answer-update-ask.r.which-requests-are-listed · Which requests go in the list is read from the person's words
+**When** a person asks for their requests, **the system shall** read from their words and the context which ones they mean: all of them when they say all, only the open ones when they say open, and so on, as Clavia judges from the message.
+
+```rule
+id: legal-request.answer-update-ask.r.which-requests-are-listed
+ears: event
+uses: [legal-request.f.status, legal-request.f.submitter]
+cases: [scope]
+states: []
+status: decided
+decision: dec.2026-12-01.all-my-requests-is-listed-where-asked
+questions: []
+level: edge
+feature: feat.intake-channels.scope.all-my-requests
+examples: [legal-request.answer-update-ask.x.kim-asks-for-all-her-requests]
+proofs: [proof.all-my-requests-by-email-lists-ten-and-links-the-rest]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "depends on the message, if they say all list all, if they say open list only open. Understand the context from the message"
+```
+
+#### legal-request.answer-update-ask.r.the-list-is-sorted-and-capped · The list runs soonest due first, shows at most 10, and ends with View All Requests ↗
+**When** Clavia lists a person's requests, **the system shall** sort them by due date, soonest first, with those that have no due date last, show the first 10, and, when there are more, end with View All Requests ↗, which opens the Intake list showing the requests they raised, Submitted by them: a link in an email, a button in Slack and Teams.
+
+```rule
+id: legal-request.answer-update-ask.r.the-list-is-sorted-and-capped
+ears: event
+uses: [legal-request.f.due, legal-request.f.submitter]
+cases: [read-cap, outside-value]
+states: []
+status: decided
+decision: dec.2026-12-01.all-my-requests-is-listed-where-asked
+questions: [q.legal-request-channel-which-page-view-all-requests-opens]
+level: edge
+feature: feat.intake-channels.scope.all-my-requests
+examples: [legal-request.answer-update-ask.x.kim-asks-for-all-her-requests]
+proofs: [proof.all-my-requests-by-email-lists-ten-and-links-the-rest]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "If there are more than 10, show the first 10 and end with **View All Requests ↗**."
+  - pm:request-2026-12-01-plain-email-format.md "**All requests:** the text is exactly **View All Requests ↗**."
+  - pm:request-2026-12-01-plain-email-format.md "they can view intake list. According to permissions in intake I think they should be able to view the intake they raise"
+```
+
+View All Requests ↗ opens the Intake list filtered to Submitted by the person, as Nishtha Sharma
+answered (dec.2026-12-01.view-all-requests-opens-the-intake-list). Whether a person who is not on the legal team may open the Intake list at
+all is asked as q.feat-intake-list-a-requester-sees-their-own; the book's read rule already lets them
+read the requests they raised (legal-request.r.who-may-read-a-request).
+
+#### legal-request.answer-update-ask.r.the-list-goes-where-it-was-asked · The list goes where it was asked, even in a Slack or Teams channel
+**When** a person asks for their requests, **the system shall** reply where they asked: in the mail thread, in the direct message or 1:1 chat, or in the Slack or Teams channel or thread, where everybody there reads it; in an email each request has its own bold heading, details and View Request ↗; in Slack and Teams several requests go in a box titled Your requests, one in a box titled Your request, each line with its View button, and none in a plain message.
+
+```rule
+id: legal-request.answer-update-ask.r.the-list-goes-where-it-was-asked
+ears: event
+uses: [legal-request.f.thread, legal-request.f.source]
+cases: [outside, who-receives]
+states: []
+status: decided
+decision: dec.2026-12-01.all-my-requests-is-listed-where-asked
+questions: []
+feature: feat.intake-channels.scope.all-my-requests
+examples: [legal-request.answer-update-ask.x.kim-asks-for-all-her-requests, legal-request.answer-update-ask.x.priya-asks-in-deal-acme]
+proofs: [proof.all-my-requests-in-a-slack-channel-is-a-box-everyone-reads]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "Reply where asked"
+  - pm:request-2026-11-28-slack-message-formats.md "13. Four cases:"
+  - pm:request-2026-12-01-plain-email-format.md "each one gets its own bold heading (request number and name), its own details and its own View Request ↗."
+```
+
+This is a privacy door she decided: in a channel, everybody in it reads the titles, status, lawyer
+and due dates of that person's requests (dec.2026-12-01.all-my-requests-is-listed-where-asked).
 
 ### Added on 2026-11-25: an ask for an update in Teams
 
@@ -535,7 +645,7 @@ given:
   - RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with Joe on Cc; Sam has it and it is in Drafting
 when: Kim replies in the thread "any news on this?"
 then:
-  - one email made from the update-answer template goes reply-all to Kim and Joe, subject "Re: NDA for Kestrel [RQ-2190]", saying RQ-2190 · With Sam · Drafting
+  - one plain email goes reply-all to Kim and Joe, with the subject as Kim sent it, Re: NDA for Kestrel, naming RQ-2190 and giving **Status:** Drafting and **Assigned to:** Sam, then View Request ↗
   - no passed-on email is sent
   - read back: RQ-2190's Activity tab holds no new line, and the mail thread holds the one answer
 proof: none
@@ -550,7 +660,7 @@ given:
   - RQ-2190 was raised from Kim's mail to legal's Gmail mailbox; Sam wrote an internal note on it
 when: Kim replies "what did legal say about the cap?"
 then:
-  - one email made from the update-answer template says "This includes information that not everyone has permission to see. Open it in Clavia.", with the link to RQ-2190 in Clavia, and none of Sam's note
+  - one plain email says, in Clavia's words, that it cannot share that by email and it can be seen in Clavia, with View Request ↗ linking to RQ-2190 in Clavia, and none of Sam's note
   - read back: the mail thread holds no words of Sam's note, and RQ-2190's Activity tab holds no new line
 proof: none
 ```
@@ -567,6 +677,63 @@ then:
   - Clavia replies in the chat, naming RQ-2302, that Sam has it and it is in progress
   - read back: RQ-2302's Activity holds no new line
 proof: none
+```
+
+```example
+id: legal-request.answer-update-ask.x.kim-asks-for-all-her-requests
+rules: [legal-request.answer-update-ask.r.lists-a-persons-requests, legal-request.answer-update-ask.r.which-requests-are-listed, legal-request.answer-update-ask.r.the-list-is-sorted-and-capped, legal-request.answer-update-ask.r.the-list-goes-where-it-was-asked]
+case: outside
+states: []
+given:
+  - Kim submitted 13 requests, 9 open and 4 done, 2 of them with no due date
+when: Kim mails legal's mailbox "what are all my requests?"
+then:
+  - one plain email lists the first 10 of her 13, soonest due first, each under its own bold heading with its number and title, **Status:**, **Assigned to:** and **Due:** bullets and View Request ↗, then View All Requests ↗
+  - had she written "my open requests", only the 9 open ones would be listed, all of them
+  - read back: the list holds no internal note, and no request of anybody else
+proof: proof.all-my-requests-by-email-lists-ten-and-links-the-rest
+```
+
+```example
+id: legal-request.answer-update-ask.x.priya-asks-in-deal-acme
+rules: [legal-request.answer-update-ask.r.the-list-goes-where-it-was-asked]
+case: outside
+states: []
+given:
+  - Priya submitted RQ-2140 and RQ-2133, both open
+when: Priya writes "@Clavia what are my open requests?" in #deal-acme
+then:
+  - Clavia replies in #deal-acme with a box titled Your requests, one line for each request with its status, lawyer and due date and a View button
+  - read back: everybody in #deal-acme can read the box
+proof: proof.all-my-requests-in-a-slack-channel-is-a-box-everyone-reads
+```
+
+```example
+id: legal-request.answer-update-ask.x.omar-has-none
+rules: [legal-request.answer-update-ask.r.lists-a-persons-requests]
+case: empty-input
+states: []
+given:
+  - Omar has submitted no request
+when: Omar asks Clavia in his direct message "what are my requests?"
+then:
+  - Clavia replies with one plain message saying he has no requests with legal yet
+  - read back: the Intake list is unchanged
+proof: none
+```
+
+```example
+id: legal-request.answer-update-ask.x.joe-asks-how-it-stands-by-mail
+rules: [legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email, legal-request.answer-update-ask.r.the-asker-and-the-deal-team-are-answered]
+case: who-may
+states: []
+given:
+  - RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with Joe on Cc; Joe is not on its deal team; Sam has it and it is in Drafting
+when: Joe replies to everyone "where is this at?"
+then:
+  - one plain email goes reply-all to Kim and Joe, naming RQ-2190 with its status and who has it, and View Request ↗
+  - read back: RQ-2190's Activity tab holds no new line, and Joe is still not on its deal team
+proof: proof.anybody-on-the-mail-gets-the-status-email
 ```
 
 ## 4. Ripple
@@ -587,7 +754,7 @@ None: answering reads the request and moves nothing on it.
 | legal-request.answer-update-ask.k.empty-input | empty-input | legal-request.answer-update-ask.r.who-has-it-when-nobody-does |
 | legal-request.answer-update-ask.k.deleted-link | deleted-link | legal-activity.take-channel-reply.r.a-deleted-request-takes-nothing |
 | legal-request.answer-update-ask.k.scope | scope | legal-request.answer-update-ask.r.reads-only-the-joined-request |
-| legal-request.answer-update-ask.k.read-cap | read-cap | n/a: it reads the one request the thread map names, never a list |
+| legal-request.answer-update-ask.k.read-cap | read-cap | legal-request.answer-update-ask.r.the-list-is-sorted-and-capped |
 | legal-request.answer-update-ask.k.outside-value | outside-value | legal-request.answer-update-ask.r.who-has-it-when-nobody-does |
 | legal-request.answer-update-ask.k.outside-must-not-hold | outside-must-not-hold | legal-request.read-channel-ask.r.what-a-reply-must-not-hold |
 | legal-request.answer-update-ask.k.who-receives | who-receives | legal-request.answer-update-ask.r.a-mail-ask-is-answered-by-one-email |
@@ -707,4 +874,18 @@ level: edge
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, the recommended one, Nishtha Sharma on 2026-11-28 - pm:answers.md "yes: anybody who asks in the request's thread gets the same one status line, as the Slack doc shows". Carried by dec.2026-11-28.anybody-in-the-thread-gets-the-status-line
+```
+
+```question
+id: q.legal-request-channel-which-page-view-all-requests-opens
+blocks: [legal-request.answer-update-ask.r.the-list-is-sorted-and-capped]
+ask: View All Requests ↗ opens a person's list of their requests in Clavia. The book has no page that lists a requester's own requests: the Intake list is legal's, and the requester view shows one request. Which page does the link open?
+options: [the Intake list with Submitted by: the person, for somebody who may open it, and their requester view list once one exists | a new list of a requester's own requests, built for this | the Intake list unfiltered]
+recommended: the Intake list with Submitted by: the person, for somebody who may open it, and their requester view list once one exists
+default_if_no_answer: the Intake list with Submitted by: the person, for somebody who may open it, and their requester view list once one exists
+door: two-way
+level: edge
+who: engineering
+status: answered
+answer: Nishtha Sharma on 2026-12-01, close to the first option - pm:request-2026-12-01-plain-email-format.md "they can view intake list. According to permissions in intake I think they should be able to view the intake they raise": the Intake list, showing the requests they raised. Carried by dec.2026-12-01.view-all-requests-opens-the-intake-list
 ```

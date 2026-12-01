@@ -326,7 +326,7 @@ nothing more (legal-request.raise-from-channel.r.a-second-yes-raises-nothing-mor
 neither is legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no.
 
 #### legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no · A reply to the confirm that is neither a clear yes nor a clear no
-**When** the person who asked replies to Clavia's confirm in Slack or Teams with something that is neither a clear yes nor a clear no, such as a change to the details or an unrelated line, **the system shall** take a change to the details into what it will raise and ask yes or no again, and **shall** ask once more for a yes or a no on anything else, raising nothing until a yes.
+**When** the person who asked replies to Clavia's confirm in Slack or Teams, or by mail to its reading, with something that is neither a clear yes nor a clear no, such as a change to the details or an unrelated line, **the system shall** take a change to the details into what it will raise and ask yes or no again, and **shall** ask once more for a yes or a no on anything else, raising nothing until a yes.
 
 ```rule
 id: legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no
@@ -339,12 +339,13 @@ decision: dec.2026-11-28.a-reply-that-is-neither-yes-nor-no-is-asked-again
 questions: [q.legal-request-channel-a-reply-that-is-neither-yes-nor-no]
 level: edge
 feature: feat.intake-channels.scope.the-confirm-shows-what-will-be-raised
-examples: [legal-request.raise-from-channel.x.priya-changes-the-due-date]
-proofs: [proof.a-reply-that-is-neither-yes-nor-no-is-asked-again]
+examples: [legal-request.raise-from-channel.x.priya-changes-the-due-date, legal-request.raise-from-channel.x.kim-changes-the-date-by-mail]
+proofs: [proof.a-reply-that-is-neither-yes-nor-no-is-asked-again, proof.an-unclear-mail-reply-is-asked-again]
 sources:
   - pm:request-2026-11-28-slack-message-formats.md "For other things like confirmation just ask for yes or no which a user can type."
   - pm:answers.md "a change to the details is taken into what Clavia will raise, and it asks yes or no again; anything else gets one more ask for a yes or a no; nothing is raised until a yes"
   - pm:request-2026-11-30-teams-message-boxes.md "We only want to the box for the messages like be defined in slack"
+  - pm:request-2026-12-01-plain-email-format.md "Anyone gets status, Move-back with reason, Unclear yes asked again"
 ```
 
 Nishtha Sharma settled it on 2026-11-28 (dec.2026-11-28.a-reply-that-is-neither-yes-nor-no-is-asked-again).
@@ -575,6 +576,20 @@ then:
   - RQ-2302 is raised with the title, type and details the confirm named, Source Teams
   - read back: the Intake list shows RQ-2302 with Source Teams, and Priya's chat holds its request-created card
 proof: none
+```
+
+```example
+id: legal-request.raise-from-channel.x.kim-changes-the-date-by-mail
+rules: [legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no]
+case: outside
+states: []
+given:
+  - Clavia's reading of Kim's mail says it will raise an NDA with Kestrel, their paper, needed by Friday, and asks her to reply yes
+when: Kim replies "make it the 20th instead"
+then:
+  - Clavia emails the reading again with the new date and asks yes or no again; nothing is raised
+  - read back: the Intake list shows no Kestrel request until Kim replies yes
+proof: proof.an-unclear-mail-reply-is-asked-again
 ```
 
 ## 4. Ripple

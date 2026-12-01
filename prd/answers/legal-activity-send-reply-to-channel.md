@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** the Message from legal kind on The mail templates Clavia sends from legal's shared address; the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal.
+- **Started from:** the Message from legal kind on The situations Clavia writes an email for from legal's shared address; the action Say something on a request: a reply the person who asked will read, or a note that stays inside legal.
 - **Its own rules:** 24 (20 decided, 1 removed, 3 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
@@ -33,7 +33,7 @@ The warning about who is in the room comes first, on the composer
 (legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room).
 
 Since 2026-11-24 a request raised from a mail works the same way: legal's question goes to the
-requester's mail thread as one email made from a template, and to the requester view
+requester's mail thread as one email, a plain email since 2026-12-01 (dec.2026-12-01.emails-are-plain-and-written-freely), and to the requester view
 (pm:request-2026-11-24-intake-by-email.md, section 5). Her words also sent a comment's attachments
 with it. On 2026-11-24 she kept the email at words only; on 2026-11-28 Nishtha Sharma chose that the
 file goes with legal's message on every source, so the email carries it attached
@@ -42,7 +42,8 @@ file goes with legal's message on every source, so the email carries it attached
 **Since 2026-11-28 the Slack and Teams message reads like a person passing it on**: one plain
 message that says who in legal it is from and then gives legal's words, with any file legal attached under it
 (dec.2026-11-28.plain-chat-messages-read-like-a-person legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under,
-legal-activity.send-reply-to-channel.r.its-files-go-with-it). The email keeps Sam (legal):.
+legal-activity.send-reply-to-channel.r.its-files-go-with-it). The email is a plain email that signs
+off with the lawyer's name and title (legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template).
 
 legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked already says a
 reply is delivered and a note that does not @-mention the person who asked never is. This page is
@@ -160,10 +161,10 @@ the delivery itself.
 - Status: decided; answered: q.legal-activity-channel-is-a-tagged-message-held-to-what-clavia-shares.
 - Example legal-activity.send-reply-to-channel.x.sam-tags-priya-about-the-cap: Given RQ-2140 came from Priya's thread in #deal-acme, where three people are not on the deal team. When Sam posts "@Priya Shah their cap is too low; can we live with 2x fees?" on RQ-2140. Then Sam's words go into the thread as written, after the room is shown, and are not swapped for the message to view it in Clavia; read back: the thread holds Sam's words once.
 
-#### legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template · Legal's message to the requester is one email made from the message-from-legal template
-**When** legal's message to the requester, a comment that tags them or a Message [Requester], goes out on a request raised from a mail, **the system shall** send it as one email in the request's mail thread, made from the message-from-legal template (kind.intake-mail-template.message-from-legal), with the lawyer's name and legal's words filled in and the request number kept in the subject, and **shall** not email it again as an update.
-- Status: decided.
-- Example legal-activity.send-reply-to-channel.x.sam-messages-kim-by-mail: Given RQ-2190, in Drafting, was raised from Kim's mail "NDA for Kestrel" to legal's Gmail mailbox, with Joe on Cc. When Sam uses Message Kim to send "Which Kestrel company signs?". Then one email goes as a reply-all to Kim and Joe in the thread, subject "Re: NDA for Kestrel [RQ-2190]", made from the message-from-legal template, reading "Sam (legal): Which Kestrel company signs?"; no update email is sent for the same message; read back: the mail thread holds the one email, and Kim's requester view shows Sam's message under Messages.
+#### legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template · Legal's message to the requester is one plain email, in legal's words, signed with the lawyer's name and title
+**When** legal's message to the requester, a comment that tags them or a Message [Requester], goes out on a request raised from a mail, **the system shall** send it as one plain email in the request's mail thread, with the subject as the requester sent it, legal's words as written, View Request ↗ and the sign-off Kind regards, then the lawyer's name and title, in place of the team name, and **shall** not email it again as an update.
+- Status: decided; open: q.legal-activity-mail-where-a-lawyers-title-comes-from.
+- Example legal-activity.send-reply-to-channel.x.sam-messages-kim-by-mail: Given RQ-2190, in Drafting, was raised from Kim's mail "NDA for Kestrel" to legal's Gmail mailbox, with Joe on Cc. When Sam uses Message Kim to send "Which Kestrel company signs?". Then one plain email goes as a reply-all to Kim and Joe in the thread, with the subject as Kim sent it, Re: NDA for Kestrel, holding Sam's words "Which Kestrel company signs?" as written, View Request ↗, and Kind regards, Sam Lee and his title; no update email is sent for the same message; read back: the mail thread holds the one email, and Kim's requester view shows Sam's message under Messages.
 
 #### legal-activity.send-reply-to-channel.r.a-comment-s-attachments-are-emailed-with-it · The files attached to legal's comment or message go with the email
 **When** legal's comment that tags the requester, or a Message [Requester], goes out on a request raised from a mail with files attached to it, **the system shall** attach those files to the email in the request's mail thread.
@@ -188,7 +189,7 @@ None: no part-way state reaches this action.
 
 Kinds that run this action:
 
-- Message from legal (kind.intake-mail-template.message-from-legal): the Message from legal kind on The mail templates Clavia sends from legal's shared address. Home: [kind.intake-mail-template.message-from-legal](../part-4-requests/kinds-intake-mail-template.md).
+- Message from legal (kind.intake-mail-template.message-from-legal): the Message from legal kind on The situations Clavia writes an email for from legal's shared address. Home: [kind.intake-mail-template.message-from-legal](../part-4-requests/kinds-intake-mail-template.md).
 
 ## 6. History rows it writes
 
@@ -241,5 +242,6 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-activity-mail-a-comment-carries-its-attachments](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, answered): Aashima Chopra's 2026-11-24 request says attachments on legal's comment, or on a Message [Requester], go with it to the requester's mail thread. Nishtha Sharma ruled on 2026-11-23 that a comment carries no document, and the Attach button goes from the comment box and from Message [Requester]. Which holds, and does the Attach button come back? If no answer: wait.
 - [q.legal-request-channel-a-reply-from-legal-that-did-not-go-out](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, open): Legal's reply is written on the request, and the channel refuses it, does not answer, answers late, or throws. What does the line show, who is told (also when the request has no assignee), and how does a sent mark on the line stop a second post, including when a post takes longer than the 60 s claim? The sent mark is a new stored value on the line, and a Clavia note that names the asker and the person told is a new history line. Answered in part on Atlas LB-953 on 2026-11-21 by Apoorva Ankit, "2> A": a failed post shows "Not sent to Slack" with Try again, and the assignee is told. That answer must be saved with pm-loop's save_answer.py before it counts. It does not say who is told when nobody is assigned, nor the no-answer state; engineering still settles the sent mark's stored shape and the claim length. What happens to a message already posted outside when the request is deleted is a question of its own, not this one. If no answer: wait.
 - [q.legal-request-channel-whose-name-a-reply-goes-out-under](../part-4-requests/legal-activity/send-reply-to-channel.md) (one-way door, answered): A reply from legal goes out into Slack, Teams or a mail. Under whose name? The app posts as itself; a lawyer's own name needs that lawyer's own connection. If no answer: wait.
+- [q.legal-activity-mail-where-a-lawyers-title-comes-from](../part-4-requests/legal-activity/send-reply-to-channel.md) (two-way door, open): Since 2026-12-01 an email a lawyer writes signs off with their name and title. The book stores no job title for a person. Where does the title come from? If no answer: the job title on the person's platform user, left out when it has none.
 
 See also: [the legal-activity page](../part-4-requests/legal-activity/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

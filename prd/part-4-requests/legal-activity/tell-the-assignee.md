@@ -136,8 +136,8 @@ sources:
   - pm:request-2026-11-27-assignment-and-daily-digest.md "both get the assignment message and the digest, so the two stay alike"
 ```
 
-#### legal-activity.tell-the-assignee.r.what-the-message-shows · The message's header, number, title, who assigned it, key details and Open in Clavia
-**When** the assignment message is sent, **the system shall** head it New assignment, give the request's number and title, say who assigned it, show its key details, and end with an Open in Clavia button that opens the request in Clavia.
+#### legal-activity.tell-the-assignee.r.what-the-message-shows · The message's header, number, title, who assigned it, key details and a View button
+**When** the assignment message is sent, in Slack or Teams, **the system shall** head it New assignment, give the request's number and title, say who assigned it, show its key details, and end with a button labelled View that opens the request in Clavia.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.what-the-message-shows
@@ -146,7 +146,7 @@ uses: [legal-request.f.number, legal-request.f.title, legal-request.f.assignee]
 cases: [outside, outside-value]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.the-assignment-button-is-view
 questions: []
 examples: [legal-activity.tell-the-assignee.x.grace-is-told-in-slack]
 sources:
@@ -155,11 +155,13 @@ sources:
   - proto:slack-v2/slack.html "New assignment"
   - proto:slack-v2/slack.html "Assigned by"
   - proto:slack-v2/slack.html "Open in Clavia"
+  - pm:request-2026-12-01-plain-email-format.md "Rename to View (Recommended)"
 ```
 
 How it looks in the prototypes: the header New assignment, then the request's number and title in
 bold, then Assigned by and the person's name, then the key details as labelled fields, then the
-Open in Clavia button (proto:slack-v2/slack.html "New assignment", proto:teams-v1/teams.html "New assignment").
+button, labelled Open in Clavia in the prototypes and View since 2026-12-01, as every other Clavia
+button that opens a request is (dec.2026-12-01.the-assignment-button-is-view; proto:slack-v2/slack.html "New assignment", proto:teams-v1/teams.html "New assignment").
 The button opens the request page in Clavia, where the assignee reads it because it is assigned to
 them (legal-request.r.who-may-read-a-request). The Slack message is boxed: it has a header, fields
 and a button, and its fields go one per line (legal-request.read-channel-ask.r.which-replies-go-in-a-box).
@@ -333,9 +335,9 @@ given:
 when: Roger, a legal admin, assigns RQ-1048 to Grace from the assignee menu
 then:
   - Grace's direct message with Clavia gets one message headed New assignment
-  - it shows RQ-1048 · NDA for partnership talks, Assigned by Roger, then Type NDA, From Priya, Counterparty Northwind and Due Friday, and an Open in Clavia button
+  - it shows RQ-1048 · NDA for partnership talks, Assigned by Roger, then Type NDA, From Priya, Counterparty Northwind and Due Friday, and a View button
   - nobody else is sent it, and RQ-1048's Activity holds only the line that Roger assigned it to Grace
-  - read back: Grace presses Open in Clavia and RQ-1048's request page opens, showing her as the assignee
+  - read back: Grace presses View and RQ-1048's request page opens, showing her as the assignee
 proof: none
 ```
 
@@ -350,7 +352,7 @@ when: Roger reassigns RQ-1050 from Grace to Matt
 then:
   - Matt's 1:1 chat with Clavia gets the New assignment card for RQ-1050, Assigned by Roger, and it shows in his Activity feed
   - Grace is sent nothing
-  - read back: Matt opens the card's Open in Clavia, and RQ-1050's page shows him as the assignee
+  - read back: Matt presses the card's View, and RQ-1050's page shows him as the assignee
 proof: none
 ```
 

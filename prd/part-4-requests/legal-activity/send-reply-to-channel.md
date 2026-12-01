@@ -39,7 +39,7 @@ The warning about who is in the room comes first, on the composer
 (legal-activity.legal-intake-add-note.r.a-reply-to-a-channel-shows-who-is-in-the-room).
 
 Since 2026-11-24 a request raised from a mail works the same way: legal's question goes to the
-requester's mail thread as one email made from a template, and to the requester view
+requester's mail thread as one email, a plain email since 2026-12-01 (dec.2026-12-01.emails-are-plain-and-written-freely), and to the requester view
 (pm:request-2026-11-24-intake-by-email.md, section 5). Her words also sent a comment's attachments
 with it. On 2026-11-24 she kept the email at words only; on 2026-11-28 Nishtha Sharma chose that the
 file goes with legal's message on every source, so the email carries it attached
@@ -48,7 +48,8 @@ file goes with legal's message on every source, so the email carries it attached
 **Since 2026-11-28 the Slack and Teams message reads like a person passing it on**: one plain
 message that says who in legal it is from and then gives legal's words, with any file legal attached under it
 (dec.2026-11-28.plain-chat-messages-read-like-a-person legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under,
-legal-activity.send-reply-to-channel.r.its-files-go-with-it). The email keeps Sam (legal):.
+legal-activity.send-reply-to-channel.r.its-files-go-with-it). The email is a plain email that signs
+off with the lawyer's name and title (legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template).
 
 legal-activity.legal-intake-add-note.r.a-reply-is-delivered-where-the-person-asked already says a
 reply is delivered and a note that does not @-mention the person who asked never is. This page is
@@ -125,7 +126,8 @@ lead-in words (dec.2026-11-28.plain-chat-messages-read-like-a-person); a file le
 dec.2026-11-28.plain-chat-messages-read-like-a-person). The name still starts the message, as her
 answer asks. Before, Slack had a heading, Message from and the lawyer's name (her card answer of
 2026-11-28, pm:request-2026-11-28-slack-message-formats.md "it is posted under"), and Teams started
-with Sam (legal):. The email keeps Sam (legal):, from its template.
+with Sam (legal):. The email, since 2026-12-01, signs off with the lawyer's name and title instead
+(legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template).
 
 This is feat.intake-channels.scope.a-channel-reply-comes-from-clavia, Apoorva Ankit's answer on LB-953.
 
@@ -601,10 +603,10 @@ and shows on the requester view
 (legal-activity.send-reply-to-channel.r.a-tag-of-the-requester-goes-out-through-the-source), and a
 comment that does not tag the requester stays in the app
 (legal-activity.send-reply-to-channel.r.a-note-never-goes-out). Both now also quote her words. What
-is new is the template the email is made from. Since 2026-11-28 the email carries the files legal attached (dec.2026-11-28.legals-file-goes-on-every-source).
+was new then is the template the email was made from, gone since 2026-12-01. Since 2026-11-28 the email carries the files legal attached (dec.2026-11-28.legals-file-goes-on-every-source).
 
-#### legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template · Legal's message to the requester is one email made from the message-from-legal template
-**When** legal's message to the requester, a comment that tags them or a Message [Requester], goes out on a request raised from a mail, **the system shall** send it as one email in the request's mail thread, made from the message-from-legal template (kind.intake-mail-template.message-from-legal), with the lawyer's name and legal's words filled in and the request number kept in the subject, and **shall** not email it again as an update.
+#### legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template · Legal's message to the requester is one plain email, in legal's words, signed with the lawyer's name and title
+**When** legal's message to the requester, a comment that tags them or a Message [Requester], goes out on a request raised from a mail, **the system shall** send it as one plain email in the request's mail thread, with the subject as the requester sent it, legal's words as written, View Request ↗ and the sign-off Kind regards, then the lawyer's name and title, in place of the team name, and **shall** not email it again as an update.
 
 ```rule
 id: legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template
@@ -613,20 +615,22 @@ uses: [legal-activity.f.what, legal-activity.f.who, legal-request.f.thread]
 cases: [outside, outside-value]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
+questions: [q.legal-activity-mail-where-a-lawyers-title-comes-from]
 feature: feat.intake-channels.scope.mail-legal-asks-the-requester
 examples: [legal-activity.send-reply-to-channel.x.sam-messages-kim-by-mail]
-proofs: []
+proofs: [proof.message-kim-is-one-email-from-the-message-from-legal-template]
 sources:
-  - pm:request-2026-11-24-intake-by-email.md "There is one template for each kind of email"
-  - pm:request-2026-11-24-intake-by-email.md "the requester's name, the request number, the lawyer's name and the status."
   - pm:request-2026-11-24-intake-by-email.md "The same update is never emailed twice."
+  - pm:request-2026-12-01-plain-email-format.md "If a lawyer is writing, use their name and title instead."
+  - pm:request-2026-12-01-plain-email-format.md "Yes, my doc wins (Recommended)"
 ```
 
 It goes reply-all, with any others tagged in CC
-(legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to), as Clavia, with the
-lawyer's name carried in the text (legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under).
+(legal-activity.send-reply-to-channel.r.who-a-tagged-mail-reply-goes-to), from legal's mailbox, with
+the lawyer named in the sign-off, which replaces Sam (legal): in email since 2026-12-01
+(legal-activity.send-reply-to-channel.r.whose-name-it-goes-out-under holds for Slack and Teams). Where
+the lawyer's title comes from is q.legal-activity-mail-where-a-lawyers-title-comes-from.
 For a forwarded mail it goes to the original sender, who is the requester, with the forwarder in CC,
 as updates do (legal-activity.post-update-to-channel.r.an-update-email-goes-to-everyone-on-the-mail).
 Unlike an update, legal's words go as written, not cut to one line
@@ -915,7 +919,7 @@ given:
   - RQ-2190, in Drafting, was raised from Kim's mail "NDA for Kestrel" to legal's Gmail mailbox, with Joe on Cc
 when: Sam uses Message Kim to send "Which Kestrel company signs?"
 then:
-  - one email goes as a reply-all to Kim and Joe in the thread, subject "Re: NDA for Kestrel [RQ-2190]", made from the message-from-legal template, reading "Sam (legal): Which Kestrel company signs?"
+  - one plain email goes as a reply-all to Kim and Joe in the thread, with the subject as Kim sent it, Re: NDA for Kestrel, holding Sam's words "Which Kestrel company signs?" as written, View Request ↗, and Kind regards, Sam Lee and his title
   - no update email is sent for the same message
   - read back: the mail thread holds the one email, and Kim's requester view shows Sam's message under Messages
 proof: none
@@ -1189,4 +1193,18 @@ level: main
 who: the PM, Nishtha Sharma
 status: answered
 answer: the first option, the recommended one, Nishtha Sharma on 2026-11-28 - pm:answers.md "on that Activity line only, as its attachments, shown with the message on the requester view, and not added to the request's documents". Carried by dec.2026-11-28.legals-file-stays-on-its-activity-line
+```
+
+```question
+id: q.legal-activity-mail-where-a-lawyers-title-comes-from
+blocks: [legal-activity.send-reply-to-channel.r.legals-message-is-emailed-from-its-template]
+ask: Since 2026-12-01 an email a lawyer writes signs off with their name and title. The book stores no job title for a person. Where does the title come from?
+options: [the job title on the person's platform user, left out when it has none | a title field a legal admin keeps per lawyer in Settings | no title: the name alone]
+recommended: the job title on the person's platform user, left out when it has none
+default_if_no_answer: the job title on the person's platform user, left out when it has none
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
 ```

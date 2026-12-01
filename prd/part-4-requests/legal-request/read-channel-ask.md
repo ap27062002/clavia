@@ -251,6 +251,7 @@ sources:
   - pm:request-2026-11-28-slack-message-formats.md "I want to remove boxes for following messages,"
   - pm:request-2026-11-28-slack-message-formats.md "just keep in mind that this mind that form hyperlink thing is for the boxes lsited."
   - pm:request-2026-11-30-teams-message-boxes.md "apply that box thing to teams too. We only want to the box for the messages like be defined in slack"
+  - pm:request-2026-12-01-plain-email-format.md "Reply where asked"
 ```
 
 How it looks: the box is a light grey border with rounded corners and no colour bar. Its title is a
@@ -272,13 +273,15 @@ for these five; every other message with a button keeps it and its box. In each 
 link sits on the word "form" alone, wherever Clavia's sentence uses it
 (pm:request-2026-11-28-slack-message-formats.md "for link I want hyperlink on the text form").
 A button that opens the request in Clavia is labelled View, never View in Clavia, in Slack and
-Teams (pm:request-2026-11-28-slack-message-formats.md "change view in clavia button to just 'view'").
+Teams (pm:request-2026-11-28-slack-message-formats.md "change view in clavia button to just 'view'"), and since 2026-12-01 so is
+the assignment message's Open in Clavia button (dec.2026-12-01.the-assignment-button-is-view).
 Plain: everything else.
 Where a request stands takes four forms (pm:request-2026-11-28-slack-message-formats.md "13. Four cases:"):
 several requests in a box titled Your requests, one in a box titled Your request, the answer inside
-the request's own thread as one plain line, and none as a plain message. The book answers only
-inside the request's own thread today (legal-request.answer-update-ask), so that answer is the one
-plain line; the other three are the form any such answer takes, and add no behaviour.
+the request's own thread as one plain line, and none as a plain message. Since 2026-12-01 a person who
+asks for their requests gets them listed where they asked (legal-request.answer-update-ask.r.lists-a-persons-requests,
+dec.2026-12-01.all-my-requests-is-listed-where-asked), so the Your requests and Your request boxes
+now have behaviour behind them; the in-thread status stays the one plain line.
 
 #### legal-request.read-channel-ask.r.plain-messages-read-like-a-person · Clavia's plain chat messages read like a person talking, with no request number inside the request's own thread
 **When** Clavia posts a plain message in Slack or Teams, **the system shall** word it as a person talking would, short and natural, choosing the words itself to fit the situation and getting across what that message's rule says, with any link it must carry, the wordings in the book being examples only; **shall** leave the request number out of a message inside the request's own thread, and keep it in a direct message or chat that holds several requests; and **shall** leave email, and boxed cards, with their own wording.

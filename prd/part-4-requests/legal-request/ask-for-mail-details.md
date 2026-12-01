@@ -130,8 +130,8 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "the same way as the Slack workflow"
 ```
 
-#### legal-request.ask-for-mail-details.r.made-from-its-template · The ask for details is made from its own template
-**When** Clavia asks for the details, **the system shall** make the mail from the template kind.intake-mail-template.ask-for-details.
+#### legal-request.ask-for-mail-details.r.made-from-its-template · The ask for details is written by Clavia in the plain email format
+**When** Clavia asks for the details by mail, **the system shall** write the ask itself, in the plain email format (legal-request.post-request-created-message.r.every-mail-is-made-from-a-template), as one question in a sentence, or two or more as a numbered list.
 
 ```rule
 id: legal-request.ask-for-mail-details.r.made-from-its-template
@@ -140,13 +140,14 @@ uses: [legal-request.f.thread]
 cases: [outside-value]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
 questions: []
 feature: feat.intake-channels.scope.mail-templates
 examples: [legal-request.ask-for-mail-details.x.omar-says-hi-legal]
-proofs: []
+proofs: [proof.an-email-numbers-its-questions-and-bullets-its-details]
 sources:
-  - pm:request-2026-11-24-intake-by-email.md "one template for each kind of email"
+  - pm:request-2026-12-01-plain-email-format.md "**One question:** a plain sentence."
+  - pm:request-2026-12-01-plain-email-format.md "**More than one question:** a numbered list, one question per line."
 ```
 
 ## 3. Examples
@@ -160,7 +161,7 @@ given:
   - legal@acme.example is legal's shared address; Omar (omar@acme.example) is in the company
 when: Omar mails "Hi legal, can you help me with something?", gets Clavia's reply asking for the details, replies "Please review the attached Globex MSA, their paper, no due date" with Globex-MSA.docx, and replies "yes" to Clavia's reading
 then:
-  - Clavia's first reply asks for the details, made from the ask-for-details template, and no request is raised
+  - Clavia's first reply, a plain email it writes itself, asks for the details, and no request is raised
   - Omar's reply with the details gets the reading "I read this as an agreement to review: the Globex MSA. Reply yes to raise it as a request."
   - his "yes" raises RQ-2210, with Globex-MSA.docx as its document
   - read back: the Intake list shows no request until Omar's "yes", and shows RQ-2210 after it

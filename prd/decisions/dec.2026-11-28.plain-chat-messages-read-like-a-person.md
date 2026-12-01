@@ -31,7 +31,8 @@ Human tone, Clavia's own words, examples only. Later the same day she said the w
 (pm:request-2026-11-28-slack-message-formats.md "also the messages I am saying are just exmaples not to be taken ltierally."):
 each chat rule says what its message must get across and any link it carries, and Clavia, the agent,
 chooses the words for the situation, short and natural. Every wording in the book, her request and
-the prototypes is an example. Boxed cards keep their structure; email keeps its templates.
+the prototypes is an example. Boxed cards keep their structure; email keeps its templates, until 2026-12-01, when emails too
+become plain and written freely (dec.2026-12-01.emails-are-plain-and-written-freely).
 
 Nishtha Sharma asked on 2026-11-28 for every plain message that does not read like a person to be
 changed (pm:request-2026-11-28-slack-message-formats.md "any other message where you see that the response does not feel human like"),

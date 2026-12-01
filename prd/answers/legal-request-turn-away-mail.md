@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** the Not a legal matter kind on The mail templates Clavia sends from legal's shared address; the Only for people in the company kind on The mail templates Clavia sends from legal's shared address; Channel (outside); the action Reply to a mail ask first, by its kind, and raise it once the sender confirms.
-- **Its own rules:** 6 (1 decided, 3 removed, 2 unknown).
+- **Started from:** the Not a legal matter kind on The situations Clavia writes an email for from legal's shared address; the Only for people in the company kind on The situations Clavia writes an email for from legal's shared address; Channel (outside); the action Reply to a mail ask first, by its kind, and raise it once the sender confirms.
+- **Its own rules:** 6 (2 decided, 3 removed, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -49,18 +49,18 @@ are removed below.
 #### legal-request.turn-away-mail.r.not-a-legal-matter · A mail that is not a legal matter gets one reply saying who to ask, and raises nothing
 **When** a mail to legal's shared address asks for something that is not a legal matter, **the system shall** reply saying who to ask instead, and **shall** raise no request and offer none.
 - Status: unknown; open: q.legal-request-mail-a-mail-that-is-not-for-legal.
-- Example legal-request.turn-away-mail.x.ken-asks-about-his-laptop: Given Ken (ken@acme.example) is in the company. When Ken mails legal@acme.example "My laptop will not start, who can fix it?". Then Ken gets one reply, made from the not-legal template, saying this is one for IT, with no name or address; read back: the Intake list shows no new request, and Ken's thread holds no offer to raise one.
+- Example legal-request.turn-away-mail.x.ken-asks-about-his-laptop: Given Ken (ken@acme.example) is in the company. When Ken mails legal@acme.example "My laptop will not start, who can fix it?". Then Ken gets one plain email, written by Clavia, saying legal does not handle this and it is one for IT, with no name or address; read back: the Intake list shows no new request, and Ken's thread holds no offer to raise one.
 - Example legal-request.turn-away-mail.x.omar-is-in-the-company: Given Omar (omar@acme.example) mails legal@acme.example. When Omar mails "Please review the attached Globex NDA" with Globex-NDA.pdf. Then Omar is not turned away; the mail is a legal matter and gets Clavia's reading, as every mail ask does; read back: Omar's mail thread holds Clavia's reading and no turn-away reply.
 
-#### legal-request.turn-away-mail.r.who-to-ask-instead · Who to ask instead is named by team, from the mail's words
-**When** Clavia replies that a mail is not a legal matter, **the system shall** name the team the ask belongs to (such as IT, HR, Finance or Facilities), read from the mail's words, with no person's name and no address.
-- Status: unknown; open: q.legal-request-mail-who-to-ask-instead.
-- Example legal-request.turn-away-mail.x.ken-asks-about-his-laptop: Given Ken (ken@acme.example) is in the company. When Ken mails legal@acme.example "My laptop will not start, who can fix it?". Then Ken gets one reply, made from the not-legal template, saying this is one for IT, with no name or address; read back: the Intake list shows no new request, and Ken's thread holds no offer to raise one.
+#### legal-request.turn-away-mail.r.who-to-ask-instead · Who to ask instead: the team when the mail plainly says it, else the person's manager or the relevant team, never a guess
+**When** Clavia replies that a mail is not a legal matter, **the system shall** say that legal does not handle it, name the team it belongs to (such as IT, HR, Finance or Facilities) only when the mail's words make it plain, and otherwise suggest the person checks with their manager or the relevant team; **shall** never guess, and **shall** give no person's name and no address it was not given.
+- Status: decided; answered: q.legal-request-mail-who-to-ask-instead.
+- Example legal-request.turn-away-mail.x.ken-asks-about-his-laptop: Given Ken (ken@acme.example) is in the company. When Ken mails legal@acme.example "My laptop will not start, who can fix it?". Then Ken gets one plain email, written by Clavia, saying legal does not handle this and it is one for IT, with no name or address; read back: the Intake list shows no new request, and Ken's thread holds no offer to raise one.
 
-#### legal-request.turn-away-mail.r.made-from-its-template · The turn-away reply is made from the not-legal template
-**When** Clavia turns away a mail that is not a legal matter, **the system shall** make the reply from the template kind.intake-mail-template.not-legal.
+#### legal-request.turn-away-mail.r.made-from-its-template · The turn-away reply is written by Clavia in the plain email format
+**When** Clavia turns away a mail that is not a legal matter, **the system shall** write the one reply itself, in the plain email format (legal-request.post-request-created-message.r.every-mail-is-made-from-a-template), with no template.
 - Status: decided.
-- Example legal-request.turn-away-mail.x.ken-asks-about-his-laptop: Given Ken (ken@acme.example) is in the company. When Ken mails legal@acme.example "My laptop will not start, who can fix it?". Then Ken gets one reply, made from the not-legal template, saying this is one for IT, with no name or address; read back: the Intake list shows no new request, and Ken's thread holds no offer to raise one.
+- Example legal-request.turn-away-mail.x.ken-asks-about-his-laptop: Given Ken (ken@acme.example) is in the company. When Ken mails legal@acme.example "My laptop will not start, who can fix it?". Then Ken gets one plain email, written by Clavia, saying legal does not handle this and it is one for IT, with no name or address; read back: the Intake list shows no new request, and Ken's thread holds no offer to raise one.
 
 ## 3. What happens to linked things
 
@@ -75,8 +75,8 @@ None: no part-way state reaches this action.
 
 Kinds that run this action:
 
-- Not a legal matter (kind.intake-mail-template.not-legal): the Not a legal matter kind on The mail templates Clavia sends from legal's shared address. Home: [kind.intake-mail-template.not-legal](../part-4-requests/kinds-intake-mail-template.md).
-- Only for people in the company (kind.intake-mail-template.outside-sender): the Only for people in the company kind on The mail templates Clavia sends from legal's shared address. Home: [kind.intake-mail-template.outside-sender](../part-4-requests/kinds-intake-mail-template.md).
+- Not a legal matter (kind.intake-mail-template.not-legal): the Not a legal matter kind on The situations Clavia writes an email for from legal's shared address. Home: [kind.intake-mail-template.not-legal](../part-4-requests/kinds-intake-mail-template.md).
+- Only for people in the company (kind.intake-mail-template.outside-sender): the Only for people in the company kind on The situations Clavia writes an email for from legal's shared address. Home: [kind.intake-mail-template.outside-sender](../part-4-requests/kinds-intake-mail-template.md).
 
 ## 6. History rows it writes
 
@@ -91,7 +91,7 @@ None: no history rule names this action.
 - **empty-input**: n/a, an empty mail is asked for the details (legal-request.ask-for-mail-details), whoever sent it.
 - **outside**: [legal-request.turn-away-mail.r.not-a-legal-matter](../part-4-requests/legal-request/turn-away-mail.md) · A mail that is not a legal matter gets one reply saying who to ask, and raises nothing (unknown; open: q.legal-request-mail-a-mail-that-is-not-for-legal).
 - **outside-must-not-hold**: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
-- **outside-value**: [legal-request.turn-away-mail.r.who-to-ask-instead](../part-4-requests/legal-request/turn-away-mail.md) · Who to ask instead is named by team, from the mail's words (unknown; open: q.legal-request-mail-who-to-ask-instead).
+- **outside-value**: [legal-request.turn-away-mail.r.who-to-ask-instead](../part-4-requests/legal-request/turn-away-mail.md) · Who to ask instead: the team when the mail plainly says it, else the person's manager or the relevant team, never a guess (decided; answered: q.legal-request-mail-who-to-ask-instead).
 - **read-cap**: n/a, it reads one mail, never a list.
 - **same-time**: [legal-request.turn-away-mail.r.not-a-legal-matter](../part-4-requests/legal-request/turn-away-mail.md) · A mail that is not a legal matter gets one reply saying who to ask, and raises nothing (unknown; open: q.legal-request-mail-a-mail-that-is-not-for-legal).
 - **server-check**: [legal-request.match-channel-sender.r.a-forged-sender-is-not-matched](../part-4-requests/legal-request/match-channel-sender.md) · A sender whose address the channel cannot vouch for is not matched to a user (unknown; open: q.legal-request-channel-a-forged-sender).
@@ -122,6 +122,6 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-request-mail-an-outside-sender-is-turned-away](../part-4-requests/legal-request/turn-away-mail.md) (one-way door, answered): Your words of 2026-11-24 turn away a mail from somebody outside the company with one reply, and raise nothing. Apoorva Ankit ruled on 2026-11-19 that an ask from an address the workspace has no user for is still taken, with the sender kept as a name and an address. Which holds for mail? If no answer: wait.
 - [q.legal-request-mail-what-replies-once-means](../part-4-requests/legal-request/turn-away-mail.md) (two-way door, answered): An outside sender is replied to once. Once per what? If no answer: once per mail thread: a later mail in the same thread gets nothing, a new thread gets one reply.
 - [q.legal-request-mail-who-is-in-the-company](../part-4-requests/legal-request/turn-away-mail.md) (two-way door, answered): How does Clavia know a mail's sender is in the company? If no answer: their address is on the same mail domain as legal's shared address, or belongs to a user of the app.
-- [q.legal-request-mail-who-to-ask-instead](../part-4-requests/legal-request/turn-away-mail.md) (two-way door, open): When a mail is not a legal matter, how does Clavia say who to ask instead? If no answer: it names the team, such as IT, HR, Finance or Facilities, from the mail's words, with no person's name or address.
+- [q.legal-request-mail-who-to-ask-instead](../part-4-requests/legal-request/turn-away-mail.md) (two-way door, answered): When a mail is not a legal matter, how does Clavia say who to ask instead? If no answer: it names the team, such as IT, HR, Finance or Facilities, from the mail's words, with no person's name or address.
 
 See also: [the legal-request page](../part-4-requests/legal-request/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

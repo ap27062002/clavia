@@ -243,13 +243,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Every version of a document is editable](part-4-requests/feature-every-version-editable.md) | feat.every-version-editable | feature | draft | 0 | 0 | 0 |
 | [An ask becomes a request from Slack, Teams, Outlook and Gmail](part-4-requests/feature-intake-channels.md) | feat.intake-channels | feature | draft | 0 | 0 | 29 |
 | [A request's documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
-| [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 3 |
+| [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 4 |
 | [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 1 |
 | [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
 | [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
 | [Playbook and Ask Clavia beside a request's document](part-4-requests/feature-request-doc-playbook-ask.md) | feat.request-doc-playbook-ask | feature | draft | 0 | 0 | 0 |
-| [The mail templates Clavia sends from legal's shared address](part-4-requests/kinds-intake-mail-template.md) | kind.intake-mail-template | kinds | draft | 0 | 0 | 0 |
+| [The situations Clavia writes an email for from legal's shared address](part-4-requests/kinds-intake-mail-template.md) | kind.intake-mail-template | kinds | draft | 0 | 0 | 0 |
 | [Legal activity events](part-4-requests/kinds-legal-activity-ev.md) | kind.legal-activity-ev | kinds | draft | 0 | 0 | 0 |
 | [Legal comment origin kinds](part-4-requests/kinds-legal-comment-origin.md) | kind.legal-comment-origin | kinds | draft | 0 | 0 | 1 |
 | [Legal document editor kinds](part-4-requests/kinds-legal-document-editor.md) | kind.legal-document-editor | kinds | draft | 0 | 0 | 0 |
@@ -270,8 +270,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 2 | 9 |
 | [Show what Clavia sends a person directly, and an @-mention of them, in their Teams Activity feed with a badge](part-4-requests/legal-activity/notify-teams-activity-feed.md) | legal-activity.notify-teams-activity-feed | action | draft | 5 | 0 | 2 |
 | [Post each update the requester view shows into the request's joined Slack thread or Teams conversation, or email it in the request's mail thread](part-4-requests/legal-activity/post-update-to-channel.md) | legal-activity.post-update-to-channel | action | draft | 15 | 3 | 6 |
-| [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 24 | 3 | 15 |
-| [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 22 | 2 | 14 |
+| [Send legal's reply to the asker out to the joined channel thread or mail](part-4-requests/legal-activity/send-reply-to-channel.md) | legal-activity.send-reply-to-channel | action | draft | 24 | 3 | 16 |
+| [Bring the asker's answer in a joined thread back into the request](part-4-requests/legal-activity/take-channel-reply.md) | legal-activity.take-channel-reply | action | draft | 23 | 2 | 14 |
 | [Tell a person in Slack and Teams that a request has been assigned to them](part-4-requests/legal-activity/tell-the-assignee.md) | legal-activity.tell-the-assignee | action | draft | 13 | 0 | 8 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 26 | 0 | 31 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 4 | 19 |
@@ -300,11 +300,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 67 | 7 | 92 |
 | [Answer an edit of the Teams post or Slack message that raised a request with a private note, and change nothing](part-4-requests/legal-request/answer-an-edited-post.md) | legal-request.answer-an-edited-post | action | draft | 7 | 1 | 3 |
 | [Answer a general ask in the thread, and ask whether it did](part-4-requests/legal-request/answer-channel-ask.md) | legal-request.answer-channel-ask | action | draft | 9 | 0 | 4 |
-| [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 14 | 0 | 8 |
+| [Answer an ask for an update in the joined thread with who has the request and its status](part-4-requests/legal-request/answer-update-ask.md) | legal-request.answer-update-ask | action | draft | 18 | 0 | 9 |
 | [Ask for the details when a mail to legal does not say what is needed](part-4-requests/legal-request/ask-for-mail-details.md) | legal-request.ask-for-mail-details | action | draft | 6 | 3 | 3 |
 | [Ask in the thread for what a contract request is missing, before the confirm](part-4-requests/legal-request/ask-for-missing-details.md) | legal-request.ask-for-missing-details | action | draft | 14 | 0 | 11 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 3 |
-| [Join a second ask from the same person about the same thing to the first request](part-4-requests/legal-request/join-channel-ask.md) | legal-request.join-channel-ask | action | draft | 6 | 1 | 5 |
+| [Join a second ask from the same person about the same thing to the first request](part-4-requests/legal-request/join-channel-ask.md) | legal-request.join-channel-ask | action | draft | 6 | 0 | 5 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 19 | 0 | 8 |
 | [Lift a wrongly joined ask out into a request of its own](part-4-requests/legal-request/lift-out-joined-ask.md) | legal-request.lift-out-joined-ask | action | draft | 6 | 0 | 3 |
 | [Hear each new message on Gmail](part-4-requests/legal-request/listen-to-gmail.md) | legal-request.listen-to-gmail | action | draft | 3 | 3 | 0 |
@@ -316,18 +316,18 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Offer two ways in when somebody asks Clavia to create a request without saying what it is for](part-4-requests/legal-request/offer-two-ways-to-ask.md) | legal-request.offer-two-ways-to-ask | action | draft | 9 | 0 | 4 |
 | [Open the Slack request form, from Slack's create shortcut or from Clavia's option](part-4-requests/legal-request/open-slack-form.md) | legal-request.open-slack-form | action | draft | 8 | 1 | 4 |
 | [Open the request form inside Teams, from Clavia's option](part-4-requests/legal-request/open-teams-form.md) | legal-request.open-teams-form | action | draft | 4 | 1 | 2 |
-| [Post the one standard "request created" message, in the thread or in the form's direct message](part-4-requests/legal-request/post-request-created-message.md) | legal-request.post-request-created-message | action | draft | 18 | 1 | 6 |
+| [Post the one standard "request created" message, in the thread or in the form's direct message](part-4-requests/legal-request/post-request-created-message.md) | legal-request.post-request-created-message | action | draft | 21 | 0 | 6 |
 | [Raise a request from a channel ask, and reply in the thread with its number and link](part-4-requests/legal-request/raise-from-channel.md) | legal-request.raise-from-channel | action | draft | 16 | 4 | 7 |
 | [Raise a request from a mail to legal's shared address once the sender confirms](part-4-requests/legal-request/raise-from-mail.md) | legal-request.raise-from-mail | action | draft | 15 | 4 | 5 |
 | [Read a channel ask, say what it is, and wait for the person to let it stand](part-4-requests/legal-request/read-channel-ask.md) | legal-request.read-channel-ask | action | draft | 14 | 0 | 10 |
-| [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 4 | 0 | 4 |
+| [Reply to a mail ask first, by its kind, and raise it once the sender confirms](part-4-requests/legal-request/reply-to-mail-ask.md) | legal-request.reply-to-mail-ask | action | draft | 5 | 0 | 4 |
 | [Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to](part-4-requests/legal-request/route-teams-chat-reply.md) | legal-request.route-teams-chat-reply | action | draft | 5 | 0 | 2 |
 | [Keep the channel thread on the request, so replies reach the asker](part-4-requests/legal-request/save-channel-thread.md) | legal-request.save-channel-thread | action | draft | 8 | 3 | 5 |
 | [Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams](part-4-requests/legal-request/send-daily-digest.md) | legal-request.send-daily-digest | action | draft | 17 | 2 | 10 |
 | [Show Clavia's three prompt starters when a person opens a 1:1 chat with Clavia in Teams](part-4-requests/legal-request/show-teams-prompt-starters.md) | legal-request.show-teams-prompt-starters | action | draft | 4 | 0 | 2 |
 | [Start the channel agent, with its tools and its instructions](part-4-requests/legal-request/start-channel-agent.md) | legal-request.start-channel-agent | action | draft | 2 | 2 | 1 |
 | [Submit the Slack or Teams request form and raise the request from it](part-4-requests/legal-request/submit-slack-form.md) | legal-request.submit-slack-form | action | draft | 18 | 3 | 9 |
-| [Turn a mail away with one reply when it is not a legal matter](part-4-requests/legal-request/turn-away-mail.md) | legal-request.turn-away-mail | action | draft | 6 | 2 | 5 |
+| [Turn a mail away with one reply when it is not a legal matter](part-4-requests/legal-request/turn-away-mail.md) | legal-request.turn-away-mail | action | draft | 6 | 1 | 5 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
 | [Give a request to a lawyer](part-4-requests/obj-lb-request/assign.md) | obj-lb-request.assign | action | removed | 3 | 0 | 2 |
@@ -409,8 +409,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |
 | [Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives](part-9-settings/ai-agent-user-setting/set-digest-time.md) | ai-agent-user-setting.set-digest-time | action | draft | 7 | 1 | 6 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 2 | 0 | 4 |
-| [Connect a Gmail mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) | legal-intake-settings.connect-gmail-mailbox | action | draft | 8 | 5 | 1 |
-| [Connect an Outlook mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) | legal-intake-settings.connect-outlook-mailbox | action | draft | 3 | 0 | 0 |
+| [Connect a Gmail mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) | legal-intake-settings.connect-gmail-mailbox | action | draft | 9 | 5 | 1 |
+| [Connect an Outlook mailbox so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) | legal-intake-settings.connect-outlook-mailbox | action | draft | 4 | 0 | 0 |
 | [Connect Slack so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-slack.md) | legal-intake-settings.connect-slack | action | draft | 15 | 13 | 17 |
 | [Connect Teams so Clavia can hear asks there](part-9-settings/legal-intake-settings/connect-teams.md) | legal-intake-settings.connect-teams | action | draft | 6 | 0 | 4 |
 | [Disconnect Slack or Gmail so Clavia stops hearing asks there](part-9-settings/legal-intake-settings/disconnect-channel.md) | legal-intake-settings.disconnect-channel | action | draft | 3 | 3 | 2 |
@@ -1207,16 +1207,27 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A connected drive's row in the Add menu opens Recent in that drive and Browse; a drive not connected keeps Connect](decisions/dec.2026-12-01.a-connected-drive-offers-recent-files-and-browse.md) | dec.2026-12-01.a-connected-drive-offers-recent-files-and-browse | decision | agreed | 0 | 0 | 0 |
 | [A file that doesn't read like a contract, or doesn't match its name, is asked about before anything is built](decisions/dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about.md) | dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about | decision | agreed | 0 | 0 | 0 |
 | [A model choice comes back as a new control under the box, offering Auto and the workspace's enabled models, and the choice goes with each message](decisions/dec.2026-12-01.a-model-choice-comes-back-under-the-box.md) | dec.2026-12-01.a-model-choice-comes-back-under-the-box | decision | agreed | 0 | 0 | 0 |
+| [Somebody not on the legal team may open the Intake list, and it shows only the requests they submitted](decisions/dec.2026-12-01.a-requester-sees-their-own-on-the-intake-list.md) | dec.2026-12-01.a-requester-sees-their-own-on-the-intake-list | decision | agreed | 0 | 0 | 0 |
+| [A person who asks for their requests gets them listed where they asked, in email, Slack and Teams, even in a channel](decisions/dec.2026-12-01.all-my-requests-is-listed-where-asked.md) | dec.2026-12-01.all-my-requests-is-listed-where-asked | decision | agreed | 0 | 0 | 0 |
 | [A page left open keeps the model list it read at load until it reloads](decisions/dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads.md) | dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads | decision | agreed | 0 | 0 | 0 |
 | [A Create pick shows as one mode in the box, the kind's mark and its Create words, not as a chip](decisions/dec.2026-12-01.create-shows-as-a-mode-in-the-box.md) | dec.2026-12-01.create-shows-as-a-mode-in-the-box | decision | agreed | 0 | 0 | 0 |
 | [Describe asks "a new template or a new version" with the same Existing card, check and outcome as Upload and Extract](decisions/dec.2026-12-01.describe-asks-new-or-version-like-upload.md) | dec.2026-12-01.describe-asks-new-or-version-like-upload | decision | agreed | 0 | 0 | 0 |
+| [Email takes four Slack behaviours: anyone on the mail gets the status, a move back to the queue is emailed with its reason, an unclear reply to the confirm is asked again, and a copied person who replies gets a note to them only](decisions/dec.2026-12-01.email-takes-four-slack-behaviours.md) | dec.2026-12-01.email-takes-four-slack-behaviours | decision | agreed | 0 | 0 | 0 |
+| [Clavia's emails are plain, with light formatting, written freely to fit each situation; no fixed templates](decisions/dec.2026-12-01.emails-are-plain-and-written-freely.md) | dec.2026-12-01.emails-are-plain-and-written-freely | decision | agreed | 0 | 0 | 0 |
+| [Every email about an existing request ends with View Request ↗, and other links say what they open and point only at real URLs](decisions/dec.2026-12-01.every-email-about-a-request-links-to-it.md) | dec.2026-12-01.every-email-about-a-request-links-to-it | decision | agreed | 0 | 0 | 0 |
+| [A general question by email is answered from today's sources: the playbooks, the standard clauses and the signed contracts](decisions/dec.2026-12-01.general-questions-keep-todays-sources.md) | dec.2026-12-01.general-questions-keep-todays-sources | decision | agreed | 0 | 0 | 0 |
+| [A legal admin sets the team name an email signs off with, on the mailbox connection; until then it is the company name and Legal](decisions/dec.2026-12-01.legal-sets-the-email-team-name.md) | dec.2026-12-01.legal-sets-the-email-team-name | decision | agreed | 0 | 0 | 0 |
 | [Every plan item has one status and names its source, and the draft matches the plan](decisions/dec.2026-12-01.plan-items-have-a-status-and-a-source.md) | dec.2026-12-01.plan-items-have-a-status-and-a-source | decision | agreed | 0 | 0 | 0 |
 | [Prompts, Save as prompt and the save offer are for every signed-in person, and the prompt calls stop refusing people off the legal side](decisions/dec.2026-12-01.prompts-are-for-every-signed-in-person.md) | dec.2026-12-01.prompts-are-for-every-signed-in-person | decision | agreed | 0 | 0 | 0 |
+| [The assignment message's Open in Clavia button is renamed View, in Slack and Teams](decisions/dec.2026-12-01.the-assignment-button-is-view.md) | dec.2026-12-01.the-assignment-button-is-view | decision | agreed | 0 | 0 | 0 |
 | [The Add menu ends with a Create section, Document, Presentation, Sheet and App, each adding its own chip](decisions/dec.2026-12-01.the-create-section-comes-back.md) | dec.2026-12-01.the-create-section-comes-back | decision | agreed | 0 | 0 | 0 |
 | [Once a conversation starts, the box holds only the words and Send, and the line under it has no Add context](decisions/dec.2026-12-01.the-docked-line-drops-add-context.md) | dec.2026-12-01.the-docked-line-drops-add-context | decision | agreed | 0 | 0 | 0 |
 | [Google Drive, OneDrive and Dropbox are listed in Settings › Connectors and are the organization's connections, as SharePoint is](decisions/dec.2026-12-01.the-drives-are-the-organizations-connections.md) | dec.2026-12-01.the-drives-are-the-organizations-connections | decision | agreed | 0 | 0 | 0 |
+| [Clavia keeps the requester's email subject exactly as sent and never adds the request number](decisions/dec.2026-12-01.the-email-subject-is-left-as-sent.md) | dec.2026-12-01.the-email-subject-is-left-as-sent | decision | agreed | 0 | 0 | 0 |
 | [The model choice is kept per person in that browser, falls back to Auto without a word, and the button hides when there is nothing to pick](decisions/dec.2026-12-01.the-model-choice-is-kept-in-the-browser-and-falls-back-to-auto.md) | dec.2026-12-01.the-model-choice-is-kept-in-the-browser-and-falls-back-to-auto | decision | agreed | 0 | 0 | 0 |
 | [The empty New Chat box is 113 pixels tall with a two-line text floor, as the chat input prototype draws it](decisions/dec.2026-12-01.the-new-chat-box-opens-two-lines-tall.md) | dec.2026-12-01.the-new-chat-box-opens-two-lines-tall | decision | agreed | 0 | 0 | 0 |
+| [Two asks from one person about the same thing at the same moment may make two requests, and legal cancels the extra one by hand](decisions/dec.2026-12-01.two-asks-at-once-make-two-requests.md) | dec.2026-12-01.two-asks-at-once-make-two-requests | decision | agreed | 0 | 0 | 0 |
+| [View All Requests ↗ opens the Intake list, showing the requests the person raised](decisions/dec.2026-12-01.view-all-requests-opens-the-intake-list.md) | dec.2026-12-01.view-all-requests-opens-the-intake-list | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

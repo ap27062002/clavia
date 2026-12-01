@@ -73,7 +73,7 @@ sources:
 ```
 
 #### legal-request.reply-to-mail-ask.r.what-each-reply-says · A general ask gets the answer; an agreement gets the reading and a question
-**When** Clavia replies to a mail ask, **the system shall** send a general ask the answer, with "Did this do? Reply no to raise it as a request.", and an agreement or a negotiation the reading, with "Reply yes to raise it as a request.", once it holds what a contract request needs; until then the reply is the ask for what is missing (legal-request.ask-for-missing-details.r.mail-asks-too, dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm).
+**When** Clavia replies to a mail ask, **the system shall** send a general ask the answer, leading with it, each of several questions under its own bold heading in the order asked, the source linked or attached when Clavia has it, with "Did this do? Reply no to raise it as a request.", and an agreement or a negotiation the reading, with "Reply yes to raise it as a request.", once it holds what a contract request needs; until then the reply is the ask for what is missing (legal-request.ask-for-missing-details.r.mail-asks-too, dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm).
 
 ```rule
 id: legal-request.reply-to-mail-ask.r.what-each-reply-says
@@ -91,7 +91,36 @@ sources:
   - pm:answers.md "the reply names which kind of ask it read, a general ask or an agreement negotiation, and then does what that kind calls for"
   - pm:answers.md "in general questions if clavia can answer no request will be raised"
   - pm:answers.md "yes: mail asks for what is missing before its confirm, as in Slack and Teams, and the request-created email no longer asks"
+  - pm:request-2026-12-01-plain-email-format.md "Lead with the answer, and link or attach the source if Clavia has it."
+  - pm:request-2026-12-01-plain-email-format.md "answer each one under its own bold heading, in the order they were asked."
+  - pm:request-2026-12-01-plain-email-format.md "Today's sources for now (Recommended)"
 ```
+
+#### legal-request.reply-to-mail-ask.r.a-gap-or-a-judgement-is-offered-to-legal · A general question Clavia cannot fully answer, or that needs legal judgement on a case, is offered to legal, not guessed
+**When** a general ask by mail asks something the playbooks, standard clauses and signed contracts do not cover, or cover only in part, **the system shall** say so in one line, with no guess, and offer to raise it with legal; and **when** it needs legal judgement on a specific case, such as whether a clause is acceptable, **shall** not answer it and offer to raise a request; in neither case **shall** it raise one unless the person asks.
+
+```rule
+id: legal-request.reply-to-mail-ask.r.a-gap-or-a-judgement-is-offered-to-legal
+ears: event
+uses: [legal-request.f.type]
+cases: [outside, empty-input]
+states: []
+status: decided
+decision: dec.2026-12-01.general-questions-keep-todays-sources
+questions: []
+feature: feat.intake-channels.scope.mail-replies-before-it-raises
+examples: [legal-request.reply-to-mail-ask.x.is-this-clause-ok]
+proofs: [proof.a-mailed-clause-question-is-offered-to-legal-not-answered]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "say so in one line without guessing, and offer to raise it with legal."
+  - pm:request-2026-12-01-plain-email-format.md "**The question needs legal judgement on a specific case:** don't answer it. Offer to raise a request."
+  - pm:request-2026-12-01-plain-email-format.md "**No request is created** for a general question unless the person asks for one."
+  - pm:request-2026-12-01-plain-email-format.md "Today's sources for now (Recommended)"
+```
+
+The sources are today's (dec.2026-12-01.general-questions-keep-todays-sources): the playbooks, the
+standard clauses and the signed contracts, as legal-request.answer-channel-ask.r.answers-only-from-the-companys-own-papers
+says. Policies, checklists and FAQs come later (feat.intake-channels.scope.answer-sources-later).
 
 #### legal-request.reply-to-mail-ask.r.the-sender-confirms-by-reply · The request is raised when the sender confirms in a reply mail
 **When** the sender replies in the same mail thread confirming the ask, **the system shall** start legal-request.raise-from-mail, with the mail thread's handles as the thread.
@@ -111,6 +140,10 @@ sources:
   - pm:answers.md "Email is the same shape, replying first basis the request type and confirmation"
   - pm:answers.md "keep it as it is in PRD today"
 ```
+
+Since 2026-12-01 a mail answer to the reading that changes the details is taken in and the reading is
+sent again, and any other unclear answer is asked once more, as in Slack and Teams (legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no,
+dec.2026-12-01.email-takes-four-slack-behaviours).
 
 #### legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail · The reply goes to everyone on the mail, as reply-all
 **When** Clavia replies to a mail ask, **the system shall** reply to everyone on the mail, as reply-all, so the people on To and Cc get Clavia's reading or answer too.
@@ -174,6 +207,20 @@ then:
   - the reply goes to Omar and to the supplier, as reply-all
   - read back: the supplier's mail thread holds Clavia's reply from legal@acme.example
 proof: none
+```
+
+```example
+id: legal-request.reply-to-mail-ask.x.is-this-clause-ok
+rules: [legal-request.reply-to-mail-ask.r.a-gap-or-a-judgement-is-offered-to-legal]
+case: outside
+states: []
+given:
+  - Ken (ken@acme.example) is in the company
+when: Ken mails legal@acme.example "Is clause 7 of the attached Northwind order form acceptable for us?"
+then:
+  - Clavia does not say whether clause 7 is acceptable; its plain email says this needs a lawyer to look at the case and offers to raise it with legal
+  - read back: the Intake list shows no new request until Ken asks for one
+proof: proof.a-mailed-clause-question-is-offered-to-legal-not-answered
 ```
 
 ## 4. Ripple

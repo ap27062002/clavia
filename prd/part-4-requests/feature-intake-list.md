@@ -26,6 +26,7 @@ When the business has asked legal for more things than I can hold in my head, I 
 | feat.intake-list.scope.option-counts | in | the number of matching requests beside the current view, each view and each filter option | the PM saw a count on every option. Each count is its own one-row read that states the total, and the menus ask only while they are open | pm:request-2026-10-28.md "Every option shows how many requests match" · fe:clavia/intake/IntakeListScreen.tsx "<Count filters={filters}" |
 | feat.intake-list.scope.due-colour | in | the due date in words, with a late one marked and today or tomorrow marked differently | the list's whole point is to show what is late first | fe:clavia/intake/common.tsx "late in red, close in ink" |
 | feat.intake-list.scope.prototype-controls | in | the Needs My Approval view and the Due filter's custom date range, each written as a target the app has still to reach. Delete on a row, and the Due windows, are built. Follow on a row is not: the PM ruled that following is being a stakeholder and no Follow control is to be built, and LB-90 took the row item out, so the Following view lists the requests where you are on the deal team and are not the owner | dec.2026-10-28.prototype-is-the-target: the prototype has them all, and pm:answers.md:89 takes Follow out of the target | fe:clavia/intake/IntakeListScreen.tsx "k: 'following', label: 'Following'" · fe:clavia/intake/IntakeListScreen.tsx "NO FOLLOW (LB-90)." · pm:answers.md "no Follow control is to be built" |
+| feat.intake-list.scope.a-requester-sees-their-own | in | that a person who is not on the legal team may open the Intake list and see there only the requests they raised, scoped to Submitted by them, as View All Requests ↗ needs | Nishtha Sharma on a card, 2026-12-01 (dec.2026-12-01.a-requester-sees-their-own-on-the-intake-list): anyone not on the legal team may open the Intake list, and it shows only the requests they submitted, each opening its requester view; View All Requests ↗ lands them there | pm:request-2026-12-01-plain-email-format.md "they can view intake list. According to permissions in intake I think they should be able to view the intake they raise" |
 | feat.intake-list.scope.settings | out | the Intake settings, which a cog beside New Request used to open; since LB-440 the list has no way there | they are channels, required details and routing rules, and part-9-settings writes them; with routing switched off in Part 1 the cog led nowhere useful | pm:answers.md "remove the settings icon, as there is no use of that without routing rules" |
 
 ## 3. How a user does it
@@ -55,6 +56,20 @@ None: nothing narrows or reads this list except a person at it.
 None: no slice is written yet; the slices page is not part of the 2026-10-28 run.
 
 ## 7. Questions about scope
+
+```question
+id: q.feat-intake-list-a-requester-sees-their-own
+blocks: [feat.intake-list.scope.a-requester-sees-their-own]
+ask: May a person who is not on the legal team open the Intake list and see only the requests they raised? View All Requests ↗ opens it for them (dec.2026-12-01.view-all-requests-opens-the-intake-list), and the book lets them read their own requests, but the Intake list is a legal feature today.
+options: [yes, scoped to Submitted by them, as you said | no: they see their requests only on each request's requester view]
+recommended: yes, scoped to Submitted by them, as you said
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Nishtha Sharma
+status: answered
+answer: the recommended option, Nishtha Sharma on a card on 2026-12-01 - pm:answers.md "yes, scoped to Submitted by them, as you said". Carried by dec.2026-12-01.a-requester-sees-their-own-on-the-intake-list into feat.intake-list.scope.a-requester-sees-their-own
+```
 
 ```question
 id: q.feat-intake-list-due-no-due-date

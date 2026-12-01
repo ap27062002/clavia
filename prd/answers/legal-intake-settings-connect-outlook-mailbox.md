@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 - **Who may:** Legal admin (`actor.legal-admin`).
 - **Started from:** Legal admin (side × level: Legal access, Admin (the Legal Admins team)).
 - **Where the code starts it:** `actor.legal-admin`.
-- **Its own rules:** 3 (3 decided).
+- **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -41,6 +41,11 @@ Not built yet (`ours: no-code-yet`). A legal admin connects legal's own Outlook 
 - Status: decided.
 - Example legal-intake-settings.connect-outlook-mailbox.x.what-is-granted: Given Lena, a legal admin, connects an Outlook mailbox on the platform. When the platform shows what the app asks to read. Then it lists the new mail of that one mailbox, and replying from it, and nothing else; read back: Settings › Connectors shows an Outlook mailbox as Connected.
 
+#### legal-intake-settings.connect-outlook-mailbox.r.the-team-name-for-emails · A legal admin sets the team name emails sign off with, on the mailbox connection
+**When** a legal admin fills in Team name for emails on the Outlook mailbox connection in Settings and saves it, **the system shall** keep it as legal-intake-settings.f.email-team-name, the name every email from legal's mailbox signs off with; **while** it is empty, emails sign off with the company name plus Legal.
+- Status: decided.
+- Example legal-intake-settings.connect-outlook-mailbox.x.lena-names-the-team: Given the company name is Acme, and legal's Outlook mailbox is connected with Team name for emails empty. When Lena, a legal admin, sets Team name for emails to Acme Legal and Commercial, and saves. Then emails Clavia sends from then on sign off Kind regards, Acme Legal and Commercial; before the save they signed off Kind regards, Acme Legal; read back: after a reload the field still reads Acme Legal and Commercial.
+
 ## 3. What happens to linked things
 
 None: it changes no link, and no end-of-life or copy answer applies.
@@ -62,6 +67,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: n/a, a failed connect on the platform leaves Not connected, and listens-only-where-connected holds.
+- **changed-while-open**: n/a, Team name for emails is one value; the save that lands last is the one kept.
 - **copy**: n/a, a connection is never copied.
 - **deleted-link**: [legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · It listens only while an Outlook mailbox is connected, and says so on Settings when it is not (decided).
 - **empty-input**: n/a, the admin picks the workspace on the platform's own page.

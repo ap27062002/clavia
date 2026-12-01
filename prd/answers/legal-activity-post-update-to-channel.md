@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Channel (`actor.channel`).
-- **Started from:** the Update to the requester kind on The mail templates Clavia sends from legal's shared address; Channel (outside).
+- **Started from:** the Update to the requester kind on The situations Clavia writes an email for from legal's shared address; Channel (outside).
 - **Where the code starts it:** `actor.channel`.
 - **Its own rules:** 15 (11 decided, 1 removed, 3 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -40,8 +40,8 @@ file went into a direct message and a line and a link into a channel).
 
 Since 2026-11-24 the same updates are emailed for a request raised from a mail to legal's Outlook
 or Gmail mailbox (pm:request-2026-11-24-intake-by-email.md, section 4, asked by Aashima Chopra as
-PM). Each email is a reply in the request's mail thread, to everyone on the mail, made from the
-update template (kind.intake-mail-template.update). Her words also email a shared document with its
+PM). Each email is a reply in the request's mail thread, to everyone on the mail, a plain email
+Clavia writes since 2026-12-01 (dec.2026-12-01.emails-are-plain-and-written-freely). Her words also email a shared document with its
 file, to everyone on the mail. That changes Nishtha Sharma's 2026-11-23 ruling, so that one rule
 waits on a one-way question, and until it is answered no update and no file goes for a shared
 document; Slack and Teams keep that ruling either way
@@ -69,9 +69,10 @@ document; Slack and Teams keep that ruling either way
 - Example legal-activity.post-update-to-channel.x.sam-picks-up-rq-2140: Given RQ-2140 came from Priya's thread in #deal-acme. When Sam assigns RQ-2140 to himself and moves it to Drafting. Then Priya's thread shows one plain line saying Sam has picked it up, then one saying Sam is working on it, each with no bold and no request number; for example: Sam has picked this up., then Sam is working on it now.; read back: Priya's requester view shows the same two steps.
 
 #### legal-activity.post-update-to-channel.r.back-in-the-queue-with-its-reason · A move back to New or Intake posts its line, and a reason given with any move goes on the same line
-**When** a request joined to a Slack thread or a Teams conversation is moved back to New or Intake, **the system shall** post one short line in the thread saying it has gone back to the legal queue, with the reason on the same line when one is given; and **when** a reason is given with any other move, **shall** put the reason on the same line. For example: This has gone back to the legal queue, as it needs a senior lawyer.
+**When** a request joined to a Slack thread, a Teams conversation or a mail thread is moved back to New or Intake, **the system shall** post one short line in the thread, or by mail a short plain email, saying it has gone back to the legal queue, with the reason on the same line when one is given; and **when** a reason is given with any other move, **shall** put the reason on the same line, in an email too. For example: This has gone back to the legal queue, as it needs a senior lawyer.
 - Status: decided.
 - Example legal-activity.post-update-to-channel.x.rq-2140-goes-back-to-the-queue: Given RQ-2140 came from Priya's thread in #deal-acme and is In progress with Sam. When Sam moves RQ-2140 back to New, giving the reason "needs a senior lawyer". Then Priya's thread gets one plain line saying the request has gone back to the legal queue, with the reason, needs a senior lawyer, on the same line; for example: This has gone back to the legal queue, as it needs a senior lawyer.; read back: the thread holds that line once, with no bold.
+- Example legal-activity.post-update-to-channel.x.kims-request-goes-back-to-the-queue: Given RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with Joe on Cc, and is In progress with Sam. When Sam moves RQ-2190 back to New, giving the reason "needs a senior lawyer". Then one plain email goes reply-all to Kim and Joe, with the subject as Kim sent it, saying RQ-2190 has gone back to the legal queue, with the reason on the same line, and View Request ↗; read back: the thread holds that one email.
 
 #### legal-activity.post-update-to-channel.r.a-shared-document-goes-with-its-file · Removed: a document or version legal shared was posted with its file in a direct message, and as a line and a link in a channel
 **When** legal shares a document or a new version on a request joined to a Slack thread, **the system shall** post the update with the file attached only when the thread is the asker's direct message with Clavia, and **shall** post a line and a link to the requester view, with no file, when the thread is in a channel.
@@ -94,10 +95,10 @@ document; Slack and Teams keep that ruling either way
 - Example legal-activity.post-update-to-channel.x.sam-shares-version-2: Given RQ-2140 came from Priya's thread in #deal-acme, where Ken, a consultant, also sits. When Sam adds version 2 of the Acme NDA. Then nothing is posted in Priya's thread; her requester view lists version 2, and she cannot open it there; read back: #deal-acme holds no line, no link and no Word file for version 2.
 
 #### legal-activity.post-update-to-channel.r.every-requester-view-update-is-emailed · Every update the requester view shows is emailed in the request's mail thread
-**When** a line is written on a request raised from a mail to legal's Outlook or Gmail mailbox, and the requester view shows that line to the person who asked, **the system shall** email it as a reply in that request's mail thread, made from the update template (kind.intake-mail-template.update), with no confirm: the request being picked up, moving forward, being completed or cancelled, and anything else the requester view shows now or later; a message from legal goes by legal-activity.send-reply-to-channel, and a shared document by legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file.
+**When** a line is written on a request raised from a mail to legal's Outlook or Gmail mailbox, and the requester view shows that line to the person who asked, **the system shall** email it as a reply in that request's mail thread, a plain email Clavia writes for it (legal-request.post-request-created-message.r.every-mail-is-made-from-a-template), with no confirm: the request being picked up, moving forward, being completed or cancelled, and anything else the requester view shows now or later; a message from legal goes by legal-activity.send-reply-to-channel, and a shared document by legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file.
 - Status: decided.
 - Uses the test [legal-activity.c.requester-may-see](../part-4-requests/legal-activity/00-about.md) (the person who asked may see the line): the line's `internal` is exactly `false`. There is no second test: a line that leaves the field unset is not shown, and no code asks who is reading
-- Example legal-activity.post-update-to-channel.x.sam-picks-up-kims-request: Given RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with her colleague Joe on Cc. When Sam assigns RQ-2190 to himself. Then one email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject "Re: NDA for Kestrel [RQ-2190]"; the email says in bold "Sam has picked this up", with one plain sentence under it and no link to the requester view; read back: the mail thread holds that one email, and Kim's requester view shows the same step.
+- Example legal-activity.post-update-to-channel.x.sam-picks-up-kims-request: Given RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with her colleague Joe on Cc. When Sam assigns RQ-2190 to himself. Then one plain email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject as Kim sent it, Re: NDA for Kestrel; the email says briefly, in Clavia's words, that Sam has picked up RQ-2190, with **Assigned to:** not assigned yet → Sam, View Request ↗ and the sign-off; read back: the mail thread holds that one email, and Kim's requester view shows the same step.
 
 #### legal-activity.post-update-to-channel.r.nothing-off-the-requester-view-is-emailed · Nothing the requester view does not show is emailed
 **When** a line is written on a request raised from a mail and the requester view does not show it to the person who asked, **the system shall** send no email, so internal notes and internal steps stay in the app.
@@ -105,15 +106,15 @@ document; Slack and Teams keep that ruling either way
 - Uses the test [legal-activity.c.requester-may-see](../part-4-requests/legal-activity/00-about.md) (the person who asked may see the line): the line's `internal` is exactly `false`. There is no second test: a line that leaves the field unset is not shown, and no code asks who is reading
 - Example legal-activity.post-update-to-channel.x.sams-note-on-kims-request-stays-in: Given RQ-2190 was raised from Kim's mail to legal's Gmail mailbox. When Sam writes an internal note "Kestrel's cap is too low" on RQ-2190, and the routing step writes its kept line. Then no email is sent; read back: Kim's mail thread holds no new email, and her requester view shows neither line.
 
-#### legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence · An update email is one line saying what happened, plus at most one plain sentence, with no link to the requester view
-**When** an update is emailed in a request's mail thread, **the system shall** fill the update template with one line saying what happened, plus at most one plain sentence, keep the request number in the subject, and put no link to the requester view in it, since the request-created email is the only email in the thread with that link.
+#### legal-activity.post-update-to-channel.r.an-update-email-is-one-line-and-one-sentence · An update email says briefly what happened, keeps the subject as sent, and ends with View Request ↗
+**When** an update is emailed in a request's mail thread, **the system shall** write a short plain email saying what happened, naming the request's number in its body, showing a change as before → after where something changed, keeping the subject as the requester sent it, and ending with View Request ↗ and the sign-off.
 - Status: decided.
-- Example legal-activity.post-update-to-channel.x.sam-picks-up-kims-request: Given RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with her colleague Joe on Cc. When Sam assigns RQ-2190 to himself. Then one email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject "Re: NDA for Kestrel [RQ-2190]"; the email says in bold "Sam has picked this up", with one plain sentence under it and no link to the requester view; read back: the mail thread holds that one email, and Kim's requester view shows the same step.
+- Example legal-activity.post-update-to-channel.x.sam-picks-up-kims-request: Given RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with her colleague Joe on Cc. When Sam assigns RQ-2190 to himself. Then one plain email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject as Kim sent it, Re: NDA for Kestrel; the email says briefly, in Clavia's words, that Sam has picked up RQ-2190, with **Assigned to:** not assigned yet → Sam, View Request ↗ and the sign-off; read back: the mail thread holds that one email, and Kim's requester view shows the same step.
 
 #### legal-activity.post-update-to-channel.r.an-update-email-goes-to-everyone-on-the-mail · An update email goes to everyone on the mail, as reply-all
 **When** an update is emailed in a request's mail thread, **the system shall** send it reply-all, to everyone on the mail the request came from, as Clavia's other replies on a mail are.
 - Status: decided.
-- Example legal-activity.post-update-to-channel.x.sam-picks-up-kims-request: Given RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with her colleague Joe on Cc. When Sam assigns RQ-2190 to himself. Then one email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject "Re: NDA for Kestrel [RQ-2190]"; the email says in bold "Sam has picked this up", with one plain sentence under it and no link to the requester view; read back: the mail thread holds that one email, and Kim's requester view shows the same step.
+- Example legal-activity.post-update-to-channel.x.sam-picks-up-kims-request: Given RQ-2190 was raised from Kim's mail "NDA for Kestrel" to legal's Outlook mailbox, with her colleague Joe on Cc. When Sam assigns RQ-2190 to himself. Then one plain email goes as a reply-all in Kim's mail thread, to Kim and Joe, with the subject as Kim sent it, Re: NDA for Kestrel; the email says briefly, in Clavia's words, that Sam has picked up RQ-2190, with **Assigned to:** not assigned yet → Sam, View Request ↗ and the sign-off; read back: the mail thread holds that one email, and Kim's requester view shows the same step.
 
 #### legal-activity.post-update-to-channel.r.an-update-is-emailed-once · The same update is never emailed twice
 **When** the same update would be emailed again, by a retry, two runs at once, or a message from legal that legal-activity.send-reply-to-channel already emailed, **the system shall** send no second email.
@@ -121,7 +122,7 @@ document; Slack and Teams keep that ruling either way
 - Example legal-activity.post-update-to-channel.x.a-retried-update-email-goes-once: Given RQ-2190 was raised from Kim's mail; the mailbox did not answer the first send of the update "RQ-2190 is completed.". When the send is tried again, and the app is restarted while the second try runs. Then Kim gets "RQ-2190 is completed." once; read back: after the restart the mail thread holds one email for that update, and no third one goes.
 
 #### legal-activity.post-update-to-channel.r.a-shared-document-is-emailed-with-its-file · A document or version legal shares is emailed with its file attached
-**When** legal shares a document or a new version on a request raised from a mail to legal's Outlook or Gmail mailbox, **the system shall** email the update in the request's mail thread, made from the update template, with the file attached, reply-all, so everyone on the mail gets the file, people outside the company included; this rule is for mail only, and Slack and Teams keep dec.2026-11-23.a-shared-document-posts-no-update.
+**When** legal shares a document or a new version on a request raised from a mail to legal's Outlook or Gmail mailbox, **the system shall** email the update in the request's mail thread, a plain email naming the file, with the file attached, reply-all, so everyone on the mail gets the file, people outside the company included; this rule is for mail only, and Slack and Teams keep dec.2026-11-23.a-shared-document-posts-no-update.
 - Status: unknown; open: q.legal-activity-mail-a-shared-document-is-emailed-with-its-file.
 - Example legal-activity.post-update-to-channel.x.sam-shares-version-2-on-kims-request: Given RQ-2190 was raised from Kim's mail to legal's Outlook mailbox, with Joe on Cc. When Sam shares version 2 of the Kestrel NDA on RQ-2190. Then with the recommended answer, one update email goes reply-all in the thread to Kim and Joe with the Word file of version 2 attached; until q.legal-activity-mail-a-shared-document-is-emailed-with-its-file is answered, nothing is emailed, as dec.2026-11-23.a-shared-document-posts-no-update says; read back: the mail thread holds one email with the file, or, until the answer, none.
 
@@ -143,7 +144,7 @@ None: no part-way state reaches this action.
 
 Kinds that run this action:
 
-- Update to the requester (kind.intake-mail-template.update): the Update to the requester kind on The mail templates Clavia sends from legal's shared address. Home: [kind.intake-mail-template.update](../part-4-requests/kinds-intake-mail-template.md).
+- Update to the requester (kind.intake-mail-template.update): the Update to the requester kind on The situations Clavia writes an email for from legal's shared address. Home: [kind.intake-mail-template.update](../part-4-requests/kinds-intake-mail-template.md).
 
 ## 6. History rows it writes
 

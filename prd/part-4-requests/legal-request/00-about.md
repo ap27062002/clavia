@@ -216,10 +216,10 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Hear each new message on Teams (`legal-request.listen-to-teams`) | legal-request.answer-an-edited-post | [open](../../answers/legal-request-answer-an-edited-post.md) |
 | the action Hear each new message on Slack (`legal-request.listen-to-slack`) | legal-request.answer-an-edited-post | [open](../../answers/legal-request-answer-an-edited-post.md) |
 | the action Read a channel ask, say what it is, and wait for the person to let it stand (`legal-request.read-channel-ask`) | legal-request.answer-channel-ask | [open](../../answers/legal-request-answer-channel-ask.md) |
-| the Who has it and its status kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.update-answer`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
+| the Who has it and its status kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.update-answer`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
 | the action Notice a message in Slack, Teams or a mailbox that may be an ask for legal (`legal-request.notice-channel-ask`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
 | the action Send a Teams Reply in a 1:1 chat with Clavia to the request of the message it replies to (`legal-request.route-teams-chat-reply`) | legal-request.answer-update-ask | [open](../../answers/legal-request-answer-update-ask.md) |
-| the Ask for the details kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.ask-for-details`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
+| the Ask for the details kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.ask-for-details`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
 | Channel (outside) (`actor.channel`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
 | the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.ask-for-mail-details | [open](../../answers/legal-request-ask-for-mail-details.md) |
 | Channel (outside) (`actor.channel`) | legal-request.ask-for-missing-details | [open](../../answers/legal-request-ask-for-missing-details.md) |
@@ -240,7 +240,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Offer two ways in when somebody asks Clavia to create a request without saying what it is for (`legal-request.offer-two-ways-to-ask`) | legal-request.open-slack-form | [open](../../answers/legal-request-open-slack-form.md) |
 | Channel (outside) (`actor.channel`) | legal-request.open-teams-form | [open](../../answers/legal-request-open-teams-form.md) |
 | the action Offer two ways in when somebody asks Clavia to create a request without saying what it is for (`legal-request.offer-two-ways-to-ask`) | legal-request.open-teams-form | [open](../../answers/legal-request-open-teams-form.md) |
-| the Request created kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.request-created`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
+| the Request created kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.request-created`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | the action Raise a request from a channel ask, and reply in the thread with its number and link (`legal-request.raise-from-channel`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | the action Submit the Slack or Teams request form and raise the request from it (`legal-request.submit-slack-form`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
 | the action Raise a request from a mail to legal's shared address once the sender confirms (`legal-request.raise-from-mail`) | legal-request.post-request-created-message | [open](../../answers/legal-request-post-request-created-message.md) |
@@ -264,8 +264,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | Channel (outside) (`actor.channel`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
 | the action Open the Slack request form, from Slack's create shortcut or from Clavia's option (`legal-request.open-slack-form`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
 | the action Open the request form inside Teams, from Clavia's option (`legal-request.open-teams-form`) | legal-request.submit-slack-form | [open](../../answers/legal-request-submit-slack-form.md) |
-| the Not a legal matter kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.not-legal`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
-| the Only for people in the company kind on The mail templates Clavia sends from legal's shared address (`kind.intake-mail-template.outside-sender`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
+| the Not a legal matter kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.not-legal`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
+| the Only for people in the company kind on The situations Clavia writes an email for from legal's shared address (`kind.intake-mail-template.outside-sender`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
 | Channel (outside) (`actor.channel`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
 | the action Reply to a mail ask first, by its kind, and raise it once the sender confirms (`legal-request.reply-to-mail-ask`) | legal-request.turn-away-mail | [open](../../answers/legal-request-turn-away-mail.md) |
 

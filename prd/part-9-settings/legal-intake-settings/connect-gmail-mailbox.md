@@ -9,7 +9,7 @@ who_may: [actor.legal-admin]
 started_from: [actor.legal-admin, screen.deployments.gmail-connect]
 started_by: []
 touches: []
-writes_fields: []
+writes_fields: [legal-intake-settings.f.email-team-name]
 writes_history: []
 edits_kinds: []
 reads: []
@@ -183,6 +183,26 @@ sources:
   - pm:answers.md "one shared legal mailbox, connected once by a Legal Admin"
 ```
 
+#### legal-intake-settings.connect-gmail-mailbox.r.the-team-name-for-emails · A legal admin sets the team name emails sign off with, on the mailbox connection
+**When** a legal admin saves Team name for emails on the Gmail mailbox connection, **the system shall** store the same one value, legal-intake-settings.f.email-team-name, so Outlook and Gmail sign off alike, falling back to the company name plus Legal while it is empty.
+
+```rule
+id: legal-intake-settings.connect-gmail-mailbox.r.the-team-name-for-emails
+ears: event
+uses: [legal-intake-settings.f.email-team-name, legal-intake-settings.f.company]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-12-01.legal-sets-the-email-team-name
+questions: []
+feature: feat.intake-channels.scope.mail-templates
+examples: [legal-intake-settings.connect-gmail-mailbox.x.lena-names-the-team]
+proofs: [proof.the-email-sign-off-uses-the-team-name-for-emails]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "Legal admin sets it (Recommended)"
+  - pm:request-2026-12-01-plain-email-format.md "until it is set, the company name plus"
+```
+
 ## 3. Examples
 
 ```example
@@ -230,6 +250,20 @@ then:
 proof: none
 ```
 
+```example
+id: legal-intake-settings.connect-gmail-mailbox.x.lena-names-the-team
+rules: [legal-intake-settings.connect-gmail-mailbox.r.the-team-name-for-emails]
+case: empty-input
+states: []
+given:
+  - the company name is Acme, and legal's Gmail mailbox is connected with Team name for emails empty
+when: Lena, a legal admin, sets Team name for emails to Acme Legal and Commercial, and saves
+then:
+  - emails Clavia sends from then on sign off Kind regards, Acme Legal and Commercial; before the save they signed off Kind regards, Acme Legal
+  - read back: after a reload the field still reads Acme Legal and Commercial
+proof: none
+```
+
 ## 4. Ripple
 None: this action changes no link.
 
@@ -241,6 +275,7 @@ None: nobody is part way through anything when a channel is connected.
 |---|---|---|
 | legal-intake-settings.connect-gmail-mailbox.k.same-time | same-time | legal-intake-settings.connect-gmail-mailbox.r.one-deployment-per-mailbox |
 | legal-intake-settings.connect-gmail-mailbox.k.input-while-busy | input-while-busy | legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox |
+| legal-intake-settings.connect-gmail-mailbox.k.changed-while-open | changed-while-open | n/a: Team name for emails is one value; the save that lands last is the one kept |
 | legal-intake-settings.connect-gmail-mailbox.k.copy | copy | n/a: a connection is never copied |
 | legal-intake-settings.connect-gmail-mailbox.k.outside | outside | legal-intake-settings.connect-gmail-mailbox.r.what-the-app-may-read |
 | legal-intake-settings.connect-gmail-mailbox.k.who-may | who-may | legal-intake-settings.connect-gmail-mailbox.r.connect-deploys-clavia-to-the-mailbox |

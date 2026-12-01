@@ -45,8 +45,8 @@ from Outlook or Gmail, and Clavia confirms by email that it was passed on
 (pm:request-2026-11-24-intake-by-email.md, section 6). A reply-all from somebody copied lands under
 their own name, with no deal-team pop-up
 (legal-activity.take-channel-reply.r.a-copied-persons-reply-lands-under-their-name). A file in a mail
-reply is asked about first, as in Slack, in an email of its own made from the file-ask template
-(dec.2026-11-24.clavia-asks-before-adding-a-mail-file). A file from somebody copied is asked about the same way
+reply is asked about first, as in Slack, in an email of its own, a plain email since 2026-12-01
+(dec.2026-11-24.clavia-asks-before-adding-a-mail-file, dec.2026-12-01.emails-are-plain-and-written-freely). A file from somebody copied is asked about the same way
 (dec.2026-11-24.a-copied-persons-mail-file-is-asked-about-too).
 
 ## 2. Rules
@@ -387,7 +387,7 @@ sources:
 The mark is the line's channel, `outlook` or `gmail`, the two mail values of kind.legal-request-source.
 
 #### legal-activity.take-channel-reply.r.clavia-confirms-by-mail-that-it-was-passed-on · Clavia confirms by email, in the thread, that the reply was passed on
-**When** the requester's mail reply has been written on the request, **the system shall** reply in the request's mail thread, to everyone on the mail, with one email made from the passed-on template (kind.intake-mail-template.passed-on), saying it was passed on to legal.
+**When** the requester's mail reply has been written on the request, **the system shall** reply in the request's mail thread, to everyone on the mail, with one plain email Clavia writes, saying it was passed on to legal, with View Request ↗.
 
 ```rule
 id: legal-activity.take-channel-reply.r.clavia-confirms-by-mail-that-it-was-passed-on
@@ -410,8 +410,8 @@ sources:
 An ask for an update gets no passed-on email: it is not passed on (legal-request.answer-update-ask.r.adds-nothing).
 The same mail delivered twice is handled once (legal-activity.take-channel-reply.r.a-line-comes-in-once), so it is confirmed once.
 
-#### legal-activity.take-channel-reply.r.a-file-in-a-mail-reply · A file in the requester's mail reply: Clavia asks first, in an email from the file-ask template
-**When** the requester's mail reply holds a file, **the system shall** send one email in the request's mail thread, made from the file-ask template (kind.intake-mail-template.file-ask), asking whether to add the file to the request's documents and whether it is a new version of one already there, and **shall** add it through legal-document.add only on a yes, and as that document's next version only on a yes to the second question.
+#### legal-activity.take-channel-reply.r.a-file-in-a-mail-reply · A file in the requester's mail reply: Clavia asks first, in a plain email
+**When** the requester's mail reply holds a file, **the system shall** send one plain email in the request's mail thread, naming the file, asking whether to add the file to the request's documents and whether it is a new version of one already there, and **shall** add it through legal-document.add only on a yes, and as that document's next version only on a yes to the second question.
 
 ```rule
 id: legal-activity.take-channel-reply.r.a-file-in-a-mail-reply
@@ -434,8 +434,9 @@ sources:
 It works as Slack does: Clavia asks before a file is added
 (dec.2026-11-21.clavia-asks-before-adding-a-thread-file), and before it becomes a next version
 (dec.2026-11-21.clavia-asks-before-filing-a-next-version). A no, or no answer, leaves the file on the
-line, as legal-activity.take-channel-reply.r.a-file-comes-in-with-the-line says. The ask is an email,
-and every email is made from a template, so it has its own: kind.intake-mail-template.file-ask.
+line, as legal-activity.take-channel-reply.r.a-file-comes-in-with-the-line says. The ask is an email
+of its own; its two questions are numbered, as every email numbers two questions or more
+(legal-request.post-request-created-message.r.how-an-email-is-formatted).
 
 #### legal-activity.take-channel-reply.r.a-copied-persons-reply-lands-under-their-name · A reply-all from somebody copied on the mail lands on Activity under their own name
 **When** somebody copied on a request's mail thread, who is not the person who asked, replies to everyone, **the system shall** write their reply on the request's Activity as a line under their own name, marked as from Outlook or Gmail, with no pop-up to add them to the deal team first.
@@ -459,13 +460,37 @@ sources:
 The request decides this for a reply-all from somebody copied on a mail thread. Since 2026-11-28
 Slack and Teams do the same for somebody else who writes, with a note only they see
 (legal-activity.take-channel-reply.r.someone-else-is-always-added,
-legal-activity.take-channel-reply.r.someone-else-in-teams-is-added-too). Mail sends no such note:
-her mail words name none. A person copied
+legal-activity.take-channel-reply.r.someone-else-in-teams-is-added-too). Since 2026-12-01 mail sends
+the note too, by email to them only (legal-activity.take-channel-reply.r.a-copied-person-gets-a-note-to-them-only). A person copied
 can be outside the company, a supplier or the other side's lawyer. Whether a file in their reply is
 added is legal-activity.take-channel-reply.r.a-file-in-a-copied-persons-reply.
 
+#### legal-activity.take-channel-reply.r.a-copied-person-gets-a-note-to-them-only · A copied person whose reply-all lands on Activity gets a short email, to them only, that it went to legal
+**When** the reply-all of somebody copied on a request's mail thread, who is not the person who asked, has landed on Activity, **the system shall** send them one short plain email, to them only and not reply-all, saying in Clavia's own words that their reply was passed on to legal and that the requester is still the main contact, so legal's questions go to the requester; and **shall not** add them to the deal team.
+
+```rule
+id: legal-activity.take-channel-reply.r.a-copied-person-gets-a-note-to-them-only
+ears: event
+uses: [legal-request.f.submitter, legal-request.f.thread]
+cases: [outside, who-receives]
+states: []
+status: decided
+decision: dec.2026-12-01.email-takes-four-slack-behaviours
+questions: []
+feature: feat.intake-channels.scope.mail-the-requester-answers
+examples: [legal-activity.take-channel-reply.x.joe-replies-all-on-kims-request]
+proofs: [proof.a-copied-persons-reply-all-gets-a-note-to-them-only]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "Yes, a note to them only"
+  - pm:request-2026-12-01-plain-email-format.md "(this changes her item 8: the note part of"
+```
+
+It is the email form of legal-activity.take-channel-reply.r.someone-else-is-always-added, with the
+words Clavia picks (dec.2026-11-28.plain-chat-messages-read-like-a-person holds for chat; the email
+format is legal-request.post-request-created-message.r.every-mail-is-made-from-a-template).
+
 #### legal-activity.take-channel-reply.r.a-file-in-a-copied-persons-reply · A file in a reply-all from somebody copied on the mail is asked about first, the same as the requester's file
-**When** somebody copied on a request's mail thread, who is not the person who asked, replies to everyone with a file, **the system shall** ask the person who posted it, in an email from the file-ask template (kind.intake-mail-template.file-ask), whether to add the file and whether it is a new version, and **shall** add it only on a yes, the same way as a file in the requester's own mail reply (legal-activity.take-channel-reply.r.a-file-in-a-mail-reply).
+**When** somebody copied on a request's mail thread, who is not the person who asked, replies to everyone with a file, **the system shall** ask the person who posted it, in a plain email, whether to add the file and whether it is a new version, and **shall** add it only on a yes, the same way as a file in the requester's own mail reply (legal-activity.take-channel-reply.r.a-file-in-a-mail-reply).
 
 ```rule
 id: legal-activity.take-channel-reply.r.a-file-in-a-copied-persons-reply
@@ -750,7 +775,7 @@ given:
 when: Kim replies to everyone "Kestrel Systems Ltd signs"
 then:
   - RQ-2190's Activity gets a reply line from Kim, marked as from Gmail, "Kestrel Systems Ltd signs"
-  - one email made from the passed-on template goes reply-all to Kim and Joe in the thread, saying it was passed on to Sam
+  - one plain email goes reply-all to Kim and Joe in the thread, saying it was passed on to Sam, with View Request ↗
   - read back: Sam sees Kim's line on RQ-2190's Activity tab, marked Gmail, and the mail thread holds one passed-on email
 proof: none
 ```
@@ -764,14 +789,14 @@ given:
   - RQ-2190 was raised from Kim's mail to legal's Outlook mailbox
 when: Kim replies with the Word file of Kestrel's marked-up NDA attached
 then:
-  - Kim gets one email made from the file-ask template, asking whether to add the file to the request's documents and whether it is a new version, and the file is added on her yes
+  - Kim gets one plain email, asking whether to add the file to the request's documents and whether it is a new version, and the file is added on her yes
   - read back: RQ-2190's Documents tab shows Kestrel's marked-up NDA once Kim says yes
 proof: none
 ```
 
 ```example
 id: legal-activity.take-channel-reply.x.joe-replies-all-on-kims-request
-rules: [legal-activity.take-channel-reply.r.a-copied-persons-reply-lands-under-their-name]
+rules: [legal-activity.take-channel-reply.r.a-copied-persons-reply-lands-under-their-name, legal-activity.take-channel-reply.r.a-copied-person-gets-a-note-to-them-only]
 case: who-may
 states: []
 given:
@@ -779,6 +804,7 @@ given:
 when: Joe replies to everyone "the signing date moves to 3 March"
 then:
   - RQ-2190's Activity gets a line from Joe, under his own name, marked as from Outlook, and no pop-up is shown
+  - Joe alone gets one short plain email saying his reply went to legal and Kim is still the main contact; Kim gets no copy of it, and Joe is not added to the deal team
   - read back: the reopened RQ-2190 shows Joe's line on its Activity tab, under Joe's name
 proof: none
 ```
@@ -792,7 +818,7 @@ given:
   - RQ-2190 was raised from Kim's mail with Joe on Cc; Joe is not on RQ-2190's deal team
 when: Joe replies to everyone with the Word file of Kestrel's signed page
 then:
-  - Joe gets one email made from the file-ask template, asking whether to add the file and whether it is a new version, and the file is added to RQ-2190 on his yes, the same way as a file Kim sends
+  - Joe gets one plain email, asking whether to add the file and whether it is a new version, and the file is added to RQ-2190 on his yes, the same way as a file Kim sends
   - read back: RQ-2190's Documents tab shows Kestrel's signed page once the file is added
 proof: none
 ```
@@ -806,7 +832,7 @@ given:
   - RQ-2195 was raised from Kim's mail to legal's Outlook mailbox with no counterparty named and no file, and its request-created email asked for both
 when: Kim replies to that email "It is Harbourline Logistics" with the Word file of their draft attached
 then:
-  - RQ-2195's counterparty name becomes Harbourline Logistics, and Kim gets one email from the file-ask template; the draft is added as a document on her yes
+  - RQ-2195's counterparty name becomes Harbourline Logistics, and Kim gets one plain email asking about it; the draft is added as a document on her yes
   - read back: the reopened RQ-2195 shows Harbourline Logistics as its counterparty, and its Documents tab shows the draft once it is added
 proof: none
 ```
