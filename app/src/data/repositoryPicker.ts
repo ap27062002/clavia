@@ -301,6 +301,8 @@ export interface CopyFailure {
 export interface CopyAnswer {
   /** the copied files, as an upload's finished files are, ready to sit in the box as chips */
   files: UploadedFile[]
+  /** the Repository document each of `files` was copied from, in the same order ('' when the answer did not say) */
+  docIds: string[]
   failed: CopyFailure[]
 }
 
@@ -327,16 +329,19 @@ export function copiedFile(v: unknown): UploadedFile | undefined {
 export function parseCopy(out: unknown): CopyAnswer {
   const r = obj(out)
   const files: UploadedFile[] = []
+  const docIds: string[] = []
   const failed: CopyFailure[] = arr(r.failed).map((x) => {
     const f = obj(x)
     return { docId: str(f.docId), reason: str(f.reason) || 'FAILED', message: str(f.message) }
   })
   for (const x of arr(r.files)) {
     const file = copiedFile(x)
-    if (file) files.push(file)
-    else failed.push({ docId: str(obj(x).docId), reason: 'FAILED', message: '' })
+    if (file) {
+      files.push(file)
+      docIds.push(str(obj(x).docId))
+    } else failed.push({ docId: str(obj(x).docId), reason: 'FAILED', message: '' })
   }
-  return { files, failed }
+  return { files, docIds, failed }
 }
 
 const WHY: Record<string, string> = {

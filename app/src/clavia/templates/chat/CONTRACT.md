@@ -28,6 +28,23 @@ on. Read from `unify-apps/uacode` main on 1 Dec 2026. Built by TemplateServerThr
   may open (`repositoryId`)" (templates-api.md "Making a template from files"; Change `propose-placeholders`
   "That file is not one attached in this chat.", `scripts/legal-intake/legal_templates.py`).
 - So the app uploads the computer's files (`useUppy`, `ATTACHMENT_SCOPE`) and sends them on the first message.
+- A Repository document (Add From ▸ Repository, Legal roles only, LB-1678; `repositoryFiles.ts`): picked with the
+  composer's own picker, copied into chat storage by `Legal Repository | Copy To Chat` as the composer's Repository add
+  does, and sent on the first message as one of its attachments. The runtime context names each by its id,
+  `repositoryFiles: [{name, repositoryId}]` (the attachment's name), so Clavia can pass `{file, repositoryId}` to Read
+  File / Find Values / Group Files, which read a Repository document the person may open ("a Repository document may
+  also come as {file: {...}, repositoryId}", `legal_templates.py` FIND_VALUES_P0) and take it as signed. Continue (Send
+  on the Create page) asks `Legal Repository | Resolve Link` for each id again: one deleted or no longer shared is left
+  out with the composer's words ("1 document could not be added: no longer in the Repository.").
+  Not confirmed on the server: that `clavia-template-drafting` reads `repositoryFiles` from the runtime context; until
+  it does, the attachment alone still reaches Clavia as an attached file.
+
+## Reopened from History (LB-1679)
+
+A History or rail row whose case's runtime context names `templateKey` opens `/chat/tpl-ses-edit-<key>?case=<id>`, and
+one naming `templateChat` opens `/chat/tpl-ses-<flow>?case=<id>` (`data/chatCase.ts` templateThreadsOf, read from the
+same copilot lookup as a playbook's `playbookId`). There nothing is sent (the route carries no first message), the
+template it edits, or the newest one its cards made, opens beside it, and the card that still waits is drawn.
 
 ## The cards the server posts
 
@@ -62,11 +79,13 @@ Describe's questions are Clavia's own question card (the copilot's clarification
 
 ## Not wired (why)
 
-- The Repository and connected apps in the dialogs' Add From and the Create page's + menu: their pickers list sample
-  documents only; the server takes `repositoryId` of a real Repository document, which needs the Repository picker
-  (`data/repositoryPicker.ts`) in these dialogs.
-- `has_unpublished_changes` on Apply of a new version: said as the server's words; the "Replace them?" question and
-  `replace: true` are not drawn.
+- SharePoint and the other connected apps in Add From and the Create page's + menu: no real picker exists for them in
+  these screens (only sample ones), so they are not offered.
+- `has_unpublished_changes` on Apply of a new version (LB-1680): said as the server's words only. The book asks first
+  "naming who made them" (legal-template.take-a-new-version-from-a-file.r.a-draft-with-unpublished-changes), but the
+  refusal carries only `{code, error}` ("<name>'s draft holds changes that are in no version yet. Replace them with the
+  file's wording?", `legal_templates.py` apply-placeholders), with no one named; the question, Yes (`replace: true`) and
+  No (Make a new template · Stop here) wait for the server to name who made the changes.
 - Apply does not also send "Placeholders: N applied, M kept as written" into the chat: the book makes Apply the
   person's answer (screen.template-blanks-card.apply), but the backend's Apply is the screen's call, and Clavia's
   `apply_template_placeholders` would apply the same card a second time.

@@ -2,15 +2,19 @@
 // Add From, the files listed by name (Rename and Remove each), an optional Context note, Cancel, and Upload N Files
 // or Continue in Chat (feat.template-upload.scope.dialog, feat.template-extract.scope.dialog). Files are only
 // listed here; they are read after the button, in the chat. Cancel or × keeps nothing.
+// Add From offers the Repository, to Legal roles, with the composer's own picker (LB-1678, repositoryFiles.ts); the
+// connected apps are not offered until each has a real picker (only the sources the company has connected are offered,
+// legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection).
 import { useContext, useEffect, useRef, useState, type DragEvent } from 'react'
 import { toast } from 'sonner'
 import PopMenu from '@/clavia/chat/PopMenu'
-import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import PickDialog from '@/clavia/shared/PickDialog'
-import { REPOSITORY_SAMPLE, SOURCE_SAMPLE, checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
+import RepositoryPicker from '@/clavia/chat/RepositoryPicker'
+import { checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
 import { CLOSE_15, FileTile, REPOSITORY_MARK, sourceMenu } from '@/clavia/templates/chat/marks'
+import { useRepositoryFiles, type PickedFile } from '@/clavia/templates/chat/repositoryFiles'
+import { MAX_FILES } from '@/data/composerAttachments'
 import sharepointLogo from '@/clavia/icons/brand/sharepoint.svg'
 import '@/clavia/templates/chat/chat.css'
 
@@ -113,33 +117,34 @@ export default function FileDialog({
   initial = [],
   onClose,
   onGo,
-  sources = true,
+  repository = false,
 }: {
   mode: FileDialogMode
   initial?: File[]
   onClose: () => void
-  onGo: (files: ChatFile[], note: string) => void
-  /**
-   * Add From's Repository and app pickers. Off for a chat Clavia answers on the server (LB-1556): those pickers list
-   * sample documents only, and the server reads only a file attached in the chat, so only the computer's files go.
-   */
-  sources?: boolean
+  /** Continue: the files still there (a Repository document deleted meanwhile is left out, with why) and the note */
+  onGo: (files: PickedFile[], note: string) => void
+  /** Add From's Repository (Legal roles only, legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection) */
+  repository?: boolean
 }) {
   const up = mode === 'upload'
-  const sharePoint = useTemplateStore((s) => s.settings.sharePointConnected)
   // files dropped on the list come in checked like any other: the refused ones are said (legal-template.start-uploading.r.only-pdf-doc-docx)
   const [first] = useState(() => checkChatFiles([], initial.map((f): ChatFile => ({ name: f.name, source: 'computer', modified: f.lastModified, file: f }))))
-  const [files, setFiles] = useState<ChatFile[]>(first.kept)
+  const [files, setFiles] = useState<PickedFile[]>(first.kept)
   useEffect(() => {
     for (const m of first.messages) toast(m)
   }, [first])
   const [note, setNote] = useState('')
   const [over, setOver] = useState(false)
   const [menu, setMenu] = useState<HTMLElement | null>(null)
-  const [picker, setPicker] = useState<'repository' | 'sharepoint' | null>(null)
+  const [picker, setPicker] = useState(false)
+  // Repository documents being copied up, then Continue's check: the button waits for both
+  const [copying, setCopying] = useState(0)
+  const [going, setGoing] = useState(false)
+  const repo = useRepositoryFiles()
   const input = useRef<HTMLInputElement>(null)
 
-  const add = (adding: ChatFile[]) =>
+  const add = (adding: PickedFile[]) =>
     setFiles((have) => {
       const r = checkChatFiles(have, adding)
       for (const m of r.messages) toast(m)
@@ -152,9 +157,23 @@ export default function FileDialog({
     fromComputer(e.dataTransfer?.files)
   }
 
-  // PM: which connected sources Add From lists beyond the Repository and SharePoint (OneDrive, Google Drive,
-  // iManage, DocuSign) — the app knows only the SharePoint connection today
-  const pick = { repository: () => setPicker('repository'), sharePoint: sharePoint ? () => setPicker('sharepoint') : undefined }
+  const fromRepository = async (docIds: string[]) => {
+    setCopying(docIds.length)
+    try {
+      add(await repo.pick(docIds))
+    } finally {
+      setCopying(0)
+    }
+  }
+  const continueWith = async (close: () => void) => {
+    setGoing(true)
+    const kept = await repo.stillThere(files)
+    setGoing(false)
+    // every file was a Repository document gone meanwhile: the dialog stays, without them
+    if (!kept.length) return setFiles(kept)
+    onGo(kept, note.trim())
+    close()
+  }
   const n = files.length
   const go = up ? (n > 1 ? `Upload ${n} Files` : 'Upload') : 'Continue in Chat'
 
@@ -218,7 +237,7 @@ export default function FileDialog({
                 >
                   Choose Files
                 </button>
-                {sources && (
+                {repository && (
                   <button
                     className="btn"
                     type="button"
@@ -251,8 +270,8 @@ export default function FileDialog({
               <button
                 className="mx-rqf-more"
                 type="button"
-                aria-haspopup={sources ? 'menu' : undefined}
-                onClick={(e) => (sources ? setMenu(e.currentTarget) : input.current?.click())}
+                aria-haspopup={repository ? 'menu' : undefined}
+                onClick={(e) => (repository ? setMenu(e.currentTarget) : input.current?.click())}
               >
                 <span className="mx-rqf-more-ic" aria-hidden="true">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
@@ -284,11 +303,9 @@ export default function FileDialog({
             <button
               className="btn btn--primary"
               type="button"
-              disabled={!n}
-              onClick={() => {
-                onGo(files, note.trim())
-                close()
-              }}
+              disabled={!n || copying > 0 || going}
+              aria-busy={copying > 0 || going || undefined}
+              onClick={() => void continueWith(close)}
             >
               {go}
             </button>
@@ -310,32 +327,14 @@ export default function FileDialog({
               onClose={() => setMenu(null)}
               align={n ? 'start' : 'end'}
               // Add From in the zone: the Repository, a line, the apps; Add under the list: From Computer, a line, the rest
-              items={n ? sourceMenu({ upload: { label: 'From Computer', run: () => input.current?.click() }, ...pick, rule: 'after-upload' }) : sourceMenu({ ...pick, rule: 'after-repository' })}
-            />
-          )}
-          {picker && (
-            <PickDialog
-              title={picker === 'repository' ? 'From the Repository' : 'From SharePoint'}
-              sub={up ? 'Choose templates' : 'Choose signed contracts'}
-              action="Add"
-              groups={[
-                {
-                  items:
-                    picker === 'repository'
-                      ? REPOSITORY_SAMPLE.map((d) => ({ id: d.id, label: d.name, sub: d.party }))
-                      : SOURCE_SAMPLE[mode].map((name) => ({ id: name, label: name })),
-                },
-              ]}
-              onDone={(ids) =>
-                add(
-                  picker === 'repository'
-                    ? ids.map((id) => ({ name: REPOSITORY_SAMPLE.find((d) => d.id === id)!.name, source: 'repository' as const, repositoryId: id }))
-                    : ids.map((name) => ({ name, source: 'sharepoint' as const })),
-                )
+              items={
+                n
+                  ? sourceMenu({ upload: { label: 'From Computer', run: () => input.current?.click() }, repository: () => setPicker(true), rule: 'after-upload' })
+                  : sourceMenu({ repository: () => setPicker(true), rule: 'after-repository' })
               }
-              onClose={() => setPicker(null)}
             />
           )}
+          {picker && <RepositoryPicker maximumCount={Math.max(MAX_FILES - n, 0)} onConfirm={(ids) => void fromRepository(ids)} onClose={() => setPicker(false)} />}
         </div>
       )}
     </ClaviaDialog>

@@ -22,6 +22,7 @@ import {
   deleteParameters,
   pinParameters,
   playbookKeysOf,
+  templateThreadsOf,
   requestIdsOf,
   renameParameters,
 } from '@/data/chatCase'
@@ -211,6 +212,37 @@ describe('caseRoute', () => {
     expect(caseRoute('e_1', 'playbook-abc')).toBe('/chat/pb-ses-playbook-abc?case=e_1')
     expect(caseRoute('e_2', 'new')).toBe('/chat/pb-ses-new?case=e_2')
     expect(caseRoute('e_3', undefined)).toBe('/chat/c/e_3')
+  })
+})
+
+// LB-1679: a template chat's History row opens the template chat screen on that conversation, its template beside it
+// (chat-thread.r.a-history-row-opens-where-its-conversation-lives, chat-thread.template-thread)
+describe('templateThreadsOf', () => {
+  it('maps a template flow chat to its flow’s screen, and an Edit with Chat one to its template’s', () => {
+    const found = {
+      response: {
+        object: {
+          e_up: { id: 'e_up', properties: { additional: { runtimeContext: { templateChat: 'upload' } } } },
+          e_ex: { id: 'e_ex', properties: { additional: { runtimeContext: { templateChat: 'extract', repositoryFiles: [{ name: 'a.pdf', repositoryId: 'e_d' }] } } } },
+          e_de: { id: 'e_de', properties: { additional: { runtimeContext: { templateChat: 'describe' } } } },
+          e_ed: { id: 'e_ed', properties: { additional: { runtimeContext: { templateKey: 'tpl-abc' } } } },
+          e_pb: { id: 'e_pb', properties: { additional: { runtimeContext: { playbookId: 'pb-1' } } } },
+          e_odd: { id: 'e_odd', properties: { additional: { runtimeContext: { templateChat: 'other' } } } },
+          e_none: { id: 'e_none', properties: {} },
+        },
+      },
+    }
+    expect(templateThreadsOf(found)).toEqual({ e_up: 'tpl-ses-upload', e_ex: 'tpl-ses-extract', e_de: 'tpl-ses-describe', e_ed: 'tpl-ses-edit-tpl-abc' })
+  })
+
+  it('reads a find-by-ids answer too', () => {
+    expect(templateThreadsOf({ objects: [{ id: 'e_1', properties: { additional: { runtimeContext: { templateKey: 'k1' } } } }] })).toEqual({ e_1: 'tpl-ses-edit-k1' })
+  })
+
+  it('opens the row on the template chat screen, on that conversation', () => {
+    expect(caseRoute('e_ex', undefined, 'tpl-ses-extract')).toBe('/chat/tpl-ses-extract?case=e_ex')
+    expect(railRowsOf([{ caseId: 'e_ed', summary: 'NDA template' }], {}, false, { e_ed: 'tpl-ses-edit-tpl-abc' })[0]!.to).toBe('/chat/tpl-ses-edit-tpl-abc?case=e_ed')
+    expect(railRowsOf([{ caseId: 'e_x' }], {}, false, {})[0]!.to).toBe('/chat/c/e_x')
   })
 })
 

@@ -7,7 +7,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import FileDialog from '@/clavia/templates/chat/FileDialog'
 
-vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn() }) }))
+vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn(), error: vi.fn() }) }))
+
+// LB-1678: the Repository picker is the composer's, faked to pick two documents; the copy and Continue's check are faked
+// too (repositoryFiles.test.ts holds their mapping)
+const repo = vi.hoisted(() => ({
+  picked: [] as string[][],
+  gone: new Set<string>(),
+}))
+vi.mock('@/clavia/chat/RepositoryPicker', async () => {
+  const { createElement } = await import('react')
+  return {
+    default: ({ onConfirm, onClose }: { onConfirm: (ids: string[]) => void; onClose: () => void }) =>
+      createElement('button', { type: 'button', 'data-testid': 'repo-pick', onClick: () => (onConfirm(['e_doc1', 'e_doc2']), onClose()) }, 'Pick'),
+  }
+})
+vi.mock('@/clavia/templates/chat/repositoryFiles', () => ({
+  useRepositoryFiles: () => ({
+    pick: async (ids: string[]) => {
+      repo.picked.push(ids)
+      return ids.map((id) => ({ name: `${id}.pdf`, source: 'repository', repositoryId: id, attachment: { id: `c_${id}`, name: `${id}.pdf`, source: `/f/${id}` } }))
+    },
+    stillThere: async (files: { repositoryId?: string }[]) => files.filter((f) => !f.repositoryId || !repo.gone.has(f.repositoryId)),
+  }),
+}))
 
 let root: Root
 let host: HTMLElement
@@ -106,5 +129,68 @@ describe('FileDialog rename', () => {
     await key(b, 'Enter')
     expect(name()!.textContent).toBe('Mutual NDA 2024')
     expect((await startEdit()).value).toBe('Mutual NDA 2024')
+  })
+})
+
+describe('FileDialog Add From the Repository (LB-1678)', () => {
+  const openWith = (props: Record<string, unknown>) =>
+    act(() => root.render(createElement(TooltipProvider, null, createElement(FileDialog, { mode: 'extract', onClose: () => {}, onGo: () => {}, ...props } as never))))
+  const addFrom = () => [...document.querySelectorAll('button')].find((b) => b.textContent?.startsWith('Add From'))
+  const item = (words: string) => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((b) => b.textContent?.includes(words))
+  const settle = () => act(async () => new Promise((r) => setTimeout(r, 20)))
+  const pickTwo = async () => {
+    await act(async () => addFrom()!.click())
+    await act(async () => item('Repository')!.click())
+    await act(async () => document.querySelector<HTMLButtonElement>('[data-testid="repo-pick"]')!.click())
+    await settle()
+  }
+  const go = async () => {
+    await act(async () => [...document.querySelectorAll('button')].find((b) => b.textContent === 'Continue in Chat')!.click())
+    await settle()
+  }
+
+  beforeEach(() => {
+    // the app root the dialogs portal into, as the app has it (ClaviaDialog: the first .cv-app, else the body)
+    host.className = 'cv-app'
+    repo.picked = []
+    repo.gone = new Set()
+  })
+
+  it('is not offered to someone who may not use the Repository', () => {
+    openWith({ repository: false })
+    expect(addFrom()).toBeUndefined()
+  })
+
+  it('offers the Repository alone, and lists what was picked with the Repository mark', async () => {
+    openWith({ repository: true })
+    await act(async () => addFrom()!.click())
+    expect([...document.querySelectorAll('[role="menuitem"]')].map((b) => b.textContent?.trim())).toEqual(['Repository'])
+    await act(async () => item('Repository')!.click())
+    await act(async () => document.querySelector<HTMLButtonElement>('[data-testid="repo-pick"]')!.click())
+    await settle()
+    expect(repo.picked).toEqual([['e_doc1', 'e_doc2']])
+    expect([...document.querySelectorAll('.tc-f .mx-rqf-pick-n')].map((n) => n.textContent)).toEqual(['e_doc1', 'e_doc2'])
+    expect(document.querySelectorAll('.tc-tile-src[title="From the Repository"]')).toHaveLength(2)
+  })
+
+  it('Continue leaves out a contract deleted from the Repository meanwhile, and goes on with the rest', async () => {
+    const onGo = vi.fn()
+    openWith({ repository: true, onGo })
+    await pickTwo()
+    repo.gone.add('e_doc2')
+    await go()
+    expect(onGo).toHaveBeenCalledTimes(1)
+    expect(onGo.mock.calls[0]![0].map((f: { repositoryId?: string }) => f.repositoryId)).toEqual(['e_doc1'])
+  })
+
+  it('every contract gone: nothing opens and the dialog stays, without them', async () => {
+    const onGo = vi.fn()
+    openWith({ repository: true, onGo })
+    await pickTwo()
+    repo.gone = new Set(['e_doc1', 'e_doc2'])
+    await go()
+    expect(onGo).not.toHaveBeenCalled()
+    expect(document.querySelector('.tc-dlg')).not.toBeNull()
+    expect(document.querySelectorAll('.tc-f')).toHaveLength(0)
   })
 })

@@ -46,8 +46,8 @@ const SortGlyph = () => (
 
 /** One list's rows, with the screen each opens on. */
 function useRows(cases: ChatCase[], pinned: boolean) {
-  const { keys, isLoading } = usePlaybookKeys(cases.map((c) => c.caseId))
-  return { rows: railRowsOf(cases, keys, pinned), keysLoading: isLoading }
+  const { keys, templates, isLoading } = usePlaybookKeys(cases.map((c) => c.caseId))
+  return { rows: railRowsOf(cases, keys, pinned, templates), keysLoading: isLoading }
 }
 
 function HistoryTable({

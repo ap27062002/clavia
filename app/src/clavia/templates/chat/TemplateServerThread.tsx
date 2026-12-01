@@ -121,7 +121,7 @@ export default function TemplateServerThread({ threadId }: { threadId: string })
         <p className="muted">No conversation here. It may have been deleted.</p>
       </div>
     )
-  return <ServerCopilot key={mounted ?? 'new'} chatId={mounted} runtimeContext={runtimeContextOf(route)} first={first} firstKey={navKey} onChat={onChat} onMade={openBeside} />
+  return <ServerCopilot key={mounted ?? 'new'} chatId={mounted} runtimeContext={runtimeContextOf(route, first)} first={first} firstKey={navKey} onChat={onChat} onMade={openBeside} />
 }
 
 function ServerCopilot({
@@ -133,13 +133,16 @@ function ServerCopilot({
   onMade,
 }: {
   chatId: string | undefined
-  runtimeContext: Record<string, string>
+  runtimeContext: Record<string, unknown>
   first: FirstMessage | undefined
   firstKey: string
   onChat: (chatId: string) => void
   onMade: (templateKey: string) => void
 }) {
   const navigate = useNavigate()
+  // the context the conversation was opened with: the route's state goes once the chat has its id, and its
+  // Repository documents must not drop out of the context then
+  const [context] = useState(runtimeContext)
   const [canSend, setCanSend] = useState(true)
   // the chat stays hidden while its access is checked (CaseChatHeader, chat-thread.r.only-the-starter-may-read-it)
   const [hiding, setHiding] = useState(!!chatId)
@@ -156,7 +159,7 @@ function ServerCopilot({
         showMessageActions
         addOns={CLAVIA_REPLY_ACTIONS}
         placeholder={CONVERSATION_PLACEHOLDER}
-        runtimeContext={runtimeContext}
+        runtimeContext={context}
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
         <CaseChatHeader resumeId={chatId} onCanSend={setCanSend} onHide={setHiding} onGone={() => navigate('/templates')} />
@@ -311,19 +314,20 @@ function SendFirst({ sentKey, first, host }: { sentKey: string; first: FirstMess
       .then((done) => {
         const up = done.map(toAttachment).filter((a): a is MessageAttachment => !!a)
         if (up.length < done.length) toast.error(UPLOAD_FAILED)
-        setAttachments(up)
+        // the Repository documents (already up) go with the computer's files
+        setAttachments([...(first.attachments ?? []), ...up])
       })
       .catch(() => {
         toast.error(UPLOAD_FAILED)
-        setAttachments([])
+        setAttachments(first.attachments ?? [])
       })
-  }, [first.files, uppy])
+  }, [first.files, first.attachments, uppy])
 
   const sent = useRef(wasSent(sentKey))
   useEffect(() => {
     if (sent.current || attachments === null) return
     // nothing left to send: the flow's words name files, and none went up
-    if (!attachments.length && first.files?.length) return
+    if (!attachments.length && (first.files?.length || first.attachments?.length)) return
     let tries = 0
     const t = setInterval(() => {
       const ready = !!host.current?.querySelector('textarea, [contenteditable="true"]')

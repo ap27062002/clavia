@@ -137,6 +137,48 @@ describe('TemplateServerThread (LB-1556)', () => {
     expect(shared.sent[0]).toMatchObject({ message: 'Turn this into a template.', attachments: [{ name: 'Mutual_NDA.docx', source: 'k/Mutual_NDA.docx', sourceType: 'CLOUD_STORAGE', fileType: 'docx' }] })
   })
 
+  // LB-1678: a contract picked from the Repository is already up (Copy To Chat): it goes with the computer's files as
+  // an attachment, and the runtime context names it by its Repository id, for Clavia's {file, repositoryId}
+  it('an Extract chat sends a Repository contract as an attachment and names it by its Repository id', async () => {
+    const file = new File(['x'], 'Acme_NDA.pdf', { type: 'application/pdf' })
+    const repo = { id: 'e_copy', name: 'Northwind_MSA.pdf', url: '/api/file/e_copy', source: '/api/file/e_copy', sourceType: 'URL', fileType: 'pdf', size: 9, type: 'FILE', mimeType: 'application/pdf' }
+    const first = { text: 'Build templates from these 2 signed contracts.', files: [file], attachments: [repo], repository: [{ name: 'Northwind_MSA.pdf', repositoryId: 'e_doc1' }] }
+    await render({ pathname: '/chat/tpl-ses-extract', state: { first } }, 'tpl-ses-extract')
+    expect(shared.runtimeContext).toEqual({ templateChat: 'extract', repositoryFiles: [{ name: 'Northwind_MSA.pdf', repositoryId: 'e_doc1' }] })
+    expect(shared.uploaded).toEqual(['Acme_NDA.pdf'])
+    expect(shared.sent).toHaveLength(1)
+    expect(shared.sent[0]!.attachments!.map((a) => a.name)).toEqual(['Northwind_MSA.pdf', 'Acme_NDA.pdf'])
+  })
+
+  it('a first message of Repository contracts alone goes with no upload', async () => {
+    const repo = { id: 'e_copy', name: 'Northwind_MSA.pdf', url: '/api/file/e_copy', source: '/api/file/e_copy', sourceType: 'URL', fileType: 'pdf', size: 9, type: 'FILE', mimeType: 'application/pdf' }
+    const first = { text: 'Build a template from this signed contract.', attachments: [repo], repository: [{ name: 'Northwind_MSA.pdf', repositoryId: 'e_doc1' }] }
+    await render({ pathname: '/chat/tpl-ses-extract', state: { first } }, 'tpl-ses-extract')
+    expect(shared.uploaded).toEqual([])
+    expect(shared.sent).toEqual([{ message: 'Build a template from this signed contract.', attachments: [repo] }])
+  })
+
+  // LB-1679: a History row of a template flow's chat opens here, on that conversation (/chat/tpl-ses-<flow>?case=…):
+  // nothing is sent again, and the template the chat made opens beside it, its applied card not drawn again
+  it('a flow chat reopened from History sends nothing, and opens the template it made beside it', async () => {
+    shared.chatId = 'case-7'
+    const made = card(20, 'Mutual NDA', { kind: 'template', templateKey: 'tpl-made', artifactId: 'doc_1', version: 1 })
+    shared.messages = [PLACEHOLDERS, made]
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-7' }, 'tpl-ses-upload')
+    expect(shared.runtimeContext).toEqual({ templateChat: 'upload' })
+    expect(shared.sent).toEqual([])
+    expect(useArtifactStore.getState().open?.artifact).toEqual({ type: 'Template', props: { templateId: 'tpl-made' } })
+    expect(host.querySelector('.tb')).toBeNull()
+  })
+
+  it('a flow chat reopened from History draws the card that still waits', async () => {
+    shared.chatId = 'case-8'
+    shared.messages = [PLACEHOLDERS]
+    await render({ pathname: '/chat/tpl-ses-upload', search: '?case=case-8' }, 'tpl-ses-upload')
+    expect(shared.sent).toEqual([])
+    expect(button('Apply 1 Placeholder')).toBeDefined()
+  })
+
   it('an Edit with Chat chat names its template and opens it beside the chat', async () => {
     shared.chatId = 'case-9'
     await render({ pathname: '/chat/tpl-ses-edit-tpl-abc', search: '?case=case-9' }, 'tpl-ses-edit-tpl-abc')

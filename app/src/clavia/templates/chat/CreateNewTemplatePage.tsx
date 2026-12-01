@@ -6,10 +6,13 @@ import { useRef, useState, type DragEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu from '@/clavia/chat/PopMenu'
+import RepositoryPicker from '@/clavia/chat/RepositoryPicker'
 import { ClaviaQuill } from '@/clavia/Quill'
-import { checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
+import { checkChatFiles } from '@/clavia/templates/api/chat'
 import { FileChip, PLUS_19, SEND_16, sourceMenu } from '@/clavia/templates/chat/marks'
-import { filesToSend, serverChatId, type FirstMessage } from '@/clavia/templates/chat/serverChat'
+import { useRepositoryFiles, type PickedFile } from '@/clavia/templates/chat/repositoryFiles'
+import { firstMessageOf, serverChatId } from '@/clavia/templates/chat/serverChat'
+import { MAX_FILES } from '@/data/composerAttachments'
 import { can, useViewer } from '@/clavia/templates/who'
 import '@/clavia/templates/chat/chat.css'
 
@@ -25,14 +28,18 @@ export default function CreateNewTemplatePage() {
   const viewer = useViewer()
   const navigate = useNavigate()
   const [text, setText] = useState('')
-  const [files, setFiles] = useState<ChatFile[]>([])
+  const [files, setFiles] = useState<PickedFile[]>([])
   const [allChips, setAllChips] = useState(false)
   const [menu, setMenu] = useState<HTMLElement | null>(null)
   const [over, setOver] = useState(false)
+  const [picker, setPicker] = useState(false)
+  // Repository documents being copied up, then Send's check that they are still there: Send waits for both
+  const [busy, setBusy] = useState(false)
+  const repo = useRepositoryFiles()
   const input = useRef<HTMLInputElement>(null)
   if (!can('describe', undefined, viewer)) return <Navigate to="/templates" replace />
 
-  const add = (adding: ChatFile[]) =>
+  const add = (adding: PickedFile[]) =>
     setFiles((have) => {
       const r = checkChatFiles(have, adding)
       for (const m of r.messages) toast(m)
@@ -45,24 +52,35 @@ export default function CreateNewTemplatePage() {
     fromComputer(e.dataTransfer?.files)
   }
 
-  const ready = !!text.trim() || files.length > 0
-  const send = () => {
+  const ready = (!!text.trim() || files.length > 0) && !busy
+  const send = async () => {
     if (!ready) return
     const ask = text.trim()
+    // a Repository document deleted since it was added is left out, with why (LB-1678)
+    setBusy(true)
+    const kept = await repo.stillThere(files)
+    setBusy(false)
+    if (kept.length < files.length) setFiles(kept)
+    if (!ask && !kept.length) return
     // files alone: the file is the ask (proof.describe-files-only-send-is-off-then-the-file-is-the-ask)
     // PM: the words for several files sent with no description ("Draft a template from these N files.")
-    const first: FirstMessage = {
-      text: ask || (files.length === 1 ? `Draft a template from ${files[0]!.name}.` : `Draft a template from these ${files.length} files.`),
-      files: filesToSend('describe', files),
+    const words = ask || (kept.length === 1 ? `Draft a template from ${kept[0]!.name}.` : `Draft a template from these ${kept.length} files.`)
+    navigate(`/chat/${serverChatId('describe')}`, { state: { first: firstMessageOf('describe', kept, words) } })
+  }
+  const fromRepository = async (docIds: string[]) => {
+    setBusy(true)
+    try {
+      add(await repo.pick(docIds))
+    } finally {
+      setBusy(false)
     }
-    navigate(`/chat/${serverChatId('describe')}`, { state: { first } })
   }
 
-  // the + menu: Upload files, as the prototype's composer draws it (a paper clip)
-  // (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection). The Repository and the
-  // connected apps are left out while Clavia's chat is on the server (LB-1556): their pickers list sample documents
-  // only, and the server reads only a file attached in the chat.
-  const items = sourceMenu({ upload: { label: 'Upload files', run: () => input.current?.click() }, repository: () => undefined, rule: false }).filter((e) => 'label' in e && e.label === 'Upload files')
+  // the + menu: Upload files, as the prototype's composer draws it (a paper clip), then the Repository, with the
+  // composer's own picker (LB-1678); the page is for Legal roles only, as the Repository is
+  // (legal-template.describe-name-and-use-files.r.each-file-source-is-one-company-connection). The connected apps are
+  // not offered until each has a real picker.
+  const items = sourceMenu({ upload: { label: 'Upload files', run: () => input.current?.click() }, repository: () => setPicker(true), rule: false })
   const chips = allChips || files.length <= CHIPS + 1 ? files : files.slice(0, CHIPS)
 
   return (
@@ -106,7 +124,7 @@ export default function CreateNewTemplatePage() {
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault()
-                send()
+                void send()
               }
             }}
           />
@@ -116,7 +134,7 @@ export default function CreateNewTemplatePage() {
                 {PLUS_19}
               </button>
             </span>
-            <button className="send" type="button" aria-label="Send" disabled={!ready} onClick={send}>
+            <button className="send" type="button" aria-label="Send" disabled={!ready} aria-busy={busy || undefined} onClick={() => void send()}>
               {SEND_16}
             </button>
           </div>
@@ -135,6 +153,7 @@ export default function CreateNewTemplatePage() {
         }}
       />
       {menu && <PopMenu anchor={menu} align="start" items={items} onClose={() => setMenu(null)} />}
+      {picker && <RepositoryPicker maximumCount={Math.max(MAX_FILES - files.length, 0)} onConfirm={(ids) => void fromRepository(ids)} onClose={() => setPicker(false)} />}
     </div>
   )
 }

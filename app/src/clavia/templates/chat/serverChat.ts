@@ -2,6 +2,7 @@
 // is, how its first message goes, and the one call the app makes itself (the blanks card's Apply). The contract is
 // CONTRACT.md beside this file. The canned engine (api/chat.ts) is not used here.
 import type { BlanksGroup, ChatFile } from '@/clavia/templates/api/chat'
+import type { PickedFile } from '@/clavia/templates/chat/repositoryFiles'
 import type { ServerCard } from '@/clavia/templates/chat/serverCards'
 import { applyRowsOf } from '@/clavia/templates/chat/serverCards'
 import { FILES_ONLY_TEXT, uploadName, type MessageAttachment } from '@/data/composerAttachments'
@@ -31,8 +32,12 @@ export function chatOfRoute(id: string): { flow: TemplateFlow } | { templateKey:
  * chat whose runtime context names a template flow (`templateChat`) or a template (`templateKey`), and Before Turn
  * tells it which template a `templateKey` chat is about (uacode #67443 clavia_agent.json, #67282 Before Turn).
  */
-export function runtimeContextOf(route: { flow: TemplateFlow } | { templateKey: string }): Record<string, string> {
-  return 'flow' in route ? { templateChat: route.flow } : { templateKey: route.templateKey }
+export function runtimeContextOf(route: { flow: TemplateFlow } | { templateKey: string }, first?: Pick<FirstMessage, 'repository'>): Record<string, unknown> {
+  const context: Record<string, unknown> = 'flow' in route ? { templateChat: route.flow } : { templateKey: route.templateKey }
+  // the first message's Repository documents, by id (LB-1678): each is also one of its attachments, by name, so Clavia
+  // passes `{file, repositoryId}` and the server reads it as the Repository document the person may open
+  if (first?.repository?.length) context.repositoryFiles = first.repository.map((r) => ({ name: r.name, repositoryId: r.repositoryId }))
+  return context
 }
 
 /** The keys of server templates opened beside a chat: the panel there reads them from the server, not the store. */
@@ -45,8 +50,10 @@ export interface FirstMessage {
   text: string
   /** files from the computer, to go up as the chat's own attachments before the message is sent */
   files?: File[]
-  /** files already up (New Chat's box uploads as they are picked) */
+  /** files already up (New Chat's box uploads as they are picked; a Repository document's copy) */
   attachments?: MessageAttachment[]
+  /** the attachments that are Repository documents, by the attachment's name, with their ids (LB-1678) */
+  repository?: { name: string; repositoryId: string }[]
 }
 
 /**
@@ -65,7 +72,7 @@ export function firstText(flow: TemplateFlow, note: string, count: number): stri
  * The files from the computer, ready to go up. A file renamed in the Upload dialog goes up under its new name, so the
  * template made from it takes that name (legal-template.start-uploading.r.a-renamed-file-names-its-template); Extract's
  * names stay the contracts' own (start-extracting.r.renaming-a-file-changes-nothing). Spaces become `_`, as the
- * composer's uploads do. A file from the Repository or an app has no File here, so it is not sent.
+ * composer's uploads do. A file from the Repository has no File here: it is already up (firstMessageOf).
  */
 export function filesToSend(flow: TemplateFlow, picked: readonly ChatFile[]): File[] {
   return picked.flatMap((f) => {
@@ -74,6 +81,25 @@ export function filesToSend(flow: TemplateFlow, picked: readonly ChatFile[]): Fi
     const name = uploadName(flow === 'upload' && f.label ? `${f.label}${ext}` : f.file.name)
     return [name === f.file.name ? f.file : new File([f.file], name, { type: f.file.type, lastModified: f.file.lastModified })]
   })
+}
+
+/**
+ * The first message of a flow from what the dialog or the box holds: the computer's files to go up, and the Repository
+ * documents already copied up, as attachments that keep their ids. A Repository document renamed in the Upload dialog
+ * goes under its new name, as a computer file does (the server knows an attachment by its stored source, not its name).
+ */
+export function firstMessageOf(flow: TemplateFlow, picked: readonly PickedFile[], text: string): FirstMessage {
+  const files = filesToSend(flow, picked)
+  const attachments: MessageAttachment[] = []
+  const repository: { name: string; repositoryId: string }[] = []
+  for (const f of picked) {
+    if (!f.attachment || !f.repositoryId) continue
+    const ext = /\.[a-z0-9]{2,4}$/i.exec(f.attachment.name)?.[0] ?? ''
+    const name = flow === 'upload' && f.label ? uploadName(`${f.label}${ext}`) : f.attachment.name
+    attachments.push({ ...f.attachment, name })
+    repository.push({ name, repositoryId: f.repositoryId })
+  }
+  return { text, ...(files.length ? { files } : {}), ...(attachments.length ? { attachments, repository } : {}) }
 }
 
 /** What Apply answers: the template made (a Draft, v1) or the next version of a kept one. */

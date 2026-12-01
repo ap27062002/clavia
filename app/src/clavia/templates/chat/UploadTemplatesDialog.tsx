@@ -5,21 +5,23 @@
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import FileDialog from '@/clavia/templates/chat/FileDialog'
-import { filesToSend, firstText, serverChatId, type FirstMessage } from '@/clavia/templates/chat/serverChat'
-import { can, viewerNow } from '@/clavia/templates/who'
+import { firstMessageOf, firstText, serverChatId } from '@/clavia/templates/chat/serverChat'
+import { can, useViewer, viewerNow } from '@/clavia/templates/who'
 
 export default function UploadTemplatesDialog({ files, onClose }: { files?: File[]; onClose: () => void }) {
   const navigate = useNavigate()
+  // Add From's Repository is offered to Legal roles only (each-file-source-is-one-company-connection, LB-1678)
+  const legal = can('describe', undefined, useViewer())
   return (
     <FileDialog
       mode="upload"
       initial={files}
       onClose={onClose}
-      sources={false}
+      repository={legal}
       onGo={(picked, note) => {
         // only Legal roles start it; the refusal is said and nothing opens (who_may)
         if (!can('describe', undefined, viewerNow())) return void toast('You do not have permission to do this.')
-        const first: FirstMessage = { text: firstText('upload', note, picked.length), files: filesToSend('upload', picked) }
+        const first = firstMessageOf('upload', picked, firstText('upload', note, picked.length))
         navigate(`/chat/${serverChatId('upload')}`, { state: { first } })
       }}
     />

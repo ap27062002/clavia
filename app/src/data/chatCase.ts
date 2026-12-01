@@ -505,22 +505,47 @@ export function requestIdsOf(found: unknown): Record<string, string> {
   return out
 }
 
+/** The template flows a chat's runtime context names (`templateChat`). */
+const TEMPLATE_FLOWS = new Set(['upload', 'extract', 'describe'])
+
+/**
+ * Which template chat each case is, as the template chat screen's thread id (LB-1679): a template chat's runtime
+ * context names the template it edits (`templateKey` → `tpl-ses-edit-<key>`) or the flow that makes one
+ * (`templateChat: upload | extract | describe` → `tpl-ses-<flow>`) (clavia/templates/chat/CONTRACT.md, serverChat.ts
+ * runtimeContextOf). Any other case is not in it. The thread ids are serverChat.ts's `editServerChatId` and
+ * `serverChatId`, spelt here so this data file does not reach into the Templates screens.
+ */
+export function templateThreadsOf(found: unknown): Record<string, string> {
+  const out: Record<string, string> = {}
+  type Found = { id?: string; properties?: { additional?: { runtimeContext?: { templateKey?: unknown; templateChat?: unknown } } } }
+  const f = found as { objects?: Found[]; response?: { object?: Record<string, Found> } } | undefined
+  for (const o of f?.objects ?? Object.values(f?.response?.object ?? {})) {
+    const context = o.properties?.additional?.runtimeContext
+    if (!o.id || !context) continue
+    if (typeof context.templateKey === 'string' && context.templateKey) out[o.id] = `tpl-ses-edit-${context.templateKey}`
+    else if (typeof context.templateChat === 'string' && TEMPLATE_FLOWS.has(context.templateChat)) out[o.id] = `tpl-ses-${context.templateChat}`
+  }
+  return out
+}
+
 /** The home chat's address for one conversation. */
 export const caseChatPath = (caseId: string) => `/chat/c/${caseId}`
 
 /**
- * Where a conversation opens: a playbook's beside its playbook, on that conversation
- * (`/chat/pb-ses-<key>?case=…`), any other in the home chat (`/chat/c/<caseId>`).
+ * Where a conversation opens (chat-thread.r.a-history-row-opens-where-its-conversation-lives): a playbook's beside its
+ * playbook, on that conversation (`/chat/pb-ses-<key>?case=…`); a template's on the template chat screen, on that
+ * conversation, with its template beside it (`/chat/tpl-ses-…?case=…`, LB-1679); any other in the home chat
+ * (`/chat/c/<caseId>`).
  */
-export const caseRoute = (caseId: string, playbookKey: string | undefined) =>
-  playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : caseChatPath(caseId)
+export const caseRoute = (caseId: string, playbookKey: string | undefined, templateThread?: string) =>
+  playbookKey ? `/chat/pb-ses-${playbookKey}?case=${caseId}` : templateThread ? `/chat/${templateThread}?case=${caseId}` : caseChatPath(caseId)
 
 /** One list's rows, in the order the list came: title, when, and where each opens. */
-export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinned: boolean): RailConversation[] {
+export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinned: boolean, templates: Record<string, string> = {}): RailConversation[] {
   return cases.map((c) => ({
     caseId: c.caseId,
     title: unmark(c.summary)?.trim() || 'Untitled',
-    to: caseRoute(c.caseId, keys[c.caseId]),
+    to: caseRoute(c.caseId, keys[c.caseId], templates[c.caseId]),
     pinned,
     at: caseMovedAt(c),
     ...(Array.isArray(c.userPermissions) ? { permissions: c.userPermissions } : {}),
@@ -540,7 +565,8 @@ export function usePlaybookKeys(caseIds: string[], ready = true) {
   })
   const keys = useMemo(() => playbookKeysOf(data), [data])
   const requests = useMemo(() => requestIdsOf(data), [data])
-  return { keys, requests, isLoading: ids.length > 0 && !!automationId && isLoading }
+  const templates = useMemo(() => templateThreadsOf(data), [data])
+  return { keys, requests, templates, isLoading: ids.length > 0 && !!automationId && isLoading }
 }
 
 /** The request one conversation is about (its ROW id), from the same lookup; none for any other. */
@@ -562,17 +588,17 @@ export function useAgentConversations() {
   // read lands.
   const settled = !pinned.isLoading && !recent.isLoading
   const ids = useMemo(() => [...pinned.cases, ...recent.cases].map((c) => c.caseId), [pinned.cases, recent.cases])
-  const { keys, isLoading: keysLoading } = usePlaybookKeys(ids, settled)
+  const { keys, templates, isLoading: keysLoading } = usePlaybookKeys(ids, settled)
   return useMemo(
     () => ({
-      pinned: railRowsOf(pinned.cases, keys, true),
-      recent: railRowsOf(recent.cases, keys, false),
+      pinned: railRowsOf(pinned.cases, keys, true, templates),
+      recent: railRowsOf(recent.cases, keys, false, templates),
       hasMore: recent.hasMore,
       // nothing to show yet: not "no chats"
       loading: !settled || keysLoading,
       failed: recent.isError,
     }),
-    [keys, pinned.cases, recent.cases, recent.hasMore, settled, keysLoading, recent.isError],
+    [keys, templates, pinned.cases, recent.cases, recent.hasMore, settled, keysLoading, recent.isError],
   )
 }
 
