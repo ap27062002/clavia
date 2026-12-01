@@ -139,9 +139,8 @@ const FRESH: Read = { rows: [], hasMore: false, loading: true, more: false }
 
 export interface CloudFilePickerProps {
   app: CloudApp
-  /** the account Cloud Connections named; the list's own answer replaces it */
+  /** the account to name before the first page answers; the list's own answer replaces it */
   account?: string
-  connectionId?: string
   /** a pick past this many is refused with a toast naming the limit */
   maximumCount: number
   /** the picked files; the picker closes itself after */
@@ -149,7 +148,7 @@ export interface CloudFilePickerProps {
   onClose: () => void
 }
 
-export default function CloudFilePicker({ app, account: named, connectionId, maximumCount, onConfirm, onClose }: CloudFilePickerProps) {
+export default function CloudFilePicker({ app, account: named, maximumCount, onConfirm, onClose }: CloudFilePickerProps) {
   const list = useCloudListFiles()
   const name = CLOUD_NAME[app]
   const [path, setPath] = useState<{ id: string; name: string }[]>([])
@@ -180,11 +179,10 @@ export default function CloudFilePicker({ app, account: named, connectionId, max
   const params = useCallback(
     (cursor?: string) => ({
       appName: app,
-      ...(connectionId ? { connectionId } : {}),
       ...(asked ? { search: asked } : folderId ? { folderId } : {}),
       ...(cursor ? { cursor } : {}),
     }),
-    [app, connectionId, asked, folderId],
+    [app, asked, folderId],
   )
 
   useEffect(() => {

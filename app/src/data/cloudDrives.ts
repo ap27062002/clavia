@@ -1,15 +1,18 @@
 // Google Drive, OneDrive and Dropbox in the composer's Add menu (feat.chat-composer,
-// chat-thread.attach-context.r.every-attachment-is-the-same-chip), through three automations
-// (backend/docs/features/chat-input, ledger-cloud.json):
-//   `LB | Cloud Connections` — which of the three the caller has connected, and the account;
+// chat-thread.attach-context.r.every-attachment-is-the-same-chip), each through the ORGANIZATION's
+// one connection, as SharePoint is (chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections,
+// dec.2026-12-01.the-drives-are-the-organizations-connections):
+//   `LB | Organization connection status` — whether each is connected (organizationConnections.ts),
+//   the same read Settings › Connectors draws;
 //   `LB | Cloud List Files` — one page of a folder, or of a search, folders first;
 //   `LB | Cloud Copy File` — copies one picked file into chat storage and answers its stored link,
 //   so the file lands as a chip with no second upload from the browser.
-// Only the caller's own connections are read, as the enterprise chat's pickers do.
+// The browser never names a connection: List and Copy find the organization's on the settings row.
 import { useQuery } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { failureMessage, failureResult, useCallable, type AutomationOutcome } from './callable'
-import { LB_CLOUD_CONNECTIONS, LB_CLOUD_COPY_FILE, LB_CLOUD_LIST_FILES } from './callables'
+import { LB_CLOUD_COPY_FILE, LB_CLOUD_LIST_FILES } from './callables'
+import type { OrganizationConnectorKey, OrganizationStatus } from './connectors'
 import { fileTypeName } from './composerAttachments'
 import { formatDay } from './repository'
 
@@ -22,6 +25,13 @@ export const CLOUD_NAME: Record<CloudApp, string> = {
   gdrive: 'Google Drive',
   microsoft_onedrive: 'OneDrive',
   dropbox: 'Dropbox',
+}
+
+/** Each drive's row in Settings › Connectors, and its key in the organization status answer. */
+export const CLOUD_CONNECTOR: Record<CloudApp, OrganizationConnectorKey> = {
+  gdrive: 'googleDrive',
+  microsoft_onedrive: 'oneDrive',
+  dropbox: 'dropbox',
 }
 
 /** One page of a list; the server caps it. */
@@ -58,16 +68,6 @@ export const CLOUD_TEXT = {
 
 // ─── answers ──────────────────────────────────────────────────────────────
 
-export interface CloudService {
-  appName?: string
-  connected?: boolean
-  connectionId?: string
-  account?: string
-}
-interface ConnectionsAnswer extends AutomationOutcome {
-  services?: CloudService[]
-}
-
 export interface CloudFileRaw {
   id?: string
   name?: string
@@ -88,7 +88,6 @@ interface ListAnswer extends AutomationOutcome {
 }
 interface ListInput {
   appName: CloudApp
-  connectionId?: string
   search?: string
   folderId?: string
   cursor?: string
@@ -115,7 +114,6 @@ interface CopyAnswer extends AutomationOutcome {
 }
 interface CopyInput {
   appName: CloudApp
-  connectionId?: string
   file: { id: string; name: string; driveId?: string; exportMimeType?: string }
   maxFileSizeInMB: number
 }
@@ -215,10 +213,15 @@ export function copyFailureToast(failures: readonly { name: string; words: strin
 /** The menu row one service calls for. */
 export type CloudRowState = 'loading' | 'add' | 'connect' | 'unavailable'
 
-export function cloudRowState(s: { loading: boolean; failed: boolean; service: CloudService | undefined }): CloudRowState {
-  if (s.loading) return 'loading'
-  if (s.failed) return 'unavailable'
-  return s.service?.connected ? 'add' : 'connect'
+/**
+ * A drive's row from the organization status read, as SharePoint's: only a `true` for that drive
+ * is connected; a failed or refused read greys every drive row as not available, never Connect.
+ */
+export function cloudRowState(app: CloudApp, read: { loading: boolean; failed: boolean; answer: OrganizationStatus | undefined }): CloudRowState {
+  if (read.loading) return 'loading'
+  if (read.failed || read.answer?.success === false) return 'unavailable'
+  if (!read.answer) return 'loading'
+  return read.answer[CLOUD_CONNECTOR[app]] === true ? 'add' : 'connect'
 }
 
 /** A refusal's errorCode and words, or the network layer's words. */
@@ -229,25 +232,6 @@ export function cloudFailure(failure: unknown, app: CloudApp, fallback: string):
 }
 
 // ─── the calls ────────────────────────────────────────────────────────────
-
-/** `enabled`: the Add menu is open; nothing is read before it opens. */
-export function useCloudConnections(enabled: boolean) {
-  const { call } = useCallable<ConnectionsAnswer, Record<string, never>>(LB_CLOUD_CONNECTIONS, CLOUD_TEXT.readFailed)
-  const status = useQuery({
-    queryKey: ['cloud-connections'],
-    enabled,
-    staleTime: 0,
-    retry: 1,
-    queryFn: () => call({}),
-  })
-  const service = (app: CloudApp) => status.data?.services?.find((s) => s.appName === app)
-  return {
-    loading: status.isPending && status.fetchStatus !== 'idle',
-    failed: status.isError,
-    reason: status.isError ? failureMessage(status.error, CLOUD_TEXT.readFailed) : undefined,
-    service,
-  }
-}
 
 export interface CloudPage {
   rows: CloudRow[]
@@ -277,23 +261,23 @@ export function useCloudListFiles() {
 /** How many recent files a drive's submenu in the Add menu lists. */
 export const CLOUD_RECENT_LIMIT = 3
 
-/** What `LB | Cloud List Files` is sent for a drive's most recent files. */
-export function recentListInput(app: CloudApp, connectionId?: string): ListInput {
-  return { appName: app, ...(connectionId ? { connectionId } : {}), recent: true, limit: CLOUD_RECENT_LIMIT }
+/** What `LB | Cloud List Files` is sent for a drive's most recent files; never a connection. */
+export function recentListInput(app: CloudApp): ListInput {
+  return { appName: app, recent: true, limit: CLOUD_RECENT_LIMIT }
 }
 
 /**
  * A connected drive's most recent files, for its submenu in the Add menu, read once the submenu
  * opens (`enabled`). Folders are left out here too, in case the list answers some.
  */
-export function useRecentCloudFiles(app: CloudApp | null, connectionId: string | undefined, enabled: boolean) {
+export function useRecentCloudFiles(app: CloudApp | null, enabled: boolean) {
   const list = useCloudListFiles()
   return useQuery({
-    queryKey: ['cloud-recent', app, connectionId ?? ''],
+    queryKey: ['cloud-recent', app],
     enabled: enabled && !!app,
     staleTime: 30_000,
     retry: 0,
-    queryFn: async () => (await list(recentListInput(app!, connectionId))).rows,
+    queryFn: async () => (await list(recentListInput(app!))).rows,
   })
 }
 
@@ -301,10 +285,9 @@ export function useRecentCloudFiles(app: CloudApp | null, connectionId: string |
 export function useCloudCopyFile() {
   const { call } = useCallable<CopyAnswer, CopyInput>(LB_CLOUD_COPY_FILE, CLOUD_TEXT.copyFailed)
   return useCallback(
-    async (app: CloudApp, row: CloudRow, connectionId?: string): Promise<CopiedFile> => {
+    async (app: CloudApp, row: CloudRow): Promise<CopiedFile> => {
       const out = await call({
         appName: app,
-        ...(connectionId ? { connectionId } : {}),
         file: copyInputOf(row),
         maxFileSizeInMB: CLOUD_MAX_FILE_MB,
       })

@@ -1388,8 +1388,6 @@ export default function Composer({
       {cp && cloud.open && (
         <CloudFilePicker
           app={cloud.open}
-          account={cloud.account}
-          connectionId={cloud.connectionId}
           maximumCount={files.slotsLeft}
           onConfirm={(rows) => void cloud.addPicked(cloud.open!, rows)}
           onClose={cloud.close}
@@ -1485,7 +1483,7 @@ export default function Composer({
                 </button>
               )
             })()}
-            {/* Google Drive, OneDrive and Dropbox, on the person's own connections */}
+            {/* Google Drive, OneDrive and Dropbox, on the organization's connections */}
             <CloudMenuRows
               rows={cloud.rows}
               full={files.slotsLeft <= 0}
@@ -1573,7 +1571,6 @@ export default function Composer({
           id={driveSubId}
           name={driveSub.key === 'sharepoint' ? 'SharePoint' : CLOUD_NAME[driveSub.key]}
           app={driveSub.key === 'sharepoint' ? undefined : driveSub.key}
-          connectionId={driveSub.key === 'sharepoint' ? undefined : cloud.connectionOf(driveSub.key)}
           anchor={driveSub.row}
           menu={menuEl.current}
           wrap={plusWrap.current}

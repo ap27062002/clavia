@@ -20,9 +20,9 @@
     "kind": "automation",
     "name": "LB | Cloud List Files",
     "id": "6b0d2c6f9e14ed1e16e3c1dd",
-    "version": 1,
-    "deployedVersion": 2,
-    "definitionVersion": 1,
+    "version": 2,
+    "deployedVersion": 3,
+    "definitionVersion": 2,
     "linkedToSolution": true,
     "solutionLinkRow": "e_6b0d2d123efb1e5d6abfdce7",
     "tests": [
@@ -177,16 +177,56 @@
           "limit": 3
         },
         "result": "success:false NOT_FOUND CONNECTION_NOT_FOUND, files [] (run 6b0e7d6d60376a6a2d3f57f5)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 org connection: gdrive recent, no googleDrive.connectionId on the QA settings row",
+        "input": {
+          "appName": "gdrive",
+          "recent": true,
+          "limit": 3
+        },
+        "result": "success:false NOT_FOUND CONNECTION_NOT_FOUND 'Your organization has not connected this service yet' (run 6b0e94da13690255dfaaada9)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 the caller's own gdrive connection id sent: ignored",
+        "input": {
+          "appName": "gdrive",
+          "connectionId": "6a977047d9259c1b28754b4d"
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94ed13690255dfaab1e5); before, this listed the caller's own drive"
+      },
+      {
+        "case": "2026-12-01 LB-1562 onedrive, no org connection",
+        "input": {
+          "appName": "microsoft_onedrive"
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94dd13690255dfaaae0a)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 dropbox search, no org connection",
+        "input": {
+          "appName": "dropbox",
+          "search": "x"
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94de13690255dfaaae7d)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 unknown app",
+        "input": {
+          "appName": "box"
+        },
+        "result": "BAD_INPUT NOT_SUPPORTED (run 6b0e94df13690255dfaaaecc)"
       }
-    ]
+    ],
+    "note": "Since v2 (2026-12-01, LB-1562) the connection is the organization's, from legal_intake_settings googleDrive/oneDrive/dropbox.connectionId; connectionId input ignored. NOT RUN connected: no organization drive connection is named on QA, and none was set for the test (privacy: it would show that account's files to every QA user)."
   },
   {
     "kind": "automation",
     "name": "LB | Cloud Copy File",
     "id": "6b0d2c789e14ed1e16e3c4f7",
-    "version": 0,
-    "deployedVersion": 1,
-    "definitionVersion": 0,
+    "version": 1,
+    "deployedVersion": 2,
+    "definitionVersion": 1,
     "linkedToSolution": true,
     "solutionLinkRow": "e_6b0d2d133efb1e5d6abfdcea",
     "tests": [
@@ -261,8 +301,35 @@
           }
         },
         "result": "BAD_INPUT (run 6b0d2cce9e14ed1e16e3da1c)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 gdrive with the caller's own id sent: ignored, no org connection",
+        "input": {
+          "appName": "gdrive",
+          "connectionId": "6a977047d9259c1b28754b4d",
+          "file": {
+            "id": "1QFaBc",
+            "name": "a.pdf"
+          }
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94e013690255dfaaaf20)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 dropbox, no org connection",
+        "input": {
+          "appName": "dropbox"
+        },
+        "result": "CONNECTION_NOT_FOUND (run 6b0e94e113690255dfaaaf65)"
+      },
+      {
+        "case": "2026-12-01 LB-1562 unknown app",
+        "input": {
+          "appName": "box"
+        },
+        "result": "BAD_INPUT NOT_SUPPORTED (run 6b0e94e213690255dfaaafba)"
       }
-    ]
+    ],
+    "note": "Since v1 (2026-12-01, LB-1562) the organization's connection only; connected path not run on QA (none named)."
   },
   {
     "kind": "automation",
@@ -397,5 +464,31 @@
     "solutionLinkRow": "e_6b0d2d173efb1e5d6abfdd26",
     "tests": [],
     "note": "NOT RUN: no Dropbox connection for the test user."
+  },
+  {
+    "kind": "automation",
+    "name": "LB | Organization connection status",
+    "id": "6afb01241a8e6965e9e8573d",
+    "version": 7,
+    "deployedVersion": 5,
+    "definitionVersion": 7,
+    "linkedToSolution": true,
+    "tests": [
+      {
+        "case": "2026-12-01 LB-1562 saved v7 test run, QA settings row",
+        "input": {},
+        "result": "success; docusign true, sharepoint true, outlook false, googleDrive false, oneDrive false, dropbox false (run 6b0e947c13690255dfaa8cfd; COMPLETED_WITH_FAILURE only from the 'none' admin lookups, onError CONTINUE, as for outlook before)"
+      }
+    ],
+    "note": "v7 adds googleDrive/oneDrive/dropbox; deployed from the deployed v4 code with node and variable logging off (v5/v6 had only switched logging on)."
+  },
+  {
+    "kind": "object",
+    "name": "Legal | Intake settings",
+    "id": "legal_intake_settings",
+    "version": 36,
+    "linkedToSolution": true,
+    "tests": [],
+    "note": "v36 (2026-12-01, LB-1562): optional object fields googleDrive, oneDrive, dropbox, each {connectionId}; no row value set."
   }
 ]

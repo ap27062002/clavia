@@ -23,12 +23,15 @@ vi.mock('@/clavia/chat/useSharePoint', () => ({
   useSharePoint: () => ({ row: 'unavailable', baseUrl: undefined, refetchToken: async () => '', connect: () => undefined }),
 }))
 
+// the drives are the organization's (dec.2026-12-01.the-drives-are-the-organizations-connections):
+// Google Drive connected, OneDrive not, and nothing said of Dropbox
+vi.mock('@/data/organizationConnections', () => ({
+  useOrganizationConnections: () => ({ loading: false, failed: false, answer: { success: true, googleDrive: true, oneDrive: false } }),
+}))
 vi.mock('@/data/cloudDrives', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/cloudDrives')>()
-  const services = [{ appName: 'gdrive', connected: true, account: 'grace@example.com' }, { appName: 'microsoft_onedrive', connected: false }]
   return {
     ...actual,
-    useCloudConnections: () => ({ loading: false, failed: false, reason: undefined, service: (app: string) => services.find((s) => s.appName === app) }),
     useCloudCopyFile: () => async () => ({}),
   }
 })

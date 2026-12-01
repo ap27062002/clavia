@@ -4,6 +4,7 @@ import {
   cloudErrorWords,
   cloudFailure,
   cloudRowState,
+  CLOUD_CONNECTOR,
   copyFailureToast,
   copyInputOf,
   joinCloudPages,
@@ -81,13 +82,25 @@ describe('copyFailureToast', () => {
   })
 })
 
-describe('cloudRowState', () => {
-  it('reads loading, a failed read, connected and not connected', () => {
-    expect(cloudRowState({ loading: true, failed: false, service: undefined })).toBe('loading')
-    expect(cloudRowState({ loading: false, failed: true, service: undefined })).toBe('unavailable')
-    expect(cloudRowState({ loading: false, failed: false, service: { appName: 'gdrive', connected: true } })).toBe('add')
-    expect(cloudRowState({ loading: false, failed: false, service: { appName: 'gdrive', connected: false } })).toBe('connect')
-    expect(cloudRowState({ loading: false, failed: false, service: undefined })).toBe('connect')
+describe('cloudRowState, from the organization status (dec.2026-12-01.the-drives-are-the-organizations-connections)', () => {
+  const read = (answer?: object, over: Partial<{ loading: boolean; failed: boolean }> = {}) => ({ loading: false, failed: false, answer, ...over })
+  it('reads loading, a failed or refused read, connected and not connected', () => {
+    expect(cloudRowState('gdrive', read(undefined, { loading: true }))).toBe('loading')
+    expect(cloudRowState('gdrive', read(undefined))).toBe('loading')
+    expect(cloudRowState('gdrive', read(undefined, { failed: true }))).toBe('unavailable')
+    expect(cloudRowState('gdrive', read({ success: false, googleDrive: true }))).toBe('unavailable')
+    expect(cloudRowState('gdrive', read({ success: true, googleDrive: true }))).toBe('add')
+    expect(cloudRowState('gdrive', read({ success: true, googleDrive: false }))).toBe('connect')
+  })
+  it('each drive reads its own key, and only a true connects it', () => {
+    const answer = { success: true, sharepoint: true, googleDrive: false, oneDrive: true }
+    expect(cloudRowState('microsoft_onedrive', read(answer))).toBe('add')
+    expect(cloudRowState('gdrive', read(answer))).toBe('connect')
+    // an answer that says nothing of Dropbox is never connected
+    expect(cloudRowState('dropbox', read(answer))).toBe('connect')
+  })
+  it('names each drive’s row in Settings › Connectors', () => {
+    expect(CLOUD_CONNECTOR).toEqual({ gdrive: 'googleDrive', microsoft_onedrive: 'oneDrive', dropbox: 'dropbox' })
   })
 })
 

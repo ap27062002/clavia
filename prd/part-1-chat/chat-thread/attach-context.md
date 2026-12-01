@@ -149,7 +149,7 @@ sources:
 **Written as cross-cutting, so a page that breaks one of these is wrong rather than different.** The reduced-motion line matters more here than it looks: the feature uses motion to say that something worked — the crossfade after a rewrite, the gold flash after Write with AI — so switching motion off must leave the result visible, not silent.
 
 #### chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse · A connected drive's row opens Recent in that drive and Browse; a drive not connected keeps Connect
-**Where** the box is the one Clavia's agent answers in and a drive is connected — the person's own Google Drive, OneDrive or Dropbox, or the organization's one SharePoint connection — **the system shall** draw that drive's row in the Add menu with a › at its right, **and shall** open a submenu beside the row when the person hovers it or presses the Right arrow on it. The submenu **shall** be headed RECENT IN and the drive's name, list the 3 files of that account changed most recently, each with its file mark and name, then a divider and Browse and the drive's name. **When** the person chooses a recent file, **the system shall** add it to the chat the same way a pick in that drive's picker adds it. **When** the person chooses Browse, **the system shall** open that drive's picker. **When** the account has no recent file, **the system shall** show only Browse; **when** the recent files cannot be read, **the system shall** show a one-line reason in place of the file rows and keep Browse. **Where** the drive is SharePoint, whose files Clavia reads only through Microsoft's own picker, **the system shall** show Browse only in its submenu, with no recent rows, until a recent read for SharePoint is decided. **Where** the drive is not connected, **the system shall** keep its row as Connect and the drive's name, with no submenu.
+**Where** the box is the one Clavia's agent answers in and a drive is connected — the organization's one Google Drive, OneDrive, Dropbox or SharePoint connection (chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections) — **the system shall** draw that drive's row in the Add menu with a › at its right, **and shall** open a submenu beside the row when the person hovers it or presses the Right arrow on it. The submenu **shall** be headed RECENT IN and the drive's name, list the 3 files of that account changed most recently, each with its file mark and name, then a divider and Browse and the drive's name. **When** the person chooses a recent file, **the system shall** add it to the chat the same way a pick in that drive's picker adds it. **When** the person chooses Browse, **the system shall** open that drive's picker. **When** the account has no recent file, **the system shall** show only Browse; **when** the recent files cannot be read, **the system shall** show a one-line reason in place of the file rows and keep Browse. **Where** the drive is SharePoint, whose files Clavia reads only through Microsoft's own picker, **the system shall** show Browse only in its submenu, with no recent rows, until a recent read for SharePoint is decided. **Where** the drive is not connected, **the system shall** keep its row as Connect and the drive's name, with no submenu, and choosing it opens Settings › Connectors on that drive's row.
 
 ```rule
 id: chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse
@@ -167,9 +167,32 @@ sources:
   - proto:chat-input-v1/chat-input.html "Recent in ${nm}"
   - proto:chat-input-v1/chat-input.html "Browse ${nm}"
   - fe:clavia/chat/Composer.tsx "reads files only through Microsoft's picker, so it has no recent list to show"
+  - pm:answers.md "all of this will be org level connections for now"
 ```
 
 **Two moves, not a picker, for the file just worked on.** The prototype lists the newest files of a drive beside its row, so the paper someone saved a minute ago is one hover away. The picker behind Browse is unchanged, and how it reads each account stays out of scope (feat.chat-composer.scope.cloud-pickers-in-detail). SharePoint is the exception for now: Clavia reads a SharePoint file only once the person picks it in Microsoft's picker, so it has no list of recent files to show without a new read of the person's SharePoint, which is a privacy door for a person; it is asked in prd-work/findings/part-1-chat.md.
+
+#### chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections · Google Drive, OneDrive and Dropbox are read through the organization's one connection each; with none, Connect opens Settings
+**Where** the box is the one Clavia's agent answers in, **the system shall** read Google Drive, OneDrive and Dropbox only through the organization's one connection for each, the one the settings row names (legal-intake-settings.f.google-drive, legal-intake-settings.f.one-drive, legal-intake-settings.f.dropbox), as SharePoint is read through the organization's one SharePoint connection: the drive's recent files, its Browse picker and the copy of every picked file into the chat **shall** all go through it, for every signed-in person alike, **and shall not** use a connection of the person's own or any connection the browser names. **The system shall** count a drive as connected only when that connection is named and is active, as Settings › Connectors shows it. **While** a drive's organization connection is missing or not active, **the system shall** draw its row as Connect and the drive's name, **and when** the person chooses it, **the system shall** open Settings › Connectors on that drive's row, which reads Not connected and Ask your admin to set this up., for a legal admin as for everyone; **the system shall not** offer a connect page for any of the three anywhere in the app. **When** the status of the organization's connections cannot be read, **the system shall** draw each of the three rows greyed as that drive isn’t available, as SharePoint's row is drawn. **If** a list or a copy is asked for while the drive has no organization connection, **then the system shall** refuse it with that drive is not connected and copy nothing.
+
+```rule
+id: chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections
+ears: complex
+uses: [screen.composer.drive-row, screen.composer.drive-recent-file, screen.composer.drive-browse, screen.settings.connectors-not-connected, screen.settings.connectors-connected]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-12-01.the-drives-are-the-organizations-connections
+questions: [q.settings-app-cloud-drives-are-the-organizations]
+examples: [chat-thread.attach-context.x.grace-picks-from-the-organizations-google-drive]
+proofs: []
+sources:
+  - pm:answers.md "all of this will be org level connections for now"
+  - pm:request-2026-12-01-org-drive-connectors.md "please add those connectors also in also in settings"
+  - fe:data/connectors.ts "export type OrganizationConnectorKey"
+```
+
+**One account per drive, for everyone, for now.** Harshal Kotti put the three drives where SharePoint already was (dec.2026-11-16.connector-levels): one connection each, set by an admin outside the app, so the menu, the picker and the copy all read the same account whoever is signed in. That is a privacy effect a person must weigh: every signed-in person sees that account's three newest files and may attach anything it can open. It is written for Apoorva Ankit in prd-work/findings/part-1-chat.md. The words "for now" are kept in the decision's may_change_if.
 
 #### chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section · The Add menu ends with Create: Document, Presentation, Sheet and App, each putting the box in its Create mode
 **Where** the box is New Chat's, at home or docked, **the system shall** end the Add menu with a Create heading and four rows, Document, Presentation, Sheet and App, each with its kind's mark. **When** the person chooses one, **the system shall** close the menu, put the box in that kind's Create mode, **and shall** put the cursor back in the box. The mode is not a chip and is not in the chip row above the box: it is the kind's own mark, the same one its menu row shows, then the words Create document, Create presentation, Create sheet or Create app, in the accent colour, with no border and no background. It stands in the bar right after its left buttons (after Improve Prompt); on the docked box it stands on the line under the box, right after Improve Prompt. The box holds one mode at a time: choosing another kind replaces it, and choosing the same kind again keeps it. **While** a mode is on, the box's empty line reads Describe the document you want, Describe the presentation you want, Describe the sheet you want or Describe the app you want. **When** the person points at the mode or moves the focus to it, its mark turns into an ×, and pressing it takes the mode off; it is a button named Remove Create document (and so on). Backspace at the start of the box takes the mode off when it is the last thing added, as it takes the last chip. The mode alone is enough to send. **When** the message is sent, its words lead with the mode, as Create document — and the words typed, or Create document alone with no words, **and** the box has no mode after it. **The system shall not** make or reserve anything when the row is chosen.
@@ -277,6 +300,23 @@ proof: none
 ```
 
 ```example
+id: chat-thread.attach-context.x.grace-picks-from-the-organizations-google-drive
+rules: [chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections]
+case: who-may
+states: []
+given:
+  - the settings row names an active Google Drive connection for the organization, and none for Dropbox
+  - Grace has her own Dropbox connection on the platform
+when: she opens the Add menu, hovers Google Drive and chooses a recent file, then chooses Connect Dropbox
+then:
+  - the Google Drive submenu lists the organization account's three newest files, the same three any other signed-in person would see
+  - the file she chose is copied through the organization's Google Drive connection and lands as one chip
+  - the Dropbox row reads Connect Dropbox although she has her own Dropbox connection
+  - choosing it opens Settings › Connectors with the Dropbox row pointed at, reading Not connected and Ask your admin to set this up., with no Connect button
+proof: none
+```
+
+```example
 id: chat-thread.attach-context.x.grace-puts-the-box-in-create-document-mode
 rules: [chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section]
 case: none
@@ -295,7 +335,10 @@ proof: none
 
 ## 4. Ripple
 None: this action holds no link and writes no record, so nothing can ripple. A ripple can only
-exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-stored-as.
+exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-stored-as. It reads
+the organization's drive connections the settings row names, and changes none of them: a
+connection an admin removes or turns off on the platform simply turns that drive's row back to
+Connect and its name (chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections).
 
 ## 5. People part way through
 | id | state or kind | answer | what happens to the person | rule | status | source |
@@ -305,14 +348,14 @@ exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-sto
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| chat-thread.attach-context.k.outside | outside | n/a: nothing goes out to anyone; a connected drive's recent list reads only the person's own account through the connection they made, and the pickers' own reads stay out of scope (feat.chat-composer.scope.cloud-pickers-in-detail) |
+| chat-thread.attach-context.k.outside | outside | n/a: nothing goes out to anyone; a drive's recent list, its picker and a picked file's copy read the organization's account through its one connection (chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections), and the pickers' own reads stay out of scope (feat.chat-composer.scope.cloud-pickers-in-detail) |
 | chat-thread.attach-context.k.outside-value | outside-value | n/a: nothing leaves the box; an attachment is a chip in the person's own message until they send it |
 | chat-thread.attach-context.k.deleted-link | deleted-link | n/a: a chip holds no id this action reads again, so a document deleted after it was attached is the send's problem, not the composer's |
 | chat-thread.attach-context.k.read-cap | read-cap | chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse |
 | chat-thread.attach-context.k.wrong-file | wrong-file | n/a: the upload accepts any file type with no filter, which the PRD names as its own gap; dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling answered q.chat-composer-which-file-types-upload-accepts: any type, with only a size ceiling, and no figure for the ceiling yet |
 | chat-thread.attach-context.k.same-time | same-time | n/a: nothing is stored, so two people cannot write over each other; the chips sit in one person's own box |
 | chat-thread.attach-context.k.copy | copy | n/a: attaching makes no record, so there is nothing to copy |
-| chat-thread.attach-context.k.who-may | who-may | n/a: anybody who may write in the box may attach, as who_may names; the chips are part of their own unsent message |
+| chat-thread.attach-context.k.who-may | who-may | chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections |
 | chat-thread.attach-context.k.time | time | n/a: nothing here is timed; the toast and the menus are drawing, not deadlines |
 | chat-thread.attach-context.k.empty-input | empty-input | chat-thread.attach-context.r.a-group-heading-takes-the-whole-group |
 

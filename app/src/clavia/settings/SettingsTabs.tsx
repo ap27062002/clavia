@@ -1,8 +1,9 @@
 // Three of the four tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise
 // chat app draws them; Skills is in SkillsTab.tsx. General saves (LB-629): the profile on the
 // person's own row, the company name for a legal admin. Connectors shows each connection's real
-// state: SharePoint and DocuSign are the organization's, Outlook each person's own, whose Connect
-// opens the platform's connect page (dec.2026-11-16.connector-levels). Download, on the Add-In card,
+// state: SharePoint, Google Drive, OneDrive, Dropbox and DocuSign are the organization's, Outlook each
+// person's own, whose Connect opens the platform's connect page (dec.2026-11-16.connector-levels,
+// dec.2026-12-01.the-drives-are-the-organizations-connections). Download, on the Add-In card,
 // saves the Word add-in's manifest for this app's address (addInDownload.ts), with no backend.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { RingNote, RingWords } from '@/clavia/shared/Ring'
@@ -194,7 +195,7 @@ export function GeneralTab({ name }: { name: string }) {
   )
 }
 
-// SharePoint and DocuSign are the organization's connections, Outlook each person's own
+// SharePoint, the three drives and DocuSign are the organization's connections, Outlook each person's own
 // (feat.settings-app.scope.connectors, dec.2026-11-16.connector-levels); the rules are in
 // data/connectors.ts
 function ConnectorStatus({ state, onConnect }: { state: ConnectorState; onConnect?: () => void }) {
@@ -224,7 +225,7 @@ export function ConnectorsTab() {
   const organization = useOrganizationConnections(true)
   const outlook = useOwnConnection(OUTLOOK_APP_NAME, true)
   const stateOf = (key: ConnectorKey): ConnectorState => (key === 'outlook' ? personState(outlook.own) : organizationState(key, organization))
-  // Connect SharePoint elsewhere in the app opens this tab on SharePoint's row
+  // Connect SharePoint, or Connect <drive> in the + menu, opens this tab on that row
   const pointAt = useSettingsModal((s) => s.row)
   const pointed = useRef<HTMLLIElement>(null)
   useEffect(() => {

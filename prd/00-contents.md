@@ -67,7 +67,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
 | [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 32 | 1 | 22 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 22 | 8 | 4 |
-| [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 7 | 0 | 0 |
+| [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 8 | 0 | 0 |
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
 | [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
 | [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 3 | 0 | 4 |
@@ -402,7 +402,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 15 |
+| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 16 |
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [Where templates are edited](part-9-settings/kinds-template-edit-mode.md) | kind.template-edit-mode | kinds | draft | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
@@ -1214,6 +1214,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Prompts, Save as prompt and the save offer are for every signed-in person, and the prompt calls stop refusing people off the legal side](decisions/dec.2026-12-01.prompts-are-for-every-signed-in-person.md) | dec.2026-12-01.prompts-are-for-every-signed-in-person | decision | agreed | 0 | 0 | 0 |
 | [The Add menu ends with a Create section, Document, Presentation, Sheet and App, each adding its own chip](decisions/dec.2026-12-01.the-create-section-comes-back.md) | dec.2026-12-01.the-create-section-comes-back | decision | agreed | 0 | 0 | 0 |
 | [Once a conversation starts, the box holds only the words and Send, and the line under it has no Add context](decisions/dec.2026-12-01.the-docked-line-drops-add-context.md) | dec.2026-12-01.the-docked-line-drops-add-context | decision | agreed | 0 | 0 | 0 |
+| [Google Drive, OneDrive and Dropbox are listed in Settings › Connectors and are the organization's connections, as SharePoint is](decisions/dec.2026-12-01.the-drives-are-the-organizations-connections.md) | dec.2026-12-01.the-drives-are-the-organizations-connections | decision | agreed | 0 | 0 | 0 |
 | [The model choice is kept per person in that browser, falls back to Auto without a word, and the button hides when there is nothing to pick](decisions/dec.2026-12-01.the-model-choice-is-kept-in-the-browser-and-falls-back-to-auto.md) | dec.2026-12-01.the-model-choice-is-kept-in-the-browser-and-falls-back-to-auto | decision | agreed | 0 | 0 | 0 |
 | [The empty New Chat box is 113 pixels tall with a two-line text floor, as the chat input prototype draws it](decisions/dec.2026-12-01.the-new-chat-box-opens-two-lines-tall.md) | dec.2026-12-01.the-new-chat-box-opens-two-lines-tall | decision | agreed | 0 | 0 | 0 |
 

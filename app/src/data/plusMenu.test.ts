@@ -53,8 +53,8 @@ describe('recentView', () => {
 })
 
 describe('the recent list call', () => {
-  it('asks Cloud List Files for recent files, at most three, on the drive’s own connection', () => {
-    expect(recentListInput('gdrive', 'c1')).toEqual({ appName: 'gdrive', connectionId: 'c1', recent: true, limit: 3 })
+  it('asks Cloud List Files for recent files, at most three, naming no connection (the organization’s is found by the server)', () => {
+    expect(recentListInput('gdrive')).toEqual({ appName: 'gdrive', recent: true, limit: 3 })
     expect(recentListInput('dropbox')).toEqual({ appName: 'dropbox', recent: true, limit: 3 })
   })
 })

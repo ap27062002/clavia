@@ -30,7 +30,6 @@ export interface DriveSubmenuProps {
   name: string
   /** the cloud drive whose recent files are listed; none for SharePoint, which has only Browse */
   app?: CloudApp
-  connectionId?: string
   /** the row it opened from, the menu it stands beside, and the box both are placed in */
   anchor: HTMLElement | null
   menu: HTMLElement | null
@@ -45,10 +44,10 @@ export interface DriveSubmenuProps {
   onPointerLeave: () => void
 }
 
-export default function DriveSubmenu({ id, name, app, connectionId, anchor, menu, wrap, focusFirst, onPick, onBrowse, onBack, onPointerEnter, onPointerLeave }: DriveSubmenuProps) {
+export default function DriveSubmenu({ id, name, app, anchor, menu, wrap, focusFirst, onPick, onBrowse, onBack, onPointerEnter, onPointerLeave }: DriveSubmenuProps) {
   const el = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ top: number; left: number } | null>(null)
-  const recent = useRecentCloudFiles(app ?? null, connectionId, !!app)
+  const recent = useRecentCloudFiles(app ?? null, !!app)
   const view = recentView({
     listed: !!app,
     loading: !!app && recent.isPending,

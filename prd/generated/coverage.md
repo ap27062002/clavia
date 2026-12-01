@@ -9,20 +9,20 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 359. Rules: 3354 (conflict 6, decided 2714, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 74. Questions: 1621.
+Things: 42. Actions: 359. Rules: 3355 (conflict 6, decided 2715, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 74. Questions: 1622.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 306 | 54 | 227 |
+| part-1-chat | 307 | 54 | 227 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 517 | 1 | 138 |
 | part-4-requests | 833 | 71 | 632 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
-| part-9-settings | 115 | 28 | 73 |
+| part-9-settings | 115 | 28 | 74 |
 | part-10-review-tables | 866 | 13 | 200 |
 | screens | 0 | 0 | 9 |
 | conventions | 225 | 0 | 22 |
@@ -55,7 +55,7 @@ Things: 42. Actions: 359. Rules: 3354 (conflict 6, decided 2714, removed 229, to
 | part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
 | part-1-chat/chat-thread/00-about.md | 32 | 1 | 22 |
 | part-1-chat/chat-thread/ask.md | 22 | 8 | 4 |
-| part-1-chat/chat-thread/attach-context.md | 7 | 0 | 0 |
+| part-1-chat/chat-thread/attach-context.md | 8 | 0 | 0 |
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/build-a-renewal-calendar.md | 2 | 0 | 16 |
 | part-1-chat/chat-thread/compare-two-versions.md | 3 | 0 | 4 |
@@ -313,7 +313,7 @@ Things: 42. Actions: 359. Rules: 3354 (conflict 6, decided 2714, removed 229, to
 | part-7-contracts/obj-lb-contract-review-clause/restore-original.md | 1 | 1 | 1 |
 | part-7-contracts/obj-lb-document-version/00-about.md | 1 | 0 | 0 |
 | part-7-contracts/obj-lb-document-version/finish-review.md | 3 | 4 | 2 |
-| part-9-settings/feature-settings-app.md | 0 | 0 | 15 |
+| part-9-settings/feature-settings-app.md | 0 | 0 | 16 |
 | part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
 | part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
 | part-9-settings/ai-agent-user-setting/set-digest-time.md | 7 | 1 | 6 |

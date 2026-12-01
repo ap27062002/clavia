@@ -9,9 +9,18 @@ const read = (answer?: object, over: Partial<{ loading: boolean; failed: boolean
 })
 
 describe('Settings › Connectors (dec.2026-11-16.connector-levels)', () => {
-  it('lists Outlook, SharePoint and DocuSign: Outlook the person’s own, SharePoint and DocuSign the organization’s', () => {
-    expect(CONNECTORS.map((c) => c.name)).toEqual(['Outlook', 'SharePoint', 'DocuSign'])
-    expect(CONNECTORS.map((c) => c.level)).toEqual(['person', 'organization', 'organization'])
+  it('lists Outlook, SharePoint, the three drives and DocuSign: Outlook the person’s own, every other the organization’s', () => {
+    expect(CONNECTORS.map((c) => c.name)).toEqual(['Outlook', 'SharePoint', 'Google Drive', 'OneDrive', 'Dropbox', 'DocuSign'])
+    expect(CONNECTORS.map((c) => c.level)).toEqual(['person', 'organization', 'organization', 'organization', 'organization', 'organization'])
+  })
+
+  it('a drive is connected only on its own yes, as SharePoint (dec.2026-12-01.the-drives-are-the-organizations-connections)', () => {
+    const answer = { success: true, sharepoint: true, googleDrive: true, oneDrive: false }
+    expect(organizationState('googleDrive', read(answer))).toBe('connected')
+    expect(organizationState('oneDrive', read(answer))).toBe('ask-admin')
+    // an older status automation that says nothing of Dropbox: asks for the admin, never connected
+    expect(organizationState('dropbox', read(answer))).toBe('ask-admin')
+    expect(organizationState('dropbox', read(undefined, { failed: true }))).toBe('failed')
   })
 
   it('an organization connection the automation says is active is connected', () => {

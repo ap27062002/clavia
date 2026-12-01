@@ -3,7 +3,7 @@ import { automation, callable, op, RUN, TRIGGER, and, eq } from "@ua/automations
 export default automation(
   {
     name: "LB | Cloud Copy File",
-    description: "Chat composer cloud picker: copies one picked file from the caller's own Google Drive, OneDrive or Dropbox into UnifyApps file storage and returns it as a chat attachment. Google Docs/Sheets/Slides export to exportMimeType. Size cap default 50 MB, max 50 MB. LB copy of Connection | Copy File | ES with Dropbox.",
+    description: "Chat composer cloud picker: copies one picked file from the organization's Google Drive, OneDrive or Dropbox (since 2026-12-01, LB-1562: the one connection the settings row legal_intake_settings names at googleDrive / oneDrive / dropbox .connectionId; connectionId is ignored; none named = NOT_FOUND CONNECTION_NOT_FOUND; an anonymous caller is refused) into UnifyApps file storage and returns it as a chat attachment. Google Docs/Sheets/Slides export to exportMimeType. Size cap default 50 MB, max 50 MB. LB copy of Connection | Copy File | ES with Dropbox.",
     settings: {
       enableNodeLevelLogging: true,
       enableRunLogging: true,
@@ -100,23 +100,25 @@ export default automation(
     }),
   },
   (t) => {
-    let downloadWithTheCaller;
+    let downloadWithTheOrganization;
 
-    // The caller's own active connections for this app
-    const theCallerSOwn = op("standard_entities", "standard_entities_get_connections", {
+    // The settings row: the organization's one connection for each drive
+    const theSettingsRowThe = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
       triggerInputCondition: and(
-        eq("oUId", RUN.userId),
-        eq("appName", t.appName),
-        eq("active", "true"),
+        eq("properties_key", "default"),
       ),
-      offset: 0,
-      size: 50,
-      sortBy: [
-        {
-          field: "cTm",
-          order: "DESC",
-        },
-      ],
+      shouldSearchInAnalyticsStore: false,
+      object_type: "legal_intake_settings",
+      includeRoleMappings: false,
+      includeCurrentUserPermissions: false,
+      translationsOption: "DEFAULT",
+      page: {
+        limit: 1,
+        paginateBy: "OFFSET",
+      },
+      numberOfRecordsToFetch: "SINGLE",
+      readThroughSessionVariables: false,
+      includeTotalCount: false,
     }, { disableLogging: false });
     // Check the connection and the file
     const checkTheConnectionAnd = op("code_by_unifyapps", "code_by_unifyapps_groovy", {
@@ -177,20 +179,28 @@ export default automation(
           file: {
             type: "object",
           },
-          conns: {
-            type: "array",
+          row: {
+            type: "object",
+          },
+          runCaller: {
+            type: "string",
+          },
+          isAnonymous: {
+            type: "string",
           },
         },
       },
-      code: "def v = { k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ndef app = (v('appName') ?: '').toString().trim()\ndef cid = (v('connectionId') ?: '').toString().trim()\ndef conns = v('conns')\nconns = (conns instanceof Collection) ? conns.findAll { c -> (c instanceof Map) && c.id && (c.appName == null || c.appName.toString() == app) } : []\ndef fail = { reason, code, msg -> [ok: 'false', reason: reason, errorCode: code, message: msg] }\nif (!['gdrive', 'microsoft_onedrive', 'dropbox'].contains(app)) return fail('BAD_INPUT', 'NOT_SUPPORTED', 'appName must be gdrive, microsoft_onedrive or dropbox')\ndef conn = cid ? conns.find { c -> c.id.toString() == cid } : (conns ? conns.sort { c -> -(c.createdTime ? (c.createdTime.toString() as BigDecimal) : 0G) }[0] : null)\nif (!conn) return fail('NOT_FOUND', 'CONNECTION_NOT_FOUND', cid ? 'No active connection of yours with this id' : 'You have not connected this service yet')\ndef connId = conn.id.toString()\ndef connName = (conn.name ?: '').toString()\ndef f = v('file')\nif (!(f instanceof Map) || !f.id) return fail('BAD_INPUT', 'BAD_INPUT', 'file.id is required')\ndef exportMt = (f.exportMimeType ?: '').toString().trim()\ndef driveId = (f.driveId ?: '').toString().trim()\nif (app == 'microsoft_onedrive' && !driveId) return fail('BAD_INPUT', 'BAD_INPUT', 'file.driveId is required for OneDrive')\nif (exportMt && app != 'gdrive') return fail('BAD_INPUT', 'BAD_INPUT', 'exportMimeType is only for Google Drive files')\ndef EXPORTABLE = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',\n  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',\n  'text/plain', 'text/csv', 'text/html', 'application/rtf', 'application/vnd.oasis.opendocument.text']\nif (exportMt && !EXPORTABLE.contains(exportMt)) return fail('BAD_INPUT', 'BAD_INPUT', 'exportMimeType is not one Legal Brain exports to')\ndef mb = 50G\ntry { if (v('maxFileSizeInMB') != null && v('maxFileSizeInMB').toString().trim()) mb = (v('maxFileSizeInMB').toString() as BigDecimal) } catch (Exception e) { mb = 50G }\nif (mb <= 0) mb = 50G\nif (mb > 50) mb = 50G\ndef inner = app == 'gdrive' ? (exportMt ? '6b0d2c1a9e14ed1e16e3b130' : '6b0d2c199e14ed1e16e3b0e7') : (app == 'microsoft_onedrive' ? '6b0d2c1b9e14ed1e16e3b187' : '6b0d2c1c9077941300d89c41')\ndef nm = (f.name ?: '').toString()\ndef EXT = ['application/pdf': '.pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',\n  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation': '.pptx',\n  'text/plain': '.txt', 'text/csv': '.csv', 'text/html': '.html', 'application/rtf': '.rtf', 'application/vnd.oasis.opendocument.text': '.odt']\nif (exportMt && nm) {\n  def ext = EXT[exportMt]\n  def dot = nm.lastIndexOf('.')\n  def stem = (dot > 0 && ['.docx', '.xlsx', '.pptx', '.pdf'].contains(nm.substring(dot).toLowerCase())) ? nm.substring(0, dot) : nm\n  nm = stem + ext\n}\nreturn [ok: 'true', reason: '', errorCode: '', message: '', connectionId: connId, innerId: inner, fileId: f.id.toString(), fileName: nm,\n        driveId: driveId, mimeType: exportMt, maxBytes: (mb * 1024 * 1024).longValue().toString()]\n",
+      code: "def v = { k -> binding.hasVariable(k) ? binding.getVariable(k) : null }\ndef app = (v('appName') ?: '').toString().trim()\ndef fail = { reason, code, msg -> [ok: 'false', reason: reason, errorCode: code, message: msg] }\ndef me = (v('runCaller') ?: '').toString().trim()\nif ((v('isAnonymous') ?: '').toString().trim().toLowerCase() == 'true' || !me || me == '0' || me == '-1') return fail('NOT_ALLOWED', 'NOT_ALLOWED', 'Only a signed-in person can read a drive.')\nif (!['gdrive', 'microsoft_onedrive', 'dropbox'].contains(app)) return fail('BAD_INPUT', 'NOT_SUPPORTED', 'appName must be gdrive, microsoft_onedrive or dropbox')\n// the organization's one connection for this drive, named on the settings row (Harshal Kotti 2026-12-01, LB-1562); a connectionId the caller sends is ignored\ndef row = v('row')\ndef p = (row instanceof Map) ? (row.properties instanceof Map ? row.properties : row) : [:]\ndef KEY = [gdrive: 'googleDrive', microsoft_onedrive: 'oneDrive', dropbox: 'dropbox']\ndef org = (p[KEY[app]] instanceof Map) ? p[KEY[app]] : [:]\ndef connId = (org.connectionId ?: '').toString().trim()\nif (!(connId ==~ /^[A-Za-z0-9_-]{6,64}$/)) return fail('NOT_FOUND', 'CONNECTION_NOT_FOUND', 'Your organization has not connected this service yet')\ndef connName = ''\ndef f = v('file')\nif (!(f instanceof Map) || !f.id) return fail('BAD_INPUT', 'BAD_INPUT', 'file.id is required')\ndef exportMt = (f.exportMimeType ?: '').toString().trim()\ndef driveId = (f.driveId ?: '').toString().trim()\nif (app == 'microsoft_onedrive' && !driveId) return fail('BAD_INPUT', 'BAD_INPUT', 'file.driveId is required for OneDrive')\nif (exportMt && app != 'gdrive') return fail('BAD_INPUT', 'BAD_INPUT', 'exportMimeType is only for Google Drive files')\ndef EXPORTABLE = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',\n  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',\n  'text/plain', 'text/csv', 'text/html', 'application/rtf', 'application/vnd.oasis.opendocument.text']\nif (exportMt && !EXPORTABLE.contains(exportMt)) return fail('BAD_INPUT', 'BAD_INPUT', 'exportMimeType is not one Legal Brain exports to')\ndef mb = 50G\ntry { if (v('maxFileSizeInMB') != null && v('maxFileSizeInMB').toString().trim()) mb = (v('maxFileSizeInMB').toString() as BigDecimal) } catch (Exception e) { mb = 50G }\nif (mb <= 0) mb = 50G\nif (mb > 50) mb = 50G\ndef inner = app == 'gdrive' ? (exportMt ? '6b0d2c1a9e14ed1e16e3b130' : '6b0d2c199e14ed1e16e3b0e7') : (app == 'microsoft_onedrive' ? '6b0d2c1b9e14ed1e16e3b187' : '6b0d2c1c9077941300d89c41')\ndef nm = (f.name ?: '').toString()\ndef EXT = ['application/pdf': '.pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',\n  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation': '.pptx',\n  'text/plain': '.txt', 'text/csv': '.csv', 'text/html': '.html', 'application/rtf': '.rtf', 'application/vnd.oasis.opendocument.text': '.odt']\nif (exportMt && nm) {\n  def ext = EXT[exportMt]\n  def dot = nm.lastIndexOf('.')\n  def stem = (dot > 0 && ['.docx', '.xlsx', '.pptx', '.pdf'].contains(nm.substring(dot).toLowerCase())) ? nm.substring(0, dot) : nm\n  nm = stem + ext\n}\nreturn [ok: 'true', reason: '', errorCode: '', message: '', connectionId: connId, innerId: inner, fileId: f.id.toString(), fileName: nm,\n        driveId: driveId, mimeType: exportMt, maxBytes: (mb * 1024 * 1024).longValue().toString()]\n",
       compile_static: false,
       captureStdOutput: false,
       parameters: {
         appName: t.appName,
-        connectionId: t.connectionId,
+        connectionId: "",
         file: t.file,
         maxFileSizeInMB: t.maxFileSizeInMB,
-        conns: theCallerSOwn.connections.map((v) => v),
+        row: theSettingsRowThe.properties,
+        runCaller: RUN.userId,
+        isAnonymous: RUN.isAnonymousUser,
       },
     }, { disableLogging: false });
     // Condition
@@ -198,8 +208,8 @@ export default automation(
       eq(checkTheConnectionAnd.result.ok, "true"),
     )) {
       try {
-        // Download with the caller's connection
-        downloadWithTheCaller = op("callables", "callables_call_automation", {
+        // Download with the organization's connection
+        downloadWithTheOrganization = op("callables", "callables_call_automation", {
           automationId: checkTheConnectionAnd.result.innerId,
           distributeLoad: false,
           runtimeConnections: {
@@ -269,10 +279,10 @@ export default automation(
           compile_static: false,
           captureStdOutput: false,
           parameters: {
-            file: downloadWithTheCaller.file,
+            file: downloadWithTheOrganization.file,
             maxBytes: checkTheConnectionAnd.result.maxBytes,
-            innerError: downloadWithTheCaller.errorCode,
-            innerMessage: downloadWithTheCaller.message,
+            innerError: downloadWithTheOrganization.errorCode,
+            innerMessage: downloadWithTheOrganization.message,
             wantName: checkTheConnectionAnd.result.fileName,
           },
         }, { disableLogging: false });
@@ -282,7 +292,7 @@ export default automation(
         )) {
           // Storage path for the chat
           const storagePathForThe = op("utility_by_unifyapps", "utility_by_unifyapps_create_unifyapps_path_for_file", {
-            file: downloadWithTheCaller.file,
+            file: downloadWithTheOrganization.file,
           }, { disableLogging: false });
           // Callable
           return {
@@ -293,17 +303,17 @@ export default automation(
             file: {
               name: withinSize.result.name,
               link: storagePathForThe.path,
-              source: downloadWithTheCaller.file.source,
-              sourceType: downloadWithTheCaller.file.sourceType,
-              mimeType: downloadWithTheCaller.file.mimeType,
-              size: downloadWithTheCaller.file.size,
-              fileType: downloadWithTheCaller.file.fileType,
+              source: downloadWithTheOrganization.file.source,
+              sourceType: downloadWithTheOrganization.file.sourceType,
+              mimeType: downloadWithTheOrganization.file.mimeType,
+              size: downloadWithTheOrganization.file.size,
+              fileType: downloadWithTheOrganization.file.fileType,
             },
           };
         } else {
           // Remove the copy that is too large
           op("utility_by_unifyapps", "utility_by_unifyapps_delete_unifyapps_file", {
-            fileObject: downloadWithTheCaller.file,
+            fileObject: downloadWithTheOrganization.file,
             fileInputType: "fileObject",
           }, { onError: "CONTINUE", disableLogging: false });
           // Callable
@@ -351,7 +361,7 @@ export default automation(
           compile_static: false,
           captureStdOutput: false,
           parameters: {
-            err: downloadWithTheCaller,
+            err: downloadWithTheOrganization,
             op: "COPY",
           },
         }, { disableLogging: false });

@@ -47,6 +47,27 @@ run ids in `ledger-*.json`.
 
 ## Changes
 
+### 2026-12-01: Google Drive, OneDrive and Dropbox are organization connections (LB-1562)
+
+Why: Harshal Kotti decided on 2026-12-01 that the drives New Chat's + menu offers are listed in Settings › Connectors
+and are organization connections for now, as SharePoint is: pm:answers.md "all of this will be org level connections for now"
+(dec.2026-12-01.the-drives-are-the-organizations-connections).
+
+What changed on QA:
+- `legal_intake_settings` v36: three optional object fields, `googleDrive`, `oneDrive`, `dropbox`, each `{connectionId}`
+  (`objects/legal_intake_settings.json`). No value is set on QA's row, so all three read Not connected.
+- `LB | Organization connection status` 6afb0124… v7 (deployed): also answers `googleDrive`, `oneDrive`, `dropbox`, each
+  true only when the named connection exists and is active on the admin API; yes or no only. Logging off, as v4 had it
+  (`automations/organization-connection-status.ts`).
+- `LB | Cloud List Files` v2 and `LB | Cloud Copy File` v1 (deployed): the connection is the organization's, from the
+  settings row; `connectionId` from the caller is ignored; none named answers `NOT_FOUND CONNECTION_NOT_FOUND`
+  "Your organization has not connected this service yet"; an anonymous caller is refused `NOT_ALLOWED`.
+- `LB | Cloud Connections` is no longer called by the app (it still answers the caller's own connections); left unchanged.
+
+To connect one: an admin makes the drive connection on the platform (tenant Connections), then puts its id on the QA
+settings row (`legal_intake_settings`, key `default`) as `googleDrive.connectionId` / `oneDrive.connectionId` /
+`dropbox.connectionId`. The connected path of List and Copy was not run on QA for that reason.
+
 ### 2026-12-01: the prompt library is for every signed-in user (LB-1562)
 
 Why: Harshal Kotti decided on 2026-12-01 that the prompt library is not only for the legal side. The PM's words:
