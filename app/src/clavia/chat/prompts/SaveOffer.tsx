@@ -168,7 +168,6 @@ function OfferUnderMessage({
   return createPortal(
     <div className="pro" role="note">
       <button type="button" className="pro-keep" onClick={onAccept}>
-        <PIcon k="doc" />
         Keep this as a prompt
       </button>
       <button type="button" className="pro-x" aria-label="Dismiss" title="Dismiss" onClick={onDismiss}>

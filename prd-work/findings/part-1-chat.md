@@ -205,3 +205,14 @@ happen instead.
 - **gap** F-2026-12-01-376598 · chat-turn.draw-a-reply.r.every-reply-has-the-same-five-parts says every reply ends with 2 to 6 follow-ups, but a reply that ends in a question card carries none, and the book is silent on that kind of reply.
   - QA run 2026-12-01-0203 (commit 0b2f7dbb8, local on QA backend); case qa.flow.chat-ask.too-many-target-follow-up-count
   - Book should decide: does a question-card reply carry follow-ups?
+- **mismatch** F-2026-12-01-731402 · chat-thread.improve-an-ask's case rows k.call-fails, k.time and k.outside say n/a, "rule-based, nothing is called", but Improve Prompt now calls the model through the automation LB | Improve Prompt (backend/docs/features/chat-input/automations/improve-prompt.ts), with a 15 second limit (app/src/data/improvePrompt.ts) and two toasts the book never names: "Couldn't improve this right now. Try again." and "Clavia couldn't improve this one."
+  - Found by the chat input parity audit of 2026-12-01 (Atlas LB-1562), comparing the book, prototype/chat-input-v1 and the app.
+  - Book should decide: the failure and the cannot-improve cases, their words and the time limit; q.chat-composer-cost-in-numbers stays open.
+- **gap** F-2026-12-01-842157 · chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete gives two delete cards, your own prompt and a house prompt, but the library also holds a prompt someone shared with you and your own copy of a house prompt. Today the app picks the words by owner: a shared prompt shows the house words "It stays with everyone else", and your copy of a house prompt shows "goes for good" without saying whether the house prompt comes back.
+  - Found by the chat input parity audit of 2026-12-01 (Atlas LB-1562).
+  - Book should decide: what deleting each of these two does, and which words its card shows.
+- **gap** F-2026-12-01-913560 · No row says how an inline @ tag is sent. The app sends the label inside the words plus a mentions list of type, id and name for playbooks, templates and artifacts so the agent can read them; a review table pill goes as words only. chat-thread.ask.r.pills-are-flattened-into-the-text covers only the chips above the box.
+  - Found by the chat input parity audit of 2026-12-01 (Atlas LB-1562).
+  - Book should decide: whether the ids go with the message as today, and what a review table tag carries.
+- **stale** F-2026-12-01-264018 · feat.chat-composer.scope.the-offer-is-retired-for-good still says accepting or dismissing the save offer retires it for good, while chat-thread.use-the-prompt-library's offer rule retires it only on acceptance and brings it back three weeks after a dismissal, and the server keeps that comeback.
+  - Found by the chat input parity audit of 2026-12-01 (Atlas LB-1562); write-prd should bring the feature row in line with the rule.

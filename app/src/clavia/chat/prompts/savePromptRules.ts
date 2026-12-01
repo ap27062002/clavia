@@ -4,6 +4,7 @@
 // The prototype draws the button only once the box holds 20 characters or more, hides it again
 // when those words are already a prompt in the library, and never draws it on the docked bar.
 // The 20 is the prototype's own number. The PM never named one (prototype/chat-input-v1/README.md).
+import { searchParam } from '@/data/prompts'
 
 /** The fewest characters the box must hold, after trimming, before the button shows. */
 export const SAVE_AS_PROMPT_MIN_CHARS = 20
@@ -21,9 +22,22 @@ export function inLibrary(text: string, prompts: readonly { body: string }[]): b
   return !!t && prompts.some((p) => p.body.trim() === t)
 }
 
-/** Whether the bar draws the button now. */
-export function saveAsPromptShown(o: { text: string; docked: boolean; allowed: boolean; known: boolean }): boolean {
-  return o.allowed && !o.docked && !o.known && o.text.trim().length >= SAVE_AS_PROMPT_MIN_CHARS
+/** How long the box's words must rest before the library is searched for them. */
+export const SAVE_AS_PROMPT_SEARCH_MS = 300
+
+/**
+ * Whether the "already a prompt" check is still running: the library was not yet searched for the
+ * box's words as they are now (the same trimmed, 200-character search the server is sent), or that
+ * search has not answered. The whole library is searched, not its first page
+ * (chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words).
+ */
+export function libraryCheckPending(o: { text: string; searched: string; loading?: boolean; stale?: boolean }): boolean {
+  return searchParam(o.text) !== searchParam(o.searched) || !!o.loading || !!o.stale
+}
+
+/** Whether the bar draws the button now: never while the library check is pending. */
+export function saveAsPromptShown(o: { text: string; docked: boolean; allowed: boolean; known: boolean; pending: boolean }): boolean {
+  return o.allowed && !o.docked && !o.known && !o.pending && o.text.trim().length >= SAVE_AS_PROMPT_MIN_CHARS
 }
 
 /**

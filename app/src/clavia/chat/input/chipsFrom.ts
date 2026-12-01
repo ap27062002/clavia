@@ -60,14 +60,26 @@ export function skillChips(pills: readonly ChipSkill[]): ContextChip[] {
     })
 }
 
-/** The whole row: tools, then skills, then files in the order added, as the prototype appends. */
+/**
+ * The whole row, in the order the chips were added whatever their kind, as the prototype appends, so
+ * the last chip shown is the one Backspace takes off (r.every-attachment-is-the-same-chip).
+ * `addedAt` reads a chip's place by its key; without it, or for a key it does not know, the row is
+ * tools, then skills, then files, and the sort keeps that order among equals.
+ */
 export function chipsFrom(src: {
   tools?: Iterable<ComposerTool>
   skills?: readonly ChipSkill[]
   files?: readonly ChipFile[]
   notes?: FolderNotes
+  addedAt?: (key: string) => number | undefined
 }): ContextChip[] {
-  return [...toolChips(src.tools ?? []), ...skillChips(src.skills ?? []), ...fileChips(src.files ?? [], src.notes)]
+  const row = [...toolChips(src.tools ?? []), ...skillChips(src.skills ?? []), ...fileChips(src.files ?? [], src.notes)]
+  const at = src.addedAt
+  if (!at) return row
+  return row
+    .map((c, i) => ({ c, i, n: at(c.key) ?? 0 }))
+    .sort((a, b) => a.n - b.n || a.i - b.i)
+    .map((x) => x.c)
 }
 
 /** What a chip's key points back at, so one onRemove can take off a file, a tool or a skill. */

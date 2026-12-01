@@ -54,6 +54,7 @@
 .rpk-head.is-at, .rpk-row.is-at { box-shadow: inset 0 0 0 1px var(--cv-line-strong); }
 .rpk-row.is-on { background: var(--cv-tint); }
 .rpk-n { flex: 1; min-width: 0; font-size: var(--cv-font-size-lg); color: var(--cv-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpk-glyph { flex: none; width: 18px; height: 18px; }
 .rpk-meta { flex: none; max-width: 34%; font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* a tick for a whole group or a chosen row, a dash for a group only partly chosen */
@@ -74,13 +75,62 @@
 .rpk-more-failed { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 10px 4px; font-size: var(--cv-font-size-md); color: var(--cv-text-soft); }
 
 .rpk-foot { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--cv-line-soft); }
+.rpk-sum { flex: 1; min-width: 0; font-size: var(--cv-font-size-sm); color: var(--cv-text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- the chat input's look, as the Add context window (.srcp) wears it (chat-input.css,
+   source-picker.css; prototype/chat-input-v1 .cw, .cw-f, .cbtn). These pickers open only from the
+   composer, so the look is theirs everywhere. chat-input.css names the --ci-* greys on .srcp only,
+   so the same values are named here for these two windows. ---- */
+.pb-dlg.rpk, .pb-dlg.ckp {
+  --ci-ink: #191919;
+  --ci-ink-3: #676767;
+  --ci-ink-ph: #959595;
+  --ci-line: #e9e9e9;
+  --ci-primary: linear-gradient(180deg, #1d3628, #0d1f16);
+  --ci-ease: cubic-bezier(.22, 1, .36, 1);
+  --ci-font: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--ci-font); font-size: 14px; line-height: 21px;
+  color: var(--ci-ink);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 24px 60px -20px rgba(0, 0, 0, .35);
+}
+.pb-dlg.rpk :is(button, input), .pb-dlg.ckp :is(button, input) { font-family: var(--ci-font); }
+/* the prototype's repository window: 680 wide, 620 high at most (.cw.rp) */
+.pb-dlg.rpk { width: min(680px, calc(100vw - 32px)); height: min(620px, calc(100vh - 64px)); }
+.pb-dim:has(> .pb-dlg.rpk), .pb-dim:has(> .pb-dlg.ckp) { place-items: center; padding-top: 0; background: rgba(20, 22, 20, .28); }
+
+.pb-dlg:is(.rpk, .ckp) .rpk-q::placeholder { color: var(--ci-ink-ph); }
+.pb-dlg:is(.rpk, .ckp) .rpk-foot {
+  align-items: center; gap: 8px;
+  padding: 12px 18px 16px 22px;
+  border-top: .5px solid var(--ci-line);
+  background: #f8f8f7;
+}
+.pb-dlg:is(.rpk, .ckp) .rpk-sum, .pb-dlg.ckp .ckp-count { flex: 1; min-width: 0; margin: 0; font-size: 12.5px; color: var(--ci-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn {
+  height: 32px; padding: 0 14px; border: 0; border-radius: 9px;
+  font-size: 13px; font-weight: 400; line-height: 21px; color: var(--ci-ink);
+  background: #fff; box-shadow: inset 0 0 0 .5px #d4d4d4;
+  transition: background-color .2s var(--ci-ease), opacity .2s var(--ci-ease);
+}
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn:hover:not(:disabled) { background: #f7f7f7; }
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn--primary,
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn--primary:hover:not(:disabled) {
+  background: var(--ci-primary); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn--primary:disabled { opacity: .35; }
+.pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn:focus-visible { outline: 2px solid rgba(24, 24, 24, .32); outline-offset: 2px; }
 
 @media (max-width: 560px) {
   .rpk-meta { display: none; }
+}
+@media (max-width: 520px) {
+  .pb-dlg.rpk, .pb-dlg.ckp { height: calc(100vh - 32px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pb-dim:has(> .rpk), .pb-dlg.rpk { animation: none; }
   .pb-dim.is-closing:has(> .rpk) { transition: none; }
-  .rpk-tab { transition: none; }
+  .rpk-tab, .pb-dlg:is(.rpk, .ckp) .rpk-foot .pb-btn { transition: none; }
 }

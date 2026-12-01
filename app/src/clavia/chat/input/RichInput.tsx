@@ -39,6 +39,8 @@ export interface RichInputProps {
   ariaLabel?: string
   autoFocus?: boolean
   readOnly?: boolean
+  /** something is working on the box's words (Improve Prompt), told to screen readers */
+  busy?: boolean
   /** px; the box scrolls inside itself past this (default 168) */
   maxHeight?: number
   /** px (default 30: one 26px line and the 4px under it, dec.2026-11-29.new-chat-box-holds-one-line) */
@@ -46,7 +48,7 @@ export interface RichInputProps {
   className?: string
   /** called first; when it calls preventDefault the box does nothing more with the key */
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void
-  /** the caret after each input and click, for the @ scan */
+  /** the caret after each input, click and caret move, for the @ scan */
   onCaret?: (offset: Offset) => void
   onFocus?: (e: FocusEvent<HTMLDivElement>) => void
   onBlur?: (e: FocusEvent<HTMLDivElement>) => void
@@ -78,6 +80,7 @@ const RichInput = forwardRef<RichInputHandle, RichInputProps>(function RichInput
     ariaLabel,
     autoFocus,
     readOnly,
+    busy,
     maxHeight = 168,
     minHeight = 30,
     className,
@@ -217,7 +220,8 @@ const RichInput = forwardRef<RichInputHandle, RichInputProps>(function RichInput
     grow()
   }, [value, icon, grow])
 
-  // keep the selection a textarea would remember while the box has no focus
+  // keep the selection a textarea would remember while the box has no focus; a caret moved by a
+  // click or an arrow key is told too, so an open @ menu follows it
   useEffect(() => {
     const el = elRef.current
     if (!el) return
@@ -225,7 +229,9 @@ const RichInput = forwardRef<RichInputHandle, RichInputProps>(function RichInput
     const onSel = () => {
       if (doc.activeElement !== el) return
       const s = selectionOffsets(el)
-      if (s) savedSel.current = s
+      if (!s) return
+      savedSel.current = s
+      if (s[0] === s[1] && !composing.current) props.current.onCaret?.(s[0])
     }
     doc.addEventListener('selectionchange', onSel)
     return () => doc.removeEventListener('selectionchange', onSel)
@@ -359,6 +365,7 @@ const RichInput = forwardRef<RichInputHandle, RichInputProps>(function RichInput
       aria-label={ariaLabel}
       aria-placeholder={placeholder}
       aria-readonly={readOnly || undefined}
+      aria-busy={busy || undefined}
       data-ph={placeholder}
       contentEditable={!readOnly}
       suppressContentEditableWarning

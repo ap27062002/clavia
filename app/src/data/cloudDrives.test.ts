@@ -94,9 +94,18 @@ describe('cloudRowState', () => {
 describe('CLOUD_TEXT', () => {
   it('names the count on the confirm and in the foot', () => {
     expect(CLOUD_TEXT.confirm(0)).toBe('Add to chat')
+    expect(CLOUD_TEXT.confirm(1)).toBe('Add to chat')
     expect(CLOUD_TEXT.confirm(3)).toBe('Add 3 to chat')
     expect(CLOUD_TEXT.count(1, false)).toBe('1 item')
     expect(CLOUD_TEXT.count(30, true)).toBe('30+ items')
+  })
+  it('the foot says what is picked once anything is, else how many items, never both', () => {
+    expect(CLOUD_TEXT.foot(0, 6, false)).toBe('6 items')
+    expect(CLOUD_TEXT.foot(0, 30, true)).toBe('30+ items')
+    expect(CLOUD_TEXT.foot(2, 6, false)).toBe('2 selected')
+  })
+  it('the add toast says the files were attached', () => {
+    expect(CLOUD_TEXT.added(3)).toBe('3 files attached')
   })
 })
 

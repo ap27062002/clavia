@@ -77,13 +77,29 @@ describe('skillChips', () => {
 })
 
 describe('chipsFrom', () => {
-  it('tools, then skills, then files in the order added', () => {
+  it('with no places told: tools, then skills, then files in the order added', () => {
     const keys = chipsFrom({
       files: [file('u1', 'a.pdf'), file('u2', 'b.pdf')],
       skills: [{ label: '/Review', skillId: 's1' }],
       tools: ['deepResearch', 'webSearch'],
     }).map((c) => c.key)
     expect(keys).toEqual(['tool:deep', 'tool:web', 'skill:s1', 'u1', 'u2'])
+  })
+
+  it('in the order added, whatever the kind, when told each place', () => {
+    const at: Record<string, number> = { u1: 1, 'tool:web': 2, 'skill:s1': 3, u2: 4 }
+    const keys = chipsFrom({
+      files: [file('u1', 'a.pdf'), file('u2', 'b.pdf')],
+      skills: [{ label: '/Review', skillId: 's1' }],
+      tools: ['webSearch'],
+      addedAt: (k) => at[k],
+    }).map((c) => c.key)
+    expect(keys).toEqual(['u1', 'tool:web', 'skill:s1', 'u2'])
+  })
+
+  it('a chip with no place known keeps the kind order among equals', () => {
+    const keys = chipsFrom({ files: [file('u1', 'a.pdf')], tools: ['deepResearch'], addedAt: () => undefined }).map((c) => c.key)
+    expect(keys).toEqual(['tool:deep', 'u1'])
   })
 
   it('nothing in, no chips', () => {

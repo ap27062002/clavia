@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
 import { RingNote, RingWords } from '@/clavia/shared/Ring'
 import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
+import { fileGlyph } from '@/data/composerAttachments'
 import { looksLikeLink, useRepositoryGroups, useRepositoryLink, type GroupsRead } from '@/data/repositoryPicker'
 import {
   PICKER_TEXT,
@@ -29,6 +30,7 @@ import {
   type Selection,
   type Toggled,
 } from './repositoryPickerModel'
+import { sourceSummary } from './tagSources'
 import './repository-picker.css'
 
 const TABS: PickerTab[] = ['all', 'counterparty', 'type']
@@ -238,6 +240,7 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
               onClick={() => pick(item)}
             >
               <Box state={on ? 'all' : 'none'} />
+              <img className="rpk-glyph" src={fileGlyph(item.row.name)} alt="" />
               <span className="rpk-n">{item.row.name}</span>
               {meta && <span className="rpk-meta">{meta}</span>}
             </div>
@@ -304,6 +307,10 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
           </div>
           <div className="rpk-body">{body()}</div>
           <footer className="rpk-foot">
+            {/* "n selected" on the left, as the Add context window says it */}
+            <span className="rpk-sum" aria-live="polite">
+              {sourceSummary(count)}
+            </span>
             <button type="button" className="pb-btn" onClick={close}>
               {PICKER_TEXT.cancel}
             </button>

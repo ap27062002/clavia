@@ -67,7 +67,7 @@ import SaveAsPrompt from '@/clavia/chat/prompts/SaveAsPrompt'
 import ContextChips from '@/clavia/chat/input/ContextChips'
 import { chipTarget, chipsFrom } from '@/clavia/chat/input/chipsFrom'
 import { atTrigger, editPlain, fromPlain, mentionsOf, plainText, replaceRange, slashTrigger } from '@/clavia/chat/input/richDoc'
-import { atShutsOnNoMatch, atStaysShut, menuLoading, type AtShut } from '@/clavia/chat/input/atMenu'
+import { atShutsOnNoMatch, atStaysShut, menuLoading, tokStillAt, type AtShut } from '@/clavia/chat/input/atMenu'
 import { fromImproveText, toImproveInput } from '@/clavia/chat/input/improveWire'
 import { textareaBox, type TextBox } from '@/clavia/chat/input/textBox'
 import type { Doc, Mention } from '@/clavia/chat/input/types'
@@ -224,6 +224,8 @@ type Cascade = 'skills' | 'agents' | 'projects'
 
 /** A rewrite cross-fades in over this long (r.improve-prompt-is-never-dead-and-says-why). */
 const IMPROVE_LAND_MS = 600
+/** px: the least height an @ or / menu pinned near the window's foot keeps, its search line, a few rows and View all */
+const TOK_MENU_MIN = 180
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
@@ -333,6 +335,12 @@ export default function Composer({
   // the text (prototype/chat-input-v1, LB-1562). Both are a TextBox in plain-text offsets
   const box = useRef<TextBox | null>(null)
   const rich = useRef<RichInputHandle>(null)
+  // the doc and the open menu as of now, for the copilot box's caret moves, which can land before
+  // the next render
+  const docNow = useRef(doc)
+  docNow.current = doc
+  const tokNow = useRef(tok)
+  tokNow.current = tok
   // where the @ was when its menu's View all opened the sources window: the picks go there
   const pickAt = useRef<number | null>(null)
   // the @ the menu closed on for matching nothing after a space, and the words the last @ read was
@@ -370,14 +378,15 @@ export default function Composer({
   const addMany = (list: FileList | File[]) => {
     // the count is what was taken, not what was handed in: a refused file has its own toast
     const n = files.addFiles(list)
-    if (n > 1) toast(`${n} files added`)
+    if (n > 1) toast(`${n} files attached`)
   }
   // a Repository pick is copied into chat storage on the server, then lands as the same chips
   // (chat-thread.attach-context.r.every-attachment-is-the-same-chip)
   const { fetchingRepo, addFromRepository } = useRepositoryToChat(files.addUploaded, () => box.current?.focus())
   // the @ menu's people and resources, read only once it opens, searched by what follows the @
   // (chat-thread.tag-in-an-ask); the Source picker makes its own reads
-  const tagReads = useTagSources(caseId, tok?.kind === 'tag', tok?.kind === 'tag' ? tok.q : '')
+  // where an agent answers the menu lists no people, so they are neither read nor reported there
+  const tagReads = useTagSources(caseId, tok?.kind === 'tag', tok?.kind === 'tag' ? tok.q : '', !cp)
   // dictation, as the enterprise chat's: what is heard lands at the caret as a grey, italic
   // draft until the recording ends; typing keeps it recording; ✕ or Esc drops the words since
   // the last keystroke, ✓ or Enter keeps them and sends nothing (data/dictationTake.ts)
@@ -570,6 +579,19 @@ export default function Composer({
     const room = lineTop - 12
     if (h > room) m.style.maxHeight = `${room}px`
     return lineTop - Math.min(h, room)
+  }
+  // the @ and / menus open at the caret, downward. Where there is too little room under the caret
+  // (the docked box at the window's foot) the menu is pinned inside the window and scrolls inside
+  // itself; it gives up at most the room it needs to stay usable, never standing above the caret at
+  // its full height (dec.2026-11-29.a-docked-menu-sits-just-above-its-line,
+  // proof.tag-at-the-cursor-lists-no-people-no-web-and-leaves-agents-out step 2)
+  const placeAtCaret = (m: HTMLElement, want: number) => {
+    m.style.maxHeight = ''
+    const h = m.offsetHeight
+    const top = Math.max(12, Math.min(want, innerHeight - 12 - Math.min(h, TOK_MENU_MIN)))
+    const room = innerHeight - 12 - top
+    if (h > room) m.style.maxHeight = `${room}px`
+    return top
   }
   useLayoutEffect(() => {
     const m = menuEl.current
@@ -848,6 +870,9 @@ export default function Composer({
   const tokChoose = (item: TokItem) => {
     if (!tok || !box.current || (tok.kind === 'tag' && tagWait.busy)) return
     const caret = box.current.selectionStart
+    // a caret moved off the menu's @ since it was read: the pick would take the words in between,
+    // so the menu just closes (r.a-tag-is-made-at-the-cursor-and-leaves-agents-out)
+    if (!tokStillAt(doc, caret, tok)) return setTok(null)
     // what was typed from the @ or / to the caret goes; a pill before it stays the item it is
     const rest = replaceRange(doc, tok.from, caret, [])
     setTok(null)
@@ -881,7 +906,7 @@ export default function Composer({
     if (!p) return setTokAt(null)
     const root = b.el.offsetParent?.getBoundingClientRect() ?? { top: 0, left: 0, width: innerWidth }
     const want = p.top + p.height + 4
-    const top = placeDown(m, want)
+    const top = placeAtCaret(m, want)
     const left = Math.max(8, Math.min(p.left - root.left - 8, root.width - m.offsetWidth - 8))
     setTokAt({ top: Math.round(top - root.top), left: Math.round(left), maxHeight: m.style.maxHeight ? parseFloat(m.style.maxHeight) : undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -938,7 +963,7 @@ export default function Composer({
     right: ReactNode,
     { key, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { key?: string; 'data-casc'?: string },
   ) => (
-    <button key={key} type="button" {...props}>
+    <button key={key} type="button" role="menuitem" {...props}>
       <Ic k={icon} />
       <span className="lbl">
         <span className="nmm">{label}</span>
@@ -1123,9 +1148,20 @@ export default function Composer({
       take.current = t.take
       setDraft(t.draft)
     }
-    if (d) setDoc(d)
-    else setText(value)
+    if (d) {
+      docNow.current = d
+      setDoc(d)
+    } else setText(value)
     scan(value, caret, d)
+  }
+  // a caret moved by a click or an arrow while a menu is open reads the @ or / there again, so the
+  // menu follows it, or closes where there is none
+  const onRichCaret = (caret: number) => {
+    const t = tokNow.current
+    const d = docNow.current
+    // a caret still at the end of the menu's words keeps the row the arrows marked
+    if (!t || tokStillAt(d, caret, t)) return
+    scan(plainText(d), caret, d)
   }
   const textareaRef = useCallback((el: HTMLTextAreaElement | null) => {
     box.current = el ? textareaBox(el, caretPoint) : null
@@ -1137,11 +1173,24 @@ export default function Composer({
 
   return (
     <div className={`ask${mini ? ' ask-mini' : ''}${cp && !mini ? ' ci' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
-      {/* where an agent answers, the prototype's one row of chips: tools, skills, then files
-          (input/ContextChips.tsx); tags are pills inside the text */}
+      {/* where an agent answers, the prototype's one row of chips, tools, skills and files in the
+          order added, so the last one is what Backspace takes off (input/ContextChips.tsx); tags are
+          pills inside the text */}
       {cp && (
         <ContextChips
-          chips={chipsFrom({ tools: [...tools].filter((k) => offered.includes(k)), skills: sorted.filter((p) => p.skillId), files: files.files, notes: files.notes })}
+          chips={chipsFrom({
+            tools: [...tools].filter((k) => offered.includes(k)),
+            skills: sorted.filter((p) => p.skillId),
+            files: files.files,
+            notes: files.notes,
+            addedAt: (key) => {
+              const t = chipTarget(key)
+              if (t.kind === 'tool') return toolAt.current.get(t.tool)
+              if (t.kind === 'skill') return sorted.find((p) => p.skillId === t.skillId)?.seq
+              // a file is numbered by the effect after it lands, so one not numbered yet is the newest
+              return fileAt.current.get(t.id) ?? Number.MAX_SAFE_INTEGER
+            },
+          })}
           onRemove={removeChip}
         />
       )}
@@ -1189,11 +1238,13 @@ export default function Composer({
           className={[drafted ? 'dict-drafting' : '', landed ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
           placeholder={dictation.listening ? 'Listening...' : (hinted?.hint ?? placeholder)}
           readOnly={improving}
+          busy={improving}
           minHeight={mini ? 26 : richFloor(rows ?? 1)}
           onChange={(d) => {
             const v = plainText(d)
             onBoxText(v, rich.current?.caret() ?? v.length, d)
           }}
+          onCaret={onRichCaret}
           onBlur={() => setTimeout(() => setTok(null), 120)}
           onKeyDown={onBoxKey}
         />
@@ -1232,6 +1283,8 @@ export default function Composer({
             aria-label={cp ? 'Add files' : 'Add'}
             title={cp ? undefined : 'Add'}
             data-tip={cp && !plusOpen ? 'Add files' : undefined}
+            aria-haspopup="menu"
+            aria-expanded={plusOpen}
             disabled={cp && (files.isUploading || fetchingRepo > 0)}
             onClick={(e) => {
               e.stopPropagation()
@@ -1259,6 +1312,7 @@ export default function Composer({
                 onChange={(e) => {
                   if (e.target.files?.length) addMany(e.target.files)
                   e.target.value = ''
+                  box.current?.focus()
                 }}
               />
               <input
@@ -1273,6 +1327,7 @@ export default function Composer({
                 onChange={(e) => {
                   if (e.target.files?.length) void files.addFolder(e.target.files)
                   e.target.value = ''
+                  box.current?.focus()
                 }}
               />
             </>
@@ -1298,7 +1353,7 @@ export default function Composer({
             />
           )}
           {cp && repoOpen && <RepositoryPicker maximumCount={files.slotsLeft} onConfirm={(ids) => void addFromRepository(ids)} onClose={() => setRepoOpen(false)} />}
-          <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()} onKeyDown={walkMenu}>
+          <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} role="menu" ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()} onKeyDown={walkMenu}>
             {cp ? (
               <>
                 {row('uploadFiles', 'Upload files', null, {
@@ -1321,7 +1376,9 @@ export default function Composer({
                   row(TOOL_MENU_ICON[k], TOOL_LABEL[k].menu, <Tick />, {
                     key: k,
                     className: tools.has(k) ? 'on' : '',
-                    'aria-pressed': tools.has(k),
+                    // a tool is switched on or off from the menu: a checkable menu row
+                    role: 'menuitemcheckbox',
+                    'aria-checked': tools.has(k),
                     onClick: () => {
                       setPlusOpen(false)
                       setTools((now) => {
@@ -1340,6 +1397,7 @@ export default function Composer({
                 {/* the organization's SharePoint (dec.2026-11-16.connector-levels): Connect SharePoint opens Settings › Connectors */}
                 <button
                   type="button"
+                  role="menuitem"
                   disabled={sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
                   onClick={() => {
                     setPlusOpen(false)
@@ -1445,7 +1503,7 @@ export default function Composer({
         {/* tools sit in the chip row above the text (ContextChips); the span keeps Send at the right */}
         <span className="srcchips" />
         {generating && onStop ? (
-          <button className="send send-stop" type="button" aria-label="Stop" title="Stop" onClick={onStop}>
+          <button className="send send-stop" type="button" aria-label="Stop" title={cp ? undefined : 'Stop'} data-tip={cp ? 'Stop' : undefined} onClick={onStop}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <rect x="4.5" y="4.5" width="7" height="7" rx="1.5" fill="currentColor" />
             </svg>
@@ -1480,7 +1538,7 @@ export default function Composer({
           )}
           {/* Send always stands at the far right, greyed while there is nothing to send, so nothing
               moves as the person types (r.the-bar-keeps-its-order-and-send-never-moves) */}
-          <button className="send" type="button" aria-label="Send" title="Send" disabled={!canSend || dictation.listening || improving || fetchingRepo > 0 || (cp && !!files.held)} onClick={submit}>
+          <button className="send" type="button" aria-label="Send" title={cp ? undefined : 'Send'} data-tip={cp ? 'Send' : undefined} disabled={!canSend || dictation.listening || improving || fetchingRepo > 0 || (cp && !!files.held)} onClick={submit}>
             {cp ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 19V5M6 11l6-6 6 6" />
@@ -1567,7 +1625,8 @@ export default function Composer({
             <div className="foot">
               <button
                 type="button"
-                className={`va${i === tok.act ? ' act' : ''}`}
+                // alone, View all is not the pick: Enter sends there, so it is not drawn as marked
+                className={`va${i === tok.act && tokList.length > 1 ? ' act' : ''}`}
                 onMouseMove={() => tok.act !== i && setTok({ ...tok, act: i })}
                 onMouseDown={(e) => {
                   e.preventDefault()

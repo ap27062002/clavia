@@ -187,7 +187,8 @@ export default function CopilotDock({
         // the opening's box is the reference's Home box (LB-495): the full box, + on the left,
         // the model picker and a send arrow that stays on the right
         keepSend={opening}
-        ariaLabel="Write a message"
+        // the opening's box is named as the prototype's ("Ask anything"); a conversation's says Write a message
+        ariaLabel={opening ? 'Ask anything' : 'Write a message'}
         placeholder={dockPlaceholder({ home, opening, placeholder })}
         copilot={{ agentId: CLAVIA_AGENT_ID }}
         // the saved chat's people head the @ menu (chat-thread.tag-in-an-ask)

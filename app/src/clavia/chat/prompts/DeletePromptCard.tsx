@@ -16,6 +16,7 @@ export default function DeletePromptCard({ prompt, returnTo, onClose }: { prompt
   const [busy, setBusy] = useState(false)
   const fired = useRef(false)
   const card = useRef<HTMLDivElement>(null)
+  const del = useRef<HTMLButtonElement>(null)
   // Tab goes between Cancel and Delete only, and the focus goes back to the row's delete (LB-1331, LB-1640)
   useFocusTrap(card)
 
@@ -42,9 +43,10 @@ export default function DeletePromptCard({ prompt, returnTo, onClose }: { prompt
       {(close) => (
         <div
           ref={card}
-          // Return (and Space on a focused button) confirms nothing on this card
+          // Return does nothing anywhere on this card, and Space presses nothing on Delete; Space on
+          // Cancel still presses it (feat.chat-composer.scope.delete-takes-no-key)
           onKeyDownCapture={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
+            if (e.key === 'Enter' || (e.key === ' ' && e.target === del.current)) {
               e.preventDefault()
               e.stopPropagation()
             }
@@ -56,7 +58,7 @@ export default function DeletePromptCard({ prompt, returnTo, onClose }: { prompt
             <button className="prw-cbtn" type="button" autoFocus disabled={busy} onClick={close}>
               Cancel
             </button>
-            <button className="prw-cbtn red" type="button" disabled={busy} onClick={() => void take()}>
+            <button ref={del} className="prw-cbtn red" type="button" disabled={busy} onClick={() => void take()}>
               {words.action}
             </button>
           </div>

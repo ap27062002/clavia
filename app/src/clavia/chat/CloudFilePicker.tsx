@@ -9,6 +9,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import { toast } from 'sonner'
 import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
 import Ring, { RingNote } from '@/clavia/shared/Ring'
+import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
 import { fileGlyph } from '@/data/composerAttachments'
 import {
   CLOUD_NAME,
@@ -52,6 +53,7 @@ export function CloudMenuRows({
         <button
           key={app}
           type="button"
+          role="menuitem"
           disabled={state === 'loading' || state === 'unavailable' || (state === 'add' && full)}
           title={state === 'unavailable' ? reason : undefined}
           onClick={() => onPick(app, state)}
@@ -119,7 +121,10 @@ export default function CloudFilePicker({ app, account: named, connectionId, max
   const [activeId, setActiveId] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const innerRef = useRef<HTMLDivElement>(null)
   const listId = useId()
+  // Tab stays in the window, and the focus goes back to what opened it (LB-1331)
+  useFocusTrap(innerRef)
   const optionId = (id: string) => `${listId}-${id.replace(/[^\w-]/g, '_')}`
   // only the newest read may land: a folder opened or a search typed meanwhile wins
   const ask = useRef(0)
@@ -287,7 +292,7 @@ export default function CloudFilePicker({ app, account: named, connectionId, max
   return (
     <ClaviaDialog label={name} className={`ckp ckp--${app}`} onClose={onClose} onEscape={onEscape}>
       {(close) => (
-        <div className="ckp-inner" onKeyDown={onKeyDown}>
+        <div ref={innerRef} className="ckp-inner" onKeyDown={onKeyDown}>
           <header className="ckp-head">
             <CloudMark app={app} className="ckp-mark" />
             <div className="ckp-who">
@@ -358,8 +363,7 @@ export default function CloudFilePicker({ app, account: named, connectionId, max
           </div>
           <footer className="rpk-foot ckp-foot">
             <span className="ckp-count" aria-live="polite">
-              {!read.loading && !read.error ? CLOUD_TEXT.count(rows.length, read.hasMore) : ''}
-              {count ? ` · ${CLOUD_TEXT.picked(count)}` : ''}
+              {count || (!read.loading && !read.error) ? CLOUD_TEXT.foot(count, rows.length, read.hasMore) : ''}
             </span>
             <button type="button" className="pb-btn" onClick={close}>
               {CLOUD_TEXT.cancel}

@@ -52,13 +52,13 @@
 .prl-row.act { background: #f0f0f0; }
 .prl-mark { flex: none; width: 18px; height: 18px; }
 .prl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: #191919; }
-.prl-row.act .prl-name, .prl-row:hover .prl-name { padding-right: 84px; }
-.prl-row:has(.prl-act.is-on) .prl-name { padding-right: 30px; }
-.prl-row.act:has(.prl-act.is-on) .prl-name, .prl-row:hover:has(.prl-act.is-on) .prl-name { padding-right: 84px; }
-/* edit, delete and pin sit at the row's right on hover; a pinned row keeps its pin showing */
+.prl-row:hover .prl-name, .prl-row:focus-within .prl-name { padding-right: 84px; }
+/* edit, delete and pin appear at the row's right only on hover or keyboard focus inside it, never on
+   the keyboard-active row alone; pinned rows are told apart by sitting above the divider
+   (chat-thread.use-the-prompt-library.r.using-a-prompt-selects-its-first-placeholder) */
 .prl-acts { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: inline-flex; gap: 2px; visibility: hidden; }
-.prl-row.act .prl-acts, .prl-row:hover .prl-acts, .prl-row:focus-within .prl-acts { visibility: visible; }
-.prl-acts .prl-act.is-on { visibility: visible; color: #474747; }
+.prl-row:hover .prl-acts, .prl-row:focus-within .prl-acts { visibility: visible; }
+.prl-act.is-on { color: #474747; }
 .prl-act.is-on svg path:last-child { fill: currentColor; }
 .prl-act {
   appearance: none; border: 0; background: none; cursor: pointer;

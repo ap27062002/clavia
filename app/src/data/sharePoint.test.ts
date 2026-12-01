@@ -62,6 +62,10 @@ describe('the menu row, on the organization\'s connection (dec.2026-11-16.connec
     expect(SHAREPOINT_ROW_TEXT.unavailable).toBe('SharePoint isn’t available')
     expect(SHAREPOINT_ROW_TEXT.connect).toBe('Connect SharePoint')
   })
+  it('the Add menu row reads SharePoint, as Google Drive, OneDrive and Dropbox read their names', () => {
+    expect(SHAREPOINT_ROW_TEXT.add).toBe('SharePoint')
+    expect(SHAREPOINT_ROW_TEXT.loading).toBe('SharePoint')
+  })
 })
 
 describe('the picker', () => {

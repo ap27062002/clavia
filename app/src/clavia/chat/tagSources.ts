@@ -312,10 +312,11 @@ export function useSourceSearch({
 /**
  * What the @ menu lists: the people in this thread, and two of each resource kind matching what
  * was typed after the @. `enabled` false reads nothing, so the box reads only once @ is typed or
- * Tag is pressed. `problems` are the reasons a list could not be read.
+ * Tag is pressed. `problems` are the reasons a list could not be read. `people` false is a menu
+ * that lists no people (where an agent answers), so they are neither read nor reported.
  */
-export function useTagSources(caseId: string | undefined, enabled = true, query = '') {
-  const who = useTagPeople(caseId, enabled)
+export function useTagSources(caseId: string | undefined, enabled = true, query = '', people = true) {
+  const who = useTagPeople(caseId, enabled && people)
   const found = useSourceSearch({ enabled, query, perKind: MENU_PER_KIND, chatId: caseId, settleMs: SEARCH_SETTLE_MS })
   const problems = useMemo(
     () => [...(who.problem ? [who.problem] : []), ...problemLines(found.failed, found.error)],

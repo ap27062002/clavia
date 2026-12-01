@@ -45,13 +45,15 @@ export const CLOUD_TEXT = {
   tryAgain: 'Try again',
   loadMore: 'Load more',
   cancel: 'Cancel',
-  confirm: (n: number) => (n ? `Add ${n} to chat` : 'Add to chat'),
+  confirm: (n: number) => (n > 1 ? `Add ${n} to chat` : 'Add to chat'),
   count: (n: number, more: boolean) => `${n}${more ? '+' : ''} ${n === 1 && !more ? 'item' : 'items'}`,
   picked: (n: number) => `${n} selected`,
+  /** the foot's one line, as the prototype's: what is picked once anything is, else the count */
+  foot: (picked: number, items: number, more: boolean) => (picked ? `${picked} selected` : `${items}${more ? '+' : ''} ${items === 1 && !more ? 'item' : 'items'}`),
   tooMany: (n: number) => `You can add ${n} more ${n === 1 ? 'file' : 'files'} to this message.`,
   folder: 'Folder',
   adding: (n: number) => `Adding ${n} ${n === 1 ? 'file' : 'files'}…`,
-  added: (n: number) => `${n} files added`,
+  added: (n: number) => `${n} files attached`,
 } as const
 
 // ─── answers ──────────────────────────────────────────────────────────────

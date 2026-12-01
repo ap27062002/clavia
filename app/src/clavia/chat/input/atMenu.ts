@@ -6,6 +6,9 @@
 // two spaces in a row end it (richDoc's atTrigger), and so does a query with a space in it that the
 // search answered with nothing, so a sentence typed after a stray @ does not keep the menu up.
 
+import { atTrigger, slashTrigger } from './richDoc'
+import type { Doc } from './types'
+
 /** The words after one @ that the menu closed on for matching nothing. */
 export interface AtShut {
   from: number
@@ -32,4 +35,15 @@ export function atShutsOnNoMatch(s: { q: string; readFor: string | null; loading
 /** The @ at `from` stays shut while what follows it still starts with the words it shut on. */
 export function atStaysShut(shut: AtShut | null, from: number, q: string): boolean {
   return !!shut && shut.from === from && q.startsWith(shut.q)
+}
+
+/**
+ * Is the open menu's @ or /, with the words it lists for, still the one before the caret? A caret
+ * moved away (a click, an arrow) leaves it stale, and a pick then replaces only "the @ text"
+ * (chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out): never the words
+ * between that @ and the new caret.
+ */
+export function tokStillAt(doc: Doc, caret: number, tok: { kind: 'tag' | 'skill'; from: number; q: string }): boolean {
+  const t = tok.kind === 'tag' ? atTrigger(doc, caret) : slashTrigger(doc, caret)
+  return !!t && t.from === tok.from && t.query === tok.q
 }

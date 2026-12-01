@@ -106,7 +106,13 @@
   transition: opacity .16s var(--ci-ease), transform .2s var(--ci-ease);
 }
 .askbar [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .35s; }
+/* the keyboard shows the same tip as the mouse, at once */
+.askbar [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 .askbar .on[data-tip]::after { opacity: 0; }
+/* no fade or lift where the person asked for less motion (feat.chat-composer.scope.reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  .askbar [data-tip]::after { transition: none; }
+}
 
 /* ---- the Add menu ---- */
 .plusmenu.cpa-menu {
@@ -148,7 +154,8 @@
 }
 .tokmenu.atmenu .tagq svg { color: var(--ci-ink-3); }
 .tokmenu.atmenu .tagq .ph { color: var(--ci-ink-ph); }
-.tokmenu.atmenu .toklist { height: 300px; max-height: none; flex: none; padding: 4px 6px 6px; overscroll-behavior: contain; scrollbar-width: auto; }
+/* the list gives way first when the menu is pinned short, so View all in the foot stays wholly in sight */
+.tokmenu.atmenu .toklist { height: 300px; max-height: none; flex: 0 1 auto; min-height: 0; padding: 4px 6px 6px; overscroll-behavior: contain; scrollbar-width: auto; }
 .tokmenu.atmenu .hd {
   position: sticky; top: -4px; z-index: 1;
   margin: 0 -6px; padding: 10px 16px 4px;

@@ -6,13 +6,15 @@
 // and the caret in the body. The window has the sharing screens: Only me, Restricted, Everyone.
 // One Save writes the words, the scope and the people together (LB | Prompt Save).
 //
-// The book does not have this control yet (feature-chat-composer q.chat-composer-bar-labels): Composer
-// should draw it only once a slice puts it in the book.
+// Book: feat.chat-composer.scope.save-offer and
+// chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words. The
+// "already a prompt" check searches the whole library for the box's words, and the button stays
+// hidden until that search answers.
 import { useEffect, useRef, useState } from 'react'
-import { usePromptList, type Prompt } from '@/data/prompts'
+import { searchParam, usePromptList, type Prompt } from '@/data/prompts'
 import PromptEditor from './PromptEditor'
 import { usePromptAccess } from './usePromptAccess'
-import { SAVE_AS_PROMPT_LABEL, SAVE_AS_PROMPT_MIN_CHARS, TIP_DELAY_MS, TIP_SHOW_MS, inLibrary, saveAsPromptShown, tipStep } from './savePromptRules'
+import { SAVE_AS_PROMPT_LABEL, SAVE_AS_PROMPT_MIN_CHARS, SAVE_AS_PROMPT_SEARCH_MS, TIP_DELAY_MS, TIP_SHOW_MS, inLibrary, libraryCheckPending, saveAsPromptShown, tipStep } from './savePromptRules'
 import './prompts.css'
 
 export default function SaveAsPrompt({
@@ -31,15 +33,22 @@ export default function SaveAsPrompt({
   onSaved?: (p: Prompt | null) => void
 }) {
   const { allowed } = usePromptAccess()
-  const long = text.trim().length >= SAVE_AS_PROMPT_MIN_CHARS
-  // the library's first page (the same one Prompts opens with), read once the words are long enough
-  const lib = usePromptList('', allowed && long && !docked)
+  // the library searched for the box's words once they rest; the server matches name or body, so a
+  // prompt whose body is these words is always in the answer, wherever it sits in the library
+  const words = searchParam(text)
+  const [searched, setSearched] = useState(words)
+  useEffect(() => {
+    const t = window.setTimeout(() => setSearched(words), SAVE_AS_PROMPT_SEARCH_MS)
+    return () => clearTimeout(t)
+  }, [words])
+  const lib = usePromptList(searched, allowed && !docked && searched.length >= SAVE_AS_PROMPT_MIN_CHARS)
+  const pending = libraryCheckPending({ text, searched, loading: lib.loading, stale: lib.stale })
   const [savedBody, setSavedBody] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const [tip, setTip] = useState(false)
   const btn = useRef<HTMLButtonElement>(null)
   const known = inLibrary(text, [...lib.pinned, ...lib.rest, ...(savedBody ? [{ body: savedBody }] : [])])
-  const on = saveAsPromptShown({ text, docked, allowed, known })
+  const on = saveAsPromptShown({ text, docked, allowed, known, pending })
 
   // the tooltip shows by itself once, when the button first appears
   const flash = useRef({ flashed: false, was: false })

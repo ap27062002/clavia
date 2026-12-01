@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { SAVE_AS_PROMPT_LABEL, SAVE_AS_PROMPT_MIN_CHARS, inLibrary, saveAsPromptShown, tipStep } from './savePromptRules'
+import { SAVE_AS_PROMPT_LABEL, SAVE_AS_PROMPT_MIN_CHARS, inLibrary, libraryCheckPending, saveAsPromptShown, tipStep } from './savePromptRules'
 
 // proto:chat-input-v1/chat-input.html "const on=v.length>=SVMIN&&!PR.some(p=>p.b===v)"
 const LONG = 'Review the attached NDA for us'
 const show = (o: Partial<Parameters<typeof saveAsPromptShown>[0]> = {}) =>
-  saveAsPromptShown({ text: LONG, docked: false, allowed: true, known: false, ...o })
+  saveAsPromptShown({ text: LONG, docked: false, allowed: true, known: false, pending: false, ...o })
 
 describe('Save as prompt on the bar', () => {
   it('reads Save as prompt and waits for 20 characters', () => {
@@ -20,6 +20,24 @@ describe('Save as prompt on the bar', () => {
     expect(show({ docked: true })).toBe(false)
     expect(show({ allowed: false })).toBe(false)
     expect(show({ known: true })).toBe(false)
+  })
+  it('stays hidden while the library check is pending', () => {
+    expect(show({ pending: true })).toBe(false)
+  })
+})
+
+describe('the library check for Save as prompt', () => {
+  it('is pending until the library was searched for the words as they are now', () => {
+    expect(libraryCheckPending({ text: LONG, searched: 'Review the' })).toBe(true)
+    expect(libraryCheckPending({ text: `  ${LONG} `, searched: LONG })).toBe(false)
+  })
+  it('compares the search as the server is sent it, cut to 200 characters', () => {
+    const long = 'a'.repeat(250)
+    expect(libraryCheckPending({ text: long, searched: 'a'.repeat(200) })).toBe(false)
+  })
+  it('is pending while that search reads, or still shows the last search', () => {
+    expect(libraryCheckPending({ text: LONG, searched: LONG, loading: true })).toBe(true)
+    expect(libraryCheckPending({ text: LONG, searched: LONG, stale: true })).toBe(true)
   })
 })
 

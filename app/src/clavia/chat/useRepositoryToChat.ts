@@ -29,7 +29,7 @@ export function useRepositoryToChat(addUploaded: (files: readonly UploadedFile[]
       const { files, failed } = await copy(docIds)
       if (gone.current) return
       const n = files.length ? addUploaded(files) : 0
-      if (n > 1) toast(`${n} files added`)
+      if (n > 1) toast(`${n} files attached`)
       if (failed.length) toast.error(copyFailedNote(failed))
     } catch (failure) {
       if (gone.current) return

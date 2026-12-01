@@ -13,7 +13,6 @@ import { toast } from 'sonner'
 import { RingNote } from '@/clavia/shared/Ring'
 import { failureMessage } from '@/data/callable'
 import { promptEvent, refusalOf, markLibraryRefused, usePromptList, usePromptWrites, type Prompt } from '@/data/prompts'
-import { PIcon } from './icons'
 import { GI } from './protoIcons'
 import PromptEditor from './PromptEditor'
 import DeletePromptCard from './DeletePromptCard'
@@ -54,10 +53,9 @@ export default function PromptLibrary({
           setOpen((o) => !o)
         }}
       >
-        {/* under the box it is the prototype's plain "Prompts ⌄"; on the docked line it keeps its mark */}
-        {docked && <PIcon k="library" />}
+        {/* the prototype's plain "Prompts ⌄", the same under the box and on the docked line */}
         <span className="ask-prompts-t">Prompts</span>
-        {!docked && <span className="ask-prompts-cv"><GI k="cv" /></span>}
+        <span className="ask-prompts-cv"><GI k="cv" /></span>
       </button>
       {open && (
         <LibraryList

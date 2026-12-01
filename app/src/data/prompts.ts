@@ -120,9 +120,10 @@ export function libraryRows(pages: readonly { pinned: Prompt[]; rest: Prompt[] }
 }
 
 /**
- * What Save answers, as the screen uses it: the saved name (the server names a blank one after its
- * first sentence, so the name sent is only the fallback) and the saved prompt, or null when the
- * answer carries no id.
+ * What Save answers, as the screen uses it: the saved name (the name as the server stored it, else
+ * the name sent; no name is ever made up, and Save is greyed until the Name holds text, per
+ * chat-thread.use-the-prompt-library.r.a-prompt-is-saved-only-with-a-name) and the saved prompt, or
+ * null when the answer carries no id.
  */
 export function savedOf(raw: unknown, sentName: string): { name: string; prompt: Prompt | null } {
   return { name: str((raw as { name?: unknown } | undefined)?.name) || sentName, prompt: toPrompt(raw) }
@@ -271,6 +272,8 @@ export function usePromptList(search: string, enabled: boolean) {
   return {
     ...rows,
     loading: query.isPending && enabled,
+    // the rows shown are the last search's, kept while this one reads
+    stale: query.isPlaceholderData,
     // a new search shows the last answer, faded, until its own comes
     searching: query.isFetching && !query.isFetchingNextPage,
     error: query.error,

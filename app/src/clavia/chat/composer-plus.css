@@ -98,17 +98,18 @@
    under the box while it runs, and its result cross-fades in with a soft gold highlight
    (chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why). */
 .ask-improve.is-nudged, .ask-tag.is-nudged { animation: askNudge .36s var(--ease) 1; }
-.ask-improve.is-working { color: var(--text); background: var(--cv-hover); }
-.ask-improve.is-working .ic { animation: askWork .7s ease-in-out infinite alternate; }
+.ask-improve.is-working { color: var(--text); }
+.ask-improve.is-working .ic { animation: askWork 1s ease-in-out infinite; }
 .ask textarea[readonly] { cursor: progress; }
-.ask textarea.is-landed { animation: askLand .6s var(--ease) 1; }
+.ask textarea.is-landed, .ask .ri-box.is-landed { animation: askLand .6s var(--ease) 1; }
 .ask { position: relative; }
-.ask-progress { position: absolute; left: 16px; right: 16px; bottom: 0; height: 2px; overflow: hidden; border-radius: 2px; background: var(--line); }
-.ask-progress::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: var(--gold); animation: askRun 1s linear infinite; }
+/* the line under the box: a thin blue sweep across the full width, no track */
+.ask-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; overflow: hidden; pointer-events: none; }
+.ask-progress::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cv-info) 45%, transparent) 30%, color-mix(in srgb, var(--cv-info) 65%, transparent) 55%, transparent); transform: translateX(-100%); animation: askRun 1.3s cubic-bezier(.45, 0, .35, 1) infinite; }
 @keyframes askNudge { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
-@keyframes askWork { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
-@keyframes askLand { from { opacity: .15; background-color: var(--gold-tint); } 60% { opacity: 1; } to { background-color: transparent; } }
-@keyframes askRun { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes askWork { 50% { opacity: .35; } }
+@keyframes askLand { from { opacity: .15; background-color: color-mix(in srgb, var(--gold-tint) 22%, transparent); } 60% { opacity: 1; } to { background-color: transparent; } }
+@keyframes askRun { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
 /* The @ menu opens at the cursor, downward, kept on screen; the words after the @ are its search
    line, and View all sticks to its foot (chat-thread.tag-in-an-ask.r.a-tag-is-made-at-the-cursor-and-leaves-agents-out). */
@@ -146,6 +147,6 @@
 .ask.ask-mini .cpa-list { order: -4; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-improve.is-nudged, .ask-tag.is-nudged, .ask-improve.is-working .ic, .ask textarea.is-landed, .ask-progress::after,
+  .ask-improve.is-nudged, .ask-tag.is-nudged, .ask-improve.is-working .ic, .ask textarea.is-landed, .ask .ri-box.is-landed, .ask-progress::after,
   .plusmenu.opening, .tokmenu.opening { animation: none; }
 }
