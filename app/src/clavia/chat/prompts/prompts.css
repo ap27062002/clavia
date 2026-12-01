@@ -283,9 +283,11 @@
 .prd-card .prw-cbtn.red { background: #b4483a; color: #fff; box-shadow: none; }
 .prd-card .prw-cbtn.red:hover { background: #9f3d31; }
 
-/* ── Save as prompt on the first-turn bar: drawn from 20 characters, never docked ── */
+/* ── Save as prompt on the first-turn bar: drawn from 20 characters, never docked ──
+   It takes no margin of its own, so the bar's controls stand the prototype's own 0px apart
+   (proto:chat-input-v1/chat-input.html "#svp{...margin:0!important}"; Atlas LB-1752). */
 .askbar .ask-savep {
-  opacity: 0; transform: scale(.85); pointer-events: none; max-width: 0; min-width: 0; overflow: hidden; margin: 0 0 0 -4px;
+  opacity: 0; transform: scale(.85); pointer-events: none; max-width: 0; min-width: 0; overflow: hidden; margin: 0;
   transition: opacity .2s ease, transform .2s ease, max-width .25s ease;
 }
 .askbar .ask-savep svg { flex: none; }
