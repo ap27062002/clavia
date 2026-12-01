@@ -155,6 +155,7 @@ function StatusRow({ t }: { t: Template }) {
           choices={(['draft', 'published', 'archived'] as TemplateStatus[]).map((s) => ({ key: s, name: STATUS_WORD[s], on: s === t.status }))}
           onPick={(k) => pick(k as TemplateStatus)}
           onClose={() => setAt(null)}
+          className="tpl-st-menu"
         />
       )}
     </Row>

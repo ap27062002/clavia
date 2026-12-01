@@ -35,6 +35,9 @@
 .tpl-pick-lead { flex: none; width: 18px; text-align: center; }
 .tpl-pick-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
 .tpl-pick-clear { color: var(--text-soft); border-top: 1px solid var(--cv-line-soft); border-radius: 0 0 9px 9px; }
+/* the chosen value's tick: grey, as the prototype's Details picker draws it (template-chat.css .tpl-tp-tick), not the
+   request picker's ink green (.mx-tpk-tick); the Status list's tick the same (.tpl-st-menu, a ChoiceMenu) */
+.tpl-pick .mx-tpk-tick, .tpl-st-menu .menu-tick { color: var(--text-soft); }
 
 /* ── Activity: one thread down the side, a node per line whose mark says what happened, then who and what ── */
 .tpl-tl { position: relative; list-style: none; margin: 0; padding: 2px 0 0; display: flex; flex-direction: column; }
