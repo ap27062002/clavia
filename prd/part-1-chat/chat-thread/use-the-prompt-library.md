@@ -31,7 +31,7 @@ The biggest part of chat-thread.compose-an-ask, split from it on 2026-11-29 (chg
 ## 2. Rules
 
 #### chat-thread.use-the-prompt-library.r.using-a-prompt-selects-its-first-placeholder · Using a prompt fills the box, closes the library and selects the first placeholder
-**When** a person clicks a row in the prompt library, **the system shall** put that prompt in the box, close the library, and select the first placeholder in it, so the next thing they type replaces it. Pinned prompts **shall** sit above a divider and the rest below, each row one line, with edit, delete and pin appearing on hover; a pin or an unpin **shall** be remembered and confirmed with a toast.
+**When** a person clicks a row in the prompt library, **the system shall** put that prompt in the box, close the library, and select the first placeholder in it, so the next thing they type replaces it. Pinned prompts **shall** sit above a divider and the rest below, each row one line; a pinned row **shall** always show its pin, filled, at its right, and on hover the row **shall** show Edit, Delete and Pin as the prototype draws them; a pin or an unpin **shall** be remembered and confirmed with a toast.
 
 ```rule
 id: chat-thread.use-the-prompt-library.r.using-a-prompt-selects-its-first-placeholder
@@ -40,14 +40,16 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.a-pinned-prompt-always-shows-its-pin
 questions: []
 examples: [chat-thread.use-the-prompt-library.x.a-prompt-opens-with-its-first-blank-selected]
-proofs: []
+proofs: [proof.library-a-pinned-prompt-fills-the-box-and-selects-its-first-placeholder]
 sources:
+  - pm:engineering-2026-12-01-lb-1754.md "a pinned prompt's row always shows its solid pin on the right, without hover"
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Using a prompt fills the box, closes the library and selects the first [placeholder]."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Pinned prompts sit above a divider and the rest below it."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Pin and unpin are remembered and confirmed with a toast."
+  - proto:chat-input-v1/chat-input.html "#plmenu .pr:has(.pinned) .t1{padding-right:30px}"
 ```
 
 **Remembered where is the open part.** A pin is per person and outlives one sitting, which the prototype cannot do at all, and that is the same door as the rest of the library: q.chat-composer-what-a-saved-prompt-is-stored-as.
@@ -332,6 +334,7 @@ given:
 when: she opens Prompts and clicks that row
 then:
   - the pinned prompt sat above the divider, the rest below it
+  - its row showed its pin, filled, at its right, with no pointer on it
   - the box fills with the prompt, the library closes, and the first placeholder is selected so her next keystroke replaces it
   - had she hovered the row instead, edit, delete and pin would have appeared on it
 proof: none

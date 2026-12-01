@@ -276,7 +276,8 @@ function LibraryList({
   )
 }
 
-function PromptRow({
+/** Exported so a dom test can draw one row and read the pin it shows (LB-1754). */
+export function PromptRow({
   p,
   i,
   id,
