@@ -131,7 +131,7 @@ sources:
 ```
 
 #### legal-template.upload-group-and-name.r.the-order-after-build-these · After Build these: the new-or-version question, then the blanks card, per template
-**When** the person confirms the grouping, **the system shall** go template by template: first the new-template-or-new-version question when it applies (legal-template.take-a-new-version-from-a-file), then the message of legal-template.upload-group-and-name.t.before-the-blanks-card and the blanks card (kind.template-card.blanks); with several templates, the blanks card holds one group per template (conv.template-drafting.r.the-blanks-card-groups-by-template).
+**When** the person confirms the grouping, **the system shall** go template by template: first the new-template-or-new-version question when it applies (legal-template.take-a-new-version-from-a-file; not for a file Clavia judges clearly for a new jurisdiction, and after an Is that what you mean? card when it cannot tell, legal-template.take-a-new-version-from-a-file.r.the-jurisdiction-is-judged-from-context), then the message of legal-template.upload-group-and-name.t.before-the-blanks-card and the blanks card (kind.template-card.blanks); with several templates, the blanks card holds one group per template (conv.template-drafting.r.the-blanks-card-groups-by-template).
 
 ```rule
 id: legal-template.upload-group-and-name.r.the-order-after-build-these

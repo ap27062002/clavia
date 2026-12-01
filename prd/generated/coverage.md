@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3336 (conflict 6, decided 2696, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 73. Questions: 1609.
+Things: 42. Actions: 358. Rules: 3341 (conflict 6, decided 2701, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 73. Questions: 1611.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 42. Actions: 358. Rules: 3336 (conflict 6, decided 2696, removed 229, to
 | part-0-front | 0 | 0 | 32 |
 | part-1-chat | 296 | 54 | 217 |
 | part-2-playbooks | 196 | 7 | 96 |
-| part-3-templates | 510 | 1 | 136 |
+| part-3-templates | 515 | 1 | 138 |
 | part-4-requests | 833 | 71 | 632 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
@@ -135,9 +135,9 @@ Things: 42. Actions: 358. Rules: 3336 (conflict 6, decided 2696, removed 229, to
 | part-3-templates/legal-template/create.md | 3 | 0 | 1 |
 | part-3-templates/legal-template/delete.md | 8 | 0 | 4 |
 | part-3-templates/legal-template/describe-ask-the-questions.md | 6 | 0 | 0 |
-| part-3-templates/legal-template/describe-base-and-draft.md | 10 | 0 | 1 |
+| part-3-templates/legal-template/describe-base-and-draft.md | 12 | 0 | 1 |
 | part-3-templates/legal-template/describe-name-and-use-files.md | 10 | 0 | 1 |
-| part-3-templates/legal-template/describe-read-the-ask.md | 9 | 0 | 1 |
+| part-3-templates/legal-template/describe-read-the-ask.md | 10 | 0 | 1 |
 | part-3-templates/legal-template/describe-run-the-steps.md | 7 | 0 | 1 |
 | part-3-templates/legal-template/describe-use-the-question-sets.md | 7 | 0 | 0 |
 | part-3-templates/legal-template/download-filled.md | 3 | 0 | 1 |
@@ -164,7 +164,7 @@ Things: 42. Actions: 358. Rules: 3336 (conflict 6, decided 2696, removed 229, to
 | part-3-templates/legal-template/start-extracting.md | 7 | 0 | 1 |
 | part-3-templates/legal-template/start-reworking-with-chat.md | 9 | 0 | 1 |
 | part-3-templates/legal-template/start-uploading.md | 9 | 0 | 0 |
-| part-3-templates/legal-template/take-a-new-version-from-a-file.md | 10 | 0 | 3 |
+| part-3-templates/legal-template/take-a-new-version-from-a-file.md | 12 | 0 | 5 |
 | part-3-templates/legal-template/update.md | 18 | 0 | 7 |
 | part-3-templates/legal-template/upload-build-and-reply.md | 6 | 0 | 0 |
 | part-3-templates/legal-template/upload-group-and-name.md | 8 | 0 | 2 |

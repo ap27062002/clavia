@@ -355,7 +355,7 @@ Thing page: [part-3-templates/legal-template/00-about.md](../part-3-templates/le
 - [Start extracting a template from signed contracts](legal-template-start-extracting.md) (`legal-template.start-extracting`)
 - [Start a change of scope in a template's conversation](legal-template-start-reworking-with-chat.md) (`legal-template.start-reworking-with-chat`)
 - [Start uploading existing templates, kept as they are](legal-template-start-uploading.md) (`legal-template.start-uploading`)
-- [Take a new version of a kept template from an uploaded file or signed contracts](legal-template-take-a-new-version-from-a-file.md) (`legal-template.take-a-new-version-from-a-file`)
+- [Take a new version of a kept template, from an uploaded file, signed contracts or a described ask](legal-template-take-a-new-version-from-a-file.md) (`legal-template.take-a-new-version-from-a-file`)
 - [Type into a template's wording, or rename it](legal-template-update.md) (`legal-template.update`)
 - [Upload existing templates and keep them as they are](legal-template-upload.md) (`legal-template.upload`)
 - [Build the uploaded templates, and reply](legal-template-upload-build-and-reply.md) (`legal-template.upload-build-and-reply`)

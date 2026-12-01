@@ -25,11 +25,48 @@ old_ids: [legal-template.describe.r.only-published-templates-are-a-basis -> lega
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Since chg.2026-11-29.split-describe, Describe's step 2, which published template or market standard the draft is based on, and its step 4, writing the sections, answers and fields, are one action, started in the same run by legal-template.describe-read-the-ask.
+Since chg.2026-11-29.split-describe, Describe's step 2, which published template or market standard the draft is based on, and its step 4, writing the sections, answers and fields, are one action, started in the same run by legal-template.describe-read-the-ask. Since dec.2026-12-01.describe-asks-new-or-version-like-upload, a close kept template is first asked about with Existing, the same card Upload and Extract ask (legal-template.take-a-new-version-from-a-file.r.asked-when-a-close-template-exists): Basis comes only when the person makes a new template, and a new version is drafted from the kept template into its draft.
 
 ## 2. Rules
 
 ### Step 2: what to base it on
+
+#### legal-template.describe-base-and-draft.r.basis-comes-after-existing · Existing comes first; Basis only for a new template
+**When** Describe meets a published template of the same type with a close name, **the system shall** ask Existing first (legal-template.take-a-new-version-from-a-file.r.asked-when-a-close-template-exists), and ask the Basis or Stance card only when the person picks "A new template, alongside it", or "Make a new template" on the permission card (legal-template.take-a-new-version-from-a-file.r.the-permission-check); the kept template is then one of Basis's options, so basing the new one on it stays possible. When no kept template is close, or the ask is for a new jurisdiction (legal-template.describe-read-the-ask.r.a-new-jurisdiction-asks-no-existing), Basis or Stance comes with no Existing card.
+
+```rule
+id: legal-template.describe-base-and-draft.r.basis-comes-after-existing
+ears: event
+uses: [legal-template.f.type, legal-template.f.title, kind.template-card.new-or-version, kind.template-card.basis]
+cases: []
+states: [legal-template.s.published]
+status: decided
+decision: dec.2026-12-01.describe-asks-new-or-version-like-upload
+questions: []
+examples: [legal-template.describe-base-and-draft.x.basis-from-two-published-ndas, legal-template.take-a-new-version-from-a-file.x.ben-describes-a-mutual-nda-he-cannot-edit]
+sources:
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "as at all places the agent is same, so the behaviour cannot be different"
+  - pm:request-2026-11-26-templates.md "If there are any, it asks **Basis** (needed, fixed choice):"
+```
+
+#### legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template · A new version picked on Existing is drafted from the kept template
+**When** the person picks "A new version of <name>" on Existing and may change <name> (legal-template.c.may-change), **the system shall** ask no Basis and no Stance card, start from <name>'s last **published** wording, sections and fields, write the plan message with Kept, Changed, Added and Leaving out (conv.template-drafting.r.the-plan-labels), ask the question cards for what the ask leaves open as for any Describe, then put the drafted wording into <name>'s draft as legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft says, the step reading legal-template.describe-base-and-draft.t.saved-a-new-version; it makes no new template.
+
+```rule
+id: legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template
+ears: event
+uses: [legal-template.c.may-change, legal-template.f.blocks, legal-template.f.field-list, legal-template-version.f.wording, legal-template-version.f.fields]
+cases: []
+states: [legal-template.s.published]
+status: decided
+decision: dec.2026-12-01.describe-asks-new-or-version-like-upload
+questions: []
+examples: [legal-template.take-a-new-version-from-a-file.x.grace-describes-a-mutual-nda-she-keeps]
+sources:
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "please make it consistent in PRD"
+  - pm:request-2026-11-26-templates.md "Basing it on a template copies its **published** wording and fields into the new draft; the original is untouched."
+  - pm:request-2026-11-26-templates.md "Saved a new version of <template> in its draft · N fields"
+```
 
 #### legal-template.describe-base-and-draft.r.only-published-templates-are-a-basis · Only published templates of the same type are a basis
 **When** Describe looks for a basis, **the system shall** look only at the company's **published** templates of the same type, reading each one's last published version; drafts are never offered as a basis.
@@ -49,7 +86,7 @@ sources:
 ```
 
 #### legal-template.describe-base-and-draft.r.basis-options · The Basis card and its options
-**When** the company has one or more published templates of that type, **the system shall** ask **Basis**, a needed, fixed-choice question card (kind.template-card.basis), titled as legal-template.describe-base-and-draft.t.basis-title says, with the options "<name> vN" (one row for each published template of that type, newest first, at most two, the first marked Recommended), "Market standard", and "Both: ours where we have it, market standard for the rest"; when Clavia could not read market samples and the person chose Draft from standard drafting (conv.template-drafting.r.market-samples-are-required-retry-then-ask), which is asked before this card, the two read "Standard drafting" and "Both: ours where we have it, standard drafting for the rest" (conv.template-drafting.r.market-wording-only-when-samples-were-read).
+**When** the company has one or more published templates of that type, and the person did not pick a new version on Existing (legal-template.describe-base-and-draft.r.basis-comes-after-existing), **the system shall** ask **Basis**, a needed, fixed-choice question card (kind.template-card.basis), titled as legal-template.describe-base-and-draft.t.basis-title says, with the options "<name> vN" (one row for each published template of that type, newest first, at most two, the first marked Recommended), "Market standard", and "Both: ours where we have it, market standard for the rest"; when Clavia could not read market samples and the person chose Draft from standard drafting (conv.template-drafting.r.market-samples-are-required-retry-then-ask), which is asked before this card, the two read "Standard drafting" and "Both: ours where we have it, standard drafting for the rest" (conv.template-drafting.r.market-wording-only-when-samples-were-read).
 
 ```rule
 id: legal-template.describe-base-and-draft.r.basis-options
@@ -58,11 +95,12 @@ uses: [legal-template.f.title, legal-template.f.type]
 cases: []
 states: [legal-template.s.published]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.describe-asks-new-or-version-like-upload
 questions: []
-examples: [legal-template.describe-base-and-draft.x.basis-from-two-published-ndas, conv.template-drafting.x.the-basis-card-after-going-on-without-samples]
+examples: [legal-template.describe-base-and-draft.x.basis-from-two-published-ndas, legal-template.take-a-new-version-from-a-file.x.ben-describes-a-mutual-nda-he-cannot-edit, conv.template-drafting.x.the-basis-card-after-going-on-without-samples]
 sources:
   - pm:request-2026-12-01-templates-plan-status-and-source.md "It never drafts silently without them."
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "so the behaviour cannot be different"
   - pm:request-2026-11-26-templates.md "If there are any, it asks **Basis** (needed, fixed choice):"
   - pm:request-2026-11-26-templates.md "(Recommended; one row per published template of that type, newest first, at most two)"
   - pm:request-2026-11-26-templates.md "Both: ours where we have it, market standard for the rest"
@@ -232,13 +270,14 @@ proof: none
 
 ```example
 id: legal-template.describe-base-and-draft.x.basis-from-two-published-ndas
-rules: [legal-template.describe-base-and-draft.r.only-published-templates-are-a-basis, legal-template.describe-base-and-draft.r.basis-options, legal-template.describe-base-and-draft.r.a-basis-copies-the-published-wording, legal-template.describe-base-and-draft.r.sections-follow-the-type-or-the-basis, legal-template.start-describing.r.the-reply-says-what-it-was-based-on]
+rules: [legal-template.describe-base-and-draft.r.basis-comes-after-existing, legal-template.describe-base-and-draft.r.only-published-templates-are-a-basis, legal-template.describe-base-and-draft.r.basis-options, legal-template.describe-base-and-draft.r.a-basis-copies-the-published-wording, legal-template.describe-base-and-draft.r.sections-follow-the-type-or-the-basis, legal-template.start-describing.r.the-reply-says-what-it-was-based-on]
 case: happy
 states: [legal-template.s.published]
 given:
   - published "Mutual NDA (UK)" v4 and "Mutual NDA (US)" v2, and a draft "Mutual NDA (India)" that was never published
 when: Grace asks for "a mutual NDA for our reseller partners"
 then:
+  - first, Existing asks "You already keep Mutual NDA (UK). Make a new template, or a new version of Mutual NDA (UK)?"; Grace picks "A new template, alongside it"
   - the Basis card reads "You already have 2 Mutual NDA templates. What should I base the new one on?" with "Mutual NDA (UK) v4" (Recommended), "Mutual NDA (US) v2", "Market standard" and "Both: ours where we have it, market standard for the rest"; the India draft is not offered
   - she picks Mutual NDA (UK) v4; the new draft has its published sections and fields, and the step reads "Based on Mutual NDA (UK) v4"
   - the reply says "Based on Mutual NDA (UK) v4."
@@ -283,7 +322,7 @@ None: it is a part of the run its starter, legal-template.start-describing, begi
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-template.describe-base-and-draft.k.copy | copy | n/a: Describe makes a new template; copying one is legal-template.clone, and basing a new one on a published template copies its wording only (legal-template.describe-base-and-draft.r.a-basis-copies-the-published-wording) |
+| legal-template.describe-base-and-draft.k.copy | copy | n/a: Describe makes a new template, or a new version of a kept one (legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template); copying one is legal-template.clone, and basing a new one on a published template copies its wording only (legal-template.describe-base-and-draft.r.a-basis-copies-the-published-wording) |
 | legal-template.describe-base-and-draft.k.deleted-link | deleted-link | legal-template.describe-base-and-draft.r.a-basis-gone-before-drafting |
 | legal-template.describe-base-and-draft.k.same-time | same-time | legal-template.describe-name-and-use-files.x.two-people-describe-a-mutual-nda-at-once |
 | legal-template.describe-base-and-draft.k.outside | outside | conv.template-drafting.r.what-the-model-is-given |
@@ -298,7 +337,8 @@ None: it is a part of the run its starter, legal-template.start-describing, begi
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.describe-base-and-draft.t.deal-name-left-as-a-field | screen.bot-turn | <Name> is left as a field, since it changes from deal to deal. | the counterparty named in the description is not written into the wording; Counterparty is a field | legal-template.describe-base-and-draft.r.a-named-counterparty-stays-a-field | yes |
-| legal-template.describe-base-and-draft.t.basis-title | screen.question-card | You already have <name> vN. What should I base the new one on? / You already have <n> <type> templates. What should I base the new one on? | the Basis card, shown only when at least one published template of the type exists; its options are at most two published templates, Market standard, and Both | legal-template.describe-base-and-draft.r.basis-options | yes |
+| legal-template.describe-base-and-draft.t.saved-a-new-version | screen.bot-turn | Saved a new version of <name> in its draft · N fields | the working step when the person picked a new version on Existing: the drafted wording is in the kept template's draft and saved as a version made by Clavia; its published version stays in use; no new template is made | legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template | yes |
+| legal-template.describe-base-and-draft.t.basis-title | screen.question-card | You already have <name> vN. What should I base the new one on? / You already have <n> <type> templates. What should I base the new one on? | the Basis card, shown only when at least one published template of the type exists and the person did not pick a new version on Existing; its options are at most two published templates, Market standard, and Both | legal-template.describe-base-and-draft.r.basis-options | yes |
 
 ## 8. Open questions
 

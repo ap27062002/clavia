@@ -162,7 +162,7 @@ sources:
 ### The reply
 
 #### legal-template.start-describing.r.the-reply-says-what-it-was-based-on · The reply of Describe, and its variants
-**When** Describe has made the template, **the system shall** reply in one shape, legal-template.start-describing.t.drafted: first the line of what was made and its counts, the positions written in and the rest fields (conv.template-drafting.r.the-reply-shape); then the lists that come back after drafting, What I used, Decided, Left out, Also added and Also taken out when they have items, and Please check (conv.template-drafting.r.the-reply-after-drafting), since Describe runs all six steps; then the ending of conv.template-drafting.r.the-reply-ends-with-the-next-step; with these variants of the first line: "The blanks are fields someone fills in." when nothing was written in; "Based on <name> vN.", "Based on market standard." or "Based on <name> vN, with market standard where it says nothing." by the basis, with "standard drafting, no market sample read" in place of "market standard" if the run read no market sample (conv.template-drafting.r.market-wording-only-when-samples-were-read); and, for a kind outside the contract types, the Other line of legal-template.describe-read-the-ask.t.filed-under-other; then the template's card and the suggestions (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside, conv.template-drafting.r.up-to-three-suggestions).
+**When** Describe has made the template, **the system shall** reply in one shape, legal-template.start-describing.t.drafted: first the line of what was made and its counts, the positions written in and the rest fields (conv.template-drafting.r.the-reply-shape); then the lists that come back after drafting, What I used, Decided, Left out, Also added and Also taken out when they have items, and Please check (conv.template-drafting.r.the-reply-after-drafting), since Describe runs all six steps; then the ending of conv.template-drafting.r.the-reply-ends-with-the-next-step; with these variants of the first line: "The blanks are fields someone fills in." when nothing was written in; "Based on <name> vN.", "Based on market standard." or "Based on <name> vN, with market standard where it says nothing." by the basis, with "standard drafting, no market sample read" in place of "market standard" if the run read no market sample (conv.template-drafting.r.market-wording-only-when-samples-were-read); "<name> is a new version in its draft." in place of "Drafted <name>" when the person picked a new version on Existing, the words of Upload's reply (legal-template.upload-build-and-reply.r.the-reply-of-upload); and, for a kind outside the contract types, the Other line of legal-template.describe-read-the-ask.t.filed-under-other; then the template's card and the suggestions (conv.template-drafting.r.one-card-per-template-and-the-first-opens-beside, conv.template-drafting.r.up-to-three-suggestions).
 
 ```rule
 id: legal-template.start-describing.r.the-reply-says-what-it-was-based-on
@@ -182,12 +182,13 @@ sources:
   - pm:request-2026-11-26-templates.md "**After drafting**, the same lists come back in the reply (§B2.9)"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "Anything added or dropped after the plan is named in the draft reply with its cause"
   - pm:request-2026-12-01-templates-plan-status-and-source.md "market sample wording may be used only when samples were actually read in this run; otherwise the source says "
+  - pm:request-2026-11-26-templates.md "is a new version in its draft."
 ```
 
 ### What it writes
 
 #### legal-template.start-describing.r.makes-one-draft-template · Describe makes one Draft template from the run
-**When** the check (conv.template-drafting.r.checks-the-draft-and-lists-please-check) is done, **the system shall** store one template as legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 says (Draft, v1, Created and Last updated now), with its name, type, language, jurisdiction and placeholder style set by conv.template-drafting.r.how-the-name-is-set and the rules beside it, its wording and fields, a one-line description, and this chat as its conversation (legal-template.r.the-chat-a-template-was-made-in-is-its-conversation); and write one Activity line "created the template" of the kind described (legal-template.history.created). When the chat loses its connection while it builds, the chat, on reconnecting, reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again, and Try again goes on from the failed step and never makes a second template.
+**When** the check (conv.template-drafting.r.checks-the-draft-and-lists-please-check) is done, and the person did not pick "A new version of <name>" on Existing (then no template is made, and the drafted wording goes into <name>'s draft as legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft says), **the system shall** store one template as legal-template.r.a-template-clavia-makes-starts-as-a-draft-v1 says (Draft, v1, Created and Last updated now), with its name, type, language, jurisdiction and placeholder style set by conv.template-drafting.r.how-the-name-is-set and the rules beside it, its wording and fields, a one-line description, and this chat as its conversation (legal-template.r.the-chat-a-template-was-made-in-is-its-conversation); and write one Activity line "created the template" of the kind described (legal-template.history.created). When the chat loses its connection while it builds, the chat, on reconnecting, reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again, and Try again goes on from the failed step and never makes a second template.
 
 ```rule
 id: legal-template.start-describing.r.makes-one-draft-template
@@ -204,6 +205,7 @@ sources:
   - pm:request-2026-11-26-templates.md "Status **Draft**, shown as **v1**. Owner: the person who started the flow. Drafts made: 0."
   - pm:request-2026-11-26-templates.md "created the template (and how — described, uploaded <file>, built from N signed contracts)"
   - pm:answers.md "on reconnecting, the chat reads the conversation again for up to one minute and shows the card of any template that was made; only if none was made does the step show as failed with Try again"
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "please make it consistent in PRD"
 ```
 
 ## 3. Examples
@@ -312,7 +314,7 @@ None: no reach row names a part-way state of a template, and a new template has 
 | legal-template.start-describing.k.lands-where | lands-where | legal-template.start-describing.r.makes-one-draft-template |
 | legal-template.start-describing.k.lost-answer | lost-answer | legal-template.start-describing.r.makes-one-draft-template |
 | legal-template.start-describing.k.same-time | same-time | legal-template.describe-name-and-use-files.x.two-people-describe-a-mutual-nda-at-once |
-| legal-template.start-describing.k.copy | copy | n/a: Describe makes a new template; copying one is legal-template.clone, and basing a new one on a published template copies its wording only (legal-template.describe-base-and-draft.r.a-basis-copies-the-published-wording) |
+| legal-template.start-describing.k.copy | copy | n/a: Describe makes a new template, or a new version of a kept one picked on Existing (legal-template.take-a-new-version-from-a-file); copying one is legal-template.clone, and basing a new one on a published template copies its wording only (legal-template.describe-base-and-draft.r.a-basis-copies-the-published-wording) |
 | legal-template.start-describing.k.deleted-link | deleted-link | legal-template.describe-base-and-draft.r.a-basis-gone-before-drafting |
 | legal-template.start-describing.k.read-cap | read-cap | legal-template.describe-run-the-steps.r.case-known-type-we-dont-have |
 

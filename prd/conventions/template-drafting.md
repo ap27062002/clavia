@@ -410,7 +410,7 @@ An ask that is not about templates at all ("review this contract") is Describe's
 legal-template.describe-read-the-ask.r.not-a-template-ask.
 
 #### conv.template-drafting.r.edge-one-like-it-exists · A template like it already exists
-**If** the company already keeps a template like the one asked for, **then the system shall** have Clavia ask "You already have <name>. Change it, make a variant, or start a new one?" before drafting; in Upload and Extract this is asked with the New or version card (kind.template-card.new-or-version).
+**If** the company already keeps a template like the one asked for, **then the system shall** have Clavia ask before drafting, in Describe, Upload and Extract alike, with the one Existing card (kind.template-card.new-or-version), its words, options, check and outcome being those of legal-template.take-a-new-version-from-a-file.r.asked-when-a-close-template-exists; a kept template counts as like it only in the jurisdiction Clavia judges the new one to be for, the same in every flow (legal-template.take-a-new-version-from-a-file.r.the-jurisdiction-is-judged-from-context). The request's "Change it, make a variant, or start a new one?" is no longer asked in any flow (dec.2026-12-01.describe-asks-new-or-version-like-upload).
 
 ```rule
 id: conv.template-drafting.r.edge-one-like-it-exists
@@ -420,32 +420,39 @@ cases: []
 states: [legal-template.s.published]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.describe-asks-new-or-version-like-upload
 questions: []
 examples: [conv.template-drafting.x.a-second-sales-nda]
 sources:
   - pm:request-2026-11-26-templates.md "A template like it already exists"
-  - pm:request-2026-11-26-templates.md "Change it, make a variant, or start a new one?"
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "as at all places the agent is same, so the behaviour cannot be different"
 ```
 
 #### conv.template-drafting.r.like-one-exists-comes-before-basis · Which comes first in Describe: "a template like it exists", or Basis
-**While** Describe meets a published template of the same type that is also like the one asked for, **the system shall** ask the "already have" question first ("You already have <name>. Change it, make a variant, or start a new one?"): Change it moves the work to Edit with Chat on that template; make a variant bases the new one on it with no Basis card; start a new one goes on to the Basis card (kind.template-card.basis).
+**While** Describe meets a published template of the same type that is also like the one asked for, **the system shall** ask Existing first (kind.template-card.new-or-version), as Upload and Extract do: "A new version of <name>" drafts from it into its draft with no Basis card (legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template); "A new template, alongside it" goes on to the Basis card (kind.template-card.basis), where <name> is one of the options (legal-template.describe-base-and-draft.r.basis-comes-after-existing).
 
 ```rule
 id: conv.template-drafting.r.like-one-exists-comes-before-basis
 ears: state
-uses: [kind.template-card.basis, kind.template-case.one-like-it-exists]
+uses: [kind.template-card.basis, kind.template-card.new-or-version, kind.template-case.one-like-it-exists]
 cases: []
 states: [legal-template.s.published]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.describe-asks-new-or-version-like-upload
 questions: [q.legal-template-like-one-exists-or-basis-first]
 examples: [conv.template-drafting.x.a-second-sales-nda]
 sources:
   - pm:request-2026-11-26-templates.md "You already have Mutual NDA v4. What should I base the new one on?"
   - pm:answers.md "question first; Change it moves the work to Edit with Chat on that template, make a variant bases the new one on it with no Basis card, and start a new one goes on to the Basis card"
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "please make it consistent in PRD"
 ```
+
+Until 2026-12-01 Describe asked its own "Change it, make a variant, or start a new one?" here, as
+Hitansh Chandra answered on 2026-11-27 (q.legal-template-like-one-exists-or-basis-first). His answer of
+2026-12-01 replaced it with the card Upload and Extract ask (dec.2026-12-01.describe-asks-new-or-version-like-upload):
+"Change it" is now "A new version", which goes into the kept template's draft instead of moving the work to
+Edit with Chat, and "make a variant" is "A new template", with the kept template offered on the Basis card.
 
 #### conv.template-drafting.r.edge-sources-disagree · The sources disagree
 **If** the sources Clavia read disagree on a point, **then the system shall** have Clavia show the disagreement, each side with its source, and ask, never average them into a position no source holds.
@@ -2248,7 +2255,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [conv.template-drafting.x.a-second-mutual-nda-from-clavia]
+examples: [conv.template-drafting.x.a-second-mutual-nda-from-clavia, legal-template.take-a-new-version-from-a-file.x.ben-describes-a-mutual-nda-he-cannot-edit]
 sources:
   - pm:request-2026-11-26-templates.md "When Clavia names a new template and the name is taken, it adds a number: "
   - pm:request-2026-11-26-templates.md "the same rule in every flow."
@@ -2858,8 +2865,8 @@ given:
   - the company keeps "Mutual NDA" v4, published, made for the sales team
 when: Grace asks for "a mutual NDA for our sales team"
 then:
-  - Clavia asks "You already have Mutual NDA. Change it, make a variant, or start a new one?"
-  - Grace picks "start a new one", and only then does the Basis card come; had she picked "make a variant", the new NDA would be based on Mutual NDA with no Basis card, and "Change it" would move the work to Edit with Chat on Mutual NDA
+  - Clavia asks Existing, the card Upload and Extract ask: "You already keep Mutual NDA. Make a new template, or a new version of Mutual NDA?"
+  - Grace picks "A new template, alongside it", and only then does the Basis card come, with Mutual NDA v4 among its options; had she picked "A new version of Mutual NDA", no Basis card would come, and the drafted wording would go into Mutual NDA's draft as a version made by Clavia, with v4 still in use
 proof: none
 ```
 
@@ -4121,7 +4128,7 @@ door: two-way
 level: edge
 who: [product]
 status: answered
-answer: the recommended option — pm:answers.md "question first; Change it moves the work to Edit with Chat on that template, make a variant bases the new one on it with no Basis card, and start a new one goes on to the Basis card". Decided by Hitansh Chandra, 2026-11-27
+answer: the recommended option — pm:answers.md "question first; Change it moves the work to Edit with Chat on that template, make a variant bases the new one on it with no Basis card, and start a new one goes on to the Basis card". Decided by Hitansh Chandra, 2026-11-27. Replaced on 2026-12-01 by dec.2026-12-01.describe-asks-new-or-version-like-upload: the question is still asked first, but it is the Existing card of Upload and Extract
 ```
 
 ```question

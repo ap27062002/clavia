@@ -32,7 +32,7 @@ Since chg.2026-11-29.split-describe, Describe's step 1, reading the ask for its 
 ### Step 1: reading the ask
 
 #### legal-template.describe-read-the-ask.r.a-clear-kind · A clear kind goes straight to the basis
-**When** the ask names a clear kind ("A mutual NDA for early partnership talks"), **the system shall** take that kind, set the template's type to the closest of the company's contract types from the words it read (conv.template-drafting.r.how-the-type-is-set; no fixed list maps words to a type), and go on to the basis (legal-template.describe-base-and-draft.r.only-published-templates-are-a-basis).
+**When** the ask names a clear kind ("A mutual NDA for early partnership talks"), **the system shall** take that kind, set the template's type to the closest of the company's contract types from the words it read (conv.template-drafting.r.how-the-type-is-set; no fixed list maps words to a type), and go on to the basis (legal-template.describe-base-and-draft.r.only-published-templates-are-a-basis), asking Existing first when the company keeps a published template of that type with a close name (legal-template.describe-base-and-draft.r.basis-comes-after-existing).
 
 ```rule
 id: legal-template.describe-read-the-ask.r.a-clear-kind
@@ -69,7 +69,7 @@ sources:
 ```
 
 #### legal-template.describe-read-the-ask.r.a-type-we-keep-for-a-new-jurisdiction · A type the company keeps, for a new jurisdiction or variant
-**When** the ask is a type the company already keeps, for a new jurisdiction or a variant ("an MSA for Germany"), **the system shall** handle it as case 16 (legal-template.rework-make-variants-and-versions.r.case-another-jurisdiction): compare every company template of that type side by side, read the new jurisdiction's law and its market samples, then write the plan message with the labels Kept, Changed, Added and Leaving out (conv.template-drafting.r.the-plan-labels); it makes a new template, and the templates it compared are left as they are. Which card asks the template to base it on is legal-template.describe-read-the-ask.r.the-basis-card-for-another-jurisdiction.
+**When** the ask is a type the company already keeps, for a new jurisdiction or a variant ("an MSA for Germany"), **the system shall** handle it as case 16 (legal-template.rework-make-variants-and-versions.r.case-another-jurisdiction): compare every company template of that type side by side, read the new jurisdiction's law and its market samples, then write the plan message with the labels Kept, Changed, Added and Leaving out (conv.template-drafting.r.the-plan-labels); it makes a new template, and the templates it compared are left as they are; for a jurisdiction Clavia judges clearly new it asks no Existing (legal-template.describe-read-the-ask.r.a-new-jurisdiction-asks-no-existing), and a variant in a jurisdiction the company keeps is asked Existing first when a kept template's name is close. Which card asks the template to base it on is legal-template.describe-read-the-ask.r.the-basis-card-for-another-jurisdiction.
 
 ```rule
 id: legal-template.describe-read-the-ask.r.a-type-we-keep-for-a-new-jurisdiction
@@ -84,6 +84,28 @@ examples: [legal-template.describe-read-the-ask.x.an-msa-for-germany]
 sources:
   - pm:request-2026-11-26-templates.md "compares the company's templates of the type, reads the new jurisdiction's law and samples, then writes the plan message with Kept / Changed / Added / Leaving out."
   - pm:request-2026-11-26-templates.md "**Example — case 16: an MSA for Germany, from our India, US and UK MSAs**"
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "as at all places the agent is same"
+```
+
+#### legal-template.describe-read-the-ask.r.a-new-jurisdiction-asks-no-existing · A clearly new jurisdiction asks no Existing: it is a new template
+**When** Clavia judges from the ask, its files, its instructions and the company's memory that the ask is clearly a type the company keeps for a jurisdiction none of its published templates of that type is for (case 16, "an MSA for Germany"), **the system shall** not ask Existing (kind.template-card.new-or-version): a new version keeps its template's jurisdiction, so the ask makes a new template, and the base is asked on case 16's Base it on (legal-template.describe-read-the-ask.r.the-basis-card-for-another-jurisdiction). An ask with nothing pointing to a new jurisdiction is treated as the kept template's and asked Existing as usual, and one Clavia really cannot place is asked first on Is that what you mean?; Upload and Extract judge the same way (legal-template.take-a-new-version-from-a-file.r.the-jurisdiction-is-judged-from-context).
+
+```rule
+id: legal-template.describe-read-the-ask.r.a-new-jurisdiction-asks-no-existing
+ears: event
+uses: [legal-template.f.jurisdiction, legal-template.f.type, kind.template-card.new-or-version]
+cases: []
+states: [legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-12-01.describe-asks-new-or-version-like-upload
+questions: [q.legal-template-another-jurisdiction-asks-no-existing-in-every-flow]
+examples: [legal-template.describe-read-the-ask.x.an-msa-for-germany, legal-template.take-a-new-version-from-a-file.x.ana-describes-a-services-msa-with-no-jurisdiction]
+sources:
+  - pm:request-2026-11-26-templates.md "compares the company's templates of the type, reads the new jurisdiction's law and samples, then writes the plan message with Kept / Changed / Added / Leaving out."
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "so the behaviour cannot be different"
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "Clavia works out the jurisdiction from the ask, the file, its instructions and memory."
+  - pm:request-2026-12-01-templates-describe-new-or-version.md "it doesn't ask new-version-or-new."
 ```
 
 #### legal-template.describe-read-the-ask.r.the-basis-card-for-another-jurisdiction · Which card asks the base, for a type the company keeps in other jurisdictions
@@ -200,13 +222,14 @@ sources:
 
 ```example
 id: legal-template.describe-read-the-ask.x.an-msa-for-germany
-rules: [legal-template.describe-read-the-ask.r.a-type-we-keep-for-a-new-jurisdiction, legal-template.describe-read-the-ask.r.the-basis-card-for-another-jurisdiction, legal-template.rework-make-variants-and-versions.r.case-another-jurisdiction, legal-template.start-describing.r.the-reply-says-what-it-was-based-on, conv.template-drafting.r.the-plan-labels, conv.template-drafting.r.the-plan-sources, legal-template.describe-name-and-use-files.r.the-name-from-the-description]
+rules: [legal-template.describe-read-the-ask.r.a-type-we-keep-for-a-new-jurisdiction, legal-template.describe-read-the-ask.r.a-new-jurisdiction-asks-no-existing, legal-template.take-a-new-version-from-a-file.r.the-jurisdiction-is-judged-from-context, legal-template.describe-read-the-ask.r.the-basis-card-for-another-jurisdiction, legal-template.rework-make-variants-and-versions.r.case-another-jurisdiction, legal-template.start-describing.r.the-reply-says-what-it-was-based-on, conv.template-drafting.r.the-plan-sources, conv.template-drafting.r.the-plan-labels, legal-template.describe-name-and-use-files.r.the-name-from-the-description]
 case: worked-example
 states: [legal-template.s.published]
 given:
   - the company keeps published MSAs for India, the US and the UK, the UK one at v6; Grace, a Legal Senior, may open all three
 when: Grace opens New Template → Describe a template, types "An MSA for Germany" and presses Send
 then:
+  - no Existing card is asked: Clavia judges the ask clearly for Germany, which none of the three MSAs is for, so this is a new template, and no Is that what you mean? card is asked either
   - step 1, research: all three MSAs side by side, the German law on standard business terms, and market German MSAs
   - step 2, the plan message: In: Services · Fees · Payment · Term — your India, US and UK MSAs, the same in all three; Liability cap — changed for Germany: kept at 12 months of fees, carve-outs added under the German Civil Code § 309, read 26 Nov 2026; Indemnity — changed for Germany: rewritten in German practice, 4 market German MSAs read. Leaving out: Stamp duty — Indian law only; Third-party rights exclusion — a UK statute. To decide (asked next): Base template · Courts or arbitration · Language · Our German entity. Every section Clavia looked at is under one of the three
   - step 3, the question cards: Base it on (your UK MSA, Recommended: closest in style and in how liability is written · your US MSA · your India MSA) · Courts or arbitration · Language (German · English · Both, side by side) · Our entity in Germany (a field, or a name you give); the base is asked on this card, listing every published MSA, not on the Basis card; the other cards ask what the German law Clavia read leaves open, each with Clavia's suggestion
@@ -285,7 +308,7 @@ None: it is a part of the run its starter, legal-template.start-describing, begi
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-template.describe-read-the-ask.k.same-time | same-time | legal-template.describe-name-and-use-files.x.two-people-describe-a-mutual-nda-at-once |
-| legal-template.describe-read-the-ask.k.copy | copy | n/a: Describe makes a new template; copying one is legal-template.clone, and basing a new one on a published template copies its wording only (legal-template.describe-base-and-draft.r.a-basis-copies-the-published-wording) |
+| legal-template.describe-read-the-ask.k.copy | copy | n/a: Describe makes a new template, or a new version of a kept one picked on Existing; copying one is legal-template.clone, and basing a new one on a published template copies its wording only (legal-template.describe-base-and-draft.r.a-basis-copies-the-published-wording) |
 | legal-template.describe-read-the-ask.k.outside | outside | conv.template-drafting.r.what-the-model-is-given |
 | legal-template.describe-read-the-ask.k.who-may | who-may | legal-template.start-describing.r.who-may |
 | legal-template.describe-read-the-ask.k.time | time | n/a: the template is made when the reply ends and nothing waits on a clock; a law read is named with the date it was read (conv.template-drafting.r.every-reason-has-a-source) |

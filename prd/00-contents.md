@@ -176,9 +176,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a template to the library](part-3-templates/legal-template/create.md) | legal-template.create | action | removed | 3 | 0 | 1 |
 | [Delete a template, after a dialog, with Undo](part-3-templates/legal-template/delete.md) | legal-template.delete | action | draft | 8 | 0 | 4 |
 | [Ask the questions a described template needs](part-3-templates/legal-template/describe-ask-the-questions.md) | legal-template.describe-ask-the-questions | action | draft | 6 | 0 | 0 |
-| [Choose what a described template is based on, and draft it](part-3-templates/legal-template/describe-base-and-draft.md) | legal-template.describe-base-and-draft | action | draft | 10 | 0 | 1 |
+| [Choose what a described template is based on, and draft it](part-3-templates/legal-template/describe-base-and-draft.md) | legal-template.describe-base-and-draft | action | draft | 12 | 0 | 1 |
 | [Name a described template, and use the files attached to it](part-3-templates/legal-template/describe-name-and-use-files.md) | legal-template.describe-name-and-use-files | action | draft | 10 | 0 | 1 |
-| [Read a Describe ask: its kind, its language and its files](part-3-templates/legal-template/describe-read-the-ask.md) | legal-template.describe-read-the-ask | action | draft | 9 | 0 | 1 |
+| [Read a Describe ask: its kind, its language and its files](part-3-templates/legal-template/describe-read-the-ask.md) | legal-template.describe-read-the-ask | action | draft | 10 | 0 | 1 |
 | [Run Describe's six steps, and work out its case](part-3-templates/legal-template/describe-run-the-steps.md) | legal-template.describe-run-the-steps | action | draft | 7 | 0 | 1 |
 | [Use Describe's question sets, and what their answers set](part-3-templates/legal-template/describe-use-the-question-sets.md) | legal-template.describe-use-the-question-sets | action | draft | 7 | 0 | 0 |
 | [Describe a template and let Clavia draft it](part-3-templates/legal-template/describe.md) | legal-template.describe | action | removed | 0 | 0 | 0 |
@@ -209,7 +209,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Start extracting a template from signed contracts](part-3-templates/legal-template/start-extracting.md) | legal-template.start-extracting | action | draft | 7 | 0 | 1 |
 | [Start a change of scope in a template's conversation](part-3-templates/legal-template/start-reworking-with-chat.md) | legal-template.start-reworking-with-chat | action | draft | 9 | 0 | 1 |
 | [Start uploading existing templates, kept as they are](part-3-templates/legal-template/start-uploading.md) | legal-template.start-uploading | action | draft | 9 | 0 | 0 |
-| [Take a new version of a kept template from an uploaded file or signed contracts](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 10 | 0 | 3 |
+| [Take a new version of a kept template, from an uploaded file, signed contracts or a described ask](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 12 | 0 | 5 |
 | [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 18 | 0 | 7 |
 | [Build the uploaded templates, and reply](part-3-templates/legal-template/upload-build-and-reply.md) | legal-template.upload-build-and-reply | action | draft | 6 | 0 | 0 |
 | [Group uploaded files, name their templates, and follow the context note](part-3-templates/legal-template/upload-group-and-name.md) | legal-template.upload-group-and-name | action | draft | 8 | 0 | 2 |
@@ -1203,6 +1203,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Wherever the design says Vault, Review tables reads the Repository, and nothing is saved back to it](decisions/dec.2026-11-30.vault-reads-as-the-repository.md) | dec.2026-11-30.vault-reads-as-the-repository | decision | agreed | 0 | 0 | 0 |
 | [Who added a review-table row, and when, is not recorded in this version; table activity comes later](decisions/dec.2026-11-30.who-added-a-row-is-not-recorded.md) | dec.2026-11-30.who-added-a-row-is-not-recorded | decision | agreed | 0 | 0 | 0 |
 | [Setting who can view a playbook or its link name leaves the playbook's last changed time alone](decisions/dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time.md) | dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time | decision | agreed | 0 | 0 | 0 |
+| [Describe asks "a new template or a new version" with the same Existing card, check and outcome as Upload and Extract](decisions/dec.2026-12-01.describe-asks-new-or-version-like-upload.md) | dec.2026-12-01.describe-asks-new-or-version-like-upload | decision | agreed | 0 | 0 | 0 |
 | [Every plan item has one status and names its source, and the draft matches the plan](decisions/dec.2026-12-01.plan-items-have-a-status-and-a-source.md) | dec.2026-12-01.plan-items-have-a-status-and-a-source | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

@@ -367,13 +367,13 @@ Every step is a target with no code yet (feat.contract-review-in-editor). What e
 
 ## The Templates stories (part-3-templates)
 
-Six stories for the Templates feature of 26 Nov 2026, and one short walk. None of it is built
+Seven stories for the Templates feature of 26 Nov 2026, and one short walk. None of it is built
 (`ours: no-code-yet`), so each step is what the book says, not what the code does. A step that rests on a
 rule still waiting on an open question says "recommended" and names the rule: a proof written from it
 tests the recommended answer, not a decided one. The first story holds an archive and two deletes, so it
 comes first. Then come a Legal Senior's template from a description to its second Publish with a
 Non-legal Editor who changes it directly and tracks changes in Word, the same template changed through its chat, the legal admin's uploads,
-an Extract from four signed contracts, and the download that stands in for Word.
+a kept template described again and taken as a new version, an Extract from four signed contracts, and the download that stands in for Word.
 
 Every change goes into a template's draft; each change Clavia makes also saves a numbered version not
 yet in use, and only Publish puts a version in use; there is no Unpublish
@@ -554,6 +554,28 @@ goal: bring the company's own paper in as templates, correct one in Word, and de
 | 20 | legal-intake-settings.set-template-edit-mode | actor.legal-admin (Lena) | change: the company moves to editing in Clavia (part 9) | Lena opens Settings › Templates, where Edit in Word is picked, and picks Edit in Clavia. On Services MSA's page the header now offers Download where Open in Word was, and Lena types in its wording in Clavia (legal-intake-settings.set-template-edit-mode.r.a-legal-admin-picks-the-mode, legal-template.open-in-editor.r.open-in-word-follows-the-edit-mode) | none |
 
 also check: legal-template.upload-build-and-reply~legal-template.l.owner (step 9), legal-template.upload-build-and-reply~legal-template.l.conversation (step 9), legal-template.take-a-new-version-from-a-file~legal-template.s.open-in-word (step 7), legal-template.open-in-editor~kind.legal-template-editor.sharepoint (step 13), legal-template.reclaim-into-the-draft~legal-template.l.editor-session-users (step 15)
+
+## journey.ana-describes-services-msa-again · Ana describes a services MSA she already keeps and takes it as a new version, and Raj, who cannot edit it, makes a new template instead
+
+actor: actor.lawyer
+goal: see that Describe asks the same Existing card, with the same check and outcome, as Upload and Extract (dec.2026-12-01.describe-asks-new-or-version-like-upload)
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-template-version.publish | actor.lawyer (Ana) | lead-in; build for legal-template.take-a-new-version-from-a-file | Ana publishes Services MSA's draft. It is Published at v1, its draft holds no unpublished changes, and Raj is not on its share list | none |
+| 2 | legal-template.start-describing | actor.lawyer (Ana) | build | Ana opens New Template → Describe a template, types "A services MSA for our consulting clients" and presses Send. A new chat opens with her words as its first message (legal-template.start-describing.r.send-opens-a-new-chat) | none |
+| 3 | legal-template.describe-run-the-steps | actor.lawyer (Ana's Describe starts it) | next: the working steps | the working steps show as they happen, starting "Read what you asked for" (legal-template.describe-run-the-steps.r.the-working-steps-of-describe) | until the first working step shows; look again every 10 seconds, up to 5 minutes |
+| 4 | legal-template.describe-read-the-ask | actor.lawyer (Ana's Describe starts it) | next: the kind | Clavia takes the kind her words name, an MSA, and the name it would give is Services MSA, the name of a published MSA the company keeps (legal-template.describe-read-the-ask.r.a-clear-kind) | none |
+| 5 | legal-template.take-a-new-version-from-a-file | actor.lawyer (Ana's Describe starts it) | next: the match | before any Basis or Stance card, a needed card asks "You already keep Services MSA. Make a new template, or a new version of Services MSA?", the card Upload and Extract ask; "A new template, alongside it" is marked Recommended, since her ask does not say to update Services MSA (legal-template.take-a-new-version-from-a-file.r.which-option-is-recommended-in-describe). Ana picks "A new version of Services MSA" (legal-template.take-a-new-version-from-a-file.r.asked-when-a-close-template-exists) | until the card shows; look again every 10 seconds, up to 5 minutes |
+| 6 | legal-template.describe-base-and-draft | actor.lawyer (Ana's Describe starts it) | next: drafted from the kept template | no Basis card and no Stance card come; Clavia starts from Services MSA v1's published wording (legal-template.describe-base-and-draft.r.a-new-version-is-drafted-from-the-kept-template) | none |
+| 7 | legal-template.describe-ask-the-questions | actor.lawyer (Ana's Describe starts it) | next: the questions | the plan message reads Kept from your templates and Changed, then the card for what her ask leaves open; Ana answers it (legal-template.describe-ask-the-questions.r.the-plan-comes-before-the-first-question) | until the card shows; look again every 10 seconds, up to 5 minutes |
+| 8 | legal-template.take-a-new-version-from-a-file | actor.lawyer (Ana's Describe starts it) | build: the save | the step reads "Saved a new version of Services MSA in its draft · N fields". After a reload Services MSA's Details read "v2 · v1 published", Versions shows v2 marked as made by Clavia, Intake still drafts from v1, its owner is still Ana, its conversation is still the chat it was made in, and the Templates list holds no new MSA (legal-template.take-a-new-version-from-a-file.r.a-new-version-goes-into-the-draft, legal-template.take-a-new-version-from-a-file.r.the-owner-and-share-list-stay) | until Clavia's reply ends; look again every 10 seconds, up to 5 minutes |
+| 9 | legal-template.start-describing | actor.lawyer (Raj) | build | Raj, a Legal Senior not on Services MSA's share list, opens Describe a template and sends "A services MSA for our consulting clients". A new chat opens | none |
+| 10 | legal-template.describe-run-the-steps | actor.lawyer (Raj's Describe starts it) | next: the working steps | the working steps show, starting "Read what you asked for" | until the first working step shows; look again every 10 seconds, up to 5 minutes |
+| 11 | legal-template.describe-read-the-ask | actor.lawyer (Raj's Describe starts it) | next: the kind | Clavia takes an MSA, named Services MSA, as for Ana | none |
+| 12 | legal-template.take-a-new-version-from-a-file | actor.lawyer (Raj) | refusal: not the owner, a Legal Admin or an Editor | the same Existing card comes; Raj picks "A new version of Services MSA". The card reads "You can't edit Services MSA. Ask Ana to add you as an Editor, or make this a new template instead." with Make a new template and Stop here; Raj picks Make a new template. Services MSA's draft is unchanged (legal-template.take-a-new-version-from-a-file.r.the-permission-check) | until the card shows; look again every 10 seconds, up to 5 minutes |
+| 13 | legal-template.describe-base-and-draft | actor.lawyer (Raj's Describe starts it) | next: the Basis card for a new template | only now does the Basis card come: "You already have Services MSA v1. What should I base the new one on?", v1 being the published version, with Market standard and Both; Raj picks Services MSA v1 (legal-template.describe-base-and-draft.r.basis-comes-after-existing, legal-template.describe-base-and-draft.r.basis-options) | none |
+| 14 | legal-template.start-describing | actor.lawyer (Raj) | build: the new template | after the questions, the reply says "Based on Services MSA v1." and one card shows. The new template is "Services MSA (2)", a Draft at v1 owned by Raj; after a reload Services MSA still reads "v2 · v1 published" (legal-template.start-describing.r.makes-one-draft-template, conv.template-drafting.r.a-taken-name-gets-a-number) | until Clavia's reply ends; look again every 10 seconds, up to 5 minutes |
 
 ## journey.ben-extracts-an-msa-from-four-signed-contracts · Ben builds an MSA template from four signed contracts while Lena deletes one from the Repository, then sends a signed MSA into Services MSA as its Editor
 
