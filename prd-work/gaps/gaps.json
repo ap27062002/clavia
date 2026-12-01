@@ -4121,6 +4121,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.home-screen.lb-1734",
+   "kind": "rule-differs",
+   "book_id": "screen.home-screen",
+   "part": "part-1-chat",
+   "target_says": "the book row screen.home-screen",
+   "code_does": "New Chat's opening draws only the dot grid and the wash, so the dots run right up to the ask box with no white patch layer to lift it (Atlas LB-1734)",
+   "source": "fe:clavia/chat/chat-input.css \"linear-gradient(180deg, #fff 0%, #f7f7f8 50%, #eff0f2 100%)\"",
+   "severity": "normal",
+   "slice": "slice.lb-1734-new-chat-box-glow",
+   "feature": "feat.chat-ask.scope.composer",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-1734: read on origin/main c4c32bdb6bca; a code error found by the build loop from the ticket. Severity normal.",
+   "found_by": "build-loop LB-1734",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.home-screen.send.home-box-look",
    "kind": "rule-differs",
    "book_id": "screen.home-screen.send",

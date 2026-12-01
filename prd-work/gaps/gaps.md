@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**777 confirmed, 0 still to check, 587 dropped.**
+**778 confirmed, 0 still to check, 587 dropped.**
 
 ## Counts
 
@@ -16,14 +16,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | one-way-door | 3 |
 | privacy | 15 |
 | part-way | 2 |
-| normal | 757 |
+| normal | 758 |
 
 | kind | rows |
 |---|---|
 | missing-action | 246 |
 | marked-not-built | 15 |
 | missing-screen-control | 63 |
-| rule-differs | 405 |
+| rule-differs | 406 |
 | privacy | 1 |
 | access | 27 |
 | stale-code | 9 |
@@ -167,6 +167,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-1711-extract-context-hint | 2 |
 | slice.lb-1714-a-gone-template-refuses-a-change | 1 |
 | slice.lb-1733-quill-greet-plays-once | 1 |
+| slice.lb-1734-new-chat-box-glow | 1 |
 | slice.lb-1752-bar-left-group-spacing | 2 |
 | slice.lb-1759-prompt-window-write-with-ai-animation | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
@@ -492,7 +493,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 102 |
+| part-1-chat | 103 |
 | part-2-playbooks | 103 |
 | part-3-templates | 157 |
 | part-4-requests | 226 |
@@ -536,7 +537,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 | missing-action:legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | missing-action | legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched | [decided] Someone is typing in Clavia, or has a template open in Word, when the mode is switched: While someone has a template open in Word, or is typing in its wording in Clavia, when a Legal Admin switches the mode, the system shall keep in the draft what was already saved; let an open Word session go on until it closes, its changes coming back into the draft as ever, while Open in Word becomes Download for every new press; and let someone typing in Clavia keep what has saved, turning the wording read only for them when their page next reads the mode, with a line that it is now edited in Word. Every new edit follows the new mode. Until the sessions opened before the switch close, a person in Word and a person typing in Clavia may change one template at once (legal-template.update.r.two-people-in-one-paragraph). | The template page never reads an edit mode: its wording is always typed in place and Open in Word always downloads a .doc, so nothing turns the wording read only after a switch or changes Open in Word to Download for new presses. | fe:clavia/templates/TemplatePage.tsx "contentEditable: 'plaintext-only' as const," | slice.legal-intake-settings-set-template-edit-mode |
 
-## Confirmed: normal (757)
+## Confirmed: normal (758)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -623,6 +624,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.forgot-password.plain-card | rule-differs | screen.forgot-password | Forgot your password and Update password sit in the same two halves as the sign-in page, with the platform's own words from unify-apps/www (Send Reset Link, Back to Login, Submit, Passwords do not match) and their behaviour as before (Atlas LB-779) | both pages are one white card in the middle of a grey page, titled Forgot your password? and Set a new password, with Send reset instructions and Update password | fe:App.tsx "element={<ForgotPassword />}" | slice.lb-779-login-page-look |
 | rule-differs:screen.home-screen.k.before-first-answer.circular-loader | rule-differs | screen.home-screen.k.before-first-answer | one circular loader until the copilot has loaded or a conversation's draft is read | an empty block of full height | fe:clavia/home/HomeScreen.tsx "<Suspense fallback={<div className=" | slice.playbook-details-page-loading |
 | rule-differs:screen.home-screen.lb-1733 | rule-differs | screen.home-screen | the book row screen.home-screen | On New Chat the home quill restarted its greet animation when CopilotDock re-rendered, so a page load played the greet twice: first cut short, then again in full (Atlas LB-1733) | fe:clavia/Quill.tsx "dangerouslySetInnerHTML={{ __html: QUILL_SVG }}" | slice.lb-1733-quill-greet-plays-once |
+| rule-differs:screen.home-screen.lb-1734 | rule-differs | screen.home-screen | the book row screen.home-screen | New Chat's opening draws only the dot grid and the wash, so the dots run right up to the ask box with no white patch layer to lift it (Atlas LB-1734) | fe:clavia/chat/chat-input.css "linear-gradient(180deg, #fff 0%, #f7f7f8 50%, #eff0f2 100%)" | slice.lb-1734-new-chat-box-glow |
 | rule-differs:screen.home-screen.send.home-box-look | rule-differs | screen.home-screen.send | New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide | New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495) | fe:clavia/chat/CopilotDock.tsx "keepSend={opening}" | slice.home-screen-ask-box |
 | rule-differs:screen.login.brand.no-brand-half | rule-differs | screen.login.brand | the sign-in pages are two halves: on the left a forest photograph with Clavia and the quill, The Legal Brain, the pitch line and the two legal words as words with no action; on the right one card (Atlas LB-779) | the sign-in, forgot and new password pages are one white card in the middle of a grey page, with no brand | fe:App.tsx "element={<Login />}" | slice.lb-779-login-page-look |
 | rule-differs:screen.login.error.wrapped-message | rule-differs | screen.login.error | a refused sign-in shows the platform's own reason, in its words only, for example Invalid username or password; the refusals of Send Reset Link and Submit do the same (Atlas LB-868) | the reason shows the SDK's whole message: [UAFetchError] Invalid username or password, then the address of the call and its id; Send Reset Link and Submit show the same kind of message | fe:App.tsx "element={<Login />}" | slice.lb-868-sign-in-fixes |

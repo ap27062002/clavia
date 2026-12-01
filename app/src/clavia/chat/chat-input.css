@@ -24,10 +24,61 @@
 .cv-copilot .thread-dock.lb-copilot-dock.is-opening {
   grid-template-rows: auto auto 1fr;
   padding-top: calc(14vh + 96px);
+  /* the dock is already position: absolute, inset: 0 (clavia.css): it is the containing block the
+     prototype's ::before/::after layers sit in. isolation keeps their z-index inside it */
+  isolation: isolate;
   background:
     radial-gradient(circle, rgba(28, 31, 38, .12) .65px, transparent .9px) 0 0 / 10px 10px,
     linear-gradient(180deg, #fff 0%, #f7f7f8 50%, #eff0f2 100%);
 }
+/* the prototype's ground (chat-input.html:756-791): a second, brighter dot layer glints through
+   three soft radial masks, and soft patches of the ground colour float over the dots, so the dots
+   fade in and out and the box sits on a light field instead of running up to the grey */
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening::before,
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+}
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening::before {
+  background: radial-gradient(circle at center, rgba(28, 31, 38, .42) .75px, transparent 1px) 0 0 / 10px 10px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 100%), radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .4) 50%, transparent 100%), radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .45) 50%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 100%), radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .4) 50%, transparent 100%), radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .45) 50%, transparent 100%);
+  -webkit-mask-size: 34% 46%, 28% 40%, 30% 36%; mask-size: 34% 46%, 28% 40%, 30% 36%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 10% 20%, 88% 70%, 60% 96%; mask-position: 10% 20%, 88% 70%, 60% 96%;
+  opacity: .9;
+}
+.cv-copilot .thread-dock.lb-copilot-dock.is-opening::after {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 48% at 50% -8%, #fff 0%, rgba(255, 255, 255, .9) 35%, rgba(255, 255, 255, 0) 75%),
+    radial-gradient(ellipse 40% 32% at 50% 47%, #fafafb 0%, rgba(250, 250, 251, .82) 50%, rgba(250, 250, 251, 0) 100%),
+    radial-gradient(closest-side, rgba(249, 249, 250, .95), rgba(249, 249, 250, 0)),
+    radial-gradient(closest-side, rgba(248, 248, 249, .85), rgba(248, 248, 249, 0)),
+    radial-gradient(closest-side, rgba(246, 246, 248, .9), rgba(246, 246, 248, 0)),
+    radial-gradient(closest-side, rgba(247, 247, 248, .7), rgba(247, 247, 248, 0));
+  background-size: 100% 100%, 100% 100%, 44% 52%, 38% 60%, 46% 40%, 34% 46%;
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0, 4% 12%, 96% 30%, 72% 98%, 16% 84%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cv-copilot .thread-dock.lb-copilot-dock.is-opening::before { animation: lbCiGlint 14s ease-in-out infinite alternate; }
+  .cv-copilot .thread-dock.lb-copilot-dock.is-opening::after { animation: lbCiDrift 18s ease-in-out infinite alternate; }
+}
+@keyframes lbCiDrift {
+  33% { background-position: 0 0, 0 0, 18% 30%, 84% 10%, 58% 84%, 30% 96%; }
+  66% { background-position: 0 0, 0 0, 8% 52%, 100% 52%, 86% 72%, 4% 66%; }
+  100% { background-position: 0 0, 0 0, 26% 8%, 78% 40%, 64% 100%, 22% 74%; }
+}
+@keyframes lbCiGlint {
+  0% { -webkit-mask-position: 10% 20%, 88% 70%, 60% 96%; mask-position: 10% 20%, 88% 70%, 60% 96%; opacity: .9; }
+  35% { -webkit-mask-position: 26% 64%, 72% 18%, 96% 88%; mask-position: 26% 64%, 72% 18%, 96% 88%; opacity: .6; }
+  70% { -webkit-mask-position: 4% 92%, 98% 44%, 34% 4%; mask-position: 4% 92%, 98% 44%, 34% 4%; opacity: 1; }
+  100% { -webkit-mask-position: 18% 8%, 80% 96%, 70% 30%; mask-position: 18% 8%, 80% 96%, 70% 30%; opacity: .75; }
+}
+.lb-copilot-dock.is-opening .home-head,
+.lb-copilot-dock.is-opening > .ask,
+.lb-copilot-dock.is-opening > .ask-under { position: relative; z-index: 2; }
+.lb-copilot-dock.is-opening > .ask { z-index: 3; }
 .lb-copilot-dock.is-opening .home-head { grid-row: 1; align-self: start; padding-bottom: 22px; }
 .lb-copilot-dock.is-opening .home-glyph { width: 60px; height: 60px; margin: 0; }
 .lb-copilot-dock.is-opening .home-head h1 {
