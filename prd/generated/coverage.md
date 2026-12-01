@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3330 (conflict 6, decided 2690, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 73. Questions: 1607.
+Things: 42. Actions: 358. Rules: 3336 (conflict 6, decided 2696, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 73. Questions: 1609.
 
 ## Per part
 
@@ -25,7 +25,7 @@ Things: 42. Actions: 358. Rules: 3330 (conflict 6, decided 2690, removed 229, to
 | part-9-settings | 115 | 28 | 73 |
 | part-10-review-tables | 866 | 13 | 200 |
 | screens | 0 | 0 | 9 |
-| conventions | 218 | 0 | 20 |
+| conventions | 224 | 0 | 22 |
 
 ## Per page
 
@@ -473,7 +473,7 @@ Things: 42. Actions: 358. Rules: 3330 (conflict 6, decided 2690, removed 229, to
 | conventions/not-built-yet.md | 4 | 0 | 2 |
 | conventions/review-reading.md | 37 | 0 | 0 |
 | conventions/review-table-chat.md | 44 | 0 | 3 |
-| conventions/template-drafting.md | 124 | 0 | 13 |
+| conventions/template-drafting.md | 130 | 0 | 15 |
 
 ## Not written
 

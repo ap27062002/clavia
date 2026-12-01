@@ -1203,6 +1203,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Wherever the design says Vault, Review tables reads the Repository, and nothing is saved back to it](decisions/dec.2026-11-30.vault-reads-as-the-repository.md) | dec.2026-11-30.vault-reads-as-the-repository | decision | agreed | 0 | 0 | 0 |
 | [Who added a review-table row, and when, is not recorded in this version; table activity comes later](decisions/dec.2026-11-30.who-added-a-row-is-not-recorded.md) | dec.2026-11-30.who-added-a-row-is-not-recorded | decision | agreed | 0 | 0 | 0 |
 | [Setting who can view a playbook or its link name leaves the playbook's last changed time alone](decisions/dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time.md) | dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time | decision | agreed | 0 | 0 | 0 |
+| [Every plan item has one status and names its source, and the draft matches the plan](decisions/dec.2026-12-01.plan-items-have-a-status-and-a-source.md) | dec.2026-12-01.plan-items-have-a-status-and-a-source | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
@@ -1214,7 +1215,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A control that is not built yet, and how to tell the three shapes apart](conventions/not-built-yet.md) | conv.not-built-yet | conventions | draft | 4 | 0 | 2 |
 | [How Clavia reads one answer of a review table, in every reading](conventions/review-reading.md) | conv.review-reading | conventions | draft | 37 | 0 | 0 |
 | [What every review-table chat flow shares, on Home and beside a table](conventions/review-table-chat.md) | conv.review-table-chat | conventions | draft | 44 | 0 | 3 |
-| [How Clavia drafts and changes a template, in every template flow](conventions/template-drafting.md) | conv.template-drafting | conventions | draft | 124 | 0 | 13 |
+| [How Clavia drafts and changes a template, in every template flow](conventions/template-drafting.md) | conv.template-drafting | conventions | draft | 130 | 0 | 15 |
 
 ## journeys.md
 

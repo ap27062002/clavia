@@ -49,7 +49,7 @@ sources:
 ```
 
 #### legal-template.describe-base-and-draft.r.basis-options · The Basis card and its options
-**When** the company has one or more published templates of that type, **the system shall** ask **Basis**, a needed, fixed-choice question card (kind.template-card.basis), titled as legal-template.describe-base-and-draft.t.basis-title says, with the options "<name> vN" (one row for each published template of that type, newest first, at most two, the first marked Recommended), "Market standard", and "Both: ours where we have it, market standard for the rest".
+**When** the company has one or more published templates of that type, **the system shall** ask **Basis**, a needed, fixed-choice question card (kind.template-card.basis), titled as legal-template.describe-base-and-draft.t.basis-title says, with the options "<name> vN" (one row for each published template of that type, newest first, at most two, the first marked Recommended), "Market standard", and "Both: ours where we have it, market standard for the rest"; when Clavia could not read market samples and the person chose Draft from standard drafting (conv.template-drafting.r.market-samples-are-required-retry-then-ask), which is asked before this card, the two read "Standard drafting" and "Both: ours where we have it, standard drafting for the rest" (conv.template-drafting.r.market-wording-only-when-samples-were-read).
 
 ```rule
 id: legal-template.describe-base-and-draft.r.basis-options
@@ -60,8 +60,9 @@ states: [legal-template.s.published]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template.describe-base-and-draft.x.basis-from-two-published-ndas]
+examples: [legal-template.describe-base-and-draft.x.basis-from-two-published-ndas, conv.template-drafting.x.the-basis-card-after-going-on-without-samples]
 sources:
+  - pm:request-2026-12-01-templates-plan-status-and-source.md "It never drafts silently without them."
   - pm:request-2026-11-26-templates.md "If there are any, it asks **Basis** (needed, fixed choice):"
   - pm:request-2026-11-26-templates.md "(Recommended; one row per published template of that type, newest first, at most two)"
   - pm:request-2026-11-26-templates.md "Both: ours where we have it, market standard for the rest"
@@ -85,7 +86,7 @@ sources:
 ```
 
 #### legal-template.describe-base-and-draft.r.no-basis-means-market-standard-and-stance · No published template of the type: market standard, and Stance is asked
-**When** the company has no published template of that type, **the system shall** show no Basis card, draft to market standard, say so in the reply ("Based on market standard."), and ask **Stance** (kind.template-card.stance): "How balanced should it be?", with the options "Balanced, so the other side signs quickly" (Recommended) and "Protective of us". Stance may be skipped: skipping it uses the recommended Balanced, and the reply says so.
+**When** the company has no published template of that type, **the system shall** show no Basis card, draft to market standard, say so in the reply ("Based on market standard."; when no market sample could be read and the person chose Draft from standard drafting, "Based on standard drafting, no market sample read.", as conv.template-drafting.r.market-wording-only-when-samples-were-read holds), and ask **Stance** (kind.template-card.stance): "How balanced should it be?", with the options "Balanced, so the other side signs quickly" (Recommended) and "Protective of us". Stance may be skipped: skipping it uses the recommended Balanced, and the reply says so.
 
 ```rule
 id: legal-template.describe-base-and-draft.r.no-basis-means-market-standard-and-stance
@@ -101,6 +102,7 @@ sources:
   - pm:request-2026-11-26-templates.md "With none, there is no card: Clavia drafts to market standard and the reply says so, and it asks"
   - pm:request-2026-11-26-templates.md "Balanced, so the other side signs quickly (Recommended) · Protective of us"
   - pm:request-2026-11-26-templates.md "skipping uses the recommended Balanced, and Clavia says so in its reply."
+  - pm:request-2026-12-01-templates-plan-status-and-source.md "market sample wording may be used only when samples were actually read in this run; otherwise the source says "
 ```
 
 #### legal-template.describe-base-and-draft.r.a-basis-gone-before-drafting · The basis template is archived or deleted before the draft is made
@@ -250,11 +252,11 @@ rules: [legal-template.describe-base-and-draft.r.no-basis-means-market-standard-
 case: empty-input
 states: [legal-template.s.draft]
 given:
-  - the company has no published DPA
+  - the company has no published DPA; Clavia read 3 market DPAs in this run
 when: Grace asks for "a DPA for our SaaS customers"
 then:
   - no Basis card shows; Stance asks "How balanced should it be?" with "Balanced, so the other side signs quickly" (Recommended) and "Protective of us"
-  - read back: the reply in the reopened chat says "Based on market standard."
+  - read back: the reply in the reopened chat says "Based on market standard."; had no market sample been read and Grace chosen Draft from standard drafting on the card asked first, it would say "Based on standard drafting, no market sample read."
 proof: none
 ```
 

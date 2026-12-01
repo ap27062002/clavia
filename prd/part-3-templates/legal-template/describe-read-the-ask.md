@@ -200,7 +200,7 @@ sources:
 
 ```example
 id: legal-template.describe-read-the-ask.x.an-msa-for-germany
-rules: [legal-template.describe-read-the-ask.r.a-type-we-keep-for-a-new-jurisdiction, legal-template.describe-read-the-ask.r.the-basis-card-for-another-jurisdiction, legal-template.rework-make-variants-and-versions.r.case-another-jurisdiction, legal-template.start-describing.r.the-reply-says-what-it-was-based-on, conv.template-drafting.r.the-plan-labels, legal-template.describe-name-and-use-files.r.the-name-from-the-description]
+rules: [legal-template.describe-read-the-ask.r.a-type-we-keep-for-a-new-jurisdiction, legal-template.describe-read-the-ask.r.the-basis-card-for-another-jurisdiction, legal-template.rework-make-variants-and-versions.r.case-another-jurisdiction, legal-template.start-describing.r.the-reply-says-what-it-was-based-on, conv.template-drafting.r.the-plan-labels, conv.template-drafting.r.the-plan-sources, legal-template.describe-name-and-use-files.r.the-name-from-the-description]
 case: worked-example
 states: [legal-template.s.published]
 given:
@@ -208,7 +208,7 @@ given:
 when: Grace opens New Template → Describe a template, types "An MSA for Germany" and presses Send
 then:
   - step 1, research: all three MSAs side by side, the German law on standard business terms, and market German MSAs
-  - step 2, the plan message: Kept from your templates: Services · Fees · Payment · Term, the same in all three. Changed for Germany: Liability cap kept at 12 months of fees, carve-outs adapted to German law (with its source); Indemnity rewritten in German practice (with its source). Leaving out: Stamp duty, Indian law only; Third-party rights exclusion, a UK statute. To decide (asked next): Base template · Courts or arbitration · Language · Our German entity
+  - step 2, the plan message: In: Services · Fees · Payment · Term — your India, US and UK MSAs, the same in all three; Liability cap — changed for Germany: kept at 12 months of fees, carve-outs added under the German Civil Code § 309, read 26 Nov 2026; Indemnity — changed for Germany: rewritten in German practice, 4 market German MSAs read. Leaving out: Stamp duty — Indian law only; Third-party rights exclusion — a UK statute. To decide (asked next): Base template · Courts or arbitration · Language · Our German entity. Every section Clavia looked at is under one of the three
   - step 3, the question cards: Base it on (your UK MSA, Recommended: closest in style and in how liability is written · your US MSA · your India MSA) · Courts or arbitration · Language (German · English · Both, side by side) · Our entity in Germany (a field, or a name you give); the base is asked on this card, listing every published MSA, not on the Basis card; the other cards ask what the German law Clavia read leaves open, each with Clavia's suggestion
   - Grace picks the UK MSA, German courts in Munich, and German and English side by side, and leaves the entity as a field; the reply is conv.template-drafting.x.the-reply-after-drafting-an-msa-for-germany
   - one new template is made, named "MSA (Germany)", a Draft at v1 owned by Grace, and opens beside the chat

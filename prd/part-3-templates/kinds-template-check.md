@@ -39,7 +39,7 @@ What each check looks for:
 
 | check | what it checks |
 |---|---|
-| kind.template-check.plan-and-decisions | Every decision applied, every included section present, every left-out section gone |
+| kind.template-check.plan-and-decisions | Every decision applied, every included section present, every left-out section gone; a section added or dropped since the plan is named in the reply (conv.template-drafting.r.the-draft-matches-the-plan) |
 | kind.template-check.drafting | Defined terms used and defined, cross-references, numbering, party names |
 | kind.template-check.deal-values | None left in the wording (conv.template-drafting.r.never-keeps-deal-values) |
 | kind.template-check.fields | Every blank is a field, named once, none unused |

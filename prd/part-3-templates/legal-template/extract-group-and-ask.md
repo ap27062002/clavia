@@ -69,7 +69,7 @@ sources:
 ### The plan and the questions
 
 #### legal-template.extract-group-and-ask.r.the-plan-counts-contracts-per-section · The plan says how many contracts have each section
-**When** the grouping is confirmed, **the system shall**, for each template, research market samples and the law of its jurisdiction besides the contracts, write the plan message (conv.template-drafting.r.the-plan-is-a-chat-message), and say for each item how many contracts have it: "In all 3 contracts", "In 2 of 3", or "In none of them — standard for this type", the last offered as **+ Add**, a decision; then ask, each only when it applies and at most four at a time, the wording question, the new-or-version question (legal-template.take-a-new-version-from-a-file) and the shape cards (conv.template-drafting.r.shape-is-asked-only-when-clavia-cannot-tell: language, jurisdiction, clause numbering, schedules).
+**When** the grouping is confirmed, **the system shall**, for each template, research market samples and the law of its jurisdiction besides the contracts, write the plan message (conv.template-drafting.r.the-plan-is-a-chat-message), and say for each item how many contracts have it, as its source after the dash (conv.template-drafting.r.the-plan-sources): an In item "— in all 3 contracts" or "— in 2 of 3", and a section in none of them under To decide, offered as **+ Add**, a decision, with what it rests on: "— in none of them; 3 market MSAs read", or "— in none of them; standard drafting, no sample read" if Clavia read no market sample (conv.template-drafting.r.market-wording-only-when-samples-were-read); then ask, each only when it applies and at most four at a time, the wording question, the new-or-version question (legal-template.take-a-new-version-from-a-file) and the shape cards (conv.template-drafting.r.shape-is-asked-only-when-clavia-cannot-tell: language, jurisdiction, clause numbering, schedules).
 
 ```rule
 id: legal-template.extract-group-and-ask.r.the-plan-counts-contracts-per-section
@@ -84,6 +84,8 @@ examples: [legal-template.extract-check-the-contracts.x.four-msas]
 sources:
   - pm:request-2026-11-26-templates.md "Its items also say how many contracts have each section:"
   - pm:request-2026-11-26-templates.md "(offered as **+ Add**, a decision). Then, each only when it applies, at most four at a time (shape cards of §B3.4 group 6 included):"
+  - pm:request-2026-12-01-templates-plan-status-and-source.md "**Every section has exactly one status:** In · To decide (asked next) · Leaving out (with the reason)."
+  - pm:request-2026-12-01-templates-plan-status-and-source.md "market sample wording may be used only when samples were actually read in this run; otherwise the source says "
 ```
 
 #### legal-template.extract-group-and-ask.r.the-wording-question · The wording question: which wording to keep where the signed versions differ
@@ -105,7 +107,7 @@ sources:
 ```
 
 #### legal-template.extract-group-and-ask.r.the-wording-options-show-wording-and-basis · The wording options, each with its wording and basis
-**When** Extract asks the wording question, **the system shall** offer What most of them agreed (Recommended), The most recently signed, and Market standard, each showing its wording and its basis ("12 months of fees — 2 of 3 contracts"; "Market standard — 3 of 4 samples"); with one difference it asks one card, and with several in one template it asks one card for all of them, each row with its own choice.
+**When** Extract asks the wording question, **the system shall** offer What most of them agreed (Recommended), The most recently signed, and Market standard, each showing its wording and its basis ("12 months of fees — 2 of 3 contracts"; "Market standard — 3 of 4 samples"), Market standard being left out when Clavia could not read market samples and the person chose Draft from standard drafting (conv.template-drafting.r.market-wording-only-when-samples-were-read); with one difference it asks one card, and with several in one template it asks one card for all of them, each row with its own choice.
 
 ```rule
 id: legal-template.extract-group-and-ask.r.the-wording-options-show-wording-and-basis
@@ -119,6 +121,7 @@ questions: []
 examples: [legal-template.extract-check-the-contracts.x.four-msas]
 sources:
   - pm:request-2026-11-26-templates.md "What most of them agreed (Recommended) · The most recently signed · Market standard. Each option shows its wording and basis"
+  - pm:request-2026-12-01-templates-plan-status-and-source.md "It never drafts silently without them."
   - pm:request-2026-11-26-templates.md "one card per difference, or one card for all differences in a template when there are several, each row with its own choice."
 ```
 

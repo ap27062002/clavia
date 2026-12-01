@@ -230,7 +230,7 @@ when: she presses Continue in Chat with no note
 then:
   - the steps read "Read 6 signed contracts" (one row each, with the other party), "Checked signatures · 3 signed, 1 not signed by all parties", "Grouped them into 1 template", "Compared the wording · differences found"; the Repository contracts are not checked again
   - the grouping card shows one template, "Master Services Agreement": Northwind (with Amendment No. 1), Harbor Retail, Brightwell; Left out: Kestrel MSA, on the other side's paper, with Use it; Acme MSA, not signed by all parties, with Use it anyway; nothing is built yet
-  - after Build these, the plan says "In all 3 contracts" for Services and Fees, "In 2 of 3" for Service levels, and "In none of them — standard for this type" for Order of precedence, offered as + Add
+  - after Build these, the plan's In list says "Services — in all 3 contracts", "Fees — in all 3 contracts" and "Service levels — in 2 of 3", and its To decide list says "Order of precedence — in none of them; 3 market MSAs read", offered as + Add
   - one card asks "Where the signed versions differ, which wording should Master Services Agreement keep?" with a row for Liability cap ("12 months of fees — 2 of 3 contracts" Recommended; the most recently signed, 24 months; Market standard) and one for Notice period; Grace skips it, so what most agreed is kept
   - the blanks card shows one group; the Customer row reads "Northwind Ltd" with +2, "Also Harbor Retail Ltd, Brightwell plc" on hover, ticked
   - the step reads "Built Master Services Agreement from 3 contracts · 11 fields"; no signature image, certificate page or envelope id is in the wording

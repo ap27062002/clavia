@@ -26,6 +26,11 @@ which dec.2026-11-26.clavias-template-drafting-is-decided carries. Never used as
 other customers' data, and anything the person could not open
 (conv.template-drafting.r.never-used-sources). Nothing is built yet, so every source is `planned`.
 
+In the plan message, a source is named in the words of conv.template-drafting.r.the-plan-sources
+(dec.2026-12-01.plan-items-have-a-status-and-a-source says which kind each one names), and "Market
+standard" is said only when market samples were read in this run
+(conv.template-drafting.r.market-wording-only-when-samples-were-read).
+
 A source starts nothing. Its "calls actions" cell names the flows that read it, one at a time, so the
 cell reads `or`. Two sources reach outside the app, through web and legal search (actor.legal-research):
 the law and market-standard samples.
