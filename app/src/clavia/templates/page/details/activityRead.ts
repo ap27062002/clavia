@@ -44,7 +44,8 @@ export function activityLinesOf(data: unknown): ActivityLine[] {
     if (!what) return
     const userId = typeof r?.who?.userId === 'string' || typeof r?.who?.userId === 'number' ? String(r.who.userId) : ''
     const name = typeof r?.who?.name === 'string' ? r.who.name.trim() : ''
-    const at = typeof r?.at === 'number' && Number.isFinite(r.at) ? r.at : Number.NaN
+    // 0 is a time not set: the line shows no date rather than 1 Jan 1970
+    const at = typeof r?.at === 'number' && Number.isFinite(r.at) && r.at > 0 ? r.at : Number.NaN
     lines.push({ id: typeof r?.id === 'string' && r.id ? r.id : `line-${i}`, userId, name, what, at })
   })
   const time = (l: ActivityLine) => (Number.isNaN(l.at) ? Number.NEGATIVE_INFINITY : l.at)

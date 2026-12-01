@@ -83,7 +83,8 @@ export interface GetAnswer {
   }
 }
 
-const iso = (ms: number | undefined, or: string) => (typeof ms === 'number' && Number.isFinite(ms) ? new Date(ms).toISOString() : or)
+/** An epoch-ms time as ISO; 0 (or less) is a time the server has not set, so it falls back, never to 1 Jan 1970. */
+const iso = (ms: number | undefined, or: string) => (typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString() : or)
 
 /** `t: 'p'` becomes {p: v}, and a heading becomes {h: v} (the guide's model table). */
 export const blockOf = (b: ServerBlock): TemplateBlock => ({ ...(b.t && /^h[1-6]$/.test(b.t) ? { h: b.v ?? '' } : { p: b.v ?? '' }), ...(b.id ? { id: b.id } : {}) })

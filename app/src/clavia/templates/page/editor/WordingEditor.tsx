@@ -798,6 +798,10 @@ export default function WordingEditor() {
   }
 
   /* ---------------------------------------------------------------- the chosen field and its places */
+  // the place last brought into view: the wording scrolls to a place only when the chosen field or the place changes
+  // (a click on the field or a chip, ↑ ↓; legal-template-field.r.a-selected-field-lights-every-place), never on a
+  // re-render, so a person scrolling away from it is not pulled back
+  const scrolledTo = useRef<string | null>(null)
   useLayoutEffect(() => {
     const el = sheet.current
     if (!el) return
@@ -831,7 +835,10 @@ export default function WordingEditor() {
         )
       }
     }
-    if (cur && scroller) {
+    const place = cur ? `${lit}\u0000${Math.min(at, all.length - 1)}` : null
+    if (!lit) scrolledTo.current = null
+    if (cur && scroller && place !== scrolledTo.current) {
+      scrolledTo.current = place
       const r = cur.getBoundingClientRect()
       const b = scroller.getBoundingClientRect()
       if (r.top < b.top + 60 || r.bottom > b.bottom - 40) cur.scrollIntoView?.({ block: 'center', behavior: 'smooth' })

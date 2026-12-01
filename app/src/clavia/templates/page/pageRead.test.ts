@@ -39,6 +39,14 @@ const DRAFT_READER: GetAnswer = {
 }
 
 describe('the template the page draws (Read get)', () => {
+  it('a time of 0 is a time not set: the page keeps the time it had, never 1 Jan 1970', () => {
+    const before = templateOf(DRAFT_READER, 'tpl-6b0c9f')
+    const t = templateOf({ ...DRAFT_READER, template: { ...DRAFT_READER.template!, createdOn: 0, lastUpdated: 0 } }, 'tpl-6b0c9f', before)
+    expect(t.createdOn).toBe(before.createdOn)
+    expect(t.lastUpdated).toBe(before.lastUpdated)
+  })
+
+
   it('someone who sees the draft: the row, its fields, times from epoch ms; the wording waits for the doc read', () => {
     const t = templateOf(DRAFT_READER, 'tpl-6b0c9f')
     expect(t).toMatchObject({

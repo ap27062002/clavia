@@ -211,7 +211,9 @@ export type ServerVersion = ServerVersionRow & {
   details?: Partial<TemplateDetails>
 }
 
-const iso = (ms: number | undefined) => (typeof ms === 'number' && Number.isFinite(ms) ? new Date(ms).toISOString() : undefined)
+/** An epoch-ms time as ISO. The server writes 0 for a time not set yet (a version Clavia saved that no Publish put in
+ * use has publishedOn 0), so a time that is not above 0 is none, never 1 Jan 1970. */
+const iso = (ms: number | undefined) => (typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString() : undefined)
 
 /** A server version as the page draws it: `n` read as `number`, times as ISO. Missing wording stays empty. */
 export function versionOf(v: ServerVersion, details: TemplateDetails): TemplateVersion {
@@ -224,6 +226,7 @@ export function versionOf(v: ServerVersion, details: TemplateDetails): TemplateV
     blocks: (v.blocks ?? []).map(blockOf),
     fields: (v.fields ?? []).map((f) => ({ key: f.key, name: f.name, example: f.example ?? '', ...(f.from ? { from: f.from } : {}) })),
     details: { ...details, ...v.details },
+    // published by / published on are empty on a version no Publish has put in use (legal-template-version.f.published-on)
     ...(publishedOn ? { publishedBy: v.publishedBy ?? '', publishedOn } : {}),
   }
 }
@@ -232,7 +235,7 @@ export function versionOf(v: ServerVersion, details: TemplateDetails): TemplateV
 export async function readVersions(templateId: string, seeDraft: boolean, options?: TemplateSendOptions): Promise<ServerVersionRow[]> {
   const data = await read<{ rows?: ServerVersionRow[]; versions?: ServerVersionRow[] } | ServerVersionRow[]>({ op: 'versions', templateId }, options)
   const rows = Array.isArray(data) ? data : (data?.rows ?? data?.versions ?? [])
-  return rows.filter((v) => typeof v.n === 'number' && (seeDraft || v.publishedOn)).sort((a, b) => a.n - b.n)
+  return rows.filter((v) => typeof v.n === 'number' && (seeDraft || (v.publishedOn ?? 0) > 0)).sort((a, b) => a.n - b.n)
 }
 
 /** Opens one version: Read version n, with its wording, fields and details. What it leaves out is the template's own. */

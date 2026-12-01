@@ -16,8 +16,11 @@ import {
   restoreAVersion,
   setDetail,
   versionDetail,
+  versionOf,
   waitingLine,
 } from '@/clavia/templates/api/publish'
+import { versionRowWords } from '@/clavia/templates/page/versions/versionsEntries'
+import { bandWords } from '@/clavia/templates/page/versions/VersionBand'
 import { adoptEditSettings } from '@/clavia/templates/api/editSettings'
 import { queued } from '@/clavia/templates/api/editorDoc'
 import { serverMay, type GetAnswer } from '@/clavia/templates/page/pageRead'
@@ -328,5 +331,32 @@ describe('Settings › Templates edit mode (LB-1450, LB-1451, LB-1545): the stor
     const before = s().settings
     adoptEditSettings({ templateEditMode: 'clavia', sharePointConnected: true })
     expect(s().settings).toBe(before)
+  })
+})
+
+describe('a version no Publish put in use (legal-template-version.f.published-on, r.the-words-for-a-clavia-version)', () => {
+  // QA, 1 Dec 2026: Read versions answers publishedOn 0 and publishedBy "" for a version Clavia saved
+  const details = { name: 'Mutual NDA', type: 'nda', language: '', jurisdiction: '', placeholderStyle: 'square' } as const
+  const row = { n: 2, madeBy: 'clavia', askedBy: '518555', madeOn: Date.UTC(2026, 11, 1, 12), publishedBy: '', publishedOn: 0, inUse: false }
+
+  it('publishedOn 0 is no publish: no publishedOn or publishedBy, and madeOn is the time Clavia saved it', () => {
+    const v = versionOf(row, details)
+    expect(v.publishedOn).toBeUndefined()
+    expect(v.publishedBy).toBeUndefined()
+    expect(v.madeOn).toBe(new Date(row.madeOn).toISOString())
+    expect(v.madeBy).toBe('clavia')
+  })
+
+  it('Versions ▸ reads "v2 · 1 Dec 2026 · by Clavia", never 1 Jan 1970', () => {
+    const words = versionRowWords(versionOf(row, details), undefined)
+    expect(words).toBe('v2 · 1 Dec 2026 · by Clavia')
+    expect(words).not.toContain('1970')
+    expect(bandWords(versionOf(row, details), () => '')).toBe('v2 · 1 Dec 2026 · saved by Clavia, not published')
+  })
+
+  it('a madeOn of 0 is no time either; a published version keeps its publish', () => {
+    expect(versionOf({ ...row, madeOn: 0 }, details).madeOn).toBe('')
+    const pub = versionOf({ ...row, madeBy: 'publish', publishedBy: 'u-roger', publishedOn: Date.UTC(2026, 8, 5, 12) }, details)
+    expect(pub).toMatchObject({ publishedBy: 'u-roger', publishedOn: new Date(Date.UTC(2026, 8, 5, 12)).toISOString() })
   })
 })

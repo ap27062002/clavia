@@ -35,6 +35,11 @@ describe('activityLinesOf', () => {
     expect(lines).toEqual([{ id: 'line-1', userId: '42', name: '', what: 'restored', at: 2 }])
   })
 
+  it('a time of 0 is a time not set: the line keeps no date, never 1 Jan 1970', () => {
+    const lines = activityLinesOf({ lines: [{ id: 'z', what: 'archived', at: 0 }] })
+    expect(Number.isNaN(lines[0]!.at)).toBe(true)
+  })
+
   it('an answer with no lines is no lines', () => {
     expect(activityLinesOf(undefined)).toEqual([])
     expect(activityLinesOf({})).toEqual([])

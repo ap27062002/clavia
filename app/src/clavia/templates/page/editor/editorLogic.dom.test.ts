@@ -162,6 +162,34 @@ describe('a chosen field on the canvas', () => {
     expect(marks[0]!.classList.contains('is-cur')).toBe(true)
   })
 
+  it('legal-template-field.r.a-selected-field-lights-every-place: the wording scrolls to a place when it is chosen or stepped to, never again on a re-render', async () => {
+    // happy-dom lays nothing out, so every place reads as out of view and each scroll asked for is counted
+    const scroll = vi.fn()
+    const had = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = scroll
+    try {
+      await draw('mutual-nda', 'counterparty')
+      expect(document.body.querySelectorAll('.mx-doc .mx-chip[data-key="counterparty"]').length).toBeGreaterThan(1)
+      expect(scroll).toHaveBeenCalledTimes(1)
+      // the same field and place: re-renders (a person scrolling the wording re-renders it) scroll nothing
+      await draw('mutual-nda', 'counterparty')
+      const sc = document.body.querySelector<HTMLElement>('.mx-tpl-doc')!
+      await act(async () => {
+        sc.scrollTop = 400
+        sc.dispatchEvent(new Event('scroll'))
+      })
+      await draw('mutual-nda', 'counterparty')
+      expect(scroll).toHaveBeenCalledTimes(1)
+      // ↓ to the next place scrolls to it, once
+      await act(async () => useEditorUi.getState().setAt(1))
+      expect(scroll).toHaveBeenCalledTimes(2)
+      await draw('mutual-nda', 'counterparty')
+      expect(scroll).toHaveBeenCalledTimes(2)
+    } finally {
+      Element.prototype.scrollIntoView = had
+    }
+  })
+
   it('shows no marks when no field is chosen', async () => {
     await draw('mutual-nda')
     expect(document.body.querySelectorAll('.mx-tpl-rail .mx-tpl-tick')).toHaveLength(0)
