@@ -26,4 +26,4 @@ Its definition is `loop.json` next to this file. Shaped like www's `nocode-triag
 
 A dev server does not live from one step to the next, so there is no dev server step.
 `reproduce` starts it with `.loop/dev.sh`, and runs the setup script again when the sandbox was replaced.
-The loop changes no code and pushes nothing. With `dryRun` true (the default) it starts no build and posts no comment.
+The loop changes no code and pushes nothing. With `dryRun` false (the default) it starts a build and posts a comment.

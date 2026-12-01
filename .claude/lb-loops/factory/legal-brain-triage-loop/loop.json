@@ -352,7 +352,7 @@
       },
       "dryRun": {
         "type": "text",
-        "default": "true"
+        "default": "false"
       },
       "qaUser": {
         "type": "text",

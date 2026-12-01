@@ -49,4 +49,4 @@ never push or open a PR (only `pr_branch` pushes).
 ## Each run
 
 Each run follows `.claude/commands/lb-build-loop.md` (worker part), after reading `.claude/lb-loops/references/legal-brain.md`.
-A one-way door stops the run with a PM question. With `dryRun` true (the default) it opens no PR.
+A one-way door stops the run with a PM question. With `dryRun` false (the default) it opens its PR.
