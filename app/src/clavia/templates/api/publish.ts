@@ -231,11 +231,37 @@ export function versionOf(v: ServerVersion, details: TemplateDetails): TemplateV
   }
 }
 
-/** The versions, oldest first (as the page keeps them). Someone who sees only the published version gets only those. */
-export async function readVersions(templateId: string, seeDraft: boolean, options?: TemplateSendOptions): Promise<ServerVersionRow[]> {
-  const data = await read<{ rows?: ServerVersionRow[]; versions?: ServerVersionRow[] } | ServerVersionRow[]>({ op: 'versions', templateId }, options)
+/** One page of Read versions: its rows, how many rows the server sent (the next page's offset counts these), and
+ * whether more are left. */
+export interface VersionsPage {
+  rows: ServerVersionRow[]
+  got: number
+  hasMore: boolean
+}
+
+/**
+ * One page of Read versions, from `offset` (LB-1571, legal-template-version.r.how-many-versions-the-list-reads: the
+ * draft and every version, newest first, loading more as the person scrolls). The server sends the versions newest
+ * first, `offset` rows in, its own page size (no `limit` is sent: the book names none), with `hasMore` while more are
+ * left. The rows come back oldest first, as the page keeps them; someone who sees only the published version gets
+ * only those.
+ */
+export async function readVersionsPage(templateId: string, seeDraft: boolean, offset: number, options?: TemplateSendOptions): Promise<VersionsPage> {
+  const data = await read<{ rows?: ServerVersionRow[]; versions?: ServerVersionRow[]; hasMore?: boolean } | ServerVersionRow[]>(
+    { op: 'versions', templateId, ...(offset > 0 ? { offset } : {}) },
+    options,
+  )
   const rows = Array.isArray(data) ? data : (data?.rows ?? data?.versions ?? [])
-  return rows.filter((v) => typeof v.n === 'number' && (seeDraft || (v.publishedOn ?? 0) > 0)).sort((a, b) => a.n - b.n)
+  return {
+    rows: rows.filter((v) => typeof v.n === 'number' && (seeDraft || (v.publishedOn ?? 0) > 0)).sort((a, b) => a.n - b.n),
+    got: rows.length,
+    hasMore: !Array.isArray(data) && data?.hasMore === true && rows.length > 0,
+  }
+}
+
+/** The first page of versions, oldest first (as the page keeps them). */
+export async function readVersions(templateId: string, seeDraft: boolean, options?: TemplateSendOptions): Promise<ServerVersionRow[]> {
+  return (await readVersionsPage(templateId, seeDraft, 0, options)).rows
 }
 
 /** Opens one version: Read version n, with its wording, fields and details. What it leaves out is the template's own. */

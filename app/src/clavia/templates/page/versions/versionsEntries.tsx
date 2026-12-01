@@ -5,14 +5,19 @@
 // who may see the draft (r.who-sees-a-clavia-version). There is no compare.
 // LB-1546: on a template the server read, the rows are Read versions (read when the menu opens), the one picked is
 // Read version n, and who sees the draft is the server's rights.seeDraft, never the stand-in viewer.
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+// LB-1571: Read versions comes in pages (legal-template-version.r.how-many-versions-the-list-reads: every version,
+// however many, loading more as the person scrolls). The first page shows; the list's end asks for the next one, as
+// the Templates list does (ScrollMore). A later page that fails says so at the list's end with Retry, and the rows
+// already shown stay.
+import { useCallback, useState } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import type { MenuEntry } from '@/clavia/chat/PopMenu'
 import { publishedVersion, type TemplateVersion } from '@/clavia/data/templates'
 import { RingWords } from '@/clavia/shared/Ring'
+import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
-import { openVersion, readVersions, versionOf, type ServerVersionRow } from '@/clavia/templates/api/publish'
+import { openVersion, readVersionsPage, versionOf, type ServerVersionRow } from '@/clavia/templates/api/publish'
 import type { PageCtx } from '@/clavia/templates/page/context'
 import type { GetAnswer } from '@/clavia/templates/page/pageRead'
 import { TEMPLATE_READS } from '@/data/templateCall'
@@ -62,9 +67,19 @@ export const serverRowWords = (r: ServerVersionRow, inUse: number | undefined) =
 function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswer; close: () => void }) {
   const { t, viewing, setViewing } = ctx
   const seeDraft = !!server.rights?.seeDraft
-  const q = useQuery({ queryKey: [TEMPLATE_READS, 'versions', t.id, seeDraft], queryFn: ({ signal, meta }) => readVersions(t.id, seeDraft, { signal, meta }), retry: false })
+  const q = useInfiniteQuery({
+    queryKey: [TEMPLATE_READS, 'versions', t.id, seeDraft],
+    queryFn: ({ pageParam, signal, meta }) => readVersionsPage(t.id, seeDraft, pageParam, { signal, meta }),
+    initialPageParam: 0,
+    // the next page starts after every row the server has sent so far
+    getNextPageParam: (last, pages) => (last.hasMore ? pages.reduce((sum, p) => sum + p.got, 0) : undefined),
+    retry: false,
+  })
   const [opening, setOpening] = useState<number | null>(null)
-  const rows = [...(q.data ?? [])].reverse()
+  // newest first, each number once, however the pages fell
+  const rows = [...new Map((q.data?.pages ?? []).flatMap((p) => p.rows).map((r) => [r.n, r])).values()].sort((a, b) => b.n - a.n)
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = q
+  const more = useCallback(() => void fetchNextPage(), [fetchNextPage])
   const inUse = rows.find((r) => r.inUse)?.n ?? server.template?.publishedVersion
   const pick = (n: number) => {
     if (opening != null) return
@@ -84,7 +99,7 @@ function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswe
       )}
       {/* a failed read says so in its own place, with Try again; the Draft row and the page stay
           (legal-template.r.the-template-page-loads-in-pieces) */}
-      {q.isError && (
+      {q.isError && !q.data && (
         <div className="tpl-vers-note tpl-vers-err" role="alert">
           <span>Couldn't load</span>
           <button className="btn btn-quiet" type="button" disabled={q.isFetching} onClick={() => void q.refetch()}>
@@ -95,6 +110,10 @@ function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswe
       {rows.map((r) => (
         <VerRow key={r.n} words={serverRowWords(r, inUse)} on={viewing?.number === r.n} disabled={opening != null} onPick={() => pick(r.n)} />
       ))}
+      {/* the list's end asks for the next page; a page that fails waits for Retry, and the rows above stay */}
+      {!!q.data && (
+        <ScrollMore hasMore={!!hasNextPage} loadingMore={isFetchingNextPage} failed={isFetchNextPageError} onMore={more} onRetry={more} count={rows.length} reach="0px" center />
+      )}
     </div>
   )
 }

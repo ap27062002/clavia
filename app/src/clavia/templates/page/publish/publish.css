@@ -20,6 +20,9 @@
 
 /* Versions ▸: the prototype's cascade rows (clavia.css .ver-row: the number as a tag, then the date) */
 .tpl-vers { display: flex; flex-direction: column; min-width: 222px; }
+/* LB-1571: in Name ▾'s cascade the list scrolls in its own box, as the picker's .ver-list does, so its end can be
+   reached and the next page asked for (the picker's .ver-list already scrolls) */
+.menu-sub .tpl-vers { max-height: 320px; overflow-y: auto; scrollbar-width: thin; }
 .tpl-vers .ver-row { position: relative; align-items: center; padding: 9px; }
 .tpl-vers .ver-row:disabled { cursor: default; opacity: .6; }
 .tpl-vers .ver-row-tag { margin-top: 0; }

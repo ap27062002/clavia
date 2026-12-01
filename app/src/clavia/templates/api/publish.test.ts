@@ -13,6 +13,7 @@ import {
   publishButtonState,
   publishHover,
   readVersions,
+  readVersionsPage,
   restoreAVersion,
   setDetail,
   versionDetail,
@@ -261,6 +262,15 @@ describe('the Versions menu: Read versions and Read version', () => {
     expect(sent[0]!.id).toBe(LEGAL_TEMPLATE_READ.id)
     expect(params()).toEqual({ op: 'versions', templateId: 'e_1' })
     expect((await readVersions('e_1', false)).map((r) => r.n)).toEqual([1, 2])
+  })
+
+  it('LB-1571: a later page sends its offset (no limit: the server keeps its own page size) and says if more are left', async () => {
+    serve(() => ok({ versions: [ROWS[2], ROWS[0]], total: 5, hasMore: true, draft: false }))
+    // someone who sees only the published version: the server filters too, the next offset counts what it sent
+    expect(await readVersionsPage('e_1', false, 3)).toEqual({ rows: [ROWS[0], ROWS[2]], got: 2, hasMore: true })
+    expect(params()).toEqual({ op: 'versions', templateId: 'e_1', offset: 3 })
+    serve(() => ok({ versions: [], total: 3, hasMore: false }))
+    expect(await readVersionsPage('e_1', true, 3)).toEqual({ rows: [], got: 0, hasMore: false })
   })
 
   it('opens one version by n: its wording ({t, v} blocks), fields and details, times as ISO', async () => {

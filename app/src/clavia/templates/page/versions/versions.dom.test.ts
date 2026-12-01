@@ -12,6 +12,9 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { setLatency } from '@/clavia/templates/api/_shared'
 import PageShell from '@/clavia/templates/page/PageShell'
+import { PageContext, type PageCtx } from '@/clavia/templates/page/context'
+import VersionPicker from '@/clavia/templates/page/versions/VersionPicker'
+import { useTemplateCalls } from '@/data/templateCall'
 
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn() }) }))
 // the users lookup: a server version names people by user id
@@ -50,6 +53,8 @@ const V1 = { ok: true, data: { n: 1, madeBy: 'publish', madeOn: Date.parse('2026
 let rights: Record<string, boolean>
 /** Read versions fails while this is set */
 let versionsFail: boolean
+/** LB-1571: Read versions answers by page when this is set (its input, with its offset, in; the answer out) */
+let versionsPage: ((p: Record<string, unknown>) => unknown) | null
 let sent: Record<string, unknown>[]
 let host: HTMLDivElement
 let root: Root
@@ -64,6 +69,7 @@ beforeEach(async () => {
   publishEnds = 'answer'
   v3Out = false
   versionsFail = false
+  versionsPage = null
   vi.mocked(toast).mockReset()
   host = document.createElement('div')
   document.body.append(host)
@@ -80,7 +86,7 @@ beforeEach(async () => {
       if (publishEnds === 'empty') return '' as never
       return { response: { ok: true, data: { version: 3, made: true } } } as never
     }
-    const answer = p.op === 'get' ? GET(rights) : p.op === 'versions' ? (versionsFail ? { ok: false, code: 'internal', error: 'Down.' } : VERSIONS) : p.op === 'version' ? V1 : p.op === 'restore-version' ? { ok: true, data: { artifactId: 'doc-2', version: 3 } } : { ok: false, code: 'not_found' }
+    const answer = p.op === 'get' ? GET(rights) : p.op === 'versions' ? (versionsFail ? { ok: false, code: 'internal', error: 'Down.' } : versionsPage ? versionsPage(p) : VERSIONS) : p.op === 'version' ? V1 : p.op === 'restore-version' ? { ok: true, data: { artifactId: 'doc-2', version: 3 } } : { ok: false, code: 'not_found' }
     return { response: answer } as never
   })
 })
@@ -193,5 +199,111 @@ describe('a lost answer to Publish (legal-template-version.publish.r.a-lost-answ
     await settle()
     expect(document.querySelector('.tpl-vers-err')).toBeNull()
     expect([...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)).toContain('v2 · 5 Oct 2026 · in use')
+  })
+})
+
+describe('Versions ▸ loads more as you scroll (LB-1571, legal-template-version.r.how-many-versions-the-list-reads)', () => {
+  type Watch = { cb: IntersectionObserverCallback; el?: Element; on: boolean }
+  /** Each observer ScrollMore makes on the list's end, so a test can bring the end into view. */
+  let seen: Watch[]
+  const RealIO = globalThis.IntersectionObserver
+  beforeEach(() => {
+    seen = []
+    globalThis.IntersectionObserver = class {
+      private me: Watch
+      constructor(cb: IntersectionObserverCallback) {
+        this.me = { cb, on: true }
+        seen.push(this.me)
+      }
+      observe(el: Element) {
+        this.me.el = el
+      }
+      disconnect() {
+        this.me.on = false
+      }
+      unobserve() {}
+      takeRecords() {
+        return []
+      }
+    } as unknown as typeof IntersectionObserver
+  })
+  afterEach(() => {
+    globalThis.IntersectionObserver = RealIO
+  })
+  const watching = () => seen.filter((o) => o.on && o.el)
+  /** Scrolls the list to its end: each live observer sees its line. */
+  const scrollToEnd = async () => {
+    const live = watching()
+    expect(live.length).toBeGreaterThan(0)
+    await act(async () => live.forEach((o) => o.cb([{ isIntersecting: true, target: o.el } as unknown as IntersectionObserverEntry], {} as IntersectionObserver)))
+    await settle()
+  }
+  const T0 = Date.parse('2026-09-05T10:00:00Z')
+  /** 130 published versions, newest first as the server sends them; v130 is in use. */
+  const ALL = Array.from({ length: 130 }, (_, i) => 130 - i).map((n) => ({ n, madeBy: 'publish', madeOn: T0 + n * 60000, publishedBy: '518514', publishedOn: T0 + n * 60000, inUse: n === 130 }))
+  /** The server's own page size (its default): the screen sends none, as the book names none. */
+  const PAGE = 100
+  const paged = (p: Record<string, unknown>) => {
+    const off = Number(p.offset ?? 0)
+    const vs = ALL.slice(off, off + PAGE)
+    return { ok: true, data: { versions: vs, total: ALL.length, hasMore: off + vs.length < ALL.length, draft: true } }
+  }
+  const reads = () => sent.filter((p) => p.op === 'versions')
+  const numbers = () => [...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent?.split(' · ')[0])
+  const EVERY = ['Draft', ...ALL.map((v) => `v${v.n}`)]
+
+  it('proof.versions-a-list-of-130-loads-more-as-it-scrolls: the first page is the draft and v130 down; the end asks from the rows already sent, down to v1', async () => {
+    versionsPage = paged
+    await draw()
+    await openVersions()
+    expect(reads()).toEqual([{ op: 'versions', templateId: 'e_6b0c1' }])
+    // before any scroll the list holds fewer than 130: the draft, then v130 in use
+    expect(numbers()).toHaveLength(1 + PAGE)
+    expect(numbers().slice(0, 2)).toEqual(['Draft', 'v130'])
+    expect(byText('.tpl-vers [role="menuitemradio"]', 'v130 ·')?.textContent).toContain('in use')
+    await scrollToEnd()
+    expect(reads()).toEqual([
+      { op: 'versions', templateId: 'e_6b0c1' },
+      { op: 'versions', templateId: 'e_6b0c1', offset: PAGE },
+    ])
+    // the draft and 130 versions, each number once, newest first
+    expect(numbers()).toEqual(EVERY)
+    // nothing more is asked once the server says there is no more
+    expect(watching()).toHaveLength(0)
+  })
+
+  it('a later page that fails keeps the rows shown and says so at the end with Retry; Retry loads it', async () => {
+    let failOnce = true
+    versionsPage = (p) => (p.offset && failOnce ? ((failOnce = false), { ok: false, code: 'internal', error: 'Down.' }) : paged(p))
+    await draw()
+    await openVersions()
+    await scrollToEnd()
+    // page 1 stays, with no "Couldn't load" over the list; the end says what failed
+    expect(numbers()).toHaveLength(1 + PAGE)
+    expect(document.querySelector('.tpl-vers-err')).toBeNull()
+    expect(document.querySelector('.tpl-vers')?.textContent).toContain('More could not be loaded.')
+    // a failed page is not asked for again on scroll: it waits for Retry
+    expect(watching()).toHaveLength(0)
+    await click(byText('.tpl-vers button', 'Retry'))
+    expect(reads().filter((p) => p.offset === PAGE)).toHaveLength(2)
+    expect(numbers()).toEqual(EVERY)
+    expect(document.querySelector('.tpl-vers')?.textContent).not.toContain('More could not be loaded.')
+  })
+
+  it('the beside-chat picker lists the same pages: its end asks for the next one', async () => {
+    versionsPage = paged
+    const t = { ...s().templates[0]!, id: 'e_6b0c1' }
+    const ctx = { t, viewing: undefined, setViewing: () => {}, serverRead: GET(RIGHTS).data } as unknown as PageCtx
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    // the picker alone, in the page's context, with the caller bound as the page binds it
+    const Picker = () => (useTemplateCalls(), createElement(VersionPicker))
+    await act(async () => root.render(createElement(QueryClientProvider, { client }, createElement(PageContext.Provider, { value: ctx }, createElement(Picker)))))
+    await settle()
+    await click(document.querySelector('button[aria-label="Version history"]'))
+    expect(document.querySelector('.ver-list .tpl-vers')).toBeTruthy()
+    expect(numbers()).toHaveLength(1 + PAGE)
+    await scrollToEnd()
+    expect(reads()).toContainEqual({ op: 'versions', templateId: 'e_6b0c1', offset: PAGE })
+    expect(numbers()).toEqual(EVERY)
   })
 })
