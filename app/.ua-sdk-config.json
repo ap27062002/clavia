@@ -14,7 +14,7 @@
     "hooks/copilot": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/copilot-D-A-fKkK.js",
     "hooks/auth": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/hooks/auth-DUppqGFN.js",
     "index": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/index-CnlAzHDl.js",
-    "session-chat": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/session-chat-B6lvrqWg.js"
+    "session-chat": "https://cdn.unifyapps.com/lib/app-builder-sdk/qa/session-chat-BK5nHpxA.js"
   },
   "needs": {
     "hooks/object": {
