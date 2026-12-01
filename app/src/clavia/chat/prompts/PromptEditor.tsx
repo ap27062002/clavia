@@ -16,6 +16,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
 import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
+import { reducedMotion } from '@/clavia/chat/motion'
 import { failureMessage, useCallable } from '@/data/callable'
 import { LB_PROMPT_LIST } from '@/data/callables'
 import { promptEvent, refusalOf, toPrompt, usePromptWrites, useWriteWithAi, type Prompt, type PromptScope } from '@/data/prompts'
@@ -39,7 +40,8 @@ import './prompts.css'
 type Screen = 'main' | 'who' | 'ppl'
 
 const BODY_MAX = 20000
-const FLASH_MS = 1100
+// the one wash after the words land (composer-plus.css askWash, 1.2s), as the chat box times it
+const LAND_MS = 1300
 const SCOPE_ICON: Record<PromptScope, ProtoIconKey> = { ME: 'lock', RESTRICTED: 'two', EVERYONE: 'bldg' }
 
 export default function PromptEditor({
@@ -112,8 +114,11 @@ export default function PromptEditor({
       // a request it cannot handle shakes the pill and says nothing
       if (!text) return setPillShake((n) => n + 1)
       setBody(text.slice(0, BODY_MAX))
-      setFlash(true)
-      setTimeout(() => setFlash(false), FLASH_MS)
+      // the written prompt lands under one wash, as the chat box's rewrite does; none with reduced motion
+      if (!reducedMotion()) {
+        setFlash(true)
+        setTimeout(() => setFlash(false), LAND_MS)
+      }
       // the Name stays the person's own to type: Write with AI never fills it (Harshal, 2026-11-30)
       toast(words.done)
       setAsk('')
@@ -238,7 +243,7 @@ export default function PromptEditor({
               <div key={`bd-${bodyShake}`} className={`prw-bd${bodyShake ? ' is-nudged' : ''}`}>
                 <textarea
                   ref={bodyEl}
-                  className={flash ? 'is-flash' : undefined}
+                  className={flash ? 'is-landed' : ai.working && !reducedMotion() ? 'is-improving' : undefined}
                   aria-label="Prompt"
                   placeholder="Write the prompt. Use [square brackets] for the parts that change each time."
                   maxLength={BODY_MAX}
@@ -285,6 +290,10 @@ export default function PromptEditor({
                     </button>
                   )}
                 </div>
+                {/* the chat box's own ink (composer-plus.css): the line and its glow sweep while it runs */}
+                <span className={`ask-ink${ai.working && !reducedMotion() ? ' on' : ''}`} aria-hidden>
+                  <i />
+                </span>
               </div>
               {problem && (
                 <p className="prw-problem" role="alert">

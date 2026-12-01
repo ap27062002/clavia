@@ -19,6 +19,7 @@ import { useSharePoint } from '@/clavia/chat/useSharePoint'
 import { useCloudDrives } from '@/clavia/chat/useCloudDrives'
 import CloudFilePicker, { CloudMenuRows, SubChevron } from '@/clavia/chat/CloudFilePicker'
 import DriveSubmenu from '@/clavia/chat/DriveSubmenu'
+import { reducedMotion } from '@/clavia/chat/motion'
 import { CREATE_ROWS, cloudRowHasSub, createModeHint, createModeLabel, opensSub, sharePointRowHasSub, withCreateMode, type CreateMark } from '@/data/plusMenu'
 import { CLOUD_NAME, type CloudApp } from '@/data/cloudDrives'
 import { fileMarkSvg } from '@/clavia/chat/input/fileMarks'
@@ -276,7 +277,6 @@ const IMPROVE_OUT_MS = 240
 const IMPROVE_LAND_MS = 1300
 /** px: the least height an @ or / menu pinned near the window's foot keeps, its search line, a few rows and View all */
 const TOK_MENU_MIN = 180
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * The copilot box's floor for a number of text lines: its 26px line (input/rich-input.css) times the

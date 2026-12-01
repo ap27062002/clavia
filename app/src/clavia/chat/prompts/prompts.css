@@ -176,7 +176,7 @@
 .prw-nm::placeholder { color: var(--pe-ink-ph); font-weight: 400; }
 .prw-bd {
   margin-top: 10px; padding: 12px 14px 8px; border-radius: 12px; box-shadow: inset 0 0 0 .5px #d6d6d6;
-  flex: 1; display: flex; flex-direction: column;
+  flex: 1; display: flex; flex-direction: column; position: relative;
 }
 .prw-bd.is-nudged { animation: prNudge .32s ease; }
 .prw-bd textarea {
@@ -185,7 +185,8 @@
 }
 .prw-bd textarea::placeholder { color: var(--pe-ink-ph); }
 .prw-bd textarea[readonly] { cursor: progress; }
-.prw-bd textarea.is-flash { animation: prWash 1.1s ease; }
+/* while Write with AI works and when its words land, this box shows the chat box's own look:
+   the shimmer, the one wash and the ink at its foot come from composer-plus.css (the one animation) */
 .prw-ai { display: flex; align-items: center; gap: 8px; margin: 6px -6px 0; min-height: 34px; }
 .prw-ai svg { width: 15px; height: 15px; }
 .prw .prw-aib {
@@ -322,7 +323,6 @@
 
 @keyframes prLand { from { background-color: color-mix(in srgb, var(--gold-tint, #A19164) 22%, transparent); } to { background-color: var(--surface); } }
 @keyframes prNudge { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } }
-@keyframes prWash { 0% { background: rgba(110,126,148,0); } 25% { background: rgba(110,126,148,.12); } 100% { background: rgba(110,126,148,0); } }
 @keyframes prBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes prFade { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
 

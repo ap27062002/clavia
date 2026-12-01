@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing.lb-1759",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing",
+  "part": "part-1-chat",
+  "target_says": "One prompt window creates and edits, its share control turns the same window over, and Escape steps back: When the prompt window opens, the system shall title it New prompt or Edit prompt, with a borderless Name, the prompt in a box with Write with AI (empty body) or Edit with AI (body with text) at its foot, and a foot holding the share control (the scope, Only me to begin with, and a chevron), Cancel and Create or Save. While Write with AI or Edit with AI works, the system shall show that box the same working look the chat box shows (chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why): a thin blue line with a soft glow sweeping along the foot of the prompt box and the prompt's words shimmering, and when the written prompt lands the system shall wash over the words once; under reduced motion it shall show none of the three (dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation). When the person presses the share control, the system shall turn the same win",
+  "code_does": "While Write with AI works the prompt window's box shows only the word Rewriting: no sweep along the foot of the box, no shimmer on the prompt's words, and no wash when the written prompt lands (Atlas LB-1759)",
+  "source": "fe:clavia/chat/prompts/PromptEditor.tsx \"readOnly={ai.working}\"",
+  "severity": "normal",
+  "slice": "slice.lb-1759-prompt-window-write-with-ai-animation",
+  "feature": "feat.chat-composer.scope.prompt-library",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1759: read on origin/main c4c32bdb6bc; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1759",
+  "hint": "",
+  "keep_near": ""
+ }
+]

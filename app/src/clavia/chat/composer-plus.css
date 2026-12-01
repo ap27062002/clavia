@@ -104,14 +104,15 @@
 .ask-improve.is-working .ic { animation: askWork 1s ease-in-out infinite; }
 .ask textarea[readonly] { cursor: progress; }
 .ask { position: relative; }
-.ask textarea.is-improving, .ask textarea.is-landed, .ask .ri-box.is-improving, .ask .ri-box.is-landed {
+.ask textarea.is-improving, .ask textarea.is-landed, .ask .ri-box.is-improving, .ask .ri-box.is-landed,
+.prw-bd textarea.is-improving, .prw-bd textarea.is-landed {
   background-image: linear-gradient(100deg, var(--ci-ink, currentColor) 0%, var(--ci-ink, currentColor) 38%, #a7b3c4 50%, var(--ci-ink, currentColor) 62%, var(--ci-ink, currentColor) 100%);
   background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; caret-color: var(--ci-ink, currentColor);
 }
-.ask textarea.is-improving, .ask .ri-box.is-improving { animation: askShim 1.3s linear infinite; }
+.ask textarea.is-improving, .ask .ri-box.is-improving, .prw-bd textarea.is-improving { animation: askShim 1.3s linear infinite; }
 .ask textarea.is-leaving, .ask .ri-box.is-leaving { opacity: 0; transition: opacity .24s ease; }
 /* its own name, or the browser carries the working sweep on (same name, same place) instead of starting it again */
-.ask textarea.is-landed, .ask .ri-box.is-landed { animation: askWash 1.2s ease-out 1 both, askIn .6s ease 1; }
+.ask textarea.is-landed, .ask .ri-box.is-landed, .prw-bd textarea.is-landed { animation: askWash 1.2s ease-out 1 both, askIn .6s ease 1; }
 /* the ink: a 40px strip at the foot of the box, the box's own corners; a line with a glow above it sweeps across */
 .ask-ink { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; overflow: hidden; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .ask-ink.on { opacity: 1; }
@@ -165,5 +166,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ask-improve.is-nudged, .ask-tag.is-nudged, .ask textarea.is-landed, .ask .ri-box.is-landed, .ask-progress::after, .ask-ink.on i,
+  .prw-bd textarea.is-improving, .prw-bd textarea.is-landed,
   .plusmenu.opening, .tokmenu.opening { animation: none; }
 }

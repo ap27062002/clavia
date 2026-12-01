@@ -1235,6 +1235,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Teams request-created card shows Due date when the request has one](decisions/dec.2026-12-01.the-teams-card-shows-the-due-date.md) | dec.2026-12-01.the-teams-card-shows-the-due-date | decision | agreed | 0 | 0 | 0 |
 | [Two asks from one person about the same thing at the same moment may make two requests, and legal cancels the extra one by hand](decisions/dec.2026-12-01.two-asks-at-once-make-two-requests.md) | dec.2026-12-01.two-asks-at-once-make-two-requests | decision | agreed | 0 | 0 | 0 |
 | [View All Requests ↗ opens the Intake list, showing the requests the person raised](decisions/dec.2026-12-01.view-all-requests-opens-the-intake-list.md) | dec.2026-12-01.view-all-requests-opens-the-intake-list | decision | agreed | 0 | 0 | 0 |
+| [Write with AI in the prompt window shows the Improve Prompt working look](decisions/dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation.md) | dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

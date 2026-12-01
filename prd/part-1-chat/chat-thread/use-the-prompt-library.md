@@ -235,7 +235,7 @@ sources:
 **This replaces the PRD's line that a blank name takes the first sentence.** **Write with AI fills no Name either** (q.chat-composer-write-with-ai-fills-the-name, 2026-11-30): for a few hours that day it filled an empty Name from what was asked, and Harshal Kotti, for the PM team, took that back. chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy carried that line until 2026-11-30.
 
 #### chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing · One prompt window creates and edits, its share control turns the same window over, and Escape steps back
-**When** the prompt window opens, **the system shall** title it New prompt or Edit prompt, with a borderless Name, the prompt in a box with Write with AI (empty body) or Edit with AI (body with text) at its foot, and a foot holding the share control (the scope, Only me to begin with, and a chevron), Cancel and Create or Save. **When** the person presses the share control, **the system shall** turn the same window to Who can use this prompt? with Only me, Restricted and Everyone at <the workspace>; **when** they pick Restricted, **the system shall** turn it to the people screen, with Add people by name or email, a Who has access list that starts with the owner's row, and, while nobody is added, Only you can use this prompt for now. Add the people who should have it. **When** the person presses Escape, **the system shall** step back one screen at a time before it closes the window, and Cmd+Return **shall** save from the first screen.
+**When** the prompt window opens, **the system shall** title it New prompt or Edit prompt, with a borderless Name, the prompt in a box with Write with AI (empty body) or Edit with AI (body with text) at its foot, and a foot holding the share control (the scope, Only me to begin with, and a chevron), Cancel and Create or Save. **While** Write with AI or Edit with AI works, **the system shall** show that box the same working look the chat box shows (chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why): a thin blue line with a soft glow sweeping along the foot of the prompt box and the prompt's words shimmering, and **when** the written prompt lands **the system shall** wash over the words once; under reduced motion it **shall** show none of the three (dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation). **When** the person presses the share control, **the system shall** turn the same window to Who can use this prompt? with Only me, Restricted and Everyone at <the workspace>; **when** they pick Restricted, **the system shall** turn it to the people screen, with Add people by name or email, a Who has access list that starts with the owner's row, and, while nobody is added, Only you can use this prompt for now. Add the people who should have it. **When** the person presses Escape, **the system shall** step back one screen at a time before it closes the window, and Cmd+Return **shall** save from the first screen.
 
 ```rule
 id: chat-thread.use-the-prompt-library.r.the-prompt-window-turns-over-for-sharing
@@ -244,7 +244,7 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation
 questions: [q.chat-composer-who-has-access-rows]
 examples: [chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt]
 proofs: []
@@ -253,9 +253,13 @@ sources:
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Cmd+Return saves. Escape steps back one screen at a time. The button reads Create or Save depending on the mode."
   - proto:chat-input-v1/chat-input.html "Who can use this prompt?"
   - proto:chat-input-v1/chat-input.html "Add people by name or email"
+  - proto:chat-input-v1/chat-input.html "cmpshim"
+  - proto:chat-input-v1/chat-input.html "cmpink"
 ```
 
 **The words are the prototype's; what they do is the PM's PRD.** The screen text is in section 7.
+
+**The prompt window's working look is the chat box's own, reused rather than drawn again.** The AI button here does the rewrite Improve Prompt does (chat-thread.improve-an-ask.r.a-rewrite-is-five-parts-as-prose), and the chat box already answers that wait with the prototype's ink, its shimmer and its one wash (chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why), so this window shows the same animation rather than a second copy of it. Harshal Kotti decided it for engineering on 2026-12-01, on Atlas LB-1759: the same colours, thickness, glow, speed, easing and timing, and none of it under reduced motion (dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation, a two-way door).
 
 #### chat-thread.use-the-prompt-library.r.each-prompt-change-says-so-in-a-toast · A create, a save, a pin, an unpin and Write or Edit with AI each say so in a toast
 **When** a prompt is created, saved, pinned or unpinned, or Write with AI or Edit with AI finishes, **the system shall** show a toast: Prompt created., Prompt saved., Pinned to the top., Unpinned., Prompt written and Prompt updated, in that order.
