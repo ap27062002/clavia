@@ -194,3 +194,20 @@ describe('FileDialog Add From the Repository (LB-1678)', () => {
     expect(document.querySelectorAll('.tc-f')).toHaveLength(0)
   })
 })
+
+// LB-1711: the Context hint of each dialog, as the book says it (screen.extract-contracts-dialog.context,
+// screen.upload-templates-dialog.context); Extract's names no playbook (feat.template-extract.scope.playbook-wording-option)
+describe('FileDialog Context hint (LB-1711)', () => {
+  const hint = (mode: 'upload' | 'extract') => {
+    act(() => root.render(createElement(TooltipProvider, null, createElement(FileDialog, { mode, onClose: () => {}, onGo: () => {} }))))
+    return document.querySelector<HTMLTextAreaElement>('.tc-ctx-in')!.placeholder
+  }
+
+  it('Extract asks for the most recent wording, and names no playbook', () => {
+    expect(hint('extract')).toBe('e.g. Keep the most recent wording where they differ')
+  })
+
+  it('Upload keeps its own hint', () => {
+    expect(hint('upload')).toBe('e.g. Keep governing law as a field')
+  })
+})

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:screen.extract-contracts-dialog.context.lb-1711",
+  "kind": "rule-differs",
+  "book_id": "screen.extract-contracts-dialog.context",
+  "part": "part-3-templates",
+  "target_says": "control (words shown): Context (optional), with the hint `e.g. Keep the most recent wording where they differ`; where: ours: under the files; action: no action: holds the note, which becomes the person's first chat message; who sees it: actor.lawyer, actor.legal-admin: Legal roles only (legal-template.start-extracting.r.who-may); source: pm:request-2026-11-26-templates.md \"(The design's example mentions the playbook — replaced, since playbooks are out.)\"",
+  "code_does": "The Extract dialog's Context hint reads 'e.g. Prefer our playbook where they differ' (QA run 2026-12-01, LB-1711)",
+  "source": "fe:clavia/templates/chat/FileDialog.tsx \"e.g. Prefer our playbook where they differ\"",
+  "severity": "normal",
+  "slice": "slice.lb-1711-extract-context-hint",
+  "feature": "feat.template-extract.scope.dialog",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1711: read on origin/main 8dcee95e5; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1711",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:feat.template-extract.scope.playbook-wording-option.lb-1711",
+  "kind": "rule-differs",
+  "book_id": "feat.template-extract.scope.playbook-wording-option",
+  "part": "part-3-templates",
+  "target_says": "the book row feat.template-extract.scope.playbook-wording-option",
+  "code_does": "The Extract dialog's Context hint reads 'e.g. Prefer our playbook where they differ' (QA run 2026-12-01, LB-1711)",
+  "source": "fe:clavia/templates/chat/FileDialog.tsx \"e.g. Prefer our playbook where they differ\"",
+  "severity": "normal",
+  "slice": "slice.lb-1711-extract-context-hint",
+  "feature": "feat.template-extract.scope.dialog",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1711: read on origin/main 8dcee95e5; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1711",
+  "hint": "",
+  "keep_near": ""
+ }
+]

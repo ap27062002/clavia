@@ -291,7 +291,7 @@ export default function FileDialog({
               className="tc-ctx-in"
               rows={2}
               value={note}
-              placeholder={up ? 'e.g. Keep governing law as a field' : 'e.g. Prefer our playbook where they differ'}
+              placeholder={up ? 'e.g. Keep governing law as a field' : 'e.g. Keep the most recent wording where they differ'}
               onChange={(e) => setNote(e.target.value)}
             />
           </div>
