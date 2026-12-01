@@ -115,17 +115,21 @@
 .tc-zone.is-over { border-color: var(--text-soft, #4a4745); background: #fcfbf9; }
 .tc-zone-t { font-size: 14px; color: var(--text, #201f1e); }
 .tc-fan { position: relative; display: grid; place-items: center; width: 120px; height: 66px; margin-bottom: 4px; }
-.tc-zone-ic { position: relative; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; background: var(--surface, #fff); color: var(--text, #201f1e); box-shadow: 0 0 0 1px var(--line, #e6e2dc), 0 6px 16px -8px rgba(20, 20, 19, .22); }
+.tc-zone-ic { position: relative; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; background: var(--surface, #fff); color: var(--text, #201f1e); box-shadow: 0 0 0 1px var(--line, #e6e2dc), 0 6px 16px -8px rgba(20, 20, 19, .22); transition: transform 200ms cubic-bezier(.2, 0, 0, 1); }
 .tc-page { position: absolute; top: 9px; left: 50%; display: flex; flex-direction: column; gap: 3px; width: 36px; height: 46px; margin-left: -18px; padding: 10px 7px 0; border-radius: 6px;
   background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--line, #e6e2dc), 0 4px 12px -6px rgba(20, 20, 19, .18); transition: transform 360ms cubic-bezier(.2, 0, 0, 1); }
 .tc-page i { display: block; height: 2px; border-radius: 1px; background: #ece8e1; }
 .tc-page i:nth-child(2) { width: 70%; }
-.tc-page b { position: absolute; left: 6px; bottom: 6px; padding: 0 3px; border-radius: 2px; background: #2b579a; color: #fff; font-size: 7px; font-weight: 700; line-height: 10px; }
+.tc-page b { position: absolute; left: 6px; bottom: 6px; padding: 0 3px; border-radius: 2px; background: #2b579a; color: #fff; font-size: 7px; font-weight: 700; letter-spacing: .03em; line-height: 10px; }
 .tc-page b.is-pdf { background: #b4362b; }
 .tc-page.is-l { transform: translateX(-24px) rotate(-11deg); }
 .tc-page.is-r { transform: translateX(24px) rotate(11deg); }
-.tc-zone:hover .tc-page.is-l, .tc-zone.is-over .tc-page.is-l { transform: translateX(-30px) translateY(-3px) rotate(-15deg); }
-.tc-zone:hover .tc-page.is-r, .tc-zone.is-over .tc-page.is-r { transform: translateX(30px) translateY(-3px) rotate(15deg); }
+/* they spread a little on hover, and further while files are dragged over (template-new.css .tpn-zone:hover / .is-over) */
+.tc-zone:hover .tc-page.is-l { transform: translateX(-28px) translateY(-2px) rotate(-14deg); }
+.tc-zone:hover .tc-page.is-r { transform: translateX(28px) translateY(-2px) rotate(14deg); }
+.tc-zone.is-over .tc-page.is-l { transform: translateX(-34px) translateY(-6px) rotate(-18deg); }
+.tc-zone.is-over .tc-page.is-r { transform: translateX(34px) translateY(-6px) rotate(18deg); }
+.tc-zone.is-over .tc-zone-ic { transform: translateY(-4px); }
 @media (prefers-reduced-motion: reduce) { .tc-page { transition: none; } }
 .tc-acts { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .tc-acts .btn { height: 32px; display: inline-flex; align-items: center; gap: 4px; }
