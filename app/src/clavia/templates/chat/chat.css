@@ -143,9 +143,11 @@
 .tc-tile.is-pdf .mx-tile-ext { background: #b4362b; }
 .tc-tile-src { position: absolute; right: -4px; bottom: -1px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--surface, #fff); box-shadow: 0 0 0 1px var(--line); }
 .tc-tile-src svg, .tc-tile-src img { width: 9px; height: 9px; display: block; color: var(--text); }
-.tc-nm { max-width: 100%; margin: -2px -5px; padding: 2px 5px; border: 0; border-radius: 5px; background: none; font: inherit; color: inherit; text-align: left; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the name hugs its words, grey under the pointer with a Rename tip; editing, the box hugs them too (template-new.css .tpn-nm) */
+.tc-nm { align-self: flex-start; max-width: 100%; margin: -2px -5px; padding: 2px 5px; border: 0; border-radius: 5px; background: none; font: inherit; color: inherit; text-align: left; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background var(--fast) var(--ease); }
 .tc-nm:hover { background: #f5f3ef; }
-.tc-nm-in { width: 100%; padding: 2px 5px; margin: -2px -5px; border: 0; border-radius: 5px; font: inherit; outline: 0; box-shadow: 0 0 0 1.5px var(--line-strong, #d9d4cb); }
+.tc-nm:focus-visible { outline: 0; box-shadow: 0 0 0 1.5px var(--line-strong, #d9d4cb); }
+.tc-nm-in { align-self: flex-start; box-sizing: content-box; width: auto; min-width: 2ch; max-width: calc(100% - 10px); field-sizing: content; padding: 2px 5px; margin: -2px -5px; border: 0; border-radius: 5px; background: var(--surface, #fff); font: inherit; color: inherit; outline: 0; box-shadow: 0 0 0 1.5px var(--line-strong, #d9d4cb); }
 .tc-ctx { flex: none; margin-top: 18px; }
 .tc-ctx-l { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; font-size: 13px; font-weight: 500; color: var(--text, #201f1e); }
 .tc-ctx-o { font-size: 12px; font-weight: 400; color: var(--text-faint, #8f8a85); }

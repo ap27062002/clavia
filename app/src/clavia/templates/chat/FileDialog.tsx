@@ -2,11 +2,12 @@
 // Add From, the files listed by name (Rename and Remove each), an optional Context note, Cancel, and Upload N Files
 // or Continue in Chat (feat.template-upload.scope.dialog, feat.template-extract.scope.dialog). Files are only
 // listed here; they are read after the button, in the chat. Cancel or × keeps nothing.
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useContext, useEffect, useRef, useState, type DragEvent } from 'react'
 import { toast } from 'sonner'
 import PopMenu from '@/clavia/chat/PopMenu'
 import { useTemplateStore } from '@/clavia/data/templateStore'
-import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import ClaviaDialog, { DialogEscapeOwner } from '@/clavia/shared/ClaviaDialog'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import PickDialog from '@/clavia/shared/PickDialog'
 import { REPOSITORY_SAMPLE, SOURCE_SAMPLE, checkChatFiles, type ChatFile } from '@/clavia/templates/api/chat'
 import { CLOSE_15, FileTile, REPOSITORY_MARK, sourceMenu } from '@/clavia/templates/chat/marks'
@@ -38,6 +39,14 @@ const shown = (f: ChatFile) => f.label ?? f.name.replace(/\.[a-z0-9]{2,4}$/i, ''
 function FileRow({ f, renamable, onRename, onRemove }: { f: ChatFile; renamable: boolean; onRename: (label: string) => void; onRemove: () => void }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(shown(f))
+  const box = useRef<HTMLInputElement>(null)
+  // while the name is being edited, Escape is the box's: it puts the old name back and the dialog stays open
+  // (legal-template-field.rename.r.enter-keeps-escape-puts-back; LB-1331 standard keys: Escape closes without a change)
+  const dialog = useContext(DialogEscapeOwner)
+  // a click on the name selects all of it, so typing replaces it (template-new.js fileRow edit: selectNodeContents)
+  useEffect(() => {
+    if (editing) box.current?.select()
+  }, [editing])
   const done = () => {
     setEditing(false)
     const v = draft.replace(/\s+/g, ' ').trim()
@@ -57,9 +66,13 @@ function FileRow({ f, renamable, onRename, onRemove }: { f: ChatFile; renamable:
       <span className="mx-rqf-pick-t">
         {editing ? (
           <input
-            className="tc-nm-in"
+            ref={box}
+            className="mx-rqf-pick-n tc-nm-in"
             autoFocus
             aria-label="Name"
+            data-own-escape={dialog ?? undefined}
+            // the box hugs the name, as the prototype's editable name does (template-new.css .tpn-nm)
+            size={Math.max(draft.length, 1)}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onBlur={done}
@@ -73,9 +86,17 @@ function FileRow({ f, renamable, onRename, onRemove }: { f: ChatFile; renamable:
             }}
           />
         ) : renamable ? (
-          <button className="mx-rqf-pick-n tc-nm" type="button" title="Rename" aria-label={`Rename ${shown(f)}`} onClick={() => setEditing(true)}>
-            {shown(f)}
-          </button>
+          <Tooltip delayDuration={240}>
+            <TooltipTrigger asChild>
+              <button className="mx-rqf-pick-n tc-nm" type="button" aria-label={`Rename ${shown(f)}`} onClick={() => setEditing(true)}>
+                {shown(f)}
+              </button>
+            </TooltipTrigger>
+            {/* the prototype's "Rename" tip (template-new.js fileRow, data-tip) */}
+            <TooltipContent side="top" sideOffset={8} className="cv-tip cv-tip--full">
+              Rename
+            </TooltipContent>
+          </Tooltip>
         ) : (
           <span className="mx-rqf-pick-n">{shown(f)}</span>
         )}
