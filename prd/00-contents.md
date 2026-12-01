@@ -40,7 +40,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
 | [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
-| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 41 |
+| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 43 |
 | [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
@@ -67,11 +67,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
 | [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 32 | 1 | 22 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 22 | 8 | 4 |
-| [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 8 | 0 | 0 |
+| [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 9 | 0 | 0 |
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
 | [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
 | [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 3 | 0 | 4 |
 | [Write an ask with its context, improve it, and keep it as a prompt](part-1-chat/chat-thread/compose-an-ask.md) | chat-thread.compose-an-ask | action | removed | 0 | 0 | 0 |
+| [Dictate an ask into the box with the mic before Send](part-1-chat/chat-thread/dictate-an-ask.md) | chat-thread.dictate-an-ask | action | draft | 3 | 0 | 0 |
 | [Edit a document: open it as uploaded, and turn an instruction into proposals](part-1-chat/chat-thread/edit-a-document.md) | chat-thread.edit-a-document | action | draft | 1 | 0 | 6 |
 | [Gather the asks that mention me, wherever they came from](part-1-chat/chat-thread/gather-my-actionables.md) | chat-thread.gather-my-actionables | action | draft | 3 | 1 | 17 |
 | [Improve a half-written ask into the five-part shape](part-1-chat/chat-thread/improve-an-ask.md) | chat-thread.improve-an-ask | action | draft | 3 | 0 | 0 |
@@ -1212,6 +1213,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A page left open keeps the model list it read at load until it reloads](decisions/dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads.md) | dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads | decision | agreed | 0 | 0 | 0 |
 | [A Create pick shows as one mode in the box, the kind's mark and its Create words, not as a chip](decisions/dec.2026-12-01.create-shows-as-a-mode-in-the-box.md) | dec.2026-12-01.create-shows-as-a-mode-in-the-box | decision | agreed | 0 | 0 | 0 |
 | [Describe asks "a new template or a new version" with the same Existing card, check and outcome as Upload and Extract](decisions/dec.2026-12-01.describe-asks-new-or-version-like-upload.md) | dec.2026-12-01.describe-asks-new-or-version-like-upload | decision | agreed | 0 | 0 | 0 |
+| [Dictate comes back just before Send and writes what is heard through the browser's own speech service](decisions/dec.2026-12-01.dictate-comes-back-and-works.md) | dec.2026-12-01.dictate-comes-back-and-works | decision | agreed | 0 | 0 | 0 |
 | [The daily digest and the assignment message also go by email, and each person picks Slack and Teams or email for each](decisions/dec.2026-12-01.digest-and-assignment-by-email-person-picks.md) | dec.2026-12-01.digest-and-assignment-by-email-person-picks | decision | agreed | 0 | 0 | 0 |
 | [The digest and assignment emails come from legal's connected Outlook or Gmail mailbox](decisions/dec.2026-12-01.digest-and-assignment-emails-come-from-legals-mailbox.md) | dec.2026-12-01.digest-and-assignment-emails-come-from-legals-mailbox | decision | agreed | 0 | 0 | 0 |
 | [Email takes four Slack behaviours: anyone on the mail gets the status, a move back to the queue is emailed with its reason, an unclear reply to the confirm is asked again, and a copied person who replies gets a note to them only](decisions/dec.2026-12-01.email-takes-four-slack-behaviours.md) | dec.2026-12-01.email-takes-four-slack-behaviours | decision | agreed | 0 | 0 | 0 |
@@ -1229,6 +1231,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Clavia keeps the requester's email subject exactly as sent and never adds the request number](decisions/dec.2026-12-01.the-email-subject-is-left-as-sent.md) | dec.2026-12-01.the-email-subject-is-left-as-sent | decision | agreed | 0 | 0 | 0 |
 | [The model choice is kept per person in that browser, falls back to Auto without a word, and the button hides when there is nothing to pick](decisions/dec.2026-12-01.the-model-choice-is-kept-in-the-browser-and-falls-back-to-auto.md) | dec.2026-12-01.the-model-choice-is-kept-in-the-browser-and-falls-back-to-auto | decision | agreed | 0 | 0 | 0 |
 | [The empty New Chat box is 113 pixels tall with a two-line text floor, as the chat input prototype draws it](decisions/dec.2026-12-01.the-new-chat-box-opens-two-lines-tall.md) | dec.2026-12-01.the-new-chat-box-opens-two-lines-tall | decision | agreed | 0 | 0 | 0 |
+| [The composer's Add from Repository picker is the chat input prototype's filter window, with no tabs and no group headings](decisions/dec.2026-12-01.the-repository-picker-is-the-prototypes-filter-window.md) | dec.2026-12-01.the-repository-picker-is-the-prototypes-filter-window | decision | agreed | 0 | 0 | 0 |
 | [The Teams request-created card shows Due date when the request has one](decisions/dec.2026-12-01.the-teams-card-shows-the-due-date.md) | dec.2026-12-01.the-teams-card-shows-the-due-date | decision | agreed | 0 | 0 | 0 |
 | [Two asks from one person about the same thing at the same moment may make two requests, and legal cancels the extra one by hand](decisions/dec.2026-12-01.two-asks-at-once-make-two-requests.md) | dec.2026-12-01.two-asks-at-once-make-two-requests | decision | agreed | 0 | 0 | 0 |
 | [View All Requests ↗ opens the Intake list, showing the requests the person raised](decisions/dec.2026-12-01.view-all-requests-opens-the-intake-list.md) | dec.2026-12-01.view-all-requests-opens-the-intake-list | decision | agreed | 0 | 0 | 0 |

@@ -121,11 +121,12 @@ const PI = {
 const TOOL_MENU_ICON: Record<ComposerTool, IconKey> = { webSearch: 'web', deepResearch: 'research' }
 
 /**
- * Dictation in the chat boxes. Off: QA asked for the mic to go from every chat box (LB-316). The
- * composer's bar has a place for Dictate, but it sends audio to the browser's speech service, which
- * is a privacy call still open for the PM (feat.chat-composer.scope.dictation), so it stays off.
+ * Dictation in the chat boxes: on, the mic before Send as the chat input prototype draws it
+ * (proto:chat-input-v1/chat-input.html "aria-label=\"Dictate\""). Harshal Kotti turned it on on
+ * 2026-12-01, taking the privacy call that held it off: the audio goes to the browser's own speech
+ * service (feat.chat-composer.scope.dictation). Where the browser has none, there is no mic.
  */
-const DICTATION = false
+const DICTATION = true
 
 /** what a screen reader hears while the agent's skills load: a ring is drawn, not the words */
 const AGENT_SKILLS_LOADING = 'Loading skills…'
@@ -578,7 +579,10 @@ export default function Composer({
     return () => document.removeEventListener('visibilitychange', hidden)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dictation.listening])
-  const drafted = dictation.listening ? splitAtDraft(text, draft) : null
+  // the grey draft is drawn by a plain-text copy laid over the old textarea; the rich box (pills,
+  // New Chat) has no such copy: its words land as typed, as the prototype's mic writes them, since
+  // a plain copy over pills draws every word twice, out of line
+  const drafted = dictation.listening && !cp ? splitAtDraft(text, draft) : null
   // the copy that draws the draft sits exactly over the text box, scrolled with it
   useLayoutEffect(() => {
     const b = box.current?.el
@@ -1792,8 +1796,9 @@ export default function Composer({
             </span>
           )}
           {/* Send always stands at the far right, greyed while there is nothing to send, so nothing
-              moves as the person types (r.the-bar-keeps-its-order-and-send-never-moves) */}
-          <button className="send" type="button" aria-label="Send" title={cp ? undefined : 'Send'} data-tip={cp ? 'Send' : undefined} disabled={!canSend || dictation.listening || improving || fetchingRepo > 0 || (cp && !!files.held)} onClick={submit}>
+              moves as the person types (r.the-bar-keeps-its-order-and-send-never-moves); no
+              tooltip, as the prototype draws it (proto:chat-input-v1/chat-input.html "aria-label=\"Send\"") */}
+          <button className="send" type="button" aria-label="Send" disabled={!canSend || dictation.listening || improving || fetchingRepo > 0 || (cp && !!files.held)} onClick={submit}>
             {cp ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 19V5M6 11l6-6 6 6" />

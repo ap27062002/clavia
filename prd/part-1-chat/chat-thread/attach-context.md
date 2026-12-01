@@ -26,12 +26,12 @@ old_ids: [chat-thread.compose-an-ask.r.the-bar-keeps-its-order-and-send-never-mo
 ## 1. What it does
 Pressing Add and bringing a file or source into the box from any origin: a disk, the Repository, SharePoint, Google Drive, OneDrive or Dropbox. It also holds the two rules about the bar and its menus as a whole, the order of the bar's controls and how every menu opens and takes the keyboard, because Add is the bar's first control and its menu is the first one a person opens.
 
-It came out of chat-thread.compose-an-ask when that page was split on 2026-11-29 (chg.2026-11-29.split-compose-an-ask), with its rules, examples and case rows moved whole under new ids. The source is the PM's PRD of 2026-11-28, and every picker list is still written out rather than read.
+It came out of chat-thread.compose-an-ask when that page was split on 2026-11-29 (chg.2026-11-29.split-compose-an-ask), with its rules, examples and case rows moved whole under new ids. The source is the PM's PRD of 2026-11-28, with the Repository picker since 2026-12-01 the chat input prototype's window (dec.2026-12-01.the-repository-picker-is-the-prototypes-filter-window).
 
 ## 2. Rules
 
 #### chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves · The bar is Add, Tag, Improve Prompt, a gap, Dictate and Send, and nothing moves as the person types
-**Where** the composer is drawn, **the system shall** put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, **shall** keep Send at the far right, and **shall not** move any control while the person types or while the box grows. Hovering a control tints its background, and the tint **shall** stay while that control's menu is open. **When** a conversation has started, **the system shall** dock the bar: Add, Improve Prompt and the prompt library move to a line underneath, and the box keeps the text, the mic and Send. **Where** the box is the one Clavia's agent answers in, **the system shall** draw the first-turn bar as Add files (+), Add context, Improve Prompt, Save as prompt (only while chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words lets it), the gap and Send, **and shall not** draw Dictate on any bar. **When** a conversation has started in that box, **the system shall** dock it with Add files (+), Improve Prompt and Prompts on the line underneath, in that order, and no Add context and no Save as prompt there, **and shall** keep only the words in the box, with Send at its bottom-right and no mic; typing @ in the docked box still opens the @ menu. **Under** that box, first-turn and docked alike, **the system shall** draw Prompts ⌄ at the left and the model button at the right (chat-thread.pick-a-model.r.the-model-button-sits-under-the-box-for-everyone).
+**Where** the composer is drawn, **the system shall** put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, **shall** keep Send at the far right, and **shall not** move any control while the person types or while the box grows. Hovering a control tints its background, and the tint **shall** stay while that control's menu is open. **When** a conversation has started, **the system shall** dock the bar: Add, Improve Prompt and the prompt library move to a line underneath, and the box keeps the text, the mic and Send. **Where** the box is the one Clavia's agent answers in, **the system shall** draw the first-turn bar as Add files (+), Add context, Improve Prompt, Save as prompt (only while chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words lets it), the gap, Dictate and Send, with Dictate (a mic) just before Send wherever the browser has a speech service (chat-thread.dictate-an-ask.r.the-mic-sits-before-send-where-the-browser-can-hear). **When** a conversation has started in that box, **the system shall** dock it with Add files (+), Improve Prompt and Prompts on the line underneath, in that order, and no Add context and no Save as prompt there, **and shall** keep only the words, Dictate and Send in the box, Send at its bottom-right with the mic just before it; typing @ in the docked box still opens the @ menu. **Under** that box, first-turn and docked alike, **the system shall** draw Prompts ⌄ at the left and the model button at the right (chat-thread.pick-a-model.r.the-model-button-sits-under-the-box-for-everyone).
 
 ```rule
 id: chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves
@@ -40,8 +40,8 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.a-model-choice-comes-back-under-the-box
-questions: [q.chat-composer-replaces-the-model-picker-and-apps, q.chat-composer-bar-labels, q.chat-composer-save-as-prompt-button, q.chat-composer-dictate-and-model-picker, q.chat-composer-model-picker-comes-back, q.chat-composer-docked-box-holds-only-the-words-and-send]
+decision: dec.2026-12-01.dictate-comes-back-and-works
+questions: [q.chat-composer-replaces-the-model-picker-and-apps, q.chat-composer-bar-labels, q.chat-composer-save-as-prompt-button, q.chat-composer-dictate-and-model-picker, q.chat-composer-model-picker-comes-back, q.chat-composer-docked-box-holds-only-the-words-and-send, q.chat-composer-dictate-comes-back]
 examples: [chat-thread.attach-context.x.the-bar-docks-once-a-conversation-starts]
 proofs: []
 sources:
@@ -49,7 +49,7 @@ sources:
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Once a conversation starts, the composer docks: Add, Improve Prompt and the Prompt Library move to a line underneath, and the box keeps the text, the mic and Send."
   - pm:answers.md "the + reads Add files and the @ control reads Add context"
   - pm:answers.md "12 ok , also add in prd"
-  - pm:answers.md "off for now"
+  - pm:answers.md "Dictate comes back on the bar, the mic just before Send, and works"
   - pm:answers.md "picker under the box like the prototype (Auto + tenant's enabled models)"
   - proto:chat-input-v1/chat-input.html ".chdock #svp{display:none!important}"
   - proto:chat-input-v1/chat-input.html "mdl2n"
@@ -57,7 +57,7 @@ sources:
   - proto:chat-input-v1/chat-input.html ".chdock #plus,.chdock #atb,.chdock #pen,.chdock #mdl{display:none!important}"
 ```
 
-**Also on 2026-12-01** Harshal Kotti took Add context off the docked line, as the prototype draws it: once a conversation starts the box holds only the words and Send, and the line under it holds Add files, Improve Prompt, Prompts and the model button; the @ typed in the words still tags (dec.2026-12-01.the-docked-line-drops-add-context). **On 2026-12-01 (Atlas LB-1562)** Harshal Kotti, for the PM team, brought a model choice back as a new control under the box (dec.2026-12-01.a-model-choice-comes-back-under-the-box), which ends the model half of q.chat-composer-dictate-and-model-picker; Dictate stays off. Its rules are on chat-thread.pick-a-model. **Changed on 2026-11-30 (Atlas LB-1562).** Apoorva Ankit let the bar carry the chat input prototype's labels and a Save as prompt control (q.chat-composer-bar-labels), and Harshal Kotti, for the PM team, put Save as prompt after Improve Prompt (q.chat-composer-save-as-prompt-button) and kept Dictate and the Auto model picker off (q.chat-composer-dictate-and-model-picker). **Settled on 2026-11-28: this bar is the bar.** The PM replaced the old box with it and took the model picker and the Apps menu out (dec.2026-11-28.the-new-composer-replaces-the-old-one), so these six controls are all of it. chat-thread.ask.r.the-model-choice-never-reaches-the-turn and chat-thread.ask.r.the-apps-menu-connects-nothing are removed with them, and q.chat-model-picker-does-nothing is answered by the same ruling. **The order is the whole rule.** A bar whose controls shift as the box grows is a bar whose Send gets mis-pressed, which on this surface sends a half-written question. The model picker and the Apps menu the book already describes beside this box are named nowhere in the PRD, and whether this bar replaces them is q.chat-composer-replaces-the-model-picker-and-apps — a one-way door, because taking the picker out closes q.chat-model-picker-does-nothing with it.
+**Dictate came back on 2026-12-01.** Harshal Kotti, for the PM team, brought the mic back just before Send and made it work, taking the privacy call that kept it off (dec.2026-12-01.dictate-comes-back-and-works); it is in the docked box too, which until then held only the words and Send. What it does is chat-thread.dictate-an-ask. **Also on 2026-12-01** Harshal Kotti took Add context off the docked line, as the prototype draws it: once a conversation starts the box holds only the words and Send, and the line under it holds Add files, Improve Prompt, Prompts and the model button; the @ typed in the words still tags (dec.2026-12-01.the-docked-line-drops-add-context). **On 2026-12-01 (Atlas LB-1562)** Harshal Kotti, for the PM team, brought a model choice back as a new control under the box (dec.2026-12-01.a-model-choice-comes-back-under-the-box), which ends the model half of q.chat-composer-dictate-and-model-picker; Dictate stayed off until later that day. Its rules are on chat-thread.pick-a-model. **Changed on 2026-11-30 (Atlas LB-1562).** Apoorva Ankit let the bar carry the chat input prototype's labels and a Save as prompt control (q.chat-composer-bar-labels), and Harshal Kotti, for the PM team, put Save as prompt after Improve Prompt (q.chat-composer-save-as-prompt-button) and kept Dictate and the Auto model picker off (q.chat-composer-dictate-and-model-picker). **Settled on 2026-11-28: this bar is the bar.** The PM replaced the old box with it and took the model picker and the Apps menu out (dec.2026-11-28.the-new-composer-replaces-the-old-one), so these six controls are all of it. chat-thread.ask.r.the-model-choice-never-reaches-the-turn and chat-thread.ask.r.the-apps-menu-connects-nothing are removed with them, and q.chat-model-picker-does-nothing is answered by the same ruling. **The order is the whole rule.** A bar whose controls shift as the box grows is a bar whose Send gets mis-pressed, which on this surface sends a half-written question. The model picker and the Apps menu the book already describes beside this box are named nowhere in the PRD, and whether this bar replaces them is q.chat-composer-replaces-the-model-picker-and-apps — a one-way door, because taking the picker out closes q.chat-model-picker-does-nothing with it.
 
 #### chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall · The empty New Chat box is 113 pixels tall, with a two-line floor for the text, and grows to the same cap
 **Where** the box is New Chat's greeting box, **the system shall** draw it empty at 113 pixels tall, with the text area never shorter than two lines of text, 52 pixels in all, and the buttons row under it, **and shall** grow it with each line past two up to the 168 pixel cap, then scroll inside it. **The system shall not** change the box docked under a conversation: it starts at one line and grows to the same cap.
@@ -104,7 +104,38 @@ sources:
 
 **One chip is the point of the Add menu.** The person picked a place because that is where the paper was, not because they want the box to keep saying so. What the upload will accept is still open and is a cost and safety question as much as a product one: anything goes today, which the PRD names as a gap (q.chat-composer-which-file-types-upload-accepts).
 
-#### chat-thread.attach-context.r.a-group-heading-takes-the-whole-group · In the Repository picker a group heading selects or deselects its whole group, and a part-selected group shows a dash
+#### chat-thread.attach-context.r.the-repository-picker-narrows-by-filters-in-one-flat-list · The Repository picker is a search and five filters over one flat list, newest first, with no tabs and no group headings
+**When** a person picks Add from Repository in the box Clavia's agent answers in, **the system shall** open a window with a search, Search by name, counterparty or type, or paste a link, then the filters Counterparty, Type, Format, Owner and Modified, in that order, then a line that counts what is listed, then one flat list of the documents the person may open in the Repository, most recently changed first, with no tabs and no group headings. Each row **shall** carry a tick, the file's mark by its format, the document's name, and under it a grey line, counterparty · type · the owner's first name · the day it last changed (as 25 Nov, with the year when it is not this year). The count line **shall** read N documents · most recent first while nothing narrows the list, and just N documents once a search or a filter does. A search **shall** match a document's name, its counterparty and its type, and **shall** narrow the same flat list. **When** the person opens Counterparty, Type, Format or Owner, **the system shall** open a menu of every value any listed document has, each with a tick box and the count of documents the search and the other filters leave for it, most documents first and then A to Z, a value with 0 listed greyed, **and shall** keep the menu open while the person ticks values. Format values **shall** be PDF and DOC (doc and docx), any other format its extension in capitals, and a document with no format **shall** count as PDF; Owner values **shall** be people, shown by name. A chip with one value ticked **shall** read that value, and a chip with several **shall** read its name and the number, as Counterparty · 3. Modified **shall** offer one choice of Any time, Last 7 days, Last 30 days and Last 12 months, and **shall** close on a pick. An active chip **shall** carry an ✕ that clears it, and Clear filters **shall** show while any filter is on and clear them all. The confirm **shall** stay dead until something is ticked, **shall** read Add to chat for one and Add N to chat past one, **and shall not** let more be ticked than the box still has room for (30 files in all); a tick past that **shall** be refused with You can add up to N documents at a time. **If** nothing matches, **then the system shall** say Nothing matches “q” with these filters. (or Nothing matches with these filters. when nothing is typed), with a Clear filters link that clears the filters and the search too; **if** the Repository has no documents, **then the system shall** say The Repository has no documents yet., words that differ from the no-match line. **While** the window is open, **the system shall** highlight the first row from the start, move the highlight with the arrow keys and stop at the ends, tick the highlighted row on Enter from the search, **and shall** let Escape close an open filter menu first, then clear a typed search, and only then close the window.
+
+```rule
+id: chat-thread.attach-context.r.the-repository-picker-narrows-by-filters-in-one-flat-list
+ears: complex
+uses: []
+cases: [empty-input]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-01.the-repository-picker-is-the-prototypes-filter-window
+questions: [q.chat-composer-repository-picker-is-the-prototype-window]
+examples: [chat-thread.attach-context.x.grace-narrows-the-repository-to-acme-and-ticks-from-one-list]
+proofs: []
+sources:
+  - pm:answers.md "the Counterparty, Type, Format, Owner and Modified filters, each a menu of its values with a count, Clear filters"
+  - pm:answers.md "one flat list most recently changed first whose rows read counterparty · type · owner · day, and Cancel / Add to chat; no tabs and no group headings"
+  - pm:answers.md "please match them exactly"
+  - pm:request-2026-11-28-chat-composer-and-prompts.md "The confirm button is disabled until something is selected"
+  - pm:request-2026-11-28-chat-composer-and-prompts.md "Searching matches name, counterparty and type, and shows a flat list of results."
+  - proto:chat-input-v1/chat-input.html "Search by name, counterparty or type, or paste a link"
+  - proto:chat-input-v1/chat-input.html "const MOD=[['any','Any time'],['7','Last 7 days'],['30','Last 30 days'],['365','Last 12 months']];"
+  - proto:chat-input-v1/chat-input.html "const FL=[['cp','Counterparty'],['t','Type'],['k','Format'],['own','Owner'],['m','Modified']];"
+  - fe:clavia/chat/repositoryPickerModel.ts "empty: 'The Repository has no documents yet.',"
+  - fe:data/composerAttachments.ts "export const MAX_FILES = 30"
+```
+
+**New on 2026-12-01: filters, not tabs.** It takes the place of chat-thread.attach-context.r.a-group-heading-takes-the-whole-group, removed below: the PRD's All, Counterparty and Type tabs, and a group heading that ticked its whole group and showed a dash when part-ticked. Harshal Kotti, for the PM team, made the picker the chat input prototype's window (dec.2026-12-01.the-repository-picker-is-the-prototypes-filter-window). The PRD's confirm, its search and its two empty lines stand. The counts, the value order, the chip words, the format and owner values and the keys are the prototype's, which the answer asked to match exactly. The list, the filtering and every count come from the server's Repository read (be:docs/features/chat-input/automations/legal-repository-groups.ts), so the menus count what the person may open and nothing else. The cap of 30 is the box's own file cap, shared with every other way to attach.
+
+#### chat-thread.attach-context.r.a-group-heading-takes-the-whole-group · Removed 2026-12-01: the Repository picker has no group headings and no tabs
+**Removed.** Harshal Kotti, for the PM team, made the Repository picker the chat input prototype's filter window on 2026-12-01 (dec.2026-12-01.the-repository-picker-is-the-prototypes-filter-window), so there are no group headings to click. Its confirm, its search and its two empty lines moved to chat-thread.attach-context.r.the-repository-picker-narrows-by-filters-in-one-flat-list. What it said is kept below as the record.
 **When** a person clicks a group heading in the Repository picker, **the system shall** select every document in that group, or deselect every one when the group is already whole, **and shall** show a dash rather than a tick while only some of the group is selected. The confirm button **shall** stay dead until something is selected and **shall** name the count once more than one is. A search **shall** match a document's name, its counterparty and its type, and **shall** show a flat list of what it found; **if** nothing matches, **then the system shall** say so in different words from an empty repository.
 
 ```rule
@@ -114,9 +145,9 @@ uses: []
 cases: []
 states: []
 level: main
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: removed
+decision: dec.2026-12-01.the-repository-picker-is-the-prototypes-filter-window
+questions: [q.chat-composer-repository-picker-is-the-prototype-window]
 examples: [chat-thread.attach-context.x.a-counterpartys-whole-file-in-one-click]
 proofs: []
 sources:
@@ -126,7 +157,7 @@ sources:
 ```
 
 #### chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard · Menus open downward and pin when space is short, Escape steps back before it closes, and every list takes the arrows, Enter and Escape
-**When** a menu or a picker in this feature opens, **the system shall** open it downward, **and shall**, where the window is too short, pin it to a place that fits and scroll inside itself rather than flipping upward. **The system shall** narrow a list with tabs rather than filters, **shall** put All first showing a sample rather than a full inventory (in the Add context window, the three most recent of each kind, chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked), and **shall** right-align a count beside what it counts, with no coloured badges anywhere. In every list **the system shall** move the focus with the arrow keys, keep the focused row scrolled into view, select on Enter, and step back on Escape before it closes anything, showing no key hints on screen. **Where** the person's system asks for reduced motion, **the system shall** turn off every animation in this feature, the crossfade and the gold flash included.
+**When** a menu or a picker in this feature opens, **the system shall** open it downward, **and shall**, where the window is too short, pin it to a place that fits and scroll inside itself rather than flipping upward. **The system shall** narrow the Add context window's list with tabs rather than filters, **shall** put All first there showing a sample rather than a full inventory (the three most recent of each kind, chat-thread.tag-in-an-ask.r.the-add-context-window-adds-what-is-picked); the Repository picker is the one list narrowed by filters instead, with no tabs (chat-thread.attach-context.r.the-repository-picker-narrows-by-filters-in-one-flat-list). **The system shall** right-align a count beside what it counts, with no coloured badges anywhere. In every list **the system shall** move the focus with the arrow keys, keep the focused row scrolled into view, select on Enter, and step back on Escape before it closes anything, showing no key hints on screen. **Where** the person's system asks for reduced motion, **the system shall** turn off every animation in this feature, the crossfade and the gold flash included.
 
 ```rule
 id: chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard
@@ -135,8 +166,8 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+decision: dec.2026-12-01.the-repository-picker-is-the-prototypes-filter-window
+questions: [q.chat-composer-repository-picker-is-the-prototype-window]
 examples: [chat-thread.attach-context.x.a-short-window-pins-the-menu-and-scrolls-it]
 proofs: []
 sources:
@@ -144,6 +175,7 @@ sources:
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Escape steps back before it closes. Arrow keys, Enter and Escape work in every list, with no on-screen key hints."
   - pm:request-2026-11-28-chat-composer-and-prompts.md "prefers-reduced-motion turns off all animations."
   - pm:answers.md "So only the recent three items of each kind."
+  - pm:answers.md "no tabs and no group headings"
 ```
 
 **Written as cross-cutting, so a page that breaks one of these is wrong rather than different.** The reduced-motion line matters more here than it looks: the feature uses motion to say that something worked — the crossfade after a rewrite, the gold flash after Write with AI — so switching motion off must leave the result visible, not silent.
@@ -225,14 +257,14 @@ rules: [chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-move
 case: none
 states: []
 given:
-  - Grace is on the home screen with an empty box
+  - Grace is on the home screen with an empty box, in a browser that has a speech service
 when: she types a long question that wraps to three lines, then sends it and looks at the box again
 then:
   - before she types, the empty box is 113 pixels tall with room for two lines of text, and it grows by one line when her question wraps to a third
-  - the bar reads Add files, Add context and Improve Prompt, with no Dictate, and Save as prompt appears after Improve Prompt once her words reach 20 characters; under the box Prompts sits at the left and the model button, reading Auto, at the right
-  - while she types, Add files, Add context, Improve Prompt and Save as prompt stay where they were and Send stays at the far right
+  - the bar reads Add files, Add context and Improve Prompt, then the gap, Dictate and Send, and Save as prompt appears after Improve Prompt once her words reach 20 characters; under the box Prompts sits at the left and the model button, reading Auto, at the right
+  - while she types, Add files, Add context, Improve Prompt, Save as prompt and Dictate stay where they were and Send stays at the far right
   - hovering Improve Prompt tints it, and the tint stays while its menu is open
-  - after the send, the box keeps only the text area and Send at its bottom-right, with no mic, and Add files, Improve Prompt and Prompts have moved, in that order, to a line underneath, with no Add context and no Save as prompt there and the model button still at the right of that line; typing @ in the docked box still opens the @ menu
+  - after the send, the box keeps only the text area, Dictate and Send, Send at its bottom-right with the mic just before it, and Add files, Improve Prompt and Prompts have moved, in that order, to a line underneath, with no Add context and no Save as prompt there and the model button still at the right of that line; typing @ in the docked box still opens the @ menu
   - the docked box starts one line tall again, not two
 proof: none
 ```
@@ -249,6 +281,25 @@ then:
   - the MSA and the three Drive files are four chips of one shape in the row above the box, and none of them says where it came from
   - a toast names the count when the three arrive together
   - the Backspace takes off the chip added last, one of the Drive files, and leaves the other three
+proof: none
+```
+
+```example
+id: chat-thread.attach-context.x.grace-narrows-the-repository-to-acme-and-ticks-from-one-list
+rules: [chat-thread.attach-context.r.the-repository-picker-narrows-by-filters-in-one-flat-list]
+case: empty-input
+states: []
+given:
+  - Grace may open 21 documents in the Repository; nine are Acme's, two of them DOC and seven PDF
+  - she has nothing attached in the box
+when: she picks Add from Repository, opens Counterparty and ticks Acme, opens Format, ticks DOC, presses Escape, ticks both rows, then types a word that matches nothing
+then:
+  - the window opens with no tabs and no group headings; the line reads 21 documents · most recent first, and the newest document is the first row, already highlighted
+  - the Counterparty menu lists Acme with 9, most documents first, and stays open when she ticks it; the chip then reads Acme and carries an ✕, Clear filters shows, and the line reads 9 documents
+  - the Format menu counts what Acme leaves: DOC 2 and PDF 7; after the tick the list holds the two Acme DOC rows, each with its mark and a grey line like Acme · MSA · Maya · 25 Nov
+  - Escape closed only the Format menu, and the window stayed open
+  - the confirm, dead before any tick, reads Add 2 to chat once both are ticked
+  - the search that matches nothing says Nothing matches “zqx” with these filters. with a Clear filters link, not The Repository has no documents yet.; the link clears the search and both filters, and the line reads 21 documents · most recent first again
 proof: none
 ```
 
@@ -357,7 +408,7 @@ Connect and its name (chat-thread.attach-context.r.the-drives-go-through-the-org
 | chat-thread.attach-context.k.copy | copy | n/a: attaching makes no record, so there is nothing to copy |
 | chat-thread.attach-context.k.who-may | who-may | chat-thread.attach-context.r.the-drives-go-through-the-organizations-connections |
 | chat-thread.attach-context.k.time | time | n/a: nothing here is timed; the toast and the menus are drawing, not deadlines |
-| chat-thread.attach-context.k.empty-input | empty-input | chat-thread.attach-context.r.a-group-heading-takes-the-whole-group |
+| chat-thread.attach-context.k.empty-input | empty-input | chat-thread.attach-context.r.the-repository-picker-narrows-by-filters-in-one-flat-list |
 
 ## 7. Screen text that must match
 None: the words on its controls are the screens page's rows.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { copiedFile, copyFailedNote, groupsInput, joinGroupPages, looksLikeLink, parseCopy, parseGroups, resolveRefusal } from './repositoryPicker'
+import { NO_PICKER_FILTERS, copiedFile, copyFailedNote, groupsInput, joinGroupPages, looksLikeLink, parseCopy, parseGroups, resolveRefusal } from './repositoryPicker'
 
 // shapes from backend/docs/features/chat-input/ledger-repo.json and the automations' own code
 const item = (id: string, counterparties: string[] = ['Lumen Analytics Ltd'], type = 'msa') => ({
@@ -25,6 +25,41 @@ describe('what each read sends (Legal Repository | Groups)', () => {
   it('a search asks for a flat page of what matched', () => {
     expect(groupsInput({ kind: 'search', q: 'orchard' })).toEqual({ search: 'orchard', limit: 50 })
     expect(groupsInput({ kind: 'search', q: 'orchard' }, '50')).toMatchObject({ cursor: '50' })
+  })
+})
+
+describe("the picker's filtered list (Groups with filters)", () => {
+  it('sends the search and every filter, a page at a time', () => {
+    const filters = { ...NO_PICKER_FILTERS, counterparty: ['Acme', ''], format: ['PDF'], modifiedDays: 30 as const }
+    expect(groupsInput({ kind: 'list', q: '', filters })).toEqual({ filters, limit: 50 })
+    expect(groupsInput({ kind: 'list', q: 'msa', filters }, '50')).toEqual({ search: 'msa', filters, limit: 50, cursor: '50' })
+  })
+
+  it('reads each row with its owner, format and when it last changed, and the facets with No counterparty as an empty value', () => {
+    const page = parseGroups({
+      totals: { all: 3, counterparty: 2, type: 1, matched: 2 },
+      groups: [],
+      items: [{ ...item('a'), owner: 'u1', format: 'pdf', modifiedAt: 1764460800000 }, { ...item('b'), createdOn: 5 }],
+      facets: {
+        counterparty: [{ value: 'Acme', label: 'Acme', count: 2 }, { value: '', label: 'No counterparty', count: 0 }],
+        type: [{ value: 'msa', label: 'MSA', count: 2 }],
+        format: [{ value: 'PDF', label: 'PDF', count: 1 }, { value: 'DOC', label: 'DOC', count: 1 }],
+        owner: [{ value: 'u1', label: 'u1', count: 1 }],
+      },
+      cursor: '',
+    })
+    expect(page.items[0]).toMatchObject({ owner: 'u1', format: 'PDF', modifiedAt: 1764460800000 })
+    // an older answer's updatedAt is when it last changed
+    expect(page.items[1]!.modifiedAt).toBe(1764460800000)
+    expect(page.facets!.counterparty[1]).toEqual({ value: '', label: 'No counterparty', count: 0 })
+    expect(page.facets!.format.map((f) => f.value)).toEqual(['PDF', 'DOC'])
+  })
+
+  it('keeps the first page facets when pages are joined, and an answer with none has none', () => {
+    const one = parseGroups({ totals: { all: 2 }, items: [item('x')], facets: { counterparty: [{ value: 'A', label: 'A', count: 2 }] }, cursor: '1' })
+    const two = parseGroups({ totals: { all: 2 }, items: [item('y')], cursor: '' })
+    expect(joinGroupPages([one, two])!.facets!.counterparty).toHaveLength(1)
+    expect(two.facets).toBeUndefined()
   })
 })
 

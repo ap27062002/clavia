@@ -47,6 +47,23 @@ run ids in `ledger-*.json`.
 
 ## Changes
 
+### 2026-12-01: Add from Repository is the prototype's filter window (Groups v2)
+
+Why: Harshal Kotti asked for the picker to match the chat input prototype exactly
+(pm:answers.md "please match them exactly"; q.chat-composer-repository-picker-is-the-prototype-window).
+
+What changed on QA:
+- `Legal Repository | Groups` 6b0d2bb19e14ed1e16e39663 **v2, deployed** (was v1). New input `filters`
+  `{counterparty[], type[], format[], owner[], modifiedDays 0/7/30/365}`; new output `facets` `{counterparty, type, format,
+  owner}` each `[{value, label, count}]`, counted over what the search and the other filters leave. With `filters`, one flat
+  page of items, most recently changed first; each item also carries `owner` (user id), `format` (PDF, DOC, or the
+  extension) and `modifiedAt`. Reads `properties.fileFormat` too. The older modes (sample, groupBy, search) answer as before.
+- Checked before deploy: the live v1 code equalled `automations/legal-repository-groups.ts`; the Groovy step was run locally on
+  9 cases (filters, No counterparty, format + modified, search + owner, a bad modifiedDays, and the three old modes). A
+  `workflow_test` run stops at the Legal gate for a non-legal caller, as designed; checked live from the app as hk2 (legal):
+  67 documents, owners named, PDF 43 / DOC 24, DOC + owner narrowed to 14.
+- No data source change: `parameters` is sent whole by the front end.
+
 ### 2026-12-01: Google Drive, OneDrive and Dropbox are organization connections (LB-1562)
 
 Why: Harshal Kotti decided on 2026-12-01 that the drives New Chat's + menu offers are listed in Settings › Connectors

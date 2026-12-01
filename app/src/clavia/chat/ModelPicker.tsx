@@ -62,25 +62,20 @@ export default function ModelPicker({
     if (refocus) btn.current?.focus()
   }
 
-  // placed against the button: under it, right-aligned; with no room there, its foot above it
+  // placed against the button: under it, right-aligned; where the window is too short it is pinned
+  // where it fits and scrolls inside itself, never flipped upward (the prototype's place();
+  // chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard)
   useLayoutEffect(() => {
     const m = menu.current
     const a = btn.current
     if (!open || !m || !a) return
     const r = a.getBoundingClientRect()
     m.style.maxHeight = ''
-    const h = m.offsetHeight
-    const below = innerHeight - r.bottom - 6 - 12
-    const above = r.top - 6 - 12
-    let top: number
-    if (h <= below) top = r.bottom + 6
-    else if (above > below) {
-      if (h > above) m.style.maxHeight = `${above}px`
-      top = r.top - 6 - Math.min(h, above)
-    } else {
-      m.style.maxHeight = `${below}px`
-      top = r.bottom + 6
-    }
+    const h = Math.min(m.scrollHeight, innerHeight - 24)
+    let top = r.bottom + 6
+    if (top + h > innerHeight - 12) top = Math.max(12, innerHeight - 12 - h)
+    m.style.maxHeight = `${Math.round(innerHeight - 12 - top)}px`
+    m.style.overflow = 'auto'
     m.style.top = `${Math.round(top)}px`
     m.style.left = `${Math.round(Math.max(12, Math.min(r.right - m.offsetWidth, innerWidth - 12 - m.offsetWidth)))}px`
     // the hand lands on the current row

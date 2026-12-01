@@ -146,3 +146,4 @@ slice: gaps
 | scan-gaps | join.py to_live_id / rename_ids | todo.417837 |
 | scan-gaps | Time and the skill version: stamp gaps.md | todo.245844 |
 | write-prd | K24 | todo.172086 |
+| write-prd | K65 | todo.951239 |

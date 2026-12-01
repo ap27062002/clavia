@@ -1,39 +1,54 @@
-// The composer's "Add from Repository" picker: search or a pasted link, the All / Counterparty /
-// Type tabs, and the documents under their headings. The counts, the groups and the search are
-// the server's, over every document the person may see (`Legal Repository | Groups`, read page by
-// page as the list scrolls); a link goes to `Legal Repository | Resolve Link`. What the list draws
-// and the selection live in repositoryPickerModel.ts.
+// The composer's "Add from Repository" window, as the prototype draws it
+// (proto:chat-input-v1/chat-input.html "Add from Repository", openRepo): the search, or a pasted
+// link; the Counterparty, Type, Format, Owner and Modified filters, each a menu of its values with
+// a count; "N documents · most recent first"; one flat list with a tick, the file's mark, its name
+// and a grey line under it; and Cancel / Add to chat. The list, the filtering and every count are
+// the server's (`Legal Repository | Groups` with `filters`), over every document the person may
+// see, read page by page as the list scrolls; a link goes to `Legal Repository | Resolve Link`.
+// What the chips and the rows say and the selection live in repositoryPickerModel.ts.
 // Book: chat-thread.attach-context.r.a-group-heading-takes-the-whole-group and
 // chat-thread.attach-context.r.every-menu-opens-downward-and-every-list-takes-the-keyboard.
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type UIEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type UIEvent } from 'react'
 import { toast } from 'sonner'
 import ClaviaDialog, { CloseX } from '@/clavia/shared/ClaviaDialog'
 import { RingNote, RingWords } from '@/clavia/shared/Ring'
 import { useFocusTrap } from '@/clavia/shared/useFocusTrap'
 import { fileGlyph } from '@/data/composerAttachments'
-import { looksLikeLink, useRepositoryGroups, useRepositoryLink, type GroupsRead } from '@/data/repositoryPicker'
+import { NO_COUNTERPARTY, TYPE_LABEL } from '@/data/repository'
 import {
+  NO_PICKER_FACETS,
+  NO_PICKER_FILTERS,
+  looksLikeLink,
+  useRepositoryGroups,
+  useRepositoryLink,
+  type PickerDoc,
+  type PickerFacetKey,
+  type PickerFilters,
+} from '@/data/repositoryPicker'
+import { personLabel, useUserNames } from '@/data/users'
+import {
+  FILTERS,
+  MODIFIED,
   PICKER_TEXT,
-  TAB_LABEL,
+  anyActive,
+  chipLabel,
+  clampIndex,
+  clearFilter,
   confirmLabel,
-  groupState,
+  countLine,
+  isActive,
+  menuValues,
   nearEnd,
-  pickerItems,
   rowMeta,
-  stepIndex,
-  tabCounts,
-  toggleGroup,
   toggleRow,
-  type GroupState,
-  type PickerItem,
-  type PickerTab,
+  toggleValue,
+  type FilterKey,
   type Selection,
   type Toggled,
 } from './repositoryPickerModel'
 import { sourceSummary } from './tagSources'
 import './repository-picker.css'
 
-const TABS: PickerTab[] = ['all', 'counterparty', 'type']
 const SEARCH_WAIT_MS = 250
 
 export interface RepositoryPickerProps {
@@ -44,86 +59,103 @@ export interface RepositoryPickerProps {
   maximumCount?: number
 }
 
-function Box({ state }: { state: GroupState }) {
-  return (
-    <span className={`rpk-box is-${state}`} aria-hidden="true">
-      {state === 'all' && (
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3.5 8.5l3 3 6-7" />
-        </svg>
-      )}
-      {state === 'some' && (
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-          <path d="M4 8h8" />
-        </svg>
-      )}
-    </span>
-  )
-}
-
+const Tick = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+)
+const Chevron = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m7 10 5 5 5-5" />
+  </svg>
+)
+const X = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+    <path d="M4 4l8 8M12 4l-8 8" />
+  </svg>
+)
 const SearchMark = () => (
-  <svg className="rpk-find-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
     <circle cx="7" cy="7" r="4.5" />
     <path d="M10.5 10.5L14 14" />
   </svg>
 )
 
+/** The file's mark by its format: PDF, Word, or the extension's own. */
+const glyphOf = (doc: PickerDoc) => fileGlyph(`f.${doc.format === 'DOC' ? 'docx' : (doc.format || 'pdf').toLowerCase()}`)
+
 export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: RepositoryPickerProps) {
-  const [tab, setTab] = useState<PickerTab>('all')
   const [q, setQ] = useState('')
   const [asked, setAsked] = useState('')
+  const [filters, setFilters] = useState<PickerFilters>(NO_PICKER_FILTERS)
+  const [menu, setMenu] = useState<FilterKey | null>(null)
   const [selected, setSelected] = useState<Selection>(() => new Set())
-  const [activeKey, setActiveKey] = useState<string | null>(null)
-  // a tab is read the first time it is opened, and kept while the picker is open
-  const [opened, setOpened] = useState<ReadonlySet<PickerTab>>(() => new Set(['all']))
+  // the row the arrows are on; the first row from the start, as the prototype has it
+  const [at, setAt] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const listId = useId()
   // Tab stays in the window, and the focus goes back to what opened it (LB-1331, LB-1640)
   useFocusTrap(innerRef)
-  const optionId = (key: string) => `${listId}-${key.replace(/[^\w-]/g, '_')}`
+  const optionId = (id: string) => `${listId}-${id.replace(/[^\w-]/g, '_')}`
 
   useEffect(() => {
     const t = window.setTimeout(() => setAsked(q.trim()), SEARCH_WAIT_MS)
     return () => window.clearTimeout(t)
   }, [q])
-  const typing = q.trim() !== asked
-  const searching = !!q.trim()
   const link = looksLikeLink(asked) ? asked : ''
 
-  const all = useRepositoryGroups({ kind: 'all' }, true)
-  const byCounterparty = useRepositoryGroups({ kind: 'groups', by: 'counterparty' }, opened.has('counterparty'))
-  const byType = useRepositoryGroups({ kind: 'groups', by: 'type' }, opened.has('type'))
-  const found = useRepositoryGroups({ kind: 'search', q: asked }, !!asked && !link)
+  const read = useRepositoryGroups({ kind: 'list', q: link ? '' : asked, filters }, true)
   const resolved = useRepositoryLink(link)
+  const facets = read.data?.facets ?? NO_PICKER_FACETS
 
-  // the read the list draws now, and so the one a scroll pages and Try again asks again
-  const read: GroupsRead = searching ? found : tab === 'counterparty' ? byCounterparty : tab === 'type' ? byType : all
-  const items: PickerItem[] = (() => {
-    if (searching) {
-      if (typing) return []
-      if (link) return resolved.result?.ok ? pickerItems({ flat: [resolved.result.doc] }) : []
-      return found.data ? pickerItems({ flat: found.data.items }) : []
-    }
-    return read.data ? pickerItems({ groups: read.data.groups }) : []
-  })()
-  const activeAt = items.findIndex((i) => i.key === activeKey)
+  const rows: PickerDoc[] = link ? (resolved.result?.ok ? [resolved.result.doc] : []) : (read.data?.items ?? [])
+
+  // the owners' names: the Owner menu and the grey line under each row
+  const { lookup } = useUserNames([...facets.owner.map((f) => f.value), ...rows.map((r) => r.owner)])
+  const ownerName = (id: string) => (id ? personLabel(lookup, id) : '')
+  const labelOf = (key: PickerFacetKey, value: string): string => {
+    if (key === 'owner') return ownerName(value)
+    const known = facets[key].find((f) => f.value === value)?.label
+    if (known) return known
+    if (key === 'counterparty') return value || NO_COUNTERPARTY
+    if (key === 'type') return (TYPE_LABEL as Record<string, string>)[value] ?? value
+    return value
+  }
 
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true })
   }, [])
+  // the arrows' row stays in sight
+  const atId = rows[at]?.id
   useEffect(() => {
-    if (activeKey) document.getElementById(optionId(activeKey))?.scrollIntoView({ block: 'nearest' })
+    if (atId) document.getElementById(optionId(atId))?.scrollIntoView({ block: 'nearest' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeKey])
+  }, [atId])
 
+  // a filter's menu opens under its chip, kept inside the window
+  useLayoutEffect(() => {
+    const m = menuRef.current
+    const bar = barRef.current
+    const chip = menu && bar?.querySelector<HTMLElement>(`[data-f="${menu}"]`)
+    if (m && bar && chip) m.style.left = `${Math.max(0, Math.min(chip.offsetLeft, bar.clientWidth - m.offsetWidth - 8))}px`
+  }, [menu, facets])
+
+  // the selection as of the last toggle, so two quick clicks before a render both count
+  const current = useRef<Selection>(selected)
+  current.current = selected
   const apply = ({ selected: next, refused }: Toggled) => {
     if (refused && maximumCount !== undefined) toast.error(PICKER_TEXT.tooMany(maximumCount))
-    else setSelected(next)
+    else {
+      current.current = next
+      setSelected(next)
+    }
   }
-  const pick = (item: PickerItem) => {
-    setActiveKey(item.key)
-    apply(item.kind === 'heading' ? toggleGroup(selected, item.group, maximumCount) : toggleRow(selected, item.row.id, maximumCount))
+  const pick = (row: PickerDoc, i: number) => {
+    setAt(i)
+    apply(toggleRow(current.current, row.id, maximumCount))
   }
   // a pasted link that names a document the person may add selects it, once: an untick then stays
   const took = useRef('')
@@ -131,44 +163,46 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
   useEffect(() => {
     if (!linked || took.current === linked) return
     took.current = linked
-    setActiveKey(`q:${linked}`)
-    if (!selected.has(linked)) apply(toggleRow(selected, linked, maximumCount))
+    setAt(0)
+    if (!current.current.has(linked)) apply(toggleRow(current.current, linked, maximumCount))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linked])
 
   const search = (value: string) => {
     setQ(value)
-    setActiveKey(null)
+    setAt(0)
   }
-  const chooseTab = (next: PickerTab) => {
-    setTab(next)
-    setOpened((was) => (was.has(next) ? was : new Set(was).add(next)))
-    setActiveKey(null)
+  const narrow = (next: PickerFilters) => {
+    setFilters(next)
+    setAt(0)
+  }
+  const clearEverything = () => {
+    narrow(NO_PICKER_FILTERS)
+    setMenu(null)
+    search('')
+    inputRef.current?.focus({ preventScroll: true })
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement
-    if (target.getAttribute('role') === 'tab' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      e.preventDefault()
-      const next = TABS[stepIndex(TABS.indexOf(tab), e.key === 'ArrowRight' ? 1 : -1, TABS.length)]
-      chooseTab(next)
-      target.parentElement?.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus()
-      return
-    }
+    if (menuRef.current?.contains(target)) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!rows.length) return
       e.preventDefault()
-      const at = stepIndex(activeAt, e.key === 'ArrowDown' ? 1 : -1, items.length)
-      setActiveKey(at < 0 ? null : items[at].key)
+      setAt(clampIndex(at, e.key === 'ArrowDown' ? 1 : -1, rows.length))
       if (target !== inputRef.current) inputRef.current?.focus({ preventScroll: true })
-    } else if (e.key === 'Enter' && target === inputRef.current && activeAt >= 0) {
+    } else if (e.key === 'Enter' && target === inputRef.current && rows[at]) {
       e.preventDefault()
-      pick(items[activeAt])
+      pick(rows[at]!, at)
     }
   }
 
-  // Escape steps back: a typed search goes first, and only then does the picker close
+  // Escape steps back: an open filter menu first, then a typed search, and only then the window
   const onEscape = (close: () => void) => {
-    if (q) {
+    if (menu) {
+      setMenu(null)
+      barRef.current?.querySelector<HTMLElement>(`[data-f="${menu}"]`)?.focus()
+    } else if (q) {
       search('')
       inputRef.current?.focus({ preventScroll: true })
     } else close()
@@ -177,6 +211,51 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
   // the next page as the list nears its end; a page that failed waits for its Try again
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
     if (!link && read.hasMore && !read.loadingMore && !read.moreError && nearEnd(e.currentTarget)) read.loadMore()
+  }
+
+  const narrowed = !!asked || anyActive(filters)
+
+  const menuBody = (key: FilterKey) => {
+    if (key === 'modified')
+      return MODIFIED.map((m) => (
+        <button
+          key={m.days}
+          type="button"
+          role="menuitemradio"
+          aria-checked={filters.modifiedDays === m.days}
+          className={`rpk-mrow${filters.modifiedDays === m.days ? ' is-cur' : ''}`}
+          onClick={() => {
+            narrow({ ...filters, modifiedDays: m.days })
+            setMenu(null)
+          }}
+        >
+          <span className="rpk-mt">{m.label}</span>
+          <span className="rpk-mtk">
+            <Tick />
+          </span>
+        </button>
+      ))
+    const values = menuValues(facets[key])
+    if (!values.length) return <p className="rpk-mnone">{read.data ? PICKER_TEXT.noValues : PICKER_TEXT.loading}</p>
+    return values.map((f) => {
+      const on = filters[key].includes(f.value)
+      return (
+        <button
+          key={f.value || '∅'}
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={on}
+          className={`rpk-mrow${on ? ' is-cur' : ''}${f.count ? '' : ' is-dim'}`}
+          onClick={() => narrow(toggleValue(filters, key, f.value))}
+        >
+          <span className={`rpk-cbx${on ? ' is-on' : ''}`}>
+            <Tick />
+          </span>
+          <span className="rpk-mt">{labelOf(key, f.value) || '…'}</span>
+          <span className="rpk-mn">{f.count}</span>
+        </button>
+      )
+    })
   }
 
   const failedNote = (said: string, retry: () => void) => (
@@ -189,12 +268,7 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
   )
 
   const body = () => {
-    // All's read answers first, and says whether the Repository can be read at all
-    if (!all.available) return <p className="rpk-note">{PICKER_TEXT.notConnected}</p>
-    if (all.error) return failedNote(all.error, all.refetch)
-    if (!all.data) return <RingNote label={PICKER_TEXT.loading} />
-    if (!all.data.totals.all && !link) return <p className="rpk-note">{PICKER_TEXT.empty}</p>
-    if (searching && typing) return <RingNote label={PICKER_TEXT.loading} />
+    if (!read.available) return <p className="rpk-note">{PICKER_TEXT.notConnected}</p>
     if (link) {
       if (resolved.loading || !resolved.result) return <RingNote label={PICKER_TEXT.readingLink} />
       // a link to nothing the person may add says why where the list would be
@@ -202,47 +276,42 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
     } else {
       if (read.error) return failedNote(read.error, read.refetch)
       if (!read.data) return <RingNote label={PICKER_TEXT.loading} />
-      if (!items.length) return <p className="rpk-note">{searching ? PICKER_TEXT.noMatch(asked) : PICKER_TEXT.empty}</p>
+      // the Repository holds nothing at all: worded apart from a search or filter that finds nothing
+      if (!read.data.totals.all) return <p className="rpk-note">{PICKER_TEXT.empty}</p>
+      if (!rows.length)
+        return (
+          <div className="rpk-em" role="status">
+            {PICKER_TEXT.noMatch(asked)}
+            <button type="button" className="rpk-lnk" onClick={clearEverything}>
+              {PICKER_TEXT.clearFilters}
+            </button>
+          </div>
+        )
     }
     return (
-      <div className="rpk-list" id={listId} role="listbox" aria-multiselectable="true" aria-label={PICKER_TEXT.title} onScroll={onScroll}>
-        {items.map((item) => {
-          const at = item.key === activeKey ? ' is-at' : ''
-          if (item.kind === 'heading') {
-            const state = groupState(item.group, selected)
-            return (
-              <div
-                key={item.key}
-                id={optionId(item.key)}
-                role="option"
-                aria-selected={state === 'all'}
-                aria-label={`${item.group.label}, ${item.group.count}${state === 'some' ? ', some selected' : ''}`}
-                className={`rpk-head${at}`}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => pick(item)}
-              >
-                <Box state={state} />
-                <span className="rpk-head-n">{item.group.label}</span>
-                <span className="rpk-count">{item.group.count}</span>
-              </div>
-            )
-          }
-          const on = selected.has(item.row.id)
-          const meta = rowMeta(item.row, item.under)
+      <>
+        {rows.map((row, i) => {
+          const on = selected.has(row.id)
+          const meta = rowMeta(row, ownerName(row.owner))
           return (
             <div
-              key={item.key}
-              id={optionId(item.key)}
+              key={row.id}
+              id={optionId(row.id)}
               role="option"
               aria-selected={on}
-              className={`rpk-row${on ? ' is-on' : ''}${at}${item.under ? ' is-under' : ''}`}
+              className={`rpk-dr${i === at ? ' is-at' : ''}`}
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(item)}
+              onMouseMove={() => i !== at && setAt(i)}
+              onClick={() => pick(row, i)}
             >
-              <Box state={on ? 'all' : 'none'} />
-              <img className="rpk-glyph" src={fileGlyph(item.row.name)} alt="" />
-              <span className="rpk-n">{item.row.name}</span>
-              {meta && <span className="rpk-meta">{meta}</span>}
+              <span className={`rpk-dbx${on ? ' is-on' : ''}`}>
+                <Tick />
+              </span>
+              <img className="rpk-ft" src={glyphOf(row)} alt="" />
+              <span className="rpk-dn">
+                <span className="rpk-dt">{row.name}</span>
+                {meta && <small>{meta}</small>}
+              </span>
             </div>
           )
         })}
@@ -259,55 +328,109 @@ export default function RepositoryPicker({ onConfirm, onClose, maximumCount }: R
             </button>
           </div>
         )}
-      </div>
+      </>
     )
   }
 
-  const counts = all.data ? tabCounts(all.data.totals) : null
+  const total = link ? rows.length : (read.data?.totals.matched ?? read.data?.totals.all ?? 0)
+  const showCount = read.available && !read.error && (link ? !!resolved.result?.ok : !!read.data?.totals.all)
   const count = selected.size
   return (
     <ClaviaDialog label={PICKER_TEXT.title} className="rpk" onClose={onClose} onEscape={onEscape}>
       {(close) => (
-        <div ref={innerRef} className="rpk-inner" onKeyDown={onKeyDown}>
-          {/* the prototype's heading: '<b>Add from Repository</b>' and the close */}
+        <div
+          ref={innerRef}
+          className="rpk-inner"
+          onKeyDown={onKeyDown}
+          onMouseDown={(e) => {
+            // a press anywhere but the open menu or a chip closes the menu
+            if (menu && !(e.target as HTMLElement).closest('.rpk-menu, [data-f]')) setMenu(null)
+          }}
+        >
           <header className="rpk-h">
             <b className="rpk-ttl">{PICKER_TEXT.title}</b>
             <CloseX onClick={close} />
           </header>
-          <div className="rpk-find">
+          <label className="rpk-s">
             <SearchMark />
             <input
               ref={inputRef}
-              className="rpk-q"
               type="search"
               placeholder={PICKER_TEXT.search}
               aria-label={PICKER_TEXT.searchLabel}
               aria-controls={listId}
-              aria-activedescendant={activeKey ? optionId(activeKey) : undefined}
+              aria-activedescendant={atId ? optionId(atId) : undefined}
               value={q}
               onChange={(e) => search(e.target.value)}
             />
-          </div>
-          <div className="rpk-tabs" role="tablist" aria-label={PICKER_TEXT.title}>
-            {TABS.map((t) => (
+          </label>
+          <div ref={barRef} className="rpk-f">
+            {FILTERS.map(({ key }) => {
+              const on = isActive(filters, key)
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  data-f={key}
+                  aria-haspopup="menu"
+                  aria-expanded={menu === key}
+                  className={`rpk-chip${on ? ' is-on' : ''}${menu === key ? ' is-open' : ''}`}
+                  onClick={() => setMenu(menu === key ? null : key)}
+                >
+                  {chipLabel(filters, key, labelOf)}
+                  {on ? (
+                    <span
+                      className="rpk-xx"
+                      role="button"
+                      tabIndex={-1}
+                      aria-label={`${PICKER_TEXT.clear} ${FILTERS.find((f) => f.key === key)!.label}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        narrow(clearFilter(filters, key))
+                        setMenu(null)
+                      }}
+                    >
+                      <X />
+                    </span>
+                  ) : (
+                    <Chevron />
+                  )}
+                </button>
+              )
+            })}
+            {anyActive(filters) && (
               <button
-                key={t}
                 type="button"
-                role="tab"
-                data-tab={t}
-                aria-selected={tab === t}
-                tabIndex={tab === t ? 0 : -1}
-                className={`rpk-tab${tab === t ? ' is-on' : ''}`}
-                onClick={() => chooseTab(t)}
+                className="rpk-clr"
+                onClick={() => {
+                  narrow(NO_PICKER_FILTERS)
+                  setMenu(null)
+                }}
               >
-                <span>{TAB_LABEL[t]}</span>
-                <span className="rpk-count">{counts ? counts[t] : ''}</span>
+                {PICKER_TEXT.clearFilters}
               </button>
-            ))}
+            )}
+            {menu && (
+              <div ref={menuRef} className="rpk-menu" role="menu" aria-label={FILTERS.find((f) => f.key === menu)!.label}>
+                {menuBody(menu)}
+              </div>
+            )}
           </div>
-          <div className="rpk-body">{body()}</div>
+          <div className="rpk-c" aria-live="polite">
+            {showCount ? countLine(total, narrowed || !!link) : ''}
+          </div>
+          <div
+            className={`rpk-b${read.refreshing ? ' is-refreshing' : ''}`}
+            id={listId}
+            role="listbox"
+            aria-multiselectable="true"
+            aria-label={PICKER_TEXT.title}
+            aria-busy={read.refreshing || undefined}
+            onScroll={onScroll}
+          >
+            {body()}
+          </div>
           <footer className="rpk-foot">
-            {/* "n selected" on the left, as the Add context window says it */}
             <span className="rpk-sum" aria-live="polite">
               {sourceSummary(count)}
             </span>

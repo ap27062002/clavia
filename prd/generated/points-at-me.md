@@ -61,6 +61,7 @@ Actions that reach people in this thing's part-way states:
 | chat-thread.build-a-deal-review-pack~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.build-a-renewal-calendar~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.compare-two-versions~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
+| chat-thread.dictate-an-ask~chat-turn.s.running | keep | n/a: nothing this action does reaches a turn |
 | chat-thread.edit-a-document~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.gather-my-actionables~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.improve-an-ask~chat-turn.s.running | keep | n/a: nothing this action does reaches a turn |

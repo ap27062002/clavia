@@ -42,6 +42,7 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 - [Build a renewal calendar from the term, renewal, notice and option clauses](chat-thread-build-a-renewal-calendar.md) (`chat-thread.build-a-renewal-calendar`)
 - [Compare two versions, and show their edits as tracked changes on ours](chat-thread-compare-two-versions.md) (`chat-thread.compare-two-versions`)
 - [Write an ask with its context, improve it, and keep it as a prompt](chat-thread-compose-an-ask.md) (`chat-thread.compose-an-ask`)
+- [Dictate an ask into the box with the mic before Send](chat-thread-dictate-an-ask.md) (`chat-thread.dictate-an-ask`)
 - [Edit a document: open it as uploaded, and turn an instruction into proposals](chat-thread-edit-a-document.md) (`chat-thread.edit-a-document`)
 - [Gather the asks that mention me, wherever they came from](chat-thread-gather-my-actionables.md) (`chat-thread.gather-my-actionables`)
 - [Improve a half-written ask into the five-part shape](chat-thread-improve-an-ask.md) (`chat-thread.improve-an-ask`)

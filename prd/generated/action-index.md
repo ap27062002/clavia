@@ -35,6 +35,7 @@ Made by `build.py`. Do not edit by hand.
 | chat-thread.build-a-renewal-calendar | domain | feat.chat-flows.scope.job-renewal-calendar | kind.chat-job.renewal-calendar, chat-thread.ask | screen.composer.send | none | none | part-1-chat/chat-thread/build-a-renewal-calendar.md |
 | chat-thread.compare-two-versions | domain | feat.chat-flows.scope.job-compare-two-versions | kind.chat-job.compare-two-versions, chat-thread.ask | screen.composer.send | none | none | part-1-chat/chat-thread/compare-two-versions.md |
 | chat-thread.compose-an-ask | domain | feat.chat-composer.scope.one-bar | none | screen.composer.add, screen.composer.tag, screen.composer.improve, screen.composer.prompts | none | none | part-1-chat/chat-thread/compose-an-ask.md |
+| chat-thread.dictate-an-ask | domain | feat.chat-composer.scope.dictation | screen.composer.dictate | screen.composer.dictate | none | none | part-1-chat/chat-thread/dictate-an-ask.md |
 | chat-thread.edit-a-document | domain | feat.chat-flows.scope.job-edit-a-document | kind.chat-job.edit-a-document, chat-thread.ask | screen.composer.send | none | none | part-1-chat/chat-thread/edit-a-document.md |
 | chat-thread.gather-my-actionables | domain | feat.chat-flows.scope.job-my-actionables | kind.chat-job.my-actionables, chat-thread.ask | screen.composer.send | none | none | part-1-chat/chat-thread/gather-my-actionables.md |
 | chat-thread.improve-an-ask | domain | feat.chat-composer.scope.improve-prompt | screen.composer.improve | screen.composer.improve | none | none | part-1-chat/chat-thread/improve-an-ask.md |

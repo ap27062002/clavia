@@ -49,7 +49,6 @@ export default function PromptLibrary({
         className={`ask-prompts${inRow ? ' is-row' : docked ? ' iconbtn is-docked' : ' is-under'}${open ? ' on' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
-        title="Prompts"
         onMouseDown={(e) => e.preventDefault()}
         onClick={(e) => {
           e.stopPropagation()

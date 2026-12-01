@@ -1,9 +1,11 @@
 // The chat composer's "Add from Repository" picker, read and copied on the server through three
 // callable automations (backend/docs/features/chat-input, ledger-repo.json):
 //
-// - `Legal Repository | Groups` (6b0d2bb19e14ed1e16e39663): the tab counts, the All sample, the
-//   Counterparty and Type groups page by page, and search, over every document the caller may see,
-//   with no read cap. A group carries `docIds`, every document in it, so its heading takes the whole
+// - `Legal Repository | Groups` (6b0d2bb19e14ed1e16e39663): the picker's one flat list, most
+//   recently changed first, narrowed by the search and the Counterparty, Type, Format, Owner and
+//   Modified filters, page by page, with every filter's values and counts (`filters` in, `facets`
+//   out), over every document the caller may see, with no read cap. Its older modes (the tab
+//   counts, the All sample, the groups) are still answered but no longer asked. A group carries `docIds`, every document in it, so its heading takes the whole
 //   group even when only a few rows are drawn. A document with several counterparties sits under
 //   each of them, as the Repository list groups it.
 // - `Legal Repository | Resolve Link` (6b0d2bc19e14ed1e16e39896): a pasted link or document id to
@@ -15,7 +17,7 @@
 // Unlike the Repository's own callables these answer `{success, reason, message}`, so they go
 // through `useCallable`, which throws a `success: false` with the outcome on it (`failureResult`).
 // Book: chat-thread.attach-context.
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { failureMessage, failureResult, useCallable, type AutomationOutcome, type CallableBinding } from './callable'
 import { LEGAL_REPOSITORY_COPY_TO_CHAT, LEGAL_REPOSITORY_GROUPS, LEGAL_REPOSITORY_RESOLVE_LINK } from './callables'
@@ -40,7 +42,36 @@ export interface PickerDoc {
   counterparties: string[]
   type: string
   typeLabel: string
+  /** the owner's user id ('' when none is kept); the picker shows the name */
+  owner: string
+  /** PDF, DOC, or the extension in capitals */
+  format: string
+  /** when it last changed, ms since 1970; 0 when unknown */
+  modifiedAt: number
 }
+
+/** The picker's filters, as Groups takes them. A counterparty of '' is "No counterparty". */
+export interface PickerFilters {
+  counterparty: string[]
+  type: string[]
+  format: string[]
+  owner: string[]
+  /** 0 is Any time */
+  modifiedDays: 0 | 7 | 30 | 365
+}
+
+export const NO_PICKER_FILTERS: PickerFilters = { counterparty: [], type: [], format: [], owner: [], modifiedDays: 0 }
+
+/** One value of one filter, counted over what the search and the other filters leave. */
+export interface PickerFacet {
+  value: string
+  label: string
+  count: number
+}
+
+export type PickerFacetKey = 'counterparty' | 'type' | 'format' | 'owner'
+export type PickerFacets = Record<PickerFacetKey, PickerFacet[]>
+export const NO_PICKER_FACETS: PickerFacets = { counterparty: [], type: [], format: [], owner: [] }
 
 export type GroupKind = 'counterparty' | 'type'
 
@@ -74,6 +105,8 @@ export interface GroupsPage {
   items: PickerDoc[]
   /** the next page's cursor; '' when nothing is left */
   cursor: string
+  /** the filters' values and counts; absent from an answer to anything but `filters` */
+  facets?: PickerFacets
 }
 
 type Raw = Record<string, unknown>
@@ -92,7 +125,24 @@ export function docOf(v: unknown): PickerDoc {
     counterparties,
     type: str(r.type),
     typeLabel: str(r.typeLabel) || str(r.type),
+    owner: str(r.owner),
+    format: str(r.format).toUpperCase(),
+    modifiedAt: num(r.modifiedAt) || num(r.updatedAt) || num(r.createdOn),
   }
+}
+
+function facetsOf(v: unknown): PickerFacets | undefined {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined
+  const r = v as Raw
+  const list = (key: PickerFacetKey) =>
+    arr(r[key]).flatMap((x) => {
+      const f = obj(x)
+      if (!('value' in f)) return []
+      const value = str(f.value)
+      const label = key === 'counterparty' && isNoCounterparty(value) ? NO_COUNTERPARTY : str(f.label) || value
+      return [{ value: key === 'counterparty' && isNoCounterparty(value) ? '' : value, label, count: num(f.count) }]
+    })
+  return { counterparty: list('counterparty'), type: list('type'), format: list('format'), owner: list('owner') }
 }
 
 function groupOf(v: unknown): PickerGroup {
@@ -119,6 +169,7 @@ export function parseGroups(out: unknown): GroupsPage {
     groups: arr(r.groups).map(groupOf),
     items: arr(r.items).map(docOf).filter((d) => d.id),
     cursor: str(r.cursor),
+    ...(facetsOf(r.facets) ? { facets: facetsOf(r.facets) } : {}),
   }
 }
 
@@ -140,7 +191,9 @@ export function joinGroupPages(pages: readonly GroupsPage[]): GroupsPage | undef
     for (const d of p.items) if (!seenItems.has(d.id)) (seenItems.add(d.id), items.push(d))
   }
   const last = pages[pages.length - 1]!
-  return { totals: last.totals, groups, items, cursor: last.cursor }
+  // the facets are the first page's: a later page answers the same ones
+  const facets = pages[0]!.facets
+  return { totals: last.totals, groups, items, cursor: last.cursor, ...(facets ? { facets } : {}) }
 }
 
 // ─── Groups ─────────────────────────────────────────────────────────────────────────
@@ -152,6 +205,8 @@ export type GroupsAsk =
   | { kind: 'groups'; by: GroupKind }
   /** a search: a flat list of what matched, a page at a time */
   | { kind: 'search'; q: string }
+  /** the picker's list: what the search and the filters leave, most recently changed first, a page at a time, with the facets */
+  | { kind: 'list'; q: string; filters: PickerFilters }
 
 /** All's sample, and how many rows each group of a tab draws. */
 export const SAMPLE_GROUPS = 3
@@ -165,6 +220,7 @@ type GroupsInput = {
   sample?: { groups?: number; rows?: number }
   cursor?: string
   limit?: number
+  filters?: PickerFilters
 }
 
 /** What one read sends, each value in its declared type. */
@@ -172,6 +228,7 @@ export function groupsInput(ask: GroupsAsk, cursor = ''): GroupsInput {
   const at = cursor ? { cursor } : {}
   if (ask.kind === 'all') return { sample: { groups: SAMPLE_GROUPS, rows: SAMPLE_ROWS } }
   if (ask.kind === 'groups') return { groupBy: ask.by, sample: { rows: SAMPLE_ROWS }, limit: GROUPS_PAGE, ...at }
+  if (ask.kind === 'list') return { ...(ask.q ? { search: ask.q } : {}), filters: ask.filters, limit: GROUPS_PAGE, ...at }
   return { search: ask.q, limit: GROUPS_PAGE, ...at }
 }
 
@@ -180,6 +237,8 @@ type GroupsAnswer = AutomationOutcome & Raw
 export interface GroupsRead {
   available: boolean
   loading: boolean
+  /** a new search or filter is being read; `data` is still the answer before it */
+  refreshing: boolean
   /** the first page could not be read: the reason, in the automation's words when it gave any */
   error: string
   data: GroupsPage | undefined
@@ -200,6 +259,8 @@ function useLiveGroups(ask: GroupsAsk, enabled: boolean): GroupsRead {
     staleTime: 0,
     gcTime: 0,
     retry: false,
+    // a filter or a search changed: the list read before stays until the new one answers, rather than a blank
+    placeholderData: keepPreviousData,
     initialPageParam: '',
     queryFn: async ({ pageParam }) => parseGroups(await call(groupsInput(ask, pageParam))),
     getNextPageParam: (last) => last.cursor || undefined,
@@ -209,6 +270,7 @@ function useLiveGroups(ask: GroupsAsk, enabled: boolean): GroupsRead {
   return {
     available: true,
     loading: enabled && q.isPending && !failed,
+    refreshing: q.isPlaceholderData,
     error: failed ? failureMessage(q.error, 'The Repository could not be read.') : '',
     data: joinGroupPages(pages),
     hasMore: !!q.hasNextPage,
@@ -224,6 +286,7 @@ function useLiveGroups(ask: GroupsAsk, enabled: boolean): GroupsRead {
 const NOT_CONNECTED: GroupsRead = {
   available: false,
   loading: false,
+  refreshing: false,
   error: '',
   data: undefined,
   hasMore: false,
