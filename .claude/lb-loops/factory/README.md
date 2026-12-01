@@ -10,7 +10,7 @@ check reads (`routes.json` in `unify-apps/ai-frontend-engineer` lists this folde
 | `legal-brain-build-loop` | `e_6b0b103709ddfd3dc5532c86` | the Frontend Router (`LB-` UI), triage after a confirmed cause, the sweep, by hand |
 | `legal-brain-sweep-loop` | `e_6b0b10da09ddfd3dc553363a` | by hand only, to clear one person's board now |
 | `legal-brain-research-loop` | `e_6b0be90053d2da44f061a9b2` | by hand, with a feature: an LB key or plain words |
-| `legal-brain-pr-verify-loop` | `e_6b0bef4609ddfd3dc55f0372` | by hand, with an LB ticket that has a PR: rebuild it as one commit on its base, checks, one review agent, then a script pushes with a lease and merges, or notes what is left |
+| `legal-brain-pr-verify-loop` | `e_6b0bef4609ddfd3dc55f0372` | by hand, with an LB ticket that has a PR: rebuild it as one commit on its base, checks, one review agent, then a script pushes with a lease and merges, or notes what is left. With `verify: "false"` it only rebases: merges the latest base into the PR's branch, settles the conflicts and pushes, nothing else |
 | `legal-brain-generate-test-loop` | `e_6b0c14743ef01156dc50783d` | by hand: write or refresh the QA cases (scope `since`, a part or features; at most `max` features a run), one draft PR of `prd-work/qa/` |
 | `legal-brain-validate-test-loop` | `e_6b0c14743ef01156dc50783f` | by hand: run the QA cases on the sandbox dev server against QA, as the test users of `qa-users.json` (AI Factory secrets); report, and a draft PR of the run summary |
 

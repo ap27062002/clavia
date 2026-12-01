@@ -1,6 +1,6 @@
 ---
-description: Take ONE Legal Brain ticket that already has a PR, review it like one local session and merge it, then move the ticket to In QA, or write what is left at the end of the ticket's description. Rebuilds the PR as one commit on its latest base, runs the checks its change needs, one review (conflicts, screen, diff), then pushes with a lease and merges when CI is green. Run as /lb-pr-verify-loop LB-n [--pr <n>] [--dry-run].
-argument-hint: <LB-n> [--pr <n>] [--dry-run]
+description: Take ONE Legal Brain ticket that already has a PR, review it like one local session and merge it, then move the ticket to In QA, or write what is left at the end of the ticket's description. Rebuilds the PR as one commit on its latest base, runs the checks its change needs, one review (conflicts, screen, diff), then pushes with a lease and merges when CI is green. With --rebase-only (AI Factory input verify "false") it only merges the latest base into the PR's branch, settles the conflicts and pushes. Run as /lb-pr-verify-loop LB-n [--pr <n>] [--rebase-only] [--dry-run].
+argument-hint: <LB-n> [--pr <n>] [--rebase-only] [--dry-run]
 ---
 
 # lb-pr-verify-loop: from "it has a PR" to merged and In QA
@@ -14,6 +14,9 @@ Its step files are in `.claude/lb-loops/steps/pr-verify/`. Work in a worktree, n
       else an open legal-brain PR whose title or body names the key (`gh pr list --search`).
    c. None: write "PR couldn't be found" at the end of the description and stop.
    d. `gh pr view` for state, head, base, title and files. Closed or merged: stop and say so.
+   e. `--rebase-only` (verify "false"): run `bash .claude/lb-loops/scripts/refresh-pr.sh <n>` (add `--no-push` on a dry run).
+      Exit 3: settle only the files it names by `settle.md`, commit, and push to the PR's own branch (a plain push,
+      never a force push). Then report and stop: no rebuild, checks, review, merge or ticket change.
 2. **Rebuild.** In a worktree on `origin/<base>`, `git merge --squash origin/<head>`: the PR's net change as ONE commit with the PR title.
    - Generated book files and the gap list take the base's copy, then run `build.py` and `join.py`.
    - Append-only notes keep both sides.

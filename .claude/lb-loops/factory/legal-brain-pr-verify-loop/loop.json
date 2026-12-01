@@ -96,12 +96,19 @@
         "type": "text",
         "default": "lb-qa-legal-admin",
         "description": "the default QA test user secret (see .claude/lb-loops/qa-users.json)"
+      },
+      "verify": {
+        "type": "text",
+        "default": "true",
+        "description": "\"false\" = rebase only: merge the latest base into the PR's own branch (generated book files and the gap list settled by script), push to that branch, nothing else. No review, checks, merge or ticket change. Default \"true\": the full verify and merge."
       }
     },
     "outputs": {
       "merge": "steps.review.output.pass",
       "merged": "steps.push_merge.output",
-      "report": "steps.report.output.report"
+      "report": "steps.report.output.report",
+      "refreshed": "steps.refresh.output",
+      "refreshPushed": "steps.refresh_push.output"
     },
     "iteration": {
       "context": "FRESH",
@@ -192,8 +199,78 @@
         },
         {
           "type": "STAGE",
+          "name": "refresh",
+          "when": "pr_info.state == 'OPEN' && input.verify == 'false'",
+          "retries": 0,
+          "gitCredential": true,
+          "parse": ".loop/refresh.json",
+          "limits": {
+            "timeoutMillis": 1500000
+          },
+          "proof": {
+            "check": "output.rc != null",
+            "evidence": "refresh-pr.sh merged the PR's base into its own branch and pushed it (no force), or named the real conflicts and pushed nothing"
+          },
+          "command": "mkdir -p .loop\nN=\"{{steps.pr_find.output.pr}}\"\nexport GIT_AUTHOR_NAME=loop GIT_AUTHOR_EMAIL=loop@local GIT_COMMITTER_NAME=loop GIT_COMMITTER_EMAIL=loop@local HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1\nF=\"\"; [ \"{{input.dryRun}}\" = \"true\" ] && F=\"--no-push\"\nset +e\nbash .claude/lb-loops/scripts/refresh-pr.sh \"$N\" $F > .loop/refresh.log 2>&1; RC=$?\nset -e\ntail -40 .loop/refresh.log\nnode -e '\nconst fs=require(\"fs\"),[rc,dry]=process.argv.slice(1),log=fs.readFileSync(\".loop/refresh.log\",\"utf8\")\nconst sha=(log.match(/refresh-pr: pushed (\\w+)/)||[])[1]||\"\"\nconst up=/already has the latest/.test(log), notOpen=/refresh-pr: PR #\\d+ is (MERGED|CLOSED)/.test(log)\nlet files=[];if(rc===\"3\"){const a=log.split(\"\\n\"),k=a.findIndex(l=>/real conflicts, merge aborted|settle by hand/.test(l));if(k>=0)for(const l of a.slice(k+1)){const t=l.trim();if(!/^[\\w.@\\/()\\[\\] -]+$/.test(t)||t.startsWith(\"refresh-pr:\"))break;files.push(t)}}\nfs.writeFileSync(\".loop/refresh.json\",JSON.stringify({ok:rc===\"0\",rc:Number(rc),pushed:!!sha,sha,upToDate:up,notOpen,dryRun:dry===\"true\",conflicts:files,log:log.slice(-1500)})+\"\\n\")' \"$RC\" \"{{input.dryRun}}\"\ncat .loop/refresh.json\n"
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "settle",
+          "run": "coder",
+          "retries": 0,
+          "when": "refresh.rc == 3 && input.verify == 'false' && input.dryRun != 'true'",
+          "outputSchema": {
+            "required": [
+              "settled",
+              "files"
+            ]
+          },
+          "with": "Loop legal-brain-pr-verify-loop, step \"settle\". Its rules are below (the same as .claude/lb-loops/steps/pr-verify/settle.md); you need no file. Answer only with the JSON its ANSWER part shows.\nRULES:\n# legal-brain-pr-verify-loop: settle\n\nFACTS in your prompt hold this run's values. Where this file says \"from FACTS\", use them.\n\nFirst read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nGOAL: Rebase only (verify \"false\"). The refresh stage merged the PR's base into its branch and stopped on real\nconflicts. Settle ONLY those conflicts, commit the merge on branch pr-head. No review, no regression, no dev server,\nno browser, no test suite. Never change what the PR does. Never push: the refresh_push stage pushes.\nREAD: FACTS: PR (head, base), Refresh (its conflicts list and log).\nDO:\n1. git fetch -q origin <base> <head>; git checkout -q -B pr-head origin/<head>; git merge --no-edit origin/<base>.\n   It stops on conflicts. git diff --name-only --diff-filter=U lists them.\n2. Settle each conflicted file by its kind, after reading both sides (git diff origin/<base>...origin/<head> -- <file>\n   and git diff origin/<head>...origin/<base> -- <file>):\n   - prd/generated/*, prd/answers/*, prd/00-contents.md, prd-work/gaps/gaps.json, prd-work/gaps/gaps.md (generated):\n     git checkout --theirs <file>. After all files: python3 .claude/skills/write-prd/book/scripts/build.py prd and\n     python3 .claude/skills/scan-gaps/scripts/join.py prd-work/gaps (it may exit 1 with old \"problem:\" lines; carry on\n     when both gap files were written), then git add prd prd-work/gaps.\n   - prd-work/pm/answers.md, prd/CHANGES.md, prd-work/gaps/*.md, prd-work/notes/* (append-only): keep both sides'\n     lines, each once.\n   - prd/part-*/ pages, prd/proofs.md: keep both sides' rule text and both proof rows, no id twice.\n   - A file where both sides made the same fix (common: app/src/clavia/playbooks/archivedPlaybookImport.test.ts):\n     take the base's whole file (git checkout --theirs <file>).\n   - Code where both sides changed the same lines (imports, CSS rules, hooks): keep the base's additions AND the PR's.\n3. git add the settled files. grep -rn '^<<<<<<< ' prd prd-work app .claude prints nothing. git commit --no-edit.\n4. Only when step 2 touched app code: cd app && npx tsc --noEmit -p . (bun install only when tsc cannot run). A type\n   error the merge made: fix it in the same spirit and amend. A type error main has too: leave it, say so.\n5. Book: python3 .claude/skills/write-prd/book/scripts/check.py prd --changed-since origin/<base> shows no\n   \" block 1\" or more on a page the PR changed. Blocking: settled false.\nSTOP: a conflict whose right answer needs a person (the two sides want different behaviour)? Do not guess:\ngit merge --abort, settled false, and name the file and the two behaviours in why.\nANSWER (this shape, your values):\n{\"settled\":true,\"files\":[\"app/src/clavia/playbooks/archivedPlaybookImport.test.ts: base's whole file, same fix on both sides\",\"prd-work/gaps/gaps.md: base's copy, rebuilt by join.py\"],\"tsc\":\"not run, no app code settled\",\"why\":\"\"}\n\nFACTS:\nTask: {{task}}\nPR: {{steps.pr_info.output.url}} head {{steps.pr_info.output.head}} base {{steps.pr_info.output.base}}\nRefresh: {{steps.refresh.output}}",
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on pr-head; the loop's refresh_push stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. A rebase-only run never merges."
+              }
+            ]
+          },
+          "command": ""
+        },
+        {
+          "type": "STAGE",
+          "name": "refresh_push",
+          "when": "settle.settled == true && input.verify == 'false' && input.dryRun != 'true'",
+          "retries": 0,
+          "gitCredential": true,
+          "parse": ".loop/refresh-push.json",
+          "limits": {
+            "timeoutMillis": 300000
+          },
+          "proof": {
+            "check": "output.pushed != null",
+            "evidence": "the settled merge went to the PR's own branch as a plain push (it contains both the PR branch and the latest base), or the reason it did not"
+          },
+          "command": "mkdir -p .loop\nH=\"{{steps.pr_info.output.head}}\"; B=\"{{steps.pr_info.output.base}}\"; [ -z \"$B\" ] && B=main\nexport HUSKY=0 UNIFY_SKIP_GIT_HOOKS=1\nout() { printf '{\"pushed\": %s, \"sha\": \"%s\", \"error\": \"%s\"}\\n' \"$1\" \"$2\" \"$3\" > .loop/refresh-push.json; cat .loop/refresh-push.json; exit 0; }\ngit fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" \"+refs/heads/$H:refs/remotes/origin/$H\" || out false \"\" \"fetch failed\"\n[ \"$(git rev-parse --abbrev-ref HEAD)\" = pr-head ] || out false \"\" \"not on pr-head\"\ngit diff --quiet && git diff --cached --quiet || out false \"\" \"uncommitted changes left\"\ngrep -rIl '^<<<<<<< ' app/src prd prd-work .claude 2>/dev/null | head -1 | grep -q . && out false \"\" \"conflict markers left\"\ngit merge-base --is-ancestor \"origin/$H\" HEAD || out false \"\" \"pr-head does not contain the PR branch: a push would drop its commits\"\ngit merge-base --is-ancestor \"origin/$B\" HEAD || out false \"\" \"pr-head does not contain the latest $B\"\n# a plain push: the branch only moves forward, never a force push\nif git push -q origin \"HEAD:refs/heads/$H\" > .loop/refresh-push.log 2>&1; then out true \"$(git rev-parse --short HEAD)\" \"\"\nelse out false \"\" \"$(head -c 300 .loop/refresh-push.log | tr -d '\"\\\\' | tr '\\n\\t' '  ')\"; fi\n"
+        },
+        {
+          "type": "STAGE",
           "name": "rebuild",
-          "when": "pr_info.state == 'OPEN'",
+          "when": "pr_info.state == 'OPEN' && input.verify != 'false'",
           "retries": 0,
           "gitCredential": true,
           "parse": ".loop/rebuild.json",
@@ -291,7 +368,7 @@
         {
           "type": "STAGE",
           "name": "pr_comment",
-          "when": "review.pass == false && input.dryRun != 'true' && pr_info.state == 'OPEN'",
+          "when": "review.pass == false && input.dryRun != 'true' && pr_info.state == 'OPEN' && input.verify != 'false'",
           "retries": 0,
           "gitCredential": true,
           "parse": ".loop/pr-comment.json",
@@ -305,7 +382,7 @@
           "name": "ticket_note",
           "run": "writer",
           "retries": 1,
-          "when": "input.key != null && input.key != '' && pr_find.version != null",
+          "when": "input.key != null && input.key != '' && pr_find.version != null && input.verify != 'false'",
           "outputSchema": {
             "required": [
               "case",
@@ -402,7 +479,7 @@
           "tools": {
             "mode": "read-only"
           },
-          "with": "Loop legal-brain-pr-verify-loop, step \"report\". Its rules are below (the same as .claude/lb-loops/steps/pr-verify/report.md); you need no file. Answer only with the JSON its ANSWER part shows.\nRULES:\n# legal-brain-pr-verify-loop: report\n\nFACTS in your prompt hold this run's values. Where this file says \"from FACTS\", use them.\n\nFirst read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nGOAL: Write ONE plain-words report of this run. Read-only.\nDO:\n1. First line: merged, not merged, or no PR, and the one-line reason.\n2. Then, one part each:\n   - Rebuild: kind, one commit on which base, conflicts and whether Review resolved them.\n   - Checks: book, types, tests, and what fails on the base too.\n   - Review: pass, what it checked, its problems and PM questions.\n   - Merged: pushed, merged, sha, or its error.\n3. Then what went on the ticket (status move, comment, description block). Claim one only when its output in FACTS shows it worked.\n4. Never claim a merge that Merged in FACTS does not show. A step with no output did not run: say so.\nANSWER (this shape, your values):\n{\"report\":\"merged PR #950 (a1b2c3d): rebuilt as one commit on main, checks green, review passed; LB-123 moved to In QA with a comment.\",\"merged\":true,\"pr\":\"https://github.com/unify-apps/legal-brain/pull/950\"}\nSTOP: none. Always answer.\n\nFACTS:\nTask: {{task}}\nPR: {{steps.pr_find.output.url}} {{steps.pr_find.output.why}}\nPR info: state {{steps.pr_info.output.state}} base {{steps.pr_info.output.base}} {{steps.pr_info.output.failed}}\nRebuild: ok {{steps.rebuild.output.ok}} kind {{steps.rebuild.output.kind}} base {{steps.rebuild.output.base}} conflicts {{steps.rebuild.output.conflicts}} settled {{steps.rebuild.output.settled}} empty {{steps.rebuild.output.empty}} failed {{steps.rebuild.output.failed}}\nChecks: {{steps.checks.output}}\nReview: {{steps.review.output}}\nMerged: {{steps.push_merge.output}}\nPR comment: {{steps.pr_comment.output}}\nTicket note: {{steps.ticket_note.output.case}} {{steps.ticket_note.output.status}}\nComment: {{steps.ticket_comment.output}}\nDescription: {{steps.ticket_description.output}}\nStatus move: {{steps.ticket_status.output}}",
+          "with": "Loop legal-brain-pr-verify-loop, step \"report\". Its rules are below (the same as .claude/lb-loops/steps/pr-verify/report.md); you need no file. Answer only with the JSON its ANSWER part shows.\nRULES:\n# legal-brain-pr-verify-loop: report\n\nFACTS in your prompt hold this run's values. Where this file says \"from FACTS\", use them.\n\nFirst read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.\nGOAL: Write ONE plain-words report of this run. Read-only.\nDO:\n1. First line: merged, not merged, or no PR, and the one-line reason.\n2. Then, one part each:\n   - Rebuild: kind, one commit on which base, conflicts and whether Review resolved them.\n   - Checks: book, types, tests, and what fails on the base too.\n   - Review: pass, what it checked, its problems and PM questions.\n   - Merged: pushed, merged, sha, or its error.\n3. Then what went on the ticket (status move, comment, description block). Claim one only when its output in FACTS shows it worked.\n4. Never claim a merge that Merged in FACTS does not show. A step with no output did not run: say so.\n5. Verify \"false\" (rebase only): the report is about the rebase alone; review, checks, merge and the ticket are skipped\n   by design, so do not list them as missing. First line: \"rebased PR #n (<sha>) on <base>, pushed\", \"already up to date\",\n   \"PR is merged or closed\", or \"not rebased\" with the reason. Then: the files settled by script (Refresh log), the\n   files Settle settled and how, and Refresh push (pushed, sha, or its error). dryRun \"true\": say it merged locally only.\nANSWER (this shape, your values):\n{\"report\":\"merged PR #950 (a1b2c3d): rebuilt as one commit on main, checks green, review passed; LB-123 moved to In QA with a comment.\",\"merged\":true,\"pr\":\"https://github.com/unify-apps/legal-brain/pull/950\"}\nSTOP: none. Always answer.\n\nFACTS:\nTask: {{task}}\nPR: {{steps.pr_find.output.url}} {{steps.pr_find.output.why}}\nPR info: state {{steps.pr_info.output.state}} base {{steps.pr_info.output.base}} {{steps.pr_info.output.failed}}\nRebuild: ok {{steps.rebuild.output.ok}} kind {{steps.rebuild.output.kind}} base {{steps.rebuild.output.base}} conflicts {{steps.rebuild.output.conflicts}} settled {{steps.rebuild.output.settled}} empty {{steps.rebuild.output.empty}} failed {{steps.rebuild.output.failed}}\nChecks: {{steps.checks.output}}\nReview: {{steps.review.output}}\nMerged: {{steps.push_merge.output}}\nVerify: {{input.verify}}\nRefresh: {{steps.refresh.output}}\nSettle: {{steps.settle.output}}\nRefresh push: {{steps.refresh_push.output}}\nPR comment: {{steps.pr_comment.output}}\nTicket note: {{steps.ticket_note.output.case}} {{steps.ticket_note.output.status}}\nComment: {{steps.ticket_comment.output}}\nDescription: {{steps.ticket_description.output}}\nStatus move: {{steps.ticket_status.output}}",
           "command": ""
         }
       ]
