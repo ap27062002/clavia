@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
 - **Started from:** "two switches, each on until the person turns it off: Daily digest, with the time it arrives, a time of day the person picks to the minute, 9:00 until they pick one; and the assignment message" on Settings (ours: not built yet. On Settings (screen.settings), in the person's notification settings, one place for Slack and Teams, shown to anyone signed in, a Non-Legal person too (dec.2026-11-27.anyone-signed-in-has-notification-settings, dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off)); Channel (outside).
 - **Where the code starts it:** `screen.settings.notifications-digest`.
-- **Its own rules:** 7 (6 decided, 1 unknown).
+- **Its own rules:** 8 (7 decided, 1 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -34,6 +34,13 @@ notifications they want in their settings
 (dec.2026-11-27.each-person-chooses-the-daily-digest-in-their-notification-settings), so the
 digest goes only to those who have it on. The prototypes' pickers in Slack's Home tab and in Teams are not taken. Who has the
 settings, and which switches they hold, she also chose; the rules below say it.
+
+**By email too, 2026-12-01.** Nishtha Sharma asked for the digest and the assignment message on
+Gmail and Outlook too (pm:request-2026-12-01-digest-and-assignment-by-email.md "I also want digest and assignee messages on gmail and outlook"),
+and picked on a card that each person chooses per channel: each of the two messages has a switch for
+Slack and Teams and a switch for email, and email starts on only for people Clavia cannot find in
+Slack or Teams (dec.2026-12-01.digest-and-assignment-by-email-person-picks). One time serves both
+channels.
 
 (from [part-9-settings/ai-agent-user-setting/set-digest-time.md](../part-9-settings/ai-agent-user-setting/set-digest-time.md))
 
@@ -67,11 +74,16 @@ settings, and which switches they hold, she also chose; the rules below say it.
 - Example ai-agent-user-setting.set-digest-time.x.grace-picks-8-30: Given Grace, a lawyer, is in Slack with her login email, and has never set her daily digest. When Grace opens Settings in Clavia and, in her notification settings, sets the daily digest's time to 8:30. Then Settings shows the daily digest on at 8:30, and the assignment message on, and Grace's digest time is 8:30; Matt's time is unchanged, and nothing in Slack's Home tab offers a time; read back: Grace closes Settings and opens it again and it shows 8:30; her next digest comes at 8:30 her time, in Slack.
 
 #### ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets · Which notifications a person turns on or off, and how they start
-**When** a person opens their notification settings on Clavia's Settings, **the system shall** show a switch for the daily digest, with its time, and a switch for the assignment message (legal-activity.tell-the-assignee), each on until the person turns it off.
+**When** a person opens their notification settings on Clavia's Settings, **the system shall** show the daily digest, with its time, and the assignment message (legal-activity.tell-the-assignee), each switchable and each on in Slack and Teams until the person turns it off; the email switch beside each is ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message.
 - Status: decided; answered: q.ai-agent-user-setting-which-notifications-a-person-sets.
 - Example ai-agent-user-setting.set-digest-time.x.grace-picks-8-30: Given Grace, a lawyer, is in Slack with her login email, and has never set her daily digest. When Grace opens Settings in Clavia and, in her notification settings, sets the daily digest's time to 8:30. Then Settings shows the daily digest on at 8:30, and the assignment message on, and Grace's digest time is 8:30; Matt's time is unchanged, and nothing in Slack's Home tab offers a time; read back: Grace closes Settings and opens it again and it shows 8:30; her next digest comes at 8:30 her time, in Slack.
 - Example ai-agent-user-setting.set-digest-time.x.matt-never-picked: Given Matt, a lawyer, has never set his daily digest; his Teams profile is in Asia/Kolkata. When a working day comes. Then Matt's digest comes at 9:00 Kolkata time, the digest being on until he turns it off; read back: Matt's notification settings on Clavia's Settings show the daily digest on at 9:00.
 - Example ai-agent-user-setting.set-digest-time.x.sam-turns-the-message-off: Given Sam, a lawyer in Slack, has never set his notifications. When Sam opens Settings in Clavia and turns the assignment message off, leaving the daily digest as it is. Then Settings shows the daily digest on and the assignment message off; read back: Sam closes Settings and opens it again and it shows the same; a request then assigned to him sends him no assignment message, and his next digest lists it.
+
+#### ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message · Each message has a switch for Slack and Teams and a switch for email
+**When** a person opens their notification settings, **the system shall** give the daily digest and the assignment message each a switch for Slack and Teams and a switch for email, keep each switch as the person last set it, and, until they set it, hold the Slack and Teams switch on and the email switch on only while Clavia cannot find them by their login email in a connected Slack or Teams, worked out each time the message goes.
+- Status: decided.
+- Example ai-agent-user-setting.set-digest-time.x.lena-has-email-on-and-grace-off: Given Slack and legal's Outlook mailbox are connected; Grace, a lawyer, is in Slack with her login email; Lena, a legal admin, has no Slack account with hers; neither has ever set their notifications. When each opens their notification settings on Clavia's Settings. Then Grace sees the daily digest and the assignment message each on for Slack and Teams and off for email; Lena sees each on for Slack and Teams and on for email; Grace turns the digest's email switch on; read back: Grace's next digest comes in Slack and by email; Lena's comes by email only, as she is in no Slack.
 
 #### ai-agent-user-setting.set-digest-time.r.who-has-notification-settings · Who has notification settings
 **When** a person opens Clavia's Settings, **the system shall** show the notification settings to anyone signed in, a person on the Non-Legal side too.
@@ -117,7 +129,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-activity.tell-the-assignee.r.no-slack-or-teams-match](../part-4-requests/legal-activity/tell-the-assignee.md) · A person Clavia cannot find in Slack or Teams (decided; answered: q.legal-activity-assignee-message-no-slack-or-teams-match).
+- [legal-activity.tell-the-assignee.r.no-slack-or-teams-match](../part-4-requests/legal-activity/tell-the-assignee.md) · A person Clavia cannot find in Slack or Teams gets the email, or nothing (decided; answered: q.legal-activity-assignee-message-no-slack-or-teams-match).
 - [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 - [legal-request.send-daily-digest.r.one-a-day](../part-4-requests/legal-request/send-daily-digest.md) · One digest a person a working day (decided; answered: q.legal-request-digest-one-a-day).
 

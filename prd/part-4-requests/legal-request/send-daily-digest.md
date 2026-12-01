@@ -3,7 +3,7 @@ id: legal-request.send-daily-digest
 kind: action
 thing: legal-request
 verb: domain
-title: Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams
+title: Send each person a daily digest of the work assigned to them, every working day at their time, in Slack, Teams and by email
 feature: feat.intake-channels.scope.daily-digest
 who_may: [actor.daily-digest-timer]
 started_from: [actor.daily-digest-timer]
@@ -12,13 +12,13 @@ touches: []
 writes_fields: []
 writes_history: []
 edits_kinds: []
-reads: [legal-intake-settings, ai-agent-user-setting, legal-review-row]
+reads: [legal-intake-settings, ai-agent-user-setting, legal-review-row, legal-activity]
 ours: no-code-yet
 status: draft
 old_ids: []
 ---
 
-# Send each person a daily digest of the work assigned to them, every working day at their time, in Slack and Teams
+# Send each person a daily digest of the work assigned to them, every working day at their time, in Slack, Teams and by email
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-request-send-daily-digest.md](../../answers/legal-request-send-daily-digest.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -52,6 +52,15 @@ the time. On cards the same day she answered how it works:
   day (pm:answers.md "lets keep it any time they can pick throughout the day"). So the digest is no
   longer a morning message: it comes **every working day at the person's time**, which the book said
   before as "every working morning".
+
+**By email too, 2026-12-01.** The PM's request of that day sends the digest by email as well
+(pm:request-2026-12-01-digest-and-assignment-by-email.md "digest and assignee messages on gmail").
+On cards she chose that each person turns Slack and Teams and email on or off for it
+(dec.2026-12-01.digest-and-assignment-by-email-person-picks), that it comes from legal's connected
+mailbox (dec.2026-12-01.digest-and-assignment-emails-come-from-legals-mailbox), and that the email
+lists every request, grouped by what needs the person, with one line on what changed since the last
+digest (dec.2026-12-01.the-email-digest-is-grouped-with-what-changed). Only the email is grouped; the
+Slack and Teams digests stay as they are (pm:request-2026-12-01-digest-and-assignment-by-email.md "Email only").
 
 A timer starts it (actor.daily-digest-timer). In Teams the message also shows in the person's
 Activity feed (legal-activity.notify-teams-activity-feed.r.a-direct-message-shows-in-the-feed).
@@ -154,7 +163,7 @@ person's own time (pm:request-2026-11-28-slack-message-formats.md "Person picks 
 The id keeps its old words.
 
 #### legal-request.send-daily-digest.r.who-gets-a-digest · Who gets a daily digest: each person who has it on in their notification settings
-**When** the digest runs, **the system shall** send one to each person, Legal or Non-Legal, whose digest switch is on, as it is until they turn it off, and who is found in a connected Slack or Teams, whether or not anything is assigned to them; nobody with it off gets one.
+**When** the digest runs, **the system shall** send one to each person, Legal or Non-Legal, whose digest is on for at least one channel, Slack and Teams or email, and who can be reached there (found in a connected Slack or Teams, or by email from legal's connected mailbox), whether or not anything is assigned to them; nobody with it off on every channel gets one.
 
 ```rule
 id: legal-request.send-daily-digest.r.who-gets-a-digest
@@ -174,8 +183,9 @@ sources:
   - pm:request-2026-11-27-assignment-and-daily-digest.md "Every working morning, each person gets a direct message from Clavia listing"
 ```
 
-Who has the switch, and how it starts, are ai-agent-user-setting.set-digest-time.r.who-has-notification-settings
-and ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets.
+Who has the switch, and how it starts, are ai-agent-user-setting.set-digest-time.r.who-has-notification-settings,
+ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets and, for email since
+2026-12-01, ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message.
 
 #### legal-request.send-daily-digest.r.what-a-working-morning-is · What counts as a working day
 **When** the digest runs, **the system shall** count a day as working when the workspace's working days and holiday list, set for Intake, say that date is a working day, the date being the person's own date in their time zone.
@@ -340,46 +350,212 @@ which keeps its obligations line. History: the 27 November answer read "the dige
 the plan check of 30 November ended the "requests only" part by adding the review-table section, and kept the
 rest of that answer, that obligations join once the book defines them.
 
-#### legal-request.send-daily-digest.r.when-both-are-connected · A person found in both Slack and Teams gets their digest in each
-**When** a person due a digest is found in Slack and in Teams, both connected, **the system shall** send the digest in each.
+#### legal-request.send-daily-digest.r.when-both-are-connected · A person reached on more than one channel gets their digest on each
+**When** a person due a digest can be reached on more than one channel whose switch is on, Slack, Teams or email, **the system shall** send the digest on each of them.
 
 ```rule
 id: legal-request.send-daily-digest.r.when-both-are-connected
 ears: event
-uses: [ai-agent-user-setting.f.digest-time]
+uses: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.digest-in-slack-and-teams, ai-agent-user-setting.f.digest-by-email]
 cases: [outside]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
 questions: [q.legal-activity-assignee-message-slack-and-teams-both-connected]
-examples: [legal-request.send-daily-digest.x.grace-gets-her-digest]
+examples: [legal-request.send-daily-digest.x.grace-gets-her-digest, legal-request.send-daily-digest.x.grace-also-by-email]
 sources:
   - pm:answers.md "to both, so each app shows the same thing"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "each person turns Slack/Teams and email on or off for each message"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "both get the assignment message and the digest, so the two stay alike"
 ```
 
-#### legal-request.send-daily-digest.r.no-slack-or-teams-match · No digest for a person Clavia cannot find
-**If** a person due a digest cannot be found in a connected Slack or Teams by their login email, **then the system shall** send them no digest there.
+#### legal-request.send-daily-digest.r.no-slack-or-teams-match · A person Clavia cannot find in Slack or Teams gets the digest by email, or none
+**If** a person due a digest cannot be found in a connected Slack or Teams by their login email, **then the system shall** send them no digest there, and send it by email when their email switch is on and legal has a mailbox connected, which it is until they turn it off.
 
 ```rule
 id: legal-request.send-daily-digest.r.no-slack-or-teams-match
 ears: unwanted
-uses: [legal-request.f.assignee]
+uses: [legal-request.f.assignee, ai-agent-user-setting.f.digest-by-email]
 cases: [deleted-link]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
 questions: [q.legal-activity-assignee-message-no-slack-or-teams-match]
-examples: [legal-request.send-daily-digest.x.lena-gets-none, legal-request.send-daily-digest.x.grace-gets-her-digest]
+examples: [legal-request.send-daily-digest.x.lena-gets-none, legal-request.send-daily-digest.x.lena-gets-the-grouped-email, legal-request.send-daily-digest.x.grace-gets-her-digest]
 sources:
   - pm:answers.md "nothing is sent there, and the assignment stands"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "Every working morning, each person gets a direct message from Clavia listing"
 ```
 
+#### legal-request.send-daily-digest.r.by-email-from-legals-mailbox · By email, from legal's connected mailbox, to the person's login email
+**Where** legal has an Outlook or Gmail mailbox connected and a person's digest email switch is on, **the system shall** send them their digest at their time also as an email from that mailbox to their login email, signed with the legal team's name, and send no digest email while no mailbox is connected.
+
+```rule
+id: legal-request.send-daily-digest.r.by-email-from-legals-mailbox
+ears: optional
+uses: [ai-agent-user-setting.f.digest-by-email, legal-intake-settings.f.channels, legal-intake-settings.f.email-team-name]
+cases: [outside, empty-input]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-01.digest-and-assignment-emails-come-from-legals-mailbox
+questions: []
+examples: [legal-request.send-daily-digest.x.lena-gets-the-grouped-email, legal-request.send-daily-digest.x.lena-gets-none]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Legal's connected mailbox (Recommended)"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "the same Outlook or Gmail mailbox Clavia already sends from, with the team name the legal admin set; with no mailbox connected, no emails are sent"
+```
+
+Which mailbox sends when legal has both Outlook and Gmail connected is
+legal-activity.tell-the-assignee.r.which-mailbox-sends, the same for the assignment email. The email
+follows Clavia's plain email format (legal-request.post-request-created-message.r.the-shape-of-an-email,
+legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail).
+
+#### legal-request.send-daily-digest.r.the-digest-email-in-three-groups · The digest email opens with a count and puts each request in one of three groups
+**When** the digest goes by email, **the system shall** open, after Hi and the first name, with how many requests are assigned to the person and how many need them today, then list the requests under Needs you today, Waiting on someone else and No change since yesterday, Clavia putting each request in the first group that fits, and leave out a group with no request in it.
+
+```rule
+id: legal-request.send-daily-digest.r.the-digest-email-in-three-groups
+ears: event
+uses: [legal-request.f.assignee, legal-request.f.due, legal-request.f.status, legal-request.f.waiting-on]
+cases: [outside, empty-input]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-01.the-email-digest-is-grouped-with-what-changed
+questions: []
+examples: [legal-request.send-daily-digest.x.lena-gets-the-grouped-email, legal-request.send-daily-digest.x.grace-also-by-email]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Clavia judges it (Recommended)"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "the digest opens with a count of the requests assigned and how many need something today"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Email only"
+```
+
+Which group a request goes in, as she picked it: **Needs you today** holds a request that is
+overdue, due today or tomorrow, or has something new from the requester since the last digest;
+**Waiting on someone else** holds one where legal asked the requester something and no answer has
+come; **No change since yesterday** holds the rest
+(pm:request-2026-12-01-digest-and-assignment-by-email.md "Needs you: overdue, due today or tomorrow, or something new from the requester since the last digest").
+A request that fits the first group goes there even if it also waits on the requester. The sorting is
+Clavia's judgement on what the request holds, shown only in the email and stored nowhere. With
+nothing assigned, the email says so and has no groups, as legal-request.send-daily-digest.r.nothing-needs-you
+says. The Slack and Teams digests keep their table (legal-request.send-daily-digest.r.how-it-looks).
+
+#### legal-request.send-daily-digest.r.what-each-request-shows-in-the-email · What each request shows in the digest email, and the links at the end
+**When** the digest email lists requests, **the system shall** give each request in Needs you today and Waiting on someone else its number and title as a bold heading, Requester, Status (or Waiting on, with what and from whom) and Needed by as Label: value bullets, a Since yesterday: line when something changed, and View Request ↗; give each request in No change since yesterday one bullet with its number and title in bold, its due date and View Request ↗; list every request, however many; end the list with View All Requests ↗, opening the person's assigned requests in the Intake list; and then give the review-table section in the same plain style.
+
+```rule
+id: legal-request.send-daily-digest.r.what-each-request-shows-in-the-email
+ears: event
+uses: [legal-request.f.number, legal-request.f.title, legal-request.f.submitter, legal-request.f.status, legal-request.f.waiting-on, legal-request.f.due]
+cases: [outside-value, read-cap]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-01.the-email-digest-is-grouped-with-what-changed
+questions: []
+examples: [legal-request.send-daily-digest.x.lena-gets-the-grouped-email]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "gives each request in the first two groups its bold heading, Requester, Status or Waiting on, Needed by, and a"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "gives each request in the last group one line with its due date and View Request ↗"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "ends with View All Requests ↗ to the person's assigned requests"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "All, as bullets (Recommended)"
+```
+
+Every request is listed, however many, as in Slack and Teams
+(legal-request.send-daily-digest.r.at-most-twelve-rows); the plain email format's list of about 7
+items (legal-request.post-request-created-message.r.how-an-email-is-formatted) gives way to her
+answer here. A detail the request lacks reads Not given, as the plain format says. The review-table
+section shows what legal-request.send-daily-digest.r.what-the-review-table-section-shows settles, each
+table under its bold name with Label: value bullets and a link whose words say it opens their rows.
+Her example's words, names, numbers and dates are samples and are not taken.
+
+#### legal-request.send-daily-digest.r.since-yesterday-line · One line on what changed since the last digest
+**When** a request in Needs you today or Waiting on someone else has changed since the last digest sent to the person by email, **the system shall** add one short Since yesterday: line in Clavia's own words summing up what changed (new replies, files, answers or a status change), leave the line out when nothing changed, and, when no digest email has gone to the person before, count from the start of the last working day.
+
+```rule
+id: legal-request.send-daily-digest.r.since-yesterday-line
+ears: event
+uses: [legal-activity.f.ev, legal-request.f.status]
+cases: [empty-input, time]
+states: []
+level: edge
+status: decided
+decision: dec.2026-12-01.the-email-digest-is-grouped-with-what-changed
+questions: []
+remembers: the time of the last digest email sent to each person, until their next one
+examples: [legal-request.send-daily-digest.x.lena-gets-the-grouped-email, legal-request.send-daily-digest.x.grace-also-by-email]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Yes, one line (Recommended)"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "one short line, in Clavia's words, summing up what changed since the last digest: new replies, files, answers or a status change; left out when nothing changed"
+```
+
+Which Activity lines count as a change, and as something new from the requester, is
+legal-request.send-daily-digest.r.which-activity-lines-count. Where the time of the last digest email
+is kept goes with q.ai-agent-user-setting-where-the-digest-time-is-kept.
+
+#### legal-request.send-daily-digest.r.which-activity-lines-count · Which Activity lines count as a change, and as new from the requester
+**When** the digest email is built, **the system shall** read each request's Activity since the last digest email and count as a change a reply, a file or an answer from the requester and a status change, and count as new from the requester only the first three. Not settled: q.legal-request-digest-email-which-activity-lines-count.
+
+```rule
+id: legal-request.send-daily-digest.r.which-activity-lines-count
+ears: event
+uses: [legal-activity.f.ev, legal-activity.f.who]
+cases: [scope]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-request-digest-email-which-activity-lines-count]
+examples: [legal-request.send-daily-digest.x.lena-gets-the-grouped-email]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "new replies, files, answers or a status change"
+```
+
+#### legal-request.send-daily-digest.r.the-subject-of-the-digest-email · The digest email's subject
+**When** the digest goes by email, **the system shall** give it a short subject naming the day, as Your requests for Tuesday, 1 December. Not settled: q.legal-activity-assignment-and-digest-email-subjects.
+
+```rule
+id: legal-request.send-daily-digest.r.the-subject-of-the-digest-email
+ears: event
+uses: [ai-agent-user-setting.f.digest-by-email]
+cases: [outside-value]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-activity-assignment-and-digest-email-subjects]
+examples: [legal-request.send-daily-digest.x.lena-gets-the-grouped-email]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "I also want digest and assignee messages on gmail and outlook"
+```
+
+#### legal-request.send-daily-digest.r.the-time-zone-of-a-person-found-only-by-email · The time zone of a person who gets the digest by email only
+**When** a person due a digest by email is found in no connected Slack or Teams, **the system shall** read their time from the workspace time zone set for Intake. Not settled: q.legal-request-digest-email-time-zone.
+
+```rule
+id: legal-request.send-daily-digest.r.the-time-zone-of-a-person-found-only-by-email
+ears: event
+uses: [legal-intake-settings.f.timezone, ai-agent-user-setting.f.digest-time]
+cases: [time]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-request-digest-email-time-zone]
+examples: [legal-request.send-daily-digest.x.lena-gets-the-grouped-email]
+sources:
+  - pm:request-2026-11-27-assignment-and-daily-digest.md "time zone."
+```
+
+A person found in Slack or Teams keeps the time zone of legal-request.send-daily-digest.r.whose-time-zone
+for every channel, email too.
+
 #### legal-request.send-daily-digest.r.one-a-day · One digest a person a working day
-**When** the timer runs more than once, or the person changes their time after today's digest went, or Slack or Teams refuses the digest, **the system shall** send each person at most one digest a working day, try a refused digest again and skip that day once the time for trying is over, and start a changed time from the next working day when today's digest has already gone.
+**When** the timer runs more than once, or the person changes their time after today's digest went, or Slack, Teams or legal's mailbox refuses the digest, **the system shall** send each person at most one digest a working day on each channel, try a refused digest again and skip that day once the time for trying is over, and start a changed time from the next working day when today's digest has already gone.
 
 ```rule
 id: legal-request.send-daily-digest.r.one-a-day
@@ -404,7 +580,7 @@ again). How long a refused digest is tried is legal-request.send-daily-digest.r.
 Where the date of the last digest is kept is q.ai-agent-user-setting-where-the-digest-time-is-kept.
 
 #### legal-request.send-daily-digest.r.how-long-a-refused-digest-is-tried · How long a refused digest is tried again
-**If** Slack or Teams refuses a person's digest, **then the system shall** try it again for up to one hour after the person's time, and skip that day's digest if it still has not gone.
+**If** Slack, Teams or legal's mailbox refuses a person's digest, **then the system shall** try it again for up to one hour after the person's time, and skip that day's digest if it still has not gone.
 
 ```rule
 id: legal-request.send-daily-digest.r.how-long-a-refused-digest-is-tried
@@ -444,6 +620,42 @@ sources:
 ```
 
 ## 3. Examples
+
+```example
+id: legal-request.send-daily-digest.x.lena-gets-the-grouped-email
+rules: [legal-request.send-daily-digest.r.no-slack-or-teams-match, legal-request.send-daily-digest.r.by-email-from-legals-mailbox, legal-request.send-daily-digest.r.the-digest-email-in-three-groups, legal-request.send-daily-digest.r.what-each-request-shows-in-the-email, legal-request.send-daily-digest.r.since-yesterday-line, legal-request.send-daily-digest.r.which-activity-lines-count, legal-request.send-daily-digest.r.the-subject-of-the-digest-email, legal-request.send-daily-digest.r.the-time-zone-of-a-person-found-only-by-email]
+case: deleted-link
+states: []
+given:
+  - Slack and legal's Outlook mailbox are connected; the team name for emails is Acme Legal; Lena, a legal admin, has no Slack account with her login email and never set her notifications, and her digest time is 9:00
+  - on Wednesday 2 December Lena has RQ-1061 due that day; RQ-1062, where she asked Priya for the signed order form on Monday and Priya has not answered; RQ-1063, due in two weeks, where Priya replied with a new draft yesterday afternoon; and RQ-1064, due on 18 December, where nothing happened since her last digest email
+when: it is 9:00 on Wednesday 2 December
+then:
+  - Lena gets one email from legal's Outlook mailbox to her login email, opening Hi Lena and saying 4 requests are assigned to her and 2 need her today
+  - Needs you today lists RQ-1061 and RQ-1063, each with its bold heading, Requester, Status and Needed by bullets and View Request ↗; RQ-1063 has a Since yesterday: line saying Priya sent a new draft, and RQ-1061, with nothing new, has none
+  - Waiting on someone else lists RQ-1062 with Waiting on: the signed order form from Priya
+  - No change since yesterday has one bullet, RQ-1064 in bold with 18 December and View Request ↗
+  - the list ends with View All Requests ↗, then the review-table section, then Kind regards and Acme Legal; nothing goes to Slack
+  - read back: View All Requests ↗ opens the Intake list at the requests assigned to Lena, and each View Request ↗ opens its request
+proof: none
+```
+
+```example
+id: legal-request.send-daily-digest.x.grace-also-by-email
+rules: [legal-request.send-daily-digest.r.when-both-are-connected, legal-request.send-daily-digest.r.the-digest-email-in-three-groups, legal-request.send-daily-digest.r.since-yesterday-line]
+case: outside
+states: []
+given:
+  - Slack and legal's Gmail mailbox are connected; Grace, a lawyer in Slack, has turned her digest's email switch on and never had a digest email before
+  - all her open requests are due next month, none waits on a requester, and nothing happened on any of them on the last working day
+when: her digest time comes on a working day
+then:
+  - her Slack direct message with Clavia gets the digest table as before, with no groups
+  - she also gets one email whose opening says none need her today, with only the No change since yesterday group and no Since yesterday: line
+  - read back: the next working day she again gets one digest in Slack and one by email
+proof: none
+```
+
 
 ```example
 id: legal-request.send-daily-digest.x.grace-gets-her-digest
@@ -584,14 +796,14 @@ proof: none
 
 ```example
 id: legal-request.send-daily-digest.x.lena-gets-none
-rules: [legal-request.send-daily-digest.r.no-slack-or-teams-match]
+rules: [legal-request.send-daily-digest.r.no-slack-or-teams-match, legal-request.send-daily-digest.r.by-email-from-legals-mailbox]
 case: deleted-link
 states: []
 given:
-  - Slack is connected; Lena, a legal admin with requests assigned and the daily digest on, has no Slack account with her login email
+  - Slack is connected and legal has no Outlook or Gmail mailbox connected; Lena, a legal admin with requests assigned and the daily digest on, has no Slack account with her login email
 when: the digest runs on a working day
 then:
-  - Lena gets no digest
+  - Lena gets no digest, in Slack or by email
   - read back: Lena's requests still show on the Intake list as hers
 proof: none
 ```
@@ -650,9 +862,38 @@ today's digest went is legal-request.send-daily-digest.r.one-a-day.
 | legal-request.send-daily-digest.k.call-fails | call-fails | legal-request.send-daily-digest.r.how-long-a-refused-digest-is-tried |
 
 ## 7. Screen text that must match
-None: Slack and Teams draw the digest, not the app; its words are in the rules.
+None: Slack, Teams and the person's mail app draw the digest, not the app; its words are in the rules.
 
 ## 8. Open questions
+
+```question
+id: q.legal-request-digest-email-which-activity-lines-count
+blocks: [legal-request.send-daily-digest.r.which-activity-lines-count]
+ask: The digest email puts a request in Needs you today when something is new from the requester since the last digest, and its Since yesterday line sums up what changed. Which Activity lines does Clavia read for that?
+options: [the request's Activity lines since the last digest email (or since the start of the last working day): a reply, a file or an answer from the requester and a status change count as a change, and only the first three count as new from the requester; every Activity line since then, legal's own notes and assignments too; only status changes]
+recommended: the request's Activity lines since the last digest email (or since the start of the last working day): a reply, a file or an answer from the requester and a status change count as a change, and only the first three count as new from the requester
+default_if_no_answer: the request's Activity lines since the last digest email (or since the start of the last working day): a reply, a file or an answer from the requester and a status change count as a change, and only the first three count as new from the requester
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-request-digest-email-time-zone
+blocks: [legal-request.send-daily-digest.r.the-time-zone-of-a-person-found-only-by-email]
+ask: A person found in no connected Slack or Teams gets their digest by email only, so no Slack or Teams profile gives their time zone. Which time zone is their digest time read in?
+options: [the workspace time zone set for Intake; a time zone the person picks beside the time; the mailbox's own time zone]
+recommended: the workspace time zone set for Intake
+default_if_no_answer: the workspace time zone set for Intake
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
 
 ```question
 id: q.legal-request-digest-what-the-review-table-section-shows

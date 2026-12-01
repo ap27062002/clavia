@@ -3,7 +3,7 @@ id: legal-activity.tell-the-assignee
 kind: action
 thing: legal-activity
 verb: domain
-title: Tell a person in Slack and Teams that a request has been assigned to them
+title: Tell a person in Slack, Teams and by email that a request has been assigned to them
 feature: feat.intake-channels.scope.assignment-message
 who_may: [actor.channel]
 started_from: [actor.channel]
@@ -18,7 +18,7 @@ status: draft
 old_ids: []
 ---
 
-# Tell a person in Slack and Teams that a request has been assigned to them
+# Tell a person in Slack, Teams and by email that a request has been assigned to them
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-activity-tell-the-assignee.md](../../answers/legal-activity-tell-the-assignee.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -51,6 +51,13 @@ notification settings, on Clavia's Settings, which notifications they want
 assignment message is one of those switches
 (dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off).
 
+**By email too, 2026-12-01.** On that day the PM added Outlook and Gmail as a third way to tell the
+assignee. Each person turns it on or off for Slack and Teams and for email, and email starts on only for people
+Clavia cannot find in Slack or Teams (dec.2026-12-01.digest-and-assignment-by-email-person-picks).
+The email comes from legal's connected Outlook or Gmail mailbox, to the person's login email, signed
+with the legal team's name (dec.2026-12-01.digest-and-assignment-emails-come-from-legals-mailbox), in
+Clavia's plain email format.
+
 ## 2. Rules
 
 #### legal-activity.tell-the-assignee.r.a-new-assignee-gets-a-direct-message · The person a request is assigned to gets a direct message from Clavia
@@ -78,7 +85,7 @@ Legal side, picked by a legal admin
 (legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins).
 
 #### legal-activity.tell-the-assignee.r.only-while-the-message-is-on · No assignment message for a person who turned it off
-**While** a person has turned their assignment message off, **the system shall** send them no assignment message when a request is assigned to them, and keep the assignment as made.
+**While** a person has turned their assignment message off for a channel, Slack and Teams or email, **the system shall** send them no assignment message on that channel when a request is assigned to them, and keep the assignment as made.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.only-while-the-message-is-on
@@ -88,19 +95,21 @@ cases: [who-receives, empty-input]
 states: []
 level: main
 status: decided
-decision: dec.2026-11-27.the-digest-and-the-assignment-message-are-switches-on-until-turned-off
+decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
 questions: [q.ai-agent-user-setting-which-notifications-a-person-sets]
 examples: [legal-activity.tell-the-assignee.x.sam-turned-the-message-off]
 sources:
   - pm:answers.md "the daily digest (with its time) and the assignment message, both switchable, both on until the person turns one off"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "each person turns Slack/Teams and email on or off for each message"
 ```
 
-The switch is set on ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets.
+The switches are set on ai-agent-user-setting.set-digest-time.r.slack-and-teams-or-email-for-each-message
+since 2026-12-01; before, one switch was set on ai-agent-user-setting.set-digest-time.r.which-notifications-a-person-sets.
 Where it is stored goes with q.ai-agent-user-setting-where-the-digest-time-is-kept. The request
 still shows in the person's next digest, if their digest is on.
 
-#### legal-activity.tell-the-assignee.r.slack-and-teams-alike · The message goes in Slack and in Teams, alike
-**Where** Slack or Teams is connected, **the system shall** send the assignment message there, with the same words and the same parts in each.
+#### legal-activity.tell-the-assignee.r.slack-and-teams-alike · The message goes in Slack, in Teams and by email, with the same details
+**Where** Slack, Teams or an Outlook or Gmail mailbox of legal's is connected, **the system shall** send the assignment message there, with the same words and the same parts in Slack and Teams, and the same details in the email, in the plain email format.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.slack-and-teams-alike
@@ -109,16 +118,17 @@ uses: [legal-request.f.assignee]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
 questions: []
-examples: [legal-activity.tell-the-assignee.x.matt-is-told-in-teams]
+examples: [legal-activity.tell-the-assignee.x.matt-is-told-in-teams, legal-activity.tell-the-assignee.x.lena-is-told-by-email]
 sources:
   - pm:request-2026-11-27-assignment-and-daily-digest.md "Slack and Teams (Recommended)"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "both get the assignment message and the digest, so the two stay alike"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "I also want digest and assignee messages on gmail and outlook"
 ```
 
-#### legal-activity.tell-the-assignee.r.when-both-are-connected · A person found in both Slack and Teams
-**When** both Slack and Teams are connected and the person is found in both, **the system shall** send the assignment message in each of them.
+#### legal-activity.tell-the-assignee.r.when-both-are-connected · A person reached on more than one channel
+**When** the person assigned can be reached on more than one channel whose switch is on, Slack, Teams or email, **the system shall** send the assignment message on each of them.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.when-both-are-connected
@@ -128,7 +138,7 @@ cases: [outside]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
 questions: [q.legal-activity-assignee-message-slack-and-teams-both-connected]
 examples: [legal-activity.tell-the-assignee.x.ana-is-in-both]
 sources:
@@ -261,22 +271,23 @@ sources:
   - pm:request-2026-11-27-assignment-and-daily-digest.md "When a request is assigned to a person, that person gets a direct message"
 ```
 
-#### legal-activity.tell-the-assignee.r.no-slack-or-teams-match · A person Clavia cannot find in Slack or Teams
-**If** the person assigned cannot be found in the connected Slack or Teams by their login email, or the request holds only an assignee name and no user, **then the system shall** send no assignment message there, and the assignment stands.
+#### legal-activity.tell-the-assignee.r.no-slack-or-teams-match · A person Clavia cannot find in Slack or Teams gets the email, or nothing
+**If** the person assigned cannot be found in the connected Slack or Teams by their login email, or the request holds only an assignee name and no user, **then the system shall** send no assignment message there, send it by email when there is a user whose email switch is on and legal has a mailbox connected, and leave the assignment standing.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.no-slack-or-teams-match
 ears: unwanted
-uses: [legal-request.f.assignee, legal-request.f.assignee-name]
+uses: [legal-request.f.assignee, legal-request.f.assignee-name, ai-agent-user-setting.f.assignment-by-email]
 cases: [deleted-link, empty-input]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
 questions: [q.legal-activity-assignee-message-no-slack-or-teams-match]
-examples: [legal-activity.tell-the-assignee.x.lena-is-not-in-slack, legal-activity.tell-the-assignee.x.grace-is-told-in-slack]
+examples: [legal-activity.tell-the-assignee.x.lena-is-not-in-slack, legal-activity.tell-the-assignee.x.lena-is-told-by-email, legal-activity.tell-the-assignee.x.grace-is-told-in-slack]
 sources:
   - pm:answers.md "nothing is sent there, and the assignment stands"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "When a request is assigned to a person, that person gets a direct message"
 ```
 
@@ -284,7 +295,7 @@ The person is looked for the same way a channel sender is matched, by the login 
 (legal-request.match-channel-sender.r.the-asker-is-matched-by-address), read the other way round.
 
 #### legal-activity.tell-the-assignee.r.sent-once-and-when-it-cannot-go · One message per assignment, and what happens when it cannot go
-**When** an assignment's message is sent again by a retry, or the request is deleted or no longer assigned to that person by the time the message goes, or Slack or Teams refuses it, **the system shall** send at most one message per assignment, send nothing for a request no longer theirs, and try a refused message again three times over the next hour before dropping it, with the assignment left as it is.
+**When** an assignment's message is sent again by a retry, or the request is deleted or no longer assigned to that person by the time the message goes, or Slack, Teams or legal's mailbox refuses it, **the system shall** send at most one message per assignment on each channel, send nothing for a request no longer theirs, and try a refused message again three times over the next hour before dropping it, with the assignment left as it is.
 
 ```rule
 id: legal-activity.tell-the-assignee.r.sent-once-and-when-it-cannot-go
@@ -301,6 +312,108 @@ examples: [legal-activity.tell-the-assignee.x.two-picks-in-a-row]
 sources:
   - pm:answers.md "at most one message per assignment, nothing for a request no longer theirs, and a refused message tried again three times over an hour, then dropped"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "When a request is assigned to a person, that person gets a direct message"
+```
+
+#### legal-activity.tell-the-assignee.r.by-email-from-legals-mailbox · By email, from legal's connected mailbox, to the person's login email
+**Where** legal has an Outlook or Gmail mailbox connected and the person assigned has their assignment email switch on, **the system shall** send the assignment message as an email from that mailbox to their login email, signed with the legal team's name, and send no assignment email while no mailbox is connected.
+
+```rule
+id: legal-activity.tell-the-assignee.r.by-email-from-legals-mailbox
+ears: optional
+uses: [ai-agent-user-setting.f.assignment-by-email, legal-intake-settings.f.channels, legal-intake-settings.f.email-team-name, legal-request.f.assignee]
+cases: [outside, empty-input]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-01.digest-and-assignment-emails-come-from-legals-mailbox
+questions: []
+examples: [legal-activity.tell-the-assignee.x.lena-is-told-by-email, legal-activity.tell-the-assignee.x.lena-is-not-in-slack]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Legal's connected mailbox (Recommended)"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "the same Outlook or Gmail mailbox Clavia already sends from, with the team name the legal admin set; with no mailbox connected, no emails are sent"
+```
+
+#### legal-activity.tell-the-assignee.r.what-the-email-shows · The assignment email: the request as a bold heading, who assigned it, its key details and View Request ↗
+**When** the assignment message goes by email, **the system shall** write it in Clavia's plain email format: Hi and the first name, one sentence saying who assigned the request to them, the request's number and title as a bold heading, the key details of legal-activity.tell-the-assignee.r.which-key-details as Label: value bullets, View Request ↗ in place of the View button, and the sign-off.
+
+```rule
+id: legal-activity.tell-the-assignee.r.what-the-email-shows
+ears: event
+uses: [legal-request.f.number, legal-request.f.title, legal-request.f.assignee, legal-request.f.type, legal-request.f.submitter, legal-request.f.counterparty-name, legal-request.f.due]
+cases: [outside-value, empty-input]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-01.emails-are-plain-and-written-freely
+questions: []
+examples: [legal-activity.tell-the-assignee.x.lena-is-told-by-email]
+sources:
+  - pm:request-2026-12-01-plain-email-format.md "**Request link:** the text is exactly **View Request ↗**, with the arrow, and nothing added."
+  - pm:request-2026-11-27-assignment-and-daily-digest.md "request's number, title, who assigned it and its key details, and a way to open it in Clavia."
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "I also want digest and assignee messages on gmail and outlook"
+```
+
+The shape and format are legal-request.post-request-created-message.r.the-shape-of-an-email and
+legal-request.post-request-created-message.r.how-an-email-is-formatted; a routing rule's assignment
+says Clavia assigned it under the rule's name, as in Slack
+(legal-activity.tell-the-assignee.r.assigned-by-a-routing-rule). A detail the request lacks is left
+out, as in Slack and Teams.
+
+#### legal-activity.tell-the-assignee.r.which-mailbox-sends · Which mailbox sends when legal has both Outlook and Gmail connected
+**When** legal has both an Outlook and a Gmail mailbox connected, **the system shall** send the assignment email and the digest email from the mailbox legal connected first, and from the other while that one is disconnected. Not settled: q.legal-activity-assignment-and-digest-email-which-mailbox.
+
+```rule
+id: legal-activity.tell-the-assignee.r.which-mailbox-sends
+ears: event
+uses: [legal-intake-settings.f.channels]
+cases: [outside-value]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-activity-assignment-and-digest-email-which-mailbox]
+examples: [legal-activity.tell-the-assignee.x.lena-is-told-by-email]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "the same Outlook or Gmail mailbox Clavia already sends from"
+```
+
+#### legal-activity.tell-the-assignee.r.the-subject-of-the-assignment-email · The assignment email's subject
+**When** the assignment message goes by email, **the system shall** give it a short subject naming the request, as RQ-2301 assigned to you: and its title. Not settled: q.legal-activity-assignment-and-digest-email-subjects.
+
+```rule
+id: legal-activity.tell-the-assignee.r.the-subject-of-the-assignment-email
+ears: event
+uses: [legal-request.f.number, legal-request.f.title]
+cases: [outside-value]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-activity-assignment-and-digest-email-subjects]
+examples: [legal-activity.tell-the-assignee.x.lena-is-told-by-email]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "I also want digest and assignee messages on gmail and outlook"
+```
+
+These emails start no thread, so the rule that keeps a requester's subject as sent
+(legal-request.post-request-created-message.r.the-subject-holds-the-number) does not reach them.
+
+#### legal-activity.tell-the-assignee.r.a-reply-to-the-email · A reply to an assignment email or a digest email
+**If** a person replies to an assignment email or a digest email, **then the system shall** take nothing from the reply: no request, no Activity line and no answer. Not settled: q.legal-activity-assignment-and-digest-email-replies.
+
+```rule
+id: legal-activity.tell-the-assignee.r.a-reply-to-the-email
+ears: unwanted
+uses: [legal-request.f.thread]
+cases: [outside-must-not-hold]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-activity-assignment-and-digest-email-replies]
+examples: [legal-activity.tell-the-assignee.x.lena-is-told-by-email]
+sources:
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "I also want digest and assignee messages on gmail and outlook"
 ```
 
 #### legal-activity.tell-the-assignee.r.a-line-on-the-request · Whether the message or the digest writes a line on the request
@@ -323,6 +436,24 @@ sources:
 ```
 
 ## 3. Examples
+
+```example
+id: legal-activity.tell-the-assignee.x.lena-is-told-by-email
+rules: [legal-activity.tell-the-assignee.r.no-slack-or-teams-match, legal-activity.tell-the-assignee.r.slack-and-teams-alike, legal-activity.tell-the-assignee.r.by-email-from-legals-mailbox, legal-activity.tell-the-assignee.r.what-the-email-shows, legal-activity.tell-the-assignee.r.which-mailbox-sends, legal-activity.tell-the-assignee.r.the-subject-of-the-assignment-email, legal-activity.tell-the-assignee.r.a-reply-to-the-email]
+case: deleted-link
+states: []
+given:
+  - Slack and legal's Outlook mailbox are connected; the team name for emails is Acme Legal; Lena, a legal admin, has no Slack account with her login email and never set her notifications
+  - RQ-1064, Supplier MSA review, asked by Priya, counterparty Northwind, due Friday, 18 December, is unassigned
+when: Roger assigns RQ-1064 to Lena
+then:
+  - Lena gets one email from legal's Outlook mailbox to her login email, opening Hi Lena and saying Roger has assigned her a request
+  - it has RQ-1064 · Supplier MSA review in bold, then Type, From: Priya, Counterparty: Northwind and Due date: Friday, 18 December as bullets, then View Request ↗, then Kind regards and Acme Legal
+  - nothing goes to Slack, and the assignment stands
+  - read back: View Request ↗ opens RQ-1064's request page showing Lena as the assignee; a reply Lena sends to the email adds nothing to RQ-1064
+proof: none
+```
+
 
 ```example
 id: legal-activity.tell-the-assignee.x.grace-is-told-in-slack
@@ -443,14 +574,14 @@ proof: none
 
 ```example
 id: legal-activity.tell-the-assignee.x.lena-is-not-in-slack
-rules: [legal-activity.tell-the-assignee.r.no-slack-or-teams-match]
+rules: [legal-activity.tell-the-assignee.r.no-slack-or-teams-match, legal-activity.tell-the-assignee.r.by-email-from-legals-mailbox]
 case: deleted-link
 states: []
 given:
-  - Slack is connected; Lena, a legal admin, has no Slack account with her login email
+  - Slack is connected and legal has no Outlook or Gmail mailbox connected; Lena, a legal admin, has no Slack account with her login email
 when: Roger assigns RQ-1064 to Lena
 then:
-  - no message is sent, and the assignment stands
+  - no message is sent, in Slack or by email, and the assignment stands
   - read back: the Intake list shows Lena as RQ-1064's assignee
 proof: none
 ```
@@ -494,9 +625,52 @@ None: a message is sent once and holds no state a person is inside.
 | legal-activity.tell-the-assignee.k.call-fails | call-fails | legal-activity.tell-the-assignee.r.sent-once-and-when-it-cannot-go |
 
 ## 7. Screen text that must match
-None: Slack and Teams draw the message, not the app; its words are in the rules.
+None: Slack, Teams and the person's mail app draw the message, not the app; its words are in the rules.
 
 ## 8. Open questions
+
+```question
+id: q.legal-activity-assignment-and-digest-email-which-mailbox
+blocks: [legal-activity.tell-the-assignee.r.which-mailbox-sends]
+ask: The assignment email and the digest email come from legal's connected mailbox. When legal has both an Outlook and a Gmail mailbox connected, which one sends them?
+options: [the mailbox legal connected first, and the other while that one is disconnected; Outlook always, Gmail only when no Outlook is connected; a mailbox a legal admin picks in Settings]
+recommended: the mailbox legal connected first, and the other while that one is disconnected
+default_if_no_answer: the mailbox legal connected first, and the other while that one is disconnected
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-assignment-and-digest-email-subjects
+blocks: [legal-activity.tell-the-assignee.r.the-subject-of-the-assignment-email, legal-request.send-daily-digest.r.the-subject-of-the-digest-email]
+ask: The assignment email and the digest email start no thread, so they need a subject of their own. What is it?
+options: [a short subject naming the request or the day, as RQ-2301 assigned to you: and its title, and Your requests for Tuesday, 1 December; a subject Clavia writes freely each time; a fixed New assignment and Daily digest]
+recommended: a short subject naming the request or the day, as RQ-2301 assigned to you: and its title, and Your requests for Tuesday, 1 December
+default_if_no_answer: a short subject naming the request or the day, as RQ-2301 assigned to you: and its title, and Your requests for Tuesday, 1 December
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-assignment-and-digest-email-replies
+blocks: [legal-activity.tell-the-assignee.r.a-reply-to-the-email]
+ask: A person may reply to an assignment email or a digest email, and the reply lands in legal's mailbox, which Clavia reads for new asks. What does Clavia do with it?
+options: [nothing is taken from it: no request, no Activity line and no answer; it is read like any new mail to legal's mailbox; it is added to the request's Activity as a note from the assignee]
+recommended: nothing is taken from it: no request, no Activity line and no answer
+default_if_no_answer: nothing is taken from it: no request, no Activity line and no answer
+door: two-way
+level: edge
+who: engineering
+status: open
+answer: none
+```
+
 
 ```question
 id: q.legal-activity-assignee-message-slack-and-teams-both-connected

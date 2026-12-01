@@ -538,30 +538,32 @@ sources:
 ```
 
 #### legal-request.post-request-created-message.r.the-teams-card · The Teams card shows the number and key details, links to the requester view, and is the only card with an action
-**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), link to the request's requester view in Clavia, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
+**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), Due date among them when the request has one, link to the request's requester view in Clavia, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
 
 ```rule
 id: legal-request.post-request-created-message.r.the-teams-card
 ears: event
-uses: [legal-request.f.thread, legal-request.f.title, legal-request.f.type]
+uses: [legal-request.f.thread, legal-request.f.title, legal-request.f.type, legal-request.f.due]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-30.teams-follows-every-slack-change
+decision: dec.2026-12-01.the-teams-card-shows-the-due-date
 questions: []
 feature: feat.intake-channels.scope.teams-request-created-card
-examples: [legal-request.post-request-created-message.x.rq-2301-in-teams]
+examples: [legal-request.post-request-created-message.x.rq-2301-in-teams, legal-request.post-request-created-message.x.rq-2302-in-teams-with-a-due-date]
 proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "The card shows the request number and its key details, and links to the request's requester view in Clavia."
   - pm:request-2026-11-25-teams-intake.md "It's the only card in the conversation with an action on it."
   - proto:teams-v1/teams.html "View in Clavia"
   - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
+  - pm:request-2026-12-01-digest-and-assignment-by-email.md "Yes, add Due date (Recommended)"
 ```
 
 How it looks: a card whose first line is the number and created, "RQ-2301 created", in bold; then
-fields one per line, Request (the title), Type, Status and Assigned to, which reads Not assigned yet
-until a lawyer has it (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
+fields one per line, Request (the title), Type, Status, Assigned to, which reads Not assigned yet
+until a lawyer has it, and, since 2026-12-01, Due date when the request has one, as in Slack
+(dec.2026-12-01.the-teams-card-shows-the-due-date) (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
 and one button, View, opening the requester view. Since 2026-11-30 it has no small line at
 its foot, as in Slack (dec.2026-11-30.teams-follows-every-slack-change); the Teams prototype's
 Updates will follow in this thread. Reply here to add anything. and its 1:1 chat form are gone
@@ -571,6 +573,21 @@ to ask and the confirm before it are plain messages with no buttons, as in Slack
 redraws the card as the request moves; that is not taken.
 
 ## 3. Examples
+
+```example
+id: legal-request.post-request-created-message.x.rq-2302-in-teams-with-a-due-date
+rules: [legal-request.post-request-created-message.r.the-teams-card]
+case: outside
+states: []
+given:
+  - in her 1:1 chat with Clavia, Priya submits the request form asking for an NDA review due Friday, 18 December
+when: RQ-2302 is raised
+then:
+  - Priya's 1:1 chat with Clavia gets one card, RQ-2302 created, with Request, Type, Status New, Assigned to Not assigned yet and Due date Friday, 18 December, and the View button
+  - read back: View opens RQ-2302's requester view, which shows the same due date
+proof: none
+```
+
 
 ```example
 id: legal-request.post-request-created-message.x.rq-2140-in-the-thread
@@ -695,7 +712,7 @@ given:
   - in her 1:1 chat with Clavia, Priya opens the request form from Clavia's option and submits it, asking legal a question with no due date
 when: RQ-2301 is raised
 then:
-  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, and the View button
+  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, no Due date as the request has none, and the View button
   - no Teams channel gets anything
   - read back: View opens RQ-2301's requester view; the card is the only message in her chat with a button on it
 proof: none
