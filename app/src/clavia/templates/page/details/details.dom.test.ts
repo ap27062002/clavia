@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Area B on screen: Details read only for a Commenter, an archived template and an older version on show;
-// changeable for the owner; Settings › Templates greyed for a non Legal Admin and saving at once for one.
+// changeable for the owner. (Settings › Templates is tested in settings/TemplateEditModeSection.dom.test.ts.)
 // LB-1546: on a template the server read, who may change a detail is its rights and a pick is Change set-detail;
 // the server is faked here. A template only the in-memory store holds shows its details read only.
 import { act, createElement, type ReactNode } from 'react'
@@ -13,7 +13,6 @@ import { setLatency } from '@/clavia/templates/api/_shared'
 import { PageContext, type PageCtx } from '@/clavia/templates/page/context'
 import DetailsTab from '@/clavia/templates/page/details/DetailsTab'
 import ActivityTab from '@/clavia/templates/page/details/ActivityTab'
-import TemplateEditModeSection from '@/clavia/templates/settings/TemplateEditModeSection'
 import { serverMay, type GetAnswer, type PageRights } from '@/clavia/templates/page/pageRead'
 import { can, isReadOnly, isWordMode, mayChangeRole, viewerNow } from '@/clavia/templates/who'
 import { bindTemplateCalls } from '@/data/templateCall'
@@ -247,35 +246,5 @@ describe('Activity of a template the server read (LB-1569)', () => {
     await settle()
     expect(sent.filter((p) => p.op === 'activity')).toHaveLength(2)
     expect(host.querySelectorAll('.tpl-act-i')).toHaveLength(2)
-  })
-})
-
-describe('Settings › Templates (LB-1450, LB-1451)', () => {
-  const radios = () => [...host.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
-  it('legal-intake-settings.set-template-edit-mode.x.a-lawyer-sees-it-greyed', async () => {
-    s().signInAs('u-grace')
-    await render(createElement(TemplateEditModeSection))
-    expect(radios().map((r) => [r.textContent, r.disabled, r.getAttribute('aria-checked')])).toEqual([
-      ['Edit in Word', true, 'false'],
-      ['Edit in Clavia', true, 'true'],
-    ])
-  })
-  it('legal-intake-settings.set-template-edit-mode.x.ana-picks-word: saved at once', async () => {
-    await render(createElement(TemplateEditModeSection))
-    await act(async () => radios()[0]!.click())
-    await act(async () => {})
-    expect(s().settings.templateEditMode).toBe('word')
-    expect(radios()[0]!.getAttribute('aria-checked')).toBe('true')
-  })
-  it('legal-intake-settings.set-template-edit-mode.x.no-sharepoint-no-word-mode', async () => {
-    useTemplateStore.setState((x) => ({ settings: { ...x.settings, sharePointConnected: false } }))
-    await render(createElement(TemplateEditModeSection))
-    expect(radios()[0]!.disabled).toBe(true)
-    expect(host.textContent).toContain('Connect SharePoint first')
-  })
-  it('legal-intake-settings.set-template-edit-mode.x.nobody-set-it: Edit in Clavia shows picked', async () => {
-    useTemplateStore.setState((x) => ({ settings: { ...x.settings, templateEditMode: '' } }))
-    await render(createElement(TemplateEditModeSection))
-    expect(radios()[1]!.getAttribute('aria-checked')).toBe('true')
   })
 })

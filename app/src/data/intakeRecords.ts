@@ -538,6 +538,10 @@ export interface LegalIntakeSettingsRow {
   detailsByType?: { type?: string; fields?: string[] }[]
   channels?: Record<string, unknown>
   company?: unknown
+  /** where every template is edited, `word` or `clavia`; empty until a Legal Admin picks one
+   *  (legal-intake-settings.f.template-edit-mode). Read strictly by `storedEditMode`
+   *  (clavia/templates/settings/editModeView.ts). */
+  templateEditMode?: unknown
   /** the workspace's signing defaults (legal-request.f.envelopes names the provider): the
    *  service, the order, and one level per side, `who` naming people or `@contact` */
   signing?: LegalSigningSettings

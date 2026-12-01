@@ -13,10 +13,10 @@
 // (dec.2026-11-29.a-half-done-publish-is-undone) and words every refusal; the screen shows those words. After each
 // write every Templates read is read again. Who may is the server's rights, through pageRead.ts's serverMay.
 //
-// Not built on the server (the guide's "not built" row): the edit-mode setting stays on the stand-in.
-import { useTemplateStore } from '@/clavia/data/templateStore'
-import { CONTRACT_TYPES, detailsOf, type Template, type TemplateDetails, type TemplateEditMode, type TemplateVersion } from '@/clavia/data/templates'
-import { TemplateError, allow, latency, store } from '@/clavia/templates/api/_shared'
+// The edit-mode setting (LB-1450, LB-1545) is saved by Legal Intake | Save Settings from Settings › Templates; the
+// store follows the server's say through api/editSettings.ts.
+import { CONTRACT_TYPES, detailsOf, type Template, type TemplateDetails, type TemplateVersion } from '@/clavia/data/templates'
+import { TemplateError, store } from '@/clavia/templates/api/_shared'
 import { JURISDICTIONS, LANGUAGES } from '@/clavia/templates/page/details/lists'
 import { blockOf, type GetAnswer, type ServerBlock, type ServerTemplate } from '@/clavia/templates/page/pageRead'
 import type { LegalTemplateChangeInput, LegalTemplateManageInput, LegalTemplateReadInput } from '@/data/automationTypes'
@@ -239,19 +239,4 @@ export async function readVersions(templateId: string, seeDraft: boolean, option
 export async function openVersion(templateId: string, n: number, t: Template): Promise<TemplateVersion> {
   const data = await read<ServerVersion>({ op: 'version', templateId, n })
   return versionOf({ ...data, n: data?.n ?? n }, detailsOf(t))
-}
-
-/* ------------------------------------------------------------------ not built on the server: the stand-in */
-
-/**
- * legal-intake-settings.set-template-edit-mode: Settings › Templates, by a Legal Admin, one value for every
- * template. Word needs the company's SharePoint connection; picking the mode already set saves nothing.
- * The server does not keep this yet (the guide: phase 4), so it stays on the stand-in.
- */
-export async function setTemplateEditMode(mode: Exclude<TemplateEditMode, ''>): Promise<void> {
-  allow('set-template-edit-mode')
-  const s = store().settings
-  if (mode === 'word' && !s.sharePointConnected) throw new TemplateError('not-connected', 'Connect SharePoint first', 'legal-intake-settings.set-template-edit-mode.r.word-mode-needs-sharepoint')
-  if ((s.templateEditMode || 'clavia') !== mode) useTemplateStore.setState((x) => ({ settings: { ...x.settings, templateEditMode: mode } }))
-  await latency()
 }

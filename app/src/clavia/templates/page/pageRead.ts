@@ -10,6 +10,7 @@ import { useTemplateStore, type TemplateStore } from '@/clavia/data/templateStor
 import type { ContractType, PlaceholderStyle, Template, TemplateBlock, TemplateField, TemplateStatus } from '@/clavia/data/templates'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
 import { rememberServerTemplate } from '@/clavia/templates/api/editorDoc'
+import { adoptEditSettings, type ServerEditSettings } from '@/clavia/templates/api/editSettings'
 import type { TemplateAction } from '@/clavia/templates/who'
 import { LEGAL_TEMPLATE_READ } from '@/data/callables'
 import { TEMPLATE_READS, callTemplate, templateRetry } from '@/data/templateCall'
@@ -67,6 +68,8 @@ export interface GetAnswer {
   template?: ServerTemplate
   rights?: PageRights
   mode?: string
+  /** the company's edit-mode setting and its SharePoint connection (LB-1545), which the store follows */
+  settings?: ServerEditSettings
   hasUnpublishedChanges?: boolean
   waitingSuggestions?: number
   legacy?: boolean
@@ -251,6 +254,9 @@ export function useTemplatePage(asked: string | undefined): PageRead {
     else s.add(next)
     // the editor reads and writes the draft's doc (LB-1550); a published-only viewer has none to read
     rememberServerTemplate(next.id, { key: data.template?.key, artifactId: data.template?.artifactId, seeDraft: !!data.rights?.seeDraft && !hasWording(data) })
+    // the mode as the server keeps it: a switch in Settings › Templates reaches an open page on its next read
+    // (legal-intake-settings.set-template-edit-mode.r.someone-is-editing-when-it-is-switched)
+    adoptEditSettings(data.settings)
   }, [data, asked, refused])
   useEffect(() => {
     if (!refused || !asked) return

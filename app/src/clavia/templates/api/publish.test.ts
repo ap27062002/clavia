@@ -2,7 +2,7 @@
 // (LB-1546): what the screen reads off Read get, what each call sends, and how a refusal reaches the screen. The
 // server is faked here and only here, with the wiring guide's reply shapes. Which version Publish makes, the name
 // check, a half-done publish put back and who may are the server's rules now, proved by its own test rows.
-// The edit-mode setting is not built on the server, so it is still tested on the stand-in (the end of this file).
+// The edit-mode setting lives on the server; the end of this file proves the store follows what it answers (adoptEditSettings).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { isTemplateError, setLatency } from '@/clavia/templates/api/_shared'
@@ -15,10 +15,10 @@ import {
   readVersions,
   restoreAVersion,
   setDetail,
-  setTemplateEditMode,
   versionDetail,
   waitingLine,
 } from '@/clavia/templates/api/publish'
+import { adoptEditSettings } from '@/clavia/templates/api/editSettings'
 import { queued } from '@/clavia/templates/api/editorDoc'
 import { serverMay, type GetAnswer } from '@/clavia/templates/page/pageRead'
 import { can, isWordMode, viewerNow } from '@/clavia/templates/who'
@@ -281,50 +281,52 @@ describe('the Versions menu: Read versions and Read version', () => {
   })
 })
 
-describe('Settings › Templates edit mode (LB-1450, LB-1451) — not built on the server, still the stand-in', () => {
+describe('Settings › Templates edit mode (LB-1450, LB-1451, LB-1545): the store follows the server', () => {
   const tpl = (id: string) => s().templates.find((t) => t.id === id)!
-  it('proof.settings-a-legal-admin-picks-word-and-every-template-follows', async () => {
-    await setTemplateEditMode('word')
+  it('proof.settings-a-legal-admin-picks-word-and-every-template-follows: the mode the server says reaches every template', () => {
+    adoptEditSettings({ templateEditMode: 'word', sharePointConnected: true })
     expect(s().settings.templateEditMode).toBe('word')
     expect(isWordMode(s().settings)).toBe(true)
     expect(can('update', tpl('reseller'), viewerNow())).toBe(false)
   })
 
-  it('proof.settings-only-a-legal-admin-sets-the-mode', async () => {
-    s().signInAs('u-grace')
-    await expect(setTemplateEditMode('word')).rejects.toMatchObject({ code: 'not-allowed' })
-    expect(s().settings.templateEditMode).toBe('clavia')
-  })
-
   it('proof.settings-with-no-mode-set-templates-are-edited-in-clavia', () => {
-    useTemplateStore.setState((x) => ({ settings: { ...x.settings, templateEditMode: '' } }))
+    adoptEditSettings({ templateEditMode: '' })
+    expect(s().settings.templateEditMode).toBe('')
     expect(isWordMode(s().settings)).toBe(false)
     expect(can('update', tpl('reseller'), viewerNow())).toBe(true)
   })
 
-  it('proof.settings-word-mode-needs-sharepoint: refused while not connected; a drop keeps Word mode (r.word-mode-needs-sharepoint)', async () => {
-    useTemplateStore.setState((x) => ({ settings: { ...x.settings, sharePointConnected: false } }))
-    await expect(setTemplateEditMode('word')).rejects.toMatchObject({ code: 'not-connected', message: 'Connect SharePoint first' })
-    expect(s().settings.templateEditMode).toBe('clavia')
-    useTemplateStore.setState((x) => ({ settings: { ...x.settings, templateEditMode: 'word' } }))
+  it('proof.settings-word-mode-needs-sharepoint: a drop keeps Word mode (r.word-mode-needs-sharepoint); the refusal itself is the server’s', () => {
+    adoptEditSettings({ templateEditMode: 'word', sharePointConnected: false })
     // the mode follows the setting while the connection is down: the content stays read only in Clavia
     expect(isWordMode(s().settings)).toBe(true)
-    useTemplateStore.setState((x) => ({ settings: { ...x.settings, sharePointConnected: true } }))
+    adoptEditSettings({ sharePointConnected: true })
     expect(isWordMode(s().settings)).toBe(true)
   })
 
-  it('proof.settings-switching-while-someone-is-in-word-or-typing-in-clavia: what was saved stays; the Word session goes on', async () => {
-    useTemplateStore.setState((x) => ({ settings: { ...x.settings, templateEditMode: 'word' } }))
+  it('proof.settings-switching-while-someone-is-in-word-or-typing-in-clavia: what was saved stays; the Word session goes on', () => {
+    adoptEditSettings({ templateEditMode: 'word' })
     s().update('mutual-nda', { editorFile: { provider: 'sharepoint', fileId: 'f', openedBy: ['u-roger'], live: true } })
     const blocks = tpl('mutual-nda').blocks
-    await setTemplateEditMode('clavia')
+    adoptEditSettings({ templateEditMode: 'clavia' })
     expect(tpl('mutual-nda').editorFile?.openedBy).toEqual(['u-roger'])
     expect(tpl('mutual-nda').blocks).toEqual(blocks)
   })
 
-  it('picking the mode already set saves nothing', async () => {
+  it('the SharePoint connection the server reports is kept; a value it did not send, or an unknown mode, changes nothing', () => {
+    adoptEditSettings({ sharePointConnected: false })
+    expect(s().settings).toMatchObject({ templateEditMode: 'clavia', sharePointConnected: false })
     const before = s().settings
-    await setTemplateEditMode('clavia')
+    adoptEditSettings({ templateEditMode: 'Word', sharePointConnected: 'yes' })
+    adoptEditSettings({})
+    adoptEditSettings(undefined)
+    expect(s().settings).toBe(before)
+  })
+
+  it('the mode already held leaves the store as it was', () => {
+    const before = s().settings
+    adoptEditSettings({ templateEditMode: 'clavia', sharePointConnected: true })
     expect(s().settings).toBe(before)
   })
 })
