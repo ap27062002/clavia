@@ -16,7 +16,7 @@ describe('Save as prompt on the bar', () => {
     expect(show({ text: 'a'.repeat(20) })).toBe(true)
     expect(show({ text: `   ${'a'.repeat(19)}    ` })).toBe(false)
   })
-  it('never shows on the docked bar, to someone off the legal side, or for words already a prompt', () => {
+  it('never shows on the docked bar, to someone the library refused, or for words already a prompt', () => {
     expect(show({ docked: true })).toBe(false)
     expect(show({ allowed: false })).toBe(false)
     expect(show({ known: true })).toBe(false)

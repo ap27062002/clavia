@@ -75,6 +75,9 @@ import { tagMenu, tagMentions, useTagSources, type TagItem } from '@/clavia/chat
 import { useTagWait } from '@/clavia/chat/tagWait'
 import { useRepositoryToChat } from '@/clavia/chat/useRepositoryToChat'
 import PromptLibrary from '@/clavia/chat/prompts/PromptLibrary'
+import ModelPicker from '@/clavia/chat/ModelPicker'
+import { useChatModelPick } from '@/data/chatModels'
+import { modelIdForSend } from '@/data/modelPick'
 import { useSaveOffer } from '@/clavia/chat/prompts/SaveOffer'
 import { usePromptFill } from '@/clavia/chat/prompts/usePromptFill'
 import { composerEventsFor, setPromptEventSink } from '@/data/prompts'
@@ -222,8 +225,11 @@ const SRC_LABEL = { web: 'Web search', deep: 'Deep research' } as const
 
 type Cascade = 'skills' | 'agents' | 'projects'
 
-/** A rewrite cross-fades in over this long (r.improve-prompt-is-never-dead-and-says-why). */
-const IMPROVE_LAND_MS = 600
+/** A rewrite cross-fades in (r.improve-prompt-is-never-dead-and-says-why), timed as the prototype's
+ *  runImprove (prototype/chat-input-v1): the old words fade out over 240ms, then the new ones fade in
+ *  under a one-off sweep, which is cleared 1300ms after they land. */
+const IMPROVE_OUT_MS = 240
+const IMPROVE_LAND_MS = 1300
 /** px: the least height an @ or / menu pinned near the window's foot keeps, its search line, a few rows and View all */
 const TOK_MENU_MIN = 180
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -234,6 +240,9 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * (dec.2026-11-29.new-chat-box-holds-one-line, LB-1642); a host that wants it taller says how many rows.
  */
 const richFloor = (lines: number) => 26 * lines + 4
+/** px: New Chat's empty home box floor, the prototype's two lines (#ta.cetx min-height 52px), so the
+ *  empty box measures the prototype's 113px (Harshal Kotti 2026-12-01; supersedes the one-line floor) */
+const HOME_FLOOR = 52
 
 /** The caret's place inside a textarea, read off a copy of it (the @ menu opens there). */
 function caretPoint(el: HTMLTextAreaElement, at: number): { top: number; left: number; line: number } {
@@ -264,6 +273,7 @@ export default function Composer({
   copilot,
   caseId,
   surface,
+  modelPicker = false,
 }: {
   mini?: boolean
   /** No longer read: the bar has no model picker (dec.2026-11-28.the-new-composer-replaces-the-old-one). */
@@ -288,6 +298,9 @@ export default function Composer({
   /** where this box is drawn, sent with Improve Prompt and the metrics; a box with none (the
    *  Projects ask box) sends no metrics, and Improve Prompt counts it a new chat */
   surface?: ImproveSurface
+  /** New Chat: the model picker at the right of the row under the box (LB-1562); its pick goes with
+   *  each send as `modelId`, Auto sends none */
+  modelPicker?: boolean
 }) {
   // what the box holds: words, and where an agent answers the pills inside them (input/richDoc.ts).
   // The doc is the one truth, so a pill is the item that was put there, wherever its words go; the
@@ -315,7 +328,10 @@ export default function Composer({
   const [sourcesOpen, setSourcesOpen] = useState(false)
   // Improve Prompt (chat-thread.improve-an-ask): working, then landed; what the person wrote, for Cmd+Z
   const [improving, setImproving] = useState(false)
-  const [landed, setLanded] = useState(false)
+  // the cross-fade: 'out' while the old words fade, 'in' while the rewrite fades in under its sweep
+  const [landed, setLanded] = useState<'' | 'out' | 'in'>('')
+  const landTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(landTimer.current), [])
   const [shake, setShake] = useState(0)
   const [landings, setLandings] = useState(0)
   const improvedText = useRef<string | null>(null)
@@ -356,6 +372,10 @@ export default function Composer({
   // message may be offered as a prompt under it
   const fillPrompt = usePromptFill(box, replaceText)
   const saveOffer = useSaveOffer()
+  // the model picker (LB-1562): Auto unless the person picked a model the tenant still enables; the
+  // pick is remembered per person in this browser (data/modelPick.ts) and goes with each send as
+  // `modelId`. No models, or a failed read, draws no picker and sends none
+  const models = useChatModelPick(modelPicker)
 
   // the enterprise chat's + menu, when an agent answers here
   const cp = !!copilot
@@ -684,6 +704,9 @@ export default function Composer({
           // the tagged playbooks, templates and artifacts by type and id, for the agent to read; the
           // words below still name them (chat-thread.tag-in-an-ask)
           ...(tagMentions(tagged).length ? { mentions: tagMentions(tagged) } : {}),
+          // the picked model, from this message on; Auto sends none, so the agent's own default answers
+          // the picked model, or null for Auto; with no picker the key is left out and nothing changes
+          ...(models.show ? { modelId: modelIdForSend(models.pick) ?? null } : {}),
         }
       : undefined
     const words = [...skillChips.map((p) => p.label), t].filter(Boolean).join(' ')
@@ -751,13 +774,23 @@ export default function Composer({
       verdict = null
     }
     if (run !== improveRun.current) return
-    setImproving(false)
     // the box changed while it ran (a prompt used, words heard): the answer is for words no longer there
+    if (textNow.current !== before || verdict?.kind !== 'rewrite') setImproving(false)
     if (textNow.current !== before) return
     if (!verdict) return say(IMPROVE_FAILED, 'failed')
     if (verdict.kind === 'already') return say(IMPROVE_ALREADY, 'already_clear')
     if (verdict.kind === 'same') return say(null, 'no_change')
     if (verdict.kind === 'cannot') return say(IMPROVE_CANNOT, 'cannot')
+    // the prototype's cross-fade: the old words fade out still sweeping and read-only, then the
+    // rewrite fades in under one sweep; with reduced motion it simply lands
+    const motion = !reducedMotion()
+    clearTimeout(landTimer.current)
+    if (motion) {
+      setLanded('out')
+      await new Promise((r) => setTimeout(r, IMPROVE_OUT_MS))
+      if (run !== improveRun.current) return
+    }
+    setImproving(false)
     // the rewrite lands as it came back: the person's pills come back as pills, and a token the
     // model made up reads as words (input/improveWire.ts)
     const landedDoc = cp ? fromImproveText(verdict.text, mentionsOf(beforeDoc)).doc : fromPlain(verdict.text)
@@ -766,13 +799,19 @@ export default function Composer({
     setDoc(landedDoc)
     tagWait.clear()
     track('improve', { surface, outcome: 'rewritten' })
-    // the result lands with the cursor back at the start; with reduced motion it simply lands
-    if (!reducedMotion()) {
-      setLanded(true)
-      setTimeout(() => setLanded(false), IMPROVE_LAND_MS)
+    // the result lands with the cursor back at the start
+    if (motion) {
+      setLanded('in')
+      landTimer.current = setTimeout(() => setLanded(''), IMPROVE_LAND_MS)
     }
     setLandings((n) => n + 1)
   }
+  // the box's classes for it: a sweep across the words while it works (none with reduced motion),
+  // then the fade out and the fade in (composer-plus.css)
+  const improveFx = [
+    improving && !reducedMotion() ? 'is-improving' : '',
+    landed === 'out' ? 'is-leaving' : landed === 'in' ? 'is-landed' : '',
+  ]
   // the rewrite has landed: the reading starts at its first word, once React has put it in the box
   useLayoutEffect(() => {
     const b = box.current
@@ -1172,6 +1211,7 @@ export default function Composer({
   }, [])
 
   return (
+    <>
     <div className={`ask${mini ? ' ask-mini' : ''}${cp && !mini ? ' ci' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       {/* where an agent answers, the prototype's one row of chips, tools, skills and files in the
           order added, so the last one is what Backspace takes off (input/ContextChips.tsx); tags are
@@ -1235,11 +1275,11 @@ export default function Composer({
           ref={richRef}
           value={doc}
           ariaLabel={ariaLabel}
-          className={[drafted ? 'dict-drafting' : '', landed ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
+          className={[drafted ? 'dict-drafting' : '', ...improveFx].filter(Boolean).join(' ') || undefined}
           placeholder={dictation.listening ? 'Listening...' : (hinted?.hint ?? placeholder)}
           readOnly={improving}
           busy={improving}
-          minHeight={mini ? 26 : richFloor(rows ?? 1)}
+          minHeight={mini ? 26 : rows ? richFloor(rows) : HOME_FLOOR}
           onChange={(d) => {
             const v = plainText(d)
             onBoxText(v, rich.current?.caret() ?? v.length, d)
@@ -1253,7 +1293,7 @@ export default function Composer({
         ref={textareaRef}
         rows={rows ?? 1}
         aria-label={ariaLabel}
-        className={[drafted ? 'dict-drafting' : '', landed ? 'is-landed' : ''].filter(Boolean).join(' ') || undefined}
+        className={[drafted ? 'dict-drafting' : '', ...improveFx].filter(Boolean).join(' ') || undefined}
         placeholder={dictation.listening ? 'Listening...' : (hinted?.hint ?? placeholder)}
         value={text}
         readOnly={improving}
@@ -1499,7 +1539,8 @@ export default function Composer({
         </button>
         {/* the prototype's Save as prompt, after Improve Prompt (prototype/chat-input-v1) */}
         {cp && <SaveAsPrompt text={text} docked={mini} disabled={improving} />}
-        <PromptLibrary docked={mini} onUse={takePrompt} />
+        {/* outside New Chat, Prompts keeps its place: under the box, or on the docked line */}
+        {!modelPicker && <PromptLibrary docked={mini} onUse={takePrompt} />}
         {/* tools sit in the chip row above the text (ContextChips); the span keeps Send at the right */}
         <span className="srcchips" />
         {generating && onStop ? (
@@ -1647,7 +1688,13 @@ export default function Composer({
         )}
       </div>
       {saveOffer.node}
-      {improving && <div className="ask-progress" role="progressbar" aria-label="Improving the prompt" />}
+      {/* the prototype's ink: always drawn so it fades in and out; the line and its glow sweep while it runs */}
+      <span
+        className={`ask-ink${improving && !reducedMotion() ? ' on' : ''}`}
+        {...(improving ? { role: 'progressbar', 'aria-label': 'Improving the prompt' } : { 'aria-hidden': true })}
+      >
+        <i />
+      </span>
       {fetchingRepo > 0 && <div className="ask-progress" role="progressbar" aria-label={`Adding ${fetchingRepo} from the Repository`} />}
       {sourcesOpen && (
         <SourcePicker
@@ -1667,5 +1714,15 @@ export default function Composer({
         />
       )}
     </div>
+    {/* New Chat's row under the box, as the prototype's .cmpu: "Prompts ⌄" at the left, the model at
+        the right (LB-1562). It keeps its height while either is loading, so nothing jumps */}
+    {modelPicker && (
+    <div className={`ask-under${mini ? ' is-docked' : ''}`}>
+      <PromptLibrary docked={mini} inRow onUse={takePrompt} />
+      <span className="ask-under-sp" />
+      {models.show && <ModelPicker models={models.models} pick={models.pick} onPick={models.setPick} />}
+    </div>
+    )}
+    </>
   )
 }

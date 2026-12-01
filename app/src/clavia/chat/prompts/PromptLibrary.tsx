@@ -1,5 +1,5 @@
-// The prompt library (chat-thread.use-the-prompt-library, LB-1438): "Prompts" under the box, or on
-// the docked line beside Add, Tag and Improve Prompt once a conversation has started. It opens a
+// The prompt library (chat-thread.use-the-prompt-library, LB-1438): "Prompts ⌄" at the left of the
+// row under the box, the opening's and the docked box's alike, opposite the model picker (LB-1562). It opens a
 // list with its search focused; pinned prompts sit above a divider and the rest below it, one line
 // each with a document icon. Hovering a row shows edit, delete and pin; clicking the row uses it.
 // The footer's plain "New prompt" opens the create window.
@@ -24,10 +24,13 @@ const SEARCH_WAIT_MS = 250
 
 export default function PromptLibrary({
   docked,
+  inRow = false,
   onUse,
 }: {
-  /** on the docked line under a conversation's box, rather than under a box of its own */
+  /** under a conversation's docked box: the list opens above when there is no room under it */
   docked: boolean
+  /** in New Chat's row under the box, opposite the model picker (LB-1562); elsewhere it keeps its old place */
+  inRow?: boolean
   /** puts the prompt in the box; the box selects its first placeholder */
   /** false: the box cannot take a prompt now (it said why) */
   onUse: (body: string) => void | false
@@ -43,7 +46,7 @@ export default function PromptLibrary({
       <button
         ref={btn}
         type="button"
-        className={`ask-prompts${docked ? ' iconbtn is-docked' : ' is-under'}${open ? ' on' : ''}`}
+        className={`ask-prompts${inRow ? ' is-row' : docked ? ' iconbtn is-docked' : ' is-under'}${open ? ' on' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         title="Prompts"
@@ -121,11 +124,11 @@ function LibraryList({
   useEffect(() => setAct(0), [asked])
   useEffect(() => promptEvent('prompt_library_opened'), [])
 
-  // a refusal that says the person is not on the legal side closes the list and hides Prompts
+  // a refusal from the server closes the list and hides Prompts: the server is the last word
   const refusal = refusalOf(lib.error)
   useEffect(() => {
     if (refusal !== 'NOT_ALLOWED') return
-    toast(failureMessage(lib.error, 'Only the legal team can use the prompt library.'))
+    toast(failureMessage(lib.error, 'The prompt library is not open to you.'))
     markLibraryRefused()
     onClose()
   }, [refusal, lib.error, onClose])

@@ -1,3 +1,6 @@
+diff --git a/node_modules/@unifyapps/app-builder-sdk/.bun-tag-36f425bab2152fbd b/.bun-tag-36f425bab2152fbd
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 diff --git a/dist/BaseMediaViewer-P29v0Dc_.js b/dist/BaseMediaViewer-P29v0Dc_.js
 index 376111ef6066b14427510fe2cb306bab05151e73..5ca84b0d3a53fca2190dd453ff291ce4cb226633 100644
 --- a/dist/BaseMediaViewer-P29v0Dc_.js
@@ -12,7 +15,7 @@ index 376111ef6066b14427510fe2cb306bab05151e73..5ca84b0d3a53fca2190dd453ff291ce4
          ),
          c ? null : /* @__PURE__ */ f(p, { className: "gap-x-sm text-primary text-xs tabular-nums", direction: "row", children: [
 diff --git a/dist/Copilot-CUdSB2kt.js b/dist/Copilot-CUdSB2kt.js
-index ba386e2c2865678b72b4b9ffb76a81415623d7ca..73d26bffac4b488a7af5a6ef4ab6ef16da29c404 100644
+index ba386e2c2865678b72b4b9ffb76a81415623d7ca..08922299ede15ed7b4886ef9bcce51d67663ea12 100644
 --- a/dist/Copilot-CUdSB2kt.js
 +++ b/dist/Copilot-CUdSB2kt.js
 @@ -4609,19 +4609,11 @@ const im = (e) => {
@@ -50,6 +53,32 @@ index ba386e2c2865678b72b4b9ffb76a81415623d7ca..73d26bffac4b488a7af5a6ef4ab6ef16
      const i = s.at(-1);
      i?.type === Ge.Response && i.messages[0]?.messageType === et.Bot ? i.intermediateThoughts = n : s.push({
        type: Ge.Thought,
+@@ -19231,6 +19224,9 @@ function CL(e) {
+     return ep({ enabledTopicIds: s?.enabledTopicIds });
+   });
+ }
++// the model the host's last send named (Legal Brain patch, LB-1562): a string picks that model,
++// null is Auto (no model), undefined leaves the input block's own model in charge
++let lbNextModelId;
+ const TL = (e, t) => {
+   const { getGlobalStateStoreState: s } = sn(), n = s().blocks, o = n[e ?? ""], a = n[t ?? ""], i = o?.modelId, c = o?.webSearchEnabled, l = o?.deepResearchEnabled, d = o?.documentVisionEnabled, p = o?.enableKnowledge, u = o?.createImageEnabled, g = o?.knowledgeAppSources, h = o?.companyKnowledgeAppSources, m = o?.skillIds, f = a?.clientTools, y = a?.clientName;
+   return L(
+@@ -19398,6 +19394,7 @@ const TL = (e, t) => {
+         // the backend then files the user's message under the routine's own participant, not a second one
+         ...a ? { routineId: a } : void 0,
+         ...as,
++        ...lbNextModelId !== void 0 ? { modelId: lbNextModelId ?? void 0 } : void 0,
+         ...Fs()
+       }),
+       getSendTimeRuntimeContext: fs,
+@@ -21774,6 +21771,7 @@ function zP({
+     copilotInputBlockId: kt,
+     updateBlockState: t
+   }), Ps = R((le) => {
++    "modelId" in (le ?? {}) && (lbNextModelId = le.modelId ?? null);
+     if (o.editingMessage?.id && le.message && E.current?.regenerateResponse) {
+       E.current.regenerateResponse({
+         newMessage: le.message,
 diff --git a/dist/Copilot-DpWzV2Bl.js b/dist/Copilot-DpWzV2Bl.js
 index 97adad5b73a116b09455f31369f3b4cd036b487e..840e865425b1e9082f6b566bc1eb78867313bd45 100644
 --- a/dist/Copilot-DpWzV2Bl.js

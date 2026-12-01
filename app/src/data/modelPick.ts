@@ -1,0 +1,56 @@
+// New Chat's model picker (LB-1562, Harshal Kotti 2026-12-01): which model a message goes with.
+// Auto is the default and sends no model, so the agent's own default answers. A picked model is
+// remembered per person in this browser; one the tenant no longer enables falls back to Auto
+// without a word. This file is the picker's pure part: the key, the stored pick and its fallback.
+
+/** The pick that sends no model: the agent's own default. */
+export const AUTO = 'auto'
+
+/** Auto's row, the prototype's words. */
+export const AUTO_TEXT = { name: 'Auto', description: 'Picks the right one for each request' } as const
+
+/** The browser key a person's pick is kept under; one per signed-in user. */
+export function modelPickKey(userId: string): string {
+  return `lb.chat.model.${userId}`
+}
+
+/** The pick to show: the stored model when the tenant still enables it, else Auto. */
+export function resolveModelPick(stored: string | null | undefined, enabledIds: readonly string[]): string {
+  return stored && stored !== AUTO && enabledIds.includes(stored) ? stored : AUTO
+}
+
+/** What a send carries for a pick: nothing for Auto, the model id otherwise. */
+export function modelIdForSend(pick: string): string | undefined {
+  return pick && pick !== AUTO ? pick : undefined
+}
+
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+
+const browserStore = (): Store | null => {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage
+  } catch {
+    return null
+  }
+}
+
+/** The person's remembered pick, or null; a store that throws remembers nothing. */
+export function readModelPick(userId: string | undefined, store: Store | null = browserStore()): string | null {
+  if (!userId || !store) return null
+  try {
+    return store.getItem(modelPickKey(userId))
+  } catch {
+    return null
+  }
+}
+
+/** Remembers the pick; Auto clears it. A store that throws keeps nothing, silently. */
+export function writeModelPick(userId: string | undefined, pick: string, store: Store | null = browserStore()): void {
+  if (!userId || !store) return
+  try {
+    if (pick === AUTO) store.removeItem(modelPickKey(userId))
+    else store.setItem(modelPickKey(userId), pick)
+  } catch {
+    /* private window or blocked storage: the pick lasts for this page only */
+  }
+}

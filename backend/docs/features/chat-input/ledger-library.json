@@ -30,8 +30,8 @@
   "kind": "automation",
   "name": "LB | Prompt List",
   "id": "6b0d2c6d9e14ed1e16e3c16c",
-  "version": 1,
-  "deployedVersion": 1,
+  "version": 2,
+  "deployedVersion": 2,
   "linkedToSolution": true,
   "tests": [
    {
@@ -373,6 +373,100 @@
      "reason": "NOT_ALLOWED",
      "message": "Only the legal team can use the prompt library."
     }
+   },
+   {
+    "case": "non-legal QA Requester 531508 -> success [2026-12-01, LB-1562 gate = signed in] [harness v22, List code, caller = testUid]",
+    "runId": "6b0e712458578976f9f112c5",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [],
+     "total": 0
+    }
+   },
+   {
+    "case": "legal QA Lawyer Junior 531506 -> success [2026-12-01, LB-1562 gate = signed in] [harness v22, List code, caller = testUid]",
+    "runId": "6b0e712e3f3b26613f201556",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [],
+     "total": 0
+    }
+   },
+   {
+    "case": "not signed in (blank caller) -> NOT_ALLOWED Sign in [2026-12-01, LB-1562 gate = signed in] [harness v22, List code]",
+    "runId": "6b0e71333f3b26613f2015d2",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Sign in to use the prompt library."
+    }
+   },
+   {
+    "case": "non-legal 531508 sees own ME prompt + Restricted prompt a legal user shared to them [2026-12-01, LB-1562 gate = signed in] [harness v24]",
+    "runId": "6b0e718a58578976f9f139a0",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0e715d5c32396c744a76e0",
+       "name": "QA test only - LB-1562 non-legal user",
+       "body": "QA test only - LB-1562: summarise the termination clause.",
+       "kind": "own",
+       "scope": "ME",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796108637608,
+       "people": []
+      },
+      {
+       "id": "e_6b0e71795c32396c744a8383",
+       "name": "QA test only - LB-1562 restricted to a non-legal user",
+       "body": "QA test only - LB-1562: restricted share check.",
+       "kind": "own",
+       "scope": "RESTRICTED",
+       "isOwner": false,
+       "canEdit": false,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796108665702
+      }
+     ],
+     "total": 2
+    }
+   },
+   {
+    "case": "saved v2, caller 19752 (signed in, no app role) -> success [2026-12-01, LB-1562 gate = signed in]",
+    "runId": "6b0e711258578976f9f10993",
+    "workflowId": "6b0d2c6d9e14ed1e16e3c16c",
+    "result": {
+     "success": true,
+     "pinned": [],
+     "rest": [
+      {
+       "id": "e_6b0e710d0177dd2980080033",
+       "name": "QA test only - LB-1562 tool user (no app role)",
+       "body": "QA test only - LB-1562: check the governing law clause.",
+       "kind": "own",
+       "scope": "ME",
+       "isOwner": true,
+       "canEdit": true,
+       "canDelete": true,
+       "pinned": false,
+       "updatedAt": 1796108557324,
+       "people": []
+      }
+     ],
+     "total": 1
+    }
    }
   ]
  },
@@ -380,8 +474,8 @@
   "kind": "automation",
   "name": "LB | Prompt Save",
   "id": "6b0d2cc59e14ed1e16e3d88b",
-  "version": 1,
-  "deployedVersion": 1,
+  "version": 2,
+  "deployedVersion": 2,
   "linkedToSolution": true,
   "tests": [
    {
@@ -595,6 +689,102 @@
      "reason": "NOT_ALLOWED",
      "message": "Only the legal team can use the prompt library."
     }
+   },
+   {
+    "case": "non-legal QA Requester 531508 creates ME prompt -> success [2026-12-01, LB-1562 gate = signed in] [harness v23, Save code, caller = testUid]",
+    "runId": "6b0e715d3f3b26613f201b5b",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0e715d5c32396c744a76e0",
+      "name": "QA test only - LB-1562 non-legal user",
+      "body": "QA test only - LB-1562: summarise the termination clause.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796108637608
+     }
+    }
+   },
+   {
+    "case": "legal QA Lawyer Junior 531506 creates ME prompt -> success [2026-12-01, LB-1562 gate = signed in] [harness v23, Save code, caller = testUid]",
+    "runId": "6b0e71633f3b26613f201bda",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0e71635c32396c744a77f7",
+      "name": "QA test only - LB-1562 legal user",
+      "body": "QA test only - LB-1562: check the liability cap.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796108643881
+     }
+    }
+   },
+   {
+    "case": "legal 531506 creates RESTRICTED prompt for non-legal 531508 -> success [2026-12-01, LB-1562 gate = signed in] [harness v23]",
+    "runId": "6b0e71793f3b26613f201dd7",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0e71795c32396c744a8383",
+      "name": "QA test only - LB-1562 restricted to a non-legal user",
+      "body": "QA test only - LB-1562: restricted share check.",
+      "kind": "own",
+      "scope": "RESTRICTED",
+      "people": [
+       "531508"
+      ],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796108665702
+     }
+    }
+   },
+   {
+    "case": "not signed in (blank caller) -> NOT_ALLOWED Sign in [2026-12-01, LB-1562 gate = signed in] [harness v23, Save code]",
+    "runId": "6b0e71693f3b26613f201c58",
+    "workflowId": "6b0d2cd09077941300db9784",
+    "result": {
+     "success": false,
+     "reason": "NOT_ALLOWED",
+     "message": "Sign in to use the prompt library."
+    }
+   },
+   {
+    "case": "saved v2, caller 19752 (signed in, no app role) -> success [2026-12-01, LB-1562 gate = signed in]",
+    "runId": "6b0e710c58578976f9f105b3",
+    "workflowId": "6b0d2cc59e14ed1e16e3d88b",
+    "result": {
+     "success": true,
+     "prompt": {
+      "id": "e_6b0e710d0177dd2980080033",
+      "name": "QA test only - LB-1562 tool user (no app role)",
+      "body": "QA test only - LB-1562: check the governing law clause.",
+      "kind": "own",
+      "scope": "ME",
+      "people": [],
+      "isOwner": true,
+      "canEdit": true,
+      "canDelete": true,
+      "pinned": false,
+      "updatedAt": 1796108557324
+     }
+    }
    }
   ]
  },
@@ -602,8 +792,8 @@
   "kind": "automation",
   "name": "LB | Prompt Share",
   "id": "6b0d2cc79077941300db70f7",
-  "version": 1,
-  "deployedVersion": 1,
+  "version": 2,
+  "deployedVersion": 2,
   "linkedToSolution": true,
   "tests": [
    {
@@ -727,8 +917,8 @@
   "kind": "automation",
   "name": "LB | Prompt Delete",
   "id": "6b0d2cc89e14ed1e16e3d925",
-  "version": 1,
-  "deployedVersion": 1,
+  "version": 2,
+  "deployedVersion": 2,
   "linkedToSolution": true,
   "tests": [
    {
@@ -804,8 +994,8 @@
   "kind": "automation",
   "name": "LB | Prompt Pin",
   "id": "6b0d2cc99e14ed1e16e3d94d",
-  "version": 1,
-  "deployedVersion": 1,
+  "version": 2,
+  "deployedVersion": 2,
   "linkedToSolution": true,
   "tests": [
    {
@@ -868,8 +1058,8 @@
   "kind": "automation",
   "name": "LB | Prompt Offer",
   "id": "6b0d2cca9e14ed1e16e3d9a3",
-  "version": 1,
-  "deployedVersion": 1,
+  "version": 2,
+  "deployedVersion": 2,
   "linkedToSolution": true,
   "tests": [
    {

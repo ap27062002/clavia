@@ -191,6 +191,8 @@ export default function CopilotDock({
         ariaLabel={opening ? 'Ask anything' : 'Write a message'}
         placeholder={dockPlaceholder({ home, opening, placeholder })}
         copilot={{ agentId: CLAVIA_AGENT_ID }}
+        // New Chat's box, the home's and the docked one's, carries the model picker (LB-1562)
+        modelPicker={home}
         // the saved chat's people head the @ menu (chat-thread.tag-in-an-ask)
         caseId={chatId && chatId !== 'new' ? chatId : undefined}
         surface={chatId && chatId !== 'new' ? 'thread' : 'new_chat'}
@@ -218,6 +220,9 @@ export default function CopilotDock({
             // the tagged resources by type and id: the block hands referenceMentions on as the send's
             // `mentions`, for the agent's read_mentioned_item (chat-thread.tag-in-an-ask)
             ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
+            // the model the picker chose (LB-1562), null for Auto; the SDK patch makes the send's
+            // context use it over its hidden composer's model (patches/@unifyapps%2Fapp-builder-sdk)
+            ...(extra && 'modelId' in extra ? { modelId: extra.modelId ?? null } : {}),
           } as Parameters<typeof sendMessage>[0])
         }}
       />

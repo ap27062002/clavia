@@ -11,10 +11,6 @@
 }
 .srcp-in { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 
-/* the window's title, "Add context" (screen.composer.source-window), in the prototype's window
-   heading (.cw-h: 15px, medium, ink) with the close at its right */
-.srcp-h { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px 0 18px; }
-.srcp-ttl { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--cv-text); }
 
 .srcp-find {
   flex: none; display: flex; align-items: center; gap: 10px;
@@ -132,6 +128,9 @@
 .srcp .srcp-tab.on:hover { color: var(--ci-ink); }
 .srcp .srcp-tab.on { background: none; color: var(--ci-ink); font-weight: 400; }
 .srcp .srcp-tab.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.5px; height: 1.5px; border-radius: 2px; background: var(--ci-ink); }
+/* the keyboard ring sits around the label and its count, never across them (the tab has no padding here) */
+.srcp .srcp-tab:focus-visible { outline: none; }
+.srcp .srcp-tab:focus-visible::before { content: ""; position: absolute; inset: 6px -6px; border-radius: 6px; box-shadow: 0 0 0 2px rgba(24, 24, 24, .32); }
 .srcp .srcp-n { margin: 0; font-style: normal; font-size: 12px; line-height: 21px; font-weight: 400; color: var(--ci-ink-ph); }
 
 .srcp .srcp-list { padding: 6px 12px 12px; scrollbar-width: auto; }

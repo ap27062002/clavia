@@ -1,8 +1,9 @@
 // The chat's prompt library (chat-thread.use-the-prompt-library, LB-1438, LB-1439), through the
 // `LB | Prompt …` automations and `LB | Improve Prompt` (backend/docs/features/chat-input). A
 // prompt is one record with an audience (dec.2026-11-28.a-prompt-is-one-record-with-an-audience):
-// Only me, Restricted to named people, or Everyone at the workspace. Only the legal side may use the
-// library; every automation answers NOT_ALLOWED to anyone else, and the screen then hides Prompts.
+// Only me, Restricted to named people, or Everyone at the workspace. Every signed-in person may use
+// the library, whatever their role (the PM, 2026-12-01: "any role can create and edit prompts"); an
+// automation that answers NOT_ALLOWED all the same makes the screen hide Prompts.
 //
 // Save carries the scope and the people itself, so one Save is the whole write: a new prompt, a
 // changed one, and a house prompt edited into the person's own copy (the server makes the copy).
@@ -184,7 +185,7 @@ export const searchParam = (q: string) => q.trim().slice(0, 200)
 /* ───────────── who may use it ───────────── */
 
 // The first List that answers NOT_ALLOWED hides the Prompts control and the offer for the rest of
-// the page's life: the server, not the screen, is the last word on who is on the legal side.
+// the page's life: the server, not the screen, is the last word on who may use the library.
 let refused = false
 const listeners = new Set<() => void>()
 const subscribe = (fn: () => void) => {

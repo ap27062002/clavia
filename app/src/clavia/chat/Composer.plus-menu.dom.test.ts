@@ -62,6 +62,10 @@ vi.mock('@/data/prompts', async (importOriginal) => {
   return { ...actual, useOfferCalls: () => ({ check: async () => false, answer: async () => ({}) }), usePromptList: () => ({ pinned: [], rest: [] }) }
 })
 
+// the model picker reads who is signed in and the tenant's models: not under test here
+vi.mock('@/data/signedInUser', () => ({ useSignedInUser: () => ({ loading: false, userId: 'u1' }) }))
+vi.mock('@/data/chatModels', () => ({ useChatModelPick: () => ({ models: [], loading: false, show: false, pick: 'auto', setPick: () => undefined }) }))
+
 const { default: Composer } = await import('./Composer')
 
 let root: Root

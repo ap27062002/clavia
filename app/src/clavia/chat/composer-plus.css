@@ -94,21 +94,38 @@
 .plusmenu.cpa-menu { overflow-y: auto; scrollbar-width: none; }
 .plusmenu button:focus-visible { outline: none; background: var(--cv-hover); }
 
-/* Improve Prompt: never greyed; it shakes when it can do nothing, shows a working state and a line
-   under the box while it runs, and its result cross-fades in with a soft gold highlight
-   (chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why). */
-.ask-improve.is-nudged, .ask-tag.is-nudged { animation: askNudge .36s var(--ease) 1; }
-.ask-improve.is-working { color: var(--text); }
+/* Improve Prompt: never greyed; it shakes when it can do nothing, and while it runs the icon pulses,
+   the box is read-only with a sweep across its words and a line with a soft glow runs under the box;
+   the old words fade out and the rewrite fades in under one last sweep
+   (chat-thread.improve-an-ask.r.improve-prompt-is-never-dead-and-says-why). Values, easings and
+   timings are the prototype's own (prototype/chat-input-v1: `.nudge`, `#pen.busy svg`, `.ask #ta.shim`,
+   `.ask #ta.wash`, `.ask .ink`, runImprove). */
+.ask-improve.is-nudged, .ask-tag.is-nudged { animation: askNudge .32s ease; }
 .ask-improve.is-working .ic { animation: askWork 1s ease-in-out infinite; }
 .ask textarea[readonly] { cursor: progress; }
-.ask textarea.is-landed, .ask .ri-box.is-landed { animation: askLand .6s var(--ease) 1; }
 .ask { position: relative; }
-/* the line under the box: a thin blue sweep across the full width, no track */
+.ask textarea.is-improving, .ask textarea.is-landed, .ask .ri-box.is-improving, .ask .ri-box.is-landed {
+  background-image: linear-gradient(100deg, var(--ci-ink, currentColor) 0%, var(--ci-ink, currentColor) 38%, #a7b3c4 50%, var(--ci-ink, currentColor) 62%, var(--ci-ink, currentColor) 100%);
+  background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; caret-color: var(--ci-ink, currentColor);
+}
+.ask textarea.is-improving, .ask .ri-box.is-improving { animation: askShim 1.3s linear infinite; }
+.ask textarea.is-leaving, .ask .ri-box.is-leaving { opacity: 0; transition: opacity .24s ease; }
+/* its own name, or the browser carries the working sweep on (same name, same place) instead of starting it again */
+.ask textarea.is-landed, .ask .ri-box.is-landed { animation: askWash 1.2s ease-out 1 both, askIn .6s ease 1; }
+/* the ink: a 40px strip at the foot of the box, the box's own corners; a line with a glow above it sweeps across */
+.ask-ink { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; overflow: hidden; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.ask-ink.on { opacity: 1; }
+.ask-ink i { position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: linear-gradient(90deg, transparent, #a9c4ec 30%, #7fa6de 55%, transparent); transform: translateX(-100%); }
+.ask-ink i::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: 0; height: 28px; background: radial-gradient(55% 100% at 50% 100%, rgba(140, 180, 235, .38), rgba(170, 200, 240, .14) 55%, transparent 80%); filter: blur(9px); }
+.ask-ink.on i { animation: askRun 1.3s cubic-bezier(.45, 0, .35, 1) infinite; }
+/* the line under the box while files come from the Repository: a thin blue sweep, no track */
 .ask-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; overflow: hidden; pointer-events: none; }
 .ask-progress::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cv-info) 45%, transparent) 30%, color-mix(in srgb, var(--cv-info) 65%, transparent) 55%, transparent); transform: translateX(-100%); animation: askRun 1.3s cubic-bezier(.45, 0, .35, 1) infinite; }
-@keyframes askNudge { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+@keyframes askNudge { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } }
 @keyframes askWork { 50% { opacity: .35; } }
-@keyframes askLand { from { opacity: .15; background-color: color-mix(in srgb, var(--gold-tint) 22%, transparent); } 60% { opacity: 1; } to { background-color: transparent; } }
+@keyframes askShim { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes askWash { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes askIn { from { opacity: 0; } }
 @keyframes askRun { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
 /* The @ menu opens at the cursor, downward, kept on screen; the words after the @ are its search
@@ -147,6 +164,6 @@
 .ask.ask-mini .cpa-list { order: -4; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-improve.is-nudged, .ask-tag.is-nudged, .ask-improve.is-working .ic, .ask textarea.is-landed, .ask .ri-box.is-landed, .ask-progress::after,
+  .ask-improve.is-nudged, .ask-tag.is-nudged, .ask textarea.is-landed, .ask .ri-box.is-landed, .ask-progress::after, .ask-ink.on i,
   .plusmenu.opening, .tokmenu.opening { animation: none; }
 }

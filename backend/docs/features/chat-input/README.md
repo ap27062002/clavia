@@ -40,10 +40,42 @@ The front end does not call any of these yet. The front-end wiring and the app d
 | agent tool | read_mentioned_item on clavia_agent | e_6b0d2e773efb1e5d6ac04226 | added to the draft only | **the agent is not published yet**: its draft was already ahead (3207 vs 3204) |
 | automation | LB \| Composer Event | 6b0d2eda9077941300e4ec5c | new | success-metric events, counts only, never message text |
 | object | OBJ_lb_composer_event | OBJ_lb_composer_event | new | event store |
-| automation | zz LB \| Prompt test harness | 6b0d2cd09077941300db9784 | test only | never deployed, not linked; delete by hand |
+| automation | zz LB \| Prompt test harness | 6b0d2cd09077941300db9784 | test only | never deployed, not linked; delete by hand. Holds the List copy with `testUid` (v24, 2026-12-01) |
 
 Each automation's final code is in `automations/`, each object's schema in `objects/`, and each one's test cases and
 run ids in `ledger-*.json`.
+
+## Changes
+
+### 2026-12-01: the prompt library is for every signed-in user (LB-1562)
+
+Why: Harshal Kotti decided on 2026-12-01 that the prompt library is not only for the legal side. The PM's words:
+pm:answers.md "any role can create and edit prompts".
+
+What changed: the same edit was made in the one Groovy code step all six share. The caller gate is now just "signed in".
+- A caller who is not signed in still gets `NOT_ALLOWED` "Sign in to use the prompt library.".
+- A signed-in caller of any role passes.
+- Gone: the legal-side role check and its two refusals, "Only the legal team can use the prompt library." and "Who
+  counts as Legal is not set up on this tenant…".
+- List and Save: the automation description now says "Any signed-in user" instead of "Legal side only".
+- Nothing else changed: the visibility rule, owners, house prompts and limits are the same.
+- The `legal_intake_settings` and roles reads were left in place, because they are no longer used by the gate but
+  still have a job:
+  - `legalAccess.applicationId` picks the app for the people lookups in Save and Share.
+  - Removing the nodes would be a bigger change.
+- Restricted sharing was never limited to the legal side. A person named must only be a user of the Clavia app.
+
+| Automation | QA id | Version before → deployed |
+|---|---|---|
+| LB \| Prompt List | 6b0d2c6d9e14ed1e16e3c16c | v1 → v2 |
+| LB \| Prompt Save | 6b0d2cc59e14ed1e16e3d88b | v1 → v2 |
+| LB \| Prompt Share | 6b0d2cc79077941300db70f7 | v1 → v2 |
+| LB \| Prompt Delete | 6b0d2cc89e14ed1e16e3d925 | v1 → v2 |
+| LB \| Prompt Pin | 6b0d2cc99e14ed1e16e3d94d | v1 → v2 |
+| LB \| Prompt Offer | 6b0d2cca9e14ed1e16e3d9a3 | v1 → v2 |
+
+All six are still linked to the QA Legal Brain solution. Each test is in `ledger-library.json`, under cases marked
+"2026-12-01".
 
 ## Data sources
 
@@ -57,7 +89,7 @@ ids then go into `app/src/data/callables.ts`.
   - The prompt objects have no "everyone can view" grant: reads go through the automations only.
   - Limits are placeholders: 500 own prompts, 20 pins, 20,000-character body.
 - **Who may call:**
-  - Only the legal side may use the prompt library, per the book.
+  - The prompt library is open to every signed-in user, of any role (decided 2026-12-01, see "Changes" below).
   - Improve Prompt and the cloud automations have no role check (same as ES).
 - **Files:**
   - Repository Copy To Chat uses accessScope USER. Composer uploads use ALL_USERS.
@@ -74,6 +106,8 @@ ids then go into `app/src/data/callables.ts`.
   - A yes to publish `clavia_agent`.
   - A full success-path run as a legal-side user. The tool user 19752 holds no Legal role, so the success paths
     were tested step by step, or with the library harness as real users.
+    (2026-12-01: List and Save passed through the harness for QA Lawyer Junior 531506 (Legal) and QA Requester
+    531508 (Non-Legal). The deployed List and the saved Save also passed for 19752.)
 - **Not yet tested:**
   - OneDrive and Dropbox have never run, because QA has no test connection for either.
   - No QA artifact was visible to the test user, so no real artifact row has come back yet.

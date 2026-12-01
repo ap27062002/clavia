@@ -51,7 +51,8 @@ const Find = () => (
   </svg>
 )
 
-/** The window's title and its name (screen.composer.source-window). */
+/** The window's name for screen readers. The prototype draws no title: its top row is the search and the close
+ * (proto:chat-input-v1/chat-input.html "sv-h"), so the name is not shown. */
 const SOURCE_WINDOW_TITLE = 'Add context'
 
 const keyOf = (i: TagItem) => `${i.kind}:${i.id}`
@@ -214,7 +215,7 @@ export default function SourcePicker({
 
   return (
     <ClaviaDialog
-      // the window's title (screen.composer.source-window "Add context, the window's title")
+      // named for screen readers only; no visible title, as the prototype's window has none
       label={SOURCE_WINDOW_TITLE}
       className="srcp"
       dimClassName="srcp-dim"
@@ -224,16 +225,6 @@ export default function SourcePicker({
     >
       {(close) => (
         <div ref={inRef} className="srcp-in" onKeyDown={onKeyDown}>
-          <header className="srcp-h">
-            <b className="srcp-ttl">
-              {SOURCE_WINDOW_TITLE}
-            </b>
-            <button className="pb-icon-btn" type="button" aria-label="Close" onClick={close}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </button>
-          </header>
           <div className="srcp-find">
             <Find />
             <input
@@ -247,6 +238,11 @@ export default function SourcePicker({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
+            <button className="pb-icon-btn" type="button" aria-label="Close" onClick={close}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
           </div>
           <div className="srcp-tabs" role="tablist" aria-label="Kinds">
             {tabBtn('all', 'All', allTotal)}

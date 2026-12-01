@@ -351,6 +351,8 @@ export interface ComposerExtra {
   /** the resources tagged with @ or the Source picker, for the agent to read by type and id
    *  (chat-thread.tag-in-an-ask); people are not here */
   mentions?: ReferenceMention[]
+  /** the model New Chat's picker chose for this message (LB-1562); absent for Auto, the agent's default */
+  modelId?: string | null
 }
 
 /** A tagged resource as the copilot's send carries it (`referenceMentions`, sent as `mentions`). */
