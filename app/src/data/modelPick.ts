@@ -19,9 +19,35 @@ export function resolveModelPick(stored: string | null | undefined, enabledIds: 
   return stored && stored !== AUTO && enabledIds.includes(stored) ? stored : AUTO
 }
 
+/**
+ * Whether a kept pick is stale and must be cleared: a list was read (not loading, not failed) and
+ * it does not hold the pick. A list still loading or a failed read clears nothing.
+ */
+export function isStaleModelPick(
+  stored: string | null | undefined,
+  enabledIds: readonly string[],
+  o: { loading: boolean; failed: boolean },
+): boolean {
+  return !!stored && stored !== AUTO && !o.loading && !o.failed && !enabledIds.includes(stored)
+}
+
 /** What a send carries for a pick: nothing for Auto, the model id otherwise. */
 export function modelIdForSend(pick: string): string | undefined {
   return pick && pick !== AUTO ? pick : undefined
+}
+
+/**
+ * What the copilot's send carries for the model, spread into its sendMessage input. The SDK sends
+ * `createCaseParams` as part of the request's parameters, after the hidden composer's own context,
+ * and the backend reads the model from `settings.taskExecutionModel` (the SDK's own model selector
+ * writes it there). A model id picks that model; null (Auto) clears any model the hidden composer
+ * holds, so the agent's own default answers; undefined (no picker shown) leaves the send alone.
+ */
+export function modelSendParams(modelId: string | null | undefined): {
+  createCaseParams?: { settings: { taskExecutionModel: string } | undefined }
+} {
+  if (modelId === undefined) return {}
+  return { createCaseParams: { settings: modelId ? { taskExecutionModel: modelId } : undefined } }
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>

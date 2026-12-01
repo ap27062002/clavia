@@ -300,7 +300,9 @@
 .prd-card .prw-cbtn:focus-visible { outline: 2px solid rgba(29, 54, 40, .35); outline-offset: 2px; }
 
 /* ── the save offer, under the person's own message ── */
-.pro-host { display: flex; justify-content: flex-end; }
+/* the copilot's message row centres its items, so the host spans the message's width and the offer
+   stands at its right edge, under the bubble, as the prototype's */
+.pro-host { display: flex; justify-content: flex-end; width: 100%; max-width: var(--copilot-chat-message-max-width, 100%); }
 .pro {
   display: inline-flex; align-items: center; gap: 2px; margin: 4px 0 8px;
   font-size: 12.5px; color: var(--cv-text-faint, #8a857d);
@@ -311,6 +313,11 @@
   display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 7px;
 }
 .pro-x { width: 26px; padding: 0; justify-content: center; }
+/* under the copilot's own messages (New Chat), the prototype's offer: Instrument Sans 12.5px in its
+   grey, 24px buttons */
+[data-message-type="user"] + .pro-host .pro { font-family: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; color: #676767; }
+[data-message-type="user"] + .pro-host :is(.pro-keep, .pro-x) { height: 24px; padding: 0 6px; border-radius: 6px; }
+[data-message-type="user"] + .pro-host .pro-x { width: 24px; padding: 0; }
 .pro-keep:hover, .pro-x:hover { background: var(--cv-hover); color: var(--cv-text, var(--text)); }
 
 @keyframes prLand { from { background-color: color-mix(in srgb, var(--gold-tint, #A19164) 22%, transparent); } to { background-color: var(--surface); } }

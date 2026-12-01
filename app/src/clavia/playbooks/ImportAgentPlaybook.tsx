@@ -89,7 +89,7 @@ export default function ImportAgentPlaybook({
   const openArtifact = useArtifactStore((s) => s.openArtifact)
   const { chatId: status } = useCopilotStatus()
   // Closes the copilot's own canvas on the agent's copy (LB-633). closeCanvas is the SDK patch's
-  // (patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch); a build without the patch (the
+  // (patches/sdk/@unifyapps%2Fapp-builder-sdk@0.10.3.patch); a build without the patch (the
   // platform's publish) has none, and the canvas's own X is clicked instead (clickCanvasClose).
   // Should neither be there, the canvas shows as it always did, and New Chat moves onto the
   // playbook's chat as Build with AI's does, rather than dock beside a canvas it cannot close.

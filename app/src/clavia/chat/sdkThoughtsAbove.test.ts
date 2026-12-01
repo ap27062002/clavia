@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 // LB-587. The copilot orders a turn's messages by time, then groups them into replies. The SDK puts
 // the steps (thought messages) that come after a reply under it as loose `intermediateThoughts`
 // lines, so a turn whose answer was saved before its tool steps showed the answer, then "Let's make
-// use of the tool Update Draft." below it, unfolded. patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch
+// use of the tool Update Draft." below it, unfolded. patches/sdk/@unifyapps%2Fapp-builder-sdk@0.10.3.patch
 // folds every step of the turn into one collapsible "Thoughts" block above its replies, so a turn with
 // two bot messages does not get a second Thoughts header either.
 // This reads the grouping function out of the installed SDK and runs it, so it fails when the patch

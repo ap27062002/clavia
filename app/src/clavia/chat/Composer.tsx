@@ -10,14 +10,18 @@
 // taken off; and Add from SharePoint, on the organization's connection. Each row shows as there: only when the
 // agent offers it, or the tenant has what it needs. Only those four of its rows are wanted here
 // (Harshal Kotti, 2026-10-31).
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { SendArrow } from '@/clavia/icons'
 import { SEED_PROJECTS } from '@/clavia/data/projects'
 import { useComposerAttachments } from '@/clavia/chat/useComposerAttachments'
 import { useSharePoint } from '@/clavia/chat/useSharePoint'
 import { useCloudDrives } from '@/clavia/chat/useCloudDrives'
-import CloudFilePicker, { CloudMenuRows } from '@/clavia/chat/CloudFilePicker'
+import CloudFilePicker, { CloudMenuRows, SubChevron } from '@/clavia/chat/CloudFilePicker'
+import DriveSubmenu from '@/clavia/chat/DriveSubmenu'
+import { CREATE_ROWS, cloudRowHasSub, createChipLabel, opensSub, sharePointRowHasSub, type CreateMark } from '@/data/plusMenu'
+import { CLOUD_NAME, type CloudApp } from '@/data/cloudDrives'
+import { fileMarkSvg } from '@/clavia/chat/input/fileMarks'
 import { playDictationSound, useDictation } from '@/clavia/chat/useDictation'
 import { DictationRecordingControls, MicrophoneProblemPopover } from '@/clavia/chat/DictationControls'
 import {
@@ -139,6 +143,13 @@ const SpLogo = () => (
 )
 type IconKey = keyof typeof PI
 
+/** A Create row's coloured mark, the prototype's FT(kind) (input/fileMarks.ts). */
+function CreateMarkIc({ mark }: { mark: CreateMark }) {
+  const uid = useId()
+  // the prototype's own fixed drawings, never user text
+  return <span className="fti" dangerouslySetInnerHTML={{ __html: fileMarkSvg(mark, 16, uid) }} />
+}
+
 const Ic = ({ k, on, w = 1.7 }: { k: IconKey; on?: boolean; w?: number }) => (
   <svg
     className={`ic${on ? ' on' : ''}`}
@@ -213,6 +224,8 @@ interface Pill {
   skillId?: string
   /** a skill's description, shown on its chip's hover */
   description?: string
+  /** a thing to make, from New Chat's Create rows: its coloured mark (input/fileMarks.ts) */
+  create?: CreateMark
   /** a tag's own id, so two things of one name stay two chips */
   tagId?: string
   /** when it was added, so Backspace takes off the newest chip of any kind */
@@ -379,6 +392,10 @@ export default function Composer({
 
   // the enterprise chat's + menu, when an agent answers here
   const cp = !!copilot
+  // New Chat's docked box, as the prototype's (LB-1562): the box holds the words, the mic and Send;
+  // Add and Improve Prompt stand on the row under it beside Prompts and the model, and Tag is
+  // reached by typing @
+  const dockRow = cp && mini && modelPicker
   // uploads and stored copies (Repository, cloud drives) are one list of chips
   const files = useComposerAttachments()
   useEffect(() => {
@@ -393,6 +410,40 @@ export default function Composer({
   const sp = useSharePoint(cp && plusOpen)
   const [spOpen, setSpOpen] = useState(false)
   const cloud = useCloudDrives(cp && plusOpen, files)
+  // New Chat's own Add menu (LB-1562; Harshal Kotti, 2026-12-01): a connected drive opens a submenu
+  // of its recent files and Browse, and Create rows close the menu; other copilot boxes keep theirs
+  const newChat = cp && modelPicker
+  const [driveSub, setDriveSub] = useState<{ key: CloudApp | 'sharepoint'; row: HTMLButtonElement; keys: boolean } | null>(null)
+  const driveSubNow = useRef(driveSub)
+  driveSubNow.current = driveSub
+  const driveSubTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const driveSubId = useId()
+  // a submenu the keyboard opened, or one holding the focus, is not moved or closed by the pointer
+  const driveSubHasKeys = () => {
+    const now = driveSubNow.current
+    const active = document.activeElement
+    return !!now && (now.keys || (!!active && !!document.getElementById(driveSubId)?.contains(active)))
+  }
+  const openDriveSub = (key: CloudApp | 'sharepoint', row: HTMLButtonElement, keys: boolean) => {
+    if (!keys && driveSubHasKeys()) return
+    clearTimeout(driveSubTimer.current)
+    setDriveSub((now) => (now?.key === key && now.row === row && !keys ? now : { key, row, keys }))
+  }
+  const leaveDriveSub = () => {
+    if (driveSubHasKeys()) return
+    clearTimeout(driveSubTimer.current)
+    driveSubTimer.current = setTimeout(() => setDriveSub(null), 260)
+  }
+  // Left or Escape in the submenu: it closes, and the focus goes back to its row
+  const backFromDriveSub = () => {
+    const row = driveSubNow.current?.row
+    setDriveSub(null)
+    row?.focus({ preventScroll: true })
+  }
+  useEffect(() => {
+    if (!plusOpen) setDriveSub(null)
+  }, [plusOpen])
+  useEffect(() => () => clearTimeout(driveSubTimer.current), [])
   // every origin lands as the same chip, and several at once say how many
   // (chat-thread.attach-context.r.every-attachment-is-the-same-chip)
   const addMany = (list: FileList | File[]) => {
@@ -565,6 +616,12 @@ export default function Composer({
         setCasc(null)
         return
       }
+      if (driveSubNow.current) {
+        const row = driveSubNow.current.row
+        setDriveSub(null)
+        row.focus({ preventScroll: true })
+        return
+      }
       if (menuEl.current && !menuEl.current.hidden) {
         setPlusOpen(false)
         plusBtn.current?.focus()
@@ -628,7 +685,15 @@ export default function Composer({
   }, [plusOpen, mini])
   // the arrows walk the + menu's rows, the focused one kept in view; Enter presses it
   const walkMenu = (e: React.KeyboardEvent<HTMLElement>) => {
+    // Right on a row with a submenu opens it, its first row focused (New Chat's drives)
+    const on = e.target as HTMLElement
+    if (opensSub(e.key) && on.getAttribute('aria-haspopup') === 'menu' && on.dataset.drive) {
+      e.preventDefault()
+      openDriveSub(on.dataset.drive as CloudApp | 'sharepoint', on as HTMLButtonElement, true)
+      return
+    }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    setDriveSub(null)
     e.preventDefault()
     const rows = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].filter((b) => b.offsetParent !== null)
     if (!rows.length) return
@@ -651,7 +716,11 @@ export default function Composer({
   /* several colleagues or skills stack; only one thing can be under construction */
   const addPill = (p0: Pill) => {
     const p = { ...p0, seq: ++seq.current }
-    setPills((ps) => ps.filter((x) => !(x.kind === p.kind && (p.kind === 'what' || (p.kind === 'tag' ? x.tagId === p.tagId : x.label === p.label)))).concat(p))
+    // a Create chip (New Chat) stacks with the others, one of each name, as the prototype's CMPX.add
+    if (p.create && pills.some((x) => x.create && x.label === p.label)) return focusEnd()
+    setPills((ps) =>
+      ps.filter((x) => !(x.kind === p.kind && (p.kind === 'what' ? !p.create && !x.create : p.kind === 'tag' ? x.tagId === p.tagId : x.label === p.label))).concat(p),
+    )
     focusEnd()
   }
   const removePill = (p: Pill) => {
@@ -712,7 +781,7 @@ export default function Composer({
     const words = [...skillChips.map((p) => p.label), t].filter(Boolean).join(' ')
     const line = sorted.filter((p) => !p.skillId)
     const m = line.length ? line.map((p) => p.label).join(' · ') : null
-    const sent = onSend(m ? `${m} — ${words}` : words, extra)
+    const sent = onSend(m ? (cp && !words ? m : `${m} — ${words}`) : words, extra)
     if (sent === false) return
     // counts only, never the words (data/composerEvents.ts), and only for a send that was taken
     const counts = { surface, attachments: files.files.length, tags: sorted.filter((p) => p.kind === 'tag').length + sentMentions.length, sources: sorted.filter((p) => p.kind === 'src').length }
@@ -1091,6 +1160,7 @@ export default function Composer({
         return next
       })
     else if (t.kind === 'skill') setPills((ps) => ps.filter((p) => p.skillId !== t.skillId))
+    else if (t.kind === 'create') setPills((ps) => ps.filter((p) => !(p.create && p.label === t.label)))
     box.current?.focus()
   }
   // the box's keys, the same for the textarea and the copilot box
@@ -1148,7 +1218,7 @@ export default function Composer({
     if (cp && e.key === 'Backspace' && box.current?.selectionStart === 0 && box.current?.selectionEnd === 0) {
       const last = [
         ...onTools.map((k) => ({ key: `tool:${k}`, n: toolAt.current.get(k) ?? 0, go: () => setTools((now) => new Set([...now].filter((x) => x !== k))) })),
-        ...sorted.filter((p) => p.skillId).map((p) => ({ key: p.skillId!, n: p.seq ?? 0, go: () => removePill(p) })),
+        ...sorted.filter((p) => p.skillId || p.create).map((p) => ({ key: p.skillId ?? `create:${p.label}`, n: p.seq ?? 0, go: () => removePill(p) })),
         ...files.files.map((f) => ({ key: f.id, n: fileAt.current.get(f.id) ?? 0, go: () => files.remove(f.id) })),
       ].reduce<{ n: number; go: () => void } | null>((a, c) => (!a || c.n >= a.n ? c : a), null)
       if (last) {
@@ -1210,9 +1280,310 @@ export default function Composer({
     box.current = h
   }, [])
 
+  // the + and its menu; on New Chat's docked box they stand on the row under the box (dockRow)
+  const plusEl = (
+    <span className="plus" ref={plusWrap}>
+      <button
+        ref={plusBtn}
+        className={`iconbtn${plusOpen ? ' on' : ''}`}
+        type="button"
+        aria-label={cp && !dockRow ? 'Add files' : 'Add'}
+        title={cp ? undefined : 'Add'}
+        data-tip={cp && !plusOpen ? (dockRow ? 'Add' : 'Add files') : undefined}
+        aria-haspopup="menu"
+        aria-expanded={plusOpen}
+        disabled={cp && (files.isUploading || fetchingRepo > 0)}
+        onClick={(e) => {
+          e.stopPropagation()
+          setCasc(null)
+          setPlusOpen((o) => !o)
+        }}
+      >
+        {cp ? (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4.5v15M4.5 12h15" />
+          </svg>
+        ) : (
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        )}
+      </button>
+      {cp && (
+        <>
+          <input
+            ref={fileIn}
+            type="file"
+            multiple
+            hidden
+            onChange={(e) => {
+              if (e.target.files?.length) addMany(e.target.files)
+              e.target.value = ''
+              box.current?.focus()
+            }}
+          />
+          <input
+            ref={(el) => {
+              folderIn.current = el
+              el?.setAttribute('webkitdirectory', '')
+              el?.setAttribute('directory', '')
+            }}
+            type="file"
+            multiple
+            hidden
+            onChange={(e) => {
+              if (e.target.files?.length) void files.addFolder(e.target.files)
+              e.target.value = ''
+              box.current?.focus()
+            }}
+          />
+        </>
+      )}
+      {cp && spOpen && sp.baseUrl && (
+        <SharePointPicker
+          baseUrl={sp.baseUrl}
+          maximumCount={files.slotsLeft}
+          attachedCount={files.files.length}
+          getAccessToken={sp.refetchToken}
+          onFiles={addMany}
+          onClose={() => setSpOpen(false)}
+        />
+      )}
+      {cp && cloud.open && (
+        <CloudFilePicker
+          app={cloud.open}
+          account={cloud.account}
+          connectionId={cloud.connectionId}
+          maximumCount={files.slotsLeft}
+          onConfirm={(rows) => void cloud.addPicked(cloud.open!, rows)}
+          onClose={cloud.close}
+        />
+      )}
+      {cp && repoOpen && <RepositoryPicker maximumCount={files.slotsLeft} onConfirm={(ids) => void addFromRepository(ids)} onClose={() => setRepoOpen(false)} />}
+      <div
+        className={`plusmenu${cp ? ' cpa-menu' : ''}`}
+        role="menu"
+        ref={menuEl}
+        hidden={!plusOpen}
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={walkMenu}
+        // a submenu stands level with its row, so a scrolled menu closes it
+        onScroll={newChat ? () => setDriveSub(null) : undefined}
+      >
+        {cp ? (
+          <>
+            {row('uploadFiles', 'Upload files', null, {
+              disabled: files.slotsLeft <= 0,
+              onClick: pickFiles,
+            })}
+            {row('folder', 'Upload folder', null, {
+              disabled: files.slotsLeft <= 0,
+              onClick: pickFolder,
+            })}
+            {row('repository', 'Add from Repository', null, {
+              disabled: files.slotsLeft <= 0,
+              onClick: () => {
+                setPlusOpen(false)
+                setRepoOpen(true)
+              },
+            })}
+            {offered.length > 0 && <div className="sep" />}
+            {offered.map((k) =>
+              row(TOOL_MENU_ICON[k], TOOL_LABEL[k].menu, <Tick />, {
+                key: k,
+                className: tools.has(k) ? 'on' : '',
+                // a tool is switched on or off from the menu: a checkable menu row
+                role: 'menuitemcheckbox',
+                'aria-checked': tools.has(k),
+                onClick: () => {
+                  setPlusOpen(false)
+                  setTools((now) => {
+                    const next = new Set(now)
+                    if (next.has(k)) next.delete(k)
+                    else {
+                      next.add(k)
+                      toolAt.current.set(k, ++seq.current)
+                    }
+                    return next
+                  })
+                },
+              }),
+            )}
+            <div className="sep" />
+            {/* the organization's SharePoint (dec.2026-11-16.connector-levels): Connect SharePoint opens Settings › Connectors.
+                In New Chat a connected SharePoint opens a submenu with Browse only: our SharePoint path
+                reads files only through Microsoft's picker, so it has no recent list to show */}
+            {(() => {
+              const disabled = sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)
+              const hasSub = newChat && !disabled && sharePointRowHasSub(sp.row)
+              const open = hasSub && driveSub?.key === 'sharepoint'
+              return (
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={disabled}
+                  data-drive={hasSub ? 'sharepoint' : undefined}
+                  className={open ? 'is-sub-open' : undefined}
+                  aria-haspopup={hasSub ? 'menu' : undefined}
+                  aria-expanded={hasSub ? open : undefined}
+                  aria-controls={open ? driveSubId : undefined}
+                  onMouseEnter={hasSub ? (e) => openDriveSub('sharepoint', e.currentTarget, false) : undefined}
+                  onMouseLeave={hasSub ? leaveDriveSub : undefined}
+                  onClick={(e) => {
+                    if (hasSub) {
+                      e.stopPropagation()
+                      openDriveSub('sharepoint', e.currentTarget, e.detail === 0)
+                      return
+                    }
+                    setPlusOpen(false)
+                    if (sp.row === 'connect') sp.connect()
+                    else if (sp.row === 'add') setSpOpen(true)
+                  }}
+                >
+                  <SpLogo />
+                  <span className="lbl">
+                    <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
+                  </span>
+                  {sp.row === 'loading' && <Ring className="sp-row-spin" />}
+                  {hasSub && <SubChevron />}
+                </button>
+              )
+            })()}
+            {/* Google Drive, OneDrive and Dropbox, on the person's own connections */}
+            <CloudMenuRows
+              rows={cloud.rows}
+              full={files.slotsLeft <= 0}
+              onPick={(app, state) => {
+                setPlusOpen(false)
+                cloud.pick(app, state)
+              }}
+              sub={
+                newChat
+                  ? {
+                      open: driveSub && driveSub.key !== 'sharepoint' ? driveSub.key : null,
+                      menuId: driveSubId,
+                      has: cloudRowHasSub,
+                      onOpen: openDriveSub,
+                      onPointerLeave: leaveDriveSub,
+                    }
+                  : undefined
+              }
+            />
+            {/* the prototype's Create rows, New Chat only: each adds its "New …" chip to the box, as the
+                prototype's CMPX.add('doc', 'New document') does */}
+            {newChat && (
+              <>
+                <div className="sep" role="separator" />
+                <div className="cpa-h" role="presentation">
+                  Create
+                </div>
+                {CREATE_ROWS.map((c) => (
+                  <button
+                    key={c.label}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setPlusOpen(false)
+                      addPill({ kind: 'what', label: createChipLabel(c), create: c.mark })
+                    }}
+                  >
+                    <CreateMarkIc mark={c.mark} />
+                    <span className="lbl">
+                      <span className="nmm">{c.label}</span>
+                    </span>
+                  </button>
+                ))}
+              </>
+            )}
+          </>
+        ) : (
+        <>
+        {row('upload', 'Upload file', null, {
+          onClick: () => {
+            setPlusOpen(false)
+            toast('File upload comes with the Vault, in a later phase.')
+          },
+        })}
+        {(['web', 'deep'] as const).map((k) =>
+          row(k, SRC_LABEL[k], <Tick />, {
+            key: k,
+            className: srcs[k] ? 'on' : '',
+            onClick: () => {
+              if (!srcs[k]) srcAt.current[k] = ++seq.current
+              setSrcs((s) => ({ ...s, [k]: !s[k] }))
+            },
+          }),
+        )}
+        <div className="sec">Use</div>
+        {cascadeWrap('skills', 'skills', 'Skills', <Arw />)}
+        {AGENTS_IN_CHAT && cascadeWrap('agents', 'agents', 'Agents', <Arw />)}
+        {cascadeWrap('projects', 'project', 'Projects', <Arw />)}
+        <div className="sec">Create</div>
+        {CREATE.map((c) =>
+          row(c.i, c.c, null, {
+            key: c.c,
+            onClick: () => {
+              setPlusOpen(false)
+              addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })
+            },
+          }),
+        )}
+        </>
+        )}
+      </div>
+      {newChat && plusOpen && driveSub && (
+        <DriveSubmenu
+          key={driveSub.key}
+          id={driveSubId}
+          name={driveSub.key === 'sharepoint' ? 'SharePoint' : CLOUD_NAME[driveSub.key]}
+          app={driveSub.key === 'sharepoint' ? undefined : driveSub.key}
+          connectionId={driveSub.key === 'sharepoint' ? undefined : cloud.connectionOf(driveSub.key)}
+          anchor={driveSub.row}
+          menu={menuEl.current}
+          wrap={plusWrap.current}
+          focusFirst={driveSub.keys}
+          onPointerEnter={() => clearTimeout(driveSubTimer.current)}
+          onPointerLeave={leaveDriveSub}
+          onBack={backFromDriveSub}
+          onPick={(row) => {
+            const app = driveSub.key as CloudApp
+            setPlusOpen(false)
+            box.current?.focus()
+            void cloud.addPicked(app, [row])
+          }}
+          onBrowse={() => {
+            const key = driveSub.key
+            setPlusOpen(false)
+            if (key === 'sharepoint') setSpOpen(true)
+            else cloud.pick(key, 'add')
+          }}
+        />
+      )}
+    </span>
+  )
+  const improveEl = (
+    <button
+      key={`improve-${shake}`}
+      className={`iconbtn ask-improve${improving ? ' is-working' : ''}${shake ? ' is-nudged' : ''}`}
+      type="button"
+      aria-label="Improve Prompt"
+      title={cp ? undefined : 'Improve Prompt'}
+      data-tip={cp ? 'Improve Prompt' : undefined}
+      aria-busy={improving || undefined}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => {
+        e.stopPropagation()
+        setPlusOpen(false)
+        void improve()
+      }}
+    >
+      {cp ? <Ic k="improve" w={1.6} /> : <Ic k="pencil" />}
+    </button>
+  )
+
   return (
     <>
-    <div className={`ask${mini ? ' ask-mini' : ''}${cp && !mini ? ' ci' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
+    <div className={`ask${mini && !dockRow ? ' ask-mini' : ''}${cp && (!mini || dockRow) ? ' ci' : ''}${dockRow ? ' ci-dock' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       {/* where an agent answers, the prototype's one row of chips, tools, skills and files in the
           order added, so the last one is what Backspace takes off (input/ContextChips.tsx); tags are
           pills inside the text */}
@@ -1221,12 +1592,14 @@ export default function Composer({
           chips={chipsFrom({
             tools: [...tools].filter((k) => offered.includes(k)),
             skills: sorted.filter((p) => p.skillId),
+            creates: sorted.filter((p) => p.create),
             files: files.files,
             notes: files.notes,
             addedAt: (key) => {
               const t = chipTarget(key)
               if (t.kind === 'tool') return toolAt.current.get(t.tool)
               if (t.kind === 'skill') return sorted.find((p) => p.skillId === t.skillId)?.seq
+              if (t.kind === 'create') return sorted.find((p) => p.create && p.label === t.label)?.seq
               // a file is numbered by the effect after it lands, so one not numbered yet is the newest
               return fileAt.current.get(t.id) ?? Number.MAX_SAFE_INTEGER
             },
@@ -1315,228 +1688,33 @@ export default function Composer({
         </div>
       )}
       <div className="askbar">
-        <span className="plus" ref={plusWrap}>
+        {!dockRow && plusEl}
+        {!dockRow && (
           <button
-            ref={plusBtn}
-            className={`iconbtn${plusOpen ? ' on' : ''}`}
+            key={`tag-${tagWait.shake}`}
+            className={`iconbtn ask-tag${tok?.kind === 'tag' ? ' on' : ''}${tagWait.shake ? ' is-nudged' : ''}`}
             type="button"
-            aria-label={cp ? 'Add files' : 'Add'}
-            title={cp ? undefined : 'Add'}
-            data-tip={cp && !plusOpen ? 'Add files' : undefined}
-            aria-haspopup="menu"
-            aria-expanded={plusOpen}
-            disabled={cp && (files.isUploading || fetchingRepo > 0)}
+            aria-label={cp ? 'Add context' : 'Tag'}
+            title={cp ? undefined : 'Tag'}
+            data-tip={cp ? 'Add context' : undefined}
+            onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => {
               e.stopPropagation()
-              setCasc(null)
-              setPlusOpen((o) => !o)
+              setPlusOpen(false)
+              // the prototype's Add context opens the sources window; elsewhere Tag starts an @ at the caret
+              // while Improve Prompt runs or dictation records it shakes and opens nothing
+              // (dec.2026-11-29.tag-and-the-at-menu-wait-while-the-box-is-busy, LB-1648)
+              if (cp) {
+                if (tagWait.busy) return tagWait.refuse()
+                pickAt.current = null
+                setSourcesOpen(true)
+              } else startTag()
             }}
           >
-            {cp ? (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 4.5v15M4.5 12h15" />
-              </svg>
-            ) : (
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            )}
+            {cp ? <Ic k="context" w={1.6} /> : <Ic k="at" />}
           </button>
-          {cp && (
-            <>
-              <input
-                ref={fileIn}
-                type="file"
-                multiple
-                hidden
-                onChange={(e) => {
-                  if (e.target.files?.length) addMany(e.target.files)
-                  e.target.value = ''
-                  box.current?.focus()
-                }}
-              />
-              <input
-                ref={(el) => {
-                  folderIn.current = el
-                  el?.setAttribute('webkitdirectory', '')
-                  el?.setAttribute('directory', '')
-                }}
-                type="file"
-                multiple
-                hidden
-                onChange={(e) => {
-                  if (e.target.files?.length) void files.addFolder(e.target.files)
-                  e.target.value = ''
-                  box.current?.focus()
-                }}
-              />
-            </>
-          )}
-          {cp && spOpen && sp.baseUrl && (
-            <SharePointPicker
-              baseUrl={sp.baseUrl}
-              maximumCount={files.slotsLeft}
-              attachedCount={files.files.length}
-              getAccessToken={sp.refetchToken}
-              onFiles={addMany}
-              onClose={() => setSpOpen(false)}
-            />
-          )}
-          {cp && cloud.open && (
-            <CloudFilePicker
-              app={cloud.open}
-              account={cloud.account}
-              connectionId={cloud.connectionId}
-              maximumCount={files.slotsLeft}
-              onConfirm={(rows) => void cloud.addPicked(cloud.open!, rows)}
-              onClose={cloud.close}
-            />
-          )}
-          {cp && repoOpen && <RepositoryPicker maximumCount={files.slotsLeft} onConfirm={(ids) => void addFromRepository(ids)} onClose={() => setRepoOpen(false)} />}
-          <div className={`plusmenu${cp ? ' cpa-menu' : ''}`} role="menu" ref={menuEl} hidden={!plusOpen} onClick={(e) => e.stopPropagation()} onKeyDown={walkMenu}>
-            {cp ? (
-              <>
-                {row('uploadFiles', 'Upload files', null, {
-                  disabled: files.slotsLeft <= 0,
-                  onClick: pickFiles,
-                })}
-                {row('folder', 'Upload folder', null, {
-                  disabled: files.slotsLeft <= 0,
-                  onClick: pickFolder,
-                })}
-                {row('repository', 'Add from Repository', null, {
-                  disabled: files.slotsLeft <= 0,
-                  onClick: () => {
-                    setPlusOpen(false)
-                    setRepoOpen(true)
-                  },
-                })}
-                {offered.length > 0 && <div className="sep" />}
-                {offered.map((k) =>
-                  row(TOOL_MENU_ICON[k], TOOL_LABEL[k].menu, <Tick />, {
-                    key: k,
-                    className: tools.has(k) ? 'on' : '',
-                    // a tool is switched on or off from the menu: a checkable menu row
-                    role: 'menuitemcheckbox',
-                    'aria-checked': tools.has(k),
-                    onClick: () => {
-                      setPlusOpen(false)
-                      setTools((now) => {
-                        const next = new Set(now)
-                        if (next.has(k)) next.delete(k)
-                        else {
-                          next.add(k)
-                          toolAt.current.set(k, ++seq.current)
-                        }
-                        return next
-                      })
-                    },
-                  }),
-                )}
-                <div className="sep" />
-                {/* the organization's SharePoint (dec.2026-11-16.connector-levels): Connect SharePoint opens Settings › Connectors */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
-                  onClick={() => {
-                    setPlusOpen(false)
-                    if (sp.row === 'connect') sp.connect()
-                    else if (sp.row === 'add') setSpOpen(true)
-                  }}
-                >
-                  <SpLogo />
-                  <span className="lbl">
-                    <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
-                  </span>
-                  {sp.row === 'loading' && <Ring className="sp-row-spin" />}
-                </button>
-                {/* Google Drive, OneDrive and Dropbox, on the person's own connections */}
-                <CloudMenuRows
-                  rows={cloud.rows}
-                  full={files.slotsLeft <= 0}
-                  onPick={(app, state) => {
-                    setPlusOpen(false)
-                    cloud.pick(app, state)
-                  }}
-                />
-              </>
-            ) : (
-            <>
-            {row('upload', 'Upload file', null, {
-              onClick: () => {
-                setPlusOpen(false)
-                toast('File upload comes with the Vault, in a later phase.')
-              },
-            })}
-            {(['web', 'deep'] as const).map((k) =>
-              row(k, SRC_LABEL[k], <Tick />, {
-                key: k,
-                className: srcs[k] ? 'on' : '',
-                onClick: () => {
-                  if (!srcs[k]) srcAt.current[k] = ++seq.current
-                  setSrcs((s) => ({ ...s, [k]: !s[k] }))
-                },
-              }),
-            )}
-            <div className="sec">Use</div>
-            {cascadeWrap('skills', 'skills', 'Skills', <Arw />)}
-            {AGENTS_IN_CHAT && cascadeWrap('agents', 'agents', 'Agents', <Arw />)}
-            {cascadeWrap('projects', 'project', 'Projects', <Arw />)}
-            <div className="sec">Create</div>
-            {CREATE.map((c) =>
-              row(c.i, c.c, null, {
-                key: c.c,
-                onClick: () => {
-                  setPlusOpen(false)
-                  addPill({ kind: 'what', icon: c.i, label: `Create ${c.c.toLowerCase()}`, hint: c.hint })
-                },
-              }),
-            )}
-            </>
-            )}
-          </div>
-        </span>
-        <button
-          key={`tag-${tagWait.shake}`}
-          className={`iconbtn ask-tag${tok?.kind === 'tag' ? ' on' : ''}${tagWait.shake ? ' is-nudged' : ''}`}
-          type="button"
-          aria-label={cp ? 'Add context' : 'Tag'}
-          title={cp ? undefined : 'Tag'}
-          data-tip={cp ? 'Add context' : undefined}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => {
-            e.stopPropagation()
-            setPlusOpen(false)
-            // the prototype's Add context opens the sources window; elsewhere Tag starts an @ at the caret
-            // while Improve Prompt runs or dictation records it shakes and opens nothing
-            // (dec.2026-11-29.tag-and-the-at-menu-wait-while-the-box-is-busy, LB-1648)
-            if (cp) {
-              if (tagWait.busy) return tagWait.refuse()
-              pickAt.current = null
-              setSourcesOpen(true)
-            } else startTag()
-          }}
-        >
-          {cp ? <Ic k="context" w={1.6} /> : <Ic k="at" />}
-        </button>
-        <button
-          key={`improve-${shake}`}
-          className={`iconbtn ask-improve${improving ? ' is-working' : ''}${shake ? ' is-nudged' : ''}`}
-          type="button"
-          aria-label="Improve Prompt"
-          title={cp ? undefined : 'Improve Prompt'}
-          data-tip={cp ? 'Improve Prompt' : undefined}
-          aria-busy={improving || undefined}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => {
-            e.stopPropagation()
-            setPlusOpen(false)
-            void improve()
-          }}
-        >
-          {cp ? <Ic k="improve" w={1.6} /> : <Ic k="pencil" />}
-        </button>
+        )}
+        {!dockRow && improveEl}
         {/* the prototype's Save as prompt, after Improve Prompt (prototype/chat-input-v1) */}
         {cp && <SaveAsPrompt text={text} docked={mini} disabled={improving} />}
         {/* outside New Chat, Prompts keeps its place: under the box, or on the docked line */}
@@ -1718,6 +1896,8 @@ export default function Composer({
         the right (LB-1562). It keeps its height while either is loading, so nothing jumps */}
     {modelPicker && (
     <div className={`ask-under${mini ? ' is-docked' : ''}`}>
+      {dockRow && plusEl}
+      {dockRow && improveEl}
       <PromptLibrary docked={mini} inRow onUse={takePrompt} />
       <span className="ask-under-sp" />
       {models.show && <ModelPicker models={models.models} pick={models.pick} onPick={models.setPick} />}

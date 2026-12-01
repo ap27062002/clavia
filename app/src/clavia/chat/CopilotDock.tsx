@@ -15,6 +15,7 @@ import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
+import { modelSendParams } from '@/data/modelPick'
 import { dockInsets } from '@/clavia/chat/dockInsets'
 import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from '@/clavia/chat/chatStart'
 import { STILL_ANSWERING, sendRefusal } from '@/clavia/chat/busySend'
@@ -220,9 +221,9 @@ export default function CopilotDock({
             // the tagged resources by type and id: the block hands referenceMentions on as the send's
             // `mentions`, for the agent's read_mentioned_item (chat-thread.tag-in-an-ask)
             ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
-            // the model the picker chose (LB-1562), null for Auto; the SDK patch makes the send's
-            // context use it over its hidden composer's model (patches/@unifyapps%2Fapp-builder-sdk)
-            ...(extra && 'modelId' in extra ? { modelId: extra.modelId ?? null } : {}),
+            // the model the picker chose (LB-1562), null for Auto: it rides as the request's
+            // settings.taskExecutionModel, over the hidden composer's own model
+            ...(extra && 'modelId' in extra ? modelSendParams(extra.modelId ?? null) : {}),
           } as Parameters<typeof sendMessage>[0])
         }}
       />

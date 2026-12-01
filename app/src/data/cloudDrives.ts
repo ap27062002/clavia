@@ -93,6 +93,9 @@ interface ListInput {
   folderId?: string
   cursor?: string
   pageSize?: number
+  /** only files, newest first, at most `limit`, in the same answer shape (the Add menu's drive submenu) */
+  recent?: boolean
+  limit?: number
 }
 
 /** What Copy File answers for the stored copy. */
@@ -269,6 +272,29 @@ export function useCloudListFiles() {
     [call],
   )
   return list
+}
+
+/** How many recent files a drive's submenu in the Add menu lists. */
+export const CLOUD_RECENT_LIMIT = 3
+
+/** What `LB | Cloud List Files` is sent for a drive's most recent files. */
+export function recentListInput(app: CloudApp, connectionId?: string): ListInput {
+  return { appName: app, ...(connectionId ? { connectionId } : {}), recent: true, limit: CLOUD_RECENT_LIMIT }
+}
+
+/**
+ * A connected drive's most recent files, for its submenu in the Add menu, read once the submenu
+ * opens (`enabled`). Folders are left out here too, in case the list answers some.
+ */
+export function useRecentCloudFiles(app: CloudApp | null, connectionId: string | undefined, enabled: boolean) {
+  const list = useCloudListFiles()
+  return useQuery({
+    queryKey: ['cloud-recent', app, connectionId ?? ''],
+    enabled: enabled && !!app,
+    staleTime: 30_000,
+    retry: 0,
+    queryFn: async () => (await list(recentListInput(app!, connectionId))).rows,
+  })
 }
 
 /** Copies one picked file into chat storage; answers the stored copy. */

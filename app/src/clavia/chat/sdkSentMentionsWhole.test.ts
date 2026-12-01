@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 // LB-1562. The chat box sends a tagged item as `@<label>`, and its label can hold spaces ("QA test
 // only - LB-1261 area-1 30183"). The copilot SDK draws a sent message's `@word` as a chip, so it
-// drew "QA" as a chip and the rest as words. patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch
+// drew "QA" as a chip and the rest as words. patches/sdk/@unifyapps%2Fapp-builder-sdk@0.10.3.patch
 // makes the sent message's renderer match the labels its `additional.mentions` names first,
 // longest first. This reads the installed SDK, so it fails when the patch did not apply.
 

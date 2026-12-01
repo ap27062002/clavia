@@ -77,6 +77,43 @@ What changed: the same edit was made in the one Groovy code step all six share. 
 All six are still linked to the QA Legal Brain solution. Each test is in `ledger-library.json`, under cases marked
 "2026-12-01".
 
+### 2026-12-01: recent files for the New Chat Add menu
+
+Why: Harshal Kotti decided on 2026-12-01 that a connected drive in New Chat's Add menu opens a submenu, "Recent in
+<drive>". It shows that account's 3 most recently changed files (no folders), newest first, then "Browse <drive>".
+
+What changed in `LB | Cloud List Files`:
+- Two new optional inputs:
+  - `recent` (boolean).
+  - `limit` (integer, 1 to 20, default 3). Out-of-range values are clamped, the same way `pageSize` is.
+- With `recent: true`:
+  - `folderId`, `search` and `cursor` are ignored. `allowedTypes` still filters.
+  - Only files come back, from the whole account, newest `modifiedAt` first, at most `limit`.
+  - `hasMore` is false and `cursor` is "".
+  - The output shape and the error reasons are the same as before.
+- Without `recent`, nothing changed. The last code step only passes the page through.
+
+How each drive answers:
+
+| Drive | Call | Changed |
+|---|---|---|
+| Google Drive | files.list (`gdrive_search_file`) with q `trashed = false and mimeType != folder`, plus the existing Google-type filter, orderBy `modifiedTime desc`, pageSize = limit | outer only. The inner already runs any q. |
+| OneDrive | Microsoft Search (`microsoft_onedrive_search_file_folder`), KQL `(*) AND IsDocument:true`, scoped to the caller's drive, sorted `lastModifiedDateTime desc`, size = limit | outer only. It reuses the inner's search mode. `/me/drive/recent` was not used: it lists recently *used* files, and Microsoft is retiring it. |
+| Dropbox | `list_folder` from the root with `recursive: true`, one page, files only, sorted by `server_modified` here | inner, new mode `recent`. Dropbox has no recent-files call, and `files/search_v2` refuses an empty query (HTTP 400 `invalid_argument`, run 6b0e7d1860376a6a2d3f4b2a). |
+| SharePoint | not covered | Cloud List Files never took SharePoint. |
+
+| Automation | QA id | Saved version → | Deployed version → |
+|---|---|---|---|
+| LB \| Cloud List Files | 6b0d2c6f9e14ed1e16e3c1dd | v0 → v1 | 1 → 2 |
+| LB \| Cloud List Files \| Dropbox \| Inner | 6b0d2bf39e14ed1e16e3a660 | v0 → v2 | 1 → 2 |
+
+The Google Drive and OneDrive inners are unchanged (still v0, deployed 1). Both changed automations are still linked to
+the QA Legal Brain solution (checked with `find_entity_solutions`). The tests are in `ledger-cloud.json`, under cases
+marked "2026-12-01".
+
+Limit: for Dropbox, only the first page of the recursive listing is sorted. In a very large Dropbox (more than one
+page), a newer file further down can be missed.
+
 ## Data sources
 
 None are made yet. The QA app needs one per callable the front end uses (`create_code_app_data_sources`), and the
@@ -109,7 +146,9 @@ ids then go into `app/src/data/callables.ts`.
     (2026-12-01: List and Save passed through the harness for QA Lawyer Junior 531506 (Legal) and QA Requester
     531508 (Non-Legal). The deployed List and the saved Save also passed for 19752.)
 - **Not yet tested:**
-  - OneDrive and Dropbox have never run, because QA has no test connection for either.
+  - OneDrive and Dropbox have never run through `LB | Cloud List Files`, because no QA user we can run as has its
+    own connection to either. (2026-12-01: the OneDrive search and Dropbox recent inners did run on their
+    design-time test connections. See `ledger-cloud.json`.)
   - No QA artifact was visible to the test user, so no real artifact row has come back yet.
 - **Waiting on other people:**
   - The house prompt list (PM).

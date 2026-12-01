@@ -31,9 +31,9 @@ function Mark({ chip }: { chip: ContextChip }) {
   const html = useMemo(() => {
     if (line) return lineMarkSvg(line, 14)
     // an image with no preview yet still reads as a picture, whatever its name says
-    const kind = chip.kind === 'image' ? 'img' : fileMarkKind(chip.label)
+    const kind = chip.mark ?? (chip.kind === 'image' ? 'img' : fileMarkKind(chip.label))
     return fileMarkSvg(kind, 18, uid)
-  }, [line, chip.kind, chip.label, uid])
+  }, [line, chip.kind, chip.label, chip.mark, uid])
 
   if (chip.state === 'uploading') return <Ring label={`Uploading ${chip.label}`} className="ctx-ring" />
   if (chip.state === 'failed') {

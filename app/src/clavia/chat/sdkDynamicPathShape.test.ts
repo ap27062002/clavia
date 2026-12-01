@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 // message text block wrote one as a bare string, so the path read as `undefined` and every message
 // drawn in New Chat logged "Dynamic property not found at a path" and "Dynamic path value is not a
 // string", and its `data-copilot-mobile` binding never resolved.
-// patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch writes it as `{ p }`. This reads the installed
+// patches/sdk/@unifyapps%2Fapp-builder-sdk@0.10.3.patch writes it as `{ p }`. This reads the installed
 // SDK, so it fails when the patch did not apply or a new SDK brings a bare string back.
 
 const dist = join(__dirname, '../../../node_modules/@unifyapps/app-builder-sdk/dist')

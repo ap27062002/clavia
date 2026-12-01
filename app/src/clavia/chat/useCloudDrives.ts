@@ -81,5 +81,15 @@ export function useCloudDrives(enabled: boolean, chips: Chips) {
     [copy, holdUploadedFiles, addUploadedFiles, dropUploadedFiles, status.service],
   )
 
-  return { rows, open, account: open ? status.service(open)?.account : undefined, connectionId: open ? status.service(open)?.connectionId : undefined, pick, close: () => setOpen(null), addPicked }
+  return {
+    rows,
+    open,
+    account: open ? status.service(open)?.account : undefined,
+    connectionId: open ? status.service(open)?.connectionId : undefined,
+    /** a service's connection, for its recent files in New Chat's drive submenu */
+    connectionOf: (app: CloudApp) => status.service(app)?.connectionId,
+    pick,
+    close: () => setOpen(null),
+    addPicked,
+  }
 }

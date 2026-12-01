@@ -105,16 +105,17 @@ export function useComposerAttachments() {
 
   const addFolder = useCallback(
     async (list: FileList | File[]) => {
-      const plans = planFolders([...list])
-      if (!plans.length) return
-      const { default: JSZip } = await importWithReload(() => import('jszip'))
-      const zips: File[] = []
+      const { loose, folders: plans } = planFolders([...list])
+      if (!plans.length && !loose.length) return
+      const zips: File[] = loose.map(renamed)
       const made: Record<string, { note: string; skipped?: string }> = {}
+      const { default: JSZip } = plans.length ? await importWithReload(() => import('jszip')) : { default: undefined }
       for (const p of plans) {
         try {
-          const zip = new JSZip()
-          for (const { path, file } of p.files) zip.file(path, file)
-          // stored, not compressed, as the enterprise chat's fflate zip
+          const zip = new JSZip!()
+          // no folder entries of their own, as fflate writes none
+          for (const { path, file } of p.files) zip.file(path, file, { createFolders: false })
+          // stored, not compressed, as the enterprise chat's fflate zip (level 0)
           const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' })
           const name = uploadName(`${p.folder}.zip`)
           zips.push(new File([blob], name, { type: 'application/zip' }))

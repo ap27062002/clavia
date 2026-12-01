@@ -55,20 +55,39 @@ describe('which picked files may go up', () => {
 describe('a folder', () => {
   const file = (rel: string, size = 10) => ({ name: rel.split('/').pop()!, size, webkitRelativePath: rel })
   it('becomes one plan per top-level folder, system files dropped and every other type kept', () => {
-    const [p] = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), file('deals/.DS_Store'), file('deals/run.exe')])
-    expect(p!.folder).toBe('deals')
-    expect(p!.files.map((x) => x.path)).toEqual(['a.pdf', 'sub/b.docx', 'run.exe'])
-    expect(p!.skipped).toEqual([])
+    const { folders, loose } = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), file('deals/.DS_Store'), file('deals/._a.pdf'), file('deals/run.exe')])
+    expect(loose).toEqual([])
+    expect(folders).toHaveLength(1)
+    expect(folders[0]!.folder).toBe('deals')
+    expect(folders[0]!.skipped).toEqual([])
+  })
+  it('keeps each path whole, the folder name first, as the enterprise chat zips it', () => {
+    const { folders } = planFolders([file('deals/a.pdf'), file('deals/sub/b.docx'), { name: 'c.txt', size: 1, webkitRelativePath: '', relativePath: '/deals/c.txt' }])
+    expect(folders[0]!.files.map((x) => x.path)).toEqual(['deals/a.pdf', 'deals/sub/b.docx', 'deals/c.txt'])
+  })
+  it('sends a file with no folder path as itself', () => {
+    const lone = { name: 'x.pdf', size: 1, webkitRelativePath: '' }
+    const { folders, loose } = planFolders([lone, file('d/a.pdf')])
+    expect(loose).toEqual([lone])
+    expect(folders.map((p) => p.folder)).toEqual(['d'])
+  })
+  it('makes one plan for each top-level folder dropped together', () => {
+    expect(planFolders([file('a/1.txt'), file('b/2.txt'), file('a/3.txt')]).folders.map((p) => [p.folder, p.files.length])).toEqual([
+      ['a', 2],
+      ['b', 1],
+    ])
   })
   it('is left out when nothing in it is kept, or it is over 50 MB together', () => {
-    expect(planFolders([file('x/.DS_Store')])).toEqual([])
-    expect(planFolders([file('y/a.pdf', 30 * MB), file('y/b.pdf', 30 * MB)])).toEqual([])
+    expect(planFolders([file('x/.DS_Store')]).folders).toEqual([])
+    expect(planFolders([file('y/a.pdf', 30 * MB), file('y/b.pdf', 30 * MB)]).folders).toEqual([])
   })
   it('notes what it holds and names what it left out', () => {
     expect(folderNote(1, 0)).toBe('1 file')
     expect(folderNote(12, 2)).toBe('12 files · 2 skipped')
     expect(skippedNote([])).toBeUndefined()
     expect(skippedNote(['a.exe'])).toBe('Not added (unsupported type): a.exe')
+    const many = Array.from({ length: 12 }, (_, i) => `f${i}.exe`)
+    expect(skippedNote(many)).toBe(`Not added (unsupported type): ${many.slice(0, 10).join(', ')}, +2`)
   })
 })
 

@@ -92,9 +92,34 @@
 .lb-copilot-dock .ask.ci .askbar .send[disabled] { background: #ececea; color: #b4b4b0; box-shadow: none; cursor: default; }
 .lb-copilot-dock .ask.ci .askbar .send.send-stop { background: var(--ci-primary); color: #fff; }
 
-/* the bar's tooltips: dark, above the button, after a short wait */
-.askbar [data-tip] { position: relative; }
-.askbar [data-tip]::after {
+/* ---- New Chat's docked box, once the chat has started (the prototype's .chdock .ask and .cmpu):
+   the opening's box with a one-line floor, the words at the top left and Send at the bottom right,
+   and Add and Improve Prompt on the row under it before Prompts. 680px wide and 87px tall empty
+   in the prototype, its words 14/22 ---- */
+.lb-copilot-dock .ask.ci.ci-dock {
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14), inset 0 -1px 0 rgba(0, 0, 0, .02), 0 1px 1px rgba(0, 0, 0, .03), 0 14px 30px -18px rgba(0, 0, 0, .16);
+}
+.lb-copilot-dock .ask.ci.ci-dock:focus-within {
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), inset 0 -1px 0 rgba(0, 0, 0, .02), 0 1px 1px rgba(0, 0, 0, .03), 0 18px 36px -20px rgba(0, 0, 0, .2);
+}
+.lb-copilot-dock .ask.ci.ci-dock .ri-box { line-height: 22px; }
+.lb-copilot-dock .ask-under.is-docked .plus { display: inline-flex; }
+.lb-copilot-dock .ask-under.is-docked .iconbtn {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 999px; background: none;
+  color: var(--ci-ink-3);
+  transition: background-color .12s var(--ci-ease), color .12s var(--ci-ease);
+}
+.lb-copilot-dock .ask-under.is-docked .iconbtn:hover,
+.lb-copilot-dock .ask-under.is-docked .iconbtn.on { background: var(--ci-hover); color: var(--ci-ink); }
+.lb-copilot-dock .ask-under.is-docked .iconbtn:focus-visible { outline: 2px solid rgba(29, 54, 40, .35); outline-offset: 1px; }
+.lb-copilot-dock .ask-under.is-docked .iconbtn svg { width: 16px; height: 16px; }
+
+/* the bar's tooltips, and the docked row's: dark, above the button, after a short wait */
+:is(.askbar, .ask-under) [data-tip] { position: relative; }
+:is(.askbar, .ask-under) [data-tip]::after {
   content: attr(data-tip);
   position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 20;
   padding: 5px 9px; border-radius: 7px;
@@ -105,13 +130,13 @@
   transform: translate(-50%, 3px);
   transition: opacity .16s var(--ci-ease), transform .2s var(--ci-ease);
 }
-.askbar [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .35s; }
+:is(.askbar, .ask-under) [data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .35s; }
 /* the keyboard shows the same tip as the mouse, at once */
-.askbar [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
-.askbar .on[data-tip]::after { opacity: 0; }
+:is(.askbar, .ask-under) [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+:is(.askbar, .ask-under) .on[data-tip]::after { opacity: 0; }
 /* no fade or lift where the person asked for less motion (feat.chat-composer.scope.reduced-motion) */
 @media (prefers-reduced-motion: reduce) {
-  .askbar [data-tip]::after { transition: none; }
+  :is(.askbar, .ask-under) [data-tip]::after { transition: none; }
 }
 
 /* ---- the Add menu ---- */
@@ -135,6 +160,32 @@
 .plusmenu.cpa-menu button.on .nmm { font-weight: 400; }
 .plusmenu.cpa-menu .tick { color: var(--ci-ink); }
 .plusmenu.cpa-menu .sep { height: 0; margin: 5px 4px; background: none; border-top: .5px solid var(--ci-line); }
+/* New Chat's Add menu (LB-1562): the prototype's small-caps heading (.pm-h), a drive row's ›, the
+   Create rows' coloured marks, and a connected drive's submenu (.svcsub), 290px, 4px beside the menu */
+.plusmenu.cpa-menu .cpa-h {
+  padding: 10px 10px 4px;
+  font-size: 10.5px; line-height: 14px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ci-ink-ph);
+}
+.plusmenu.cpa-menu .cpa-cr { flex: none; width: 13px; height: 13px; margin-left: auto; color: var(--ci-ink-ph); }
+.plusmenu.cpa-menu button.is-sub-open { background: var(--ci-hover); }
+.plusmenu.cpa-menu .fti { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; margin: 0 -1px; }
+.plusmenu.cpa-menu .fti svg { width: 100%; height: 100%; display: block; }
+.plusmenu.cpa-menu.cpa-sub {
+  width: 290px; bottom: auto; overflow: visible;
+  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .05), 0 2px 6px -2px rgba(24, 24, 24, .06), 0 16px 36px -12px rgba(24, 24, 24, .22);
+}
+.plusmenu.cpa-menu.cpa-sub.opening { animation: cpaBloom .2s var(--ci-ease) both; transform-origin: left top; }
+.plusmenu.cpa-menu.cpa-sub .cpa-h { padding: 6px 10px 4px; }
+/* the hover bridge over the 4px gap, as the prototype's .sub::before */
+.plusmenu.cpa-menu.cpa-sub::before { content: ""; position: absolute; left: -10px; top: 0; bottom: 0; width: 10px; }
+.plusmenu.cpa-menu .cpa-sub-note {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; font-size: 13px; line-height: 18px; color: var(--ci-ink-3);
+}
+.plusmenu.cpa-menu .cpa-sub-note .sp-row-spin { margin-left: 0; }
+@keyframes cpaBloom { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .plusmenu.cpa-menu.cpa-sub.opening { animation: none; } }
 
 /* ---- the @ menu: 300px wide, a 300px list with sticky mono headings, a person's initials, each
    source's own mark, and View all in a foot under the list (the prototype's #atmenu) ---- */

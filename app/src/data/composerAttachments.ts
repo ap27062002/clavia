@@ -7,7 +7,9 @@
 //   Each goes up the moment it is picked; the message cannot be sent while one is still going
 //   up or one failed.
 // - A FOLDER: every top-level folder picked becomes one `<folder>.zip` of the files in it that
-//   are not system files, which are dropped without a word; a folder left empty or over 50 MB is dropped.
+//   are not system files, which are dropped without a word; a folder left empty or over 50 MB is
+//   dropped. The zip keeps each file's path with the folder's name first and holds no folder
+//   entries, as the enterprise chat's stored fflate zip; it counts as one file of the 30.
 // - TOOLS: Deep Research stays on until taken off, and travels with the message as
 //   `defaultTools`, the enterprise chat's create-case parameter.
 //
@@ -158,30 +160,45 @@ export const isSystemFile = (name: string) =>
 
 export interface FolderPlan<F> {
   folder: string
-  /** each kept file with its path inside the folder */
+  /** each kept file with its whole path from the folder picked, the folder's own name first,
+   *  so the zip opens to the folder (the enterprise chat's zip entries) */
   files: { path: string; file: F }[]
   skipped: string[]
 }
 
+/** A picked file's path from the folder picked, leading slashes off; undefined for a loose file. */
+const relPathOf = (f: { webkitRelativePath?: string; relativePath?: string | null }) => {
+  const rel = f.relativePath || f.webkitRelativePath
+  return rel ? rel.replace(/^\/+/, '') : undefined
+}
+
 /**
- * The picked files of a folder upload, one plan per top-level folder (zipFolders.ts): every
- * file is kept but the system files, which are dropped. A
- * folder with nothing kept, or over the file limit in total, is left out.
+ * The picked files of a folder upload, as the enterprise chat splits them (Copilot chunk EZ/CZ):
+ * a file with no folder path goes up as itself; the rest make one plan per top-level folder, every
+ * file kept but the system files, which are dropped. A folder with nothing kept, or over the file
+ * limit in total, is left out without a word.
  */
-export function planFolders<F extends { name: string; size: number; webkitRelativePath: string }>(picked: readonly F[]): FolderPlan<F>[] {
+export function planFolders<F extends { name: string; size: number; webkitRelativePath?: string; relativePath?: string | null }>(
+  picked: readonly F[],
+): { loose: F[]; folders: FolderPlan<F>[] } {
+  const loose: F[] = []
   const by = new Map<string, FolderPlan<F>>()
   for (const f of picked) {
-    const rel = f.webkitRelativePath || f.name
-    const [top, ...rest] = rel.split('/')
-    const folder = rest.length ? top! : ''
+    const path = relPathOf(f)
+    if (!path) {
+      loose.push(f)
+      continue
+    }
+    const folder = path.split('/')[0]!
     const plan = by.get(folder) ?? { folder, files: [], skipped: [] }
     by.set(folder, plan)
     if (isSystemFile(f.name)) continue
-    plan.files.push({ path: rest.length ? rest.join('/') : f.name, file: f })
+    plan.files.push({ path, file: f })
   }
-  return [...by.values()].filter(
-    (p) => p.folder && p.files.length && p.files.reduce((n, x) => n + x.file.size, 0) <= MAX_FILE_MB * MB,
+  const folders = [...by.values()].filter(
+    (p) => p.files.length && p.files.reduce((n, x) => n + x.file.size, 0) <= MAX_FILE_MB * MB,
   )
+  return { loose, folders }
 }
 
 /** The note under a folder's zip: "12 files · 2 skipped" (common:Uppy.FolderFileCount…). */
@@ -190,11 +207,12 @@ export function folderNote(kept: number, skipped: number): string {
   return skipped ? `${files} · ${skipped} skipped` : files
 }
 
-/** Its tooltip: up to ten of the names left out. */
+/** Its tooltip: up to ten of the names left out, then "+N" (common:Uppy.FolderSkippedFiles). */
 export function skippedNote(names: readonly string[]): string | undefined {
   if (!names.length) return undefined
-  const shown = names.slice(0, 10).join(', ')
-  return `Not added (unsupported type): ${names.length > 10 ? `${shown}, …` : shown}`
+  const shown = names.slice(0, 10)
+  const more = names.length - shown.length
+  return `Not added (unsupported type): ${more ? `${shown.join(', ')}, +${more}` : shown.join(', ')}`
 }
 
 // ─── how a file looks ─────────────────────────────────────────────────────

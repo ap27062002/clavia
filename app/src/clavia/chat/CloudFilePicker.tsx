@@ -36,37 +36,77 @@ export const CloudMark = ({ app, className = 'ic' }: { app: CloudApp; className?
   <img className={className} src={MARK[app]} width={16} height={16} alt="" aria-hidden="true" />
 )
 
+/** The prototype's › on a row with a submenu (svg chevr, 13px). */
+export const SubChevron = () => (
+  <svg className="cpa-cr" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+)
+
+/** New Chat's drive submenu, for the rows that have one (data/plusMenu.ts). */
+export interface CloudRowSub {
+  /** the service whose submenu is open, and its submenu's id */
+  open: CloudApp | null
+  menuId: string
+  has: (state: CloudRowState) => boolean
+  /** `keys`: opened from the keyboard, so its first row takes the focus */
+  onOpen: (app: CloudApp, row: HTMLButtonElement, keys: boolean) => void
+  onPointerLeave: () => void
+}
+
 /** One Add menu row per service, after SharePoint, in the SharePoint row's states. */
 export function CloudMenuRows({
   rows,
   full,
   onPick,
+  sub,
 }: {
   rows: readonly { app: CloudApp; state: CloudRowState; reason?: string }[]
   /** the box holds as many files as a message takes */
   full: boolean
   onPick: (app: CloudApp, state: CloudRowState) => void
+  /** given (New Chat), a connected service's row opens its submenu instead of the picker */
+  sub?: CloudRowSub
 }) {
   return (
     <>
-      {rows.map(({ app, state, reason }) => (
-        <button
-          key={app}
-          type="button"
-          role="menuitem"
-          disabled={state === 'loading' || state === 'unavailable' || (state === 'add' && full)}
-          title={state === 'unavailable' ? reason : undefined}
-          onClick={() => onPick(app, state)}
-        >
-          <CloudMark app={app} />
-          <span className="lbl">
-            <span className="nmm">
-              {state === 'connect' ? CLOUD_TEXT.connect(app) : state === 'unavailable' ? CLOUD_TEXT.unavailable(app) : CLOUD_TEXT.add(app)}
+      {rows.map(({ app, state, reason }) => {
+        const disabled = state === 'loading' || state === 'unavailable' || (state === 'add' && full)
+        const hasSub = !!sub && !disabled && sub.has(state)
+        const open = hasSub && sub.open === app
+        return (
+          <button
+            key={app}
+            type="button"
+            role="menuitem"
+            disabled={disabled}
+            title={state === 'unavailable' ? reason : undefined}
+            data-drive={hasSub ? app : undefined}
+            className={open ? 'is-sub-open' : undefined}
+            aria-haspopup={hasSub ? 'menu' : undefined}
+            aria-expanded={hasSub ? open : undefined}
+            aria-controls={open ? sub.menuId : undefined}
+            onMouseEnter={hasSub ? (e) => sub.onOpen(app, e.currentTarget, false) : undefined}
+            onMouseLeave={hasSub ? sub.onPointerLeave : undefined}
+            onClick={(e) => {
+              if (hasSub) {
+                e.stopPropagation()
+                // Enter or Space presses the row (detail 0): its first file takes the focus
+                sub.onOpen(app, e.currentTarget, e.detail === 0)
+              } else onPick(app, state)
+            }}
+          >
+            <CloudMark app={app} />
+            <span className="lbl">
+              <span className="nmm">
+                {state === 'connect' ? CLOUD_TEXT.connect(app) : state === 'unavailable' ? CLOUD_TEXT.unavailable(app) : CLOUD_TEXT.add(app)}
+              </span>
             </span>
-          </span>
-          {state === 'loading' && <Ring className="sp-row-spin" />}
-        </button>
-      ))}
+            {state === 'loading' && <Ring className="sp-row-spin" />}
+            {hasSub && <SubChevron />}
+          </button>
+        )
+      })}
     </>
   )
 }

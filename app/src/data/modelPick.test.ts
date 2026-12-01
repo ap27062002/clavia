@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AUTO, modelIdForSend, modelPickKey, readModelPick, resolveModelPick, writeModelPick } from './modelPick'
+import { AUTO, isStaleModelPick, modelIdForSend, modelPickKey, modelSendParams, readModelPick, resolveModelPick, writeModelPick } from './modelPick'
 
 const memory = () => {
   const m = new Map<string, string>()
@@ -42,9 +42,30 @@ describe('the model pick', () => {
     expect(resolveModelPick('m1', [])).toBe(AUTO)
   })
 
+  it('clears a kept model only once a read list does not hold it', () => {
+    const read = { loading: false, failed: false }
+    expect(isStaleModelPick('gone', ['m1'], read)).toBe(true)
+    expect(isStaleModelPick('gone', [], read)).toBe(true)
+    expect(isStaleModelPick('m1', ['m1'], read)).toBe(false)
+    expect(isStaleModelPick('gone', [], { loading: true, failed: false })).toBe(false)
+    expect(isStaleModelPick('gone', [], { loading: false, failed: true })).toBe(false)
+    expect(isStaleModelPick(null, [], read)).toBe(false)
+    expect(isStaleModelPick(AUTO, [], read)).toBe(false)
+  })
+
   it('sends no model for Auto and the id for a picked one', () => {
     expect(modelIdForSend(AUTO)).toBeUndefined()
     expect(modelIdForSend('m1')).toBe('m1')
+  })
+
+  it('rides as the request settings the backend reads: the id for a pick, none for Auto', () => {
+    expect(modelSendParams('m1')).toEqual({ createCaseParams: { settings: { taskExecutionModel: 'm1' } } })
+    // Auto overrides the hidden composer's model with nothing, so the request carries no settings
+    const auto = modelSendParams(null)
+    expect(auto).toEqual({ createCaseParams: { settings: undefined } })
+    expect(JSON.parse(JSON.stringify({ settings: { taskExecutionModel: 'x' }, ...auto.createCaseParams }))).toEqual({})
+    // no picker: the send is left as it was
+    expect(modelSendParams(undefined)).toEqual({})
   })
 
   it('is remembered per person, and Auto clears it', () => {

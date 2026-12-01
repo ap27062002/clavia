@@ -20,9 +20,9 @@
     "kind": "automation",
     "name": "LB | Cloud List Files",
     "id": "6b0d2c6f9e14ed1e16e3c1dd",
-    "version": 0,
-    "deployedVersion": 1,
-    "definitionVersion": 0,
+    "version": 1,
+    "deployedVersion": 2,
+    "definitionVersion": 1,
     "linkedToSolution": true,
     "solutionLinkRow": "e_6b0d2d123efb1e5d6abfdce7",
     "tests": [
@@ -105,6 +105,78 @@
           "folderId": "doesnotexist123"
         },
         "result": "NOT_FOUND NOT_FOUND (Drive 404 mapped) (run 6b0d2caa9e14ed1e16e3d3bc)"
+      },
+      {
+        "case": "2026-12-01 recent, gdrive, deployed",
+        "input": {
+          "appName": "gdrive",
+          "recent": true
+        },
+        "result": "success, 3 files newest first: 'DDA  - Moro.xlsx' (2026-11-30), 'Clavia Intake – Role Test Results (QA).xlsx' (2026-11-26), 'Applications _ UnifyApps-Tech TalentXO.xlsx' (2026-11-16); no folders; hasMore false, cursor '' (run 6b0e7d6b669dfd6b8b3af7e7)"
+      },
+      {
+        "case": "2026-12-01 recent absent, gdrive root browse, deployed",
+        "input": {
+          "appName": "gdrive"
+        },
+        "result": "unchanged: folders first ('Google Meet', ...), then files ('1766768491164.jpg', 'Adobe Scan 26-Dec-2025 (1).pdf') (run 6b0e7d6b60376a6a2d3f5786)"
+      },
+      {
+        "case": "2026-12-01 browse pageSize 5 still pages",
+        "input": {
+          "appName": "gdrive",
+          "pageSize": 5
+        },
+        "result": "hasMore true + cursor, folders first (run 6b0e7ce660376a6a2d3f4408)"
+      },
+      {
+        "case": "2026-12-01 recent ignores search/folderId/cursor, limit 5",
+        "input": {
+          "appName": "gdrive",
+          "recent": true,
+          "limit": 5,
+          "search": "Adobe",
+          "folderId": "doesnotexist123",
+          "cursor": "x"
+        },
+        "result": "5 newest files, no NOT_FOUND from the bad folder (run 6b0e7ce860376a6a2d3f4535)"
+      },
+      {
+        "case": "2026-12-01 recent + allowedTypes pdf",
+        "input": {
+          "appName": "gdrive",
+          "recent": true,
+          "allowedTypes": [
+            "application/pdf"
+          ]
+        },
+        "result": "3 newest pdfs (run 6b0e7ceb669dfd6b8b3ae496)"
+      },
+      {
+        "case": "2026-12-01 recent limit 99 clamps to 20",
+        "input": {
+          "appName": "gdrive",
+          "recent": true,
+          "limit": 99
+        },
+        "result": "20 files (run 6b0e7cec60376a6a2d3f45a2)"
+      },
+      {
+        "case": "2026-12-01 recent, onedrive not connected, deployed",
+        "input": {
+          "appName": "microsoft_onedrive",
+          "recent": true
+        },
+        "result": "success:false NOT_FOUND CONNECTION_NOT_FOUND (run 6b0e7d6c669dfd6b8b3af812)"
+      },
+      {
+        "case": "2026-12-01 recent, dropbox not connected, deployed",
+        "input": {
+          "appName": "dropbox",
+          "recent": true,
+          "limit": 3
+        },
+        "result": "success:false NOT_FOUND CONNECTION_NOT_FOUND, files [] (run 6b0e7d6d60376a6a2d3f57f5)"
       }
     ]
   },
@@ -218,19 +290,54 @@
     "definitionVersion": 0,
     "linkedToSolution": true,
     "solutionLinkRow": "e_6b0d2d143efb1e5d6abfdcf0",
-    "tests": [],
+    "tests": [
+      {
+        "case": "2026-12-01 search mode as the outer calls it for recent (inner unchanged), on its design-time test connection",
+        "input": {
+          "mode": "search",
+          "kql": "(*) AND IsDocument:true",
+          "from": 0,
+          "pageSize": 3
+        },
+        "result": "3 files newest first: 'Document 38.docx' (2026-11-30), 'Business Review.pptx', 'Book 9.xlsx' (run 6b0e7d4c669dfd6b8b3af0a0); the outer then sets hasMore false"
+      }
+    ],
     "note": "NOT RUN: no OneDrive connection owned by the test user on QA; other people's connections were not used."
   },
   {
     "kind": "automation",
     "name": "LB | Cloud List Files | Dropbox | Inner",
     "id": "6b0d2bf39e14ed1e16e3a660",
-    "version": 0,
-    "deployedVersion": 1,
-    "definitionVersion": 0,
+    "version": 2,
+    "deployedVersion": 2,
+    "definitionVersion": 2,
     "linkedToSolution": true,
     "solutionLinkRow": "e_6b0d2d153efb1e5d6abfdcf3",
-    "tests": [],
+    "tests": [
+      {
+        "case": "2026-12-01 mode recent, inner run alone on its design-time test connection 'test | N Dropbox Connection'",
+        "input": {
+          "mode": "recent",
+          "pageSize": 3
+        },
+        "result": "3 files newest first: 'versioned-notes.txt', '日本語 ファイル.md', 'naïve & co (draft) [v2].txt'; hasMore false (run 6b0e7d38669dfd6b8b3aed52)"
+      },
+      {
+        "case": "2026-12-01 mode browse unchanged",
+        "input": {
+          "mode": "browse",
+          "path": ""
+        },
+        "result": "root folder 'UA-Toolkit-Test' (run 6b0e7d3b60376a6a2d3f4f52)"
+      },
+      {
+        "case": "2026-12-01 files/search_v2 with empty query (first try, dropped)",
+        "input": {
+          "query": ""
+        },
+        "result": "HTTP 400 invalid_argument (run 6b0e7d1860376a6a2d3f4b2a)"
+      }
+    ],
     "note": "NOT RUN: no Dropbox connection owned by the test user on QA."
   },
   {

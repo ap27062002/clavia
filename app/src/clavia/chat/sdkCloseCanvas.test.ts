@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 // LB-633. A playbook Clavia builds in a chat is ours, beside the chat with its Publish; the copilot's
 // own canvas on the agent's copy is closed as it opens (ImportAgentPlaybook), and clavia.css keeps
 // it from being drawn until then. The copilot block has a closeCanvas method, but useCopilotActions
-// did not hand it out: patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch adds it. Without it the
+// did not hand it out: patches/sdk/@unifyapps%2Fapp-builder-sdk@0.10.3.patch adds it. Without it the
 // canvas stays hidden but open, a blank strip beside the chat. This fails when the patch did not
 // apply or a new SDK drops the action.
 
