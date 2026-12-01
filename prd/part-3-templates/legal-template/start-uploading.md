@@ -36,7 +36,9 @@ the files group into templates, as Extract does: files of the same contract type
 jurisdiction and side are offered as one template, which the person can split, and where their
 wording differs Clavia asks which to keep. It builds nothing until the person confirms. **Upload asks
 nothing about the content unless the note or the ask needs it**: each file is kept as it is, its
-wording, language, jurisdiction, numbering and schedules. Its cards are the grouping card, the wording
+wording, language, jurisdiction, numbering and schedules. Its cards are a question on each file that
+doesn't read like a contract template or doesn't match its name (since 2026-12-01,
+conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about), the grouping card, the wording
 question when grouped files differ, new template or new version (with the permission check), and the
 blanks card; and when the note or the ask needs research ("make sure the data clauses meet GDPR"),
 Clavia researches what was asked and asks with one card how to go on
@@ -153,16 +155,16 @@ sources:
 ### How Upload thinks
 
 #### legal-template.start-uploading.r.runs-four-steps-and-asks-nothing-about-content · Upload runs four of the six steps, and asks nothing about the content unless the note needs it
-**When** Upload runs, **the system shall** run only Understand, Research (for the check, and for what the note or the ask needs), Draft (the file kept as it is, except as legal-template.start-uploading.r.the-file-is-kept-as-it-is says) and Check, of the steps of conv.template-drafting.r.every-flow-runs-its-steps; it writes no plan message, and asks no question about the content unless the note or the ask needs research (legal-template.upload-group-and-name.r.a-note-that-needs-research-asks-how-to-go-on): the findings of the check go into the reply as **Things to look at** (legal-template.upload-build-and-reply.r.things-to-look-at), and its cards are the grouping card, the wording question when grouped files differ (legal-template.upload-group-and-name.r.files-are-grouped-as-extract-groups), new template or new version with the permission check (preceded by Is that what you mean? for a file whose jurisdiction Clavia cannot place, legal-template.take-a-new-version-from-a-file.r.the-jurisdiction-is-judged-from-context), the blanks card, and the how-to-go-on card after research (conv.template-drafting.r.upload-asks-nothing-about-content).
+**When** Upload runs, **the system shall** run only Understand, Research (for the check, and for what the note or the ask needs), Draft (the file kept as it is, except as legal-template.start-uploading.r.the-file-is-kept-as-it-is says) and Check, of the steps of conv.template-drafting.r.every-flow-runs-its-steps; it writes no plan message, and asks no question about the content unless the note or the ask needs research (legal-template.upload-group-and-name.r.a-note-that-needs-research-asks-how-to-go-on): the findings of the check go into the reply as **Things to look at** (legal-template.upload-build-and-reply.r.things-to-look-at), and its cards are the question on each file that doesn't read like a contract template or doesn't match its name, asked before the grouping card (conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about), the grouping card, the wording question when grouped files differ (legal-template.upload-group-and-name.r.files-are-grouped-as-extract-groups), new template or new version with the permission check (preceded by Is that what you mean? for a file whose jurisdiction Clavia cannot place, legal-template.take-a-new-version-from-a-file.r.the-jurisdiction-is-judged-from-context), the blanks card, and the how-to-go-on card after research (conv.template-drafting.r.upload-asks-nothing-about-content).
 
 ```rule
 id: legal-template.start-uploading.r.runs-four-steps-and-asks-nothing-about-content
 ears: event
-uses: [legal-template.f.blocks]
+uses: [legal-template.f.blocks, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about]
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-26.clavias-template-drafting-is-decided
+decision: dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about
 questions: []
 examples: [legal-template.start-uploading.x.three-files-one-match]
 sources:
@@ -170,6 +172,7 @@ sources:
   - pm:request-2026-11-26-templates.md "The only cards are the grouping card (several files), new template or new version (with the permission check), and the blanks card."
   - pm:request-2026-11-26-templates.md "Confirmed, write as decided"
   - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Confirm + change PRD"
 ```
 
 #### legal-template.start-uploading.r.the-file-is-kept-as-it-is · Each file is kept as it is
@@ -248,7 +251,7 @@ proof: none
 
 ```example
 id: legal-template.start-uploading.x.three-files-one-match
-rules: [legal-template.start-uploading.r.who-may, legal-template.start-uploading.r.only-pdf-doc-docx, legal-template.start-uploading.r.upload-opens-a-chat, legal-template.upload-build-and-reply.r.the-person-owns-each-template-and-no-one-else-is-added, legal-template.start-uploading.r.runs-four-steps-and-asks-nothing-about-content, legal-template.start-uploading.r.the-file-is-kept-as-it-is, legal-template.start-uploading.r.case-existing-template-file, legal-template.start-uploading.r.the-working-steps-of-upload, legal-template.upload-group-and-name.r.files-are-grouped-as-extract-groups, legal-template.upload-group-and-name.r.the-order-after-build-these, legal-template.upload-read-template-files.r.file-blank-template-with-blanks, legal-template.upload-read-template-files.r.file-filled-in-or-signed, legal-template.upload-read-template-files.r.file-pdf, legal-template.upload-read-template-files.r.file-scan, legal-template.upload-sort-out-other-files.r.file-not-a-contract, legal-template.upload-build-and-reply.r.the-building-steps, legal-template.upload-build-and-reply.r.makes-one-draft-per-template, legal-template.upload-build-and-reply.r.the-reply-of-upload, legal-template.upload-build-and-reply.r.nothing-usable-makes-nothing]
+rules: [legal-template.start-uploading.r.who-may, legal-template.start-uploading.r.only-pdf-doc-docx, legal-template.start-uploading.r.upload-opens-a-chat, legal-template.upload-build-and-reply.r.the-person-owns-each-template-and-no-one-else-is-added, legal-template.start-uploading.r.runs-four-steps-and-asks-nothing-about-content, legal-template.start-uploading.r.the-file-is-kept-as-it-is, legal-template.start-uploading.r.case-existing-template-file, legal-template.start-uploading.r.the-working-steps-of-upload, legal-template.upload-group-and-name.r.files-are-grouped-as-extract-groups, legal-template.upload-group-and-name.r.the-order-after-build-these, legal-template.upload-read-template-files.r.file-blank-template-with-blanks, legal-template.upload-read-template-files.r.file-filled-in-or-signed, legal-template.upload-read-template-files.r.file-pdf, legal-template.upload-read-template-files.r.file-scan, legal-template.upload-sort-out-other-files.r.file-not-a-contract, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about, legal-template.upload-build-and-reply.r.the-building-steps, legal-template.upload-build-and-reply.r.makes-one-draft-per-template, legal-template.upload-build-and-reply.r.the-reply-of-upload, legal-template.upload-build-and-reply.r.nothing-usable-makes-nothing]
 case: happy
 states: [legal-template.s.draft]
 given:
@@ -258,11 +261,12 @@ when: she drops them on the Templates list and presses Upload 4 Files
 then:
   - the chat's first message reads "Turn these 4 documents into templates." with four chips
   - the steps read "Read 4 documents", one row per file and its type, "Grouped them into 3 templates", "Found 6 blanks already marked · 9 more suggested", "Matched Vendor MSA, which you keep"
+  - before the grouping card, one card asks "Pricing memo.docx reads like a pricing memo, not a contract template. Leave it out, or use it anyway?"; Grace picks Leave it out (Recommended)
   - the grouping card proposes 3 templates and lists "Pricing memo: it doesn't read like a contract" under Left out, with no button; nothing is built
   - Grace presses Build these; Vendor MSA's new-or-version question comes, then the blanks card with one group per template
   - she picks "A new version of Vendor MSA" and applies; the steps read "Saved a new version of Vendor MSA in its draft · 6 fields", "Made Order Form · 5 fields", "Made Northwind DPA · 9 fields"
   - the reply reads "Made 3 templates; Vendor MSA is a new version in its draft.", then "Order Form: a scan, read with text recognition. Check the wording.", "Northwind DPA: a PDF. Check the formatting came across.", "Northwind DPA: filled in. Its names, dates and amounts are suggested as fields.", "Pricing memo was not used: it doesn't read like a contract template.", Things to look at, and "Tell me what to change, and publish it when it reads right."
-  - no question about the content is asked; each file's wording, numbering and schedules are kept
+  - no question about the content is asked (the memo's card asks what it is, not what it says); each file's wording, numbering and schedules are kept
   - read back: after a reload, the Templates list shows Order Form and Northwind DPA at the top, each Draft v1 owned by Grace and shared with no one, and Vendor MSA "v4 · v3 published"; the chat reopened from History shows the same cards
 proof: none
 ```

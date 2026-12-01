@@ -1558,16 +1558,16 @@ sources:
 ```
 
 #### conv.template-drafting.r.upload-asks-nothing-about-content · Upload asks nothing about the content unless the note or the ask needs it
-**While** the flow is Upload, **the system shall** ask nothing about the content unless the note or the ask needs research: its cards are the grouping card, the wording question when grouped files differ (kind.template-card.which-wording), New or version with its permission check, the blanks card, and, after research the note or ask needed, the how-to-go-on card (kind.template-card.how-to-go-on-after-research, legal-template.upload-group-and-name.r.a-note-that-needs-research-asks-how-to-go-on); the file is kept as it is unless that card says otherwise.
+**While** the flow is Upload, **the system shall** ask nothing about the content unless the note or the ask needs research: its cards are the question on a file that doesn't fit (kind.template-card.does-not-fit, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about), which asks what a file is, not what it says, the grouping card, the wording question when grouped files differ (kind.template-card.which-wording), New or version with its permission check, the blanks card, and, after research the note or ask needed, the how-to-go-on card (kind.template-card.how-to-go-on-after-research, legal-template.upload-group-and-name.r.a-note-that-needs-research-asks-how-to-go-on); the file is kept as it is unless that card says otherwise.
 
 ```rule
 id: conv.template-drafting.r.upload-asks-nothing-about-content
 ears: state
-uses: [kind.template-card.how-to-go-on-after-research, kind.template-card.which-wording, kind.template-card.grouping, kind.template-card.new-or-version, kind.template-card.permission, kind.template-card.blanks, legal-template.start-uploading.r.the-file-is-kept-as-it-is]
+uses: [kind.template-card.does-not-fit, kind.template-card.how-to-go-on-after-research, kind.template-card.which-wording, kind.template-card.grouping, kind.template-card.new-or-version, kind.template-card.permission, kind.template-card.blanks, legal-template.start-uploading.r.the-file-is-kept-as-it-is]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about
 questions: []
 examples: [conv.template-drafting.x.upload-keeps-a-five-year-term]
 sources:
@@ -1575,6 +1575,7 @@ sources:
   - pm:request-2026-11-26-templates.md "**Upload asks nothing about the content.** The file is kept as it is: its wording, language, jurisdiction, numbering and schedules."
   - pm:request-2026-11-26-templates.md "Clavia researches what was asked, then asks with a card how to go on"
   - pm:request-2026-11-26-templates.md "where their wording differs, Clavia asks which to keep, as Extract does."
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Confirm + change PRD"
 ```
 
 ### Drafting, the check and the reply
@@ -2396,25 +2397,47 @@ sources:
 ```
 
 #### conv.template-drafting.r.left-out-files-say-why · Every file left out says why
-**When** Clavia shows the grouping card, **the system shall** list under Left out every file that will not be used, each with its reason; a file a person may bring back (on the other side's paper; not signed by all parties, in Extract only) has its button, *Use it* or *Use it anyway*; a file that cannot be read, is password protected or is not a contract cannot be brought back.
+**When** Clavia shows the grouping card, **the system shall** list under Left out every file that will not be used, each with its reason; a file a person may bring back (on the other side's paper; not signed by all parties, in Extract only) has its button, *Use it* or *Use it anyway*; a file that cannot be read or is password protected cannot be brought back; a file that doesn't read like a contract, or doesn't match its name, is there only because the person answered Leave it out on its card (conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about), so it has no button, and the person brings it back by saying so in the chat (conv.template-drafting.r.the-grouping-changes-by-chat).
 
 ```rule
 id: conv.template-drafting.r.left-out-files-say-why
 ears: event
-uses: [kind.template-card.grouping, screen.template-grouping-card.use-it, screen.template-grouping-card.use-it-anyway]
+uses: [kind.template-card.grouping, screen.template-grouping-card.use-it, screen.template-grouping-card.use-it-anyway, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about
 questions: []
 examples: [conv.template-drafting.x.the-grouping-card]
 sources:
   - pm:request-2026-11-26-templates.md "**Left out** lists every file that will not be used, with the reason; the ones a person may bring back have a button (*Use it*, *Use it anyway*). Files that cannot be read, are password protected or are not contracts cannot be brought back."
   - pm:request-2026-11-26-templates.md "files left out with the reason (not signed, other side's paper, amendment without its contract, not a contract, unreadable)"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Confirm + change PRD"
+```
+
+#### conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about · A file that doesn't read like a contract, or doesn't match its name, is asked about
+**If** a file given to Upload or Extract doesn't read like a contract template (Upload) or a contract (Extract), or its content doesn't match its name or the type the note gives it, **then the system shall** ask about it with a card (kind.template-card.does-not-fit) after Clavia has read the files and before the grouping card, or, with no grouping card, before anything else is asked or built; one question per such file, at most four to a card (chat-turn.r.question-card-at-most-four-at-a-time), each naming what Clavia thinks the file is: "<file> reads like a <what it is>, not a <type>. Leave it out, or use it anyway?", where <type> is the type its name or the note gives it, else "contract template" in Upload and "contract" in Extract (legal-template.upload-sort-out-other-files.t.does-not-fit, legal-template.extract-check-the-contracts.t.does-not-fit); its options are Leave it out (Recommended) · Use it anyway, and Something else; on Leave it out the file goes under Left out with its reason and is named in the reply as left out; on Use it anyway it is used as given, as if it had not been asked about, and still goes through the flow's other checks; nothing is built before every such question is answered. A file that cannot be read or is password protected is not asked about: nothing says what it is.
+
+```rule
+id: conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about
+ears: unwanted
+uses: [kind.template-card.does-not-fit, conv.template-drafting.r.unsure-asks-with-a-card, chat-turn.r.question-card-at-most-four-at-a-time, chat-turn.r.question-card-something-else, kind.template-card.grouping]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about
+questions: []
+examples: [legal-template.upload-sort-out-other-files.x.a-tenancy-agreement-named-mutual-nda, legal-template.upload-sort-out-other-files.x.a-memo-and-a-locked-file, conv.template-drafting.x.the-grouping-card, legal-template.start-uploading.x.three-files-one-match]
+sources:
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "This is fine, ideally it should have asked the user"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "reads like a tenancy agreement, not a Mutual NDA. Leave it out, or use it anyway?"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Confirm + change PRD"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Clavia is one agent and must behave the same in every flow"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "whenever Clavia is unsure what something is or means, it asks rather than guessing or skipping."
 ```
 
 #### conv.template-drafting.r.what-the-grouping-cards-file-count-counts · What "these M files" counts on the grouping card
-**When** Clavia shows the grouping card, **the system shall** give as M in "I'd make N templates from these M files:" the number of files that read like a contract, so a file that does not (the sample's pricing memo) is not counted: the request's sample reads "from these 6 files" over seven files.
+**When** Clavia shows the grouping card, **the system shall** give as M in "I'd make N templates from these M files:" the number of files that read like a contract, and of those the person chose to use anyway on their card (conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about), so a file left out on its card (the sample's pricing memo) is not counted: the request's sample reads "from these 6 files" over seven files.
 
 ```rule
 id: conv.template-drafting.r.what-the-grouping-cards-file-count-counts
@@ -2424,13 +2447,14 @@ cases: []
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about
 questions: [q.legal-template-grouping-card-file-count]
 examples: [conv.template-drafting.x.the-grouping-card]
 sources:
   - pm:answers.md "6, contracts only (as the request's sample): M counts the files that read like a contract"
   - pm:request-2026-11-26-templates.md "I'd make **2 templates** from these 6 files:"
   - pm:request-2026-11-26-templates.md "I'd make N templates from these M files:"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Leave it out, or use it anyway?"
 ```
 
 #### conv.template-drafting.r.one-file-with-several-agreements · One file holding several agreements
@@ -3947,20 +3971,21 @@ proof: none
 
 ```example
 id: conv.template-drafting.x.the-grouping-card
-rules: [conv.template-drafting.r.what-makes-separate-templates, conv.template-drafting.r.left-out-files-say-why, conv.template-drafting.r.what-the-grouping-cards-file-count-counts]
+rules: [conv.template-drafting.r.what-makes-separate-templates, conv.template-drafting.r.left-out-files-say-why, conv.template-drafting.r.what-the-grouping-cards-file-count-counts, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about, legal-template.extract-check-the-contracts.r.file-that-doesnt-fit-is-asked-about]
 case: n/a: a rule of every template flow, not a case
 states: []
 given:
   - in Extract, Grace adds seven files: Northwind, Brightwell and Harbor MSAs (England and Wales, English, we are the supplier), Sentinel DPA (Germany, German), Kestrel MSA on the other side's paper, Acme MSA not signed by all parties, and a pricing memo
 when: Clavia has read them
 then:
-  - "I'd make **2 templates** from these 6 files:", since the pricing memo does not read like a contract and is not counted
+  - before the grouping card, one card asks "Pricing memo.docx reads like a pricing memo, not a contract. Leave it out, or use it anyway?", Leave it out marked Recommended; Grace picks Leave it out
+  - "I'd make **2 templates** from these 6 files:", since the pricing memo was left out and is not counted
   - "1. **MSA (England and Wales, English)**: Northwind, Brightwell, Harbor"
   - "2. **DPA (Germany, German)**: Sentinel"
   - "**Left out:**"
   - "Kestrel MSA: on the other side's paper · *[Use it]*"
   - "Acme MSA: not signed by all parties · *[Use it anyway]*" (in Extract only)
-  - "Pricing memo: it doesn't read like a contract", with no button
+  - "Pricing memo: it doesn't read like a contract", with no button, since Grace already answered its card
   - "**[Build these]**"
   - in its short form, the card is "I'd make N templates from these M files:" + one line per template + "Left out:" with reasons and *Use it* / *Use it anyway* + **Build these**
 proof: none

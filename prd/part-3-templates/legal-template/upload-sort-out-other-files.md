@@ -25,28 +25,50 @@ old_ids: [legal-template.upload.r.file-not-a-contract -> legal-template.upload-s
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Since chg.2026-11-29.split-upload, what Upload does with a file that is not a contract, is password-protected, cannot be opened, is the same document twice, or is in another language is an action of its own, started in the same run by legal-template.upload-read-template-files.
+Since chg.2026-11-29.split-upload, what Upload does with a file that is not a contract, is password-protected, cannot be opened, is the same document twice, or is in another language is an action of its own, started in the same run by legal-template.upload-read-template-files. Since chg.2026-12-01.templates-ask-about-files-that-dont-fit, a file that doesn't read like a contract template, or whose content doesn't match its name, is asked about before anything is built, never left out or used silently (dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about); a file that cannot be opened or is password protected is still left out with its message, since nothing says what it is.
 
 ## 2. Rules
 
 ### What happens with each kind of file
 
-#### legal-template.upload-sort-out-other-files.r.file-not-a-contract · A file that is not a contract is left out
-**If** a file is not a contract (a memo, a policy, a guide), **then the system shall** leave it out, list it under Left out on the grouping card with "it doesn't read like a contract", say "<file> was not used: it doesn't read like a contract template." (legal-template.upload-sort-out-other-files.t.not-a-contract), and offer no way to bring it back.
+#### legal-template.upload-sort-out-other-files.r.file-not-a-contract · A file that doesn't read like a contract template is asked about, then left out or used
+**If** a file doesn't read like a contract template (a memo, a policy, a guide), **then the system shall** ask about it before the grouping card, as conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about says ("Pricing memo.docx reads like a pricing memo, not a contract template. Leave it out, or use it anyway?", legal-template.upload-sort-out-other-files.t.does-not-fit); on Leave it out, list it under Left out on the grouping card with "it doesn't read like a contract", with no button, and say "<file> was not used: it doesn't read like a contract template." (legal-template.upload-sort-out-other-files.t.not-a-contract); on Use it anyway, make it as Upload makes every file, kept as it is. It is never left out, or used, without being asked.
 
 ```rule
 id: legal-template.upload-sort-out-other-files.r.file-not-a-contract
 ears: unwanted
-uses: [legal-template.f.blocks]
+uses: [legal-template.f.blocks, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about, kind.template-card.does-not-fit]
 cases: [bad-input]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about
 questions: []
 examples: [legal-template.upload-sort-out-other-files.x.a-memo-and-a-locked-file, legal-template.start-uploading.x.three-files-one-match]
 sources:
   - pm:request-2026-11-26-templates.md "it doesn't read like a contract"
   - pm:request-2026-11-26-templates.md "was not used: it doesn't read like a contract template."
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "This is fine, ideally it should have asked the user"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Confirm + change PRD"
+```
+
+#### legal-template.upload-sort-out-other-files.r.file-not-what-its-name-says · A file whose content doesn't match its name is asked about, then left out or used
+**If** a file reads like a contract, but its content doesn't match the type its name, or the note, gives it (a tenancy agreement named "Mutual NDA - standard.docx"), **then the system shall** ask about it before the grouping card, or with one file before anything else is asked or built, as conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about says: "<file> reads like a <what it is>, not a <type>. Leave it out, or use it anyway?" (legal-template.upload-sort-out-other-files.t.does-not-fit); on Leave it out, list it under Left out with "it reads like a <what it is>, not a <type>", with no button, and say "<file> was not used: it reads like a <what it is>, not a <type>." (legal-template.upload-sort-out-other-files.t.not-what-its-name-says); on Use it anyway, make it as Upload makes every file: named from its file name (legal-template.upload-group-and-name.r.how-upload-names-a-template) and kept as it is. It is never made under its name's type without being asked.
+
+```rule
+id: legal-template.upload-sort-out-other-files.r.file-not-what-its-name-says
+ears: unwanted
+uses: [legal-template.f.blocks, legal-template.f.type, legal-template.f.title, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about, kind.template-card.does-not-fit]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about
+questions: []
+examples: [legal-template.upload-sort-out-other-files.x.a-tenancy-agreement-named-mutual-nda]
+sources:
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Mutual NDA template with no warning (Atlas LB-1612)"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "or doesn't match its name (a tenancy agreement called 'Mutual NDA'), Clavia asks the user instead of silently using or dropping it"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "reads like a tenancy agreement, not a Mutual NDA. Leave it out, or use it anyway?"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Confirm + change PRD"
 ```
 
 #### legal-template.upload-sort-out-other-files.r.file-password-protected · A password-protected file is left out
@@ -124,15 +146,33 @@ sources:
 
 ```example
 id: legal-template.upload-sort-out-other-files.x.a-memo-and-a-locked-file
-rules: [legal-template.upload-sort-out-other-files.r.file-not-a-contract, legal-template.upload-sort-out-other-files.r.file-password-protected, legal-template.upload-sort-out-other-files.r.file-cannot-be-opened, legal-template.upload-build-and-reply.r.nothing-usable-makes-nothing]
+rules: [legal-template.upload-sort-out-other-files.r.file-not-a-contract, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about, legal-template.upload-sort-out-other-files.r.file-password-protected, legal-template.upload-sort-out-other-files.r.file-cannot-be-opened, legal-template.upload-build-and-reply.r.nothing-usable-makes-nothing]
 case: bad-input
 states: []
 given:
   - Grace uploads "Pricing memo.docx" (a memo), "Board NDA.docx" (password protected) and "Old MSA.doc" (damaged)
 when: Clavia reads them
 then:
+  - one card asks "Pricing memo.docx reads like a pricing memo, not a contract template. Leave it out, or use it anyway?", Leave it out (Recommended) · Use it anyway; Board NDA and Old MSA are not asked about, since they cannot be read
+  - Grace picks Leave it out
   - all three are left out, none with a button to bring it back, and nothing is made
   - Clavia says "None of the files could be used:" with "Pricing memo was not used: it doesn't read like a contract template.", "Board NDA was not used: it is password protected. Remove the password and add it again." and "Old MSA could not be read."
+proof: none
+```
+
+```example
+id: legal-template.upload-sort-out-other-files.x.a-tenancy-agreement-named-mutual-nda
+rules: [legal-template.upload-sort-out-other-files.r.file-not-what-its-name-says, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about, legal-template.upload-build-and-reply.r.nothing-usable-makes-nothing]
+case: bad-input
+states: []
+given:
+  - Grace uploads one file, "Mutual NDA - standard.docx", which holds a residential tenancy agreement (Atlas LB-1612)
+when: Clavia reads it
+then:
+  - before anything else is asked or built, one card asks "Mutual NDA - standard.docx reads like a tenancy agreement, not a Mutual NDA. Leave it out, or use it anyway?", with Leave it out (Recommended), Use it anyway and Something else
+  - no Mutual NDA template is made while the card waits
+  - Grace picks Leave it out; nothing is made, and Clavia says "None of the files could be used:" with "Mutual NDA - standard was not used: it reads like a tenancy agreement, not a Mutual NDA."
+  - read back: after a reload, the Templates list shows no new Mutual NDA
 proof: none
 ```
 
@@ -174,7 +214,9 @@ None: it is a part of the run its starter, legal-template.start-uploading, begin
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.upload-sort-out-other-files.t.same-document-twice | screen.template-grouping-card | <file B> is the same as <file A> | the two files make one template | legal-template.upload-sort-out-other-files.r.file-the-same-document-twice | yes |
-| legal-template.upload-sort-out-other-files.t.not-a-contract | screen.bot-turn | <file> was not used: it doesn't read like a contract template. | the file is left out and cannot be brought back in this chat | legal-template.upload-sort-out-other-files.r.file-not-a-contract | yes |
+| legal-template.upload-sort-out-other-files.t.does-not-fit | screen.question-card | <file> reads like a <what it is>, not a <type>. Leave it out, or use it anyway? | asked before the grouping card, one question per file that doesn't read like a contract template or doesn't match its name; <type> is the type its name or the note gives it, else "contract template"; Leave it out (Recommended) · Use it anyway · Something else; nothing is built until it is answered | conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about | yes |
+| legal-template.upload-sort-out-other-files.t.not-a-contract | screen.bot-turn | <file> was not used: it doesn't read like a contract template. | the person picked Leave it out on the file's card; the file is left out, with no button, and comes back only if the person says so in the chat | legal-template.upload-sort-out-other-files.r.file-not-a-contract | yes |
+| legal-template.upload-sort-out-other-files.t.not-what-its-name-says | screen.bot-turn | <file> was not used: it reads like a <what it is>, not a <type>. | the person picked Leave it out on the file's card; the file is left out, with no button, and comes back only if the person says so in the chat | legal-template.upload-sort-out-other-files.r.file-not-what-its-name-says | yes |
 | legal-template.upload-sort-out-other-files.t.password-protected | screen.bot-turn | <file> was not used: it is password protected. Remove the password and add it again. | the file is left out; adding it again means a new Upload with the password removed, from the dialog's Choose Files (screen.upload-templates-dialog.choose-files) | legal-template.upload-sort-out-other-files.r.file-password-protected | yes |
 | legal-template.upload-sort-out-other-files.t.could-not-be-read | screen.bot-turn | <file> could not be read. | the file is left out and cannot be brought back | legal-template.upload-sort-out-other-files.r.file-cannot-be-opened | yes |
 

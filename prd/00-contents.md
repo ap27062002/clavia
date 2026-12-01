@@ -189,7 +189,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Land Clavia's change in the template beside the chat](part-3-templates/legal-template/edit-with-chat-land-the-change.md) | legal-template.edit-with-chat-land-the-change | action | draft | 11 | 0 | 3 |
 | [Change a template by asking Clavia in its conversation](part-3-templates/legal-template/edit-with-chat.md) | legal-template.edit-with-chat | action | removed | 0 | 0 | 0 |
 | [Build the extracted templates, and reply](part-3-templates/legal-template/extract-build-and-reply.md) | legal-template.extract-build-and-reply | action | draft | 7 | 0 | 0 |
-| [Check each signed contract before a template is built from it](part-3-templates/legal-template/extract-check-the-contracts.md) | legal-template.extract-check-the-contracts | action | draft | 10 | 0 | 1 |
+| [Check each signed contract before a template is built from it](part-3-templates/legal-template/extract-check-the-contracts.md) | legal-template.extract-check-the-contracts | action | draft | 11 | 0 | 1 |
 | [Group the contracts, and ask which wording to keep](part-3-templates/legal-template/extract-group-and-ask.md) | legal-template.extract-group-and-ask | action | draft | 8 | 0 | 0 |
 | [Extract a template from signed contracts](part-3-templates/legal-template/extract.md) | legal-template.extract | action | removed | 0 | 0 | 0 |
 | [Fill a template's fields with Clavia on Use Template](part-3-templates/legal-template/fill-with-clavia.md) | legal-template.fill-with-clavia | action | removed | 10 | 0 | 2 |
@@ -214,7 +214,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Build the uploaded templates, and reply](part-3-templates/legal-template/upload-build-and-reply.md) | legal-template.upload-build-and-reply | action | draft | 6 | 0 | 0 |
 | [Group uploaded files, name their templates, and follow the context note](part-3-templates/legal-template/upload-group-and-name.md) | legal-template.upload-group-and-name | action | draft | 8 | 0 | 2 |
 | [Read each uploaded template file as the kind of file it is](part-3-templates/legal-template/upload-read-template-files.md) | legal-template.upload-read-template-files | action | draft | 6 | 0 | 0 |
-| [Leave out, join or keep apart the uploaded files that are not one plain template](part-3-templates/legal-template/upload-sort-out-other-files.md) | legal-template.upload-sort-out-other-files | action | draft | 5 | 0 | 0 |
+| [Leave out, join or keep apart the uploaded files that are not one plain template](part-3-templates/legal-template/upload-sort-out-other-files.md) | legal-template.upload-sort-out-other-files | action | draft | 6 | 0 | 0 |
 | [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | removed | 0 | 0 | 0 |
 | [Template comment thread](part-3-templates/legal-template-comment/00-about.md) | legal-template-comment | thing | draft | 7 | 0 | 3 |
 | [Start a comment thread on a template, on selected words or on the whole template](part-3-templates/legal-template-comment/add.md) | legal-template-comment.add | action | draft | 10 | 0 | 6 |
@@ -1203,6 +1203,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Wherever the design says Vault, Review tables reads the Repository, and nothing is saved back to it](decisions/dec.2026-11-30.vault-reads-as-the-repository.md) | dec.2026-11-30.vault-reads-as-the-repository | decision | agreed | 0 | 0 | 0 |
 | [Who added a review-table row, and when, is not recorded in this version; table activity comes later](decisions/dec.2026-11-30.who-added-a-row-is-not-recorded.md) | dec.2026-11-30.who-added-a-row-is-not-recorded | decision | agreed | 0 | 0 | 0 |
 | [Setting who can view a playbook or its link name leaves the playbook's last changed time alone](decisions/dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time.md) | dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time | decision | agreed | 0 | 0 | 0 |
+| [A file that doesn't read like a contract, or doesn't match its name, is asked about before anything is built](decisions/dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about.md) | dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about | decision | agreed | 0 | 0 | 0 |
 | [Describe asks "a new template or a new version" with the same Existing card, check and outcome as Upload and Extract](decisions/dec.2026-12-01.describe-asks-new-or-version-like-upload.md) | dec.2026-12-01.describe-asks-new-or-version-like-upload | decision | agreed | 0 | 0 | 0 |
 | [Every plan item has one status and names its source, and the draft matches the plan](decisions/dec.2026-12-01.plan-items-have-a-status-and-a-source.md) | dec.2026-12-01.plan-items-have-a-status-and-a-source | decision | agreed | 0 | 0 | 0 |
 
@@ -1216,7 +1217,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A control that is not built yet, and how to tell the three shapes apart](conventions/not-built-yet.md) | conv.not-built-yet | conventions | draft | 4 | 0 | 2 |
 | [How Clavia reads one answer of a review table, in every reading](conventions/review-reading.md) | conv.review-reading | conventions | draft | 37 | 0 | 0 |
 | [What every review-table chat flow shares, on Home and beside a table](conventions/review-table-chat.md) | conv.review-table-chat | conventions | draft | 44 | 0 | 3 |
-| [How Clavia drafts and changes a template, in every template flow](conventions/template-drafting.md) | conv.template-drafting | conventions | draft | 130 | 0 | 15 |
+| [How Clavia drafts and changes a template, in every template flow](conventions/template-drafting.md) | conv.template-drafting | conventions | draft | 131 | 0 | 15 |
 
 ## journeys.md
 

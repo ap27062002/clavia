@@ -25,7 +25,7 @@ old_ids: [legal-template.extract.r.the-working-steps-of-extract -> legal-templat
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Since chg.2026-11-29.split-extract, the checks on each signed contract before anything is built (Repository or not, signed by every party, the other side's paper, amendments, scans, unreadable files) are an action of their own, run by legal-template.start-extracting.
+Since chg.2026-11-29.split-extract, the checks on each signed contract before anything is built (Repository or not, signed by every party, the other side's paper, amendments, scans, unreadable files) are an action of their own, run by legal-template.start-extracting. Since chg.2026-12-01.templates-ask-about-files-that-dont-fit, a file that doesn't read like a contract, or doesn't match its name, is asked about before the grouping card, as in Upload.
 
 ## 2. Rules
 
@@ -140,6 +140,27 @@ sources:
   - pm:request-2026-11-26-templates.md "and read with it. Its contract not in the set, or not clear which one: under Left out,"
   - pm:request-2026-11-26-templates.md "I couldn't tell which contract it changes"
   - pm:request-2026-11-26-templates.md "was not used: it changes another contract, so it isn't a template on its own."
+```
+
+#### legal-template.extract-check-the-contracts.r.file-that-doesnt-fit-is-asked-about · A file that doesn't read like a contract, or doesn't match its name, is asked about, as in Upload
+**If** a file given to Extract doesn't read like a contract (a memo, a policy, a guide), or its content doesn't match the type its name, or the note, gives it (a tenancy agreement named "Mutual NDA"), **then the system shall** ask about it before the grouping card, as Upload does and as conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about says: "<file> reads like a <what it is>, not a <type>. Leave it out, or use it anyway?" (legal-template.extract-check-the-contracts.t.does-not-fit); on Leave it out, list it under Left out with "it doesn't read like a contract", or "it reads like a <what it is>, not a <type>", with no button, and name it with that reason in the reply's Left out line; on Use it anyway, run the other checks of this page on it (signatures, the other side's paper, amendments) and group it as Extract groups every contract. A contract that cannot be read is not asked about (legal-template.extract-check-the-contracts.r.file-cannot-be-read), and a contract not signed by every party, on the other side's paper, or an amendment keeps its own Left out row and button: Clavia knows what each of those is.
+
+```rule
+id: legal-template.extract-check-the-contracts.r.file-that-doesnt-fit-is-asked-about
+ears: unwanted
+uses: [legal-template.f.blocks, conv.template-drafting.r.a-file-that-doesnt-fit-is-asked-about, kind.template-card.does-not-fit]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about
+questions: []
+examples: [conv.template-drafting.x.the-grouping-card]
+sources:
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Clavia is one agent and must behave the same in every flow"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "whenever Clavia is unsure what something is or means, it asks rather than guessing or skipping."
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "reads like a tenancy agreement, not a Mutual NDA. Leave it out, or use it anyway?"
+  - pm:request-2026-12-01-templates-ask-about-files-that-dont-fit.md "Confirm + change PRD"
+  - pm:request-2026-11-26-templates.md "files left out with the reason (not signed, other side's paper, amendment without its contract, not a contract, unreadable)"
 ```
 
 #### legal-template.extract-check-the-contracts.r.file-cannot-be-read · A contract that cannot be read is left out
@@ -334,6 +355,7 @@ None: it is a part of the run its starter, legal-template.start-extracting, begi
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.extract-check-the-contracts.t.amendment-which-contract | screen.template-grouping-card.choose-contract | I couldn't tell which contract it changes | the amendment's contract is not in the set or not clear; Choose contract lets the person place it under one | legal-template.extract-check-the-contracts.r.file-an-amendment | yes |
+| legal-template.extract-check-the-contracts.t.does-not-fit | screen.question-card | <file> reads like a <what it is>, not a <type>. Leave it out, or use it anyway? | asked before the grouping card, one question per file that doesn't read like a contract or doesn't match its name; <type> is the type its name or the note gives it, else "contract"; Leave it out (Recommended) · Use it anyway · Something else; the same card as Upload's | legal-template.extract-check-the-contracts.r.file-that-doesnt-fit-is-asked-about | yes |
 | legal-template.extract-check-the-contracts.t.amendment | screen.bot-turn | <file> was not used: it changes another contract, so it isn't a template on its own. | the amendment stays out and is not built into any template | legal-template.extract-check-the-contracts.r.file-an-amendment | yes |
 | legal-template.extract-check-the-contracts.t.none-could-be-used | screen.bot-turn | None of the files could be used: | every contract was left out, each listed with its reason, and nothing is built; the same words as Upload's (B11.2), not B9.2's table words | legal-template.extract-check-the-contracts.r.nothing-usable-builds-nothing | yes |
 

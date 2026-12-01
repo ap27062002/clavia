@@ -121,7 +121,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-template.upload-sort-out-other-files.x.a-memo-and-a-locked-file, legal-template.start-uploading.x.three-files-one-match]
+examples: [legal-template.upload-sort-out-other-files.x.a-memo-and-a-locked-file, legal-template.start-uploading.x.three-files-one-match, legal-template.upload-sort-out-other-files.x.a-tenancy-agreement-named-mutual-nda]
 sources:
   - pm:request-2026-11-26-templates.md "file left out:"
   - pm:request-2026-11-26-templates.md "with the list; nothing is made."

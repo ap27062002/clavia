@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3341 (conflict 6, decided 2701, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 73. Questions: 1611.
+Things: 42. Actions: 358. Rules: 3344 (conflict 6, decided 2704, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 73. Questions: 1611.
 
 ## Per part
 
@@ -18,14 +18,14 @@ Things: 42. Actions: 358. Rules: 3341 (conflict 6, decided 2701, removed 229, to
 | part-0-front | 0 | 0 | 32 |
 | part-1-chat | 296 | 54 | 217 |
 | part-2-playbooks | 196 | 7 | 96 |
-| part-3-templates | 515 | 1 | 138 |
+| part-3-templates | 517 | 1 | 138 |
 | part-4-requests | 833 | 71 | 632 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
 | part-9-settings | 115 | 28 | 73 |
 | part-10-review-tables | 866 | 13 | 200 |
 | screens | 0 | 0 | 9 |
-| conventions | 224 | 0 | 22 |
+| conventions | 225 | 0 | 22 |
 
 ## Per page
 
@@ -146,7 +146,7 @@ Things: 42. Actions: 358. Rules: 3341 (conflict 6, decided 2701, removed 229, to
 | part-3-templates/legal-template/edit-with-chat-change-wording-and-fields.md | 10 | 0 | 0 |
 | part-3-templates/legal-template/edit-with-chat-land-the-change.md | 11 | 0 | 3 |
 | part-3-templates/legal-template/extract-build-and-reply.md | 7 | 0 | 0 |
-| part-3-templates/legal-template/extract-check-the-contracts.md | 10 | 0 | 1 |
+| part-3-templates/legal-template/extract-check-the-contracts.md | 11 | 0 | 1 |
 | part-3-templates/legal-template/extract-group-and-ask.md | 8 | 0 | 0 |
 | part-3-templates/legal-template/fill-with-clavia.md | 10 | 0 | 2 |
 | part-3-templates/legal-template/make-a-draft.md | 8 | 0 | 2 |
@@ -169,7 +169,7 @@ Things: 42. Actions: 358. Rules: 3341 (conflict 6, decided 2701, removed 229, to
 | part-3-templates/legal-template/upload-build-and-reply.md | 6 | 0 | 0 |
 | part-3-templates/legal-template/upload-group-and-name.md | 8 | 0 | 2 |
 | part-3-templates/legal-template/upload-read-template-files.md | 6 | 0 | 0 |
-| part-3-templates/legal-template/upload-sort-out-other-files.md | 5 | 0 | 0 |
+| part-3-templates/legal-template/upload-sort-out-other-files.md | 6 | 0 | 0 |
 | part-3-templates/legal-template-comment/00-about.md | 7 | 0 | 3 |
 | part-3-templates/legal-template-comment/add.md | 10 | 0 | 6 |
 | part-3-templates/legal-template-comment/delete.md | 4 | 0 | 2 |
@@ -473,7 +473,7 @@ Things: 42. Actions: 358. Rules: 3341 (conflict 6, decided 2701, removed 229, to
 | conventions/not-built-yet.md | 4 | 0 | 2 |
 | conventions/review-reading.md | 37 | 0 | 0 |
 | conventions/review-table-chat.md | 44 | 0 | 3 |
-| conventions/template-drafting.md | 130 | 0 | 15 |
+| conventions/template-drafting.md | 131 | 0 | 15 |
 
 ## Not written
 
