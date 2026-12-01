@@ -66,6 +66,6 @@
     "vitest": "^5.0.5"
   },
   "patchedDependencies": {
-    "@unifyapps/app-builder-sdk@0.10.3": "patches/sdk/@unifyapps%2Fapp-builder-sdk@0.10.3.patch"
+    "@unifyapps/app-builder-sdk@0.10.3": "patches/sdk2/@unifyapps%2Fapp-builder-sdk@0.10.3.patch"
   }
 }

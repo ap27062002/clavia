@@ -95,6 +95,30 @@ sources:
 
 **A pill is one thing, so it goes as one thing.** The PM made a tag a pill in the words; Backspace taking it letter by letter would turn it back into loose words that no longer point at anything. Written from the build on Harshal Kotti's ask that everything built be in the book.
 
+#### chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill · A tag stays one whole pill in the sent message, even with no space before it, and the chat's name shows its label without the @
+**When** a person sends words that hold a tagged playbook, template or artifact, **the system shall** draw that tag in the sent message as one pill with the item's whole name, as soon as it is sent and again after the page is reloaded, wherever the pill stood in the words, right after a word with no space between them included, **and shall not** draw it as an @ followed by the name as loose words, or a pill of its first word only. **Where** a chat is named after its first message, **the system shall** show each tagged item in the chat's name, in the header and in the chat lists, as its label without the @. The send carries a space before a pill that touches the word before it.
+
+```rule
+id: chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-composer-tags-inline-or-chips]
+examples: [chat-thread.tag-in-an-ask.x.a-tag-after-a-word-is-one-pill-when-sent]
+proofs: []
+sources:
+  - pm:answers.md "Remaining pills that are tagged will remain in line"
+  - pm:request-2026-11-28-chat-composer-and-prompts.md "Choosing an item replaces the @ text with a tag."
+  - fe:clavia/chat/input/richDoc.ts "if (out && !/\s$/.test(out)) out += ' '"
+  - fe:clavia/chat/Composer.tsx "const t = (cp ? sendText(doc) : text).trim()"
+  - fe:data/chatCase.ts "export const caseTitle = (s: string | undefined): string | undefined =>"
+```
+
+**A tag is one thing in the box, so it is one thing once sent.** Found on QA on 2026-12-01: words typed before a pill ("…laybook" then the pill) sent "laybook@QA test only - …", and the sent message showed it as plain text and the chat's name as raw "@…". The send now puts a space before such a pill, and the sent message's renderer (the SDK patch, app/patches/sdk2/) matches each tagged item's whole name at any @, so messages already saved without the space draw whole too. Tags of a person or a review table are not sent by type and id, so they are not drawn whole after a reload; that is F-2026-12-01-310613's open stored-data question.
+
 #### chat-thread.tag-in-an-ask.r.add-context-opens-the-add-context-window · Add context on the bar opens the Add context window, not the @ menu
 **When** a person presses Add context on the bar of the box where Clavia's agent answers, **the system shall** open the Add context window, the same window View all opens, **and shall not** write an @ into the words. Typing @ still opens the @ menu at the cursor.
 
@@ -241,6 +265,22 @@ given:
 when: she puts the cursor just after the pill and presses Backspace once
 then:
   - the whole pill is gone, and the box reads "check  now" with no letter of Acme NDA left
+proof: none
+```
+
+```example
+id: chat-thread.tag-in-an-ask.x.a-tag-after-a-word-is-one-pill-when-sent
+rules: [chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill]
+case: none
+states: []
+given:
+  - Grace is on New Chat, and the playbook "QA test only - part-2-playbooks-screens - 5" exists and she may open it
+when: she adds that playbook from Add context, puts the cursor before its pill, types "Give me sumary of this laybook" so the words touch the pill, and sends, then reloads the page
+then:
+  - the sent message reads "Give me sumary of this laybook", a space, then one pill reading "QA test only - part-2-playbooks-screens - 5", both at once and after the reload
+  - no "@" shows in the sent message, and no word of the playbook's name shows outside the pill
+  - the chat's name in the header and in History reads "Give me sumary of this laybook QA test only - part-2-playbooks-screens - 5", with no @
+  - Clavia's reply reads the tagged playbook, as before
 proof: none
 ```
 

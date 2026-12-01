@@ -18,6 +18,7 @@ import {
   pillBefore,
   plainText,
   replaceRange,
+  sendText,
   slashTrigger,
   wireText,
 } from './richDoc'
@@ -219,5 +220,29 @@ describe('the wire form', () => {
   })
   it('reads a broken token as text', () => {
     expect(parseWire('@[NDA](playbook:pb1')).toEqual([t('@[NDA](playbook:pb1')])
+  })
+})
+
+// chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill: a pill typed right after a word sent
+// "laybook@QA test only - …", which the sent turn could not draw as one tag
+describe('sendText', () => {
+  const pb: Mention = { kind: 'playbook', id: 'pb5', label: 'QA test only - part-2-playbooks-screens - 5' }
+  const tpl: Mention = { kind: 'template', id: 'tp1', label: 'MSA v2' }
+  it('puts a space before a pill that touches the word before it', () => {
+    expect(sendText([t('Give me sumary of this laybook'), p(pb)])).toBe('Give me sumary of this laybook @QA test only - part-2-playbooks-screens - 5')
+  })
+  it('keeps the words as they are where a space is already there', () => {
+    const doc: Doc = [t('see '), p(pb), t(' now')]
+    expect(sendText(doc)).toBe(plainText(doc))
+  })
+  it('puts a space after a pill a letter or digit follows, never before punctuation', () => {
+    expect(sendText([p(nda), t('and more')])).toBe('@NDA and more')
+    expect(sendText([p(nda), t(', and '), p(tpl), t('.')])).toBe('@NDA, and @MSA v2.')
+  })
+  it('two pills side by side go apart', () => {
+    expect(sendText([t('compare'), p(nda), p(tpl)])).toBe('compare @NDA @MSA v2')
+  })
+  it('a pill first or after a new line needs no space', () => {
+    expect(sendText([p(nda), t(' x\n'), p(tpl)])).toBe('@NDA x\n@MSA v2')
   })
 })

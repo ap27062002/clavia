@@ -40,6 +40,29 @@ export const fromPlain = (s: string): Doc => normalize([{ t: 'text', v: s }])
 
 export const plainText = (doc: Doc): string => doc.map((s) => (s.t === 'text' ? s.v : mentionText(s.m))).join('')
 
+/**
+ * The words a send carries: `plainText`, with a space put in where a pill touches a word, so each
+ * tag reads `@<label>` with whitespace before it and no letter or digit after it. A pill typed
+ * right after a word ("…playbook" then the pill) would otherwise send "…playbook@<label>", which
+ * the sent message cannot draw as one tag (chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill).
+ * Offsets inside the box keep `plainText`; this string is only for what leaves.
+ */
+export function sendText(doc: Doc): string {
+  let out = ''
+  let afterPill = false
+  for (const s of doc) {
+    if (s.t === 'mention') {
+      if (out && !/\s$/.test(out)) out += ' '
+      out += mentionText(s.m)
+      afterPill = true
+    } else {
+      out += afterPill && /^[\p{L}\p{N}_]/u.test(s.v) ? ' ' + s.v : s.v
+      afterPill = false
+    }
+  }
+  return out
+}
+
 export const docLength = (doc: Doc): number => doc.reduce((n, s) => n + lengthOf(s), 0)
 
 /** The pills in order, each kind+id once. */

@@ -70,7 +70,7 @@ import RichInput, { type RichInputHandle } from '@/clavia/chat/input/RichInput'
 import SaveAsPrompt from '@/clavia/chat/prompts/SaveAsPrompt'
 import ContextChips from '@/clavia/chat/input/ContextChips'
 import { chipTarget, chipsFrom } from '@/clavia/chat/input/chipsFrom'
-import { atTrigger, editPlain, fromPlain, mentionsOf, plainText, replaceRange, slashTrigger } from '@/clavia/chat/input/richDoc'
+import { atTrigger, editPlain, fromPlain, mentionsOf, plainText, replaceRange, sendText, slashTrigger } from '@/clavia/chat/input/richDoc'
 import { atShutsOnNoMatch, atStaysShut, menuLoading, tokStillAt, type AtShut } from '@/clavia/chat/input/atMenu'
 import { fromImproveText, toImproveInput } from '@/clavia/chat/input/improveWire'
 import { textareaBox, type TextBox } from '@/clavia/chat/input/textBox'
@@ -745,7 +745,9 @@ export default function Composer({
   }
 
   const submit = () => {
-    const t = text.trim()
+    // a pill right after a word goes with a space before it, so the sent turn draws it as one tag
+    // (chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill)
+    const t = (cp ? sendText(doc) : text).trim()
     if (!t && !sorted.length && !(cp && files.files.length)) return
     if (fetchingRepo > 0) {
       toast('Wait for the Repository documents to finish adding.')

@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 359. Rules: 3353 (conflict 6, decided 2713, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 74. Questions: 1620.
+Things: 42. Actions: 359. Rules: 3354 (conflict 6, decided 2714, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 74. Questions: 1620.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 305 | 54 | 226 |
+| part-1-chat | 306 | 54 | 226 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 517 | 1 | 138 |
 | part-4-requests | 833 | 71 | 632 |
@@ -72,7 +72,7 @@ Things: 42. Actions: 359. Rules: 3353 (conflict 6, decided 2713, removed 229, to
 | part-1-chat/chat-thread/seed.md | 3 | 3 | 1 |
 | part-1-chat/chat-thread/start.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/summarise-a-contract.md | 3 | 0 | 5 |
-| part-1-chat/chat-thread/tag-in-an-ask.md | 7 | 0 | 0 |
+| part-1-chat/chat-thread/tag-in-an-ask.md | 8 | 0 | 0 |
 | part-1-chat/chat-thread/template-thread.md | 5 | 0 | 4 |
 | part-1-chat/chat-thread/use-the-prompt-library.md | 12 | 0 | 0 |
 | part-1-chat/chat-thread/write-a-memo-on-a-document.md | 1 | 0 | 5 |

@@ -19,6 +19,7 @@ import {
   PINNED_ORDER,
   railRowsOf,
   unmark,
+  caseTitle,
   deleteParameters,
   pinParameters,
   playbookKeysOf,
@@ -316,6 +317,28 @@ describe('mergeCaseLists', () => {
 
   it('lists a case once', () => {
     expect(mergeCaseLists([[c('x', 5)], [c('x', 5)]], HISTORY_ORDER.recent).cases).toHaveLength(1)
+  })
+})
+
+// chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill: the platform names a chat after its
+// first message, where a tag is `@<label>`; the name shows the label without the @
+describe('caseTitle', () => {
+  it('drops the @ of a tag at a word start', () => {
+    expect(caseTitle('QA test only - LB-1562 tag check @QA test only - playbooks-publish - 26')).toBe('QA test only - LB-1562 tag check QA test only - playbooks-publish - 26')
+    expect(caseTitle('@NDA v2 and @MSA')).toBe('NDA v2 and MSA')
+  })
+  it('turns the @ of a tag put right after a word into a space', () => {
+    expect(caseTitle('Give me sumary of this laybook@QA test only - part-2-playbooks-screens - 5')).toBe('Give me sumary of this laybook QA test only - part-2-playbooks-screens - 5')
+  })
+  it('keeps an email, a lone @ and the search marks off', () => {
+    expect(caseTitle('Reply to ann@acme.com today')).toBe('Reply to ann@acme.com today')
+    expect(caseTitle('Call @ 5pm')).toBe('Call @ 5pm')
+    expect(caseTitle('Mutual **NDA** with @Acme')).toBe('Mutual NDA with Acme')
+    expect(caseTitle(undefined)).toBeUndefined()
+  })
+  it('is what the rail rows show', () => {
+    expect(railRowsOf([{ caseId: 'e_1', summary: 'sum this laybook@QA - 5' }], {}, false)[0]!.title).toBe('sum this laybook QA - 5')
+    expect(railRowsOf([{ caseId: 'e_1', summary: '@' }], {}, false)[0]!.title).toBe('@')
   })
 })
 

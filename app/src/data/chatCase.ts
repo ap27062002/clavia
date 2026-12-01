@@ -196,6 +196,19 @@ export function historyListParameters(input: { pinned: boolean; sort: HistorySor
  *  A chat started with files alone is named after its invisible stand-in text: none of it shows. */
 export const unmark = (s: string | undefined) => (s ? s.replace(/\*\*/g, '').replace(/\u200B/g, '') : s)
 
+/**
+ * A chat's name as the list and the header show it. The platform names a chat after its first
+ * message, where a tagged item is `@<label>`, so the name shows each label without its `@`
+ * (chat-thread.tag-in-an-ask.r.a-sent-tag-stays-one-pill): an `@` that starts a word goes, and an
+ * `@` right after a word (a pill put just after it) becomes a space, unless what follows reads as an
+ * email's domain (`ann@acme.com` stays). A lone `@` with a space after it stays.
+ */
+export const caseTitle = (s: string | undefined): string | undefined =>
+  unmark(s)
+    ?.replace(/(^|\s)@(?=[^\s@])/g, '$1')
+    .replace(/(\S)@(?![\w-]+\.[\w-])(?=[^\s@])/g, '$1 ')
+    .trim()
+
 /** When a conversation last moved, for the list's order: its last message when the list says, else its last change. */
 export const caseAt = (c: ChatCase) => c.lastFanMessageTime ?? c.modifiedTime ?? c.createdTime
 
@@ -544,7 +557,7 @@ export const caseRoute = (caseId: string, playbookKey: string | undefined, templ
 export function railRowsOf(cases: ChatCase[], keys: Record<string, string>, pinned: boolean, templates: Record<string, string> = {}): RailConversation[] {
   return cases.map((c) => ({
     caseId: c.caseId,
-    title: unmark(c.summary)?.trim() || 'Untitled',
+    title: caseTitle(c.summary) || 'Untitled',
     to: caseRoute(c.caseId, keys[c.caseId], templates[c.caseId]),
     pinned,
     at: caseMovedAt(c),

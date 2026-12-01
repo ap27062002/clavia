@@ -85,7 +85,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 3 | 1 |
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | removed | 4 | 0 | 0 |
 | [Summarise a contract in a Word document](part-1-chat/chat-thread/summarise-a-contract.md) | chat-thread.summarise-a-contract | action | draft | 3 | 0 | 5 |
-| [Tag a person or a resource at the cursor in an ask](part-1-chat/chat-thread/tag-in-an-ask.md) | chat-thread.tag-in-an-ask | action | draft | 7 | 0 | 0 |
+| [Tag a person or a resource at the cursor in an ask](part-1-chat/chat-thread/tag-in-an-ask.md) | chat-thread.tag-in-an-ask | action | draft | 8 | 0 | 0 |
 | [Open the conversation a template is changed in](part-1-chat/chat-thread/template-thread.md) | chat-thread.template-thread | action | draft | 5 | 0 | 4 |
 | [Use, keep, share or delete a prompt in the prompt library](part-1-chat/chat-thread/use-the-prompt-library.md) | chat-thread.use-the-prompt-library | action | draft | 12 | 0 | 0 |
 | [Write a memo on a document, in the house format](part-1-chat/chat-thread/write-a-memo-on-a-document.md) | chat-thread.write-a-memo-on-a-document | action | draft | 1 | 0 | 5 |
