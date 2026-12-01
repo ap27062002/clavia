@@ -27,9 +27,18 @@ export function makeChip(key: string) {
   return c
 }
 
-/* reading a paragraph back off the page: its words, and its blanks by key */
-export const read = (el: HTMLElement) =>
-  [...el.childNodes].map((n) => (n.nodeType === 3 ? (n as Text).data : (n as HTMLElement).classList?.contains('mx-chip') ? `{{${(n as HTMLElement).dataset.key}}}` : n.textContent)).join('')
+/* reading a paragraph back off the page: its words, and its blanks by key; struck words of a tracked change
+   (`.mx-tc-del`, LB-1491) are not its words, and words inside an inserted one are */
+export const read = (el: Node): string =>
+  [...el.childNodes]
+    .map((n) => {
+      if (n.nodeType === 3) return (n as Text).data
+      const h = n as HTMLElement
+      if (h.classList?.contains('mx-chip')) return `{{${h.dataset.key}}}`
+      if (h.classList?.contains('mx-tc-del')) return ''
+      return read(n)
+    })
+    .join('')
 
 export const EDITABLE = '[contenteditable="plaintext-only"]'
 

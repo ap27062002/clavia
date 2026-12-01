@@ -12,9 +12,9 @@
 // accept / reject finds one by its author (by), its time (at) and its block (blockId), or every one of an author by
 // `by` alone. After a settle the wording is read again, so the mark goes and the accepted words show.
 //
-// Not wired here: Share (no server call yet: Manage share needs the chat share read, useChatShare), making a
-// suggestion (Track changes on a server template: the guide's Doc ops with body.logSuggestion), and comments made in
-// Word (phase 4).
+// Making a suggestion is area C's (LB-1491): Track changes writes the marks into the doc (api/trackedDoc.ts, sent by
+// editorDoc.ts with body.logSuggestion), in the shape read here. Not wired here: Share (no server call yet: Manage
+// share needs the chat share read, useChatShare), and comments made in Word (phase 4).
 import type { TemplateCommentThread } from '@/clavia/data/templates'
 import { TemplateError } from '@/clavia/templates/api/_shared'
 import { docIdOf, rereadWording, wordsOf } from '@/clavia/templates/api/editorDoc'

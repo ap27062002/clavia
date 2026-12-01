@@ -126,7 +126,7 @@ export const hasWording = (answer: GetAnswer) => Array.isArray(answer.published?
 /**
  * Who may do what on a template the server read, from its rights alone (legal-template.r.every-control-shows-only-to-who-may).
  * Only the actions wired to a call are offered (W1: archive, restore, delete, clone; LB-1546: publish, restore a
- * version, set a detail; LB-1550: the editor's; LB-1552: download; LB-1548: comments, and accepting or rejecting a suggestion); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
+ * version, set a detail; LB-1550: the editor's; LB-1552: download; LB-1548: comments, and accepting or rejecting a suggestion; LB-1491: making one with Track changes); every other action has no server call yet, so it is offered to no one. No rights at all offers nothing: never the stand-in's rule.
  */
 export function serverMay(action: TemplateAction, rights: PageRights | undefined, status: TemplateStatus): boolean {
   if (!rights) return false
@@ -188,6 +188,11 @@ export function rightsSay(action: TemplateAction, rights: PageRights, status: Te
     // (none in Clavia in Word mode) and r.nothing-is-settled-while-read-only
     case 'suggestion-settle':
       return !!rights.manage && !!rights.seeDraft && !rights.readOnly && !rights.wordMode && status !== 'archived'
+    // LB-1491, LB-1492. Track changes in Clavia's editor: who may change the draft (legal-template.c.may-suggest holds
+    // when c.may-change does), in Clavia mode, never read only or archived (legal-template.update.r.tracked-changes-in-the-clavia-editor,
+    // legal-template-suggestion.create.r.only-who-may-change-makes-one, r.no-suggestion-while-read-only)
+    case 'suggestion-create':
+      return !!rights.change && content
     default:
       return undefined
   }

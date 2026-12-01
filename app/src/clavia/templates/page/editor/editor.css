@@ -138,6 +138,11 @@ div.mx-bk-dd { background: transparent; color: var(--text-soft); }
 .mx-tool:hover, .mx-tool:focus-visible { border-color: var(--line-strong); color: var(--text); outline: 0; }
 .mx-tool.is-on { background: #FBEFC4; border-color: #E8D27A; color: var(--text); font-weight: 500; }
 
+/* a tracked change drawn in the wording the way Word shows one (LB-1491, legal-template-suggestion.r.shown-as-word-shows-tracked-changes):
+   inserted words underlined, struck words struck through in place, in the suggestion marks' colours (review.css) */
+.mx-doc .mx-tc-ins { color: #1F6B45; text-decoration: underline; text-decoration-color: #1F6B45; }
+.mx-doc .mx-tc-del { color: #B42318; text-decoration: line-through; text-decoration-color: #B42318; cursor: default; }
+
 /* the canvas: the wording's scroller, and the place marks on its right edge while a field is chosen */
 .mx-tpl-canvas { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mx-tpl-canvas > .mx-tpl-doc { flex: 1; min-height: 0; }

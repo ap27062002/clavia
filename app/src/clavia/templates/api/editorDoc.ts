@@ -22,8 +22,11 @@ import { BLANK_PARAGRAPH, idsWritten } from '@/data/liveDocMd'
 import { isConflict, readOutline } from '@/data/liveDoc'
 import { templateRequest, type TemplateSend } from '@/data/templateCall'
 import { readWebDoc } from '@/documentHost/web/read'
-import { blockText } from '@/documentHost/web/docText'
 import { wordsToMd } from '@/documentHost/web/replace'
+import { afterClosers, wordsOf } from '@/clavia/templates/api/docWords'
+import { trackedJoin, trackedMdForWords, trackedSplit, type Typist } from '@/clavia/templates/api/trackedDoc'
+
+export { wordsOf } from '@/clavia/templates/api/docWords'
 
 /* ------------------------------------------------------------------ which templates are the server's */
 
@@ -42,12 +45,24 @@ export type Wording = { kind: 'loading' } | { kind: 'ready' } | { kind: 'failed'
 interface Drafts {
   byId: Record<string, ServerTemplate>
   wording: Record<string, Wording>
+  /** per template, moves on each time the doc's markdown behind the page changes (its tracked changes are drawn from it) */
+  docRev: Record<string, number>
+  /** per template, the names of fields a tracked placeholder suggested (key → name): not in `fields` until accepted */
+  suggestedFields: Record<string, Record<string, string>>
 }
 
 export const useServerDrafts = create<Drafts>(() => ({
   byId: {},
   wording: {},
+  docRev: {},
+  suggestedFields: {},
 }))
+
+const docChanged = (id: string) => useServerDrafts.setState((s) => ({ docRev: { ...s.docRev, [id]: (s.docRev[id] ?? 0) + 1 } }))
+
+/** Remembers the name of a field a tracked placeholder suggested, so its placeholder shows the name (LB-1491). */
+export const rememberSuggestedField = (id: string, key: string, name: string) =>
+  useServerDrafts.setState((s) => ({ suggestedFields: { ...s.suggestedFields, [id]: { ...s.suggestedFields[id], [key]: name } } }))
 
 /** Remembers a template the server answered for. Called by the page's Read get (pageRead.ts). */
 export function rememberServerTemplate(id: string, info: ServerTemplate) {
@@ -61,7 +76,7 @@ export const serverTemplateOf = (id: string): ServerTemplate | undefined => useS
 
 /** For tests: forgets every server template and every doc read. */
 export function forgetServerTemplates() {
-  useServerDrafts.setState({ byId: {}, wording: {} })
+  useServerDrafts.setState({ byId: {}, wording: {}, docRev: {}, suggestedFields: {} })
   docs.clear()
   chains.clear()
   holds.clear()
@@ -314,6 +329,7 @@ export async function readWording(id: string, opts: { stale?: boolean; force?: S
     })
     docs.set(id, { artifactId, revision: read.revision, blocks })
     useTemplateStore.getState().update(id, { blocks: page })
+    docChanged(id)
     setWording(id, { kind: 'ready' })
   } catch (e) {
     setWording(id, { kind: 'failed', why: reasonOf(e) })
@@ -346,36 +362,6 @@ function newMd(text: string, heading: number | undefined): string {
   return heading ? `${'#'.repeat(heading)} ${wordsToMd(text).trim()}` : textToMd(text)
 }
 
-/** A stand-in for one underscore of a run (a blank line to fill: "Date: ________"), the same length, so no position moves. */
-const RUN = '\uE000'
-
-/**
- * A run of three or more underscores that is a blank line to fill, each underscore swapped for RUN. A run with a word
- * on neither side is one; so is a run against a word on one side (a letter typed right after the blank line,
- * LB-1558) unless a run of three or more on the word's other side closes it as emphasis (`___bold italic___`).
- */
-function blankRuns(md: string): string {
-  return md.replace(/_{3,}/g, (m, at: number) => {
-    const before = md[at - 1] ?? ''
-    const after = md[at + m.length] ?? ''
-    // escaped, or a run with a word on both sides: left to the reader as it is
-    if (before === '\\' || (/\w/.test(before) && /\w/.test(after))) return m
-    const opens = /\w/.test(after) && /[^\s\\_]_{3,}(?!\w)/.test(md.slice(at + m.length))
-    const closes = /\w/.test(before) && /(?<![\w\\])_{3,}[^\s_]/.test(md.slice(0, at))
-    return opens || closes ? m : RUN.repeat(m.length)
-  })
-}
-
-/**
- * A block's markdown as the words the page shows, each tied to its markdown (documentHost/web/docText.ts), with a run
- * of underscores that is a blank line shown as underscores (blankRuns): blockText would read it as emphasis marks
- * and hide it.
- */
-export function wordsOf(md: string) {
-  const r = blockText(blankRuns(md))
-  return { ...r, text: r.text.split(RUN).join('_'), chars: r.chars.map((c) => (c.ch === RUN ? { ...c, ch: '_' } : c)) }
-}
-
 const EMPTY_MARK = /\*\*\*\*|____|~~~~|<(u|mark)><\/\1>|<span[^>]*><\/span>|<(ins|del)\b[^>]*><\/\2>|\[\]\([^)]*\)/gi
 
 /**
@@ -402,41 +388,6 @@ function tidyAround(md: string, from: number, to: number): string {
     }
   }
   return out
-}
-
-/**
- * How many times an emphasis token stands in `md`, counted by runs of its mark that are not escaped: `**` in each run
- * of two or more, `*` in each run of odd length (`***` is both, LB-1559). A blank line of underscores is no mark.
- */
-const countToken = (md: string, t: string) => {
-  const c = t[0] === '*' ? '\\*' : t[0] === '_' ? '_' : '~'
-  const runs = [...md.matchAll(new RegExp(`(?<!\\\\)${c}+`, 'g'))].map((m) => m[0].length)
-  return runs.filter((n) => (t.length === 2 ? n >= 2 : n % 2 === 1)).length
-}
-
-/**
- * Where words typed right after a character go: after the markup that closes a mark the character is in (bold, a
- * link, a tracked insertion), never inside it, and before the markup that opens the next character's mark.
- */
-function afterClosers(md: string, at: number, end: number): number {
-  const marks = blankRuns(md)
-  let i = at
-  while (i < end) {
-    const rest = md.slice(i, end)
-    const tag = /^<\/(u|mark|span|ins|del)>/i.exec(rest)?.[0] ?? /^\]\([^)]*\)/.exec(rest)?.[0]
-    if (tag) {
-      i += tag.length
-      continue
-    }
-    const em = /^(\*\*|__|~~|\*|_)/.exec(rest)?.[0]
-    // an emphasis token closes when the markdown before it holds an odd number of them
-    if (em && countToken(marks.slice(0, i), em) % 2 === 1) {
-      i += em.length
-      continue
-    }
-    break
-  }
-  return i
 }
 
 const squashed = (t: string) => t.replace(/\s+/g, ' ').trim()
@@ -521,10 +472,11 @@ async function refreshGuards(id: string): Promise<void> {
  * refusal says its reason. Written blocks take the ids the doc gave them and their guards are read again; every
  * other block keeps the guard read with its words, so a stale edit of it is refused, never written over.
  */
-async function send(id: string, planned: Planned[], typed?: string): Promise<void> {
+async function send(id: string, planned: Planned[], typed?: string, logSuggestion = false): Promise<void> {
   const d = docOf(id)
   if (!planned.length) return
-  const answer = await callDoc({ method: 'POST', path: `/api/doc/${d.artifactId}/ops`, body: { readRevision: d.revision, ops: planned.map((p) => p.op) } })
+  // a tracked change: the server writes "suggested a change" on Activity and leaves Last updated alone (LB-1491)
+  const answer = await callDoc({ method: 'POST', path: `/api/doc/${d.artifactId}/ops`, body: { readRevision: d.revision, ops: planned.map((p) => p.op), ...(logSuggestion ? { logSuggestion: true } : {}) } })
   const results = Array.isArray(answer.results) ? (answer.results as Record<string, unknown>[]) : []
   const bad = planned.flatMap((p, i) => (results[i]?.ok === true ? [] : [{ p, reason: typeof results[i]?.refused === 'string' ? (results[i]!.refused as string) : 'no_answer' }]))
   if (bad.length) {
@@ -548,6 +500,7 @@ async function send(id: string, planned: Planned[], typed?: string): Promise<voi
     if (!fit || p.out.some((o) => !o.pageId)) return void (reshaped = true)
     p.out.forEach((o, k) => d.blocks.set(o.pageId!, { docId: ids[k] ?? was!.docId, md: o.md, hash: '', heading: o.heading, fixed: false }))
   })
+  docChanged(id)
   if (reshaped) await readWording(id, { force: new Set(planned.flatMap((p) => (p.pageId ? [p.pageId] : []))) }).catch(() => undefined)
   else await refreshGuards(id)
 }
@@ -590,9 +543,10 @@ export const pageIdAt = (id: string, index: number) => storeBlock(id, index).id
 /**
  * One paragraph's words written into the doc, guarded by its hash. The page shows them at once (a write still going
  * never paints its older words over newer typing); when the doc refuses them for any reason but someone else's
- * newer words, the doc's words come back unless a later write for that paragraph is waiting.
+ * newer words, the doc's words come back unless a later write for that paragraph is waiting. With `track` (Track
+ * changes on, LB-1491) the change goes in as that person's tracked change (trackedDoc.ts), sent with logSuggestion.
  */
-export function writeBlockById(id: string, pageId: string, text: string): Promise<void> {
+export function writeBlockById(id: string, pageId: string, text: string, track?: Typist): Promise<void> {
   const before = textNow(id, pageId)
   if (before === undefined) return Promise.reject(new TemplateError('not-found', withTyped('That paragraph is not there any more, so this was not saved.', text, id)))
   if (afterClash.get(id)?.delete(pageId)) return Promise.reject(Object.assign(new TemplateError('failed', withTyped(CHANGED_FIRST, text, id)), { clash: true as const, typed: text }))
@@ -604,10 +558,10 @@ export function writeBlockById(id: string, pageId: string, text: string): Promis
       // a write of this paragraph waiting behind one refused as a clash was typed on the old words: never sent
       if (epochOf(id, pageId) !== epoch) throw Object.assign(new TemplateError('failed', withTyped(CHANGED_FIRST, text, id)), { clash: true as const, typed: text })
       const doc = await guarded(id, pageId)
-      const md = mdForWords(doc, text)
+      const md = track ? trackedMdForWords(doc, text, track, String(Date.now())) : mdForWords(doc, text)
       if (md == null) return
       const d = docOf(id)
-      await send(id, [{ pageId, op: { op: 'replace', target: { kind: 'blocks', ids: [doc.docId] }, with: { kind: 'markdown', content: md }, ifRev: d.revision, ifHash: doc.hash }, out: [{ pageId, md, heading: doc.heading }] }], text)
+      await send(id, [{ pageId, op: { op: 'replace', target: { kind: 'blocks', ids: [doc.docId] }, with: { kind: 'markdown', content: md }, ifRev: d.revision, ifHash: doc.hash }, out: [{ pageId, md, heading: doc.heading }] }], text, !!track)
     } catch (e) {
       if (isClash(e)) throw e
       const doc = docs.get(id)?.blocks.get(pageId)
@@ -674,6 +628,122 @@ export function writeBlockAfter(id: string, index: number, block: TemplateBlock)
   })
 }
 
+/** A tracked Enter or join whose paragraph's words changed before it went (LB-1491). */
+export const CHANGED_BEFORE_ENTER = 'The paragraph changed before that went, so nothing was split or joined. Try again.'
+
+/**
+ * Enter with Track changes on (LB-1491): the paragraph split at shown offset `offset`, as the person's tracked change
+ * (trackedDoc.ts trackedSplit): the words after the caret struck in it and a new paragraph after it wholly inserted
+ * with them; at the end, an empty inserted paragraph. The page shows both at once (the new one under an id of the
+ * page's own); refused, the paragraph shows the doc's words again and the new one goes.
+ */
+export function writeTrackedSplit(id: string, pageId: string, offset: number, me: Typist): Promise<void> {
+  const before = textNow(id, pageId)
+  if (before === undefined) return Promise.reject(new TemplateError('not-found', 'That paragraph is not there any more.'))
+  const tempId = uid('b')
+  useTemplateStore.getState().edit(id, (x) => {
+    const at = x.blocks.findIndex((y) => y.id === pageId)
+    const b = x.blocks[at]
+    if (!b) return
+    if ('h' in b) b.h = before.slice(0, offset)
+    else b.p = before.slice(0, offset)
+    x.blocks.splice(at + 1, 0, { id: tempId, p: before.slice(offset).trim() })
+  })
+  hold(id, pageId, 1)
+  hold(id, tempId, 1)
+  return queued(id, async () => {
+    try {
+      const doc = await guarded(id, pageId)
+      // the caret's place was counted in the words on the page: when the doc's words are not those any more (a write
+      // before it refused, someone else's change), no new paragraph is made at a wrong place
+      if (squashed(wordsOf(doc.md).text) !== squashed(before)) throw new TemplateError('failed', CHANGED_BEFORE_ENTER)
+      const { first, second } = trackedSplit(doc, offset, me, String(Date.now()))
+      const d = docOf(id)
+      await send(
+        id,
+        [
+          {
+            pageId,
+            op: { op: 'replace', target: { kind: 'blocks', ids: [doc.docId] }, with: { kind: 'markdown', content: `${first}\n\n${second}` }, ifRev: d.revision, ifHash: doc.hash },
+            out: [
+              { pageId, md: first, heading: doc.heading },
+              { pageId: tempId, md: second },
+            ],
+          },
+        ],
+        undefined,
+        true,
+      )
+    } catch (e) {
+      const typedThere = textNow(id, tempId)
+      useTemplateStore.getState().edit(id, (x) => void (x.blocks = x.blocks.filter((y) => y.id !== tempId)))
+      // the paragraph shows the doc's words again (a clash read them again already)
+      const doc = docs.get(id)?.blocks.get(pageId)
+      if (!isClash(e) && holding(id, pageId) === 1) setBlockText(id, pageId, doc ? wordsOf(doc.md).text : before)
+      if (isClash(e)) throw e
+      const why = e instanceof Error && e.message ? e.message : DOC_NO_ANSWER
+      throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', withTyped(`The new paragraph was not added. ${why}`, typedThere))
+    } finally {
+      hold(id, pageId, -1)
+      hold(id, tempId, -1)
+    }
+  })
+}
+
+/**
+ * Backspace at the start of paragraph `pageId` with Track changes on (LB-1491): joined to the paragraph above
+ * (`intoId`) as the person's tracked change (trackedDoc.ts trackedJoin): its words inserted at the end of the one
+ * above and the paragraph wholly struck, or taken back when it is wholly the person's own insertion. The page shows
+ * the joined words at once; refused, the doc's words come back.
+ */
+export function writeTrackedJoin(id: string, intoId: string, pageId: string, me: Typist): Promise<void> {
+  const a = textNow(id, intoId)
+  const b = textNow(id, pageId)
+  if (a === undefined || b === undefined) return Promise.reject(new TemplateError('not-found', 'That paragraph is not there any more.'))
+  setBlockText(id, intoId, a + b)
+  setBlockText(id, pageId, '')
+  hold(id, intoId, 1)
+  hold(id, pageId, 1)
+  return queued(id, async () => {
+    try {
+      const into = await guarded(id, intoId)
+      const doc = await guarded(id, pageId)
+      if (squashed(wordsOf(into.md).text) !== squashed(a) || squashed(wordsOf(doc.md).text) !== squashed(b)) throw new TemplateError('failed', CHANGED_BEFORE_ENTER)
+      const { first, second } = trackedJoin(into, doc, me, String(Date.now()))
+      const d = docOf(id)
+      const planned: Planned[] = []
+      if (first != null)
+        planned.push({
+          pageId: intoId,
+          op: { op: 'replace', target: { kind: 'blocks', ids: [into.docId] }, with: { kind: 'markdown', content: first }, ifRev: d.revision, ifHash: into.hash },
+          out: [{ pageId: intoId, md: first, heading: into.heading }],
+        })
+      planned.push(
+        second == null
+          ? { pageId, op: { op: 'delete', target: { kind: 'blocks', ids: [doc.docId] }, ifRev: d.revision, ifHash: doc.hash }, out: [] }
+          : { pageId, op: { op: 'replace', target: { kind: 'blocks', ids: [doc.docId] }, with: { kind: 'markdown', content: second }, ifRev: d.revision, ifHash: doc.hash }, out: [{ pageId, md: second, heading: doc.heading }] },
+      )
+      await send(id, planned, undefined, true)
+      // the paragraph taken back goes from the page too
+      if (second == null) useTemplateStore.getState().edit(id, (x) => void (x.blocks = x.blocks.filter((y) => y.id !== pageId)))
+    } catch (e) {
+      if (!isClash(e))
+        for (const [pid, was] of [
+          [intoId, a],
+          [pageId, b],
+        ] as const) {
+          const doc = docs.get(id)?.blocks.get(pid)
+          if (holding(id, pid) === 1) setBlockText(id, pid, doc ? wordsOf(doc.md).text : was)
+        }
+      if (isClash(e)) throw e
+      throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', `The paragraphs were not joined. ${e instanceof Error && e.message ? e.message : DOC_NO_ANSWER}`)
+    } finally {
+      hold(id, intoId, -1)
+      hold(id, pageId, -1)
+    }
+  })
+}
+
 /** The whole draft's wording written: each paragraph that reads differently rewritten, the ones gone deleted, new ones added at the end. */
 export function writeAllBlocks(id: string, next: TemplateBlock[]): Promise<void> {
   return queued(id, async () => {
@@ -714,6 +784,9 @@ export function docBlocksOf(id: string): { pageId: string; docId: string; md: st
   const d = docs.get(id)
   return d ? [...d.blocks].map(([pageId, b]) => ({ pageId, docId: b.docId, md: b.md })) : []
 }
+
+/** A paragraph's markdown as the doc was last read or written (its tracked changes are drawn from it); undefined before. */
+export const docMdOf = (id: string, pageId: string | undefined) => (pageId ? docs.get(id)?.blocks.get(pageId)?.md : undefined)
 
 /** The doc's own id for a paragraph of the page (a comment's blockId); the page's id when the doc has not been read. */
 export const docIdOf = (id: string, pageId: string) => docs.get(id)?.blocks.get(pageId)?.docId ?? pageId

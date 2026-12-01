@@ -17,7 +17,8 @@
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import { PLACEHOLDER_STYLES, textOf, type PlaceholderStyle, type Template, type TemplateBlock, type TemplateField } from '@/clavia/data/templates'
 import { TemplateError, allow, latency, logActivity, nameIsFree, need, store, touch, uid } from '@/clavia/templates/api/_shared'
-import { docPlaceOf, isClash, pageIdAt, queued, readWording, writeAllBlocks, writeBlock, writeBlockAfter, writeBlockById } from '@/clavia/templates/api/editorDoc'
+import { docPlaceOf, isClash, pageIdAt, queued, readWording, rememberSuggestedField, writeAllBlocks, writeBlock, writeBlockAfter, writeBlockById, writeTrackedJoin, writeTrackedSplit } from '@/clavia/templates/api/editorDoc'
+import type { Typist } from '@/clavia/templates/api/trackedDoc'
 import { fieldNamed } from '@/clavia/templates/page/placeholders/chips'
 import type { LegalTemplateChangeInput } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_CHANGE } from '@/data/callables'
@@ -91,6 +92,53 @@ export async function insertBlockAfter(id: string, index: number, block: Templat
   store().edit(id, (x) => void x.blocks.splice(index + 1, 0, { id: uid('b'), ...block }))
   touch(id)
   await latency()
+}
+
+/* ------------------------------------------------------------------ Track changes on a server template (LB-1491) */
+
+/**
+ * legal-template-suggestion.create on a server template: a paragraph typed with Track changes on, written into the
+ * doc as the person's tracked change (trackedDoc.ts), with logSuggestion so the server writes "suggested a change" on
+ * Activity and leaves Last updated alone (r.writes-a-suggested-a-change-line, r.a-suggestion-leaves-the-template-as-it-was).
+ * The server refuses a Commenter's, a stranger's and an archived template's (r.only-who-may-change-makes-one,
+ * r.no-suggestion-while-read-only); the refusal comes back in its words. A placeholder whose field is new
+ * (r.how-much-is-one-suggestion): Change field-add with `suggested: true` first; the field joins the template's fields
+ * only when the suggestion is accepted, so the page only remembers its name for the placeholder.
+ */
+export async function suggestBlock(id: string, index: number, text: string, me: Typist, placed?: { key: string; name: string; made: boolean }): Promise<void> {
+  needServer(id)
+  // the paragraph, by the page's id: one added above while the field is added must not move the words
+  const pageId = pageIdAt(id, index)
+  if (!placed?.made) return writeBlockById(id, pageId, text, me)
+  const name = placed.name.trim()
+  const data = await queued(id, () => change<{ key?: string; name?: string }>({ op: 'field-add', templateId: id, name, suggested: true })).catch((e: unknown) => {
+    // refused: said with what was typed, so no words go silently
+    const typed = text.split(`{{${placed.key}}}`).join(`[${name}]`).trim()
+    throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', `${e instanceof Error && e.message ? e.message : 'The field was not suggested.'} What you typed: “${typed}”`)
+  })
+  const key = data.key || placed.key
+  rememberSuggestedField(id, key, data.name ?? name)
+  return writeBlockById(id, pageId, text.split(`{{${placed.key}}}`).join(`{{${key}}}`), me)
+}
+
+/** Enter at shown offset `offset` of paragraph `index` with Track changes on (editorDoc.ts writeTrackedSplit). */
+export function splitTracked(id: string, index: number, offset: number, me: Typist): Promise<void> {
+  try {
+    needServer(id)
+    return writeTrackedSplit(id, pageIdAt(id, index), offset, me)
+  } catch (e) {
+    return Promise.reject(e)
+  }
+}
+
+/** Backspace at the start of paragraph `index` with Track changes on: joined to the one above (editorDoc.ts writeTrackedJoin). */
+export function joinTracked(id: string, index: number, me: Typist): Promise<void> {
+  try {
+    needServer(id)
+    return writeTrackedJoin(id, pageIdAt(id, index - 1), pageIdAt(id, index), me)
+  } catch (e) {
+    return Promise.reject(e)
+  }
 }
 
 /** Replaces the whole draft wording (the .docx editor's save). */
