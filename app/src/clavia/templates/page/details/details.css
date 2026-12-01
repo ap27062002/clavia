@@ -38,8 +38,8 @@
 .tpl-pick-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
 .tpl-pick-clear { color: var(--text-soft); border-top: 1px solid var(--cv-line-soft); border-radius: 0 0 9px 9px; }
 /* the chosen value's tick: grey, as the prototype's Details picker draws it (template-chat.css .tpl-tp-tick), not the
-   request picker's ink green (.mx-tpk-tick); the Status list's tick the same (.tpl-st-menu, a ChoiceMenu) */
-.tpl-pick .mx-tpk-tick, .tpl-st-menu .menu-tick { color: var(--text-soft); }
+   request picker's ink green (.mx-tpk-tick); Status opens the list's Status menu, whose tick is already grey */
+.tpl-pick .mx-tpk-tick { color: var(--text-soft); }
 
 /* ── Activity: one thread down the side, a node per line whose mark says what happened, then who and what ── */
 .tpl-tl { position: relative; list-style: none; margin: 0; padding: 2px 0 0; display: flex; flex-direction: column; }
@@ -55,7 +55,10 @@
 .tpl-ev-b { display: block; min-width: 0; padding-top: 2px; }
 .tpl-ev-line { display: block; font-size: 13px; line-height: 20px; color: var(--text-soft); overflow-wrap: anywhere; }
 .tpl-ev-who { font-weight: 500; color: var(--text); }
-.tpl-ev-face { display: inline-grid; place-items: center; margin-right: 6px; vertical-align: -3px; width: 16px !important; height: 16px !important; font-size: 7px !important; line-height: 16px !important; }
+/* LB-1672: the face sits on the line, 1.5px from its top, as the prototype's photo does (template-chat.css .tpl-ev-face
+   is an inline-block at vertical-align -3px); an initials face is a grid, whose baseline is its letters, so the same
+   -3px dropped it below the words and made the line 23px tall instead of 20 */
+.tpl-ev-face { display: inline-grid; place-items: center; margin: 1.5px 6px 0 0; vertical-align: top; width: 16px !important; height: 16px !important; font-size: 7px !important; line-height: 16px !important; }
 .tpl-ev-v {
   display: inline-block; margin: 0 1px; padding: 0 4px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface);
   font-size: 11px; line-height: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; vertical-align: 1px;

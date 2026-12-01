@@ -14,14 +14,14 @@ import { CONTRACT_TYPES, typeLabel, type Template, type TemplateStatus } from '@
 import { DocStatus } from '@/clavia/shared/cells'
 import { Face } from '@/clavia/shared/Face'
 import { TruncatedText } from '@/clavia/shared/TruncatedText'
-import { ChoiceMenu } from '@/clavia/shared/Menus'
 import { isTemplateError } from '@/clavia/templates/api/_shared'
 import { setDetail, versionDetail, type TemplateDetailKey } from '@/clavia/templates/api/publish'
 import { archive, restore } from '@/clavia/templates/list/statusActions'
+import { StatusMenu } from '@/clavia/templates/list/toolbar'
 import { usePage } from '@/clavia/templates/page/context'
 import { fmtDate } from '@/clavia/templates/page/details/dates'
 import { JURISDICTIONS, LANGUAGES, flagOf } from '@/clavia/templates/page/details/lists'
-import SearchPick, { type PickOption } from '@/clavia/templates/page/details/SearchPick'
+import SearchPick, { PICK_W, type PickOption } from '@/clavia/templates/page/details/SearchPick'
 import { personLabel, useUserNames } from '@/data/users'
 import './details.css'
 
@@ -46,7 +46,17 @@ const OPTIONS: Record<TemplateDetailKey, PickOption[]> = {
   type: CONTRACT_TYPES.map((c) => ({ value: c.value, label: c.label })),
   jurisdiction: JURISDICTIONS.map((j) => ({ value: j.name, label: j.name, lead: j.flag })),
   // found by its code too (EN, FR), as the prototype's picker finds a choice by its short form
-  language: LANGUAGES.map((l) => ({ value: l.name, label: l.name, keys: langCode(l.name) })),
+  // each with its code tile (EN) before the name, as the prototype's language picker draws it (template-chat.js:594)
+  language: LANGUAGES.map((l) => ({
+    value: l.name,
+    label: l.name,
+    keys: langCode(l.name),
+    mark: (
+      <span className="tpl-lang" aria-hidden="true">
+        {langCode(l.name)}
+      </span>
+    ),
+  })),
 }
 
 /** legal-template.r.only-the-allowed-status-changes-are-offered: the refusals, in the book's words. */
@@ -55,7 +65,6 @@ export const STATUS_REFUSAL: Partial<Record<`${TemplateStatus}>${TemplateStatus}
   'published>draft': 'Archive it, then restore it as a draft.',
   'archived>published': 'Restore it to a draft first.',
 }
-const STATUS_WORD: Record<TemplateStatus, string> = { draft: 'Draft', published: 'Published', archived: 'Archived' }
 const docSt = (s: TemplateStatus) => (s === 'published' ? 'live' : s)
 
 function Row({ label, ro, children }: { label: string; ro?: boolean; children: ReactNode }) {
@@ -151,13 +160,8 @@ function StatusRow({ t }: { t: Template }) {
         {CHEV}
       </button>
       {at && (
-        <ChoiceMenu
-          anchor={at}
-          choices={(['draft', 'published', 'archived'] as TemplateStatus[]).map((s) => ({ key: s, name: STATUS_WORD[s], on: s === t.status }))}
-          onPick={(k) => pick(k as TemplateStatus)}
-          onClose={() => setAt(null)}
-          className="tpl-st-menu"
-        />
+        // the list's Status menu, each status with its mark (as the Status cell on the list opens)
+        <StatusMenu anchor={at} status={t.status} onPick={pick} onClose={() => setAt(null)} span={PICK_W} />
       )}
     </Row>
   )

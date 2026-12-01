@@ -3,6 +3,7 @@
 // legal-template.r.activity-lines-newest-first, kinds-legal-template-activity.md). Shown only to who may see the
 // draft (legal-template.r.who-sees-activity). A line never holds a comment's words; a thread's "commented" line
 // shows a deleted mark once the thread is deleted.
+// LB-1672: each line's time reads as the prototype's trail does ("Today, 13:05", "12 Sept, 13:05"; dates.ts fmtWhen).
 // LB-1569: a template the server read shows Read activity's lines (activityRead.ts); who sees them is the server's
 // rights.seeDraft, and the names come from the users lookup. A template only the store holds keeps the store's lines.
 import { Fragment, useMemo, type ReactNode } from 'react'
@@ -13,7 +14,7 @@ import { Face } from '@/clavia/shared/Face'
 import { RingWords } from '@/clavia/shared/Ring'
 import { usePage } from '@/clavia/templates/page/context'
 import { isClaviaLine, useServerActivity, whatParts } from '@/clavia/templates/page/details/activityRead'
-import { fmtDate } from '@/clavia/templates/page/details/dates'
+import { fmtWhen } from '@/clavia/templates/page/details/dates'
 import { maySeeDraft } from '@/clavia/templates/who'
 import { useSignedInUser } from '@/data/signedInUser'
 import { personLabel, useUserNames } from '@/data/users'
@@ -158,7 +159,7 @@ function ServerActivity({ templateId, seeDraft }: { templateId: string; seeDraft
                 {!isClaviaLine(l) && <Face name={name} className="tpl-ev-face" />}
                 <span className="tpl-ev-who">{me && l.userId === me ? 'You' : name}</span> <What what={l.what} />
               </span>
-              <span className="tpl-ev-meta">{Number.isNaN(l.at) ? '' : fmtDate(new Date(l.at).toISOString())}</span>
+              <span className="tpl-ev-meta">{fmtWhen(l.at)}</span>
             </span>
           </li>
         )
@@ -198,7 +199,7 @@ function StoreActivity() {
                 <span className="tpl-ev-who">{who}</span> <Fragment>{activityWords(a, nameOf)}</Fragment>
                 {a.kind === 'commented' && a.threadId && deletedThreads.has(a.threadId) && <span className="tpl-act-del">deleted</span>}
               </span>
-              <span className="tpl-ev-meta">{fmtDate(a.at)}</span>
+              <span className="tpl-ev-meta">{fmtWhen(Date.parse(a.at))}</span>
             </span>
           </li>
         )

@@ -48,7 +48,7 @@ export interface PopoverPoint {
 /** How a popover was closed, for the few that save on a click outside but not on Escape. */
 export type PopoverClose = 'outside' | 'escape'
 
-function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, alignRight: boolean, at?: PopoverPoint, span = false) {
+function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, alignRight: boolean, at?: PopoverPoint, span: boolean | number = false) {
   const el = useRef<HTMLDivElement>(null)
   // Read apart so the effect re-runs as the point MOVES. A caret moves on every keystroke, and an
   // object identity in the dependency list would either re-run on every render or never.
@@ -71,7 +71,8 @@ function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, a
       // anchor (Type, Renewal's full-row `rqv-pick`) already clears 210px, so this changes
       // nothing for it.
       m.style.minWidth = '0'
-      m.style.width = `${Math.max(a.right - a.left, 210)}px`
+      // a number is the floor instead (a template's Details lists: never under the prototype's 300px)
+      m.style.width = `${Math.max(a.right - a.left, typeof span === 'number' ? span : 210)}px`
     }
     const below = innerHeight - a.bottom > m.offsetHeight + 16
     m.style.top = `${below ? a.bottom + 6 : Math.max(12, a.top - m.offsetHeight - 6)}px`
@@ -168,8 +169,8 @@ export function WaysMenu({
   onPick: (key: string) => void
   onClose: () => void
   small?: boolean
-  /** as wide as the anchor, edge to edge */
-  span?: boolean
+  /** as wide as the anchor, edge to edge; a number is the narrowest it may be */
+  span?: boolean | number
   /** a line above the rows that is not one of them, such as whose menu it is */
   head?: string
   className?: string
@@ -705,6 +706,7 @@ export function Popover({
   className,
   label,
   alignRight = false,
+  span = false,
   children,
 }: {
   anchor: HTMLElement
@@ -713,9 +715,11 @@ export function Popover({
   className: string
   label: string
   alignRight?: boolean
+  /** as wide as the anchor from its left edge; a number is the narrowest it may be */
+  span?: boolean | number
   children: ReactNode
 }) {
-  const el = usePopover(anchor, onClose, alignRight)
+  const el = usePopover(anchor, onClose, alignRight, undefined, span)
   // ↑ and ↓ move between its rows while one has the focus (the End date and Group menus); a
   // calendar's days or a text box inside keep their own arrows
   const rowKeys = (e: React.KeyboardEvent<HTMLDivElement>) => {

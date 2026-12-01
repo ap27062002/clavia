@@ -109,9 +109,10 @@ export function publishBoxOf(a: GetAnswer, box: PublishBoxAnswer = a.publish ?? 
   const warn = waiting ? [waitingLine(waiting)] : []
   if (box.nothing && inUse)
     return { case: 'already-published', number: inUse, inUse, waitingSuggestions: waiting, title: `v${inUse} is published`, lines: ['New documents are created from this version. Change it here and publish again when it is ready.'] }
-  // never published, and a Draft brought back from the archive (open-publish-box.r.the-words-for-a-restored-draft)
+  // never published, and a Draft brought back from the archive (open-publish-box.r.the-words-for-a-restored-draft); the
+  // prototype's words (template-chat.js tplPublishPop), as the user chose over the book's "everyone can use it in Intake"
   if (box.firstTime || !inUse || a.template?.status !== 'published')
-    return { case: 'first', number: n, inUse: undefined, waitingSuggestions: waiting, title: `Publish v${n}`, lines: [`Once v${n} is published, everyone can use it in Intake and Use Template.`, ...warn] }
+    return { case: 'first', number: n, inUse: undefined, waitingSuggestions: waiting, title: `Publish v${n}`, lines: [`Once v${n} is published, people can create documents from it in Templates. Earlier versions stay in the history.`, ...warn] }
   return { case: 'replacing', number: n, inUse, waitingSuggestions: waiting, title: `Publish v${n}`, lines: [`New documents are created from v${inUse} today. v${n} replaces it; v${inUse} stays in the history.`, ...warn] }
 }
 

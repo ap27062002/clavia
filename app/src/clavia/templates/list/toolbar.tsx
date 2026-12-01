@@ -475,25 +475,32 @@ export function StatusButton({ t }: { t: StatusTarget }) {
         </span>
         {STATUS_LABEL[t.status]}
       </button>
-      {at && (
-        <WaysMenu
-          anchor={at}
-          small
-          onClose={() => setAt(null)}
-          onPick={(s) => void pickStatus(t, s as TemplateStatus)}
-          ways={STATUS_ORDER.map((s) => ({
-            key: s,
-            name: STATUS_LABEL[s],
-            on: s === t.status,
-            icon: (
-              <span className="mx-st-mi" style={{ color: ST_COLOR[s] }}>
-                <StatusGlyph mark={DOC_MARK[s]} />
-              </span>
-            ),
-          }))}
-        />
-      )}
+      {at && <StatusMenu anchor={at} status={t.status} onPick={(s) => void pickStatus(t, s)} onClose={() => setAt(null)} />}
     </>
+  )
+}
+
+/** Draft, Published and Archived, each with its mark, the current one ticked: the list's Status cell and the
+ *  template page's Details › Status open this same menu (LB-1674 follow-up). */
+export function StatusMenu({ anchor, status, onPick, onClose, span }: { anchor: HTMLElement; status: TemplateStatus; onPick: (s: TemplateStatus) => void; onClose: () => void; span?: number }) {
+  return (
+    <WaysMenu
+      anchor={anchor}
+      small
+      span={span}
+      onClose={onClose}
+      onPick={(s) => onPick(s as TemplateStatus)}
+      ways={STATUS_ORDER.map((s) => ({
+        key: s,
+        name: STATUS_LABEL[s],
+        on: s === status,
+        icon: (
+          <span className="mx-st-mi" style={{ color: ST_COLOR[s] }}>
+            <StatusGlyph mark={DOC_MARK[s]} />
+          </span>
+        ),
+      }))}
+    />
   )
 }
 

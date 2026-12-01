@@ -6,7 +6,7 @@
 import { act, createElement, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import type { TemplateVersion } from '@/clavia/data/templates'
@@ -14,6 +14,7 @@ import { setLatency } from '@/clavia/templates/api/_shared'
 import { PageContext, type PageCtx } from '@/clavia/templates/page/context'
 import DetailsTab from '@/clavia/templates/page/details/DetailsTab'
 import ActivityTab from '@/clavia/templates/page/details/ActivityTab'
+import SidePanel from '@/clavia/templates/page/SidePanel'
 import { serverMay, type GetAnswer, type PageRights } from '@/clavia/templates/page/pageRead'
 import { can, isReadOnly, isWordMode, mayChangeRole, viewerNow } from '@/clavia/templates/who'
 import { bindTemplateCalls } from '@/data/templateCall'
@@ -205,18 +206,24 @@ describe('Activity of a template the server read (LB-1569)', () => {
   }
   const LINES = {
     lines: [
-      { id: 'l2', who: { userId: 'u-matt', name: 'Matt Rivera' }, what: 'opened in Word', at: Date.UTC(2026, 10, 29, 12) },
-      { id: 'l1', who: { userId: 'u-roger', name: 'Roger Bennett' }, what: 'published v4', at: Date.UTC(2026, 10, 28, 12) },
+      { id: 'l2', who: { userId: 'u-matt', name: 'Matt Rivera' }, what: 'opened in Word', at: new Date(2026, 10, 29, 12).getTime() },
+      { id: 'l1', who: { userId: 'u-roger', name: 'Roger Bennett' }, what: 'published v4', at: new Date(2026, 10, 28, 12).getTime() },
     ],
   }
 
   it('legal-template.x.published-then-opened: Read activity, newest first, the reader as You and v4 as a tag', async () => {
+    // a fixed today, so the lines read as days of this year (LB-1672: "29 Nov, 12:00")
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 1, 12))
+    onTestFinished(() => vi.useRealTimers())
     reply = (p) => (p.op === 'activity' ? { ok: true, data: LINES } : { ok: true, data: {} })
     await page('mutual-nda', () => createElement(ActivityTab), undefined, serverOf('mutual-nda', OWNER))
     await settle()
     expect(sent).toEqual([{ op: 'activity', templateId: 'mutual-nda' }])
     const items = [...host.querySelectorAll('.tpl-act-i')].map((li) => li.textContent)
-    expect(items).toEqual(['Matt Rivera opened in Word29 Nov 2026', 'You published v428 Nov 2026'])
+    // the lines are at local noon, so the day and time read the same in every time zone
+    const hm = '12:00'
+    expect(items).toEqual([`Matt Rivera opened in Word29 Nov, ${hm}`, `You published v428 Nov, ${hm}`])
     expect(host.querySelector('.tpl-act-tag')!.textContent).toBe('v4')
     // never the store's lines on a server template
     expect(host.textContent).not.toContain('Clavia saved')
@@ -248,5 +255,77 @@ describe('Activity of a template the server read (LB-1569)', () => {
     await settle()
     expect(sent.filter((p) => p.op === 'activity')).toHaveLength(2)
     expect(host.querySelectorAll('.tpl-act-i')).toHaveLength(2)
+  })
+})
+
+describe('Activity time, as the prototype says it (LB-1672)', () => {
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await act(() => new Promise((r) => setTimeout(r, 0)))
+  }
+  // only the clock is faked: the read still answers on real timers. The times are the person's own clock.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 29, 15, 0))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('Today, Yesterday, a day this year and a day of another year, each with its time', async () => {
+    const at = (...a: [number, number, number, number, number]) => new Date(...a).getTime()
+    reply = (p) =>
+      p.op === 'activity'
+        ? {
+            ok: true,
+            data: {
+              lines: [
+                { id: 'l4', who: { userId: 'u-roger', name: 'Roger Bennett' }, what: 'published v4', at: at(2026, 10, 29, 13, 5) },
+                { id: 'l3', who: { userId: 'u-matt', name: 'Matt Rivera' }, what: 'opened in Word', at: at(2026, 10, 28, 9, 7) },
+                { id: 'l2', who: { userId: 'u-matt', name: 'Matt Rivera' }, what: 'saved v3', at: at(2026, 10, 12, 18, 30) },
+                { id: 'l1', who: { userId: 'u-matt', name: 'Matt Rivera' }, what: 'created the template', at: at(2025, 10, 12, 8, 0) },
+              ],
+            },
+          }
+        : { ok: true, data: {} }
+    await page('mutual-nda', () => createElement(ActivityTab), undefined, serverOf('mutual-nda', OWNER))
+    await settle()
+    const when = [...host.querySelectorAll('.tpl-ev-meta')].map((m) => m.textContent)
+    expect(when).toEqual(['Today, 13:05', 'Yesterday, 09:07', '12 Nov, 18:30', '12 Nov 2025, 08:00'])
+  })
+
+  it('a template only the store holds says its times the same way', async () => {
+    const when = new Date(2026, 10, 29, 8, 4).toISOString()
+    act(() => useTemplateStore.setState((st) => ({ activity: [...st.activity, { id: 'a-now', templateId: 'mutual-nda', kind: 'opened-in-word', who: 'u-roger', at: when }] })))
+    await page('mutual-nda', () => createElement(ActivityTab))
+    expect(host.querySelector('.tpl-ev-meta')!.textContent).toBe('Today, 08:04')
+  })
+})
+
+describe('Side panel tabs (LB-1666)', () => {
+  it('reads Fields, Details and Activity, with no counts', async () => {
+    await page('mutual-nda', () => createElement(SidePanel), undefined, serverOf('mutual-nda', OWNER))
+    const tabs = [...host.querySelectorAll('[role="tab"]')].map((b) => b.textContent)
+    expect(tabs).toEqual(['Fields', 'Details', 'Activity'])
+  })
+})
+
+describe('Details › Status opens the list\'s Status menu', () => {
+  it('each status has its mark, the current one ticked', async () => {
+    await page('mutual-nda', () => createElement(DetailsTab), undefined, serverOf('mutual-nda', OWNER))
+    const btn = host.querySelector<HTMLButtonElement>('button[aria-label="Change status"]')!
+    await act(async () => btn.click())
+    const rows = [...document.querySelectorAll('[role="menu"] [role="menuitem"], [role="menu"] [role="menuitemradio"]')]
+    expect(rows.map((r) => r.textContent?.trim())).toEqual(['Draft', 'Published', 'Archived'])
+    expect(rows.every((r) => r.querySelector('.mx-st-mi svg'))).toBe(true)
+  })
+})
+
+describe('Details › Language picker', () => {
+  it('each language has its code tile before the name, as the prototype draws it', async () => {
+    await page('mutual-nda', () => createElement(DetailsTab), undefined, serverOf('mutual-nda', OWNER))
+    const btn = host.querySelector<HTMLButtonElement>('button[aria-label="Change language"]')!
+    await act(async () => btn.click())
+    const rows = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    const english = rows.find((r) => r.querySelector('.tpl-pick-l')?.textContent === 'English')!
+    expect(english.querySelector('.tpl-lang')?.textContent).toBe('EN')
+    expect(rows.every((r) => r.querySelector('.tpl-lang') || r.textContent === 'Leave blank')).toBe(true)
   })
 })

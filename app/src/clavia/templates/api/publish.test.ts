@@ -113,8 +113,8 @@ describe('the Publish box, drawn from Read get (open-publish-box.r.the-box-says-
   })
 
   it('first time, and a Draft brought back from the archive, take the first-time words', () => {
-    expect(publishBoxOf(NEVER)).toMatchObject({ case: 'first', title: 'Publish v1', lines: ['Once v1 is published, everyone can use it in Intake and Use Template.'] })
-    expect(publishBoxOf(RESTORED)).toMatchObject({ case: 'first', title: 'Publish v4', lines: ['Once v4 is published, everyone can use it in Intake and Use Template.'] })
+    expect(publishBoxOf(NEVER)).toMatchObject({ case: 'first', title: 'Publish v1', lines: ['Once v1 is published, people can create documents from it in Templates. Earlier versions stay in the history.'] })
+    expect(publishBoxOf(RESTORED)).toMatchObject({ case: 'first', title: 'Publish v4', lines: ['Once v4 is published, people can create documents from it in Templates. Earlier versions stay in the history.'] })
   })
 
   it('proof.publish-one-suggestion-waiting-says-one, and the plural for more, from the server’s count', () => {

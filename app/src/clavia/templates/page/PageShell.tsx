@@ -79,7 +79,7 @@ export default function PageShell(props: { templateId?: string } = {}) {
     }
     setSideTabRaw(tab)
   }, [])
-  const [sideW, setSideW] = useState(readSideW)
+  const [sideW, setSideW] = useState(() => readSideW(beside))
   const [resizing, setResizing] = useState(false)
   const [commentsOpen, setCommentsOpenState] = useState(false)
   const [lit, setLit] = useState<string | null>(null)
@@ -198,7 +198,7 @@ export default function PageShell(props: { templateId?: string } = {}) {
         <SuggestionMarks />
       </div>
       <CommentsPane />
-      <SideResize width={sideW} setWidth={setSideW} setResizing={setResizing} />
+      <SideResize width={sideW} setWidth={setSideW} setResizing={setResizing} beside={beside} />
       <SideKnob lastTab={lastTab} />
     </div>
   )
@@ -260,18 +260,21 @@ function SideKnob({ lastTab }: { lastTab: { current: SideTab } }) {
 export const sideMemory: { tab: SideTab; hidden: boolean } = { tab: 'fields', hidden: false }
 
 export const SIDE_W = { min: 220, max: 460, base: 335 }
-const SIDE_W_KEY = 'clavia.tpl.sideW'
-const readSideW = () => {
+/** beside a chat the template has less room, so its side panel starts narrower, and keeps its own width */
+export const SIDE_W_BESIDE = 260
+const baseW = (beside: boolean) => (beside ? SIDE_W_BESIDE : SIDE_W.base)
+const sideWKey = (beside: boolean) => (beside ? 'clavia.tpl.sideW.beside' : 'clavia.tpl.sideW')
+const readSideW = (beside: boolean) => {
   try {
-    const n = Number(localStorage.getItem(SIDE_W_KEY))
-    return n >= SIDE_W.min && n <= SIDE_W.max ? n : SIDE_W.base
+    const n = Number(localStorage.getItem(sideWKey(beside)))
+    return n >= SIDE_W.min && n <= SIDE_W.max ? n : baseW(beside)
   } catch {
-    return SIDE_W.base
+    return baseW(beside)
   }
 }
-const keepSideW = (w: number) => {
+const keepSideW = (beside: boolean, w: number) => {
   try {
-    localStorage.setItem(SIDE_W_KEY, String(w))
+    localStorage.setItem(sideWKey(beside), String(w))
   } catch {
     /* a private window keeps it for this page only */
   }
@@ -279,7 +282,7 @@ const keepSideW = (w: number) => {
 const clampW = (w: number) => Math.round(Math.max(SIDE_W.min, Math.min(SIDE_W.max, w)))
 
 /** The side's edge: drag it wider or narrower, arrow keys step it, a double-click puts it back. */
-function SideResize({ width, setWidth, setResizing }: { width: number; setWidth: (w: number) => void; setResizing: (on: boolean) => void }) {
+function SideResize({ width, setWidth, setResizing, beside }: { width: number; setWidth: (w: number) => void; setResizing: (on: boolean) => void; beside: boolean }) {
   // a drag still going when the page closes (Escape mid-drag) lets go of its window listeners with it
   const stop = useRef<(() => void) | null>(null)
   useEffect(() => () => stop.current?.(), [])
@@ -294,14 +297,14 @@ function SideResize({ width, setWidth, setResizing }: { width: number; setWidth:
       aria-valuemax={SIDE_W.max}
       aria-valuenow={width}
       title="Drag to resize · double-click to reset"
-      onDoubleClick={() => (setWidth(SIDE_W.base), keepSideW(SIDE_W.base))}
+      onDoubleClick={() => (setWidth(baseW(beside)), keepSideW(beside, baseW(beside)))}
       onKeyDown={(e) => {
         const step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0
         if (!step) return
         e.preventDefault()
         const w = clampW(width + step)
         setWidth(w)
-        keepSideW(w)
+        keepSideW(beside, w)
       }}
       onPointerDown={(e) => {
         if (e.button !== 0) return
@@ -323,7 +326,7 @@ function SideResize({ width, setWidth, setResizing }: { width: number; setWidth:
         const up = () => {
           off()
           setResizing(false)
-          keepSideW(w)
+          keepSideW(beside, w)
         }
         stop.current?.()
         stop.current = off

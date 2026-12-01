@@ -4,14 +4,20 @@
 // the pointer lights the row under it, Enter picks the lit row, Escape closes (Popover's own). The lit row starts on
 // the current value and goes back to the first match as the person types. Picking the value already set only closes
 // the list. `clear` adds a last row that sets the detail back to blank (r.two-changes-at-once-and-a-cleared-detail).
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Popover, TICK } from '@/clavia/shared/Menus'
+
+/** A Details list opens under its value, from its left edge, as wide as the value and never under the prototype's
+ *  300px (template-chat.css .tpl-tp); widening the side panel widens the lists with it. */
+export const PICK_W = 300
 
 export interface PickOption {
   value: string
   label: string
   /** a flag or a mark before the label */
   lead?: string
+  /** a drawn mark before the label, such as a language's code tile (EN) */
+  mark?: ReactNode
   /** other words it is found by (a language's code, EN) */
   keys?: string
 }
@@ -70,7 +76,7 @@ export default function SearchPick({
     list.current?.querySelectorAll<HTMLElement>('[role="option"]')[i]?.scrollIntoView?.({ block: 'nearest' })
   }
   return (
-    <Popover anchor={anchor} onClose={onClose} className="mx-tpk mx-tpk--multi tpl-pick" label={label}>
+    <Popover anchor={anchor} onClose={onClose} className="mx-tpk mx-tpk--multi tpl-pick" label={label} span={PICK_W}>
       <div className="mx-tpk-head">
         <span className="mx-tpk-glass">{GLASS}</span>
         <input
@@ -118,6 +124,7 @@ export default function SearchPick({
                   {o.lead}
                 </span>
               )}
+              {o.mark}
               <span className="tpl-pick-l">{o.label}</span>
               {on && <span className="mx-tpk-tick">{TICK}</span>}
             </button>

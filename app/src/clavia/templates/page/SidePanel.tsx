@@ -1,8 +1,6 @@
-// SHELL — the side panel on the left with its three tabs: Fields (N) (area C), Details and Activity (N)
-// (area B) (legal-template.r.the-side-panel), drawn as the prototype's segmented control (template-chat.js, `.tpl-seg`).
+// SHELL — the side panel on the left with its three tabs: Fields (area C), Details and Activity (area B)
+// (legal-template.r.the-side-panel), drawn as the prototype's segmented control (template-chat.js, `.tpl-seg`).
 // The shell widens, narrows and hides it (PageShell's edge and knob); hidden, it stays in the grid, empty and inert.
-import { useMemo } from 'react'
-import { useTemplateStore } from '@/clavia/data/templateStore'
 import ActivityTab from '@/clavia/templates/page/details/ActivityTab'
 import { useServerActivity } from '@/clavia/templates/page/details/activityRead'
 import DetailsTab from '@/clavia/templates/page/details/DetailsTab'
@@ -11,21 +9,17 @@ import { usePage, type SideTab } from '@/clavia/templates/page/context'
 import { maySeeDraft } from '@/clavia/templates/who'
 
 export default function SidePanel() {
-  const { t, viewer, shown, sideTab: picked, setSideTab, serverRead } = usePage()
-  const activity = useTemplateStore((s) => s.activity)
+  const { t, viewer, sideTab: picked, setSideTab, serverRead } = usePage()
   // only who may see the draft gets the Activity tab (legal-template.r.who-sees-activity): on a template the server
   // read, its rights.seeDraft; on one only the store holds, the stand-in's rule
   const seesActivity = serverRead ? !!serverRead.rights?.seeDraft : maySeeDraft(t, viewer.person)
-  // LB-1569: the server's lines, the same read the tab draws, so (N) is their count; no count until it answers
-  const server = useServerActivity(t.id, !!serverRead && seesActivity)
-  const storeCount = useMemo(() => activity.filter((a) => a.templateId === t.id).length, [activity, t.id])
-  const nActivity = serverRead ? server.data?.length : storeCount
-  // the words, with how many where a number means something (pm:request-2026-11-26-templates.md 9.2 "Fields (N)",
-  // "Activity (N)"); the count is its own soft number, as the prototype's .tpl-tab-n
-  const tabs: [SideTab, string, number | undefined][] = [
-    ['fields', 'Fields', shown.fields.length],
-    ['details', 'Details', undefined],
-    ...(seesActivity ? ([['activity', 'Activity', nActivity]] as [SideTab, string, number | undefined][]) : []),
+  // the Activity read starts with the page, as it did for the count, so the tab opens with its lines ready
+  useServerActivity(t.id, !!serverRead && seesActivity)
+  // the words only, no counts (LB-1666): the prototype hides its .tpl-tab-n (template-chat.css:109)
+  const tabs: [SideTab, string][] = [
+    ['fields', 'Fields'],
+    ['details', 'Details'],
+    ...(seesActivity ? ([['activity', 'Activity']] as [SideTab, string][]) : []),
   ]
   // the Activity tab was on and the person no longer sees the draft (a share taken away, re-read): Fields shows
   const sideTab = picked === 'activity' && !seesActivity ? 'fields' : picked
@@ -34,10 +28,9 @@ export default function SidePanel() {
     <aside className="mx-tpl-side has-tabs" aria-label="Side panel">
       <div className="tpl-tabs">
         <div className="tpl-seg" role="tablist">
-          {tabs.map(([key, label, n]) => (
+          {tabs.map(([key, label]) => (
             <button key={key} type="button" role="tab" aria-selected={sideTab === key} className="tpl-tab" data-k={key} onClick={() => setSideTab(key)}>
               <span>{label}</span>
-              {n != null && <span className="tpl-tab-n">{`(${n})`}</span>}
             </button>
           ))}
         </div>

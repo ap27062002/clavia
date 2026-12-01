@@ -38,31 +38,68 @@ export const sayError = (e: unknown, fallback = 'That did not save. Try again.')
 export const undoToast = (words: string, undo: () => Promise<void>) =>
   toast(words, { duration: REVIEW_UNDO_MS, action: { label: 'Undo', onClick: () => void undo().catch((e) => sayError(e)) } })
 
-/** The text range of `quote` inside a paragraph element, nearest its place; null when the words are gone. */
-export function rangeIn(el: Element, quote: string, near?: number): Range | null {
-  if (!quote) return null
-  const nodes: [Text, number][] = []
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-  let text = ''
-  while (walk.nextNode()) {
-    const n = walk.currentNode as Text
-    nodes.push([n, text.length])
-    text += n.data
+/** One character of a paragraph read as it is stored: a place in a text node, or a placeholder chip it is part of. */
+type Spot = { node: Text; at: number } | { chip: Element }
+
+/**
+ * A paragraph read the way the editor saves a quote (chips.ts read()): a placeholder chip counts as its `{{key}}`,
+ * not the name it shows; struck words of a tracked change (`.mx-tc-del`) are not its words. Each character keeps
+ * where it sits on the page, so a range found in these words can be lit on screen, chip and all.
+ */
+function storedSpots(el: Node, out: { text: string; spots: Spot[] }) {
+  for (const n of el.childNodes) {
+    if (n.nodeType === 3) {
+      const t = n as Text
+      for (let i = 0; i < t.data.length; i++) out.spots.push({ node: t, at: i })
+      out.text += t.data
+      continue
+    }
+    const h = n as HTMLElement
+    if (h.classList?.contains('mx-chip')) {
+      const k = `{{${h.dataset.key}}}`
+      for (let i = 0; i < k.length; i++) out.spots.push({ chip: h })
+      out.text += k
+    } else if (!h.classList?.contains('mx-tc-del')) storedSpots(n, out)
   }
-  let at = text.indexOf(quote)
+}
+
+/**
+ * The text range of `quote` inside a paragraph element, nearest its place; null when the words are gone.
+ * `quote` and `near` are in the stored words (a placeholder as `{{key}}`, spaces squashed as a saved quote is), so
+ * the paragraph is read the same way and the range is mapped back to the page: a chip in the quote is lit whole.
+ */
+export function rangeIn(el: Element, quote: string, near?: number): Range | null {
+  const want = quote.replace(/\s+/g, ' ').trim()
+  if (!want) return null
+  const raw = { text: '', spots: [] as Spot[] }
+  storedSpots(el, raw)
+  // squash every run of spaces to one, as the saved quote was; `sq[i]` is where raw character i lands
+  let text = ''
+  const spots: Spot[] = []
+  const sq: number[] = []
+  for (let i = 0; i < raw.text.length; i++) {
+    sq.push(text.length)
+    const ch = raw.text[i]!
+    if (/\s/.test(ch)) {
+      if (i > 0 && /\s/.test(raw.text[i - 1]!)) continue
+      text += ' '
+    } else text += ch
+    spots.push(raw.spots[i]!)
+  }
+  sq.push(text.length)
+  let at = text.indexOf(want)
   if (at < 0) return null
   if (near != null) {
-    for (let i = at; i >= 0; i = text.indexOf(quote, i + 1)) if (Math.abs(i - near) < Math.abs(at - near)) at = i
+    const to = sq[Math.max(0, Math.min(near, sq.length - 1))]!
+    for (let i = at; i >= 0; i = text.indexOf(want, i + 1)) if (Math.abs(i - to) < Math.abs(at - to)) at = i
   }
-  const loc = (i: number): [Text, number] => {
-    for (let k = nodes.length - 1; k >= 0; k--) if (nodes[k]![1] <= i) return [nodes[k]![0], i - nodes[k]![1]]
-    return [nodes[0]![0], 0]
-  }
-  const [sn, so] = loc(at)
-  const [en, eo] = loc(at + quote.length)
+  const first = spots[at]!
+  const last = spots[at + want.length - 1]!
   const r = new Range()
-  r.setStart(sn, Math.min(so, sn.length))
-  r.setEnd(en, Math.min(eo, en.length))
+  if ('chip' in first) r.setStartBefore(first.chip)
+  else r.setStart(first.node, first.at)
+  if ('chip' in last) r.setEndAfter(last.chip)
+  else r.setEnd(last.node, last.at + 1)
   return r
 }
 

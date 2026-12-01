@@ -8,6 +8,7 @@ import { useTemplateStore } from '@/clavia/data/templateStore'
 import { setLatency } from '@/clavia/templates/api/_shared'
 import { setCommentFault, setLookAgainMs } from '@/clavia/templates/api/review'
 import { PageContext, type PageCtx, type SideTab } from '@/clavia/templates/page/context'
+import { paint } from '@/clavia/templates/page/placeholders/chips'
 import CommentsButton from '@/clavia/templates/page/review/CommentsButton'
 import CommentsPane from '@/clavia/templates/page/review/CommentsPane'
 import ShareDialog, { sharedChatWarning } from '@/clavia/templates/page/review/ShareDialog'
@@ -334,6 +335,38 @@ describe('Suggestion marks', () => {
     s().signInAs('u-priya')
     await draw('mutual-nda', createElement(SuggestionMarks))
     expect(q('.tpl-sg-mark')).toBeNull()
+  })
+
+  it('a suggestion whose words take in a placeholder keeps its mark lit (the chip shows a name, not the key)', async () => {
+    // stand in for CSS Custom Highlights, which happy-dom has not got
+    const lit = new Map<string, { ranges: Range[] }>()
+    const escape = CSS.escape.bind(CSS)
+    vi.stubGlobal('CSS', { escape, highlights: lit })
+    vi.stubGlobal(
+      'Highlight',
+      class {
+        ranges: Range[]
+        constructor(...r: Range[]) {
+          this.ranges = r
+        }
+      },
+    )
+    try {
+      useTemplateStore.setState((st) => ({
+        suggestions: st.suggestions.map((x) => (x.id === 's-nda-1' ? { ...x, change: { ...x.change, delete: 'laws of {{governing_law}}', insert: 'laws of England' } } : x)),
+      }))
+      await draw('mutual-nda', null)
+      // the wording draws the placeholder as a chip showing its name, as WordingEditor does
+      const p = q('[data-block-id="b14"]')!
+      paint(p, p.textContent!)
+      p.querySelector<HTMLElement>('.mx-chip')!.textContent = '[Governing law]'
+      await draw('mutual-nda', createElement(SuggestionMarks))
+      expect(q('.tpl-sg-mark')).toBeTruthy()
+      const ranges = [...lit.values()].flatMap((h) => h.ranges)
+      expect(ranges.map((r) => r.toString())).toEqual(['laws of [Governing law]'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('legal-template-suggestion.reject: Reject leaves the draft as it was', async () => {
