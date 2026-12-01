@@ -40,7 +40,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
 | [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
-| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 39 |
+| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 40 |
 | [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |

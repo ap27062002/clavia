@@ -189,7 +189,7 @@ sources:
 **Sharing a prompt shares the words and nothing else.** Whatever the words name is still reached as the reader, not as the owner — the PM's ruling of 2026-11-18 that every read uses the signed-in person's own permissions, which this rule leaves exactly as it was. What changes is that the gap is said out loud instead of leaving a thin answer looking like a whole one. The PRD had named the silence as a known gap in its own words.
 
 #### chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words · Save as prompt shows after Improve Prompt once the box holds 20 characters, and opens New prompt with the box's words
-**Where** the box is the one Clavia's agent answers in and its bar is not docked under a conversation, **the system shall** show Save as prompt after Improve Prompt once the box holds 20 characters or more, counted after trimming, **and shall** hide it while the box's words, trimmed, are already the body of a prompt in the person's library. **The system shall not** show it on the docked bar. **When** the person presses it, **the system shall** open the prompt window as New prompt with the box's words as its body.
+**Where** the box is the one Clavia's agent answers in and its bar is not docked under a conversation, **the system shall** show Save as prompt after Improve Prompt once the box holds 20 characters or more, counted after trimming, **and shall** hide it while the box's words, trimmed, are already the body of a prompt in the person's library. **While** the person is typing, **the system shall** keep the button as it was, shown or hidden, **and shall** show or hide it only once the typing rests and the library check answers; below 20 characters it hides at once. **The system shall not** show it on the docked bar. **When** the person presses it, **the system shall** open the prompt window as New prompt with the box's words as its body.
 
 ```rule
 id: chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words
@@ -199,11 +199,12 @@ cases: []
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-composer-save-as-prompt-button, q.chat-composer-bar-labels]
+questions: [q.chat-composer-save-as-prompt-button, q.chat-composer-bar-labels, q.chat-composer-save-as-prompt-stays-while-typing]
 examples: [chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt]
 proofs: []
 sources:
   - pm:answers.md "12 ok , also add in prd"
+  - pm:answers.md "once it becomes visible, it should remain visible. It should only hide, unhide when I stop typing"
   - pm:answers.md "the + reads Add files and the @ control reads Add context"
   - proto:chat-input-v1/chat-input.html "Save as prompt"
 ```

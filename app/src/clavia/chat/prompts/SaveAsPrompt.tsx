@@ -48,7 +48,10 @@ export default function SaveAsPrompt({
   const [tip, setTip] = useState(false)
   const btn = useRef<HTMLButtonElement>(null)
   const known = inLibrary(text, [...lib.pinned, ...lib.rest, ...(savedBody ? [{ body: savedBody }] : [])])
-  const on = saveAsPromptShown({ text, docked, allowed, known, pending })
+  // the last draw's state, kept while the person types so the button does not blink per key
+  const shown = useRef(false)
+  const on = saveAsPromptShown({ text, docked, allowed, known, pending, was: shown.current })
+  shown.current = on
 
   // the tooltip shows by itself once, when the button first appears
   const flash = useRef({ flashed: false, was: false })

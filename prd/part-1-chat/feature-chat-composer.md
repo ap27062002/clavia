@@ -584,6 +584,20 @@ answer: the recommended option — pm:answers.md "no visible title: the top row 
 ```
 
 ```question
+id: q.chat-composer-save-as-prompt-stays-while-typing
+blocks: [chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words]
+ask: While the person keeps typing, does Save as prompt stay as it was, or hide on every key until the library check answers? Hiding on every key makes the button blink while the person types.
+options: [it stays as it was while the person types, and appears or hides only once the typing rests and the library check answers; it hides on every key until the check answers]
+recommended: it stays as it was while the person types, and appears or hides only once the typing rests and the library check answers
+default_if_no_answer: it stays as it was while the person types, and appears or hides only once the typing rests and the library check answers
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "once it becomes visible, it should remain visible. It should only hide, unhide when I stop typing". Harshal Kotti on 2026-12-01 (Atlas LB-1562). Carried by chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words
+```
+
+```question
 id: q.chat-thread-pick-a-model-open-page-and-a-turned-off-model
 blocks: [chat-thread.pick-a-model.r.the-choice-is-kept-per-person-in-that-browser]
 ask: When the workspace turns a model off, what happens to a person who has New Chat open with that model picked? Today their page keeps the list it read at load, so their messages, legal text included, still go to that model until they reload.

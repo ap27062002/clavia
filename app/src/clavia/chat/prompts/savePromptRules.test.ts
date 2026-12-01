@@ -21,8 +21,19 @@ describe('Save as prompt on the bar', () => {
     expect(show({ allowed: false })).toBe(false)
     expect(show({ known: true })).toBe(false)
   })
-  it('stays hidden while the library check is pending', () => {
+  it('keeps the state it had while the library check is pending, so typing never blinks it', () => {
     expect(show({ pending: true })).toBe(false)
+    expect(show({ pending: true, was: false })).toBe(false)
+    expect(show({ pending: true, was: true })).toBe(true)
+    // a stale answer during typing does not hide it; the settled check does
+    expect(show({ pending: true, was: true, known: true })).toBe(true)
+    expect(show({ pending: false, was: true, known: true })).toBe(false)
+  })
+
+  it('hides at once below 20 characters, on the docked bar or without access, even while shown', () => {
+    expect(show({ pending: true, was: true, text: 'short' })).toBe(false)
+    expect(show({ pending: true, was: true, docked: true })).toBe(false)
+    expect(show({ pending: true, was: true, allowed: false })).toBe(false)
   })
 })
 

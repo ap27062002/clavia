@@ -35,9 +35,25 @@ export function libraryCheckPending(o: { text: string; searched: string; loading
   return searchParam(o.text) !== searchParam(o.searched) || !!o.loading || !!o.stale
 }
 
-/** Whether the bar draws the button now: never while the library check is pending. */
-export function saveAsPromptShown(o: { text: string; docked: boolean; allowed: boolean; known: boolean; pending: boolean }): boolean {
-  return o.allowed && !o.docked && !o.known && !o.pending && o.text.trim().length >= SAVE_AS_PROMPT_MIN_CHARS
+/**
+ * Whether the bar draws the button now. While the library check is pending (the person is typing,
+ * or the search has not answered), the button keeps the state it had: once shown it stays while
+ * the person types, and it only appears or hides once the typing rests and the check answers
+ * (Harshal Kotti, 2026-12-01: "once it becomes visible, it should remain visible"). Fewer than 20
+ * characters, the docked bar or no access hide it at once.
+ */
+export function saveAsPromptShown(o: {
+  text: string
+  docked: boolean
+  allowed: boolean
+  known: boolean
+  pending: boolean
+  /** whether the button was shown on the last draw */
+  was?: boolean
+}): boolean {
+  if (!o.allowed || o.docked || o.text.trim().length < SAVE_AS_PROMPT_MIN_CHARS) return false
+  if (o.pending) return !!o.was
+  return !o.known
 }
 
 /**
