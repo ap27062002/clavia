@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 360. Rules: 3383 (conflict 6, decided 2738, removed 231, today 206, unknown 202). Ripple rows: 394. Part-way rows: 75. Questions: 1633.
+Things: 42. Actions: 360. Rules: 3384 (conflict 6, decided 2739, removed 232, today 205, unknown 202). Ripple rows: 394. Part-way rows: 75. Questions: 1633.
 
 ## Per part
 
@@ -18,7 +18,7 @@ Things: 42. Actions: 360. Rules: 3383 (conflict 6, decided 2738, removed 231, to
 | part-0-front | 0 | 0 | 32 |
 | part-1-chat | 311 | 54 | 230 |
 | part-2-playbooks | 196 | 7 | 96 |
-| part-3-templates | 517 | 1 | 138 |
+| part-3-templates | 518 | 1 | 138 |
 | part-4-requests | 854 | 74 | 640 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
@@ -167,7 +167,7 @@ Things: 42. Actions: 360. Rules: 3383 (conflict 6, decided 2738, removed 231, to
 | part-3-templates/legal-template/start-reworking-with-chat.md | 9 | 0 | 1 |
 | part-3-templates/legal-template/start-uploading.md | 9 | 0 | 0 |
 | part-3-templates/legal-template/take-a-new-version-from-a-file.md | 12 | 0 | 5 |
-| part-3-templates/legal-template/update.md | 18 | 0 | 7 |
+| part-3-templates/legal-template/update.md | 19 | 0 | 7 |
 | part-3-templates/legal-template/upload-build-and-reply.md | 6 | 0 | 0 |
 | part-3-templates/legal-template/upload-group-and-name.md | 8 | 0 | 2 |
 | part-3-templates/legal-template/upload-read-template-files.md | 6 | 0 | 0 |

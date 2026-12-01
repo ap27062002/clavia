@@ -85,8 +85,8 @@ The owner, the share list and the conversation stay as they were: an archive cha
 the draft only by making it read only (legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere).
 How long the message stays is legal-template.r.undo-messages-stay-ten-seconds; the archive is sent at
 once, and Undo sends a second call (legal-template.r.what-undo-takes-back). An Archived template is not offered
-Archive again; Published to Draft is refused with "Archive it, then restore it as a draft."
-(legal-template.r.only-the-allowed-status-changes-are-offered).
+Archive again; Draft is not offered for a Published template, and sent anyway it is refused with "Archive it,
+then restore it as a draft." (legal-template.r.only-the-allowed-status-changes-are-offered).
 
 #### legal-template.archive.r.an-archived-template-is-read-only-and-offered-nowhere · An archived template is read only and offered nowhere
 **While** a template is Archived, **the system shall** let no one change or suggest a change to its wording, fields, name or details, offer it nowhere, neither in Intake (the New Request form, the Slack and Teams forms, Submit with AI) nor in Use Template, and show a request form where it was picked that it is no longer available, by Intake's rule.
@@ -344,7 +344,7 @@ proof: none
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.archive.t.archived | screen.templates-list.row-archive | <name> is archived. Undo | the template is Archived, read only and offered nowhere; Undo (screen.template-toast.undo) for 10 seconds puts back the status it had; the same message follows Archive in Name ▾, the Status cell and Details | legal-template.archive.r.archive-with-no-dialog-and-undo | n/a: no code yet |
-| legal-template.archive.t.archive-then-restore | screen.templates-list.status-cell-option | Archive it, then restore it as a draft. | picking Draft for a Published template in the Status cell, or in Details (screen.template-page.detail-status-option), changes nothing; the way there is Archive (screen.templates-list.row-archive), then Restore (screen.templates-list.row-restore), which brings it back as a Draft | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
+| legal-template.archive.t.archive-then-restore | screen.templates-list.status-cell-option | Archive it, then restore it as a draft. | Draft is not offered for a Published template in the Status cell or in Details (screen.template-page.detail-status-option); sent anyway, from a page left open, it is refused with this message and changes nothing; the way there is Archive (screen.templates-list.row-archive), then Restore (screen.templates-list.row-restore), which brings it back as a Draft | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
 
 ## 8. Open questions
 

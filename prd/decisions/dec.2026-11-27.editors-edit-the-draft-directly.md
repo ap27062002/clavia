@@ -30,7 +30,8 @@ may_change_if: owners need to see and approve each change an Editor makes before
 Later the same day Hitansh Chandra answered that Clavia's own .docx editor has Track changes
 (q.legal-template-tracked-changes-in-the-clavia-editor), so in Clavia mode a change typed there with
 Track changes on waits as a suggestion too; "only from Word's own tracked changes" reads as "only from
-tracked changes".
+tracked changes". On 2026-12-02 he reversed that answer (dec.2026-12-02.no-track-changes-in-the-clavia-editor):
+Clavia's editor has no Track changes, and "only from Word's own tracked changes" reads as written again.
 
 One-way: it changes who may change the company's paper, a permission. It replaces in part three
 earlier rows. The request's "every change an Editor makes is a suggested change" (written under

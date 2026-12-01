@@ -7,7 +7,7 @@ title: Keep a tracked change to a template as a suggested change
 feature: feat.template-review.scope.suggested-changes
 who_may: [actor.legal-admin, actor.lawyer, actor.requester]
 started_from: []
-started_by: [legal-template.open-in-editor, legal-template.reclaim-into-the-draft, legal-template.update]
+started_by: [legal-template.open-in-editor, legal-template.reclaim-into-the-draft]
 touches: [legal-template-suggestion.l.template, legal-template-suggestion.l.author, legal-template-suggestion.l.field]
 writes_fields: [legal-template-suggestion.f.template, legal-template-suggestion.f.kind, legal-template-suggestion.f.author, legal-template-suggestion.f.via-clavia, legal-template-suggestion.f.made-on, legal-template-suggestion.f.change, legal-template-suggestion.f.text-changed-since, legal-template-suggestion.f.state]
 writes_history: [kind.legal-template-activity.change-suggested]
@@ -25,21 +25,21 @@ old_ids: [legal-template-suggestion.create.r.every-editor-change-is-a-suggestion
 <!-- made by build.py: end -->
 
 ## 1. What it does
-No person presses anything to start it. Since 27 Nov a suggested change comes only from tracked
-changes, when someone turns them on (dec.2026-11-27.editors-edit-the-draft-directly):
-pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on",
-and, as Clavia's own .docx editor has Track changes too, from that editor in Clavia mode:
-pm:answers.md "yes: Track changes is one of the editor's Word features; anyone who may change the draft may turn it on, as in Word, and a change made while it is on waits as a suggestion that the owner or a Legal Admin accepts or rejects in Clavia".
+No person presses anything to start it. Since 27 Nov a suggested change comes only from Word's own
+tracked changes, when someone turns them on (dec.2026-11-27.editors-edit-the-draft-directly):
+pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on".
+Clavia's own .docx editor has no Track changes, so nothing typed in Clavia mode is a suggestion
+(legal-template.update.r.no-track-changes-in-the-clavia-editor, dec.2026-12-02.no-track-changes-in-the-clavia-editor):
+pm:request-2026-12-02-templates-no-track-changes-in-clavia-and-plain-tabs.md "Showing button is not the correct way, please update that in PRD, remove the button from there".
+From 27 Nov to 2 Dec the book had Track changes in that editor too.
 Tracked edits arrive from the Word file in two ways: live, as they sync while it is open
 (legal-template.open-in-editor), and in bulk, when a closed session is brought back
 (legal-template.reclaim-into-the-draft). Each one is held apart from the draft as a waiting suggestion,
 under the author's name that Word records. Whoever made it, the owner, a Legal Admin or an Editor, counts as
 Word has it (dec.2026-11-27.word-is-trusted-as-it-is). It waits, marked on the wording, until it is
-accepted or rejected (legal-template-suggestion.accept, legal-template-suggestion.reject). In Clavia mode a
-change typed in Clavia's own editor with Track changes on is kept the same way, under the typist's name
-(legal-template.update.r.tracked-changes-in-the-clavia-editor).
+accepted or rejected (legal-template-suggestion.accept, legal-template-suggestion.reject).
 
-Everything else goes straight into the draft, whoever makes it: an Editor's typing, rename, field,
+Everything else goes straight into the draft, whoever makes it: anything typed in Clavia's editor, an Editor's typing, rename, field,
 placeholder and detail changes, and every change Clavia makes on an ask, which saves a version as
 anyone's ask does (legal-template-version.r.each-clavia-change-saves-a-version). The request had every
 Editor change kept as a suggestion; that ended on 27 Nov.
@@ -52,7 +52,7 @@ This page holds what making one keeps and changes. Nothing of it is built (`ours
 ## 2. Rules
 
 #### legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion · A tracked change is kept as a suggestion
-**When** a change to a template's wording is made with Track changes on, in its Word file or in Clavia's own editor, **the system shall** keep it as a waiting suggestion on that template, with the person who made it (as Word or the editor records them) as its author and the time it was made, and leave the draft as it was; a change made with Track changes off goes straight into the draft.
+**When** a change to a template's wording is made with Word's Track changes on, in its Word file, **the system shall** keep it as a waiting suggestion on that template, with the person who made it (as Word records them) as its author and the time it was made, and leave the draft as it was; a change made with Track changes off, and every change typed in Clavia's own editor, which has no Track changes (legal-template.update.r.no-track-changes-in-the-clavia-editor), goes straight into the draft.
 
 ```rule
 id: legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion
@@ -67,7 +67,7 @@ examples: [legal-template-suggestion.create.x.matt-tracks-thirty-days, legal-tem
 sources:
   - pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on"
   - pm:request-2026-11-26-templates.md "Trust Word as it is"
-  - pm:answers.md "yes: Track changes is one of the editor's Word features; anyone who may change the draft may turn it on, as in Word, and a change made while it is on waits as a suggestion that the owner or a Legal Admin accepts or rejects in Clavia"
+  - pm:request-2026-12-02-templates-no-track-changes-in-clavia-and-plain-tabs.md "Showing button is not the correct way, please update that in PRD, remove the button from there"
 ```
 
 The suggestion's author is written once and never changes; it is the name the mark shows to everyone

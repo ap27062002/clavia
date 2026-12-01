@@ -29,7 +29,7 @@ may_change_if: people need to see an accepted or rejected suggestion again after
 ## 3. Why
 Vinay Khatri answered for engineering on a card on 2026-11-30: the second option, refined. It is one-way: it sets the stored shape of a suggestion and erases a settled one.
 
-- **Where it lives.** A wording suggestion is a tracked change in the wording where it is edited: in Clavia's own editor in Clavia mode, in the template's Word file in Word mode. There is no suggestion row.
+- **Where it lives.** A wording suggestion is a tracked change in the wording where it is edited: in Clavia's own editor in Clavia mode, in the template's Word file in Word mode. There is no suggestion row. From 2 Dec on, every suggestion is made in Word, as Clavia's editor makes none (dec.2026-12-02.no-track-changes-in-the-clavia-editor); one sits in Clavia's editor only when it still waits after the company switches to Clavia mode.
 - **What it carries.** Its author, its date and whether it came through Clavia ride on the tracked change itself.
 - **Field and detail suggestions** go in a list on the template row. Since 27 Nov only wording is suggested (legal-template-suggestion.r.only-wording-is-suggested), so no field or detail suggestion is made today and the list stays empty; no rule changes for it.
 - **Marks worked out on read.** "The text changed since this was suggested" and "This suggestion is no longer valid." (the answer's "no longer fits") are worked out when the wording is read, not saved.

@@ -4,7 +4,7 @@ kind: thing
 title: Suggested change
 part: part-3-templates
 features: [feat.template-review]
-stored_as: planned, only as a tracked change in the template's wording, in Clavia's own editor or in the Word file (dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change)
+stored_as: planned, only as a tracked change in the template's wording, made in the Word file and shown in Clavia's own editor too (dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change, dec.2026-12-02.no-track-changes-in-the-clavia-editor)
 parent: none
 held_by: []
 runs: no
@@ -16,9 +16,9 @@ old_ids: [legal-template-suggestion.r.field-and-detail-changes-are-suggestions-t
 
 ## 1. What it is
 One tracked change to a template's wording, kept as a suggestion instead of a change to the draft.
-A suggestion exists only where Track changes was on for the change, in the template's Word file or in
-Clavia's own .docx editor (legal-template-suggestion.create, dec.2026-11-27.editors-edit-the-draft-directly,
-legal-template.update.r.tracked-changes-in-the-clavia-editor);
+A suggestion exists only where Word's Track changes was on for the change, in the template's Word file
+(legal-template-suggestion.create, dec.2026-11-27.editors-edit-the-draft-directly), never in Clavia's own .docx
+editor, which offers no Track changes (legal-template.update.r.no-track-changes-in-the-clavia-editor);
 everything else, an Editor's typing, renames, field and detail changes and every change asked of Clavia,
 goes straight into the draft. A suggestion is only ever wording
 (legal-template-suggestion.r.only-wording-is-suggested). It waits until it is accepted into the draft
@@ -31,8 +31,9 @@ How they are settled follows Intake's tracked changes once those are settled
 
 Suggestions are shown the way Word shows tracked changes, as in Intake; whoever may open the draft
 sees all of them, whoever made them (legal-template-suggestion.r.who-sees-the-marks). Nothing of it is built. A suggestion has no row
-of its own: it lives only as a tracked change where the wording is edited, in Clavia's own editor in
-Clavia mode and in the template's Word file in Word mode, with its author, date and via Clavia on the
+of its own: it lives only as a tracked change where the wording is edited, in the template's Word file in
+Word mode and, for one made in Word that still waits after the company switches to Clavia mode, in Clavia's
+own editor, which shows it but makes none (dec.2026-12-02.no-track-changes-in-the-clavia-editor), with its author, date and via Clavia on the
 change itself; its marks are worked out when the wording is read; and once it is accepted or rejected
 the change is gone, and only the template's Activity line is left (dec.2026-11-30.a-suggestion-lives-only-as-a-tracked-change).
 
@@ -105,7 +106,6 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | Clavia (agent) (`actor.clavia`) | legal-template-suggestion.create | [open](../../answers/legal-template-suggestion-create.md) |
 | the action Open a template in Word (`legal-template.open-in-editor`) | legal-template-suggestion.create | [open](../../answers/legal-template-suggestion-create.md) |
 | the action Bring a closed Word session's changes into the draft (`legal-template.reclaim-into-the-draft`) | legal-template-suggestion.create | [open](../../answers/legal-template-suggestion-create.md) |
-| the action Type into a template's wording, or rename it (`legal-template.update`) | legal-template-suggestion.create | [open](../../answers/legal-template-suggestion-create.md) |
 | the rejected <name>'s change kind on Template activity events (`kind.legal-template-activity.change-rejected`) | legal-template-suggestion.reject | [open](../../answers/legal-template-suggestion-reject.md) |
 | the action Open a template in Word (`legal-template.open-in-editor`) | legal-template-suggestion.reject | [open](../../answers/legal-template-suggestion-reject.md) |
 

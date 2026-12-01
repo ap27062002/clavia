@@ -516,7 +516,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-template.c.may-create | may create a template | the person is on the Legal side, at any level: a Legal Admin, a Legal Senior or a Legal Junior, each holding the Legal access side role from their team (dec.2026-11-19.side-and-level-roles-given-by-six-teams). A Non-legal person is not offered New Template, in any of its three ways, nor files dropped on the list. A share role on some template or chat never counts | pm:request-2026-11-26-templates.md "the page's only primary button, for Legal roles." |
 | legal-template.c.may-manage | may manage this template | the person owns the template or is a Legal Admin. Then they may publish, archive, restore and delete it, restore an older version into the draft, change its status from the Status cell or Details, and accept or reject suggestions in Clavia, in any status the action allows. Editors and Commenters never may; in Word, whatever Word lets a person do to a tracked change counts (dec.2026-11-27.word-is-trusted-as-it-is). Who shares is not this test: the owner, a Legal Admin or an Editor shares from list Share (legal-template.share.r.who-may) | pm:request-2026-11-26-templates.md "Publishing is done by the owner or a Legal Admin" · pm:request-2026-11-26-templates.md "By the owner or a Legal Admin only." |
 | legal-template.c.may-change | may change the draft directly | the person owns the template, is a Legal Admin, or is on its share list as Editor (in chat share, Admin or Contributor), and the template is not read only (legal-template.c.is-read-only). Then their typing, renames, field changes, details and Clavia's changes on their ask go straight into the draft, in Clavia and in Word, wherever the company's edit mode lets the change be made (legal-template.c.wording-is-edited-in-word). Since 27 Nov an Editor changes the draft directly, like the owner and Legal Admins (dec.2026-11-27.editors-edit-the-draft-directly) | pm:request-2026-11-26-templates.md "The **owner and Legal Admins** type straight into it." · pm:request-2026-11-26-templates.md "Lets change the permissions of Editor, they would be able to edit in word as well as Clavia." · pm:request-2026-11-26-templates.md "Editors edit the draft directly in both places, like the owner and Legal Admins" |
-| legal-template.c.may-suggest | may make a change that waits as a suggestion | legal-template.c.may-change holds for the person and the change is a tracked change, made while someone had Track changes on, in the template's Word file or in Clavia's own .docx editor (legal-template.update.r.tracked-changes-in-the-clavia-editor). Nobody's change is a suggestion because of their role: an Editor's change goes into the draft as the owner's does, and only a tracked change waits as a suggestion (legal-template-suggestion), for the owner or a Legal Admin to accept or reject (dec.2026-11-27.editors-edit-the-draft-directly) | pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on" · pm:request-2026-11-26-templates.md "Direct edits, no suggestions" |
+| legal-template.c.may-suggest | may make a change that waits as a suggestion | legal-template.c.may-change holds for the person and the change is a tracked change, made while someone had Track changes on, in the template's Word file; Clavia's own .docx editor has no Track changes, so a change typed there never waits (legal-template.update.r.no-track-changes-in-the-clavia-editor). Nobody's change is a suggestion because of their role: an Editor's change goes into the draft as the owner's does, and only a tracked change waits as a suggestion (legal-template-suggestion), for the owner or a Legal Admin to accept or reject (dec.2026-11-27.editors-edit-the-draft-directly) | pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on" · pm:request-2026-11-26-templates.md "Direct edits, no suggestions" |
 | legal-template.c.may-comment | may comment | the person owns the template, is a Legal Admin, or is on its share list as Editor or Commenter. Comments are made in Clavia only. Whether anyone comments on an Archived template is legal-template-comment.r.an-archived-templates-threads-are-read-only | pm:request-2026-11-26-templates.md "Comments made by anyone are visible to everyone in the comments pane." · pm:request-2026-11-26-templates.md "Commenters comment in Clavia only." |
 | legal-template.c.is-offered | is offered | the template is Published, so it has a last published version. Then it is offered in Intake (the New Request form's "Our templates", the Slack and Teams forms, Submit with AI) and in Use Template. A Draft, an Archived and a deleted template are offered nowhere | pm:request-2026-11-26-templates.md "A published template is what new documents are drafted from" · pm:request-2026-11-26-templates.md "Archived and deleted templates are no longer offered" |
 | legal-template.c.is-read-only | is read only | the template is Archived, or the template page shows an older version (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Then no one changes its wording, fields or details, nor suggests a change; with an older version on show, Fields, Details and Activity are read only too | pm:request-2026-11-26-templates.md "An archived template is read only, offered nowhere (Intake, Use Template), and keeps its versions, comments and activity." · pm:request-2026-11-26-templates.md "Fields, Details and Activity are read only while an older version is on show." |
@@ -626,23 +626,28 @@ proof: none
 ```
 
 #### legal-template.r.only-the-allowed-status-changes-are-offered · Only the status changes that make sense are offered
-**When** the owner or a Legal Admin opens the Status cell of a template's row or the Status row in its Details, **the system shall** offer only Draft to Archived, Published to Archived and Archived to Draft (Restore), shall refuse Draft to Published with "Use Publish to publish this template.", Published to Draft with "Archive it, then restore it as a draft." and Archived to Published with "Restore it to a draft first.", change nothing on a refusal, and show the Status as a plain mark and word to everyone else.
+**When** the owner or a Legal Admin opens the Status cell of a template's row or the Status row in its Details, **the system shall** offer only the changes allowed for its status, Archived for a Draft or a Published template and Draft (Restore) for an Archived one, and never offer Published on a Draft, Draft on a Published template or Published on an Archived one; **if** such a change is sent anyway, from a page left open or a direct call, **then the system shall** refuse it on the server with "Use Publish to publish this template.", "Archive it, then restore it as a draft." or "Restore it to a draft first." and change nothing; to everyone else the Status is a plain mark and word.
 
 ```rule
 id: legal-template.r.only-the-allowed-status-changes-are-offered
-ears: event
+ears: complex
 uses: [legal-template.f.status, legal-template.c.may-manage]
 cases: [who-may, bad-input]
 states: [legal-template.s.draft, legal-template.s.published, legal-template.s.archived]
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.status-menus-offer-only-allowed-changes
 questions: []
 examples: [legal-template.x.draft-to-published-is-refused, legal-template.x.an-editor-sees-a-plain-status]
 sources:
   - pm:request-2026-11-26-templates.md "**Status changes** are made with actions (Publish, Archive, Restore) and also from the list's **Status cell** and the **Status** row in Details — but only the changes that make sense. By the owner or a Legal Admin only."
   - pm:request-2026-11-26-templates.md "but only the changes that make sense."
+  - pm:request-2026-12-02-templates-status-menus.md "yes raise"
 ```
+
+Until 2 Dec the rule read as if Published were offered on a draft and then refused, and the app does that;
+Hitansh Chandra answered that a change that is not allowed is not offered at all
+(dec.2026-12-02.status-menus-offer-only-allowed-changes). The three messages are kept only as the server's answer.
 
 ```example
 id: legal-template.x.draft-to-published-is-refused
@@ -650,11 +655,13 @@ rules: [legal-template.r.only-the-allowed-status-changes-are-offered]
 case: bad-input
 states: [legal-template.s.draft]
 given:
-  - "DPA (EU)" is a Draft owned by Roger Bennett
-when: Roger picks Published in its Status cell
+  - "DPA (EU)" is a Draft owned by Roger Bennett; a second tab of its page, opened by Roger last week, still shows an old Status menu
+when: Roger opens its Status cell in the list; then, in the old tab, a change to Published is sent from the Status row he had opened there
 then:
-  - the message says "Use Publish to publish this template."
+  - the Status cell's menu offers Archived only: no Published and no Draft
+  - the change sent from the old tab is refused with "Use Publish to publish this template."
   - the status stays Draft and no version is made
+  - read back: Roger reloads the list; "DPA (EU)" reads Draft, and its Status cell's menu still offers Archived only
 proof: none
 ```
 
@@ -867,8 +874,9 @@ sources:
   - pm:request-2026-11-26-templates.md "If Clavia - then there would be native docx editor which would have all major functionalities from word, and everything can be don through the artefact or the chat via agent."
 ```
 
-Which of Word's features the editor has is not listed; whether it has Word's tracked changes, so that
-a change made in Clavia mode may wait as a suggestion, is legal-template.update.r.tracked-changes-in-the-clavia-editor.
+Which of Word's features the editor has is not listed; it has no Track changes, so a change made in
+Clavia mode never waits as a suggestion (legal-template.update.r.no-track-changes-in-the-clavia-editor,
+dec.2026-12-02.no-track-changes-in-the-clavia-editor).
 
 ```example
 id: legal-template.x.matt-edits-in-clavia-and-in-the-chat
@@ -1509,21 +1517,22 @@ proof: none
 ```
 
 #### legal-template.r.the-status-view-counts · The status view and its counts
-**The system shall** offer a single-choice status view, All Status (the default), Draft, Published and Archived, each with its mark and the number of templates the person may see in it, with a search box at the top of the menu, and shall make the button read the chosen view.
+**The system shall** offer a single-choice status view, All Status (the default), Draft, Published and Archived, each with its mark and the number of templates the person may see in it, with a search box at the top of the menu, and shall make the button read the chosen view, and shall offer a Non-legal person only All Status and Published, and the Draft or the Archived row only while they are on the share list of a template that row holds (legal-template.r.a-non-legal-person-sees-published-and-shared-drafts).
 
 ```rule
 id: legal-template.r.the-status-view-counts
 ears: ubiquitous
-uses: [legal-template.f.status, legal-template.c.may-see]
-cases: [figures]
+uses: [legal-template.f.status, legal-template.c.may-see, legal-template.c.may-see-the-draft]
+cases: [figures, who-may]
 states: [legal-template.s.draft, legal-template.s.published, legal-template.s.archived]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.non-legal-status-view-hides-draft-and-archived
 questions: []
-examples: [legal-template.x.roger-picks-published]
+examples: [legal-template.x.roger-picks-published, legal-template.x.nora-sees-no-draft-view]
 sources:
   - pm:request-2026-11-26-templates.md "A single-choice menu: **All Status** (default), **Draft**, **Published**, **Archived**, each with its mark and a count. A search box sits at the top of the menu."
   - pm:request-2026-11-26-templates.md "The button reads the chosen view"
+  - pm:request-2026-12-02-templates-status-menus.md "Hide these details from them"
 ```
 
 ```example
@@ -1537,6 +1546,21 @@ when: he opens the status view and picks Published
 then:
   - the menu read All Status 12, Draft 4, Published 7, Archived 1
   - the button reads "Published" and the table shows the 7
+proof: none
+```
+
+```example
+id: legal-template.x.nora-sees-no-draft-view
+rules: [legal-template.r.the-status-view-counts]
+case: who-may
+states: [legal-template.s.published, legal-template.s.draft]
+given:
+  - Nora is Non-legal; the company keeps 7 Published templates and 4 Drafts, none shared with her
+when: Nora opens the status view; later Ana shares the Draft "Mutual NDA" with her as Editor, and Nora opens the status view again
+then:
+  - first the menu reads All Status 7 and Published 7, with no Draft row and no Archived row
+  - after the share it reads All Status 8, Draft 1 and Published 7, with still no Archived row
+  - read back: Nora reloads Templates; the menu reads All Status 8, Draft 1, Published 7
 proof: none
 ```
 
@@ -2656,7 +2680,7 @@ proof: none
 ```
 
 #### legal-template.r.the-side-panel · The side panel and its three tabs
-**The system shall** show on the template page's left a side panel with three tabs, Fields (N), Details and Activity (N), that can be widened or narrowed by dragging its edge (a double-click resets it) and hidden or shown with the round knob on its edge ("Hide Side Panel" / "Show Side Panel").
+**The system shall** show on the template page's left a side panel with three tabs, Fields, Details and Activity, with no counts, that can be widened or narrowed by dragging its edge (a double-click resets it) and hidden or shown with the round knob on its edge ("Hide Side Panel" / "Show Side Panel").
 
 ```rule
 id: legal-template.r.the-side-panel
@@ -2665,14 +2689,18 @@ uses: [legal-template.f.field-list]
 cases: [figures]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.template-side-tabs-show-no-counts
 questions: []
 examples: [legal-template.x.a-wider-panel]
 sources:
   - pm:request-2026-11-26-templates.md "the side panel with three tabs"
+  - pm:request-2026-12-02-templates-no-track-changes-in-clavia-and-plain-tabs.md "Follow the design"
   - pm:request-2026-11-26-templates.md "It can be widened or narrowed by dragging its edge (double-click resets) and hidden with the round knob on its edge"
   - pm:request-2026-11-26-templates.md "Hide Side Panel"
 ```
+
+The request of 26 Nov had the tabs read "Fields (N)" and "Activity (N)"; Hitansh Chandra answered on
+2026-12-02 to follow the design, whose tabs carry no counts (dec.2026-12-02.template-side-tabs-show-no-counts).
 
 ```example
 id: legal-template.x.a-wider-panel
@@ -2683,7 +2711,7 @@ given:
   - "Mutual NDA (UK)" has 7 fields and 23 activity lines
 when: Roger drags the panel's edge out, double-clicks it, then presses the knob
 then:
-  - the tabs read "Fields (7)", "Details", "Activity (23)"
+  - the tabs read "Fields", "Details", "Activity", with no counts
   - the panel widens, goes back to its first width, then hides, and the knob reads "Show Side Panel"
 proof: none
 ```
@@ -3338,7 +3366,7 @@ door: two-way
 level: edge
 who: [product]
 status: answered
-answer: the recommended option, Hitansh Chandra on 2026-11-27 - pm:answers.md "yes: Track changes is one of the editor's Word features; anyone who may change the draft may turn it on, as in Word, and a change made while it is on waits as a suggestion that the owner or a Legal Admin accepts or rejects in Clavia"
+answer: the second option, Hitansh Chandra on 2026-12-02, replacing his answer of 2026-11-27 (the recommended option, pm:answers.md "yes: Track changes is one of the editor's Word features; anyone who may change the draft may turn it on, as in Word, and a change made while it is on waits as a suggestion that the owner or a Legal Admin accepts or rejects in Clavia") - pm:request-2026-12-02-templates-no-track-changes-in-clavia-and-plain-tabs.md "Showing button is not the correct way, please update that in PRD, remove the button from there". dec.2026-12-02.no-track-changes-in-the-clavia-editor carries it, and legal-template.update.r.no-track-changes-in-the-clavia-editor replaces the rule it blocked
 ```
 
 Recommended because the PM's editor has "all major functionalities from word", tracked changes among

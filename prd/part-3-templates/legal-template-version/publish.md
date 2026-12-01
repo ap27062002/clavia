@@ -46,8 +46,9 @@ There is no approval in this version and no Unpublish (legal-template.r.there-is
 Nothing of it is built (`ours: no-code-yet`): today Publish sets a status in browser memory
 (legal-template.conflict.screens-read-another-store).
 
-The Status cell and the Status row in Details never publish: picking Published there is refused
-(legal-template.r.only-the-allowed-status-changes-are-offered), and the message is row
+The Status cell and the Status row in Details never publish: they do not offer Published on a draft, and a
+change to Published sent anyway, from a page left open, is refused on the server
+(legal-template.r.only-the-allowed-status-changes-are-offered), with the message of row
 legal-template-version.publish.t.use-publish below. Publish moves Last updated
 (legal-template.r.a-status-change-and-last-updated).
 
@@ -550,7 +551,7 @@ proof: none
 | legal-template-version.publish.t.replace-box | screen.template-publish-box.publish | Publish v5 · New documents are created from v4 today. v5 replaces it; v4 stays in the history. · Cancel · Publish v5 | v5 becomes the version documents are drafted from, made now or saved by Clavia before; v4 is kept and opens read only from Versions ▸ | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
 | legal-template-version.publish.t.published | screen.template-publish-box.publish | v5 is published. | version 5 is in use for every new draft, written at this press or saved by Clavia before it; the message shows in the one message area (conv.messages.r.every-message-uses-the-one-message-area) | legal-template-version.publish.r.publish-makes-the-next-version-and-puts-it-in-use | n/a: no code yet |
 | legal-template-version.publish.t.name-taken | screen.template-publish-box.publish | Another published template is called <name>. Rename this one before publishing. | nothing is published; the rename the message asks for is Name ▾ → Rename or typing in the title (screen.template-page.rename, legal-template.update) | legal-template-version.publish.r.a-taken-name-is-refused | n/a: no code yet |
-| legal-template-version.publish.t.use-publish | screen.templates-list.status-cell-option | Use Publish to publish this template. | picking Published for a Draft in the Status cell, or in the Status row of Details (screen.template-page.detail-status-option), changes nothing; the Publish button on the template page (screen.template-page.publish) is the way to publish | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
+| legal-template-version.publish.t.use-publish | screen.templates-list.status-cell-option | Use Publish to publish this template. | Published is not offered for a Draft in the Status cell or the Status row of Details (screen.template-page.detail-status-option); a change to Published sent anyway, from a page left open, is refused with this message and changes nothing; the Publish button on the template page (screen.template-page.publish) is the way to publish | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
 
 ## 8. Open questions
 

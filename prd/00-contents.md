@@ -212,7 +212,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Start a change of scope in a template's conversation](part-3-templates/legal-template/start-reworking-with-chat.md) | legal-template.start-reworking-with-chat | action | draft | 9 | 0 | 1 |
 | [Start uploading existing templates, kept as they are](part-3-templates/legal-template/start-uploading.md) | legal-template.start-uploading | action | draft | 9 | 0 | 0 |
 | [Take a new version of a kept template, from an uploaded file, signed contracts or a described ask](part-3-templates/legal-template/take-a-new-version-from-a-file.md) | legal-template.take-a-new-version-from-a-file | action | draft | 12 | 0 | 5 |
-| [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 18 | 0 | 7 |
+| [Type into a template's wording, or rename it](part-3-templates/legal-template/update.md) | legal-template.update | action | draft | 19 | 0 | 7 |
 | [Build the uploaded templates, and reply](part-3-templates/legal-template/upload-build-and-reply.md) | legal-template.upload-build-and-reply | action | draft | 6 | 0 | 0 |
 | [Group uploaded files, name their templates, and follow the context note](part-3-templates/legal-template/upload-group-and-name.md) | legal-template.upload-group-and-name | action | draft | 8 | 0 | 2 |
 | [Read each uploaded template file as the kind of file it is](part-3-templates/legal-template/upload-read-template-files.md) | legal-template.upload-read-template-files | action | draft | 6 | 0 | 0 |
@@ -1240,6 +1240,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Two asks from one person about the same thing at the same moment may make two requests, and legal cancels the extra one by hand](decisions/dec.2026-12-01.two-asks-at-once-make-two-requests.md) | dec.2026-12-01.two-asks-at-once-make-two-requests | decision | agreed | 0 | 0 | 0 |
 | [View All Requests ↗ opens the Intake list, showing the requests the person raised](decisions/dec.2026-12-01.view-all-requests-opens-the-intake-list.md) | dec.2026-12-01.view-all-requests-opens-the-intake-list | decision | agreed | 0 | 0 | 0 |
 | [Write with AI in the prompt window shows the Improve Prompt working look](decisions/dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation.md) | dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation | decision | agreed | 0 | 0 | 0 |
+| [Clavia's own .docx editor has no Track changes; a suggested change comes only from Word's own tracked changes](decisions/dec.2026-12-02.no-track-changes-in-the-clavia-editor.md) | dec.2026-12-02.no-track-changes-in-the-clavia-editor | decision | agreed | 0 | 0 | 0 |
+| [A Non-legal person's status view hides Draft and Archived unless one is shared with them](decisions/dec.2026-12-02.non-legal-status-view-hides-draft-and-archived.md) | dec.2026-12-02.non-legal-status-view-hides-draft-and-archived | decision | agreed | 0 | 0 | 0 |
+| [The Status cell and the Status row in Details offer only the allowed changes; Published is never offered on a draft](decisions/dec.2026-12-02.status-menus-offer-only-allowed-changes.md) | dec.2026-12-02.status-menus-offer-only-allowed-changes | decision | agreed | 0 | 0 | 0 |
+| [The template page's side tabs read Fields, Details and Activity, with no counts](decisions/dec.2026-12-02.template-side-tabs-show-no-counts.md) | dec.2026-12-02.template-side-tabs-show-no-counts | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

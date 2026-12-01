@@ -174,7 +174,7 @@ session when it is restored (legal-template.archive.r.an-archived-template-is-re
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.restore.t.restored | screen.templates-list.row-restore | <name> is restored as a draft. | the template is a Draft again, offered nowhere until it is published; the same message follows Restore in Name ▾, the Status cell and Details, with no Undo | legal-template.restore.r.restore-always-comes-back-as-a-draft | n/a: no code yet |
-| legal-template.restore.t.restore-to-a-draft-first | screen.templates-list.status-cell-option | Restore it to a draft first. | picking Published for an Archived template in the Status cell, or in Details (screen.template-page.detail-status-option), changes nothing; the way there is Restore (screen.templates-list.row-restore), then Publish on the template page (screen.template-page.publish) | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
+| legal-template.restore.t.restore-to-a-draft-first | screen.templates-list.status-cell-option | Restore it to a draft first. | Published is not offered for an Archived template in the Status cell or in Details (screen.template-page.detail-status-option); sent anyway, from a page left open, it is refused with this message and changes nothing; the way there is Restore (screen.templates-list.row-restore), then Publish on the template page (screen.template-page.publish) | legal-template.r.only-the-allowed-status-changes-are-offered | n/a: no code yet |
 
 ## 8. Open questions
 None: the request settles who restores and what a restored template is, and the open points it

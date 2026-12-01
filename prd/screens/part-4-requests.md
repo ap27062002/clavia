@@ -371,7 +371,7 @@ hidden from the menu for this phase since Atlas LB-573.
 | screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
 | screen.template-page.detail-jurisdiction-option | a jurisdiction or a region, with its flag | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
 | screen.template-page.detail-language-option | a language | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
-| screen.template-page.detail-status-option | Draft, Published or Archived, as the changes the row offers | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
+| screen.template-page.detail-status-option | Archived, or Draft for an Archived template: only the changes its status allows, never Published | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
 | screen.template-page.detail-type-option | a contract type | [answers/legal-template-set-detail.md](../answers/legal-template-set-detail.md) |
 | screen.template-page.download | Download, shown only while the company edits templates in Clavia (legal-template.download.r.the-header-download-in-clavia-mode) | [answers/legal-template-download.md](../answers/legal-template-download.md) |
 | screen.template-page.edit-with-chat | Edit with Chat | [answers/chat-thread-template-thread.md](../answers/chat-thread-template-thread.md) |
@@ -390,7 +390,7 @@ hidden from the menu for this phase since Atlas LB-573.
 | screen.template-page.suggestion-reject | Reject, on a suggestion's mark, or for all of one author's | [answers/legal-template-suggestion-reject.md](../answers/legal-template-suggestion-reject.md) |
 | screen.template-page.title | the template's name, as the title of the document | [answers/legal-template-update.md](../answers/legal-template-update.md) |
 | screen.template-page.version-band-restore | Restore this version | [answers/legal-template-restore-a-version.md](../answers/legal-template-restore-a-version.md) |
-| screen.template-page.wording | the wording, laid out as its Word file; read only for everyone while the company edits templates in Word (legal-template.update.r.the-wording-follows-the-edit-mode) | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.template-page.wording | the wording, laid out as its Word file; read only for everyone while the company edits templates in Word (legal-template.update.r.the-wording-follows-the-edit-mode); in Clavia mode its editor has no Track changes button (legal-template.update.r.no-track-changes-in-the-clavia-editor) | [answers/legal-template-update.md](../answers/legal-template-update.md) |
 | screen.template-publish-box.publish | Publish v1, or Publish v5 (the version Publish puts in use: the newest Clavia saved, or the next number) | [answers/legal-template-version-publish.md](../answers/legal-template-version-publish.md) |
 | screen.template-share-dialog.add-person | a box to add people by name | [answers/legal-template-share.md](../answers/legal-template-share.md) |
 | screen.template-share-dialog.remove | remove | [answers/legal-template-share.md](../answers/legal-template-share.md) |
@@ -400,7 +400,7 @@ hidden from the menu for this phase since Atlas LB-573.
 | screen.templates-list.row-archive | Archive | [answers/legal-template-archive.md](../answers/legal-template-archive.md) |
 | screen.templates-list.row-download | Download | [answers/legal-template-download.md](../answers/legal-template-download.md) |
 | screen.templates-list.row-restore | Restore | [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
-| screen.templates-list.status-cell-option | Draft, Published or Archived, as the status changes the cell offers | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
+| screen.templates-list.status-cell-option | Archived, or Draft for an Archived template: only the changes its status allows, never Published | [answers/legal-template-archive.md](../answers/legal-template-archive.md) or [answers/legal-template-restore.md](../answers/legal-template-restore.md) |
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.thread-screen.share | Share, with Restricted · only the people with access can open this chat, Shared with people, or Shared via link as the tooltip | [answers/legal-template-share.md](../answers/legal-template-share.md) |

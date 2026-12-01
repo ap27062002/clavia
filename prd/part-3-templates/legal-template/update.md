@@ -37,8 +37,9 @@ Editors type straight into it (dec.2026-11-27.editors-edit-the-draft-directly); 
 and each change saves a moment after typing stops, into the draft
 (legal-template.r.every-change-goes-into-the-draft). Typing in the title renames the template, as Name ▾
 → Rename does. A Commenter and everyone else read only. Typing a name in brackets makes a placeholder
-(legal-template-field.add). The editor has Word's Track changes: a change typed here while it is on waits as a suggestion for the
-owner or a Legal Admin to settle in Clavia (legal-template.update.r.tracked-changes-in-the-clavia-editor).
+(legal-template-field.add). The editor has no Track changes, for anyone: every change typed here goes
+straight into the draft, and a suggested change comes only from Word's own tracked changes in Word mode
+(legal-template.update.r.no-track-changes-in-the-clavia-editor, dec.2026-12-02.no-track-changes-in-the-clavia-editor).
 Nothing of it is built (`ours: no-code-yet`).
 
 Until 26 Nov this page was "edit or approve": a legal admin edited a template that took effect at once,
@@ -111,7 +112,7 @@ The name is in neither of the PM's two lists; Hitansh Chandra answered on 2026-1
 works in Clavia in both modes (q.legal-template-word-mode-rename).
 
 #### legal-template.update.r.the-owner-and-legal-admins-type-straight-in · The owner, Legal Admins and Editors type straight into the wording
-**While** the company edits templates in Clavia, **when** the owner, a Legal Admin or an Editor types in the wording of a template that is not read only, **the system shall** put the change straight into the draft, with no mark unless tracked changes are on (legal-template.update.r.tracked-changes-in-the-clavia-editor), and leave the published version as it was until the next Publish.
+**While** the company edits templates in Clavia, **when** the owner, a Legal Admin or an Editor types in the wording of a template that is not read only, **the system shall** put the change straight into the draft, with no mark (legal-template.update.r.no-track-changes-in-the-clavia-editor), and leave the published version as it was until the next Publish.
 
 ```rule
 id: legal-template.update.r.the-owner-and-legal-admins-type-straight-in
@@ -129,7 +130,7 @@ sources:
 ```
 
 #### legal-template.update.r.an-editors-typing-goes-into-the-draft · An Editor's typing goes into the draft
-**While** the company edits templates in Clavia, **when** an Editor types in the wording, **the system shall** put the change straight into the draft, as the owner's typing goes, and make no suggestion of it unless tracked changes are on (legal-template.update.r.tracked-changes-in-the-clavia-editor).
+**While** the company edits templates in Clavia, **when** an Editor types in the wording, **the system shall** put the change straight into the draft, as the owner's typing goes, and make no suggestion of it (legal-template.update.r.no-track-changes-in-the-clavia-editor).
 
 ```rule
 id: legal-template.update.r.an-editors-typing-goes-into-the-draft
@@ -148,6 +149,33 @@ sources:
 
 The request made an Editor's typing a suggested change (pm:request-2026-11-26-templates.md "**Editors'** typing becomes **suggested changes** (9.9)."); Hitansh Chandra changed the Editor's permissions on 27 Nov.
 
+#### legal-template.update.r.no-track-changes-in-the-clavia-editor · No Track changes in Clavia's editor
+**While** the company edits templates in Clavia, **the system shall** offer no Track changes button or toggle in Clavia's own editor on the template page, for anyone, and put every change typed in the wording straight into the draft, with no mark and no suggestion; a suggested change comes only from Word's own tracked changes made in the template's Word file, in Word mode (legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion).
+
+```rule
+id: legal-template.update.r.no-track-changes-in-the-clavia-editor
+ears: state
+uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-change, legal-template.f.blocks, legal-template-suggestion.create]
+cases: []
+states: [legal-template.s.draft, legal-template.s.published]
+level: edge
+status: decided
+decision: dec.2026-12-02.no-track-changes-in-the-clavia-editor
+questions: []
+examples: [legal-template.update.x.matt-types-thirty-days]
+sources:
+  - pm:request-2026-12-02-templates-no-track-changes-in-clavia-and-plain-tabs.md "Follow the design"
+  - pm:request-2026-12-02-templates-no-track-changes-in-clavia-and-plain-tabs.md "Showing button is not the correct way, please update that in PRD, remove the button from there"
+  - pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on"
+```
+
+Hitansh Chandra answered on 2026-12-02 to follow the design, which has no Track changes control on the
+template page, and to remove the button. It replaces his answer of 2026-11-27 to
+q.legal-template-tracked-changes-in-the-clavia-editor (legal-template.update.r.tracked-changes-in-the-clavia-editor,
+below, removed). A suggestion that came from Word and still waits after the company switches to Clavia mode
+still shows in the editor and is accepted or rejected there as before (legal-template-suggestion.accept,
+legal-template-suggestion.reject); the editor only makes no new one.
+
 #### legal-template.update.r.tracked-changes-in-the-clavia-editor · Tracked changes in Clavia's editor
 **While** the company edits templates in Clavia and a person who may change the draft has turned on Track changes in Clavia's editor, **when** they change the wording, **the system shall** keep each change as a waiting suggestion of theirs (legal-template-suggestion.create), shown as Word shows a tracked change, for the owner or a Legal Admin to accept or reject in Clavia.
 
@@ -158,15 +186,16 @@ uses: [legal-template.c.wording-is-edited-in-word, legal-template.c.may-suggest,
 cases: []
 states: [legal-template.s.draft, legal-template.s.published]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-12-02.no-track-changes-in-the-clavia-editor
 questions: []
-examples: [legal-template.update.x.matt-types-thirty-days]
+examples: []
 sources:
   - pm:answers.md "yes: Track changes is one of the editor's Word features; anyone who may change the draft may turn it on, as in Word, and a change made while it is on waits as a suggestion that the owner or a Legal Admin accepts or rejects in Clavia"
-  - pm:request-2026-11-26-templates.md "If Clavia - then there would be native docx editor which would have all major functionalities from word, and everything can be don through the artefact or the chat via agent."
-  - pm:request-2026-11-26-templates.md "suggested changes then come only from Word's own tracked changes when someone turns them on"
 ```
+
+Removed on 2026-12-02: Clavia's editor has no Track changes
+(legal-template.update.r.no-track-changes-in-the-clavia-editor, dec.2026-12-02.no-track-changes-in-the-clavia-editor).
 
 #### legal-template.update.r.typing-saves-a-moment-after-it-stops · Typing saves a moment after it stops
 **When** typing in the wording or the title stops for a moment, **the system shall** save what was typed, with no Save button, move the template's Last updated to that moment, and change nothing else of the template: not its owner, its status, its share list or its conversation.
@@ -466,7 +495,7 @@ proof: none
 
 ```example
 id: legal-template.update.x.matt-types-thirty-days
-rules: [legal-template.update.r.an-editors-typing-goes-into-the-draft, legal-template.update.r.who-may, legal-template.update.r.tracked-changes-in-the-clavia-editor]
+rules: [legal-template.update.r.an-editors-typing-goes-into-the-draft, legal-template.update.r.who-may, legal-template.update.r.no-track-changes-in-the-clavia-editor]
 case: happy path
 states: [legal-template.s.published]
 given:
@@ -474,7 +503,7 @@ given:
 when: Matt types "thirty" over "30" in clause 4 and stops
 then:
   - the draft reads "thirty" at once, with no mark, as Roger's typing would; Details reads "v5 · v4 published" (legal-template.c.has-unpublished-changes)
-  - had Matt turned on Track changes first, "30" would show struck through and "thirty" marked, as his waiting suggestion (legal-template.update.r.tracked-changes-in-the-clavia-editor)
+  - the editor's toolbar has no Track changes button, so there is no way to make his change wait as a suggestion here (legal-template.update.r.no-track-changes-in-the-clavia-editor)
   - read back: Roger reopens the template; clause 4 reads "thirty" and no suggestion waits on it; Lena, a Commenter, sees "thirty" too
 proof: none
 ```
