@@ -81,6 +81,7 @@
 .tb-ph.is-new { padding: 0; background: none; }
 .tb-ph.is-new::before, .tb-ph.is-new::after { content: none; }
 .tb-in { min-width: 0; width: 100%; border: 0; padding: 0; background: none; font: inherit; color: var(--text, #201f1e); outline: 0; }
+.tb-in::placeholder { color: var(--text-faint); }
 .tb-in-ph { width: 150px; text-align: right; font-size: 12.5px; }
 .tb-act { width: 100%; border: 0; padding: 0; background: none; font: inherit; text-align: left; color: var(--text-soft, #4a4745); cursor: pointer; }
 .tb-act:hover { color: var(--text, #201f1e); }
@@ -151,6 +152,7 @@
 textarea.tc-ctx-in { display: block; width: 100%; box-sizing: border-box; min-height: 64px; max-height: 160px; padding: 10px 12px; border: 1px solid var(--line, #e6e2dc); border-radius: 10px;
   background: var(--surface, #fff); box-shadow: 0 1px 2px rgba(20, 20, 19, .03); font: inherit; font-size: 14px; line-height: 1.5; color: var(--text, #201f1e); resize: none; outline: 0; field-sizing: content; }
 textarea.tc-ctx-in:focus { border-color: var(--text-faint, #8f8a85); box-shadow: 0 0 0 3px rgba(20, 20, 19, .05); }
+textarea.tc-ctx-in::placeholder { color: var(--text-faint); }
 .tc-foot { display: flex; align-items: center; gap: 8px; padding-top: 14px; margin-top: 10px; border-top: 1px solid #f0ede8; }
 .tc-foot-l { flex: 1; }
 .tc-foot .btn { height: 34px; }
