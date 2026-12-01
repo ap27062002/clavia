@@ -1,87 +1,122 @@
-// LB-1580: the request form offers the Published templates the server holds, by the key Create Request reads.
+// LB-1580, LB-1554: the request form offers the templates Legal Intake | List Templates answers, by the key
+// Create Request reads. The send is a fake: no tenant is called.
 import { describe, expect, it } from 'vitest'
-import type { ListAnswer, ServerListRow } from '@/clavia/templates/list/listRead'
-import { OFFER_PIECE, choicesOnTheForm, offerLine, offerParams, offeredOf, readEveryOffered } from './requestFormTemplates'
+import { TemplateError } from '@/clavia/templates/api/_shared'
+import { templateRetry } from '@/data/templateCall'
+import {
+  LIST_TEMPLATES,
+  NO_LIST,
+  choicesOnTheForm,
+  listTemplatesRequest,
+  listedOf,
+  offerLine,
+  offerStateOf,
+  offeredOf,
+  readOffered,
+  type ListedTemplate,
+} from './requestFormTemplates'
 
-const row = (p: Partial<ServerListRow>): ServerListRow => ({ id: 'e_1', key: 'tpl-1', name: 'Mutual NDA', status: 'published', ...p })
+const tpl = (p: Partial<ListedTemplate>): ListedTemplate => ({ key: 'tpl-1', title: 'Mutual NDA', kind: 'nda', version: 1, requestType: 'NDA', ...p })
 
-const answer = (rows: ServerListRow[], total: number, offset = 0): ListAnswer => ({
-  rows,
-  total,
-  counts: { all: total, draft: 0, published: total, archived: 0 },
-  facets: {},
-  offset,
-  limit: OFFER_PIECE,
+describe('what the form asks for (Legal Intake | List Templates)', () => {
+  it('names the List Templates platform_automation row', () => {
+    expect(LIST_TEMPLATES).toBe('LEGAL_INTAKE_LIST_TEMPLATES')
+  })
+
+  it('calls the automation the row names, through the callables app, synchronously, with no input', () => {
+    expect(listTemplatesRequest('auto-1')).toEqual({
+      context: { appName: 'callables', resourceName: 'callables_call_automation' },
+      inputs: { automationId: 'auto-1', synchronous: true, parameters: {} },
+    })
+  })
 })
 
-describe('what the form asks for (Legal Template | Read, op list)', () => {
-  it('the Published view, by name, the largest piece the read gives', () => {
-    expect(offerParams(0)).toEqual({ op: 'list', view: 'published', sort: { field: 'name', order: 'asc' }, offset: 0, limit: 500 })
-    expect(offerParams(500).offset).toBe(500)
+describe("reading List Templates' answer", () => {
+  it('the templates at response.templates', () => {
+    expect(listedOf({ response: { templates: [tpl({ key: 'a' }), tpl({ key: 'b' })] } }).map((t) => t.key)).toEqual(['a', 'b'])
+  })
+
+  it('an answer with no templates is an empty library, and a row that is not an object is dropped', () => {
+    expect(listedOf({ response: { templates: [] } })).toEqual([])
+    expect(listedOf({ response: {} })).toEqual([])
+    expect(listedOf({ response: { templates: [null, 'x', tpl({ key: 'a' })] } }).map((t) => t.key)).toEqual(['a'])
+  })
+
+  it('an envelope with no answer in it fails the read, never an empty library', () => {
+    for (const envelope of [undefined, null, '', {}, { response: '' }]) expect(() => listedOf(envelope)).toThrow(NO_LIST)
+  })
+
+  it("a refusal fails the read with the server's words, and is not tried again", () => {
+    let failure: unknown
+    try {
+      listedOf({ response: { ok: false, error: 'You may not read the templates.' } })
+    } catch (e) {
+      failure = e
+    }
+    expect(failure).toBeInstanceOf(TemplateError)
+    expect((failure as Error).message).toBe('You may not read the templates.')
+    expect(templateRetry(0, failure)).toBe(false)
+    expect(() => listedOf({ response: { ok: false } })).toThrow(NO_LIST)
+  })
+
+  it('a read with no answer is tried once more', () => {
+    let failure: unknown
+    try {
+      listedOf({})
+    } catch (e) {
+      failure = e
+    }
+    expect(templateRetry(0, failure)).toBe(true)
+    expect(templateRetry(1, failure)).toBe(false)
   })
 })
 
 describe('what the form offers', () => {
-  it('each Published template once, by its key — the id Create Request finds a template by', () => {
+  it("each template once, by its key — the id Create Request finds a template by — in the server's order", () => {
     const offered = offeredOf([
-      row({ id: 'e_a', key: 'tpl-a', name: 'Vendor MSA', type: 'msa', typeLabel: 'MSA' }),
-      row({ id: 'e_b', key: 'tpl-b', name: 'Mutual NDA' }),
-      row({ id: 'e_a', key: 'tpl-a', name: 'Vendor MSA' }),
+      tpl({ key: 'tpl-b', title: 'Mutual NDA' }),
+      tpl({ key: 'tpl-a', title: 'Vendor MSA', type: 'msa' }),
+      tpl({ key: 'tpl-b', title: 'Mutual NDA' }),
     ])
-    expect(offered.map((t) => t.id)).toEqual(['tpl-a', 'tpl-b'])
-    expect(offered[0]).toEqual({ id: 'tpl-a', name: 'Vendor MSA', typeName: 'MSA' })
+    expect(offered.map((t) => t.id)).toEqual(['tpl-b', 'tpl-a'])
+    expect(offered[1]).toEqual({ id: 'tpl-a', name: 'Vendor MSA', typeName: 'MSA' })
   })
 
-  it('never a Draft or an Archived one, nor a row with no key', () => {
-    const offered = offeredOf([row({ key: 'd', status: 'draft' }), row({ key: 'x', status: 'archived' }), row({ key: '' }), row({ key: 'p' })])
-    expect(offered.map((t) => t.id)).toEqual(['p'])
+  it('the six stored before the library, with no type, language or jurisdiction, are offered by their request type', () => {
+    expect(offeredOf([{ key: 'std-nda', title: 'Standard NDA', requestType: 'NDA' }])).toEqual([{ id: 'std-nda', name: 'Standard NDA', typeName: 'NDA' }])
   })
 
-  it('a row with no name is named as the Templates list names it', () => {
-    expect(offeredOf([row({ name: '' })])[0]!.name).toBe('Untitled template')
+  it('never a row with no key', () => {
+    expect(offeredOf([tpl({ key: '' }), tpl({ key: undefined }), tpl({ key: '  ' }), tpl({ key: 'p' })]).map((t) => t.id)).toEqual(['p'])
+  })
+
+  it('a row with no title is named as the Templates list names it', () => {
+    expect(offeredOf([tpl({ title: '' })])[0]!.name).toBe('Untitled template')
   })
 })
 
-describe('reading every Published template', () => {
-  it('reads piece after piece until the total is in', async () => {
-    const all = Array.from({ length: 1_100 }, (_, i) => row({ id: `e_${i}`, key: `tpl-${i}` }))
-    const asked: number[] = []
-    const offered = await readEveryOffered(async (offset) => {
-      asked.push(offset)
-      return answer(all.slice(offset, offset + OFFER_PIECE), all.length, offset)
+describe('one read of List Templates', () => {
+  it('sends the one call and offers what it answers', async () => {
+    const sent: unknown[] = []
+    const offered = await readOffered('auto-1', async (request) => {
+      sent.push(request)
+      return { response: { templates: [tpl({ key: 'tpl-a', title: 'Vendor MSA' }), { key: 'std-nda', title: 'Standard NDA', requestType: 'NDA' }] } }
     })
-    expect(asked).toEqual([0, 500, 1000])
-    expect(offered).toHaveLength(1_100)
+    expect(sent).toEqual([listTemplatesRequest('auto-1')])
+    expect(offered.map((t) => t.name)).toEqual(['Vendor MSA', 'Standard NDA'])
   })
 
-  it('one read when the first piece holds them all, and none offered when the library has none Published', async () => {
-    let reads = 0
-    expect(
-      await readEveryOffered(async () => {
-        reads++
-        return answer([], 0)
-      }),
-    ).toEqual([])
-    expect(reads).toBe(1)
+  it('offers none when the library has none Published', async () => {
+    await expect(readOffered('auto-1', async () => ({ response: { templates: [] } }))).resolves.toEqual([])
   })
 
-  it('stops on an empty piece even when the total says there is more', async () => {
-    let reads = 0
-    const offered = await readEveryOffered(async (offset) => {
-      reads++
-      return answer(offset === 0 ? [row({})] : [], 40, offset)
-    })
-    expect(reads).toBe(2)
-    expect(offered).toHaveLength(1)
-  })
-
-  it('a failed read fails the whole offer', async () => {
-    await expect(readEveryOffered(async () => Promise.reject(new Error('502')))).rejects.toThrow('502')
+  it('a failed call fails the whole offer', async () => {
+    await expect(readOffered('auto-1', async () => Promise.reject(new Error('502')))).rejects.toThrow('502')
   })
 })
 
 describe('the choices on the form', () => {
-  const offered = offeredOf([row({ key: 'tpl-a', name: 'Vendor MSA' }), row({ key: 'tpl-b', name: 'Mutual NDA' })])
+  const offered = offeredOf([tpl({ key: 'tpl-a', title: 'Vendor MSA' }), tpl({ key: 'tpl-b', title: 'Mutual NDA' })])
 
   it('a choice still offered stays; one archived or deleted since is gone, by the name it had when picked', () => {
     const { live, gone } = choicesOnTheForm(['tpl-a', 'tpl-c'], offered, { 'tpl-a': 'Vendor MSA', 'tpl-c': 'SaaS MSA' })
@@ -95,6 +130,19 @@ describe('the choices on the form', () => {
 })
 
 describe('the Our templates tile', () => {
+  const s = { read: false, readFailed: false, rowFailed: false, noAutomation: false }
+
+  it('loads while the row or the templates are read, and is ready once the templates are in', () => {
+    expect(offerStateOf(s)).toBe('loading')
+    expect(offerStateOf({ ...s, read: true })).toBe('ready')
+  })
+
+  it('fails when the read fails, when the row cannot be read, or when the row names no automation', () => {
+    expect(offerStateOf({ ...s, readFailed: true })).toBe('failed')
+    expect(offerStateOf({ ...s, rowFailed: true })).toBe('failed')
+    expect(offerStateOf({ ...s, noAutomation: true })).toBe('failed')
+  })
+
   it('says the read is out, that it failed, or how many it can offer', () => {
     expect(offerLine('loading', 0)).toBe('Loading templates…')
     expect(offerLine('failed', 0)).toBe('The templates could not be loaded')

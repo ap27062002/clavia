@@ -26,7 +26,6 @@ import {
 } from '@/data'
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import { goneLine } from '@/clavia/templates/api/use'
-import { useTemplateCalls } from '@/data/templateCall'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { AddMenu } from '@/clavia/shared/Menus'
@@ -145,9 +144,7 @@ function TemplatePicker({
 }
 
 export default function RequestForm({ onClose }: { onClose: () => void }) {
-  // the Templates caller, bound here: the form is opened from Intake, where no Templates screen binds it
-  useTemplateCalls()
-  // every Published template, read from the server as the form opens (LB-1580)
+  // every template Intake offers, read from the server as the form opens (LB-1580, LB-1554: Legal Intake | List Templates)
   const offer = useOfferedTemplates()
   const templates = offer.templates
   const { createRequest, isPending: creating } = useCreateRequest()
