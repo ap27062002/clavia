@@ -16,7 +16,7 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
 import { modelSendParams } from '@/data/modelPick'
-import { dockInsets } from '@/clavia/chat/dockInsets'
+import { dockInsets, layoutBox } from '@/clavia/chat/dockInsets'
 import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from '@/clavia/chat/chatStart'
 import { STILL_ANSWERING, sendRefusal } from '@/clavia/chat/busySend'
 import { describeFromNewChat } from '@/clavia/templates/chat/templateChat'
@@ -87,7 +87,9 @@ function useChatBox(
     const measure = () => {
       frame = 0
       if (!column?.isConnected) column = chat.querySelector<HTMLElement>(REPLY_COLUMN) ?? chat.querySelector<HTMLElement>(COLUMN)
-      const insets = column ? dockInsets(el.getBoundingClientRect(), column.getBoundingClientRect()) : null
+      // the column's laid-out box, not its drawn one: a sent message still sliding into place
+      // would otherwise leave the box off the column for good (LB-1562)
+      const insets = column ? dockInsets(el.getBoundingClientRect(), layoutBox(column, el)) : null
       for (const [k, v] of Object.entries(insets ?? { l: null, r: null, w: null })) {
         if (v == null) el.style.removeProperty(`--lb-col-${k}`)
         else el.style.setProperty(`--lb-col-${k}`, `${v}px`)

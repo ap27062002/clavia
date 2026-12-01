@@ -6681,6 +6681,12 @@ body > .cc-panel {
    the scrollbar's gutter) */
 .thread-dock.lb-copilot-dock { padding-inline: var(--lb-col-l, 20px) var(--lb-col-r, 19px); }
 .thread-dock.lb-copilot-dock > .ask { max-width: var(--lb-col-w, 760px); }
+/* The copilot's message list scrolls up and down only. Its `overflow-y: auto` makes the sideways
+   axis `auto` too, and each message row is the list's full width: while the copilot slides a sent
+   message into place (a transform on that row, as New Chat moves to /chat/c/<id>), the row ran up
+   to 280px past the list's right edge and the list showed a sideways scrollbar under the thread
+   (LB-1562). Wide tables and code scroll in their own boxes, so nothing in the list needs it. */
+.cv-copilot-chat [data-test-id="messages-list"] > [role="log"] { overflow-x: hidden; }
 /* New Chat before its first message: Clavia's home (.home: the quill, "How can I help you
    today?" and the box, centred) over the copilot's own greeting, which stays in the page
    (the dock watches it to know the chat is still empty) but is not seen. */
