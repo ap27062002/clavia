@@ -1372,6 +1372,18 @@ goal: ask one question with Acme's papers and the right playbook behind it, with
 
 **Nothing in this journey survives the tab.** The prototype stores no prompt, no pin and no sharing scope, so steps 5 and 6 describe what is wanted rather than what a reader could do twice today; q.chat-composer-what-a-saved-prompt-is-stored-as is the door, and until it is answered step 6 cannot be proven at all.
 
+## journey.priya-picks-a-model-and-keeps-a-prompt · Priya, who is not on the legal side, picks a model under the New Chat box, asks, and keeps her question as a prompt
+
+actor: actor.requester
+goal: ask Clavia with the model she wants and keep a question she will ask again, though she is not a lawyer
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | chat-thread.pick-a-model | actor.requester (Priya) | lead-in and build for chat-thread.ask: Priya opens New Chat; the workspace has two models turned on | the empty box is 113 pixels tall with room for two lines (chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall); under it Prompts sits at the left and the model button at the right reads Auto; she presses it, the menu lists Auto, Picks the right one for each request, then the two models with their descriptions, Auto ticked, and she picks the second model (chat-thread.pick-a-model.r.the-menu-lists-auto-then-the-enabled-models) | none |
+| 2 | chat-thread.use-the-prompt-library | actor.requester (Priya) | change for chat-thread.ask: the question is kept before it is sent | she types "Summarise the key dates in this agreement for me"; Save as prompt shows after Improve Prompt, as it does for a lawyer; she presses it, names the prompt Key dates and presses Create, and the toast says Prompt created. with no refusal (chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library) | none |
+| 3 | chat-thread.ask | actor.requester (Priya) | build: the ask goes with her model | Priya presses Send; the message goes with the model she picked, and a reply starts (chat-thread.pick-a-model.r.auto-sends-no-model-and-a-pick-goes-with-every-message) | until the reply ends; look again every 2 seconds |
+| 4 | chat-thread.pick-a-model | actor.requester (Priya) | reader: the choice is kept | the next day Priya opens New Chat in the same browser and the model button still reads the model she picked; Prompts lists Key dates (chat-thread.pick-a-model.r.the-choice-is-kept-per-person-in-that-browser) | none |
+
 ## The Review tables stories (part-10-review-tables)
 
 Eleven stories for the Review tables feature of 30 Nov 2026, and four short walks. None of it is built

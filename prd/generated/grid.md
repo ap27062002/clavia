@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 467. Full grid (every action x every link of its thing, in or out): 2473 pairs, 2113 not answered anywhere. The full grid is only counted.
+Required pairs: 468. Full grid (every action x every link of its thing, in or out): 2478 pairs, 2118 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -415,6 +415,7 @@ Required pairs: 467. Full grid (every action x every link of its thing, in or ou
 | chat-thread.edit-a-document | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.gather-my-actionables | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.improve-an-ask | chat-turn.s.running | part-way | keep n/a: nothing this action does reaches a turn |
+| chat-thread.pick-a-model | chat-turn.s.running | part-way | keep chat-thread.pick-a-model.r.auto-sends-no-model-and-a-pick-goes-with-every-message |
 | chat-thread.playbook-thread | chat-turn.s.running | part-way | keep n/a: opening the chat writes nothing to it, and the agent's chat draws its own turns |
 | chat-thread.pull-an-issues-list | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.redline-against-a-playbook | chat-turn.s.running | part-way | block chat-thread.ask.r.one-typed-message-at-a-time |

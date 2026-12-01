@@ -64,6 +64,7 @@ Actions that reach people in this thing's part-way states:
 | chat-thread.edit-a-document~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.gather-my-actionables~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.improve-an-ask~chat-turn.s.running | keep | n/a: nothing this action does reaches a turn |
+| chat-thread.pick-a-model~chat-turn.s.running | keep | chat-thread.pick-a-model.r.auto-sends-no-model-and-a-pick-goes-with-every-message |
 | chat-thread.playbook-thread~chat-turn.s.running | keep | n/a: opening the chat writes nothing to it, and the agent's chat draws its own turns |
 | chat-thread.pull-an-issues-list~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |
 | chat-thread.redline-against-a-playbook~chat-turn.s.running | block | chat-thread.ask.r.one-typed-message-at-a-time |

@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 358. Rules: 3344 (conflict 6, decided 2704, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 73. Questions: 1611.
+Things: 42. Actions: 359. Rules: 3353 (conflict 6, decided 2713, removed 229, today 206, unknown 199). Ripple rows: 394. Part-way rows: 74. Questions: 1619.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 296 | 54 | 217 |
+| part-1-chat | 305 | 54 | 225 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 517 | 1 | 138 |
 | part-4-requests | 833 | 71 | 632 |
@@ -33,7 +33,7 @@ Things: 42. Actions: 358. Rules: 3344 (conflict 6, decided 2704, removed 229, to
 |---|---|---|---|
 | part-0-front/features.md | 0 | 0 | 30 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
-| part-1-chat/feature-chat-composer.md | 0 | 0 | 31 |
+| part-1-chat/feature-chat-composer.md | 0 | 0 | 39 |
 | part-1-chat/kinds-chat-job.md | 0 | 0 | 3 |
 | part-1-chat/kinds-panel-surface.md | 0 | 0 | 1 |
 | part-1-chat/canvas/00-about.md | 22 | 1 | 44 |
@@ -55,13 +55,14 @@ Things: 42. Actions: 358. Rules: 3344 (conflict 6, decided 2704, removed 229, to
 | part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
 | part-1-chat/chat-thread/00-about.md | 32 | 1 | 22 |
 | part-1-chat/chat-thread/ask.md | 22 | 8 | 4 |
-| part-1-chat/chat-thread/attach-context.md | 4 | 0 | 0 |
+| part-1-chat/chat-thread/attach-context.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/build-a-renewal-calendar.md | 2 | 0 | 16 |
 | part-1-chat/chat-thread/compare-two-versions.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/edit-a-document.md | 1 | 0 | 6 |
 | part-1-chat/chat-thread/gather-my-actionables.md | 3 | 1 | 17 |
 | part-1-chat/chat-thread/improve-an-ask.md | 3 | 0 | 0 |
+| part-1-chat/chat-thread/pick-a-model.md | 5 | 0 | 0 |
 | part-1-chat/chat-thread/playbook-thread.md | 9 | 0 | 0 |
 | part-1-chat/chat-thread/pull-an-issues-list.md | 2 | 1 | 5 |
 | part-1-chat/chat-thread/redline-against-a-playbook.md | 5 | 0 | 7 |
@@ -73,7 +74,7 @@ Things: 42. Actions: 358. Rules: 3344 (conflict 6, decided 2704, removed 229, to
 | part-1-chat/chat-thread/summarise-a-contract.md | 3 | 0 | 5 |
 | part-1-chat/chat-thread/tag-in-an-ask.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/template-thread.md | 5 | 0 | 4 |
-| part-1-chat/chat-thread/use-the-prompt-library.md | 11 | 0 | 0 |
+| part-1-chat/chat-thread/use-the-prompt-library.md | 12 | 0 | 0 |
 | part-1-chat/chat-thread/write-a-memo-on-a-document.md | 1 | 0 | 5 |
 | part-1-chat/chat-turn/00-about.md | 19 | 4 | 10 |
 | part-1-chat/chat-turn/build-a-calendar.md | 7 | 7 | 3 |

@@ -5,7 +5,7 @@ thing: chat-thread
 verb: domain
 title: Use, keep, share or delete a prompt in the prompt library
 feature: feat.chat-composer.scope.prompt-library
-who_may: [actor.lawyer, actor.legal-admin]
+who_may: [actor.lawyer, actor.legal-admin, actor.requester]
 started_from: [screen.composer.prompts]
 started_by: []
 touches: []
@@ -143,7 +143,7 @@ sources:
 **It no longer fires only once.** The PRD retired the offer on a dismissal as well as on an acceptance, and the PM had written her own worry about that into it: the offer is the only thing in the product that tells a person prompts can be saved, so a reflex dismissal hid the library for ever. On 2026-11-28 she took her own suggestion and it now comes back. **Three weeks is this book's number, not hers** — she said "a few weeks" and named no figure, so the rule carries three so that there is something to build to, and the figure is hers to set whenever she wants to.
 
 #### chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers · A shared copy of a house prompt replaces the firm's prompt for everybody it reaches, and nobody is gated from doing it
-**When** a person shares their edited copy of a house prompt beyond Only me, **the system shall** show that copy in the firm's prompt's place in the library of every person it reaches, so no library ever holds two rows of one name, **and shall not** test who the sharer is: any person on the legal side may do it, whatever their level, and the last share to go out is the one everybody sees.
+**When** a person shares their edited copy of a house prompt beyond Only me, **the system shall** show that copy in the firm's prompt's place in the library of every person it reaches, so no library ever holds two rows of one name, **and shall not** test who the sharer is: any signed-in person may do it, whatever their side or level (chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library), and the last share to go out is the one everybody sees.
 
 ```rule
 id: chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers
@@ -153,14 +153,17 @@ cases: [who-may]
 states: []
 level: main
 status: decided
-decision: dec.2026-11-28.a-shared-copy-replaces-the-house-prompt-for-everyone-it-reaches
-questions: [q.chat-composer-a-shared-name-clashes-with-the-house-prompt, q.chat-composer-who-may-replace-a-house-prompt-for-everyone]
+decision: dec.2026-12-01.prompts-are-for-every-signed-in-person
+questions: [q.chat-composer-a-shared-name-clashes-with-the-house-prompt, q.chat-composer-who-may-replace-a-house-prompt-for-everyone, q.chat-composer-prompts-for-every-signed-in-person]
 examples: [chat-thread.use-the-prompt-library.x.a-juniors-copy-becomes-the-firms-prompt]
 proofs: []
 sources:
   - pm:answers.md "a shared copy replaces the house prompt in the library of anyone it reaches, so there are never two rows with one name"
   - pm:answers.md "any role can create and edit prompts: no gate on replacing, so any legal person's shared copy replaces the house prompt for everyone it reaches and the last share wins"
+  - pm:answers.md "Prompts, Save as prompt and the save offer show for every signed-in user"
 ```
+
+**Since 2026-12-01 the sharer may be anyone signed in** (dec.2026-12-01.prompts-are-for-every-signed-in-person). The PM's answer said "any role"; the book had read it as any legal role, because the library was the legal side's. Harshal Kotti, for the PM team, gave the library to every signed-in person, so a requester's shared copy of a house prompt replaces it too.
 
 **Both halves are the PM's, chosen against the recommendation, and a reader should see what they mean together.** She was asked each separately on 2026-11-28 and shown the consequence in those words both times. A Legal Junior may edit the firm's NDA prompt, share it to Everyone at the workspace, and it becomes the firm's prompt for every reader — with nobody's approval, no record of whose edit it was on the row, and no way for the firm to put its own back except by sharing over it. The recommendation was to gate the replacement to a Legal Admin and let anybody else's copy sit alongside; she declined. This is deliberate, and it is written plainly here so the devs build it knowing rather than query it as a mistake.
 
@@ -271,6 +274,28 @@ sources:
   - pm:request-2026-11-28-chat-composer-and-prompts.md "Pin and unpin are remembered and confirmed with a toast."
   - proto:chat-input-v1/chat-input.html "Pinned to the top."
 ```
+
+#### chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library · Prompts, Save as prompt and the save offer are offered to every signed-in person, and no prompt call refuses a person for their side
+**Where** a box shows Prompts, Save as prompt or the save offer, **the system shall** offer them to every signed-in person, on the legal side or not, **and shall not** hide them from a person because they are not on the legal side. **When** a signed-in person lists, saves, pins or deletes a prompt, or the save offer is read or retired for them, **the system shall not** refuse the call because of the person's side or level; it still refuses a person who is not signed in, and an edit or a delete of a prompt the person does not own (chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit).
+
+```rule
+id: chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library
+ears: complex
+uses: [screen.composer.prompts, screen.composer.save-as-prompt]
+cases: [who-may, server-check]
+states: []
+level: main
+status: decided
+decision: dec.2026-12-01.prompts-are-for-every-signed-in-person
+questions: [q.chat-composer-prompts-for-every-signed-in-person]
+examples: [chat-thread.use-the-prompt-library.x.a-requester-saves-and-uses-a-prompt]
+proofs: []
+sources:
+  - pm:answers.md "any role can create and edit prompts"
+  - pm:answers.md "Prompts, Save as prompt and the save offer show for every signed-in user, and the server list stops refusing non-legal users"
+```
+
+**This was a book error, fixed on 2026-12-01.** Until then this page's who_may gave the library to the legal side only, with no PM source, and the build followed it: the screen hid Prompts and the offer from a Non-Legal person, and every prompt call answered NOT_ALLOWED. prd-work/findings/part-1-chat.md says which step should have caught it.
 
 ## 3. Examples
 
@@ -401,6 +426,21 @@ then:
 proof: none
 ```
 
+```example
+id: chat-thread.use-the-prompt-library.x.a-requester-saves-and-uses-a-prompt
+rules: [chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library]
+case: who-may
+states: []
+given:
+  - Priya (actor.requester, Non-Legal Juniors) opens New Chat; she has no prompts of her own
+when: she types "Summarise the key dates in this agreement for me", presses Save as prompt, names it "Key dates", presses Create, then opens Prompts and clicks Key dates
+then:
+  - Prompts shows under the box and Save as prompt shows after Improve Prompt once her words reach 20 characters, as they do for a lawyer
+  - the prompt is created with the toast Prompt created., and no call answers NOT_ALLOWED
+  - Prompts lists Key dates with the house prompts, and clicking it fills the box
+proof: none
+```
+
 ## 4. Ripple
 None: this action holds no link and writes no record, so nothing can ripple. A ripple can only
 exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-stored-as.
@@ -413,12 +453,12 @@ exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-sto
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| chat-thread.use-the-prompt-library.k.who-may | who-may | chat-thread.use-the-prompt-library.r.a-shared-prompt-is-shared-to-use-and-never-to-edit |
+| chat-thread.use-the-prompt-library.k.who-may | who-may | chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library |
 | chat-thread.use-the-prompt-library.k.same-time | same-time | n/a: nothing is stored, so two people cannot write over each other; dec.2026-11-28.a-prompt-is-one-record-with-an-audience answered q.chat-composer-what-a-saved-prompt-is-stored-as, so one record with an audience is what two writers will contend over, and this becomes a real case once that record exists |
 | chat-thread.use-the-prompt-library.k.copy | copy | chat-thread.use-the-prompt-library.r.editing-a-house-prompt-makes-the-persons-own-copy |
 | chat-thread.use-the-prompt-library.k.outside-must-not-hold | outside-must-not-hold | n/a: nothing is sent out of the workspace by this action, and no link to a prompt exists for anybody outside the firm |
 | chat-thread.use-the-prompt-library.k.changed-while-open | changed-while-open | n/a: nothing is stored, so nothing can change under an open window, and the sharing screens keep the draft while they step back and forth |
-| chat-thread.use-the-prompt-library.k.server-check | server-check | n/a: there is no server in this feature, dec.2026-11-28.a-prompt-is-one-record-with-an-audience settled that there is a record for a scope to be written on and a server to check, and nothing checks it yet |
+| chat-thread.use-the-prompt-library.k.server-check | server-check | chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library |
 | chat-thread.use-the-prompt-library.k.confirm-first | confirm-first | chat-thread.use-the-prompt-library.r.no-key-confirms-a-prompt-delete |
 | chat-thread.use-the-prompt-library.k.part-done | part-done | n/a: nothing writes, so nothing can stop half written |
 | chat-thread.use-the-prompt-library.k.outside | outside | n/a: nothing leaves the workspace; a prompt is shared only inside the firm, with no link for anybody outside it |

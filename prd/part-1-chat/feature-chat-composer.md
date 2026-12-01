@@ -5,7 +5,7 @@ title: Bring context into an ask, improve it, and reuse it as a prompt
 part: part-1-chat
 depth: full
 status: draft
-actors: [actor.lawyer, actor.legal-admin, actor.clavia]
+actors: [actor.lawyer, actor.legal-admin, actor.requester, actor.clavia]
 load: q.chat-composer-load-in-numbers
 cost: q.chat-composer-cost-in-numbers
 ---
@@ -18,7 +18,7 @@ When I am about to ask Clavia something that needs our own papers behind it, I w
 ## 2. In and out
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
-| feat.chat-composer.scope.one-bar | in | the composer bar: Add, Tag, Improve Prompt, a gap, Dictate, Send, in that order, with no labels and a tooltip each; Send fixed at the right and nothing moving as the person types. Since 2026-11-30 (Atlas LB-1562) the bar where Clavia's agent answers reads Add files, Add context, Improve Prompt, Save as prompt, the gap and Send; Dictate and the Auto model picker stay off it (pm:answers.md "off for now"), and the box grows to the PM's 168 pixels and then scrolls (pm:answers.md "let it be kept similar to as PM.") | the bar is the surface the whole feature hangs off, and a control that moves while you type is a control you mis-press | pm:request-2026-11-28-chat-composer-and-prompts.md "Send stays at the far right, and controls don't move while the user types." |
+| feat.chat-composer.scope.one-bar | in | the composer bar: Add, Tag, Improve Prompt, a gap, Dictate, Send, in that order, with no labels and a tooltip each; Send fixed at the right and nothing moving as the person types. Since 2026-11-30 (Atlas LB-1562) the bar where Clavia's agent answers reads Add files, Add context, Improve Prompt, Save as prompt, the gap and Send; Dictate stays off it (pm:answers.md "off for now"), and the box grows to the PM's 168 pixels and then scrolls (pm:answers.md "let it be kept similar to as PM."). Since 2026-12-01 New Chat's empty greeting box is 113 pixels tall with a two-line floor (pm:answers.md "so please make it same as the prototype"), and a model button sits under the box (feat.chat-composer.scope.model-picker) | the bar is the surface the whole feature hangs off, and a control that moves while you type is a control you mis-press | pm:request-2026-11-28-chat-composer-and-prompts.md "Send stays at the far right, and controls don't move while the user types." |
 | feat.chat-composer.scope.one-chip | in | that a file or source lands in the box as the same chip whatever it came from — a disk, the Repository, SharePoint, Google Drive, OneDrive or Dropbox | the whole point of the Add menu is that the origin stops mattering once the thing is attached; a per-origin chip would put the plumbing back on the person | pm:request-2026-11-28-chat-composer-and-prompts.md "Every selection lands in the box as the same chip, whatever its source." |
 | feat.chat-composer.scope.repository-picker | in | the Repository picker: a search that matches name, counterparty and type; All, Counterparty and Type tabs with counts; group headings that select a whole group and show a dash when part-selected; a confirm that stays dead until something is picked and counts what is | it is the one picker that reads our own papers, and the group-level select is what makes a counterparty's whole file one action instead of nine | pm:request-2026-11-28-chat-composer-and-prompts.md "Clicking a group heading selects or deselects the whole group." |
 | feat.chat-composer.scope.source-picker | in | the Add context window, opened by View all in the @ menu and by Add context on the bar: All, Playbooks, Templates, Review tables and Artifacts, with documents, presentations, sheets and apps gathered under Artifacts. No Web tab and no Projects tab (pm:answers.md "Please update the PRD that web will not be part of that context menu."; pm:answers.md "Don't have projects tab for now."); until 2026-11-30 the book had a Web tab, from the PRD | four kinds of output under one tab is a decision about how a person thinks about their own work, not a layout detail | pm:request-2026-11-28-chat-composer-and-prompts.md "Documents, presentations, sheets and apps are combined under Artifacts." |
@@ -27,6 +27,7 @@ When I am about to ask Clavia something that needs our own papers behind it, I w
 | feat.chat-composer.scope.improve-prompt | in | Improve Prompt: never disabled, a shake and a line when there is nothing or nothing to gain, a working state with the box read-only while it runs, the result landing as a crossfade with the cursor back at the start, and Cmd+J to run with Cmd+Z straight after to undo | it is the one action that rewrites what the person wrote, so what it does when it can do nothing matters as much as what it does when it can | pm:request-2026-11-28-chat-composer-and-prompts.md "Never disabled." |
 | feat.chat-composer.scope.five-part-rewrite | in | that the rewrite is five parts as prose with no headers — context, legal task, audience, instructions, output format — and that writing from empty builds the same five parts out of a description | the shape is the product, and a reader who takes it for a free rewrite will not be able to tell a good result from a bad one | pm:request-2026-11-28-chat-composer-and-prompts.md "The rewrite follows a five-part structure, written as prose with no visible headers: context, legal task, audience, instructions, output format." |
 | feat.chat-composer.scope.prompt-library | in | the library under the box: a focused search, pinned above a divider and the rest below, edit, delete and pin on hover, the row itself using the prompt, and a plain New prompt link in the footer | a library people do not reach for is a library that was not worth building, so where the actions sit and what a plain click does is the feature | pm:request-2026-11-28-chat-composer-and-prompts.md "Pinned prompts sit above a divider and the rest below it." |
+| feat.chat-composer.scope.model-picker | in | the model button under the box, opposite Prompts, in New Chat and its docked box, for every signed-in person: Auto first, then the models the workspace has turned on, and the choice sent with each message from the next one on; kept per person in that browser. Added on 2026-12-01 (Atlas LB-1562) as a new control, which dec.2026-11-28.the-new-composer-replaces-the-old-one allowed | Harshal Kotti, for the PM team, asked for a working picker, not one that changes only its own label as the old one did (dec.2026-12-01.a-model-choice-comes-back-under-the-box) | pm:answers.md "Build it working: picker under the box like the prototype (Auto + tenant's enabled models), and the choice is sent with each message" |
 | feat.chat-composer.scope.placeholders | in | that using a prompt fills the box, closes the library and selects the first placeholder | the selected placeholder is what turns a saved prompt into a question about this matter rather than a paragraph to re-read | pm:request-2026-11-28-chat-composer-and-prompts.md "Using a prompt fills the box, closes the library and selects the first [placeholder]." |
 | feat.chat-composer.scope.house-prompts | in | that the firm's own prompts ship as house prompts, that editing one saves the person's own copy in its place, and that deleting one removes it for that person only | the firm's prompts and a person's own are two different things wearing one row, and what an edit or a delete means differs between them | pm:request-2026-11-28-chat-composer-and-prompts.md "Editing a built-in (house) prompt saves the user's own copy in its place." |
 | feat.chat-composer.scope.sharing | in | the three scopes — Only me as the default, Restricted to named people, Everyone at the workspace — set from a row inside the same window, with a Who has access list naming the Owner and each person by name and email (no Can use label since 2026-11-30, pm:answers.md "OK" on q.chat-composer-who-has-access-rows), and the Restricted list kept when the scope goes back to Only me | sharing is the one part of this feature that lets one person's work reach another's screen, so the scope and what Can use means are product decisions, not UI | pm:request-2026-11-28-chat-composer-and-prompts.md "Options: Only me (the default), Restricted (named people), Everyone at the workspace." |
@@ -37,13 +38,13 @@ When I am about to ask Clavia something that needs our own papers behind it, I w
 | feat.chat-composer.scope.menus-and-keys | in | that every menu opens downward and pins and scrolls when space is short, that tabs narrow a list rather than filters, that All comes first and shows a sample (in the Add context window the three most recent of each kind, pm:answers.md "So only the recent three items of each kind."), that Escape steps back before it closes, and that arrow keys, Enter and Escape work in every list with no on-screen hints | these are written as cross-cutting requirements, which means a page that breaks one of them is wrong rather than different | pm:request-2026-11-28-chat-composer-and-prompts.md "Menus always open downward, pinning and scrolling when space is short." |
 | feat.chat-composer.scope.reduced-motion | in | that prefers-reduced-motion turns off every animation in the feature, the crossfade and the gold flash included | it is the one accessibility requirement stated as an absolute, and the feature leans on motion to say that something worked | pm:request-2026-11-28-chat-composer-and-prompts.md "prefers-reduced-motion turns off all animations." |
 | feat.chat-composer.scope.a-prompt-is-a-stored-thing | in | that a saved prompt is its own stored thing — one record with an owner, a scope, a people list for Restricted, a pinned mark per person and a mark telling a house prompt from a person's own — so an owner's later edits reach the people it is shared with, and a removal really takes access away | the PM settled this on 2026-11-28 and it is what makes the library buildable at all; it also decides what a reader gets after a share, which a copy-per-person shape would have frozen | pm:answers.md "a prompt is its own stored thing, one record with an audience: an owner, a scope and a people list for restricted, so the owner's later edits reach everyone it is shared with" |
-| feat.chat-composer.scope.a-shared-copy-replaces-the-house-prompt | in | that a person's edited copy of a house prompt, once shared, replaces the firm's prompt in the library of everybody it reaches, and that nothing gates who may do it | the PM chose both halves on 2026-11-28 knowing what they mean together: any legal person can overwrite the firm's standard prompt for the whole workspace, and the firm cannot take it back except by sharing over it. A reader of this book must not take it for an oversight | pm:answers.md "a shared copy replaces the house prompt in the library of anyone it reaches, so there are never two rows with one name" |
+| feat.chat-composer.scope.a-shared-copy-replaces-the-house-prompt | in | that a person's edited copy of a house prompt, once shared, replaces the firm's prompt in the library of everybody it reaches, and that nothing gates who may do it | the PM chose both halves on 2026-11-28 knowing what they mean together: any legal person can overwrite the firm's standard prompt for the whole workspace, and the firm cannot take it back except by sharing over it. A reader of this book must not take it for an oversight. Since 2026-12-01 the library is every signed-in person's (dec.2026-12-01.prompts-are-for-every-signed-in-person), so a requester's shared copy replaces it too | pm:answers.md "a shared copy replaces the house prompt in the library of anyone it reaches, so there are never two rows with one name" |
 | feat.chat-composer.scope.a-reader-is-told-what-was-skipped | in | that a reply to a shared prompt names what the reader could not reach and why, rather than running thin in silence | a reader who cannot tell a thin answer from a blocked one will act on half a prompt; the permissions do not change, only whether they are told | pm:answers.md "say it when they run it: the reply names what was skipped and why, so a reader of a shared prompt can tell a thin answer from a blocked one" |
 | feat.chat-composer.scope.nothing-is-stored-yet | in | that the prototype this came from has no store and no model: its rewrites are rule-based, every list is mock, and no prompt, pin or share outlives the tab. The PM settled on 2026-11-28 that a real prompt is a stored record (feat.chat-composer.scope.a-prompt-is-a-stored-thing), so the gap is now between what is written and what is built, not a hole in the book | it is still the first thing a reader needs, because every page here describes behaviour no store backs yet; the thing page a prompt now needs is owed, f.2026-11-28-the-prompt-thing-page-is-owed | pm:request-2026-11-28-chat-composer-and-prompts.md "Calling a model in the prototype. Rewrites are rule-based and all data is mock." |
 | feat.chat-composer.scope.the-decisions-are-not-made | in | that the PM handed this over on 2026-11-28 saying the product decisions were still the PM team's, and answered nine of this page's questions the same day, so what is left open is the load and the cost, which are engineering's | a reader needs to know which parts she has since settled and which she has not; the questions below say so one by one | pm:request-2026-11-28-chat-composer-and-prompts.md "The final product decisions are still the PM team's to make." |
 | feat.chat-composer.scope.dictation | out | the mic: what it listens to, what it writes into the box, and where the audio goes | out of scope: the PRD gives the toggle, its green state, its two tooltips and its two toasts, and says nothing about what dictation actually does with speech, which is the part that needs a decision | pm:request-2026-11-28-chat-composer-and-prompts.md "Dictation is a toggle with an active (green) state. The tooltip switches between Dictate and Stop." |
-| feat.chat-composer.scope.cloud-pickers-in-detail | out | what each cloud picker reads, which account it reads it through, and what it does when that account is not connected | out of scope: the PRD styles four pickers and names a brand, an account line, a left rail and a count for each, and settles none of the connection behaviour behind them | pm:request-2026-11-28-chat-composer-and-prompts.md "Each cloud service opens a picker styled as that service, with its brand, account line, left rail and file count." |
-| feat.chat-composer.scope.create-targets | out | the Create section's Document, Presentation, Sheet and App | out of scope: these are four surfaces this book does not contain, and feat.chat-ask.scope.create-targets already puts the same four out for the same reason | pm:request-2026-11-28-chat-composer-and-prompts.md "then a Create section with Document, Presentation, Sheet and App." |
+| feat.chat-composer.scope.cloud-pickers-in-detail | out | what each cloud picker reads, which account it reads it through, and what it does when that account is not connected; except, since 2026-12-01, a connected drive's Recent and Browse submenu in the Add menu (chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse), which is in | out of scope: the PRD styles four pickers and names a brand, an account line, a left rail and a count for each, and settles none of the connection behaviour behind them. Harshal Kotti brought the submenu in on 2026-12-01 (q.chat-composer-a-connected-drive-opens-recent-and-browse); the picker itself stays out | pm:request-2026-11-28-chat-composer-and-prompts.md "Each cloud service opens a picker styled as that service, with its brand, account line, left rail and file count." |
+| feat.chat-composer.scope.create-targets | in | the Create section's Document, Presentation, Sheet and App at the foot of the Add menu, each adding its chip to the box (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section) | Harshal Kotti brought it in on 2026-12-01 (q.chat-composer-the-create-section-comes-in). Until then it was out, because these are four surfaces this book does not contain; what Clavia makes from a Create chip once it is sent is still open (prd-work/findings/part-1-chat.md) | pm:request-2026-11-28-chat-composer-and-prompts.md "then a Create section with Document" |
 | feat.chat-composer.scope.upload-filter | out | which file types an upload accepts | out of scope: the PRD names it as a known gap in its own words, so there is nothing to carry yet; q.chat-composer-which-file-types-upload-accepts holds it | pm:request-2026-11-28-chat-composer-and-prompts.md "Uploads accept any file type, with no filter." |
 
 ## 3. How a user does it
@@ -55,6 +56,7 @@ When I am about to ask Clavia something that needs our own papers behind it, I w
 | feat.chat-composer.step.improve | press Improve Prompt, or Cmd+J | n/a: no screen id yet; the composer bar is not in the screens inventory | chat-thread.improve-an-ask |
 | feat.chat-composer.step.use-a-prompt | open Prompts and click a row | n/a: no screen id yet; the prompt library is not in the screens inventory | chat-thread.use-the-prompt-library |
 | feat.chat-composer.step.keep-a-prompt | accept the offer under a sent message | n/a: no screen id yet; the save-prompt offer is not in the screens inventory | chat-thread.use-the-prompt-library |
+| feat.chat-composer.step.pick-a-model | press the model button under the box and pick Auto or a model | n/a: no screen id yet; the model button is not in the screens inventory | chat-thread.pick-a-model |
 
 ## 4. Work with no screen
 | id | what | actor | action |
@@ -72,7 +74,8 @@ so they cost nothing.
 None: the slices come from scan-gaps, one per action. Since chg.2026-11-29.split-compose-an-ask
 the feature has four action pages, one per trigger: chat-thread.attach-context (Add),
 chat-thread.tag-in-an-ask (Tag), chat-thread.improve-an-ask (Improve Prompt) and
-chat-thread.use-the-prompt-library (the library). The two rows about the bar as a whole,
+chat-thread.use-the-prompt-library (the library). Since 2026-12-01 it has a fifth,
+chat-thread.pick-a-model (the model button). The two rows about the bar as a whole,
 feat.chat-composer.scope.one-bar and feat.chat-composer.scope.menus-and-keys, have no trigger of their
 own: their rules live on chat-thread.attach-context, so its slice serves both rows.
 
@@ -458,7 +461,7 @@ door: two-way
 level: main
 who: the PM team
 status: answered
-answer: the recommended option — pm:answers.md "off for now". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Dictate and the Auto model picker stay off the bar
+answer: the recommended option — pm:answers.md "off for now". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). Dictate and the Auto model picker stay off the bar. **Overtaken for the model picker on 2026-12-01:** q.chat-composer-model-picker-comes-back brought a model button back under the box (dec.2026-12-01.a-model-choice-comes-back-under-the-box); Dictate stays off
 ```
 
 ```question
@@ -515,4 +518,123 @@ level: main
 who: the PM team
 status: answered
 answer: the recommended option — pm:answers.md "yes all tabs items sorted by newest first". Harshal Kotti, acting for the PM team, on 2026-11-30 (Atlas LB-1562). In the Add context window and the @ menu every kind's items are listed newest first, on every tab. Carried by chat-thread.tag-in-an-ask.r.every-kind-is-listed-newest-first
+```
+
+### Questions from Harshal Kotti's chat of 2026-12-01 (Atlas LB-1562)
+
+Four things Harshal Kotti, acting for the PM team, asked for in chat on 2026-12-01 while the chat input was
+being built. Two are one-way doors he decided himself: a model choice comes back, and Prompts is for every
+signed-in person. The PM who took the model picker out on 2026-11-28, Apoorva Ankit, is asked to confirm both
+in prd-work/findings/part-1-chat.md.
+
+```question
+id: q.chat-composer-model-picker-comes-back
+blocks: [chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves]
+ask: Does a model choice come back under the box? dec.2026-11-28.the-new-composer-replaces-the-old-one took the old picker out, and q.chat-composer-dictate-and-model-picker kept the prototype's Auto picker off the bar on 2026-11-30. The chat input prototype draws an Auto button under the box at the right, opposite Prompts.
+options: [a model button under the box like the prototype, listing Auto and the models the workspace has turned on, and the choice is sent with each message; the model picker stays out, as decided on 2026-11-28]
+recommended: a model button under the box like the prototype, listing Auto and the models the workspace has turned on, and the choice is sent with each message
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "Build it working: picker under the box like the prototype (Auto + tenant's enabled models), and the choice is sent with each message". Harshal Kotti, acting for the PM team, on 2026-12-01 (Atlas LB-1562), after asking "I also want a model selector which was present earlier to be in the design". Decided as a one-way door in dec.2026-12-01.a-model-choice-comes-back-under-the-box. Carried by chat-thread.pick-a-model and chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves
+```
+
+```question
+id: q.chat-composer-prompts-for-every-signed-in-person
+blocks: [chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library]
+ask: Who may use Prompts, Save as prompt and the save offer? The book gives the library to the legal side only (who_may lawyer and legal admin), but no PM answer says so. The PM's only words on who are "any role can create and edit prompts".
+options: [every signed-in person, as the PM's words say, and the prompt calls on the server stop refusing a person who is not on the legal side; the legal side only, as the book has it]
+recommended: every signed-in person, as the PM's words say, and the prompt calls on the server stop refusing a person who is not on the legal side
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "Prompts, Save as prompt and the save offer show for every signed-in user, and the server list stops refusing non-legal users". Harshal Kotti, acting for the PM team, on 2026-12-01 (Atlas LB-1562). Decided as a one-way door in dec.2026-12-01.prompts-are-for-every-signed-in-person. Carried by chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library
+```
+
+```question
+id: q.chat-composer-home-box-two-lines-tall
+blocks: [screen.composer.box]
+ask: How tall is the empty New Chat box? The book made it one text line under Atlas LB-1409. The chat input prototype's empty New Chat box is 113 pixels tall at 1280 by 800, with a text area that keeps a 52 pixel floor, two 22 pixel lines and 4 pixels under them.
+options: [113 pixels empty, with a two-line (52 pixel) floor for the text, growing with the text to the same 168 pixel cap; the docked conversation box is unchanged; one text line, as the book has it]
+recommended: 113 pixels empty, with a two-line (52 pixel) floor for the text, growing with the text to the same 168 pixel cap; the docked conversation box is unchanged
+default_if_no_answer: 113 pixels empty, with a two-line (52 pixel) floor for the text, growing with the text to the same 168 pixel cap; the docked conversation box is unchanged
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "the empty home box is 113px tall with a two-line (52px) floor, grows with text to the same max, and the docked conversation box is unchanged". Harshal Kotti on 2026-12-01 (Atlas LB-1562), in dec.2026-12-01.the-new-chat-box-opens-two-lines-tall. Carried by chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall and screen.composer.box
+```
+
+```question
+id: q.chat-composer-add-context-window-has-no-title
+blocks: [screen.composer.source-window]
+ask: Does the Add context window show a title? The book's screen row says Add context is the window's title. The prototype's window has no title: its top row is the search field with the close at its right (proto:chat-input-v1/chat-input.html "Search your playbooks, templates and documents").
+options: [no visible title: the top row is the search with the close at its right, and the window is named Add context for screen readers only; a visible Add context title, as the book has it]
+recommended: no visible title: the top row is the search with the close at its right, and the window is named Add context for screen readers only
+default_if_no_answer: no visible title: the top row is the search with the close at its right, and the window is named Add context for screen readers only
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "no visible title: the top row is the search with the close at its right, and the window is named Add context for screen readers only". Harshal Kotti on 2026-12-01 (Atlas LB-1562), asking "Why do we have an add context header here that is not even present in prototype?". Carried by screen.composer.source-window
+```
+
+```question
+id: q.chat-thread-pick-a-model-open-page-and-a-turned-off-model
+blocks: [chat-thread.pick-a-model.r.the-choice-is-kept-per-person-in-that-browser]
+ask: When the workspace turns a model off, what happens to a person who has New Chat open with that model picked? Today their page keeps the list it read at load, so their messages, legal text included, still go to that model until they reload.
+options: [each send checks the pick against the workspace's list first, so a model turned off never gets another message | a page re-reads the list when the workspace changes it, and drops a turned-off pick to Auto at once | a page keeps the list it read at load, until it reloads]
+recommended: each send checks the pick against the workspace's list first, so a model turned off never gets another message
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM team
+status: answered
+answer: a page keeps the list it read at load, until it reloads, with no check before each send — pm:answers.md "admin will set all of them at starting itself once and then will not change it". Harshal Kotti on 2026-12-01 (Atlas LB-1562). Carried by chat-thread.pick-a-model.r.the-choice-is-kept-per-person-in-that-browser (dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads)
+```
+
+```question
+id: q.chat-composer-docked-box-holds-only-the-words-and-send
+blocks: [chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves]
+ask: Once a conversation starts, what does the docked box hold, and what sits on the line under it? The book puts Add files, Add context, Improve Prompt and Prompts on that line. The prototype's docked line holds Add, Improve prompt and Prompts at the left and the model button at the right, with no Add context (proto:chat-input-v1/chat-input.html ".chdock #plus,.chdock #atb,.chdock #pen,.chdock #mdl{display:none!important}").
+options: [the docked box holds only the words, with Send at its bottom-right; the line under it holds Add files (+), Improve Prompt and Prompts at the left and the model button at the right; no Add context button there, while typing @ still tags; no mic | Add context stays on the docked line, as the book has it]
+recommended: the docked box holds only the words, with Send at its bottom-right; the line under it holds Add files (+), Improve Prompt and Prompts at the left and the model button at the right; no Add context button there, while typing @ still tags; no mic
+default_if_no_answer: the docked box holds only the words, with Send at its bottom-right; the line under it holds Add files (+), Improve Prompt and Prompts at the left and the model button at the right; no Add context button there, while typing @ still tags; no mic
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "no Add context button there, while typing @ still tags". Harshal Kotti on 2026-12-01 (Atlas LB-1562). Carried by chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves (dec.2026-12-01.the-docked-line-drops-add-context)
+```
+
+```question
+id: q.chat-composer-a-connected-drive-opens-recent-and-browse
+blocks: [chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse]
+ask: For a connected Google Drive, OneDrive, Dropbox or SharePoint, the prototype's Add menu row opens a submenu: Recent in <drive> with that drive's newest files, a divider, and Browse <drive> (proto:chat-input-v1/chat-input.html "Recent in ${nm}"). The build opens the drive's picker straight away. Which one?
+options: [build the submenu: Recent in <drive> with that account's 3 most recently changed files, choosing one adds it to the chat as a picker pick does, then Browse <drive> opens the picker; a drive not connected keeps Connect <drive> | open the picker straight away, as the build does]
+recommended: build the submenu: Recent in <drive> with that account's 3 most recently changed files, choosing one adds it to the chat as a picker pick does, then Browse <drive> opens the picker; a drive not connected keeps Connect <drive>
+default_if_no_answer: open the picker straight away, as the build does
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "build the submenu: Recent in <drive>". Harshal Kotti on 2026-12-01 (Atlas LB-1562). Carried by chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse (dec.2026-12-01.a-connected-drive-offers-recent-files-and-browse)
+```
+
+```question
+id: q.chat-composer-the-create-section-comes-in
+blocks: [chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section]
+ask: The prototype's Add menu ends with a Create section, Document, Presentation, Sheet and App (proto:chat-input-v1/chat-input.html "'Create',['ft:edoc','Document','new:Document']"). feat.chat-composer.scope.create-targets puts it out of scope. Does it come in?
+options: [add the Create section with Document, Presentation, Sheet and App, each adding its chip to the box as the prototype does | keep it out]
+recommended: add the Create section with Document, Presentation, Sheet and App, each adding its chip to the box as the prototype does
+default_if_no_answer: keep it out
+door: two-way
+level: main
+who: the PM team
+status: answered
+answer: the recommended option — pm:answers.md "need to add those 'Create' section (Document, Presentation, Sheet, App) too". Harshal Kotti on 2026-12-01 (Atlas LB-1562). Carried by chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section (dec.2026-12-01.the-create-section-comes-back)
 ```

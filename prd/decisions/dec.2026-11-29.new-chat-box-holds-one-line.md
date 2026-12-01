@@ -42,3 +42,5 @@ engineering decision of 2026-11-29 settled it the row's way.
 Nothing is stored under either option, and it is one box's starting height; the two can be swapped
 by a code change with no loss. Two-way, no one-way door: no permission, no stored shape, no delete,
 no money, no law or privacy.
+
+**Replaced on 2026-12-01** by dec.2026-12-01.the-new-chat-box-opens-two-lines-tall: Harshal Kotti asked for the chat input prototype's height, 113 pixels empty with a two-line (52 pixel) text floor (pm:answers.md "so please make it same as the prototype").

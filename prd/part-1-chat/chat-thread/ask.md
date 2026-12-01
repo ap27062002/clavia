@@ -415,7 +415,7 @@ examples: [chat-thread.ask.x.pills-are-flattened-into-the-text]
 proofs: []
 sources:
   - fe:clavia/chat/Composer.tsx "const m = line.length ? line.map((p) => p.label).join"
-  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ? `${m} — ${words}` : words"
+  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ?"
   - fe:clavia/chat/Composer.tsx "setPills([])"
   - fe:clavia/chat/Composer.tsx "const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, tag: 4, src: 5 }"
   - pm:request-2026-11-15-new-chat-skill-library.md "the same as Word"
@@ -496,7 +496,7 @@ examples: [chat-thread.ask.x.pills-with-an-empty-box-still-send]
 proofs: []
 sources:
   - fe:clavia/chat/Composer.tsx "if (!t && !sorted.length"
-  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ? `${m} — ${words}` : words"
+  - fe:clavia/chat/Composer.tsx "const sent = onSend(m ?"
   - fe:clavia/chat/Composer.tsx "const canSend = !!text.trim() || sorted.length > 0"
 ```
 
@@ -505,7 +505,7 @@ So a person who picks an agent from the plus menu and presses send without typin
 message. The box's send is enabled in exactly this state, so nothing on screen discourages it.
 
 #### chat-thread.ask.r.the-model-choice-never-reaches-the-turn · Removed 2026-11-28: the model picker comes out with the old composer
-**Removed.** The PM replaced the ask box with the new composer on 2026-11-28 and took the model picker out with it (dec.2026-11-28.the-new-composer-replaces-the-old-one), so there is no choice left to reach a turn. What the picker did while it was there is kept below as the record, and it answers q.chat-model-picker-does-nothing: the control goes rather than being made to work.
+**Removed.** The PM replaced the ask box with the new composer on 2026-11-28 and took the model picker out with it (dec.2026-11-28.the-new-composer-replaces-the-old-one), so there is no choice left to reach a turn. What the picker did while it was there is kept below as the record, and it answers q.chat-model-picker-does-nothing: the control goes rather than being made to work. **A new control came back on 2026-12-01:** chat-thread.pick-a-model (dec.2026-12-01.a-model-choice-comes-back-under-the-box) offers Auto and the workspace's enabled models under the box, and its choice goes with the message.
 **When** somebody picks one of the six models offered beside the box, **the system shall** change the words on the button and **shall** carry the choice no further, because the code that sends a message does not read it and no turn records which model answered.
 
 ```rule

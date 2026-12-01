@@ -40,7 +40,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
 | [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
-| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 31 |
+| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 39 |
 | [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
@@ -67,7 +67,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
 | [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 32 | 1 | 22 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 22 | 8 | 4 |
-| [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 4 | 0 | 0 |
+| [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 7 | 0 | 0 |
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
 | [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
 | [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 3 | 0 | 4 |
@@ -75,6 +75,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Edit a document: open it as uploaded, and turn an instruction into proposals](part-1-chat/chat-thread/edit-a-document.md) | chat-thread.edit-a-document | action | draft | 1 | 0 | 6 |
 | [Gather the asks that mention me, wherever they came from](part-1-chat/chat-thread/gather-my-actionables.md) | chat-thread.gather-my-actionables | action | draft | 3 | 1 | 17 |
 | [Improve a half-written ask into the five-part shape](part-1-chat/chat-thread/improve-an-ask.md) | chat-thread.improve-an-ask | action | draft | 3 | 0 | 0 |
+| [Pick the model a message goes with, from the model button under the box](part-1-chat/chat-thread/pick-a-model.md) | chat-thread.pick-a-model | action | draft | 5 | 0 | 0 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 9 | 0 | 0 |
 | [Pull the issues out of a document into a table](part-1-chat/chat-thread/pull-an-issues-list.md) | chat-thread.pull-an-issues-list | action | draft | 2 | 1 | 5 |
 | [Redline a contract against a playbook, and flag what is off-position](part-1-chat/chat-thread/redline-against-a-playbook.md) | chat-thread.redline-against-a-playbook | action | draft | 5 | 0 | 7 |
@@ -86,7 +87,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Summarise a contract in a Word document](part-1-chat/chat-thread/summarise-a-contract.md) | chat-thread.summarise-a-contract | action | draft | 3 | 0 | 5 |
 | [Tag a person or a resource at the cursor in an ask](part-1-chat/chat-thread/tag-in-an-ask.md) | chat-thread.tag-in-an-ask | action | draft | 7 | 0 | 0 |
 | [Open the conversation a template is changed in](part-1-chat/chat-thread/template-thread.md) | chat-thread.template-thread | action | draft | 5 | 0 | 4 |
-| [Use, keep, share or delete a prompt in the prompt library](part-1-chat/chat-thread/use-the-prompt-library.md) | chat-thread.use-the-prompt-library | action | draft | 11 | 0 | 0 |
+| [Use, keep, share or delete a prompt in the prompt library](part-1-chat/chat-thread/use-the-prompt-library.md) | chat-thread.use-the-prompt-library | action | draft | 12 | 0 | 0 |
 | [Write a memo on a document, in the house format](part-1-chat/chat-thread/write-a-memo-on-a-document.md) | chat-thread.write-a-memo-on-a-document | action | draft | 1 | 0 | 5 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 19 | 4 | 10 |
 | [Build the renewal calendar a chat job asks for, beside the chat](part-1-chat/chat-turn/build-a-calendar.md) | chat-turn.build-a-calendar | action | draft | 7 | 7 | 3 |
@@ -1203,9 +1204,17 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Wherever the design says Vault, Review tables reads the Repository, and nothing is saved back to it](decisions/dec.2026-11-30.vault-reads-as-the-repository.md) | dec.2026-11-30.vault-reads-as-the-repository | decision | agreed | 0 | 0 | 0 |
 | [Who added a review-table row, and when, is not recorded in this version; table activity comes later](decisions/dec.2026-11-30.who-added-a-row-is-not-recorded.md) | dec.2026-11-30.who-added-a-row-is-not-recorded | decision | agreed | 0 | 0 | 0 |
 | [Setting who can view a playbook or its link name leaves the playbook's last changed time alone](decisions/dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time.md) | dec.2026-11-30.who-can-view-and-the-link-name-leave-the-change-time | decision | agreed | 0 | 0 | 0 |
+| [A connected drive's row in the Add menu opens Recent in that drive and Browse; a drive not connected keeps Connect](decisions/dec.2026-12-01.a-connected-drive-offers-recent-files-and-browse.md) | dec.2026-12-01.a-connected-drive-offers-recent-files-and-browse | decision | agreed | 0 | 0 | 0 |
 | [A file that doesn't read like a contract, or doesn't match its name, is asked about before anything is built](decisions/dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about.md) | dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about | decision | agreed | 0 | 0 | 0 |
+| [A model choice comes back as a new control under the box, offering Auto and the workspace's enabled models, and the choice goes with each message](decisions/dec.2026-12-01.a-model-choice-comes-back-under-the-box.md) | dec.2026-12-01.a-model-choice-comes-back-under-the-box | decision | agreed | 0 | 0 | 0 |
+| [A page left open keeps the model list it read at load until it reloads](decisions/dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads.md) | dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads | decision | agreed | 0 | 0 | 0 |
 | [Describe asks "a new template or a new version" with the same Existing card, check and outcome as Upload and Extract](decisions/dec.2026-12-01.describe-asks-new-or-version-like-upload.md) | dec.2026-12-01.describe-asks-new-or-version-like-upload | decision | agreed | 0 | 0 | 0 |
 | [Every plan item has one status and names its source, and the draft matches the plan](decisions/dec.2026-12-01.plan-items-have-a-status-and-a-source.md) | dec.2026-12-01.plan-items-have-a-status-and-a-source | decision | agreed | 0 | 0 | 0 |
+| [Prompts, Save as prompt and the save offer are for every signed-in person, and the prompt calls stop refusing people off the legal side](decisions/dec.2026-12-01.prompts-are-for-every-signed-in-person.md) | dec.2026-12-01.prompts-are-for-every-signed-in-person | decision | agreed | 0 | 0 | 0 |
+| [The Add menu ends with a Create section, Document, Presentation, Sheet and App, each adding its own chip](decisions/dec.2026-12-01.the-create-section-comes-back.md) | dec.2026-12-01.the-create-section-comes-back | decision | agreed | 0 | 0 | 0 |
+| [Once a conversation starts, the box holds only the words and Send, and the line under it has no Add context](decisions/dec.2026-12-01.the-docked-line-drops-add-context.md) | dec.2026-12-01.the-docked-line-drops-add-context | decision | agreed | 0 | 0 | 0 |
+| [The model choice is kept per person in that browser, falls back to Auto without a word, and the button hides when there is nothing to pick](decisions/dec.2026-12-01.the-model-choice-is-kept-in-the-browser-and-falls-back-to-auto.md) | dec.2026-12-01.the-model-choice-is-kept-in-the-browser-and-falls-back-to-auto | decision | agreed | 0 | 0 | 0 |
+| [The empty New Chat box is 113 pixels tall with a two-line text floor, as the chat input prototype draws it](decisions/dec.2026-12-01.the-new-chat-box-opens-two-lines-tall.md) | dec.2026-12-01.the-new-chat-box-opens-two-lines-tall | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

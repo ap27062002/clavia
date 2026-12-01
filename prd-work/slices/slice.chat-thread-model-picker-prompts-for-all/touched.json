@@ -1,0 +1,725 @@
+{
+ "slice": "slice.chat-thread-model-picker-prompts-for-all",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-12-01T07:23:33Z",
+ "seeds": [
+  "chat-thread.pick-a-model",
+  "chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library",
+  "chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers",
+  "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+  "chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of a seed",
+    "thing of chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library",
+    "thing of chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers",
+    "thing of chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+    "thing of chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall"
+   ]
+  },
+  {
+   "id": "chat-thread.attach-context",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/attach-context.md",
+   "why": [
+    "action of chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+    "action of chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall"
+   ]
+  },
+  {
+   "id": "chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/attach-context.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/attach-context.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.attach-context.x.the-bar-docks-once-a-conversation-starts",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/attach-context.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves",
+    "named by chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall"
+   ]
+  },
+  {
+   "id": "chat-thread.c.runs-a-flow",
+   "kind": "condition",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.c.there-is-something-to-send",
+   "kind": "condition",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.history.none",
+   "kind": "history",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "history rule of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.keep.until-the-page-reloads",
+   "kind": "keep",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "keep rule of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.l.draft",
+   "kind": "link",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.l.playbook",
+   "kind": "link",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.k.copy",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.k.deleted-link",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.k.empty-input",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.k.outside",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.k.server-check",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.k.time",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.k.who-may",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.r.auto-sends-no-model-and-a-pick-goes-with-every-message",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.r.no-models-hides-the-button",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.r.the-choice-is-kept-per-person-in-that-browser",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.r.the-menu-lists-auto-then-the-enabled-models",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.r.the-model-button-sits-under-the-box-for-everyone",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.t.auto",
+   "kind": "screen-text",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model.t.model-name",
+   "kind": "screen-text",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.pick-a-model~chat-turn.s.running",
+   "kind": "partway",
+   "page": "part-1-chat/chat-thread/pick-a-model.md",
+   "why": [
+    "row of chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "chat-thread.reach.running-turn",
+   "kind": "reach",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "row of chat-thread",
+    "people part way through reach chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.remove",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/remove.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.remove~chat-turn.l.artifact-thread",
+   "kind": "ripple",
+   "page": "part-1-chat/chat-thread/remove.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.remove~legal-review-chat.l.chat-thread",
+   "kind": "ripple",
+   "page": "part-1-chat/chat-thread/remove.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.remove~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-1-chat/chat-thread/remove.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.template-thread",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/template-thread.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.template-thread~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-1-chat/chat-thread/template-thread.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "chat-thread.use-the-prompt-library",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/use-the-prompt-library.md",
+   "why": [
+    "action of chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library",
+    "action of chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers"
+   ]
+  },
+  {
+   "id": "chat-thread.use-the-prompt-library.k.server-check",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/use-the-prompt-library.md",
+   "why": [
+    "names chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library"
+   ]
+  },
+  {
+   "id": "chat-thread.use-the-prompt-library.k.who-may",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/use-the-prompt-library.md",
+   "why": [
+    "names chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library"
+   ]
+  },
+  {
+   "id": "chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/use-the-prompt-library.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/use-the-prompt-library.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.use-the-prompt-library.x.a-juniors-copy-becomes-the-firms-prompt",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/use-the-prompt-library.md",
+   "why": [
+    "named by chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers"
+   ]
+  },
+  {
+   "id": "chat-thread.use-the-prompt-library.x.a-requester-saves-and-uses-a-prompt",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/use-the-prompt-library.md",
+   "why": [
+    "named by chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library"
+   ]
+  },
+  {
+   "id": "chat-turn.l.artifact-thread",
+   "kind": "link",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "points at chat-thread"
+   ]
+  },
+  {
+   "id": "chat-turn.s.running",
+   "kind": "state",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "part-way state that reaches chat-thread"
+   ]
+  },
+  {
+   "id": "dec.2026-12-01.a-model-choice-comes-back-under-the-box",
+   "kind": "decision",
+   "page": "decisions/dec.2026-12-01.a-model-choice-comes-back-under-the-box.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves"
+   ]
+  },
+  {
+   "id": "dec.2026-12-01.prompts-are-for-every-signed-in-person",
+   "kind": "decision",
+   "page": "decisions/dec.2026-12-01.prompts-are-for-every-signed-in-person.md",
+   "why": [
+    "named by chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library",
+    "named by chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers"
+   ]
+  },
+  {
+   "id": "dec.2026-12-01.the-new-chat-box-opens-two-lines-tall",
+   "kind": "decision",
+   "page": "decisions/dec.2026-12-01.the-new-chat-box-opens-two-lines-tall.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall"
+   ]
+  },
+  {
+   "id": "legal-review-chat.l.chat-thread",
+   "kind": "link",
+   "page": "part-10-review-tables/legal-review-chat/00-about.md",
+   "why": [
+    "points at chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.clone",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/clone.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.clone~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/clone.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.delete",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/delete.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.delete~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/delete.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.extract-build-and-reply",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/extract-build-and-reply.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.extract-build-and-reply~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/extract-build-and-reply.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.l.conversation",
+   "kind": "link",
+   "page": "part-3-templates/legal-template/00-about.md",
+   "why": [
+    "points at chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.start-describing",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/start-describing.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.start-describing~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/start-describing.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.upload-build-and-reply",
+   "kind": "action",
+   "page": "part-3-templates/legal-template/upload-build-and-reply.md",
+   "why": [
+    "changes a link to chat-thread"
+   ]
+  },
+  {
+   "id": "legal-template.upload-build-and-reply~legal-template.l.conversation",
+   "kind": "ripple",
+   "page": "part-3-templates/legal-template/upload-build-and-reply.md",
+   "why": [
+    "ripple on a link to chat-thread"
+   ]
+  },
+  {
+   "id": "q.chat-composer-a-shared-name-clashes-with-the-house-prompt",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers"
+   ]
+  },
+  {
+   "id": "q.chat-composer-bar-labels",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves"
+   ]
+  },
+  {
+   "id": "q.chat-composer-dictate-and-model-picker",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves"
+   ]
+  },
+  {
+   "id": "q.chat-composer-home-box-two-lines-tall",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall"
+   ]
+  },
+  {
+   "id": "q.chat-composer-model-picker-comes-back",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves"
+   ]
+  },
+  {
+   "id": "q.chat-composer-prompts-for-every-signed-in-person",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library",
+    "named by chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers"
+   ]
+  },
+  {
+   "id": "q.chat-composer-replaces-the-model-picker-and-apps",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves"
+   ]
+  },
+  {
+   "id": "q.chat-composer-save-as-prompt-button",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves"
+   ]
+  },
+  {
+   "id": "q.chat-composer-who-may-replace-a-house-prompt-for-everyone",
+   "kind": "question",
+   "page": "part-1-chat/feature-chat-composer.md",
+   "why": [
+    "named by chat-thread.use-the-prompt-library.r.a-shared-copy-replaces-the-house-prompt-for-its-readers"
+   ]
+  },
+  {
+   "id": "screen.composer.box",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "named by chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall"
+   ]
+  },
+  {
+   "id": "screen.composer.model-choice",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "screen.composer.model-chooser",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls chat-thread.pick-a-model"
+   ]
+  },
+  {
+   "id": "screen.composer.prompts",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "named by chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library"
+   ]
+  },
+  {
+   "id": "screen.composer.save-as-prompt",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "named by chat-thread.use-the-prompt-library.r.every-signed-in-person-has-the-library"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_template_12.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_64.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 64,
+   "highest": 64
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_60.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 60,
+   "highest": 60
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_55.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 55,
+   "highest": 55
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add09274c0e205463f33859_18.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_29.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 29,
+   "highest": 29
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6af4cc5ab9a14c13dd505758_3.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b041a7c9d836a3dd1c9253e_36.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 36,
+   "highest": 36
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b04817441f6a14c91d040e4_0.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6b05641b3765934f18495f5c_23.json",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": 23,
+   "highest": 23
+  },
+  {
+   "file": "fe:clavia/intake/requestFormTemplates.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeActions.ts",
+   "why": [
+    "names table legal_template"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": []
+}

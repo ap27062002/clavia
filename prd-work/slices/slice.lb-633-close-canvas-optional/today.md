@@ -16,7 +16,7 @@ skill_version: git:53349cbd files:437bcb17
 
 QA's publish of main failed on 13 Nov: `tsc -b` stopped at ImportAgentPlaybook.tsx(73,11), TS2339, "Property 'closeCanvas'
 does not exist on type 'CopilotActions'". closeCanvas is added to useCopilotActions by our SDK patch
-(app/patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch, through bun's patchedDependencies); the platform's publish installs
+(app/patches/sdk/@unifyapps%2Fapp-builder-sdk@0.10.3.patch (moved there from app/patches/ on 2026-12-01), through bun's patchedDependencies); the platform's publish installs
 the SDK without it. This branch reads closeCanvas as optional. With it, nothing changes. Without it, the copilot's canvas is
 neither hidden nor closed, and New Chat moves onto the playbook's chat (the #561 behaviour) rather than dock beside a canvas it
 cannot close.

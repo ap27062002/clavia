@@ -45,6 +45,7 @@ Thing page: [part-1-chat/chat-thread/00-about.md](../part-1-chat/chat-thread/00-
 - [Edit a document: open it as uploaded, and turn an instruction into proposals](chat-thread-edit-a-document.md) (`chat-thread.edit-a-document`)
 - [Gather the asks that mention me, wherever they came from](chat-thread-gather-my-actionables.md) (`chat-thread.gather-my-actionables`)
 - [Improve a half-written ask into the five-part shape](chat-thread-improve-an-ask.md) (`chat-thread.improve-an-ask`)
+- [Pick the model a message goes with, from the model button under the box](chat-thread-pick-a-model.md) (`chat-thread.pick-a-model`)
 - [Open the conversation a playbook is changed in](chat-thread-playbook-thread.md) (`chat-thread.playbook-thread`)
 - [Pull the issues out of a document into a table](chat-thread-pull-an-issues-list.md) (`chat-thread.pull-an-issues-list`)
 - [Redline a contract against a playbook, and flag what is off-position](chat-thread-redline-against-a-playbook.md) (`chat-thread.redline-against-a-playbook`)

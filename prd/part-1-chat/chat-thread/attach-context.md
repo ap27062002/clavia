@@ -6,7 +6,7 @@ verb: domain
 title: Attach files and sources to an ask from the Add menu
 feature: feat.chat-composer.scope.one-chip
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.composer.add]
+started_from: [screen.composer.add, screen.composer.drive-recent-file, screen.composer.create-document, screen.composer.create-presentation, screen.composer.create-sheet, screen.composer.create-app]
 started_by: []
 touches: []
 writes_fields: []
@@ -31,7 +31,7 @@ It came out of chat-thread.compose-an-ask when that page was split on 2026-11-29
 ## 2. Rules
 
 #### chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves · The bar is Add, Tag, Improve Prompt, a gap, Dictate and Send, and nothing moves as the person types
-**Where** the composer is drawn, **the system shall** put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, **shall** keep Send at the far right, and **shall not** move any control while the person types or while the box grows. Hovering a control tints its background, and the tint **shall** stay while that control's menu is open. **When** a conversation has started, **the system shall** dock the bar: Add, Improve Prompt and the prompt library move to a line underneath, and the box keeps the text, the mic and Send. **Where** the box is the one Clavia's agent answers in, **the system shall** draw the first-turn bar as Add files (+), Add context, Improve Prompt, Save as prompt (only while chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words lets it), the gap and Send, **and shall not** draw Dictate or the Auto model picker on any bar. **When** a conversation has started in that box, **the system shall** dock it with Add files (+), Add context, Improve Prompt and Prompts on the line underneath, in that order, and no Save as prompt there, **and shall** keep the text and Send in the box, with no mic.
+**Where** the composer is drawn, **the system shall** put its controls in one order — Add, Tag, Improve Prompt, a flexible gap, Dictate, Send — with no labels and a tooltip on each, **shall** keep Send at the far right, and **shall not** move any control while the person types or while the box grows. Hovering a control tints its background, and the tint **shall** stay while that control's menu is open. **When** a conversation has started, **the system shall** dock the bar: Add, Improve Prompt and the prompt library move to a line underneath, and the box keeps the text, the mic and Send. **Where** the box is the one Clavia's agent answers in, **the system shall** draw the first-turn bar as Add files (+), Add context, Improve Prompt, Save as prompt (only while chat-thread.use-the-prompt-library.r.save-as-prompt-shows-once-the-box-holds-enough-words lets it), the gap and Send, **and shall not** draw Dictate on any bar. **When** a conversation has started in that box, **the system shall** dock it with Add files (+), Improve Prompt and Prompts on the line underneath, in that order, and no Add context and no Save as prompt there, **and shall** keep only the words in the box, with Send at its bottom-right and no mic; typing @ in the docked box still opens the @ menu. **Under** that box, first-turn and docked alike, **the system shall** draw Prompts ⌄ at the left and the model button at the right (chat-thread.pick-a-model.r.the-model-button-sits-under-the-box-for-everyone).
 
 ```rule
 id: chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves
@@ -40,8 +40,8 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-28.the-new-composer-replaces-the-old-one
-questions: [q.chat-composer-replaces-the-model-picker-and-apps, q.chat-composer-bar-labels, q.chat-composer-save-as-prompt-button, q.chat-composer-dictate-and-model-picker]
+decision: dec.2026-12-01.a-model-choice-comes-back-under-the-box
+questions: [q.chat-composer-replaces-the-model-picker-and-apps, q.chat-composer-bar-labels, q.chat-composer-save-as-prompt-button, q.chat-composer-dictate-and-model-picker, q.chat-composer-model-picker-comes-back, q.chat-composer-docked-box-holds-only-the-words-and-send]
 examples: [chat-thread.attach-context.x.the-bar-docks-once-a-conversation-starts]
 proofs: []
 sources:
@@ -50,10 +50,36 @@ sources:
   - pm:answers.md "the + reads Add files and the @ control reads Add context"
   - pm:answers.md "12 ok , also add in prd"
   - pm:answers.md "off for now"
+  - pm:answers.md "picker under the box like the prototype (Auto + tenant's enabled models)"
   - proto:chat-input-v1/chat-input.html ".chdock #svp{display:none!important}"
+  - proto:chat-input-v1/chat-input.html "mdl2n"
+  - pm:answers.md "no Add context button there, while typing @ still tags"
+  - proto:chat-input-v1/chat-input.html ".chdock #plus,.chdock #atb,.chdock #pen,.chdock #mdl{display:none!important}"
 ```
 
-**Changed on 2026-11-30 (Atlas LB-1562).** Apoorva Ankit let the bar carry the chat input prototype's labels and a Save as prompt control (q.chat-composer-bar-labels), and Harshal Kotti, for the PM team, put Save as prompt after Improve Prompt (q.chat-composer-save-as-prompt-button) and kept Dictate and the Auto model picker off (q.chat-composer-dictate-and-model-picker). **Settled on 2026-11-28: this bar is the bar.** The PM replaced the old box with it and took the model picker and the Apps menu out (dec.2026-11-28.the-new-composer-replaces-the-old-one), so these six controls are all of it. chat-thread.ask.r.the-model-choice-never-reaches-the-turn and chat-thread.ask.r.the-apps-menu-connects-nothing are removed with them, and q.chat-model-picker-does-nothing is answered by the same ruling. **The order is the whole rule.** A bar whose controls shift as the box grows is a bar whose Send gets mis-pressed, which on this surface sends a half-written question. The model picker and the Apps menu the book already describes beside this box are named nowhere in the PRD, and whether this bar replaces them is q.chat-composer-replaces-the-model-picker-and-apps — a one-way door, because taking the picker out closes q.chat-model-picker-does-nothing with it.
+**Also on 2026-12-01** Harshal Kotti took Add context off the docked line, as the prototype draws it: once a conversation starts the box holds only the words and Send, and the line under it holds Add files, Improve Prompt, Prompts and the model button; the @ typed in the words still tags (dec.2026-12-01.the-docked-line-drops-add-context). **On 2026-12-01 (Atlas LB-1562)** Harshal Kotti, for the PM team, brought a model choice back as a new control under the box (dec.2026-12-01.a-model-choice-comes-back-under-the-box), which ends the model half of q.chat-composer-dictate-and-model-picker; Dictate stays off. Its rules are on chat-thread.pick-a-model. **Changed on 2026-11-30 (Atlas LB-1562).** Apoorva Ankit let the bar carry the chat input prototype's labels and a Save as prompt control (q.chat-composer-bar-labels), and Harshal Kotti, for the PM team, put Save as prompt after Improve Prompt (q.chat-composer-save-as-prompt-button) and kept Dictate and the Auto model picker off (q.chat-composer-dictate-and-model-picker). **Settled on 2026-11-28: this bar is the bar.** The PM replaced the old box with it and took the model picker and the Apps menu out (dec.2026-11-28.the-new-composer-replaces-the-old-one), so these six controls are all of it. chat-thread.ask.r.the-model-choice-never-reaches-the-turn and chat-thread.ask.r.the-apps-menu-connects-nothing are removed with them, and q.chat-model-picker-does-nothing is answered by the same ruling. **The order is the whole rule.** A bar whose controls shift as the box grows is a bar whose Send gets mis-pressed, which on this surface sends a half-written question. The model picker and the Apps menu the book already describes beside this box are named nowhere in the PRD, and whether this bar replaces them is q.chat-composer-replaces-the-model-picker-and-apps — a one-way door, because taking the picker out closes q.chat-model-picker-does-nothing with it.
+
+#### chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall · The empty New Chat box is 113 pixels tall, with a two-line floor for the text, and grows to the same cap
+**Where** the box is New Chat's greeting box, **the system shall** draw it empty at 113 pixels tall, with the text area never shorter than two lines of text, 52 pixels in all, and the buttons row under it, **and shall** grow it with each line past two up to the 168 pixel cap, then scroll inside it. **The system shall not** change the box docked under a conversation: it starts at one line and grows to the same cap.
+
+```rule
+id: chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall
+ears: complex
+uses: [screen.composer.box]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-01.the-new-chat-box-opens-two-lines-tall
+questions: [q.chat-composer-home-box-two-lines-tall]
+examples: [chat-thread.attach-context.x.the-bar-docks-once-a-conversation-starts]
+proofs: []
+sources:
+  - pm:answers.md "I think it is 113 pixel in prototype while it is just 91 in our case so please make it same as the prototype"
+  - pm:answers.md "the empty home box is 113px tall with a two-line (52px) floor, grows with text to the same max, and the docked conversation box is unchanged"
+  - pm:answers.md "let it be kept similar to as PM."
+```
+
+**It replaces one line with two** (dec.2026-12-01.the-new-chat-box-opens-two-lines-tall, which replaces the one-line decision of Atlas LB-1409). The numbers are the prototype's, measured at 1280 by 800; the cap is the PM's 168 pixels.
 
 #### chat-thread.attach-context.r.every-attachment-is-the-same-chip · A file or source becomes the same chip whatever it came from, and Backspace at the start takes the last one off
 **When** a person attaches anything from the Add menu — a file or folder from their disk, a document from the Repository, or a file from SharePoint, Google Drive, OneDrive or Dropbox — **the system shall** put it in the chip row above the box as the same chip, with nothing on it naming which origin it came from; a tagged playbook, template, review table or artifact is not a chip there but a pill in the words (chat-thread.tag-in-an-ask.r.a-tagged-item-is-a-pill-in-the-words), **and shall** show a toast with the count when several arrive at once. **When** the person presses Backspace with the cursor at the very start of the box and no text selected, an empty box included, **the system shall** take off the one chip added last above the box, whatever its kind, and leave the words as they are (dec.2026-11-29.backspace-takes-off-the-chip-added-last).
@@ -122,21 +148,68 @@ sources:
 
 **Written as cross-cutting, so a page that breaks one of these is wrong rather than different.** The reduced-motion line matters more here than it looks: the feature uses motion to say that something worked — the crossfade after a rewrite, the gold flash after Write with AI — so switching motion off must leave the result visible, not silent.
 
+#### chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse · A connected drive's row opens Recent in that drive and Browse; a drive not connected keeps Connect
+**Where** the box is the one Clavia's agent answers in and a drive is connected — the person's own Google Drive, OneDrive or Dropbox, or the organization's one SharePoint connection — **the system shall** draw that drive's row in the Add menu with a › at its right, **and shall** open a submenu beside the row when the person hovers it or presses the Right arrow on it. The submenu **shall** be headed RECENT IN and the drive's name, list the 3 files of that account changed most recently, each with its file mark and name, then a divider and Browse and the drive's name. **When** the person chooses a recent file, **the system shall** add it to the chat the same way a pick in that drive's picker adds it. **When** the person chooses Browse, **the system shall** open that drive's picker. **When** the account has no recent file, **the system shall** show only Browse; **when** the recent files cannot be read, **the system shall** show a one-line reason in place of the file rows and keep Browse. **Where** the drive is SharePoint, whose files Clavia reads only through Microsoft's own picker, **the system shall** show Browse only in its submenu, with no recent rows, until a recent read for SharePoint is decided. **Where** the drive is not connected, **the system shall** keep its row as Connect and the drive's name, with no submenu.
+
+```rule
+id: chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse
+ears: complex
+uses: [screen.composer.drive-row, screen.composer.drive-recent-file, screen.composer.drive-browse]
+cases: [empty-input, read-cap]
+states: []
+status: decided
+decision: dec.2026-12-01.a-connected-drive-offers-recent-files-and-browse
+questions: [q.chat-composer-a-connected-drive-opens-recent-and-browse]
+examples: [chat-thread.attach-context.x.grace-takes-a-recent-drive-file-in-two-moves]
+proofs: []
+sources:
+  - pm:answers.md "build the submenu: Recent in <drive>"
+  - proto:chat-input-v1/chat-input.html "Recent in ${nm}"
+  - proto:chat-input-v1/chat-input.html "Browse ${nm}"
+  - fe:clavia/chat/Composer.tsx "reads files only through Microsoft's picker, so it has no recent list to show"
+```
+
+**Two moves, not a picker, for the file just worked on.** The prototype lists the newest files of a drive beside its row, so the paper someone saved a minute ago is one hover away. The picker behind Browse is unchanged, and how it reads each account stays out of scope (feat.chat-composer.scope.cloud-pickers-in-detail). SharePoint is the exception for now: Clavia reads a SharePoint file only once the person picks it in Microsoft's picker, so it has no list of recent files to show without a new read of the person's SharePoint, which is a privacy door for a person; it is asked in prd-work/findings/part-1-chat.md.
+
+#### chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section · The Add menu ends with Create: Document, Presentation, Sheet and App, each adding its own chip
+**Where** the box is the one Clavia's agent answers in, **the system shall** end the Add menu with a Create heading and four rows, Document, Presentation, Sheet and App, each with its kind's mark. **When** the person chooses one, **the system shall** close the menu, add a chip named New document, New presentation, New sheet or New app to the chip row above the box, with that kind's mark, **and shall** put the cursor back in the box. **The system shall not** make or reserve anything when the row is chosen; the chip goes with the message as the other chips do, and Backspace at the start of the box takes it off like any chip.
+
+```rule
+id: chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section
+ears: complex
+uses: [screen.composer.create-document, screen.composer.create-presentation, screen.composer.create-sheet, screen.composer.create-app]
+cases: []
+states: []
+status: decided
+decision: dec.2026-12-01.the-create-section-comes-back
+questions: [q.chat-composer-the-create-section-comes-in]
+examples: [chat-thread.attach-context.x.grace-adds-a-new-document-chip]
+proofs: []
+sources:
+  - pm:answers.md "need to add those 'Create' section (Document, Presentation, Sheet, App) too"
+  - pm:request-2026-11-28-chat-composer-and-prompts.md "then a Create section with Document, Presentation, Sheet and App."
+  - proto:chat-input-v1/chat-input.html "CMPX.add('doc','New '+k.slice(4).toLowerCase()"
+```
+
+**The chip, not what comes of it.** Harshal Kotti brought the section in as the prototype draws it, and the prototype only adds the chip. What Clavia makes once a message with a Create chip is sent (a document, a deck, a sheet or an app, and where it lands) is not decided; it is asked in prd-work/findings/part-1-chat.md. The Projects ask box keeps its own Create list (chat-thread.ask.r.a-create-pill-only-changes-the-words).
+
 ## 3. Examples
 
 ```example
 id: chat-thread.attach-context.x.the-bar-docks-once-a-conversation-starts
-rules: [chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves]
+rules: [chat-thread.attach-context.r.the-bar-keeps-its-order-and-send-never-moves, chat-thread.attach-context.r.the-new-chat-box-opens-two-lines-tall]
 case: none
 states: []
 given:
   - Grace is on the home screen with an empty box
 when: she types a long question that wraps to three lines, then sends it and looks at the box again
 then:
-  - the bar reads Add files, Add context and Improve Prompt, with no Dictate and no model picker, and Save as prompt appears after Improve Prompt once her words reach 20 characters
+  - before she types, the empty box is 113 pixels tall with room for two lines of text, and it grows by one line when her question wraps to a third
+  - the bar reads Add files, Add context and Improve Prompt, with no Dictate, and Save as prompt appears after Improve Prompt once her words reach 20 characters; under the box Prompts sits at the left and the model button, reading Auto, at the right
   - while she types, Add files, Add context, Improve Prompt and Save as prompt stay where they were and Send stays at the far right
   - hovering Improve Prompt tints it, and the tint stays while its menu is open
-  - after the send, the box keeps the text area and Send, with no mic, and Add files, Add context, Improve Prompt and Prompts have moved, in that order, to a line underneath, with no Save as prompt there
+  - after the send, the box keeps only the text area and Send at its bottom-right, with no mic, and Add files, Improve Prompt and Prompts have moved, in that order, to a line underneath, with no Add context and no Save as prompt there and the model button still at the right of that line; typing @ in the docked box still opens the @ menu
+  - the docked box starts one line tall again, not two
 proof: none
 ```
 
@@ -186,6 +259,38 @@ then:
 proof: none
 ```
 
+```example
+id: chat-thread.attach-context.x.grace-takes-a-recent-drive-file-in-two-moves
+rules: [chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse]
+case: none
+states: []
+given:
+  - Grace has Google Drive connected and has changed four files there today, the newest last; Dropbox is not connected
+when: she opens the Add menu, hovers Google Drive, chooses the newest file, then opens the Add menu again and looks at Dropbox
+then:
+  - the Google Drive row carries a › and its submenu reads RECENT IN GOOGLE DRIVE, then the three files she changed last, newest first, each with its mark, then a divider and Browse Google Drive
+  - the fourth file is not listed
+  - choosing the newest file closes the menu and puts it in the chip row as one chip, as a pick in the Google Drive picker would
+  - the Dropbox row reads Connect Dropbox and opens no submenu
+proof: none
+```
+
+```example
+id: chat-thread.attach-context.x.grace-adds-a-new-document-chip
+rules: [chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section]
+case: none
+states: []
+given:
+  - Grace is in New Chat with an empty box
+when: she opens the Add menu and chooses Document under Create, then presses Backspace with the cursor at the start of the box
+then:
+  - the menu ends with Create, then Document, Presentation, Sheet and App, each with its mark
+  - choosing Document closes the menu, puts a New document chip above the box with the document mark, and leaves the cursor in the box
+  - no document exists anywhere yet
+  - the Backspace takes the New document chip off
+proof: none
+```
+
 ## 4. Ripple
 None: this action holds no link and writes no record, so nothing can ripple. A ripple can only
 exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-stored-as.
@@ -198,10 +303,10 @@ exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-sto
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| chat-thread.attach-context.k.outside | outside | n/a: no cloud picker really reads an account; each is styled as its service and shows a written-out list, and feat.chat-composer.scope.cloud-pickers-in-detail puts the real reads out of scope |
+| chat-thread.attach-context.k.outside | outside | n/a: nothing goes out to anyone; a connected drive's recent list reads only the person's own account through the connection they made, and the pickers' own reads stay out of scope (feat.chat-composer.scope.cloud-pickers-in-detail) |
 | chat-thread.attach-context.k.outside-value | outside-value | n/a: nothing leaves the box; an attachment is a chip in the person's own message until they send it |
 | chat-thread.attach-context.k.deleted-link | deleted-link | n/a: a chip holds no id this action reads again, so a document deleted after it was attached is the send's problem, not the composer's |
-| chat-thread.attach-context.k.read-cap | read-cap | n/a: every list a picker shows is written out and short; a real cap arrives with q.chat-composer-load-in-numbers |
+| chat-thread.attach-context.k.read-cap | read-cap | chat-thread.attach-context.r.a-connected-drive-offers-its-recent-files-and-browse |
 | chat-thread.attach-context.k.wrong-file | wrong-file | n/a: the upload accepts any file type with no filter, which the PRD names as its own gap; dec.2026-11-28.an-upload-takes-any-type-under-a-size-ceiling answered q.chat-composer-which-file-types-upload-accepts: any type, with only a size ceiling, and no figure for the ceiling yet |
 | chat-thread.attach-context.k.same-time | same-time | n/a: nothing is stored, so two people cannot write over each other; the chips sit in one person's own box |
 | chat-thread.attach-context.k.copy | copy | n/a: attaching makes no record, so there is nothing to copy |
@@ -213,4 +318,4 @@ exist once there is a store, which is q.chat-composer-what-a-saved-prompt-is-sto
 None: the words on its controls are the screens page's rows.
 
 ## 8. Open questions
-The questions this page waits on are on [feature-chat-composer.md](../feature-chat-composer.md): which file types an upload takes, whether this bar replaces the model picker and the Apps menu, and the load numbers a real picker would need.
+The questions this page waits on are on [feature-chat-composer.md](../feature-chat-composer.md): which file types an upload takes, whether this bar replaces the model picker and the Apps menu (it does; a new model button came back under the box on 2026-12-01, chat-thread.pick-a-model), and the load numbers a real picker would need.

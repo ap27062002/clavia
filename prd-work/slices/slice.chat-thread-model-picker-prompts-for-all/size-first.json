@@ -1,0 +1,18 @@
+{
+ "build items": 9,
+ "data moves": 0,
+ "layers": 2,
+ "rows to cover": 21,
+ "rows that need no build": 3,
+ "rows to build": 18,
+ "proofs": 36,
+ "feature": "feat.chat-composer",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-1-chat",
+ "rows per task at most": 3,
+ "range": [
+  45,
+  81
+ ]
+}
