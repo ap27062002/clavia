@@ -7,14 +7,16 @@ GOAL: Write the pull request title and body for the case store change. Read-only
 READ: FACTS (this run's values).
 
 DO:
-1. Title: "lb-qa: cases for <scope> (<n> cases)", scope from Scope in FACTS, n the total of Generated in FACTS.
+1. Title: "lb-qa: cases for <scope> (<n> cases)". scope = Scope from FACTS. n = total of Generated from FACTS.
 2. Body, in this order:
-   - "## What changed": the case store (prd-work/qa/cases/), inventory.json, callmap.json, state.json, INDEX.md, coverage.md. No app code, no book page.
-   - "## Cases": a table, one row per feature: feature | ui | flow | access | api | total | review (cut, sharpened, re-oracled, filled).
+   - "## What changed": the case store (prd-work/qa/cases/), inventory.json, callmap.json, state.json, INDEX.md, coverage.md.
+     No app code, no book page.
+   - "## Cases": table, one row per feature: feature | ui | flow | access | api | total | review (cut, sharpened, re-oracled, filled).
    - "## Book holes": Holes from FACTS, one line each, as given. None: "none".
-   - "## Not done": the features not written and why. None: "none".
+   - "## Not done": features not written and why. None: "none".
    - "## Stale": the stale count from Stamp in FACTS.
-   - "## Book ids": none. "## Slice path": "None: the QA case store only, no app/ or backend/ change."
+   - "## Book ids": none.
+   - "## Slice path": "None: the QA case store only, no app/ or backend/ change."
 3. Last line, exactly: 🤖 Generated with AI Factory legal-brain-generate-test-loop
 
 ANSWER (this shape, your values):

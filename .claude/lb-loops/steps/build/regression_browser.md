@@ -6,11 +6,16 @@ First read .claude/lb-loops/references/sandbox.md and obey it. Never push or ope
 GOAL: Check that each regression area still works as before. Do not change app code.
 READ: .claude/lb-loops/references/legal-brain.md part "What counts as expected"; the areas above; for each, the prd/ page of the action it serves; .claude/lb-loops/qa-users.json.
 DO:
-1. Sandbox rules 7 and 8. Any check needs the browser: sign in NOW, before any other command (sandbox rule 12a; pw-login starts the dev server and gets Chromium itself).
-2. Pick the user by the qa-users.json "pick" rule; none fits: <qaUser from FACTS>.
-3. For each area: pw-check (sandbox rule 12b) name regression/area-<n>, steps in .loop/steps/area-<n>.mjs.
-4. Shows the area's expected (its source's words) = pass. Shows nothing on a failure, raw error words, or differs from mainShows with no row for the new way: broken, and add it to bookGaps.
-5. Sandbox rule 15: delete what you made on QA.
+1. Sandbox rules 7 and 8.
+2. Any check needs the browser: sign in NOW, before any other command (sandbox rule 12a).
+   pw-login starts the dev server and gets Chromium itself.
+3. Pick the user by the qa-users.json "pick" rule. None fits: <qaUser from FACTS>.
+4. For each area: one pw-check (sandbox rule 12b). Name regression/area-<n>. Steps in .loop/steps/area-<n>.mjs.
+5. Judge each area:
+   - It shows the area's expected (its source's words): pass.
+   - It shows nothing on a failure, shows raw error words, or differs from mainShows with no row for the new way:
+     broken. Add it to bookGaps.
+6. Sandbox rule 15: delete what you made on QA.
 ANSWER (this shape, your values):
 {"pass":true,"user":"lb-qa-legal-admin","areas":[{"screen":"/requests","pass":true,"screenshot":".loop/proof/regression/area-1.png"}],"broken":[],"notRun":[],"deleted":[],"bookGaps":[]}
 STOP: Areas from FACTS is empty ([]): sign in to nothing, answer {"pass":true,"user":"","areas":[],"broken":[],"notRun":["no areas outside the ticket"],"deleted":[],"bookGaps":[]}.

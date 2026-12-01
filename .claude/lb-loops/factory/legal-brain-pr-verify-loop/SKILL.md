@@ -5,20 +5,20 @@ description: AI Factory loop, started by hand with an LB ticket that already has
 
 # legal-brain-pr-verify-loop
 
-Runs on AI Factory (id `e_6b0bef4609ddfd3dc55f0372`), started by hand. Its definition is `loop.json` next to this
-file; its own step words are in `.claude/lb-loops/steps/pr-verify/`. It follows `.claude/commands/lb-pr-verify-loop.md`.
+Runs on AI Factory (id `e_6b0bef4609ddfd3dc55f0372`), started by hand.
+Its definition is `loop.json` next to this file. Its own step words are in `.claude/lb-loops/steps/pr-verify/`.
+It follows `.claude/commands/lb-pr-verify-loop.md`.
 
-One PR is verified the way one engineer reviews it locally: about 5 minutes for a book-only PR, 15 to 25 minutes for
-an app change. There is no AI judge: one review agent decides, and a script refuses a bad push.
+One PR is verified the way one engineer reviews it locally: about 5 minutes for a book-only PR, 15 to 25 for an app change.
+There is no AI judge: one review agent decides, and a script refuses a bad push.
 
 | stage | steps |
 |---|---|
 | read | `checkout` → `ticket_read` (Atlas) → `pr_search` (`gh pr list` for PRs naming the key) → `pr_find` (input `pr`, else the PR on the ticket, else an open PR from the search; none: "PR couldn't be found" goes at the end of the description) → `pr_info` (`gh pr view`: state, head, base, title, files, checks) |
-| rebuild | `rebuild` (script): the PR's net change as ONE commit on the latest `origin/<base>` (`git merge --squash`, not a merge of main and not a commit-by-commit rebase). Generated book files and the gap list take the base's copy and are rebuilt, append-only notes keep both sides, lockfiles take the base's. Real conflicts stay in the tree with markers. Writes `.loop/pr-original.diff`, the kind (`book`, `ui`, `backend`, `other`), and for a `ui` PR installs the app and starts the dev server |
+| rebuild | `rebuild` (script): the PR's net change as ONE commit on the latest `origin/<base>` (`git merge --squash`; not a merge of main, not a commit-by-commit rebase). Generated book files and the gap list take the base's copy and are rebuilt. Append-only notes keep both sides. Lockfiles take the base's. Real conflicts stay in the tree with markers. Writes `.loop/pr-original.diff` and the kind (`book`, `ui`, `backend`, `other`). For a `ui` PR it installs the app and starts the dev server |
 | checks | `checks` (script, when there is no real conflict): `ci-local.sh` (book check on changed pages, gap list, JSON, markers), `tsc -b` for an app change, `vitest related --run` on the changed app files. What fails on the base too goes in `failsOnBase`, not against the PR |
 | review | `review` (one `coder` agent, one context): understand the ticket, book rows and the PR's diff; resolve real conflicts knowing the PR's intent, commit one commit, run the checks; for a `ui` PR sign in once and check the ticket's result on the changed screens; read the rebuilt diff for scope, book proofs and open PM questions. Never changes what the PR does, never pushes |
-| merge | `push_merge` (script, when review passes and dryRun is not true): refuses markers, more than one commit on the base, or a blocking book check; `git push --force-with-lease` to the PR branch, `gh pr ready`, waits for CI on the pushed sha, `gh pr merge --squash --match-head-commit` (never `--admin`). The base moved: rebuild by script onto it and try again, up to 3 times; a real conflict stops it |
+| merge | `push_merge` (script, when review passes and dryRun is not true): refuses markers, more than one commit on the base, or a blocking book check. Then `git push --force-with-lease` to the PR branch, `gh pr ready`, waits for CI on the pushed sha, `gh pr merge --squash --match-head-commit` (never `--admin`). The base moved: rebuild by script onto it and try again, up to 3 times. A real conflict stops it |
 | ticket | `pr_comment` (review failed) → `ticket_note` → `ticket_comment`, `ticket_description` (a 🤖 block added at the end, nothing removed), `ticket_status` (In QA after a merge into main, Dev Blocked when the PM must answer) → `report` |
 
-A stacked PR (its base is another open PR's branch) is rebuilt onto that branch the same way; its merge does not move
-the ticket.
+A stacked PR has another open PR's branch as its base. It is rebuilt onto that branch the same way. Its merge does not move the ticket.

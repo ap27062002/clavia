@@ -7,7 +7,9 @@ GOAL: Write the pull request title and body for the one research file. Read-only
 READ: the file at File from FACTS.
 
 DO:
-1. Title: "<LB-n>: research <what>" when Ticket key from FACTS is not empty, else "research: <what>". Plain words, under 70 characters.
+1. Title: plain words, under 70 characters.
+   - Ticket key from FACTS not empty: "<LB-n>: research <what>".
+   - Else: "research: <what>".
 2. Body, in this order:
    - "## What changed": "One research file: <path>. No book, app or backend change."
    - "## Book ids": the feature and rule ids from Our side in FACTS.

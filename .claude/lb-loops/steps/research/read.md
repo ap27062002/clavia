@@ -8,17 +8,28 @@ GOAL: Read OUR side of one feature before anyone looks at another product: the b
 READ: .claude/lb-loops/references/legal-brain.md part "The rules that never bend"; CLAUDE.md part "The book's parts are fixed".
 
 DO:
-1. feature: the feature in plain words, from Task, Ticket now (title and description) from FACTS. Ticket now empty or failed: use Task alone.
-2. slug: Feature slug given from FACTS when it is not empty. Otherwise 2 to 5 lower-case words of the feature joined by "-", e.g. "clause-library". Letters, digits and "-" only.
-3. Find the feature page: grep prd/ for the feature's words and the ticket key. Pick the ONE `feature-*.md` page whose "In and out" table names it. Its front matter gives `part` and `id`.
-   None: part = the part folder whose menu item it belongs to (CLAUDE.md list). featurePage = "". The feature is new to the book.
+1. feature: the feature in plain words, from Task and Ticket now (title and description) from FACTS.
+   Ticket now empty or failed: use Task alone.
+2. slug: Feature slug given from FACTS, when it is not empty.
+   Otherwise 2 to 5 lower-case words of the feature joined by "-", e.g. "clause-library". Letters, digits and "-" only.
+3. Find the feature page:
+   a. Grep prd/ for the feature's words and the ticket key.
+   b. Pick the ONE `feature-*.md` page whose "In and out" table names it. Its front matter gives `part` and `id`.
+   c. None: part = the part folder of its menu item (CLAUDE.md list). featurePage = "". The feature is new to the book.
 4. actionPages: every prd/ page whose front matter says `feature: <that id>`. List the file paths. At most 15.
-5. bookIds: the feature id, then the scope row ids and rule ids that touch it. At most 20. openQuestions: the q.* ids still open on those pages.
-6. pmWords: grep prd-work/pm/request-*.md and prd-work/pm/answers.md for the feature's words. Copy each hit as {"file","words"}: the file name and the exact words, under 40 words each. At most 10.
-7. earlier: list prd-work/research/. Every file about this feature (read its title and Summary): {"file","covers"}. A file with the same slug: put it first. The next steps reuse these and do not redo them.
-8. code: grep app/src for the feature's screen words and control words. List the files that build it today as {"file","does"}, one line each. At most 15. None: [] and say "not built yet" in today.
-9. today: two sentences: what Clavia does today for this feature, from the code and the book. Never from the prototype alone.
-10. researchQuestions: 3 to 8 short questions the competitor step must answer. Each about what the feature does, how it works, its screens or flow, or its limits. Skip any that earlier already answers.
+5. bookIds: the feature id, then the scope row ids and rule ids that touch it. At most 20.
+   openQuestions: the q.* ids still open on those pages.
+6. pmWords: grep prd-work/pm/request-*.md and prd-work/pm/answers.md for the feature's words.
+   Copy each hit as {"file","words"}: the file name and the exact words, under 40 words each. At most 10.
+7. earlier: list prd-work/research/. For every file about this feature, read its title and Summary: {"file","covers"}.
+   A file with the same slug goes first. The next steps reuse these, not redo them.
+8. code: grep app/src for the feature's screen words and control words.
+   List the files that build it today as {"file","does"}, one line each. At most 15.
+   None: [] and say "not built yet" in today.
+9. today: two sentences. What Clavia does today for this feature, from the code and the book. Never from the prototype alone.
+10. researchQuestions: 3 to 8 short questions the competitor step must answer.
+    Each asks what the feature does, how it works, its screens or flow, or its limits.
+    Skip any that earlier already answers.
 11. Stop rule. Ask IN ORDER, stop at the first yes:
     A. feature is empty or unclear even after step 1? -> stop true, why "the task does not say which feature".
     B. Otherwise stop false.

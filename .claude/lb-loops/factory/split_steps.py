@@ -3,6 +3,11 @@
 
     python3 .claude/lb-loops/factory/split_steps.py split   # once: write the step files, leave pointers in loop.json
     python3 .claude/lb-loops/factory/split_steps.py check   # every pointer has its file and every file its step
+    python3 .claude/lb-loops/factory/split_steps.py inline  # copy each file into the steps that hold their rules inline
+
+A step whose agent cannot open files (pr-verify's review, ticket_note, report) keeps its rules inline:
+"Its rules are below (the same as <file>)", then RULES:, the file's words, then FACTS:. Edit the file, run
+`inline`, then push the loop. `check` fails when an inline copy and its file differ.
 
 After the split, the words of a step live in its file and reach every run when the PR merges (a run clones
 main). loop.json keeps only what AI Factory itself must hold: the steps, their when, actions, and the FACTS
@@ -67,6 +72,28 @@ def split():
         p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
         print('split', loop)
 
+INLINE = re.compile(r'Its rules are below \(the same as (\.claude/lb-loops/steps/\S+\.md)\)')
+
+def inline_parts(w):
+    """(head, body, tail) of an inline step's words: body is the file's words between RULES: and FACTS:."""
+    a = w.index('RULES:\n') + len('RULES:\n')
+    b = w.find('\n\nFACTS:\n', a)
+    b = len(w) if b < 0 else b
+    return w[:a], w[a:b], w[b:]
+
+def inline():
+    for loop in LOOPS:
+        p = ROOT / f'.claude/lb-loops/factory/{loop}/loop.json'
+        d = json.loads(p.read_text()); changed = False
+        for s in d['properties']['iteration']['steps']:
+            m = INLINE.search(s.get('with') or '')
+            if s.get('type') != 'AGENT_TURN' or not m: continue
+            head, body, tail = inline_parts(s['with'])
+            new = (ROOT / m.group(1)).read_text().strip()
+            if body.strip() != new: s['with'] = head + new + tail; changed = True; print(f'{loop} {s["name"]}: copied {m.group(1)}')
+        if changed: p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
+    return 0
+
 def check():
     bad = 0; used = set()
     for loop, short in LOOPS.items():
@@ -74,6 +101,13 @@ def check():
         for s in d['properties']['iteration']['steps']:
             if s.get('type') != 'AGENT_TURN': continue
             m = re.search(r'Open (\.claude/lb-loops/steps/\S+\.md)', s.get('with') or '')
+            im = INLINE.search(s.get('with') or '')
+            if not m and im:
+                used.add(im.group(1)); f = ROOT / im.group(1)
+                if not f.exists(): print(f'{loop} {s["name"]}: {im.group(1)} missing'); bad += 1; continue
+                if inline_parts(s['with'])[1].strip() != f.read_text().strip():
+                    print(f'{loop} {s["name"]}: inline rules differ from {im.group(1)}: run split_steps.py inline'); bad += 1
+                continue
             if not m: print(f'{loop} {s["name"]}: words still in loop.json'); bad += 1; continue
             used.add(m.group(1))
             f = ROOT / m.group(1)
@@ -85,4 +119,5 @@ def check():
     print('ok' if not bad else f'{bad} problems'); return 1 if bad else 0
 
 if __name__ == '__main__':
-    sys.exit(split() if sys.argv[1:] == ['split'] else check())
+    cmd = sys.argv[1:2]
+    sys.exit(split() if cmd == ['split'] else inline() if cmd == ['inline'] else check())

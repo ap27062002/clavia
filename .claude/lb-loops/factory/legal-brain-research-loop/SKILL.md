@@ -5,8 +5,9 @@ description: AI Factory loop, started by hand with a feature (an LB ticket key o
 
 # legal-brain-research-loop
 
-Runs on AI Factory (`e_6b0be90053d2da44f061a9b2`), started by hand. Its definition is `loop.json` next to this
-file; its step words are in `.claude/lb-loops/steps/research/`. It follows `.claude/commands/lb-research-loop.md`.
+Runs on AI Factory (`e_6b0be90053d2da44f061a9b2`), started by hand.
+Its definition is `loop.json` next to this file. Its step words are in `.claude/lb-loops/steps/research/`.
+It follows `.claude/commands/lb-research-loop.md`.
 
 | stage | steps |
 |---|---|
@@ -18,5 +19,5 @@ file; its step words are in `.claude/lb-loops/steps/research/`. It follows `.cla
 | ticket | `ticket_read` (links) → `ticket_note` → `ticket_comment` (tags the PM) → `ticket_link` (all old links plus the file) |
 | end | `report`, then `remember` |
 
-With `dryRun` true (the default) it writes the file in the sandbox and reports; no PR, no ticket writes.
-A step that cannot reach the web stops the run with why; it never writes a claim from memory.
+- `dryRun` true is the default. It writes the file in the sandbox and reports. No PR, no ticket writes.
+- A step that cannot reach the web stops the run with why. It never writes a claim from memory.

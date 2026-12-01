@@ -5,29 +5,33 @@ argument-hint: <LB-n [LB-m ...] | this | --since <days>> [--dry-run]
 
 # lb-improve-loop: every miss becomes a rule, once
 
-The lb loops are only as good as their rules. This loop reads what really happened on a ticket, finds where the loop
-failed the runner, and changes the rule in its one home, so the next run does it right without anyone saying it again.
+The lb loops are only as good as their rules. This loop reads what really happened on a ticket, finds where the
+loop failed the runner, and changes the rule in its one home. The next run then does it right without anyone saying it again.
 
-Read `.claude/lb-loops/references/legal-brain.md` and the command files of `lb-build-loop`, `lb-ticket-loop`, `lb-sweep-loop` and `lb-triage-loop`
-first: you are changing them. `.claude/lb-loops/references/learned.md` is the ledger of every change so far; read
-it too, so a lesson is never added twice.
+Read first:
+- `.claude/lb-loops/references/legal-brain.md`;
+- the command files of `lb-build-loop`, `lb-ticket-loop`, `lb-sweep-loop` and `lb-triage-loop` (you are changing them);
+- `.claude/lb-loops/references/learned.md`, the ledger of every change so far, so a lesson is never added twice.
 
 ## Input
 
-- `LB-<n> ...`: the runs of these tickets.
-- `this`: the current session only (what lb-ticket-loop and lb-sweep-loop pass at their end).
-- `--since <days>`: every Legal Brain session in that window (a weekly pass).
-- `--dry-run`: write the findings and the proposed changes, change nothing.
+| input | runs on |
+|---|---|
+| `LB-<n> ...` | the runs of these tickets |
+| `this` | the current session only (what lb-ticket-loop and lb-sweep-loop pass at their end) |
+| `--since <days>` | every Legal Brain session in that window (a weekly pass) |
+| `--dry-run` | write the findings and the proposed changes; change nothing |
 
 ## Stage 1: gather the evidence
 
 ```
 python3 .claude/lb-loops/scripts/find_runs.py LB-<n> ...        # or --session <id> / --since <days>
 ```
-It prints the sessions, the ones where the ticket was the main job first, and writes one digest each under
-`~/.lb-improve/runs/<stamp>/`: the runner's messages with time (`RUNNER*` = correction words), Claude's last text before
-each, tool errors and signals, context compactions. Read MAIN digests fully; read a side one only around the ticket's
-name. Open the raw `.jsonl` (with grep or python, never whole) only to settle a detail.
+It prints the sessions (main-job ones first) and writes one digest each under `~/.lb-improve/runs/<stamp>/`:
+the runner's messages with time (`RUNNER*` = correction words), Claude's last text before each, tool errors and
+signals, context compactions.
+- Read MAIN digests fully. Read a side one only around the ticket's name.
+- Open the raw `.jsonl` only to settle a detail, with grep or python, never whole.
 
 Then read what happened after the run:
 - the ticket's history and comments (`issue_history`, `fetch_comments`): was it **reopened, QA Rejected or moved
@@ -42,19 +46,19 @@ One row per miss, with evidence:
 | # | what happened | the runner's words or the signal (quote, session id, time) | cost (minutes, turns, a reopen) | which loop and stage |
 |---|---|---|---|---|
 
-What counts as a miss:
+A miss is:
 - the runner corrected Claude, repeated an instruction, or asked "why" about something Claude did;
 - the runner had to do or say a step the loop should have done (sign in, run the server, move the ticket, ask "merged?");
-- a gate failed late (CI slice path, book check, review findings) or a step was retried;
+- a gate failed late (CI slice path, book check, review findings), or a step was retried;
 - the ticket came back (reopened, QA Rejected), or Claude said done and it was not;
-- a stage took far longer than it needed (waiting, a stuck tool, a long line for a small change);
-- Claude asked permission or a question it could have answered itself.
+- a stage took far longer than needed (waiting, a stuck tool, a long line for a small change);
+- Claude asked permission, or a question it could have answered itself.
 
-Things that went well and were new are worth one line too (they may need a rule so they keep happening).
+New things that went well get one line too: they may need a rule so they keep happening.
 
 ## Stage 3: root cause, in general words
 
-For each miss, one line: why the loop let it happen. Pick one kind:
+Per miss, one line: why the loop let it happen. Pick one kind:
 
 | kind | meaning | the fix is |
 |---|---|---|
@@ -67,7 +71,7 @@ For each miss, one line: why the loop let it happen. Pick one kind:
 | `skill-upstream` | the miss is in a product-book skill (`.claude/skills/` in the repo) | never edit the copy: propose the change for `unify-apps/product-book` (stage 4) |
 | `one-off` | will not repeat (a typo, a broken network) | no change; one line in the ledger |
 
-Group misses with one shared cause into one fix. Three misses with one cause is one rule, not three.
+Misses with one shared cause get one fix. Three misses with one cause is one rule, not three.
 
 ## Stage 4: fix the rule in its one home
 
@@ -81,43 +85,41 @@ Group misses with one shared cause into one fix. Three misses with one cause is 
 | product-book (upstream) | a draft issue for `unify-apps/product-book`, in general words, never Legal Brain words — shown to the runner, filed only on their yes |
 
 Rules for the edit:
-- **Change the existing line before adding a new one.** Add only when no line covers it. Delete a rule that the
-  evidence shows is wrong or no longer needed.
-- Short, plain words, same style as the file. A rule says what to do and, in a few words, why (the miss it stops).
-- A `rule-ignored` fix is a check, not more words.
-- Keep each loop file under about 250 lines; when it grows past that, merge rules instead of adding.
-- Never edit the repo's `.claude/skills/` or `.claude/scripts/` (CLAUDE.md).
-- The loop files are in the repo, so never edit them in the main checkout: make a `wt-lb-loops-<date>` worktree
-  from `origin/main`, change the files and the ledger there, and open one PR (title `lb-loops: <what was learned>`)
-  for a person to merge. Memory changes need no PR.
-- With `--dry-run`, write the diffs into the report and change nothing.
+1. **Change the existing line before adding a new one.** Add only when no line covers it.
+   Delete a rule the evidence shows is wrong or no longer needed.
+2. Short, plain words, in the file's style. A rule says what to do and, in a few words, why (the miss it stops).
+3. A `rule-ignored` fix is a check, not more words.
+4. Keep each loop file under about 250 lines. Past that, merge rules instead of adding.
+5. Never edit the repo's `.claude/skills/` or `.claude/scripts/` (CLAUDE.md).
+6. The loop files are in the repo, so never edit them in the main checkout. Make a `wt-lb-loops-<date>` worktree
+   from `origin/main`, change the files and the ledger there, and open one PR (title `lb-loops: <what was learned>`)
+   for a person to merge. Memory changes need no PR.
+7. `--dry-run`: write the diffs into the report and change nothing.
 
 ## Stage 5: prove the fix would have worked
 
-For each change, start a fresh `Agent` (it did not see this session) with: the miss's evidence (the digest lines),
-the old rule text and the new rule text. Ask: "Following the new text, what would the loop have done at that moment?"
-The fix stays only if the answer is the right action. If not, rewrite and ask again (at most twice), else mark the
-miss `open` in the ledger with why.
+Per change:
+1. Start a fresh `Agent` (it did not see this session) with the miss's evidence (the digest lines), the old rule text and the new.
+2. Ask: "Following the new text, what would the loop have done at that moment?"
+3. The right action: the fix stays. Not: rewrite and ask again (at most twice). Still not: mark the miss `open` in the ledger, with why.
 
-For a script change: run its own test, or run it once on the case that failed.
+A script change: run its own test, or run it once on the case that failed.
 
 ## Stage 6: ledger and report
 
-Append one row per miss to `.claude/lb-loops/references/learned.md`:
+1. Append one row per miss to `.claude/lb-loops/references/learned.md`:
+   ```
+   | date | ticket | miss (one line) | kind | change (file: what) | evidence (session id) | proved |
+   ```
+2. Report in the chat:
 
-```
-| date | ticket | miss (one line) | kind | change (file: what) | evidence (session id) | proved |
-```
+   | Miss | Cost | Root cause | Changed | Proved |
+   |---|---|---|---|---|
 
-Then report, in the chat:
-
-| Miss | Cost | Root cause | Changed | Proved |
-|---|---|---|---|---|
-
-Then: upstream drafts waiting for the runner's yes, book gaps routed, and misses left `open`.
+3. Then: upstream drafts waiting for the runner's yes, book gaps routed, and misses left `open`.
 
 ## When it runs by itself
 
-- `lb-ticket-loop` (its last step) and `lb-sweep-loop` (stage 6) end with `lb-improve-loop this` **only when the run had a miss** (a
-  correction, a failed gate, a retry, a reopen). A clean run adds nothing.
+- `lb-ticket-loop` (its last step) and `lb-sweep-loop` (stage 6) end with `lb-improve-loop this` **only when the run
+  had a miss** (a correction, a failed gate, a retry, a reopen). A clean run adds nothing.
 - Once a week, `/lb-improve-loop --since 7` catches what the per-run passes missed, mostly tickets reopened after QA.

@@ -15,7 +15,8 @@
   It moves QA → orbit UAT (solution `e_6ad809ea14919005cd488483`) by changeset; never change UAT by hand.
 - Deployed app: orbit `https://app-7d0745e1e831-orbit.tensor-uat.unifyapps.com`, QA
   `https://app-7d0745e1e831-qa.tensor-qa.unifyapps.com`. A deployed app is only as new as its last publish.
-- Prototype (screens only): `prototype/` (`node prototype/dev-server.mjs`, port 4325) and https://clavia-ten.vercel.app.
+- Prototype (looks only, the design of every screen): `prototype/` (`node prototype/dev-server.mjs`, port 4325) and
+  https://clavia-ten.vercel.app. How a screen is matched to it: `references/prototype.md` and `scripts/proto.mjs`.
 - Atlas attachments (images, videos) usually return 401. Say so; never guess what they show.
 - Voice-typing words seen in requests: "Incuba" = In QA, "Kiwi" = QA, "genset"/"chainset" = changeset, "UT" = UAT.
 
@@ -94,7 +95,8 @@ A `bookGaps` item: `{"screen","case","shows","siblingsShow","why","question","op
 4. **Browser**: the fix is seen working on the worktree's own dev server, signed in, with what was measured
    (text read, element counts, computed style), plus the edge states that apply: empty, error, reload,
    deleted linked item, narrow width for layout fixes, and the other screens that share the changed code.
-   The screen matches the prototype screen; nothing the ticket did not ask for was added or removed.
+   The screen matches the prototype screen, measured with `proto.mjs compare` (`references/prototype.md`): every
+   difference is fixed or allowed by its rule 5. Nothing the ticket did not ask for was added or removed.
 5. **Review**: the `code-review` skill at high effort on the PR; every real finding fixed, then re-verified in the browser.
 6. **Up to date**: `scripts/sync_main.sh <wt>` exits 0, pushed.
 7. **CI**: `gh pr checks <n>` all green (including "slice path") and `mergeStateStatus` is `CLEAN`.

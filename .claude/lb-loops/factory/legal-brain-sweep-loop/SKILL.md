@@ -5,8 +5,9 @@ description: AI Factory loop, started by hand when a person wants their board cl
 
 # legal-brain-sweep-loop
 
-Runs on AI Factory (loop `e_6b0b10da09ddfd3dc553363a`), started by hand with an `assignee`. Its definition is
-`loop.json` next to this file.
+Runs on AI Factory (loop `e_6b0b10da09ddfd3dc553363a`), started by hand with an `assignee`.
+Its definition is `loop.json` next to this file.
 
-It follows the decide part of `.claude/commands/lb-sweep-loop.md`. It keeps the person as assignee, moves no ticket
-and merges nothing; the child runs open the PRs. With `dryRun` true (the default) it only lists, sorts and reports.
+- It follows the decide part of `.claude/commands/lb-sweep-loop.md`.
+- It keeps the person as assignee. It moves no ticket and merges nothing. The child runs open the PRs.
+- With `dryRun` true (the default) it only lists, sorts and reports.

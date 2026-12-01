@@ -37,7 +37,9 @@ const login = { user: process.env[userVar], pass: process.env[passVar] }
 for (const k of Object.keys(process.env)) if (k.startsWith('SECRET_')) delete process.env[k]
 
 // the dev server, started here so this can be the step's first command
-{
+// (a server that already answers, as on a laptop with LB_DEV_URL, is used as it is)
+const answers = await fetch(base + '/login').then((r) => r.ok, () => false)
+if (!answers) {
   const started = Date.now()
   const beat = setInterval(() => console.log(`[pw-login] waiting for the dev server, ${Math.round((Date.now() - started) / 1000)}s`), 30000)
   const code = await new Promise((done) => {

@@ -33,7 +33,7 @@ same two files:
 3. Then one worker per lane (`--worker`, in parallel), each branched from the shared part's branch, its PR based on it
    (stacked). Sub-tickets that edit the same file, or need each other, are one lane, in order.
 4. The design link (the parent's prototype) goes to every sub-ticket. Screens are compared with it in stage 5
-   (`node .claude/lb-loops/scripts/pw-design.mjs`), for looks only, never behaviour.
+   (`proto.mjs`, see `.claude/lb-loops/references/prototype.md`), for looks only, never behaviour.
 
 **Never ask permission between stages.** Stop only for a one-way door (return it to the caller as `needs-pm`) or a
 sign-in the cookie cannot give (ask the runner once, with the address; in `--worker`/unattended runs, return
@@ -53,6 +53,10 @@ stopping on an open PM question ends the build: return `needs-pm` with the quest
 
 **3. Build.**
 - Book error in the brief: change the book first (write-prd), `build.py` + changed-pages `check.py` clean.
+- Screen changes: the prototype is the design (`.claude/lb-loops/references/prototype.md`). Find its screen
+  (`node .claude/lb-loops/scripts/proto.mjs find "<route> <title>"`), read that screen's prototype source, and build the
+  same controls, words, order, icons, sizes, colours and spacing with the app's tokens. Behaviour still comes only from
+  the book. A looks ticket with no prototype screen stops: return `needs-pm` ("no prototype screen for <route>").
 - Code, in the style around it. List every caller before touching shared code (`grep -rn`); fix at the root.
   Search before writing a new helper; write `searched: <pattern>` in the PR notes. Pure logic gets a vitest test.
   Fix the brief's brothers too when they are small; list the rest for the caller.
@@ -70,7 +74,13 @@ Self-review `git diff origin/main...HEAD`. Commit, push, open the PR as a **draf
 **5. Browser.** `preview_start {name: "<LAUNCH>"}`; sign in with dev-loop's
 `sign_in_browser.py --to http://localhost:<PORT><page>`, then open `http://localhost:8765/` once. Landing on `/login`
 means the cookie expired (ask once, or return `ready` when unattended). Check every point of gate 4 at 1440x900
-first; measure, do not eyeball; screenshot the fixed state; compare with the prototype screen when looks matter.
+first; measure, do not eyeball; screenshot the fixed state.
+Screen changes get the measured prototype compare, the same as the AI Factory loop: set `NODE_PATH` (a node_modules
+with playwright-core, e.g. `~/.claude/skills/figma-match/engine/node_modules`), `CHROME_PATH` (a headless Chromium) and
+`LB_DEV_URL=http://localhost:<PORT>`; sign in once with `pw-login.mjs lb-qa-lawyer` (the QA login as
+`SECRET_LB_QA_LAWYER_USERNAME` / `_PASSWORD` in env, never printed); then per state `proto.mjs shot`, `pw-check.mjs
+--dump --root main` and `proto.mjs compare`. Every table row is a failure unless prototype.md rule 5 allows it, and
+`.loop/proof/match/parity.md` goes in the PR body.
 Judge every result by legal-brain.md "What counts as expected": each check quotes its book row; no row, a
 failure that shows nothing, or sibling screens that now differ in the same case is a book gap. A gap is never merged:
 open the PR as a draft naming it, and return `needs-pm` with the gap's question.

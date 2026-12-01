@@ -33,6 +33,16 @@ for the Playwright download in `chrome-ensure.sh`, but no step has read a public
 step stops with why and never writes from memory. `factory.mjs` skips a loop with no `id`: create it on AI Factory
 by hand first, put its id in `loop.json`, then `pull`.
 
+**Screens match the prototype.** The build loop treats `prototype/` as the design of every screen
+(`references/prototype.md`). The build step finds the prototype screen with `scripts/proto.mjs find` (from
+`references/proto-map.json`), reads its source and builds the same look. Verify pictures both pages
+(`proto.mjs shot`, `pw-check.mjs --dump`) and `proto.mjs compare` writes a table of every difference: missing or extra
+controls, order, font, colour, size, padding, radius, border, icons, plus a pixel score. A difference fails unless it is
+sample data, a decided book row, or a prototype control the book has no rule for (a PM question). verify_fix fixes the
+looks in up to 3 measured rounds, final_verify checks a review fix did not undo it, and the PR carries
+`.loop/proof/match/parity.md`. The prototype runs in the sandbox with no install (`node prototype/dev-server.mjs`).
+All of this lives in step files and scripts, so it is live on merge; no loop.json push is needed for it.
+
 ## In the sandbox
 
 AI Factory runs each loop in a Linux sandbox with a fresh checkout. The `setup` stage of the build and triage loops

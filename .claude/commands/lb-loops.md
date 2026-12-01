@@ -74,7 +74,10 @@ passing the request through:
 | `.claude/lb-loops/scripts/qa_cases.py` | `check \| index \| pick \| diff \| stamp \| stale \| stats` on the case store |
 | `.claude/lb-loops/scripts/qa_browser.mjs` | `--session <name> <command>`: an isolated headless browser per worker, driven from Bash |
 | `.claude/lb-loops/scripts/qa_report.py` | a run's results → `report.md` (`report.docx` with `--docx`), `findings.md` lines |
-| `.claude/lb-loops/factory/` | the AI Factory copies: `legal-brain-triage-loop`, `legal-brain-build-loop`, `legal-brain-sweep-loop`, `legal-brain-research-loop` (`loop.json` + `SKILL.md` each); `factory.mjs pull \| push` keeps them and AI Factory the same |
+| `.claude/lb-loops/references/prototype.md` | the prototype is the design: how a screen is found, pictured, compared and fixed |
+| `.claude/lb-loops/references/proto-map.json` | our routes → prototype hash and the prototype files to read; add a row for a new screen |
+| `.claude/lb-loops/scripts/proto.mjs` | `find \| shot \| compare`: the prototype screen for our screen, its picture, and a measured table of every difference |
+| `.claude/lb-loops/factory/` | the AI Factory copies of 7 loops: triage, build, sweep, research, pr-verify, generate-test, validate-test (`loop.json`, plus `SKILL.md` for the first five); `factory.mjs pull \| push` keeps them and AI Factory the same; `split_steps.py check \| inline` keeps step files and loop.json in step |
 
 The loops are commands, not skills: `.claude/skills/` is the product-book copy and its push check refuses
 anything added by hand. Per-person state stays out of the repo: `~/.lb-sweep/` (sweep state and reports) and

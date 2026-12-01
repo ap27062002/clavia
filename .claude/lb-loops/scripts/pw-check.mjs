@@ -2,7 +2,7 @@
 // Open one route of the local dev server as a signed-in QA test user, take a screenshot, and list
 // what went wrong on the page.
 //
-//   node .claude/lb-loops/scripts/pw-check.mjs <secret> <route> <name> [--wait "<text>"] [--steps <file.mjs>]
+//   node .claude/lb-loops/scripts/pw-check.mjs <secret> <route> <name> [--wait "<text>"] [--steps <file.mjs>] [--dump [--root "<css>"]]
 //   e.g. node .claude/lb-loops/scripts/pw-check.mjs lb-qa-legal-admin /requests verify-1 --wait "Requests"
 //
 // Needs `. .loop/env.sh`, `bash .loop/dev.sh <route>`, and .loop/auth/<secret>.json from pw-login.mjs.
@@ -50,7 +50,18 @@ try {
   const shot = `.loop/proof/${name}.png`
   mkdirSync(dirname(join(root, shot)), { recursive: true })
   await page.screenshot({ path: join(root, shot), fullPage: true })
-  result = { ok: !reason, url: page.url(), screenshot: shot, console: consoleErrors, failed, reason }
+  // --dump also saves what the page shows (.loop/proof/<name>.json) for proto.mjs compare;
+  // --root "<css>" limits it, and a second screenshot (<name>.root.png), to one part of the page.
+  let boxes
+  if (rest.includes('--dump')) {
+    const { saveBoxes } = await import('./pw-dump.mjs')
+    const rootSel = opt('--root')
+    const d = await saveBoxes(page, rootSel, join(root, `.loop/proof/${name}.json`))
+    if (rootSel && d.found) await page.locator(rootSel).first().screenshot({ path: join(root, `.loop/proof/${name}.root.png`) }).catch(() => {})
+    boxes = `.loop/proof/${name}.json`
+    if (rootSel && !d.found) reason = reason || `--root "${rootSel}" is not on the page`
+  }
+  result = { ok: !reason, url: page.url(), screenshot: shot, boxes, console: consoleErrors, failed, reason }
 } catch (e) {
   result = ({ ok: false, reason: String(e.message).split('\n')[0].slice(0, 200), console: consoleErrors, failed })
 } finally {
