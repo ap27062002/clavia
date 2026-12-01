@@ -52,5 +52,22 @@ export const CREATE_ROWS = [
 export type CreateRow = (typeof CREATE_ROWS)[number]
 export type CreateMark = CreateRow['mark']
 
-/** The chip a Create row adds, as the prototype's `CMPX.add('doc', 'New ' + kind)`: "New document". */
-export const createChipLabel = (row: Pick<CreateRow, 'label'>) => `New ${row.label.toLowerCase()}`
+/**
+ * A Create row puts the box in that kind's one Create mode, shown in the bar as the kind's mark and
+ * these words, as the "Create image" mode Harshal Kotti gave as the look (Harshal Kotti, 2026-12-01;
+ * chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section). The words also lead the sent
+ * message: "Create document — <words>".
+ */
+export const createModeLabel = (row: Pick<CreateRow, 'label'>) => `Create ${row.label.toLowerCase()}`
+
+/** The box's empty line while a Create mode is on (dec.2026-12-01.create-shows-as-a-mode-in-the-box). */
+export const createModeHint = (row: Pick<CreateRow, 'label'>) => `Describe the ${row.label.toLowerCase()} you want`
+
+/**
+ * The box holds one Create mode at a time: picking another kind replaces it, and picking the one
+ * already on keeps the list as it is (same array, so nothing re-renders or re-orders).
+ */
+export function withCreateMode<P extends { create?: CreateMark }>(pills: P[], next: P & { create: CreateMark }): P[] {
+  if (pills.some((p) => p.create === next.create)) return pills
+  return [...pills.filter((p) => !p.create), next]
+}

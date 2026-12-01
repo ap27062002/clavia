@@ -6,11 +6,13 @@ import {
   DRIVE_SUB_TEXT,
   closesSub,
   cloudRowHasSub,
-  createChipLabel,
+  createModeHint,
+  createModeLabel,
   opensSub,
   recentHasHead,
   recentView,
   sharePointRowHasSub,
+  withCreateMode,
 } from './plusMenu'
 
 const row = (id: string, isFolder = false): CloudRow => ({ id, name: `${id}.pdf`, isFolder, typeText: 'PDF', modified: '—' })
@@ -80,7 +82,31 @@ describe('Create rows', () => {
       ['App', 'app'],
     ])
   })
-  it('each adds a "New …" chip, as the prototype', () => {
-    expect(CREATE_ROWS.map(createChipLabel)).toEqual(['New document', 'New presentation', 'New sheet', 'New app'])
+  it('each puts the box in its "Create …" mode', () => {
+    expect(CREATE_ROWS.map(createModeLabel)).toEqual(['Create document', 'Create presentation', 'Create sheet', 'Create app'])
+  })
+  it('each mode has its own empty-line hint', () => {
+    expect(CREATE_ROWS.map(createModeHint)).toEqual([
+      'Describe the document you want',
+      'Describe the presentation you want',
+      'Describe the sheet you want',
+      'Describe the app you want',
+    ])
+  })
+})
+
+describe('withCreateMode: one Create mode at a time', () => {
+  const tag = { label: '@Grace' }
+  const doc = { label: 'Create document', create: 'edoc' as const }
+  const sheet = { label: 'Create sheet', create: 'sheet' as const }
+  it('adds the mode beside the other pills', () => {
+    expect(withCreateMode([tag], doc)).toEqual([tag, doc])
+  })
+  it('another kind replaces the mode, and the other pills stay', () => {
+    expect(withCreateMode([doc, tag], sheet)).toEqual([tag, sheet])
+  })
+  it('the same kind again keeps the list as it is', () => {
+    const now = [tag, doc]
+    expect(withCreateMode(now, { ...doc })).toBe(now)
   })
 })

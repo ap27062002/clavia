@@ -4,7 +4,6 @@
 // richDom.ts draws and reads one, RichInput.tsx is the box, ContextChips.tsx the row, and
 // improveWire.ts carries a doc to Improve Prompt and back.
 import type { TagItem } from '@/clavia/chat/tagSources'
-import type { FileMarkKind } from './fileMarks'
 
 /** What a pill points at: a person or a tagged source (playbook, template, artifact, review table, web). */
 export type MentionKind = TagItem['kind']
@@ -34,10 +33,9 @@ export type Offset = number
 
 /** A chip in the row above the text. */
 export interface ContextChip {
-  /** stable key: a file's upload id, `tool:deep`, `skill:<id>`, `create:<label>` */
+  /** stable key: a file's upload id, `tool:deep`, `skill:<id>` */
   key: string
-  /** `create`: a thing to make, from the Add menu's Create rows ("New document") */
-  kind: 'file' | 'folder' | 'tool' | 'skill' | 'image' | 'create'
+  kind: 'file' | 'folder' | 'tool' | 'skill' | 'image'
   label: string
   /** the hover text */
   title?: string
@@ -45,6 +43,4 @@ export interface ContextChip {
   state?: 'uploading' | 'failed'
   /** an image's preview */
   thumbUrl?: string
-  /** the mark to draw, when not read from the label (a Create chip's coloured mark) */
-  mark?: FileMarkKind
 }

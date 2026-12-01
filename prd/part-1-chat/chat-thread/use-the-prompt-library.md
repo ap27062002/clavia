@@ -200,6 +200,7 @@ states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.chat-composer-save-as-prompt-button, q.chat-composer-bar-labels, q.chat-composer-save-as-prompt-stays-while-typing]
+remembers: whether the button is shown, kept in the open box, until the typing rests and the library check answers, or the page reloads
 examples: [chat-thread.use-the-prompt-library.x.save-as-prompt-opens-new-prompt]
 proofs: []
 sources:

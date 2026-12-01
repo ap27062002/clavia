@@ -19,7 +19,7 @@ import { useSharePoint } from '@/clavia/chat/useSharePoint'
 import { useCloudDrives } from '@/clavia/chat/useCloudDrives'
 import CloudFilePicker, { CloudMenuRows, SubChevron } from '@/clavia/chat/CloudFilePicker'
 import DriveSubmenu from '@/clavia/chat/DriveSubmenu'
-import { CREATE_ROWS, cloudRowHasSub, createChipLabel, opensSub, sharePointRowHasSub, type CreateMark } from '@/data/plusMenu'
+import { CREATE_ROWS, cloudRowHasSub, createModeHint, createModeLabel, opensSub, sharePointRowHasSub, withCreateMode, type CreateMark } from '@/data/plusMenu'
 import { CLOUD_NAME, type CloudApp } from '@/data/cloudDrives'
 import { fileMarkSvg } from '@/clavia/chat/input/fileMarks'
 import { playDictationSound, useDictation } from '@/clavia/chat/useDictation'
@@ -148,6 +148,36 @@ function CreateMarkIc({ mark }: { mark: CreateMark }) {
   const uid = useId()
   // the prototype's own fixed drawings, never user text
   return <span className="fti" dangerouslySetInnerHTML={{ __html: fileMarkSvg(mark, 16, uid) }} />
+}
+
+/**
+ * New Chat's Create mode (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section), as
+ * the "Create image" mode Harshal Kotti gave as the look: the kind's own mark and its words in the
+ * link colour, no border, no background. The whole of it is the Remove button; pointed at or
+ * focused, the mark turns into an x.
+ */
+function CreateMode({ mark, label, onRemove }: { mark: CreateMark; label: string; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ci-mode"
+      aria-label={`Remove ${label}`}
+      // as a chip's Remove: the text box keeps the focus
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => {
+        e.stopPropagation()
+        onRemove()
+      }}
+    >
+      <span className="ci-mode-ic" aria-hidden="true">
+        <CreateMarkIc mark={mark} />
+        <svg className="ci-mode-x" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+          <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+        </svg>
+      </span>
+      <span className="ci-mode-t">{label}</span>
+    </button>
+  )
 }
 
 const Ic = ({ k, on, w = 1.7 }: { k: IconKey; on?: boolean; w?: number }) => (
@@ -716,8 +746,13 @@ export default function Composer({
   /* several colleagues or skills stack; only one thing can be under construction */
   const addPill = (p0: Pill) => {
     const p = { ...p0, seq: ++seq.current }
-    // a Create chip (New Chat) stacks with the others, one of each name, as the prototype's CMPX.add
-    if (p.create && pills.some((x) => x.create && x.label === p.label)) return focusEnd()
+    // a Create pick (New Chat) is the box's one mode: another kind replaces it, the same kind keeps it
+    // (dec.2026-12-01.create-shows-as-a-mode-in-the-box)
+    const mode = p.create
+    if (mode) {
+      setPills((ps) => withCreateMode(ps, { ...p, create: mode }))
+      return focusEnd()
+    }
     setPills((ps) =>
       ps.filter((x) => !(x.kind === p.kind && (p.kind === 'what' ? !p.create && !x.create : p.kind === 'tag' ? x.tagId === p.tagId : x.label === p.label))).concat(p),
     )
@@ -1162,7 +1197,6 @@ export default function Composer({
         return next
       })
     else if (t.kind === 'skill') setPills((ps) => ps.filter((p) => p.skillId !== t.skillId))
-    else if (t.kind === 'create') setPills((ps) => ps.filter((p) => !(p.create && p.label === t.label)))
     box.current?.focus()
   }
   // the box's keys, the same for the textarea and the copilot box
@@ -1471,8 +1505,8 @@ export default function Composer({
                   : undefined
               }
             />
-            {/* the prototype's Create rows, New Chat only: each adds its "New …" chip to the box, as the
-                prototype's CMPX.add('doc', 'New document') does */}
+            {/* the prototype's Create rows, New Chat only: each puts the box in that kind's one Create
+                mode, drawn in the bar (CreateMode) with its own empty-line hint */}
             {newChat && (
               <>
                 <div className="sep" role="separator" />
@@ -1486,7 +1520,7 @@ export default function Composer({
                     role="menuitem"
                     onClick={() => {
                       setPlusOpen(false)
-                      addPill({ kind: 'what', label: createChipLabel(c), create: c.mark })
+                      addPill({ kind: 'what', label: createModeLabel(c), hint: createModeHint(c), create: c.mark })
                     }}
                   >
                     <CreateMarkIc mark={c.mark} />
@@ -1583,25 +1617,27 @@ export default function Composer({
     </button>
   )
 
+  // New Chat's Create mode, after Improve Prompt: in the bar, or on the docked box's row under it
+  const modePill = newChat ? pills.find((p) => p.create) : undefined
+  const createModeEl = modePill?.create ? <CreateMode mark={modePill.create} label={modePill.label} onRemove={() => removePill(modePill)} /> : null
+
   return (
     <>
     <div className={`ask${mini && !dockRow ? ' ask-mini' : ''}${cp && (!mini || dockRow) ? ' ci' : ''}${dockRow ? ' ci-dock' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       {/* where an agent answers, the prototype's one row of chips, tools, skills and files in the
           order added, so the last one is what Backspace takes off (input/ContextChips.tsx); tags are
-          pills inside the text */}
+          pills inside the text, and a Create pick is the box's mode in the bar (CreateMode) */}
       {cp && (
         <ContextChips
           chips={chipsFrom({
             tools: [...tools].filter((k) => offered.includes(k)),
             skills: sorted.filter((p) => p.skillId),
-            creates: sorted.filter((p) => p.create),
             files: files.files,
             notes: files.notes,
             addedAt: (key) => {
               const t = chipTarget(key)
               if (t.kind === 'tool') return toolAt.current.get(t.tool)
               if (t.kind === 'skill') return sorted.find((p) => p.skillId === t.skillId)?.seq
-              if (t.kind === 'create') return sorted.find((p) => p.create && p.label === t.label)?.seq
               // a file is numbered by the effect after it lands, so one not numbered yet is the newest
               return fileAt.current.get(t.id) ?? Number.MAX_SAFE_INTEGER
             },
@@ -1717,6 +1753,7 @@ export default function Composer({
           </button>
         )}
         {!dockRow && improveEl}
+        {!dockRow && createModeEl}
         {/* the prototype's Save as prompt, after Improve Prompt (prototype/chat-input-v1) */}
         {cp && <SaveAsPrompt text={text} docked={mini} disabled={improving} />}
         {/* outside New Chat, Prompts keeps its place: under the box, or on the docked line */}
@@ -1900,6 +1937,7 @@ export default function Composer({
     <div className={`ask-under${mini ? ' is-docked' : ''}`}>
       {dockRow && plusEl}
       {dockRow && improveEl}
+      {dockRow && createModeEl}
       <PromptLibrary docked={mini} inRow onUse={takePrompt} />
       <span className="ask-under-sp" />
       {models.show && <ModelPicker models={models.models} pick={models.pick} onPick={models.setPick} />}

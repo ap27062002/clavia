@@ -233,3 +233,30 @@
 .tokmenu.atmenu .none { padding: 14px 10px; font-size: 13px; color: var(--ci-ink-3); }
 .tokmenu.atmenu .foot { flex: none; padding: 4px 6px 6px; border-top: .5px solid var(--ci-line); }
 .tokmenu.atmenu .foot .nmm { color: var(--ci-ink-3); }
+
+/* ---- New Chat's Create mode (dec.2026-12-01.create-shows-as-a-mode-in-the-box): the kind's own
+   mark, then "Create document" in the link colour, no border and no background, as the "Create image"
+   mode Harshal Kotti gave as the look. Pointed at or focused, the mark turns into an x ---- */
+.ci-mode {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; margin: 0 0 0 6px; padding: 0 4px;
+  border: 0; border-radius: 8px; background: none;
+  font: 500 14px/20px var(--ci-font); color: var(--cv-link);
+  white-space: nowrap; cursor: pointer;
+}
+.ci-mode:focus-visible { outline: 2px solid rgba(29, 54, 40, .35); outline-offset: 1px; }
+/* Save as prompt tucks 4px into Improve Prompt; after the mode it keeps clear of the words */
+.askbar .ci-mode + .ask-savep { margin-left: 2px; }
+.ci-mode-ic { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; flex: none; }
+.ci-mode-ic > * { grid-area: 1 / 1; transition: opacity .12s var(--ci-ease); }
+.ci-mode-ic .fti { display: inline-grid; place-items: center; width: 16px; height: 16px; }
+.ci-mode-ic .fti svg { width: 100%; height: 100%; display: block; }
+.ci-mode-x { opacity: 0; }
+.ci-mode:hover .ci-mode-ic .fti,
+.ci-mode:focus-visible .ci-mode-ic .fti { opacity: 0; }
+.ci-mode:hover .ci-mode-x,
+.ci-mode:focus-visible .ci-mode-x { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .ci-mode-ic > * { transition: none; }
+}

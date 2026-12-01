@@ -40,7 +40,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
 | [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
-| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 40 |
+| [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 41 |
 | [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
@@ -1208,6 +1208,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A file that doesn't read like a contract, or doesn't match its name, is asked about before anything is built](decisions/dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about.md) | dec.2026-12-01.a-file-that-doesnt-fit-is-asked-about | decision | agreed | 0 | 0 | 0 |
 | [A model choice comes back as a new control under the box, offering Auto and the workspace's enabled models, and the choice goes with each message](decisions/dec.2026-12-01.a-model-choice-comes-back-under-the-box.md) | dec.2026-12-01.a-model-choice-comes-back-under-the-box | decision | agreed | 0 | 0 | 0 |
 | [A page left open keeps the model list it read at load until it reloads](decisions/dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads.md) | dec.2026-12-01.an-open-page-keeps-its-model-list-until-it-reloads | decision | agreed | 0 | 0 | 0 |
+| [A Create pick shows as one mode in the box, the kind's mark and its Create words, not as a chip](decisions/dec.2026-12-01.create-shows-as-a-mode-in-the-box.md) | dec.2026-12-01.create-shows-as-a-mode-in-the-box | decision | agreed | 0 | 0 | 0 |
 | [Describe asks "a new template or a new version" with the same Existing card, check and outcome as Upload and Extract](decisions/dec.2026-12-01.describe-asks-new-or-version-like-upload.md) | dec.2026-12-01.describe-asks-new-or-version-like-upload | decision | agreed | 0 | 0 | 0 |
 | [Every plan item has one status and names its source, and the draft matches the plan](decisions/dec.2026-12-01.plan-items-have-a-status-and-a-source.md) | dec.2026-12-01.plan-items-have-a-status-and-a-source | decision | agreed | 0 | 0 | 0 |
 | [Prompts, Save as prompt and the save offer are for every signed-in person, and the prompt calls stop refusing people off the legal side](decisions/dec.2026-12-01.prompts-are-for-every-signed-in-person.md) | dec.2026-12-01.prompts-are-for-every-signed-in-person | decision | agreed | 0 | 0 | 0 |

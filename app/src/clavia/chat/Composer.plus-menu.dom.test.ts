@@ -122,3 +122,92 @@ describe('the composer + menu, where an agent answers', () => {
     expect(rows.slice(sp + 1, sp + 4)).toEqual(['Google Drive', 'Connect OneDrive', 'Connect Dropbox'])
   })
 })
+
+// New Chat's Create rows put the box in one Create mode, drawn in the bar after Improve Prompt, as
+// the "Create image" mode Harshal Kotti gave as the look
+// (chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section, LB-1562)
+describe('New Chat: a Create row puts the box in its Create mode', () => {
+  const onSend = vi.fn()
+  const render = async (mini = false) => {
+    onSend.mockReset()
+    await act(async () => {
+      root.render(
+        createElement(Composer, {
+          ariaLabel: 'Write a message',
+          placeholder: 'How can I help you today?',
+          copilot: { agentId: 'agent-1' },
+          modelPicker: true,
+          mini,
+          onSend,
+        }),
+      )
+    })
+  }
+  const create = async (label: string) => {
+    // the docked row's + is named Add
+    await act(async () => document.querySelector<HTMLButtonElement>('button[aria-label="Add files"], .ask-under button[aria-label="Add"]')!.click())
+    const row = [...document.querySelectorAll<HTMLButtonElement>('.plusmenu button[role="menuitem"]')].find((b) => b.textContent === label)!
+    await act(async () => row.click())
+  }
+  const modes = () => [...document.querySelectorAll<HTMLButtonElement>('.ci-mode')]
+  const box = () => document.querySelector<HTMLElement>('.ri-box')!
+
+  it('shows the mode after Improve Prompt with its words, its own mark and no chip, and the box hints at it', async () => {
+    await render()
+    await create('Document')
+    expect(modes().map((m) => m.textContent)).toEqual(['Create document'])
+    const mode = modes()[0]!
+    expect(mode.getAttribute('aria-label')).toBe('Remove Create document')
+    expect(mode.closest('.askbar')).not.toBeNull()
+    expect(mode.previousElementSibling?.getAttribute('aria-label')).toBe('Improve Prompt')
+    expect(mode.querySelector('.fti svg')).not.toBeNull()
+    expect(mode.querySelector('.ci-mode-x')).not.toBeNull()
+    expect(document.querySelector('.ctx-chip')).toBeNull()
+    expect(box().getAttribute('data-ph')).toBe('Describe the document you want')
+  })
+
+  it('holds one mode: another kind replaces it, the same kind keeps it', async () => {
+    await render()
+    await create('Document')
+    await create('Sheet')
+    expect(modes().map((m) => m.textContent)).toEqual(['Create sheet'])
+    expect(box().getAttribute('data-ph')).toBe('Describe the sheet you want')
+    await create('Sheet')
+    expect(modes().map((m) => m.textContent)).toEqual(['Create sheet'])
+  })
+
+  it('its button takes it off, and the box reads as before', async () => {
+    await render()
+    await create('Presentation')
+    await act(async () => modes()[0]!.click())
+    expect(modes()).toEqual([])
+    expect(box().getAttribute('data-ph')).toBe('How can I help you today?')
+  })
+
+  it('Backspace at the start of an empty box takes it off', async () => {
+    await render()
+    await create('App')
+    await act(async () => {
+      box().dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }))
+    })
+    expect(modes()).toEqual([])
+  })
+
+  it('sends with its words leading, alone too, and clears after the send', async () => {
+    await render()
+    await create('App')
+    const send = document.querySelector<HTMLButtonElement>('button[aria-label="Send"]')!
+    expect(send.disabled).toBe(false)
+    await act(async () => send.click())
+    expect(onSend.mock.calls[0]?.[0]).toBe('Create app')
+    expect(modes()).toEqual([])
+  })
+
+  it('on the docked box it stands on the row under it, after Improve Prompt', async () => {
+    await render(true)
+    await create('Sheet')
+    const mode = modes()[0]!
+    expect(mode.closest('.ask-under')).not.toBeNull()
+    expect(mode.previousElementSibling?.getAttribute('aria-label')).toBe('Improve Prompt')
+  })
+})

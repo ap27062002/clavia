@@ -1,6 +1,6 @@
 // The row's chips from the composer's files, tools and skills (chipsFrom.ts).
 import { describe, expect, it } from 'vitest'
-import { chipTarget, chipsFrom, createChips, fileChips, skillChips, toolChips, type ChipFile } from './chipsFrom'
+import { chipTarget, chipsFrom, fileChips, skillChips, toolChips, type ChipFile } from './chipsFrom'
 
 const file = (id: string, name: string, type = '', status: ChipFile['status'] = 'success', previewUrl?: string): ChipFile => ({
   id,
@@ -113,24 +113,5 @@ describe('chipTarget', () => {
     expect(chipTarget('tool:web')).toEqual({ kind: 'tool', tool: 'webSearch' })
     expect(chipTarget('skill:s1')).toEqual({ kind: 'skill', skillId: 's1' })
     expect(chipTarget('uppy-a.pdf-123')).toEqual({ kind: 'file', id: 'uppy-a.pdf-123' })
-  })
-})
-
-describe('createChips (New Chat Create rows, LB-1562)', () => {
-  it('one chip per Create pill, keyed by its label, drawn in its coloured mark', () => {
-    expect(createChips([{ label: 'New document', create: 'edoc' }, { label: 'Skill', skillId: 's1' } as never, { label: 'Plain' }])).toEqual([
-      { key: 'create:New document', kind: 'create', label: 'New document', title: 'New document', mark: 'edoc' },
-    ])
-  })
-  it('sits in the row by the order added, as any other chip', () => {
-    const keys = chipsFrom({
-      creates: [{ label: 'New sheet', create: 'sheet' }],
-      files: [file('u1', 'NDA.docx')],
-      addedAt: (k) => (k === 'u1' ? 1 : 2),
-    }).map((c) => c.key)
-    expect(keys).toEqual(['u1', 'create:New sheet'])
-  })
-  it('its key points back at the Create pill', () => {
-    expect(chipTarget('create:New app')).toEqual({ kind: 'create', label: 'New app' })
   })
 })

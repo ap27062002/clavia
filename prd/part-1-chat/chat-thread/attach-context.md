@@ -171,8 +171,8 @@ sources:
 
 **Two moves, not a picker, for the file just worked on.** The prototype lists the newest files of a drive beside its row, so the paper someone saved a minute ago is one hover away. The picker behind Browse is unchanged, and how it reads each account stays out of scope (feat.chat-composer.scope.cloud-pickers-in-detail). SharePoint is the exception for now: Clavia reads a SharePoint file only once the person picks it in Microsoft's picker, so it has no list of recent files to show without a new read of the person's SharePoint, which is a privacy door for a person; it is asked in prd-work/findings/part-1-chat.md.
 
-#### chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section · The Add menu ends with Create: Document, Presentation, Sheet and App, each adding its own chip
-**Where** the box is the one Clavia's agent answers in, **the system shall** end the Add menu with a Create heading and four rows, Document, Presentation, Sheet and App, each with its kind's mark. **When** the person chooses one, **the system shall** close the menu, add a chip named New document, New presentation, New sheet or New app to the chip row above the box, with that kind's mark, **and shall** put the cursor back in the box. **The system shall not** make or reserve anything when the row is chosen; the chip goes with the message as the other chips do, and Backspace at the start of the box takes it off like any chip.
+#### chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section · The Add menu ends with Create: Document, Presentation, Sheet and App, each putting the box in its Create mode
+**Where** the box is New Chat's, at home or docked, **the system shall** end the Add menu with a Create heading and four rows, Document, Presentation, Sheet and App, each with its kind's mark. **When** the person chooses one, **the system shall** close the menu, put the box in that kind's Create mode, **and shall** put the cursor back in the box. The mode is not a chip and is not in the chip row above the box: it is the kind's own mark, the same one its menu row shows, then the words Create document, Create presentation, Create sheet or Create app, in the accent colour, with no border and no background. It stands in the bar right after its left buttons (after Improve Prompt); on the docked box it stands on the line under the box, right after Improve Prompt. The box holds one mode at a time: choosing another kind replaces it, and choosing the same kind again keeps it. **While** a mode is on, the box's empty line reads Describe the document you want, Describe the presentation you want, Describe the sheet you want or Describe the app you want. **When** the person points at the mode or moves the focus to it, its mark turns into an ×, and pressing it takes the mode off; it is a button named Remove Create document (and so on). Backspace at the start of the box takes the mode off when it is the last thing added, as it takes the last chip. The mode alone is enough to send. **When** the message is sent, its words lead with the mode, as Create document — and the words typed, or Create document alone with no words, **and** the box has no mode after it. **The system shall not** make or reserve anything when the row is chosen.
 
 ```rule
 id: chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section
@@ -181,17 +181,18 @@ uses: [screen.composer.create-document, screen.composer.create-presentation, scr
 cases: []
 states: []
 status: decided
-decision: dec.2026-12-01.the-create-section-comes-back
-questions: [q.chat-composer-the-create-section-comes-in]
-examples: [chat-thread.attach-context.x.grace-adds-a-new-document-chip]
+decision: dec.2026-12-01.create-shows-as-a-mode-in-the-box
+questions: [q.chat-composer-the-create-section-comes-in, q.chat-composer-create-shows-as-a-mode-in-the-box]
+examples: [chat-thread.attach-context.x.grace-puts-the-box-in-create-document-mode]
 proofs: []
 sources:
   - pm:answers.md "need to add those 'Create' section (Document, Presentation, Sheet, App) too"
+  - pm:answers.md "only the text should shown and also the image in the front should change"
   - pm:request-2026-11-28-chat-composer-and-prompts.md "then a Create section with Document, Presentation, Sheet and App."
   - proto:chat-input-v1/chat-input.html "CMPX.add('doc','New '+k.slice(4).toLowerCase()"
 ```
 
-**The chip, not what comes of it.** Harshal Kotti brought the section in as the prototype draws it, and the prototype only adds the chip. What Clavia makes once a message with a Create chip is sent (a document, a deck, a sheet or an app, and where it lands) is not decided; it is asked in prd-work/findings/part-1-chat.md. The Projects ask box keeps its own Create list (chat-thread.ask.r.a-create-pill-only-changes-the-words).
+**The mode, not what comes of it.** Harshal Kotti brought the section in as the prototype draws it, where each row only adds a chip, then the same day asked for the pick to show as a mode in the box, the kind's mark and its Create words only, as the "Create image" mode of another chat he gave as the look (q.chat-composer-create-shows-as-a-mode-in-the-box). Where it stands in the bar, one mode at a time, the × on hover, the empty line's words and the sent words are ours, decided from his ask (dec.2026-12-01.create-shows-as-a-mode-in-the-box). What Clavia makes once a message with a Create mode is sent (a document, a deck, a sheet or an app, and where it lands) is not decided; it is asked in prd-work/findings/part-1-chat.md. The Projects ask box keeps its own Create list (chat-thread.ask.r.a-create-pill-only-changes-the-words).
 
 ## 3. Examples
 
@@ -276,18 +277,19 @@ proof: none
 ```
 
 ```example
-id: chat-thread.attach-context.x.grace-adds-a-new-document-chip
+id: chat-thread.attach-context.x.grace-puts-the-box-in-create-document-mode
 rules: [chat-thread.attach-context.r.the-add-menu-ends-with-a-create-section]
 case: none
 states: []
 given:
   - Grace is in New Chat with an empty box
-when: she opens the Add menu and chooses Document under Create, then presses Backspace with the cursor at the start of the box
+when: she opens the Add menu and chooses Document under Create, then chooses Sheet the same way, then presses Backspace with the cursor at the start of the box
 then:
   - the menu ends with Create, then Document, Presentation, Sheet and App, each with its mark
-  - choosing Document closes the menu, puts a New document chip above the box with the document mark, and leaves the cursor in the box
-  - no document exists anywhere yet
-  - the Backspace takes the New document chip off
+  - choosing Document closes the menu and shows the document mark and Create document in the bar after Improve Prompt, with no chip above the box; the box's empty line reads Describe the document you want, and the cursor is in the box
+  - choosing Sheet replaces it with the sheet mark and Create sheet, and the empty line reads Describe the sheet you want
+  - no document or sheet exists anywhere yet
+  - the Backspace takes the mode off, and the empty line reads as before
 proof: none
 ```
 

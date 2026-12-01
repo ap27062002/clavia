@@ -5,7 +5,6 @@
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { TOOL_LABEL, type ComposerTool } from '@/data/composerAttachments'
 import type { ContextChip } from './types'
-import type { FileMarkKind } from './fileMarks'
 
 /** The part of an attached file a chip reads. */
 export type ChipFile = Pick<UploadedFile, 'id' | 'name' | 'type' | 'status' | 'previewUrl'>
@@ -61,19 +60,6 @@ export function skillChips(pills: readonly ChipSkill[]): ContextChip[] {
     })
 }
 
-/** The part of a composer pill a Create chip reads. */
-export interface ChipCreate {
-  label: string
-  create?: FileMarkKind
-}
-
-/** One chip per thing to make, picked from the Add menu's Create rows: "New document", in its coloured mark. */
-export function createChips(pills: readonly ChipCreate[]): ContextChip[] {
-  return pills
-    .filter((p): p is ChipCreate & { create: FileMarkKind } => !!p.create)
-    .map((p) => ({ key: `create:${p.label}`, kind: 'create', label: p.label, title: p.label, mark: p.create }))
-}
-
 /**
  * The whole row, in the order the chips were added whatever their kind, as the prototype appends, so
  * the last chip shown is the one Backspace takes off (r.every-attachment-is-the-same-chip).
@@ -83,12 +69,11 @@ export function createChips(pills: readonly ChipCreate[]): ContextChip[] {
 export function chipsFrom(src: {
   tools?: Iterable<ComposerTool>
   skills?: readonly ChipSkill[]
-  creates?: readonly ChipCreate[]
   files?: readonly ChipFile[]
   notes?: FolderNotes
   addedAt?: (key: string) => number | undefined
 }): ContextChip[] {
-  const row = [...toolChips(src.tools ?? []), ...skillChips(src.skills ?? []), ...createChips(src.creates ?? []), ...fileChips(src.files ?? [], src.notes)]
+  const row = [...toolChips(src.tools ?? []), ...skillChips(src.skills ?? []), ...fileChips(src.files ?? [], src.notes)]
   const at = src.addedAt
   if (!at) return row
   return row
@@ -97,17 +82,16 @@ export function chipsFrom(src: {
     .map((x) => x.c)
 }
 
-/** What a chip's key points back at, so one onRemove can take off a file, a tool, a skill or a Create chip. */
+/** What a chip's key points back at, so one onRemove can take off a file, a tool or a skill. A
+ * Create pick is no chip: it is the box's mode, drawn in the bar (Composer's CreateMode). */
 export type ChipTarget =
   | { kind: 'tool'; tool: ComposerTool }
   | { kind: 'skill'; skillId: string }
-  | { kind: 'create'; label: string }
   | { kind: 'file'; id: string }
 
 export function chipTarget(key: string): ChipTarget {
   const tool = (Object.keys(TOOL_KEY) as ComposerTool[]).find((t) => TOOL_KEY[t] === key)
   if (tool) return { kind: 'tool', tool }
   if (key.startsWith('skill:')) return { kind: 'skill', skillId: key.slice(6) }
-  if (key.startsWith('create:')) return { kind: 'create', label: key.slice(7) }
   return { kind: 'file', id: key }
 }
