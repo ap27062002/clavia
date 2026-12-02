@@ -127,24 +127,32 @@ rules:
 **Where the tokens live** — `prototype/src/tokens.css` is generated from
 `design/tokens.json` by `design/copy.mjs` and says "Do not edit here"; the
 re-skin edited it by hand before that rule reached this branch. The values
-are now in the source: 24 shared colours changed and 15 tokens added
-(`brand-*`, `chip`, `press`, `ins`, `del`, `prov-*`), and the regenerated
-prototype CSS is value-identical to the hand edit (84 root tokens, 9 navy).
-What only the prototype has is in `design/prototype-looks.json`, which only
-the prototype's copy reads: the font (the React app loads Geist, not
-Instrument Sans), the 250px rail, midnight navy, and **three values the
-artifact uses that fail the repo's own contrast floor** — `text-faint`
-`#959595` is 3.00:1 on white against 4.5, `rail-text-faint` at 0.40 alpha is
-3.23:1, and a `#F0F0F0` hover takes the Word review's faint text to 4.44:1.
-The shared source keeps the passing values, so the app stays compliant and
-the prototype matches the artifact; which one moves is the designers' call.
+are now in `design/prototype-looks.json`, which is laid over `tokens.json`
+and written into the prototype's copy only: 53 tokens added (the brand set,
+the shade inks, the roles, the shadow ladder), 26 values set (the artifact's
+neutrals and the brand aliases, the Instrument Sans font, the 250px rail),
+and midnight navy. The regenerated prototype CSS is value-identical to the
+hand edit (122 root tokens, 9 navy).
 
-The shared change retints the React app: `check-same-look` reports 1,202
-rules in `app/` whose colour differs from `main`, none in `prototype/`.
+It is not in `tokens.json` because that file also generates the React app's
+tokens, and a change under `app/` is slice work: the product-book check's
+`slice path` job fails a PR that touches `app/` without naming a slice, and
+retinting the app is a product decision, not a styling PR. When the app
+adopts the look, the contents move into `tokens.json` and the app's copy
+follows. Marks only the prototype draws live in `design/prototype-icons/`
+for the same reason: `design/icons/` is copied into `app/`.
+
+Three values the artifact uses **fail the repo's own contrast floor**, and
+would have to be decided before they could go in the shared source:
+`text-faint` `#959595` is 3.00:1 on white against 4.5, `rail-text-faint` at
+0.40 alpha is 3.23:1, and a `#F0F0F0` hover takes the Word review's faint
+text to 4.44:1.
+
 `count-raw-colours --check` already fails on `main` (39 files over their
-allowance); it is 49 now, 12 files worse, from repeated literals the
-re-skin wrote (hairline rings, the card foot, the work-log tick). Not
-re-baselined.
+allowance). The 12 files this branch had made worse are back within theirs;
+37 files are over now. Brand logos are files, not tokens: a logo's colours
+belong to the brand, so the picker's marks, the PDF mark and BigQuery's
+logo come through the sprite or an `<img>`.
 
 **How this was finally done** — the first passes went by my notes and by
 grepping the artifact for one class at a time, which is why the cards, the

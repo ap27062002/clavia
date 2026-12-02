@@ -10,7 +10,7 @@
 
    What they share is the scrim, the card, the rows and the footer.
    `.pk-svc` and `.pk-repo` carry the rest.
-================================================================ */
+ ================================================================ */
 .pk-dim {
   position: fixed; inset: 0; z-index: 320;
   background: color-mix(in srgb, var(--shade-b) 32%, transparent);

@@ -2,7 +2,7 @@
    The Clavia quill — see quill.js. Every class and keyframe carries
    a cq- prefix: the study's own names (rise, grow, body, pen) are
    ones this app already uses for other things.
-================================================================ */
+ ================================================================ */
 .cq-t-paper { --q-f: var(--brand-deep); --q-s: var(--brand-deeper); --q-n: #B08A4E; --q-i: var(--brand-deep); --q-bg: #FFFFFF; }
 .cq-t-rail  { --q-f: #F1ECDF; --q-s: #D8D0BC; --q-n: #D4B173; --q-i: #F1ECDF; --q-bg: var(--brand-rail); }
 

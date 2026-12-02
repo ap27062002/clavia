@@ -6,7 +6,7 @@
    class, custom property and keyframe prefixed jv- so nothing in it can
    meet anything of Clavia's. The top maps its tokens onto Clavia's, and
    the end is what was changed to sit in Clavia's theme.
-================================================================ */
+ ================================================================ */
 :root {
   --jv-bg: var(--surface);
   --jv-text: var(--text);

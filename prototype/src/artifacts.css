@@ -1,6 +1,6 @@
 /* ================================================================
    The artifact card, standing in for the deck in the conversation
-================================================================ */
+ ================================================================ */
 /* ── the thing it made, offered in the thread ──────────────
    A hairline ring and a whisper of a lift, deepening on hover — and
    no rise: a card that lifts off the page competes with the page. */
@@ -416,7 +416,7 @@
 
 /* ================================================================
    Doc — a page, on a surround
-================================================================ */
+ ================================================================ */
 /* ── the surround, after the artifact ───────────────────
    A cool grey, lit from above the page rather than a flat warm board:
    a radial wash over a soft vertical gradient, so the sheet reads as
@@ -2096,7 +2096,7 @@ span.fl-f:hover, span.fl-f.hl { background: #EEF2F8; }
    The panel itself is the review panel from Contracts, in its own
    classes (review.css). Only the two-column frame and the few
    things this panel has and that one does not live here.
-================================================================ */
+ ================================================================ */
 /* review.css loads after this one, and .jv is display:flex column —
    so the frame is written at the same weight to win it back */
 .jv.ad { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-auto-rows: 100%;
