@@ -322,6 +322,7 @@ export default function Composer({
   caseId,
   surface,
   modelPicker = false,
+  keepTools,
 }: {
   mini?: boolean
   /** No longer read: the bar has no model picker (dec.2026-11-28.the-new-composer-replaces-the-old-one). */
@@ -349,6 +350,13 @@ export default function Composer({
   /** New Chat: the model picker at the right of the row under the box (LB-1562); its pick goes with
    *  each send as `modelId`, Auto sends none */
   modelPicker?: boolean
+  /**
+   * A screen whose send replaces this box with another (Submit with AI's opening becomes the docked
+   * box) passes one holder so a tick set here is still on in the box that takes the next message:
+   * the book keeps a tick on after a send
+   * (chat-thread.ask.r.pills-are-flattened-into-the-text, LB-1764). Left out, the box owns its own.
+   */
+  keepTools?: { current: ReadonlySet<ComposerTool> }
 }) {
   // what the box holds: words, and where an agent answers the pills inside them (input/richDoc.ts).
   // The doc is the one truth, so a pill is the item that was put there, wherever its words go; the
@@ -440,7 +448,13 @@ export default function Composer({
   // where an agent answers, "/" lists the agent's own skills (LB-870,
   // chat-thread.ask.r.slash-opens-the-skill-library); elsewhere (the Projects ask box) the written list stays
   const agentSkills = useAgentSkills(copilot?.agentId)
-  const [tools, setTools] = useState<ReadonlySet<ComposerTool>>(new Set())
+  // a tick stays on after the message has gone (chat-thread.ask.r.pills-are-flattened-into-the-text):
+  // a box that hands the next message to another box (Submit with AI's opening) starts from the
+  // holder's set and keeps it current, so the next box draws the same chip and sends the same tool
+  const [tools, setTools] = useState<ReadonlySet<ComposerTool>>(() => keepTools?.current ?? new Set())
+  useEffect(() => {
+    if (keepTools) keepTools.current = tools
+  }, [keepTools, tools])
   const [warned, setWarned] = useState(false)
   // the four drive rows are off until the connectors are supported, so nothing reads a connection
   // from this menu (dec.2026-12-01.the-drive-rows-are-plain-names-and-off)

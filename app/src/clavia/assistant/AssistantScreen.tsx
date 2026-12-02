@@ -50,7 +50,8 @@ import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
 import { useCaseControls } from '@/clavia/chat/caseControls'
 import { hideConversationWhile } from '@/data/chatShare'
 import { STARTS } from '@/clavia/intake/requestDraft'
-import { FILES_ONLY_TEXT, type ComposerExtra } from '@/data/composerAttachments'
+import { FILES_ONLY_TEXT, type ComposerExtra, type ComposerTool } from '@/data/composerAttachments'
+import { composerSendParams } from '@/data/modelPick'
 import { useRereadCaseLists } from '@/data/chatCase'
 
 const GREETING =
@@ -69,7 +70,7 @@ const SUGG_AR = (
  * sendMessage is a no-op until the copilot has registered, so the opening stays until the chat
  * shows the message was taken (it shows in the thread, a reply starts or the conversation gets
  * its id); if it never does, the composer gets the words back. */
-function Opening({ onStart }: { onStart: () => void }) {
+function Opening({ onStart, keepTools }: { onStart: () => void; keepTools: { current: ReadonlySet<ComposerTool> } }) {
   const { sendMessage } = useCopilotActions()
   const { chatId, isGenerating, isEmpty } = useCopilotStatus()
   const [pending, setPending] = useState(false)
@@ -84,11 +85,15 @@ function Opening({ onStart }: { onStart: () => void }) {
   const start = (text: string, extra?: ComposerExtra): Promise<boolean> | false => {
     if (taken.current) return false
     const files = extra?.attachments
+    // the ticked tools and any model pick ride on this first message too (LB-1764): the opening
+    // builds the message itself, so without this the tick never reached the agent
+    const caseParams = composerSendParams(extra).createCaseParams
     sendMessage({
       message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text),
       ...(files?.length ? { attachments: files } : {}),
       // the tagged resources by type and id, sent as the message's `mentions` (chat-thread.tag-in-an-ask)
       ...(extra?.mentions?.length ? { referenceMentions: extra.mentions } : {}),
+      ...(caseParams ? { createCaseParams: caseParams } : {}),
     } as Parameters<typeof sendMessage>[0])
     setPending(true)
     return new Promise<boolean>((resolve) => {
@@ -130,6 +135,7 @@ function Opening({ onStart }: { onStart: () => void }) {
           placeholder="Write a message…"
           copilot={{ agentId: CLAVIA_AGENT_ID }}
           surface="new_chat"
+          keepTools={keepTools}
           onSend={(text, extra) => start(text, extra)}
         />
       </div>
@@ -334,6 +340,9 @@ export default function AssistantScreen({ chatId }: {
   // what a click on a reply's playbook card does, set by ImportAgentPlaybook (LB-633)
   const openCard = useRef<() => void>(undefined)
   const begin = useCallback(() => setStarted(true), [])
+  // the ticked tools, held across the opening's box and the docked one that replaces it, so a tick
+  // stays on after the first message (chat-thread.ask.r.pills-are-flattened-into-the-text, LB-1764)
+  const keepTools = useRef<ReadonlySet<ComposerTool>>(new Set())
   // the chat shares the width with the request, so the rail folds while it is open (LB-351)
   useFoldedRail()
 
@@ -360,7 +369,7 @@ export default function AssistantScreen({ chatId }: {
         <RequestChatBridge />
         <Head onHide={setHiding} />
         <CaseSendWatch onCanSend={setCanSend} />
-        {!started && <Opening onStart={begin} />}
+        {!started && <Opening onStart={begin} keepTools={keepTools} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
         {/* the chat stays hidden while its access is checked: the ring and words in its place (LB-571) */}
         {started && hiding && <PageLoader label="Opening this chat…" />}
@@ -373,7 +382,7 @@ export default function AssistantScreen({ chatId }: {
         </div>
         {/* the composer once the chat has started (LB-274); none for someone the chat lets only
             read and comment (a Commenter, LB-621) */}
-        {started && <CopilotDock hidden={!canSend} />}
+        {started && <CopilotDock hidden={!canSend} keepTools={keepTools} />}
         {/* a playbook Clavia builds here is brought into ours; the chat stays beside its request (LB-633) */}
         <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} onReply="toast" root={chatBox} />
       </CopilotProvider>

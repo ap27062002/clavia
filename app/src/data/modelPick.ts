@@ -2,6 +2,7 @@
 // Auto is the default and sends no model, so the agent's own default answers. A picked model is
 // remembered per person in this browser; one the tenant no longer enables falls back to Auto
 // without a word. This file is the picker's pure part: the key, the stored pick and its fallback.
+import type { ComposerExtra } from './composerAttachments'
 import type { CreateType } from './plusMenu'
 
 /** The pick that sends no model: the agent's own default. */
@@ -52,22 +53,43 @@ export function modelSendParams(modelId: string | null | undefined): {
 }
 
 /**
- * What the copilot's send carries for a pick and a Create mode on one message: one merged
- * `createCaseParams`, KEY BY KEY. `modelSendParams` already returns its own `createCaseParams`, so
- * spreading it and also writing `createCaseParams` in the same object keeps only the last one and
- * silently drops the other pick (LB-1750). A model id rides as `settings.taskExecutionModel`, null
- * (Auto) clears it, undefined (no picker) leaves it; a Create mode rides as the platform's
- * `messageContext.create.type`, merged by the chat block over the host's own messageContext. No
- * model and no Create mode: `{}`, so the send is left as it was.
+ * The one `createCaseParams` a box's send carries, built from what the box sends with: the model
+ * pick, a Create mode and the tools ticked in the + menu. EVERY path that sends for a Composer calls
+ * this — the dock's own send, Build with AI's brief and Submit with AI's opening message — because
+ * a path that built its own `createCaseParams` silently dropped the ticked tools, so a ticked Web
+ * search or Deep research never reached the agent (LB-1764).
  */
-export function caseSendParams(modelId: string | null | undefined, create: CreateType | undefined): {
-  createCaseParams?: { settings?: { taskExecutionModel: string } | undefined; messageContext?: { create: { type: CreateType } } }
+export function composerSendParams(extra: ComposerExtra | undefined) {
+  return caseSendParams(extra && 'modelId' in extra ? (extra.modelId ?? null) : undefined, extra?.create, extra?.defaultTools)
+}
+
+/**
+ * One merged `createCaseParams` for a pick, a Create mode and the ticked tools, KEY BY KEY:
+ * `modelSendParams` already returns its own `createCaseParams`, so spreading it and also writing
+ * `createCaseParams` in the same object keeps only the last one and silently drops the other pick
+ * (LB-1750). A model id rides as `settings.taskExecutionModel`, null (Auto) clears it, undefined (no
+ * picker) leaves it; a Create mode rides as the platform's `messageContext.create.type`, merged by
+ * the chat block over the host's own messageContext; the tools ticked in the + menu ride as the
+ * platform's own `defaultTools`, which turns web search or deep research on for that message
+ * (LB-1764). No model, no Create mode and no tool on: `{}`, so the send is left as it was.
+ */
+export function caseSendParams(
+  modelId: string | null | undefined,
+  create: CreateType | undefined,
+  defaultTools?: ComposerExtra['defaultTools'],
+): {
+  createCaseParams?: {
+    settings?: { taskExecutionModel: string } | undefined
+    messageContext?: { create: { type: CreateType } }
+    defaultTools?: ComposerExtra['defaultTools']
+  }
 } {
-  if (modelId === undefined && !create) return {}
+  if (modelId === undefined && !create && !defaultTools) return {}
   return {
     createCaseParams: {
       ...(modelId !== undefined ? { settings: modelId ? { taskExecutionModel: modelId } : undefined } : {}),
       ...(create ? { messageContext: { create: { type: create } } } : {}),
+      ...(defaultTools ? { defaultTools } : {}),
     },
   }
 }

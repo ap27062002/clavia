@@ -14,8 +14,8 @@ import { toast } from 'sonner'
 import { CLAVIA_AGENT_ID } from '@/clavia/assistant/agent'
 import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
-import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
-import { caseSendParams } from '@/data/modelPick'
+import { FILES_ONLY_TEXT, hasNoWords, type ComposerTool } from '@/data/composerAttachments'
+import { composerSendParams } from '@/data/modelPick'
 import { dockInsets, layoutBox } from '@/clavia/chat/dockInsets'
 import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from '@/clavia/chat/chatStart'
 import { STILL_ANSWERING, sendRefusal } from '@/clavia/chat/busySend'
@@ -140,9 +140,12 @@ export default function CopilotDock({
   hidden,
   home = false,
   fresh = false,
+  keepTools,
 }: {
   placeholder?: string
   hidden?: boolean
+  /** the tools ticked in the box this one replaces, so a tick stays on after a send (LB-1764) */
+  keepTools?: { current: ReadonlySet<ComposerTool> }
   /**
    * New Chat only: before its first message the dock is Clavia's home. Every other chat (a
    * playbook's Edit with chat, Submit with AI, Ask about a request) keeps the docked composer
@@ -190,6 +193,9 @@ export default function CopilotDock({
         // the opening's box is the reference's Home box (LB-495): the full box, + on the left,
         // the model picker and a send arrow that stays on the right
         keepSend={opening}
+        // a box that another box replaces (Submit with AI's opening) shares the tick's holder, so a
+        // tick set there is still on here (LB-1764)
+        keepTools={keepTools}
         // the opening's box is named as the prototype's ("Ask anything"); a conversation's says Write a message
         ariaLabel={opening ? 'Ask anything' : 'Write a message'}
         placeholder={dockPlaceholder({ home, opening, placeholder })}
@@ -216,9 +222,9 @@ export default function CopilotDock({
           // a picked skill goes as its id, so Clavia loads it for this answer (LB-870); the copilot's
           // sendMessage passes its input through to the block, which reads skillIds, though its
           // type names only message and attachments
-          // one merged createCaseParams for the model pick and a Create mode (LB-1750); the pure
-          // merge is caseSendParams, tested in modelPick.test.ts
-          const caseParams = caseSendParams(extra && 'modelId' in extra ? (extra.modelId ?? null) : undefined, extra?.create).createCaseParams
+          // one merged createCaseParams for the model pick, a Create mode and the ticked tools
+          // (LB-1750, LB-1764); the pure merge is composerSendParams, tested in modelPick.test.ts
+          const caseParams = composerSendParams(extra).createCaseParams
           sendMessage({
             message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text),
             ...(files?.length ? { attachments: files } : {}),

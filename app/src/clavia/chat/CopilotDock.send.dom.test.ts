@@ -11,8 +11,13 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/components/ui/tooltip'
 
-const shared = vi.hoisted(() => ({ sent: [] as Record<string, unknown>[] }))
+const shared = vi.hoisted(() => ({
+  sent: [] as Record<string, unknown>[],
+  // the answering agent's standard-action records: none unless a test turns tools on (LB-1764)
+  tools: undefined as Record<string, boolean> | undefined,
+}))
 
 vi.mock('@unifyapps/app-builder-sdk/copilot.css', () => ({}))
 vi.mock('@unifyapps/app-builder-sdk/copilot', () => ({
@@ -47,9 +52,9 @@ vi.mock('@/data/cloudDrives', async (importOriginal) => {
   return { ...actual, useCloudCopyFile: () => async () => ({}) }
 })
 
-// the agent's own reads: no standard tool and no skills, every Create kind on
+// the agent's own reads: the standard tools a test sets, no skills, every Create kind on
 vi.mock('@/data/composerPlatform', () => ({
-  useAgentStandardTools: () => undefined,
+  useAgentStandardTools: () => shared.tools,
   useAgentSkills: () => ({ data: undefined, isLoading: false }),
   useAgentCreateTools: () => ({ createDocxOrPdf: true, createPPTX: true, createExcel: true }),
 }))
@@ -90,6 +95,7 @@ let host: HTMLElement
 beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   shared.sent.length = 0
+  shared.tools = undefined
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -102,16 +108,35 @@ afterEach(async () => {
 
 const box = () => document.querySelector<HTMLElement>('.ri-box')!
 const send = () => document.querySelector<HTMLButtonElement>('button[aria-label="Send"]')!
+/** the + control: Add files on the opening box, Add once the box is docked under the conversation */
+const plus = () => document.querySelector<HTMLButtonElement>('button[aria-label="Add files"], button[aria-label="Add"]')!
 
 async function openDocument() {
-  await act(async () => document.querySelector<HTMLButtonElement>('button[aria-label="Add files"]')!.click())
+  await act(async () => plus().click())
   const row = [...document.querySelectorAll<HTMLButtonElement>('.plusmenu button[role="menuitem"]')].find((b) => b.textContent === 'Document')!
   await act(async () => row.click())
 }
 
+/** Tick a tool in the + menu; `shared.tools` must offer it first. */
+async function tickTool(name: string) {
+  await act(async () => plus().click())
+  const row = [...document.querySelectorAll<HTMLButtonElement>('.plusmenu button[role="menuitemcheckbox"]')].find((b) => b.textContent === name)!
+  await act(async () => row.click())
+}
+
+const typeWords = async (words: string) => {
+  await act(async () => {
+    box().textContent = words
+    box().dispatchEvent(new InputEvent('input', { bubbles: true }))
+  })
+}
+
+const chips = () => [...document.querySelectorAll<HTMLElement>('.ctx-chip .cn')].map((c) => c.textContent)
+
 const renderDock = async () => {
   await act(async () => {
-    root.render(createElement(MemoryRouter, null, createElement(CopilotDock, { home: true, fresh: true })))
+    // the chip row's tooltips need the app's provider (TruncatedText, @/components/ui/tooltip)
+    root.render(createElement(TooltipProvider, null, createElement(MemoryRouter, null, createElement(CopilotDock, { home: true, fresh: true }))))
   })
   // the copilot's own input panel, a sibling of the dock inside its container: without it the dock
   // refuses every send (sendRefusal 'no-panel'), which is not what this test is about
@@ -149,5 +174,55 @@ describe('New Chat sends a Create mode with the model pick', () => {
     await act(async () => send().click())
     expect(shared.sent).toHaveLength(1)
     expect(shared.sent[0]!.createCaseParams).toEqual({ settings: { taskExecutionModel: 'm1' } })
+  })
+})
+
+describe('New Chat sends the ticked tools with the message (LB-1764)', () => {
+  it('turns web search on for the sent request, and sends none while no tool is on', async () => {
+    shared.tools = { webSearch: true, deepResearch: false }
+    await renderDock()
+    await typeWords('what is a vendor NDA')
+    await act(async () => send().click())
+    // no tool ticked: the request carries no tools at all
+    expect(shared.sent).toHaveLength(1)
+    expect(shared.sent[0]!.createCaseParams).toEqual({ settings: { taskExecutionModel: 'm1' } })
+    // ticked: web search rides on the same one createCaseParams
+    await tickTool('Web search')
+    await typeWords('and the notice period?')
+    await act(async () => send().click())
+    expect(shared.sent).toHaveLength(2)
+    expect(shared.sent[1]!.createCaseParams).toEqual({
+      settings: { taskExecutionModel: 'm1' },
+      defaultTools: { webSearch: true, deepResearch: false, documentVision: false, enableKnowledge: false, generateImageTool: false },
+    })
+  })
+
+  it('turns deep research on for the sent request', async () => {
+    shared.tools = { webSearch: false, deepResearch: true }
+    await renderDock()
+    await tickTool('Deep research')
+    await typeWords('compare the two MSAs')
+    await act(async () => send().click())
+    expect(shared.sent).toHaveLength(1)
+    expect(shared.sent[0]!.createCaseParams).toEqual({
+      settings: { taskExecutionModel: 'm1' },
+      defaultTools: { webSearch: false, deepResearch: true, documentVision: false, enableKnowledge: false, generateImageTool: false },
+    })
+  })
+
+  it('keeps the tick on after a send, so the next message carries the tool again', async () => {
+    shared.tools = { webSearch: true, deepResearch: false }
+    await renderDock()
+    await tickTool('Web search')
+    expect(chips()).toEqual(['Web search'])
+    await typeWords('the Kestrel cap')
+    await act(async () => send().click())
+    expect(shared.sent).toHaveLength(1)
+    // the tick stays on after the send
+    expect(chips()).toEqual(['Web search'])
+    await typeWords('and the notice period?')
+    await act(async () => send().click())
+    expect(shared.sent).toHaveLength(2)
+    expect((shared.sent[1]!.createCaseParams as { defaultTools?: Record<string, boolean> }).defaultTools?.webSearch).toBe(true)
   })
 })

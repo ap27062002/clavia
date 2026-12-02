@@ -15,7 +15,7 @@ const ARCHIVED_CHAT = 'This playbook is archived. Restore it to a draft to chang
 const COMMENTER_CHAT = 'You can comment on this playbook but not change it.'
 
 // the status the mocked playbook row reads: the test flips it between renders
-const shared = vi.hoisted(() => ({ status: 'draft' as string, sent: [] as string[], checkResolves: true, canSend: true }))
+const shared = vi.hoisted(() => ({ status: 'draft' as string, sent: [] as string[], sentFull: [] as Record<string, unknown>[], checkResolves: true, canSend: true }))
 
 vi.mock('@unifyapps/app-builder-sdk/copilot.css', () => ({}))
 vi.mock('@unifyapps/app-builder-sdk/copilot', () => ({
@@ -26,8 +26,9 @@ vi.mock('@unifyapps/app-builder-sdk/copilot', () => ({
   // playbook too — the test does as the page does
   CopilotChat: () => createElement('div', { 'data-testid': 'copilot-chat' }, createElement('textarea', null), 'the conversation'),
   useCopilotActions: () => ({
-    sendMessage: (m: { message?: string }) => {
-      shared.sent.push(m?.message ?? '')
+    sendMessage: (m: Record<string, unknown>) => {
+      shared.sent.push((m?.message as string) ?? '')
+      shared.sentFull.push(m)
     },
   }),
   useCopilotStatus: () => ({ chatId: STORED_CHAT, isGenerating: false }),
@@ -111,6 +112,7 @@ beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   shared.status = 'draft'
   shared.sent = []
+  shared.sentFull = []
   shared.checkResolves = true
   shared.canSend = true
   sessionStorage.clear()
@@ -198,5 +200,25 @@ describe('PlaybookAgentThread: an archived playbook takes no message (LB-1359)',
       await new Promise((r) => setTimeout(r, 100))
     })
     expect(shared.sent).toEqual([])
+  })
+
+  it('carries the ticked tools on the brief (LB-1764)', async () => {
+    // Build with AI's box ticks a tool, and its brief is sent by this path, which builds its own
+    // message: the tools ride as createCaseParams.defaultTools or the tick reaches nobody
+    const tools = { webSearch: true, deepResearch: false, documentVision: false, enableKnowledge: false, generateImageTool: false }
+    await render({ ...CHAT_PATH, state: { brief: 'a vendor NDA playbook', extra: { defaultTools: tools } } })
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 100))
+    })
+    expect(shared.sent).toEqual(['a vendor NDA playbook'])
+    expect(shared.sentFull[0]!.createCaseParams).toEqual({ defaultTools: tools })
+  })
+
+  it('sends no createCaseParams on a brief with no tool ticked', async () => {
+    await render({ ...CHAT_PATH, state: { brief: 'a vendor NDA playbook' } })
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 100))
+    })
+    expect(shared.sentFull[0]!.createCaseParams).toBeUndefined()
   })
 })

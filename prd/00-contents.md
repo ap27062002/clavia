@@ -1328,6 +1328,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The ways documents came in are kept on the table, for the Source column](decisions/dec.2026-12-02.the-ways-in-are-kept-on-the-table.md) | dec.2026-12-02.the-ways-in-are-kept-on-the-table | decision | agreed | 0 | 0 | 0 |
 | [Options take the next of 12 colours in order, and each can be changed](decisions/dec.2026-12-02.twelve-option-colours.md) | dec.2026-12-02.twelve-option-colours | decision | agreed | 0 | 0 | 0 |
 | [The column menu has Verify all in this column](decisions/dec.2026-12-02.verify-all-in-this-column.md) | dec.2026-12-02.verify-all-in-this-column | decision | agreed | 0 | 0 | 0 |
+| [Web search and Deep research reach the agent, and the tick stays on after a send](decisions/dec.2026-12-02.web-search-and-deep-research-reach-the-agent.md) | dec.2026-12-02.web-search-and-deep-research-reach-the-agent | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
