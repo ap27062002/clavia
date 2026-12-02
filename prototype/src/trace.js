@@ -118,12 +118,45 @@ const glyph = (key, cls = 'step-ico') => {
          `stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.icon}</svg>`;
 };
 
+
+/* ── the mark is the state, not the source ──────────────────
+   A column of source glyphs answers a question nobody is asking while
+   the work runs. What is being waited on is whether a step has landed,
+   and the mark is the only thing in the row that can say so at a
+   glance: it spins while the step is in flight and ticks when it is
+   done. Which system answered is still said twice — in the folded
+   summary above and on every result row's own logo — so nothing is
+   lost by giving the mark to the state. */
+const SPIN = '<span class="step-sp" aria-hidden="true"></span>';
+const TICK = '<svg class="step-ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+  + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<path d="M3.4 8.4 6.6 11.6 12.6 4.9"/></svg>';
+
 /* a row is a thing that came back: a page, a file, a record, a draft */
 const rowEl = (r) => h('div', { class: 'trow' },
   h('span', { class: 'trow-ico', html: glyph(r.source, 'row-ico') }),
   h('span', { class: 'trow-title' }, r.title),
   r.meta && h('span', { class: 'trow-meta' }, r.meta),
 );
+
+
+/* a step's own aside, closed until asked for */
+function subEl(sub) {
+  const body = h('div', { class: 'step-sub-b' },
+    typeof sub.text === 'function' ? sub.text() : h('p', {}, sub.text));
+  const b = h('button', { class: 'step-sub-t', type: 'button', 'aria-expanded': 'false',
+    onclick: (e) => {
+      e.stopPropagation();
+      const now = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(now));
+      body.style.height = now ? body.scrollHeight + 'px' : '0px';
+    } },
+    sub.label || 'Why',
+    h('span', { class: 'caret', 'aria-hidden': 'true' }));
+  const el = h('div', { class: 'step-sub' }, b, body);
+  requestAnimationFrame(() => { body.style.height = '0px'; });
+  return el;
+}
 
 /* one step of work, as it runs and after it lands */
 function stepEl(step) {
@@ -133,6 +166,13 @@ function stepEl(step) {
     : rows.length > 1 ? `${rows.length} results`
     : null;
 
+  /* the tick is animated once, on the render that lands the step — not
+     every time the thread repaints, and never in a conversation being
+     replayed from history, where nothing was ever waited for */
+  if (step.running) step.spun = true;
+  const lands = !step.running && step.spun && !step.ticked;
+  if (lands) step.ticked = true;
+
   const el = h('div', {
     class: 'step'
       + (step.running ? ' step-running' : '')
@@ -140,12 +180,20 @@ function stepEl(step) {
       + (step.seen ? '' : ' step-new'),
   },
     h('div', { class: 'step-head' },
-      h('span', { class: 'step-mark', html: glyph(step.source) }),
+      h('span', { class: 'step-mark' + (lands ? ' is-in' : ''),
+        html: step.running ? SPIN : TICK }),
       h('span', { class: 'step-query' }, step.query),
       count && h('span', { class: 'step-count' }, count),
       step.link && h('span', { class: 'step-link', html: EXT }),
     ),
     /* one result is a fact, not a list — a card around it is packaging */
+    /* ── the line under the line ─────────────────────────
+       Some steps have a sentence behind them that matters to whoever
+       reads the working — which four it could not place, why it took
+       the second reading. It is not the step's result, so it does not
+       belong on the row; it is not nothing, so it does not belong
+       nowhere. It folds. */
+    step.sub && !step.running ? subEl(step.sub) : null,
     rows.length === 1
       ? h('div', { class: 'step-one' },
           h('span', { class: 'trow-ico', html: glyph(step.source, 'row-ico') }),
@@ -199,7 +247,10 @@ function traceEl(steps, { open = true, onToggle, busy = false } = {}) {
       const now = head.getAttribute('aria-expanded') !== 'true';
       head.setAttribute('aria-expanded', String(now));
       wrap.dataset.open = String(now);
-      body.style.height = now ? body.scrollHeight + 'px' : '0px';
+      /* closing has to start from a number, so the height is pinned to
+         what it measures now before it is taken to nothing */
+      body.style.height = body.scrollHeight + 'px';
+      if (!now) { void body.offsetHeight; body.style.height = '0px'; }
       onToggle?.(now);
     },
   },
@@ -211,10 +262,15 @@ function traceEl(steps, { open = true, onToggle, busy = false } = {}) {
     h('span', { class: 'caret', 'aria-hidden': 'true' }));
 
   const wrap = h('div', { class: 'trace', 'data-open': String(open) }, head, body);
-  /* height is animated, so it has to be a number — measured once the node is
-     actually in the document and laid out, not in the frame it was built */
-  requestAnimationFrame(() => {
-    body.style.height = open ? body.scrollHeight + 'px' : '0px';
+  /* ── open means open, not open to this many pixels ──────────
+     The height is a number only while it is moving. Left as one, the
+     body is a box measured at the moment it opened, and anything that
+     grows inside it afterwards — a step's aside being unfolded — is
+     clipped by a figure from before it existed. So it goes back to
+     auto as soon as the opening has finished. */
+  body.addEventListener('transitionend', (e) => {
+    if (e.propertyName === 'height' && wrap.dataset.open === 'true') body.style.height = 'auto';
   });
+  requestAnimationFrame(() => { body.style.height = open ? 'auto' : '0px'; });
   return wrap;
 }

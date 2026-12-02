@@ -7,10 +7,11 @@
  *   node design/copy.mjs --check   change nothing; fail if a copy does not match design/
  *
  * Tokens: design/tokens.json, one value per name, named as the prototype names them.
- *   prototype/src/tokens.css       --text, --line, ...   (the prototype's own names)
+ *   prototype/src/tokens.css       --text, --line, ...   (the prototype's own names), then
+ *                                  design/prototype-looks.json, which only the prototype reads
  *   app/src/clavia/tokens.css      --cv-text, --cv-line, ...   (prefixed: the app's UI kit
  *                                  already uses names like --radius)
- * Icons: design/icons/**.svg
+ * Icons: design/icons/**.svg, and design/prototype-icons/*.svg for the prototype alone
  *   prototype/src/assets/          where the prototype's sprite.mjs and build.mjs read them
  *   app/src/clavia/icons/
  *
@@ -37,7 +38,30 @@ function tokensCss(prefix) {
     if (ref && !(ref[1] in tokens)) throw new Error(`design/tokens.json: ${name} points at {${ref[1]}}, which is not a token`);
   }
   const lines = Object.entries(tokens).map(([name, value]) => `  --${prefix}${name}: ${cssValue(value, prefix)};`);
-  return `${HEAD}:root {\n${lines.join('\n')}\n}\n${prefix ? engineCss(tokens, ':root') + themesCss(tokens, prefix) : ''}`;
+  return `${HEAD}:root {\n${lines.join('\n')}\n}\n${prefix ? engineCss(tokens, ':root') + themesCss(tokens, prefix) : prototypeCss(tokens)}`;
+}
+
+// design/prototype-looks.json: what only the prototype has, written into its copy and nowhere
+// else. Its own file, not themes/, because the scripts that walk themes/ take every file there
+// for an app theme. A look on the root element resolves its aliases there too, so it needs no
+// alias written out again.
+function prototypeCss(tokens) {
+  const file = join(design, 'prototype-looks.json');
+  if (!existsSync(file)) return '';
+  const spec = JSON.parse(readFileSync(file, 'utf8'));
+  // a look may set a token tokens.json has, or one of the ones `add` brings
+  const known = { ...tokens, ...(spec.add?.tokens || {}) };
+  const decl = (where, map) => {
+    for (const name of Object.keys(map)) {
+      if (!(name in known)) throw new Error(`design/prototype-looks.json: ${where} sets ${name}, which is neither in design/tokens.json nor added here`);
+    }
+    return Object.entries(map).map(([name, value]) => `  --${name}: ${cssValue(value, '')};`).join('\n');
+  };
+  const add = spec.add ? `\n/* design/prototype-looks.json: tokens only the prototype has */\n:root {\n${decl('add', spec.add.tokens)}\n}\n` : '';
+  const root = spec.root ? `\n/* design/prototype-looks.json: set on the prototype only */\n:root {\n${decl('root', spec.root.tokens)}\n}\n` : '';
+  const looks = (spec.looks || []).map(look =>
+    `\n/* design/prototype-looks.json: ${look.name} */\n${look.selectors.join(',\n')} {\n${decl(look.name, look.tokens)}\n}\n`).join('');
+  return add + root + looks;
 }
 
 // design/engine-names.json: the engine's own names follow Clavia's tokens. Written on :root
@@ -90,6 +114,16 @@ for (const file of svgFiles(join(design, 'icons'))) {
   const body = readFileSync(join(design, 'icons', file), 'utf8');
   wanted.set(join('prototype/src/assets', file), body);
   wanted.set(join('app/src/clavia/icons', file), body);
+}
+
+// design/prototype-icons/: marks only the prototype draws (the picker's simplified geometry, the PDF
+// and BigQuery logos). Written into the prototype's assets and not into app/, because a file under
+// app/ is slice work (the product-book check) and the app does not draw them.
+const protoIcons = join(design, 'prototype-icons');
+if (existsSync(protoIcons)) {
+  for (const file of svgFiles(protoIcons)) {
+    wanted.set(join('prototype/src/assets/brand', file), readFileSync(join(protoIcons, file), 'utf8'));
+  }
 }
 
 const differ = [];

@@ -464,7 +464,7 @@ function hzProfilePage() {
     h(list ? 'textarea' : 'input', { class: 'mx-rqf-in sx-in' + (list ? ' sx-ta' : ''), rows: list ? '2' : null, type: list ? null : 'text', value: list ? undefined : p[k],
       oninput: (e) => { p[k] = list ? e.target.value.split(',').map(s => s.trim()).filter(Boolean) : e.target.value; save(); } }, list ? p[k].join(', ') : null),
     hint ? h('span', { class: 'sx-field-s' }, hint) : null);
-  return h('div', { class: 'sx-page' }, stHead('Company profile', 'Horizon reads every update against this to decide whether it applies to Lumen, and says why. Keep it current; a wrong line here means a wrong answer there.'),
+  return h('div', { class: 'sx-page' }, stHead('Company profile'),
     h('section', { class: 'sx-sec is-first sx-fields hz-prof' },
       f('sells', 'What we sell'), f('hosted', 'Where it’s hosted'), f('markets', 'Where we sell', 'Separated by commas', true), f('customers', 'Who we sell to', 'Sectors, separated by commas', true),
       f('data', 'Personal data we handle', 'And in what role: controller or processor', true), f('ai', 'AI in the product'), f('entities', 'Our companies', 'Separated by commas', true)));
@@ -472,7 +472,7 @@ function hzProfilePage() {
 function hzDeliveryPage() {
   const dv = hzData().delivery;
   const conn = (id) => typeof stConn === 'function' ? stConn(id).st : 'off';
-  return h('div', { class: 'sx-page' }, stHead('Delivery', 'How Horizon tells people. Everything also stays in Horizon.'),
+  return h('div', { class: 'sx-page' }, stHead('Delivery'),
     h('section', { class: 'sx-sec is-first' }, h('h3', { class: 'sx-sec-t' }, 'Weekly digest'),
       stToggle(dv.digest.on, `Every ${dv.digest.day} at ${dv.digest.time}, by email`, 'What was found, what applies, and the dates coming up in the next 90 days.', (v) => { dv.digest.on = v; }),
       h('div', { class: 'hz-to' }, h('span', { class: 'sx-field-s' }, 'To'), ...dv.digest.to.map(n => hzOwner(n)))),

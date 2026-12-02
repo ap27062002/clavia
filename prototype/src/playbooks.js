@@ -28,6 +28,7 @@ const PB = {
   idxHidden: false,   // the clause list beside a playbook, folded away
   idxFold: {},        // sections folded in a playbook's clause list, by playbook
   status: 'all', find: '', sort: { key: 'updated', dir: -1 },
+  view: 'list',       // 'list' rows, or 'grid' of covers
 };
 
 /* Seeded once, then the saved copy is the only copy: edits, new
@@ -151,6 +152,14 @@ function pbConfirm({ title, lead, items = [], action, run }) {
 }
 
 const PB_SVG = {
+  grid: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" '
+    + 'stroke-linejoin="round"><rect x="3" y="3" width="5.75" height="5.75" rx="1.5"/>'
+    + '<rect x="11.25" y="3" width="5.75" height="5.75" rx="1.5"/>'
+    + '<rect x="3" y="11.25" width="5.75" height="5.75" rx="1.5"/>'
+    + '<rect x="11.25" y="11.25" width="5.75" height="5.75" rx="1.5"/></svg>',
+  list: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" '
+    + 'stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/>'
+    + '<path d="M3.5 5h.01M3.5 10h.01M3.5 15h.01" stroke-width="1.9"/></svg>',
   clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
     + 'stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 '
     + '4.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>',
@@ -285,6 +294,25 @@ function playbookIndex() {
     if (!bar.classList.contains('is-placed')) requestAnimationFrame(placeBar);
   };
 
+  /* ── rows or covers ───────────────────────────────────────────
+     Two ways to read the same shelf: a table when you are looking
+     something up, covers when you are looking for the one you half
+     remember the look of. The pill slides between them. */
+  const cards = h('div', { class: 'pb-cards', hidden: PB.view !== 'grid' });
+  const glide = h('span', { class: 'pb-seg-glide', 'aria-hidden': 'true' });
+  const segBtns = [['grid', 'Grid view', PB_SVG.grid], ['list', 'List view', PB_SVG.list]].map(([k, label, svg]) =>
+    h('button', { class: 'pb-seg-b', type: 'button', role: 'radio', 'data-k': k,
+      'aria-label': label, 'data-tip': label, html: svg,
+      onclick: () => { PB.view = k; paint(); } }));
+  const seg = h('div', { class: 'pb-seg', role: 'radiogroup', 'aria-label': 'View' }, ...segBtns, glide);
+  const placeGlide = () => {
+    const on = segBtns.find(b => b.dataset.k === PB.view);
+    if (!on?.offsetWidth) return;
+    glide.style.width = on.offsetWidth + 'px';
+    glide.style.transform = `translateX(${on.offsetLeft}px)`;
+    glide.classList.add('is-placed');
+  };
+
   const paint = () => {
     const q = PB.find.trim().toLowerCase();
     const { key, dir } = PB.sort;
@@ -295,7 +323,15 @@ function playbookIndex() {
         const x = pbSortVal(a, key), y = pbSortVal(b, key);
         return (x < y ? -1 : x > y ? 1 : 0) * dir;
       });
-    rows.replaceChildren(...list.map(pbRow));
+    const grid = PB.view === 'grid';
+    rows.replaceChildren(...(grid ? [] : list.map(pbRow)));
+    cards.replaceChildren(...(grid ? list.map(pbCard) : []));
+    cards.hidden = !grid;
+    const table = rows.closest('.pb-table');
+    if (table) table.hidden = grid;
+    for (const b of segBtns) b.setAttribute('aria-checked', String(b.dataset.k === PB.view));
+    placeGlide();
+    if (!glide.classList.contains('is-placed')) requestAnimationFrame(placeGlide);
     empty.textContent = q ? 'No playbook matches that search.'
       : PB.status === 'all' ? 'No playbooks yet.' : `No ${PB_STATUS[PB.status].label.toLowerCase()} playbooks.`;
     empty.hidden = list.length > 0;
@@ -329,8 +365,37 @@ function playbookIndex() {
     /* one object: the filter is the table's own top edge, the column
        names a band under it, and the rows inside the same border */
     h('div', { class: 'pb-card' },
-      h('div', { class: 'pb-bar-list' }, tabs, search),
-      h('div', { class: 'pb-table', role: 'table', 'aria-label': 'Playbooks' }, head, rows, empty)));
+      h('div', { class: 'pb-bar-list' }, tabs, search, seg),
+      h('div', { class: 'pb-table', role: 'table', 'aria-label': 'Playbooks' }, head, rows, empty),
+      cards));
+}
+
+/* ── a playbook as a cover ────────────────────────────────────────
+   The cover is the document itself, shrunk: its own title and the
+   first few clause names set in miniature on a sheet, over a backing
+   page that shows at the corner. It lifts under the pointer. */
+function pbCard(pb) {
+  const names = (pb.clauses || []).slice(0, 7).map(c => c.topic || 'Untitled clause');
+  const more = h('button', { class: 'pb-card-more', type: 'button',
+    'aria-label': `Actions for ${pb.name}`, 'data-tip': 'More Actions', html: PB_SVG.dots,
+    onclick: (e) => { e.stopPropagation(); pbMenu(more, pb, card); } });
+  const card = h('button', { class: 'pb-card-it' + (PB.flash === pb.id ? ' is-new' : ''),
+    type: 'button', onclick: () => openPlaybook(pb.id, 'view') },
+    h('span', { class: 'pb-cover', 'aria-hidden': 'true' },
+      h('span', { class: 'pb-cover-back' }),
+      h('span', { class: 'pb-sheet' },
+        h('span', { class: 'pb-sheet-t' }, pb.name || 'Untitled playbook'),
+        h('span', { class: 'pb-sheet-d' }, pb.description || ''),
+        ...names.map(n => h('span', { class: 'pb-sheet-cl' },
+          h('i', {}, n), h('u', {}), h('u', { class: 'is-short' }))))),
+    h('span', { class: 'pb-card-m' },
+      h('span', { class: 'pb-card-n' }, pb.name || 'Untitled playbook'),
+      h('span', { class: 'pb-card-s' }, pbStatus(pb.status),
+        h('span', { class: 'pb-card-dot' }, '\u00b7'),
+        `${pb.clauses.length} clauses`,
+        h('span', { class: 'pb-card-dot' }, '\u00b7'), 'v' + pb.version)),
+    more);
+  return card;
 }
 
 function pbRow(pb) {

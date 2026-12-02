@@ -20,7 +20,7 @@
 
 const RP = {
   open: null,          // the document whose details page is showing
-  list: { find: '', sort: { key: 'created', dir: -1 }, filters: {}, group: null, closed: {} },
+  list: { find: '', sort: { key: 'created', dir: -1 }, filters: {}, group: null, closed: {}, view: 'list' },
   imports: [],         // this person's files still being checked: the In process rows
   up: null,            // the newest upload, shown in the corner
   files: new Map(),    // the real files uploaded in this session, so Download gives them back
@@ -259,9 +259,30 @@ function rpList() {
     onkeydown: (e) => { if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); clearTimeout(qT); e.target.value = ''; st.find = ''; paint(); } } });
   const search = h('div', { class: 'pb-find pb-list-find is-open' },
     h('button', { class: 'pb-find-btn', type: 'button', tabindex: '-1', 'aria-hidden': 'true', html: PB_SVG.search, onclick: () => qIn.focus() }), qIn);
+  /* ── the same two views the other libraries have ────────────
+     The Repository was the one library left in rows only, because it
+     renders its own table rather than going through mxTable — so the
+     switch and the grid are wired here by hand, off the same state
+     and the same classes, which is what keeps the two screens looking
+     like one product. */
+  const glide = h('span', { class: 'pb-seg-glide', 'aria-hidden': 'true' });
+  const segBtns = [['grid', 'Grid view', PB_SVG.grid], ['list', 'List view', PB_SVG.list]]
+    .map(([k, label, svg]) => h('button', { class: 'pb-seg-b', type: 'button', role: 'radio',
+      'data-k': k, 'aria-label': label, 'data-tip': label, html: svg,
+      onclick: () => { st.view = k; paint(); } }));
+  const seg = h('div', { class: 'pb-seg', role: 'radiogroup', 'aria-label': 'View' }, ...segBtns, glide);
+  const placeGlide = () => {
+    const on = segBtns.find(b => b.dataset.k === st.view);
+    if (!on?.offsetWidth) return;
+    glide.style.width = on.offsetWidth + 'px';
+    glide.style.transform = `translateX(${on.offsetLeft}px)`;
+    glide.classList.add('is-placed');
+  };
+  const cards = h('div', { class: 'pb-cards rp-cards', hidden: true });
+
   const bar = h('div', { class: 'pb-bar-list rp-bar' },
     h('div', { class: 'mx-drops' }, all, h('span', { class: 'mx-drops-sep' }), ...chips, clear),
-    h('div', { class: 'rp-bar-r' }, groupBtn, fold, search));
+    h('div', { class: 'rp-bar-r' }, groupBtn, fold, search, seg));
 
   /* ── the table ── */
   const head = h('div', { class: 'pb-tr pb-thead', role: 'row' });
@@ -280,6 +301,43 @@ function rpList() {
       { label: 'Delete', icon: 'trash', danger: true, run: () => rpDelete(d, row) },
     ]);
   };
+  /* ── a signed agreement, as its own title page ─────────────
+     The other libraries' covers are miniatures of something we hold
+     the text of — a playbook's clause topics, a template's body. A
+     document in the Repository is a signed PDF whose text we do not
+     keep, so inventing clause headings for the cover would be putting
+     words into an agreement. What a first page actually carries is
+     what we do know: the agreement's title, what kind of agreement it
+     is in full, and the record — who it is with, when it was signed,
+     when it ends. So the cover is the title page, and every line on
+     it is true. */
+  const cardEl = (d) => mxDocCard({
+    name: d.name,
+    desc: RP_TYPE_LONG[d.type] || d.type,
+    /* the lines are the fields the reading actually found in this
+       document — Effective date, Governing law, Term — so the cover
+       is a miniature of what we hold rather than a guess at what the
+       agreement says. A scan nothing could be read out of gets the
+       record's own four, which is the honest answer for it. */
+    lines: (d.fields || []).length
+      ? d.fields.map(f => f.key)
+      : [d.counterparty ? 'Between' : null, d.signed ? 'Signed' : null,
+         d.end ? 'Term' : null].filter(Boolean),
+    meta: [
+      h('span', { class: 'rp-card-st' }, rpStatusEl(rpStatus(d))),
+      h('span', {}, d.counterparty || 'No counterparty'),
+      d.end ? h('span', {}, rpDate(d.end)) : null,
+    ].filter(Boolean),
+    open: () => rpOpen(d.id),
+    menu: (btn, card) => menu(btn, [
+      { label: 'View details', icon: 'files', run: () => rpOpen(d.id) },
+      { label: 'Share', icon: 'share', run: () => rpShare(d) },
+      { label: 'Download', icon: 'download', run: () => rpDownload(d) },
+      { rule: true },
+      { label: 'Delete', icon: 'trash', danger: true, run: () => rpDelete(d, card) },
+    ]),
+  });
+
   const cellOf = (k, d) => k === 'name' ? [rpTile(d.ext), h('span', { class: 'pb-row-name', title: d.name }, d.name)]
     : k === 'counterparty' ? (d.counterparty ? rpCut(d.counterparty) : rpNone())
     : k === 'type' ? rpCut(d.type)
@@ -348,6 +406,32 @@ function rpList() {
       body = groupsNow.flatMap(g => [groupEl(g, g.list), ...(st.closed[g.key] ? [] : g.list.map(d => rowEl(d, true)))]);
     } else body = list.map(d => rowEl(d));   // map passes the index too, which read as "in a group"
     rows.replaceChildren(...mine, ...body);
+    /* ── grid: the same list, the same groups ───────────────
+       Grouping is this screen's own, and dropping it in grid view
+       would make the switch lose you your place. So a group keeps its
+       heading over its own block of covers, and a group you shut
+       stays shut in both views. */
+    const grid = st.view === 'grid';
+    if (grid) {
+      cards.replaceChildren(...(groupsNow.length
+        ? groupsNow.flatMap(g => [
+            h('div', { class: 'rp-cards-h' },
+              h('span', { class: 'rp-grp-ic', html: RP_GRP_PIC(st.group) }),
+              h('span', { class: 'rp-grp-t' }, g.label),
+              h('span', { class: 'rp-grp-n' }, String(g.list.length))),
+            st.closed[g.key] ? null : h('div', { class: 'rp-cards-g' }, ...g.list.map(cardEl)),
+          ]).filter(Boolean)
+        : list.map(cardEl)));
+    } else cards.replaceChildren();
+    cards.hidden = !grid;
+    /* in rows the table is the whole surface; in covers it is kept only
+       for the empty state, which is the one thing a grid cannot say */
+    table.hidden = grid && list.length > 0;
+    head.hidden = grid;
+    rows.hidden = grid;
+    for (const b of segBtns) b.setAttribute('aria-checked', String(b.dataset.k === st.view));
+    placeGlide();
+    if (!glide.classList.contains('is-placed')) requestAnimationFrame(placeGlide);
     paintGroupBtn();
     empty.hidden = list.length > 0;
     empty.replaceChildren(...(list.length ? [] : !rpDocs().length ? [h('p', { class: 'rp-empty-t' }, 'No documents yet.')]
@@ -362,7 +446,7 @@ function rpList() {
   const upload = mxCta('Upload', (btn) => rpUploadMenu(btn), true);
   const page = h('div', { class: 'pb mx rp' },
     h('header', { class: 'lib-head pb-head' }, h('h1', { class: 'view-title' }, 'Repository'), upload),
-    h('div', { class: 'pb-card has-filters rp-card' }, bar, table));
+    h('div', { class: 'pb-card has-filters rp-card' }, bar, table, cards));
   RP.paint = () => { if (page.isConnected) paint(); };
   paint();
   return page;
