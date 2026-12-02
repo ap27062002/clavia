@@ -168,3 +168,21 @@
 .rp-sw-list { flex: 1; min-height: 0; overflow-y: auto; padding: 5px; }
 .rp-sw-none { padding: 16px 10px; font-size: 13px; color: var(--text-faint); text-align: center; }
 .rp-parties { color: var(--text-soft); }
+
+/* ── covers, and the groups over them ────────────────────
+   The grid is the shared .pb-cards; what this screen adds is its
+   grouping, as a caption over each block rather than a row inside a
+   table. The caption is the table's group row with the chevron taken
+   off — there is no row to fold into, so the heading does not pretend
+   to be a control. */
+.rp-cards { padding: 4px 2px 6px; }
+.rp-cards-h {
+  display: flex; align-items: center; gap: 8px;
+  padding: 16px 2px 2px; grid-column: 1 / -1;
+}
+.rp-cards-h:first-child { padding-top: 4px; }
+.rp-cards-h .rp-grp-t { font-size: 13px; color: var(--text); }
+.rp-cards-h .rp-grp-n { font-size: 12px; color: var(--text-faint); }
+.rp-cards-g { display: contents; }
+/* the status mark reads as part of the line it is in, not as a chip */
+.rp-card-st .pb-st { padding: 0; background: none; box-shadow: none; font-size: inherit; color: inherit; }

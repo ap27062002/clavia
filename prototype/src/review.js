@@ -40,6 +40,9 @@ function reviewPage(req, onStatus) {
 
   const STATUS = {
     unacceptable: { label: 'Unacceptable', order: 0 },
+    /* the rung above the playbook's own: a clause that came back
+       better than we would have opened with (redline.js) */
+    better: { label: 'Better than ours', order: 1 },
     fallback: { label: 'Fallback', order: 2 },
     preferred: { label: 'Preferred', order: 3 },
     missing: { label: 'Missing', order: 4 },
@@ -48,6 +51,7 @@ function reviewPage(req, onStatus) {
   /* the three positions wear the playbook's marks; the other two keep Jev's */
   const ICON = {
     preferred: PBV_MARK.preferred, fallback: PBV_MARK.fallback, unacceptable: PBV_MARK.walkaway,
+    better: PBV_MARK.preferred,
     none: '<svg width="6" height="6"><circle cx="3" cy="3" r="3" fill="currentColor"/></svg>',
     missing: '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 2v6M2 5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   };

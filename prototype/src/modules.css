@@ -921,11 +921,16 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
 .mx-stage-mi.is-now { background: var(--primary); box-shadow: none; color: #fff; }
 
 /* the AI summary: its own box, under Clavia's star */
-.rqp-ai { position: relative; padding: 16px 18px 18px; border-radius: 14px; background: linear-gradient(135deg, #F4F8F3 0%, #FAF8F1 100%); box-shadow: inset 0 0 0 1px #E2E9DE; overflow: hidden; }
-.rqp-ai-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #2F6A47; }
-.rqp-ai-star { display: grid; width: 16px; height: 16px; color: #C9A24B; }
-.rqp-ai-star svg { width: 16px; height: 16px; filter: drop-shadow(0 1px 2px rgba(201,162,75,.35)); }
-.rqp-ai-t { margin: 0; font-size: 15px; line-height: 1.75; color: var(--text); }
+/* ── the reading, as the artifact sets it ─────────────────
+   One flat cool tint and no ring: a green-to-cream gradient under a
+   green uppercase heading made the summary the loudest thing on a
+   page whose job is the request. The heading is a quiet label, and
+   only its mark is green. */
+.rqp-ai { position: relative; padding: 16px 18px; border-radius: 12px; background: #F8F9FA; overflow: hidden; }
+.rqp-ai-h { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-soft); }
+.rqp-ai-star { display: grid; width: 14px; height: 14px; color: #4F8A63; }
+.rqp-ai-star svg { width: 14px; height: 14px; }
+.rqp-ai-t { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--text); }
 .rqp-ai-wait { color: var(--text-soft); }
 .rqp-ai.is-busy::after { content: ''; position: absolute; left: 0; bottom: 0; width: 32%; height: 2px; background: #2F7A4C; opacity: .45; animation: brRun 1.25s var(--ease) infinite; }
 .rqp-flags { display: flex; flex-direction: column; }
@@ -1140,7 +1145,7 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
 .rqp-addsh:hover .rqp-addsh-ic { box-shadow: inset 0 0 0 1.25px var(--text-faint); color: var(--text); }
 /* Documents, lighter: rows, not cards; the open one on a soft ground */
 .rqp-docs { gap: 2px; }
-.rqp-dc { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 2px; border: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; text-align: left; cursor: pointer; outline: 0; }
+.rqp-dc { display: flex; align-items: center; gap: 12px; width: 100%; height: 52px; padding: 0 10px; margin: 0 -10px; border: 0; border-radius: 10px; background: none; box-shadow: none; font: inherit; text-align: left; cursor: pointer; outline: 0; }
 .rqp-dc + .rqp-dc { border-top: 1px solid #F3F1ED; }
 .rqp-dc:hover, .rqp-dc.is-on { background: none; box-shadow: none; }
 .rqp-dc:focus-visible .rqp-pc-n, .rqp-dc:hover .rqp-pc-n { text-decoration: underline; text-decoration-color: #D6D1C8; text-underline-offset: 3px; }
@@ -1176,8 +1181,8 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
 /* the box sits above the history now that the newest is first */
 .rqp-body[data-tab="activity"] .mx-rq-composer { margin: 0 0 18px; }
 .rqp-ai-t { font-size: 14px; line-height: 1.68; }
-.rqp-ai-h { font-size: 11.5px; margin-bottom: 6px; }
-.rqp-ai { padding: 14px 16px 16px; }
+.rqp-ai-h { font-size: 12px; margin-bottom: 8px; }
+.rqp-ai { padding: 16px 18px; }
 
 /* ── Activity, one shape: face · who what · when; words underneath ── */
 .rqa { gap: 0; }
@@ -1989,7 +1994,7 @@ span.mx-f-l { display: block; font-size: 12px; color: var(--text-soft); padding:
 .rqp-bar .rqp-tool--icon, .rqp-bar .rqp-fold { width: 30px; height: 30px; }
 .rqp-bar .rqp-tool--word { height: 30px; }
 .rqp-bar .rqp-docsw { height: 30px; }
-.rqp-title { font-size: 28px; }
+.rqp-title { font-size: 28px; line-height: 35px; }
 .rqp-ctl .pb-owner-n { font-size: 13.5px; }
 .rqp-due { white-space: nowrap; }
 .rqp-bar-l .rqp-ver { height: 30px; }
@@ -2623,7 +2628,7 @@ textarea.rqr-counter { display: block; width: 100%; min-height: 24px; padding: 0
 .rqo-faint { color: var(--text-faint); }
 .rqo-steps { display: flex; gap: 0; margin: 24px 0 0; padding: 0; list-style: none; }
 .rqo-step { position: relative; flex: 1; display: grid; gap: 8px; font-size: 12.5px; color: var(--text-faint); }
-.rqo-step::before { content: ''; position: absolute; top: 4px; left: 10px; right: 0; height: 1.5px; background: #E8E4DF; }
+.rqo-step::before { content: ''; position: absolute; top: 4px; left: 10px; right: 0; height: 1.5px; background: var(--line); }
 .rqo-step:last-child::before { display: none; }
 .rqo-step.is-past::before { background: var(--text); }
 .rqo-step-dot { position: relative; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #CFC9C0; background: var(--surface, var(--surface)); }
@@ -2680,7 +2685,7 @@ textarea.rqr-counter { display: block; width: 100%; min-height: 24px; padding: 0
 .mx-pill.is-work { background: #FBF1DE; color: #8A5A12; }
 .mx-pill.is-wait { background: #FBEAE3; color: #A0452A; }
 .mx-pill.is-sign { background: #EFEBFA; color: #5B4A9E; }
-.mx-pill.is-done { background: #E6F2EA; color: #1E6B45; }
+.mx-pill.is-done { background: #E6F2EA; color: var(--brand-ink); }
 
 .mx-ibx-page { display: flex; flex-direction: column; height: 100%; padding-bottom: 24px; }
 .mx-ibx-wrap { display: flex; flex-direction: column; min-height: 0; flex: 1; }
@@ -2764,13 +2769,13 @@ textarea.rqr-counter { display: block; width: 100%; min-height: 24px; padding: 0
 
 /* ── the list head as dropdowns (INTAKE_FX.drops): a view, then the critical fields; quiet until one is set ── */
 .mx-drops { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; min-width: 0; }
-.mx-dd { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13.5px; color: var(--text-soft); cursor: pointer; white-space: nowrap; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
-.mx-dd:hover, .mx-dd[aria-expanded="true"] { background: #F7F5F2; color: var(--text); }
-.mx-dd.is-view { padding-left: 12px; background: var(--bg-sunk); color: var(--text); font-weight: 500; }
+.mx-dd { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; white-space: nowrap; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+.mx-dd:hover, .mx-dd[aria-expanded="true"] { background: var(--hover); color: var(--text); }
+.mx-dd.is-view { padding-left: 10px; background: var(--bg-sunk); color: var(--text); font-weight: 500; }
 .mx-dd.is-on { color: var(--text); font-weight: 500; }
 .mx-dd-n { font-size: 12px; font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-.mx-dd-c { display: grid; width: 12px; height: 12px; color: var(--text-faint); }
-.mx-dd-c svg { width: 12px; height: 12px; }
+.mx-dd-c { display: grid; width: 14px; height: 14px; color: var(--text-faint); }
+.mx-dd-c svg { width: 14px; height: 14px; }
 .mx-drops-sep { width: 1px; height: 18px; margin: 0 8px; background: var(--line); }
 .mx-fpop.is-one { width: 232px; }
 /* "Remove divider": the view and the fields sit side by side, nothing between */
@@ -3489,7 +3494,7 @@ html.vt-cmts::view-transition-new(rqp-doc), html.vt-cmts::view-transition-new(rq
 .ag-name { margin-top: 18px; font-size: 15px; font-weight: 500; color: var(--text); letter-spacing: -.005em; }
 .ag-say { margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--text-faint); }
 /* the mark on a soft grey tile, in forest ink at two strengths (15 Oct: "render these icons on a grayish box") */
-.ag-mark { background: #F3F1EC; color: #0D1F16; box-shadow: inset 0 0 0 1px rgba(13, 31, 22, .05); }
+.ag-mark { background: #F3F1EC; color: var(--brand-rail); box-shadow: inset 0 0 0 1px rgba(13, 31, 22, .05); }
 /* agent cards carry the review pane's suggestion card shadow (.jv-scard): a hairline ring, a contact shadow, a soft drop;
    the page is narrower, so three cards read as a set rather than a wall */
 .pb:has(> .ag-grid) { max-width: 1120px; margin-inline: auto; }

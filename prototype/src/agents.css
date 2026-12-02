@@ -317,8 +317,8 @@
 @keyframes agcPick { 0%, 30% { background: none; } 40%, 100% { background: #F3F1EC; } }
 .agc-doc-h { display: block; font-family: 'Spectral', Georgia, serif; font-size: 13px; margin-bottom: 4px; }
 .agc-doc p { margin: 0 0 8px; }
-.agc-doc del { color: #B0473A; text-decoration-color: #B0473A; opacity: 0; animation: agcShow .3s ease 1s both; }
-.agc-doc ins { color: #2F7A50; text-decoration: none; border-bottom: 1px solid #2F7A50; margin-left: 4px; opacity: 0; animation: agcShow .3s ease 1.8s both; }
+.agc-doc del { color: var(--del); text-decoration-color: currentColor; opacity: 0; animation: agcShow .3s ease 1s both; }
+.agc-doc ins { color: var(--ins); text-decoration: none; border-bottom: 1px solid currentColor; margin-left: 4px; opacity: 0; animation: agcShow .3s ease 1.8s both; }
 @keyframes agcShow { to { opacity: 1; } }
 .agc-line { display: block; height: 6px; margin: 6px 0; border-radius: 3px; background: #F0EDE8; }
 .agc-line.is-short { width: 60%; }

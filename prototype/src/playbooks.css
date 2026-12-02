@@ -97,26 +97,54 @@
 .pb-row {
   position: relative; cursor: pointer;
   min-height: 60px;
-  border-bottom: 1px solid var(--line-soft);
-  overflow: hidden;
+  border-bottom: .5px solid var(--line-soft);
   transition: background var(--fast) var(--ease), height 240ms var(--pb-open), opacity 200ms var(--ease);
 }
-.pb-row:hover { background: var(--pb-hover); }
+/* ── the hover is a plate, not a tint ─────────────────────────────
+   A rounded ground that overhangs the page gutters by 12px, drawn
+   behind the row. ::before is already the hairline between rows, so
+   the plate is ::after, under everything. The hairlines around a
+   hovered row are suppressed further down, so a hover never reads
+   as a boxed cell between two rules. */
+.pb-row::after {
+  content: ''; position: absolute; inset: 0 -12px; z-index: 0;
+  border-radius: 10px; background: transparent;
+  transition: background-color .12s var(--ease);
+  pointer-events: none;
+}
+.pb-row:hover::after { background: #F6F6F6; }
+.pb-row > * { position: relative; z-index: 1; }
 .pb-row:focus-visible { outline: 2px solid var(--text-faint); outline-offset: -2px; border-radius: 6px; }
 .pb-td { min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--text-soft); }
 .pb-td-name { gap: 12px; }
 /* the playbook as a page, from the Jev experiment: a paper tile, ruled */
+/* ── the thumbnail is a page, not an icon ─────────────────────────
+   A sheet with a heading rule and a body of text on it, so a row
+   reads as the document it stands for. It lifts and tilts a couple
+   of degrees under the pointer, the way a page would if you picked
+   it up by the corner. */
 .pb-doc-ic {
   flex: none; position: relative;
   width: 24px; height: 29px; border-radius: 4px;
-  border: 1px solid var(--line); background: #FCFCFB;
-  transition: border-color var(--fast) var(--ease), transform var(--base) var(--ease-out);
+  border: .5px solid var(--line); background: #FCFCFB;
+  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .03);
+  transition: border-color var(--fast) var(--ease),
+    transform .2s var(--e-out, var(--ease-out)), box-shadow .2s var(--ease);
+}
+/* the heading, a shade heavier than the lines under it */
+.pb-doc-ic::before {
+  content: ''; position: absolute; left: 5px; width: 9px; top: 5px; height: 1.5px;
+  border-radius: 1px; background: var(--line-strong);
 }
 .pb-doc-ic::after {
-  content: ''; position: absolute; left: 5px; right: 5px; top: 7px; height: 12px;
+  content: ''; position: absolute; left: 5px; right: 5px; top: 10px; height: 13px;
   background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 4px);
 }
-.pb-row:hover .pb-doc-ic { border-color: var(--line-strong); transform: translateY(-1px); }
+.pb-row:hover .pb-doc-ic {
+  border-color: var(--line-strong);
+  transform: translateY(-1px) rotate(-2deg);
+  box-shadow: 0 2px 6px -3px rgba(24, 24, 24, .25);
+}
 .pb-td-num, .pb-th-num { font-variant-numeric: tabular-nums; }
 .pb-row-name {
   font-size: 13.5px; font-weight: 500; color: var(--text);
@@ -635,22 +663,22 @@
   /* a 640px measure for the text, plus the sheet's own margins */
   max-width: 754px; margin: 0 auto;
   background: var(--surface);
-  border: 1px solid var(--line); border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(20,20,19,.03), 0 12px 32px -24px rgba(20,20,19,.18);
+  border: .5px solid var(--line); border-radius: 14px;
+  box-shadow: var(--lift-card, 0 0 0 .5px #E7E7E7, 0 1px 2px rgba(24,24,24,.03));
 }
 .pbv-bar {
   position: sticky; top: -22px; z-index: 2;
   display: flex; align-items: center; gap: 8px;
   /* slim, and its tools end where the text below ends */
-  height: 44px; padding: 0 48px 0 56px;
+  height: 52px; padding: 0 48px 0 56px;
   background: rgba(255,255,255,.95); backdrop-filter: blur(6px);
-  border-bottom: 1px solid var(--line-soft); border-radius: 14px 14px 0 0;
+  border-bottom: .5px solid var(--line); border-radius: 14px 14px 0 0;
 }
 /* once the page is moving under it, the header casts one soft shadow from
    its own edge — pulled in at the sides, so there is no hard line and no gap */
 .pbv-bar { transition: box-shadow 220ms var(--ease); }
 .pbv-bar.is-stuck { box-shadow: 0 12px 16px -14px rgba(20,20,19,.22); }
-.pbv-bar-t { font-size: 13.5px; font-weight: 550; }
+.pbv-bar-t { font-size: 13px; font-weight: 500; }
 .pbv-count {
   /* a hairline around the number, no fill */
   font-size: 11px; line-height: 16px; color: var(--text-soft); font-variant-numeric: tabular-nums;
@@ -992,13 +1020,13 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
    Delete this block to go back to plain words. ── */
 .pb-bar-list { align-items: center; gap: 8px; padding: 0 0 14px; }
 .pb-tabs { gap: 4px; }
-.pb-tab { height: 34px; padding: 0 12px; border-radius: 8px; align-items: center; }
-.pb-tab:hover { background: #F7F5F2; }
+.pb-tab { height: 28px; padding: 0 10px; border-radius: 6px; align-items: center; font-size: 13px; }
+.pb-tab:hover { background: var(--hover); }
 .pb-tab[aria-selected="true"] { background: var(--bg-sunk); color: var(--text); font-weight: 500; }
-.pb-card .pb-bar-list .pb-find.pb-list-find, .pb-card .pb-bar-list .pb-find.pb-list-find.is-open { order: 2; margin: 0 0 0 auto; width: 280px; height: 36px; border-color: var(--line); background: var(--surface); }
+.pb-card .pb-bar-list .pb-find.pb-list-find, .pb-card .pb-bar-list .pb-find.pb-list-find.is-open { order: 2; margin: 0 0 0 auto; width: 240px; height: 32px; border: 0; border-radius: 6px; background: var(--hover); }
 .pb-bar-list .pb-list-find input { opacity: 1; font-size: 13.5px; }
-.pb-bar-list .pb-list-find:focus-within { border-color: var(--line-strong); }
-.pb-bar-list .pb-list-find .pb-find-btn { width: 34px; height: 34px; color: var(--text-faint); }
+.pb-bar-list .pb-list-find:focus-within { background: var(--press, #E8E8E8); }
+.pb-bar-list .pb-list-find .pb-find-btn { width: 30px; height: 30px; color: var(--text-faint); }
 .pb-bar-list .pb-list-find .pb-find-btn:hover { background: none; }
 .pb-bar-list .mx-fwrap { order: 3; margin: 0; }
 .pb-bar-list .mx-fbtn { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
@@ -1026,17 +1054,23 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .view > .pb.is-list .pb-table > .pb-thead { position: sticky; top: var(--stk2, 0px); z-index: 3; background: var(--surface, var(--surface)); }
 
 /* files given with a message, above its bubble (16 Oct) */
-.msg-files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 6px; width: 100%; max-width: 100%; }
+/* ── what you handed over, as the artifact draws it ─────────
+   A 48px card on a hairline ring rather than a 1px border, with the
+   file's own 26px mark, its name at the weight of body text and what
+   kind of thing it is underneath. */
+.msg-files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 8px; width: 100%; max-width: 78%; margin-left: auto; }
 .msg-file {
-  display: inline-flex; align-items: center; gap: 10px; max-width: calc(50% - 3px); min-width: 0;
-  padding: 8px 14px 8px 10px; border-radius: 12px;
-  border: 1px solid var(--line); background: var(--surface);
+  display: inline-flex; align-items: center; gap: 10px;
+  max-width: 260px; min-width: 0; height: 48px;
+  padding: 0 14px 0 10px; border-radius: 12px;
+  border: 0; background: var(--surface);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .04);
 }
-.msg-file img, .msg-file-pdf { width: 22px; height: 22px; flex: none; display: grid; }
-.msg-file-pdf svg { width: 22px; height: 22px; }
+.msg-file img, .msg-file-pdf { width: 26px; height: 26px; flex: none; display: grid; }
+.msg-file-pdf svg { width: 26px; height: 26px; }
 .msg-file-t { display: flex; flex-direction: column; min-width: 0; }
-.msg-file-n { font-size: 13px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msg-file-m { font-size: 11.5px; color: var(--text-faint); }
+.msg-file-n { font-size: 13px; line-height: 17px; font-weight: 400; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-file-m { font-size: 12px; line-height: 16px; color: var(--text-soft); }
 
 /* changes proposed from reviews, under the description (17 Oct) */
 .pbv-props { margin: 4px 0 18px; }
@@ -1054,3 +1088,101 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pbv-prop-t { margin: 4px 0 10px; font-size: 14px; line-height: 1.55; color: var(--text); }
 .pbv-prop-f { display: flex; align-items: center; gap: 6px; }
 .pbv-prop-from { font-size: 12px; color: var(--text-faint); }
+/* an attached file you can open */
+.msg-file--open { cursor: pointer; transition: box-shadow var(--fast) var(--ease); }
+.msg-file--open:hover {
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 6px 18px -8px rgba(20, 22, 26, .18);
+}
+
+/* ── the shelf as covers ──────────────────────────────────────────
+   A grid of the documents themselves rather than a list of their
+   names: each cover is the playbook in miniature on a sheet, over a
+   backing page that shows at the corner, lifting under the pointer. */
+.pb-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+  gap: 20px; padding: 4px 0 8px;
+}
+.pb-card-it {
+  position: relative; appearance: none; border: 0; background: none; font: inherit;
+  padding: 0; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.pb-cover {
+  position: relative; display: block; height: 196px; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #FAF9F6 0%, #EFEDE8 100%);
+  box-shadow: var(--lift-card, 0 0 0 .5px #E7E7E7, 0 1px 2px rgba(24, 24, 24, .03));
+  transition: box-shadow .45s var(--e-out, var(--ease-out));
+}
+/* the page behind the page */
+.pb-cover-back {
+  position: absolute; left: 50%; top: 22px; width: 74%; height: 100%;
+  margin-left: -37%; border-radius: 6px 6px 0 0;
+  background: #fff; box-shadow: 0 0 0 .5px rgba(24, 24, 24, .06);
+  transform: translateY(0); transition: transform .35s var(--e-out, var(--ease-out));
+}
+.pb-sheet {
+  position: absolute; left: 50%; top: 18px; width: 74%; height: 100%;
+  margin-left: -37%; border-radius: 6px 6px 0 0; box-sizing: border-box;
+  padding: 13px 14px; background: #fff;
+  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .08), 0 6px 14px -10px rgba(24, 24, 24, .25);
+  display: flex; flex-direction: column; gap: 5px; overflow: hidden;
+  transform: translateY(0); transition: transform .35s var(--e-out, var(--ease-out));
+}
+/* the document's own type, at the size a thumbnail can carry */
+.pb-sheet-t {
+  flex: none;
+  font-family: var(--serif); font-size: 12px; line-height: 15px; color: var(--text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pb-sheet-d {
+  flex: none;
+  font-size: 7px; line-height: 10px; color: var(--text-faint); margin-bottom: 2px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pb-sheet-cl { flex: none; display: flex; flex-direction: column; gap: 2px; }
+.pb-sheet-cl i {
+  font-style: normal; font-size: 7.5px; line-height: 10px; color: var(--text-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pb-sheet-cl u { height: 2px; border-radius: 1px; background: #ECEAE4; }
+.pb-sheet-cl u.is-short { width: 62%; }
+.pb-card-it:hover .pb-sheet { transform: translateY(-6px); }
+.pb-card-it:hover .pb-cover-back { transform: translateY(-3px); }
+.pb-card-it:hover .pb-cover { box-shadow: var(--lift-card-hover, 0 0 0 .5px #D7D7D7, 0 18px 36px -22px rgba(24, 24, 24, .28)); }
+.pb-card-it:active .pb-cover { transform: scale(.99); transition-duration: .12s; }
+
+.pb-card-m { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; min-width: 0; }
+.pb-card-n { font-size: 14px; line-height: 20px; color: var(--text); font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-card-s { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-soft); }
+.pb-card-dot { color: var(--text-faint); }
+.pb-card-more {
+  position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
+  display: grid; place-items: center; border: 0; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 255, 255, .86); color: var(--text-faint);
+  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .10);
+  opacity: 0; transition: opacity var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.pb-card-it:hover .pb-card-more, .pb-card-more:focus-visible { opacity: 1; }
+.pb-card-more:hover { color: var(--text); }
+.pb-card-more svg { width: 16px; height: 16px; }
+
+/* the switch between the two, with a pill that slides */
+.pb-seg {
+  position: relative; flex: none; display: flex; align-items: center; gap: 2px;
+  padding: 2px; border-radius: 8px; background: #F2F2F2;
+}
+.pb-seg-b {
+  position: relative; z-index: 1; appearance: none; border: 0; background: none;
+  width: 28px; height: 24px; display: grid; place-items: center;
+  border-radius: 6px; color: var(--text-faint); cursor: pointer;
+  transition: color var(--fast) var(--ease);
+}
+.pb-seg-b svg { width: 16px; height: 16px; }
+.pb-seg-b[aria-checked="true"] { color: var(--text); }
+.pb-seg-glide {
+  position: absolute; left: 2px; top: 2px; height: 24px; border-radius: 6px;
+  background: #fff; box-shadow: 0 0 0 .5px rgba(24, 24, 24, .08), 0 1px 2px rgba(24, 24, 24, .08);
+  opacity: 0;
+}
+.pb-seg-glide.is-placed { opacity: 1; transition: transform .42s var(--e-spring), width .42s var(--e-spring); }

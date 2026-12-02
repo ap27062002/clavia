@@ -47,7 +47,7 @@ function stChannelsPage() {
   paintAck();
 
   return h('div', { class: 'sx-page' },
-    stHead('Channels', 'Where the business asks legal, and what Clavia does with every ask, whichever channel it came in on.'),
+    stHead('Channels'),
     h('section', { class: 'sx-sec is-first' }, h('h3', { class: 'sx-sec-t' }, 'Where people ask'),
       h('div', { class: 'sx-list' }, ...asks.map(c => { const x = stConn(c.id), n = count(c);
         return h('button', { class: 'sx-row', type: 'button', onclick: () => stGo('connectors/' + c.id) }, stMark(c),
@@ -55,13 +55,11 @@ function stChannelsPage() {
             h('span', { class: 'sx-row-s' }, x.st === 'on' && x.see?.length ? x.see.join(' · ') : x.st === 'on' ? 'Connected' : c.tagline)),
           h('span', { class: 'sx-row-u' }, n ? `${mxPlural(n, 'open request')}` : ''),
           h('span', { class: 'sx-row-r' }, stState(c) || h('span', { class: 'sx-row-go' }, 'Set up')));
-      })),
-      h('p', { class: 'sx-flow-s' }, 'People who ask don’t need a Clavia seat. They can also follow their request at the link Clavia sends them.')),
+      }))),
     h('section', { class: 'sx-sec' }, h('h3', { class: 'sx-sec-t' }, 'What happens when someone asks'),
       h('ol', { class: 'sx-flowsteps' },
         step(1, 'Clavia acknowledges it', 'In the same thread or email, within a minute.',
-          stToggle(cfg.ack, 'Reply with a link to follow the request', null, (v) => { cfg.ack = v; }), ack, ackPv,
-          h('p', { class: 'sx-flowstep-s is-hint' }, 'Use {first}, {id} and {link}.')),
+          stToggle(cfg.ack, 'Reply with a link to follow the request', null, (v) => { cfg.ack = v; }), ack, ackPv),
         step(2, 'It becomes a request', 'Clavia reads the message and its attachments and fills in the type, counterparty, deal and due date.',
           stToggle(cfg.split, 'Split an ask for several things into several requests', 'Each one linked to the others, like RQ-1050 and RQ-1051.', (v) => { cfg.split = v; }),
           stToggle(cfg.ignore, 'Ignore what isn’t an ask', 'Out-of-office replies, newsletters and thank-yous don’t become requests.', (v) => { cfg.ignore = v; })),
@@ -102,7 +100,7 @@ function stDetailsPage() {
   };
   paint();
   return h('div', { class: 'sx-page' },
-    stHead('Request details', 'What Clavia needs to know for each kind of request. If the ask doesn’t say, Clavia asks in the same thread before it’s routed.'),
+    stHead('Request details'),
     h('section', { class: 'sx-sec is-first' }, list,
       h('div', { class: 'sx-ex' }, h('div', { class: 'sx-pv-cap' }, 'For example, in Slack'),
         h('div', { class: 'sx-pv-msg' }, mxFace('Priya Shah', 'pb-av'), h('div', {}, h('b', {}, 'Priya Shah'), h('p', {}, 'Can legal do an NDA with Gulf Systems before the workshop?'))),
@@ -114,7 +112,7 @@ function stDetailsPage() {
 function stRulesPage() {
   const { table, cta } = mxRulesTable();
   return h('div', { class: 'sx-page' },
-    stHead('Routing rules', 'When a request comes in, from any channel, the first rule that fits decides who has it, how far Clavia goes on its own, and when it’s due.', cta),
+    stHead('Routing rules', null, cta),
     h('section', { class: 'sx-sec is-first' }, table));
 }
 
@@ -125,13 +123,13 @@ function stGeneralPage() {
   const d = mxData();
   d.ws ||= { name: 'Lumen Legal', company: 'Lumen Analytics Ltd', domain: 'lumen.io', mailbox: 'legal@lumen.io', tz: 'London (GMT+1)', days: 'Monday to Friday' };
   const f = (k, label, hint) => h('label', { class: 'sx-field' }, h('span', { class: 'sx-field-l' }, label),
-    h('input', { class: 'mx-rqf-in sx-in', type: 'text', value: d.ws[k], oninput: (e) => { d.ws[k] = e.target.value; save(); } }), hint ? h('span', { class: 'sx-field-s' }, hint) : null);
+    h('input', { class: 'mx-rqf-in sx-in', type: 'text', value: d.ws[k], oninput: (e) => { d.ws[k] = e.target.value; save(); } }));
   return h('div', { class: 'sx-page' }, stHead('General', null),
     h('section', { class: 'sx-sec is-first sx-fields' },
-      f('name', 'Workspace name', 'Shown to requesters on their view of a request.'),
-      f('company', 'Company', 'The legal entity on our paper.'),
-      f('domain', 'Email domain', 'People with this domain can ask legal.'),
-      f('mailbox', 'Legal mailbox', 'Where Clavia sends from when it replies by email.'),
-      f('tz', 'Time zone', 'For due dates and reminders.'),
-      f('days', 'Working days', 'Routing rules count due dates in working days.')));
+      f('name', 'Workspace name'),
+      f('company', 'Company'),
+      f('domain', 'Email domain'),
+      f('mailbox', 'Legal mailbox'),
+      f('tz', 'Time zone'),
+      f('days', 'Working days')));
 }

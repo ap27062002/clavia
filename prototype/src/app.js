@@ -1198,6 +1198,13 @@ function mountNav() {
      opened nothing */
   you.setAttribute('aria-haspopup', 'dialog');
   you.onclick = (e) => { e.stopPropagation(); accountCard(e.currentTarget); };
+
+  /* every flow in the prototype, above your own name — a demo aid, and
+     the only thing in the rail that is not the product (flows.js) */
+  const host = document.getElementById('railFlows');
+  if (host && typeof FLOWS_ON !== 'undefined' && FLOWS_ON && typeof flowsButton === 'function') {
+    host.replaceChildren(flowsButton());
+  }
 }
 
 /* ── the systems the assistant reads ────────────────────────────
@@ -1748,6 +1755,28 @@ function paintConnectors(el, anchor) {
    The only thing at the foot of the rail, so it answers the two questions
    anybody has of it: which account this is, and how much of the month is
    left. Everything else is a row. */
+/* ── the two brands ────────────────────────────────
+   The whole of a colourway is a class on the body and a block of
+   tokens at the end of tokens.css — no stylesheet is rewritten, no
+   rule is duplicated, and a screen written after this one is in both
+   brands without being asked. The choice is yours and it is
+   remembered, because a brand you have to pick again every morning is
+   a demo rather than a setting. */
+const THEMES = [
+  { id: 'green', name: 'Forest green', sw: '#1F4A33' },
+  { id: 'navy', name: 'Midnight navy', sw: '#24457A' },
+];
+const themeNow = () => document.documentElement.classList.contains('th-navy') ? 'navy' : 'green';
+function setTheme(id) {
+  document.documentElement.classList.toggle('th-navy', id === 'navy');
+  try { localStorage.setItem('clavia-theme', id); } catch (_) {}
+}
+try {
+  if (localStorage.getItem('clavia-theme') === 'navy') {
+    document.documentElement.classList.add('th-navy');
+  }
+} catch (_) {}
+
 function accountCard(anchor) {
   closeMenu();
   const u = meUsage();
@@ -1778,7 +1807,7 @@ function accountCard(anchor) {
     h('div', { class: 'menu-rule' }),
     row('Settings', 'gear', () => { MX.settings.open = null; go('settings'); }),
     /* where Clavia answers outside the app: Slack and Gmail (deployments.js) */
-    row('Deployments', 'deploy', () => dpOpen()),
+    row('Plugins', 'deploy', () => stGo('plugins')),
     /* the list opens in the same card rather than a toast saying it will
        exist one day: which systems the assistant can read is a question
        people actually ask of their account */
@@ -1789,6 +1818,31 @@ function accountCard(anchor) {
     }, h('span', { class: 'menu-label' }, 'Connectors'),
        h('span', { class: 'acct-cn-n' }, `${ACCT_CX.filter(c => CONNECTED.has(c.id)).length} of ${ACCT_CX.length}`),
        h('span', { class: 'menu-more', 'aria-hidden': 'true' })),
+    h('div', { class: 'menu-rule' }),
+    /* ── which brand this is ─────────────────────────────
+       It lives under your own name because it is yours, not the
+       workspace's — a setting a firm sets once belongs in Settings,
+       and a thing you flip to see how the product looks belongs where
+       you already are. */
+    h('div', { class: 'acct-thm' },
+      h('span', { class: 'acct-thm-l' }, 'Brand colour'),
+      h('span', { class: 'acct-thm-o' }, ...THEMES.map(t => h('button', {
+        class: 'acct-sw' + (themeNow() === t.id ? ' is-on' : ''),
+        type: 'button', role: 'menuitemradio',
+        'aria-checked': String(themeNow() === t.id), 'aria-label': t.name,
+        'data-tip': t.name,
+        style: `--sw:${t.sw}`,
+        onclick: (e) => {
+          e.stopPropagation();
+          setTheme(t.id);
+          for (const b of el.querySelectorAll('.acct-sw')) {
+            const on = b.getAttribute('aria-label') === t.name;
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-checked', String(on));
+          }
+        },
+      })))),
+    h('div', { class: 'menu-rule' }),
     h('div', { class: 'menu-rule' }),
     row('Sign out', 'out', () => toast('Signed out.')));
 
@@ -1937,10 +1991,11 @@ function openByHash(hash) {
     setTimeout(hash.endsWith('bigquery') ? bigqueryDialog : snowflakeDialog, 60);
     return true;
   }
-  /* Deployments is a dialog, so its address opens it over the view you were on */
-  if (hash === 'deployments') {
-    go(state.view && state.view !== 'thread' ? state.view : 'home');
-    setTimeout(() => dpOpen(), 60);
+  /* Plugins live in Settings: a list, and a page per plugin */
+  if (/^(deployments|plugins)(\/[a-z]+)?$/.test(hash)) {
+    const id = hash.split('/')[1];
+    MX.settings.open = 'plugins' + (id && dpChan(id) ? '/' + id : '');
+    go('settings');
     return true;
   }
   /* one meeting, on its own, for the panel the desktop shell runs */
@@ -2259,6 +2314,7 @@ function askPlus(btn, field) {
 
 function menu(anchor, items) {
   closeMenu();
+  if (typeof rdHoverShut === 'function') rdHoverShut();
   /* a list of fifty times scrolls; a list of five does not need to, and
      a card that scrolls inside another card that scrolls is two bars */
   const long = items.filter(Boolean).length > 12;
@@ -2282,6 +2338,16 @@ function menu(anchor, items) {
           it.more ? h('span', { class: 'menu-more', 'aria-hidden': 'true' }) : null,
         )),
   );
+  /* a row can carry a preview of what choosing it means, shown on
+     hover beside the menu — used by the clause picker in the mapping
+     (redline.js), where the labels are headings and the thing you
+     actually need is the words under them */
+  if (typeof rdHover === 'function') {
+    const rows = [...el.querySelectorAll('.menu-item')];
+    items.filter(Boolean).filter(x => !x.rule).forEach((it, i) => {
+      if (it.hover && rows[i]) rdHover(rows[i], it.hover);
+    });
+  }
   document.body.append(el);
   openMenu = el;
 
@@ -2705,19 +2771,34 @@ function chatPanel(q, pre, about, existing) {
   requestAnimationFrame(() => field.focus());
 }
 
-function startThread(text) {
+function startThread(text, opts) {
   const id = 'live-' + (++liveN);
   thread = { id, title: titleFor(text), messages: [], live: true };
   LIVE[id] = thread;
   HISTORY.unshift({ id, label: thread.title, meta: 'now' });
-  say('user', text);
+  /* what was attached rides with the message: a journey that is about
+     a document and a playbook has to be able to see both */
+  say('user', text, opts?.pills?.length ? { pills: [...opts.pills] } : undefined);
   mountNav();
   mountFolds();
   go('thread');
-  answer(text);
+  answer(text, opts?.pills || []);
 }
 
 function say(role, text, extra) {
+  /* ── decisions stack, they do not pile up ──────────────────
+     Three answers in a row used to be three bubbles, each with a
+     turn's worth of air around it, and a journey that asks five
+     questions turned into a column of lonely ticks. They are one
+     thing \u2014 what was settled before the work \u2014 so consecutive
+     ones join into a single block of quiet lines. */
+  if (role === 'rdnote' && !extra) {
+    const last = thread.messages[thread.messages.length - 1];
+    if (last && last.role === 'rdnote') {
+      (last.lines = last.lines || [last.text]).push(text);
+      return last;
+    }
+  }
   const m = Object.assign({ role, text }, extra);
   thread.messages.push(m);
   return m;
@@ -3190,9 +3271,19 @@ function inlineCites(text, cites, m) {
   while ((mm = re.exec(text))) {
     if (mm.index > last) out.push(...bolded(text.slice(last, mm.index)));
     const c = cites[+mm[1] - 1];
-    if (c) out.push(h('button', {
-      class: 'cite', type: 'button', title: c.title,
-      'aria-label': `Source: ${c.title}`,
+    if (c) {
+      /* ── the pill names the record, the tip says what it is ─────
+         A citation carries the glyph of the system it came from and
+         the record's own short name — "deal sheet.xlsx", "MSA v4" —
+         and the sentence that says which kind of thing that is, and
+         which part of it, goes on the pointer. Two words in the line,
+         the rest a hover: the sentence is the answer to a question
+         nobody asks until they doubt the claim. */
+      const isProv = c.kind === 'prov';
+      const btn = h('button', {
+      class: 'cite' + (c.kind ? ' cite--look' : ''),
+      type: 'button', 'data-tip': c.from || c.title,
+      'aria-label': `Source: ${c.from || c.title}`,
       onclick: () => {
         /* open the working, so the row it points at is on screen */
         if (m) { m.traceOpen = true; renderBot(m); }
@@ -3201,8 +3292,28 @@ function inlineCites(text, cites, m) {
     },
       /* the logo says which system; the name says which record, which is
          the part you cannot infer */
-      h('span', { class: 'cite-mark', 'aria-hidden': 'true', html: glyph(c.source, 'cite-ic') }),
-      c.label || c.title));
+      c.source
+        ? h('span', { class: 'cite-mark', 'aria-hidden': 'true', html: glyph(c.source, 'cite-ic') })
+        : null,
+      c.label || c.title);
+      /* a playbook rung and a clause both have something worth
+         reading behind them, and the pointer is where a lawyer
+         checks a claim — not another screen */
+      if (isProv) {
+        /* nothing else: the tip is the whole of it */
+      } else if (c.kind === 'rung' && typeof rdHover === 'function') {
+        rdHover(btn, () => rdRungCard(c.pbId, c.topic));
+      } else if (c.kind === 'clause' && typeof rdHover === 'function') {
+        rdHover(btn, () => rdClauseCard(c.c));
+      } else if (c.kind === 'pb' && typeof rdHover === 'function') {
+        rdHover(btn, () => rdPbCard(rdLadderById(c.pbId)));
+      } else if (c.kind && typeof emCiteCard === 'function' && typeof rdHover === 'function') {
+        /* the email journey's own sources: the notes, the rounds,
+           the list that turned out to be empty */
+        rdHover(btn, () => emCiteCard(c));
+      }
+      out.push(btn);
+    }
     last = mm.index + mm[0].length;
   }
   if (last < text.length) out.push(...bolded(text.slice(last)));
@@ -3691,9 +3802,54 @@ const costChip = (m) => {
   }, costRing(total, 'This turn'), h('span', { class: 'cost-chip-v' }, usd(total)));
 };
 
+/* the read-back, as the header of the turn that acts on it */
+function botBack(m) {
+  const b = m.back;
+  if (!b) return null;
+  const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(x => x.id === b.pbId)
+    || (b.pbName ? { name: b.pbName } : null);
+  return h('div', { class: 'rb rb--head' },
+    h('span', { class: 'rb-ic', 'aria-hidden': 'true',
+      html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+          + 'stroke-linecap="round" stroke-linejoin="round">'
+          + '<path d="M6.5 3.6h7.3l4.2 4.2v12.6H6.5z"/><path d="M13.6 3.6v4.4h4.4"/>'
+          + '<path d="M9.2 12.4h5.6M9.2 16h3.4"/></svg>' }),
+    h('span', { class: 'rb-t' },
+      /* the document, openable: the read-back names the thing the
+         whole turn is about, and a name is the one part of it
+         nobody can check (addin.js) */
+      (typeof rdSourceDoc === 'function' && rdSourceDoc(b.doc, b.pbId))
+        ? h('button', { class: 'rb-doc', type: 'button', title: b.doc,
+            onclick: (e) => {
+              e.stopPropagation();
+              const a = ARTIFACTS[rdSourceDoc(b.doc, b.pbId)];
+              if (a && typeof openArtifact === 'function') openArtifact(a);
+            } }, attName(b.doc))
+        : h('b', { title: b.doc }, attName(b.doc)),
+      b.more > 0 ? h('span', { class: 'rb-more' }, ` and ${b.more} more`) : null,
+      /^(our|my|the)\b/i.test(pb?.name || '') ? ' against ' : ' against the ',
+      h('button', {
+        class: 'rb-pb', type: 'button',
+        onclick: (e) => {
+          e.stopPropagation();
+          if (typeof menu !== 'function') return;
+          menu(e.currentTarget, (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).map(x => ({
+            label: x.name, run: () => b.rerun && b.rerun(x),
+          })));
+        },
+      }, pb ? pb.name : 'playbook', h('span', { class: 'caret', 'aria-hidden': 'true' })),
+      /^(our|my|the)\b/i.test(pb?.name || '') ? '.' : ' playbook.'));
+}
+
 function renderBot(m) {
   const el = m.el;
   if (!el) return;
+
+  /* ── no read-back line ──────────────────────────────────────
+     "X against the Y playbook." sat above every working turn,
+     repeating the ask that is two inches above it with the
+     attachments now drawn on it. One line of furniture at the head
+     of every answer. */
 
   if (m.steps.length) {
     if (!m.traceHost) {
@@ -3707,9 +3863,14 @@ function renderBot(m) {
     }));
   }
 
-  if (m.text && !m.proseEl) {
-    m.proseEl = h('div', { class: 'prose' }, ...proseCites(m.text, m.cites, m));
-    el.append(m.proseEl);
+  /* a turn can be a document and nothing else. In a batch each
+     document arrives as its artifact alone \u2014 the prose was six
+     paragraphs saying the same thing \u2014 so the card, the buttons and
+     everything under them must not hang off there being text. */
+  if ((m.text || m.artifact || m.inline || m.sent) && !m.proseEl) {
+    m.proseEl = m.text ? h('div', { class: 'prose' }, ...proseCites(m.text, m.cites, m))
+      : h('div', { class: 'prose prose--none' });
+    if (m.text) el.append(m.proseEl);
     /* Some things are better read where they were made. The same component
        the canvas uses, on the same artifact object — edit it here and the
        canvas has the change, because there is only one draft. */
@@ -3721,6 +3882,227 @@ function renderBot(m) {
     } else if (m.artifact) el.append(artifactCard(m.artifact));
     /* a card the flow draws itself (template placeholders, 20 Nov) */
     if (m.widget) el.append(m.widget(m));
+    /* a ladder read out of a file is not a playbook until somebody
+       says so (D4, REDLINE-JOURNEY.md) */
+    /* ── a door we do not have the key to ──────────────────────
+       The work is stopped behind this card, so it sits with the
+       message that says so rather than in the tray: the tray is for
+       questions about the job, and this is not a question — it is a
+       thing only the person can do. */
+    if (m.conn?.length) {
+      const box = h('div', { class: 'cn-box' });
+      const head = h('div', { class: 'cn-head' },
+        h('span', { class: 'cn-h' }, 'Connectors that could help'),
+        h('button', { class: 'cn-x', type: 'button', title: 'Not now',
+          'aria-label': 'Dismiss',
+          onclick: () => { m.conn = null; box.remove(); },
+        }, h('span', { 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+              + 'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' })));
+      box.append(head);
+      for (const c of m.conn) {
+        const row = h('div', { class: 'cn-row' });
+        row.append(
+          h('span', { class: 'cn-ic', 'aria-hidden': 'true',
+            html: (typeof PK_MARKS !== 'undefined' && PK_MARKS[c.id]) || '' }),
+          h('span', { class: 'cn-t' },
+            h('span', { class: 'cn-n' }, c.name),
+            h('span', { class: 'cn-b' }, c.blurb)),
+          c.done ? h('span', { class: 'cn-done' }, 'Connected') : h('button', {
+            class: 'btn btn--ghost cn-go', type: 'button',
+            onclick: (e) => {
+              rdConnect(c.id);
+              /* remembered on the row, not only in the DOM: the
+                 thread repaints as the work resumes, and a button
+                 that comes back saying Connect has undone itself */
+              c.done = true;
+              e.currentTarget.replaceWith(h('span', { class: 'cn-done' }, 'Connected'));
+              /* every door open, and the journey resumes itself */
+              if (!m.conn.some(x => !rdConnState()[x.id])) {
+                const go = m.connThen; m.connThen = null;
+                if (go) setTimeout(go, 420);
+              }
+            },
+          }, 'Connect'));
+        box.append(row);
+      }
+      el.append(box);
+    }
+    /* where this belongs in the work, offered once the work is done.
+       A redline in a chat is a redline in a chat; the request is
+       where the rest of the organisation looks. */
+    if (m.fileTo || m.openReq || m.newReq) {
+      const row = h('div', { class: 'rd-keep rd-acts' });
+      if (m.fileTo) {
+        row.append(h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: () => {
+            const f = m.fileTo; m.fileTo = null;
+            row.replaceChildren();
+            rdFileTo(f.doc, f.pb);
+          },
+        }, 'Add this to a request'));
+      }
+      if (m.openReq) {
+        row.append(h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: () => mxOpen('intake', m.openReq),
+        }, `Open ${m.openReq}`));
+      }
+      if (m.newReq) {
+        row.append(h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: () => go('intake'),
+        }, 'Open Requests'));
+      }
+      el.append(row);
+    }
+    /* a template made in a chat is a draft until a person publishes
+       it: the press is the whole point (D4) */
+    /* a template read out of somebody's file is used for this draft
+       and kept only if asked */
+    /* the note our own draft goes out with */
+    /* the day, as a page, for the case somebody is keeping it open */
+    if (m.asBoard) {
+      el.append(h('div', { class: 'rd-keep rd-acts' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const f = m.asBoard; m.asBoard = null;
+            e.currentTarget.closest('.rd-keep').remove();
+            const id = wkTodayArtifact(f.rows, f.mine, f.days);
+            const n = { role: 'bot', steps: [], text: 'The same day, as a page you can '
+              + 'keep open. It will be wrong tomorrow, which is the nature of it.',
+              thinking: false };
+            n.artifact = id;
+            thread.messages.push(n); paintThread();
+            setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+          },
+        }, 'As a dashboard')));
+    }
+    /* an answer somebody else has to read becomes a page, and that
+       is the person's call: offered in one line, never made */
+    if (m.asDoc) {
+      el.append(h('div', { class: 'rd-keep rd-acts' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const f = m.asDoc; m.asDoc = null;
+            e.currentTarget.closest('.rd-keep').remove();
+            const id = wkSummaryArtifact(f.r, f.src);
+            const n = { role: 'bot', steps: [], text: `${f.r.id} as a page, for somebody `
+              + 'who will not open the request. Same four states, same sources.',
+              thinking: false };
+            n.artifact = id;
+            thread.messages.push(n); paintThread();
+            setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+          },
+        }, 'As a document')));
+    }
+    /* the summary of everything, and the note that sends it */
+    if (m.sendPort) {
+      el.append(h('div', { class: 'rd-keep rd-acts' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const rows = m.sendPort; m.sendPort = null;
+            e.currentTarget.closest('.rd-keep').remove();
+            const id = wkPortMail(rows);
+            const n = { role: 'bot', steps: [], text: `${ARTIFACTS[id].name} \u2014 a draft `
+              + 'with nobody on it. It names the two things worth their attention rather '
+              + 'than repeating the table. Nothing is sent.', thinking: false };
+            n.artifact = id;
+            thread.messages.push(n); paintThread();
+            setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+          },
+        }, 'An email to send it with')));
+    }
+    if (m.mailFor) {
+      el.append(h('div', { class: 'rd-keep rd-acts' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const f = m.mailFor; m.mailFor = null;
+            e.currentTarget.closest('.rd-keep').remove();
+            const id = tpDraftMail(f.tpl, f.vals, f.who, f.blanks);
+            const n = { role: 'bot', steps: [], text: '', thinking: false };
+            thread.messages.push(n);
+            n.text = `${ARTIFACTS[id].name} — a draft with nobody on it. It says what is `
+              + 'still open and nothing about what we would concede. Nothing is sent.';
+            n.artifact = id;
+            paintThread();
+            setTimeout(() => openArtifact(ARTIFACTS[id]), 320);
+          },
+        }, 'An email to send it with')));
+    }
+    if (m.keepTpl) {
+      const row = h('div', { class: 'rd-keep rd-acts' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const t = m.keepTpl; m.keepTpl = null;
+            try {
+              mxData().templates.unshift({ ...t, id: 'tpl-' + Date.now().toString(36),
+                status: 'draft', owner: typeof USER !== 'undefined' ? USER.name : 'You',
+                updated: new Date().toISOString(), used: 0 });
+              save();
+            } catch {}
+            e.currentTarget.closest('.rd-keep').replaceChildren(
+              h('span', { class: 'rd-keep-done' },
+                `Kept as a draft template: “${t.name}”. Nobody else sees it yet.`));
+            toast(`“${t.name}” is on your Templates shelf, as a draft.`);
+          },
+        }, 'Keep this as a template'));
+      el.append(row);
+    }
+    if (m.publishTpl) {
+      const row = h('div', { class: 'rd-keep rd-acts' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const t = m.publishTpl; m.publishTpl = null;
+            t.status = 'live';
+            try { save(); } catch {}
+            e.currentTarget.closest('.rd-keep').replaceChildren(
+              h('span', { class: 'rd-keep-done' }, `“${t.name}” is live for everyone.`));
+            toast(`“${t.name}” is on the Templates shelf.`);
+          },
+        }, 'Publish for everyone'),
+        h('button', { class: 'btn btn--ghost', type: 'button',
+          onclick: () => go('templates') }, 'Open Templates'));
+      el.append(row);
+    }
+    /* a redline is one answer, and the wrong one for half the
+       people who need it: the deal lead wants the five things at
+       issue, the approver wants a page, the call wants slides */
+    if (m.makeMore) {
+      el.append(h('div', { class: 'rd-keep rd-acts' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button', 'aria-haspopup': 'menu',
+          onclick: (e) => { e.stopPropagation(); rdMoreMenu(e.currentTarget, m); },
+        }, 'Make something else from this')));
+    }
+    if (m.keepPb) {
+      const row = h('div', { class: 'rd-keep rd-acts' },
+        h('button', {
+          class: 'btn btn--ghost', type: 'button',
+          onclick: (e) => {
+            const pb = m.keepPb;
+            m.keepPb = null;
+            e.currentTarget.closest('.rd-keep').replaceChildren(
+              h('span', { class: 'rd-keep-done' }, `Kept as a playbook: \u201c${pb.name}\u201d.`));
+            toast(`\u201c${pb.name}\u201d is on your Playbooks shelf.`);
+          },
+        }, 'Keep this as a playbook'));
+      el.append(row);
+    }
+    /* the follow-ons are written at three different points in the
+       answer \u2014 where to file it, what else to make, what to keep \u2014
+       and they are one row of actions, so they are gathered into one */
+    const actRows = [...el.querySelectorAll(':scope > .rd-acts')];
+    if (actRows.length > 1) {
+      actRows.slice(1).forEach(r => { actRows[0].append(...r.children); r.remove(); });
+    }
     el.append(msgActions(m));
     if (m.suggest?.length) el.append(suggestList(m));
     /* the header total is the sum of these, so it moves when one lands,
@@ -3863,9 +4245,38 @@ function taggedPerson(text) {
    moment the artifact gets made. */
 let peerRunning = false;
 
-function answer(prompt) {
+function answer(prompt, pills) {
   /* a new template being described or extracted answers its own questions first (template-new.js) */
   if (thread?.id?.startsWith('tpn-') && typeof tpnTurn === 'function' && tpnTurn(prompt)) return;
+  /* a document and a playbook together is a redline, whatever else the
+     sentence says — see redline.js */
+  /* the oldest ask in the job: what do I say to them */
+  if (typeof ngIsAsk === 'function') {
+    const g = ngIsAsk(prompt, pills || []);
+    if (g) return ngTurn(g);
+  }
+  /* the request as the subject: its state, the day, an update */
+  if (typeof wkIsAsk === 'function') {
+    const w = wkIsAsk(prompt, pills || []);
+    if (w) return wkTurn(w);
+  }
+  /* the note itself as the job, rather than as the end of one */
+  if (typeof emIsAsk === 'function') {
+    const e = emIsAsk(prompt, pills || []);
+    if (e) return emTurn(e);
+  }
+  /* our own paper: making a template, or drafting from one */
+  if (typeof tpIsAsk === 'function') {
+    /* a translation of our own paper (translate.js) */
+    const tl = typeof tlIsAsk === 'function' ? tlIsAsk(prompt, pills || []) : null;
+    if (tl) return tlTurn(tl);
+    const t = tpIsAsk(prompt, pills || []);
+    if (t) return tpTurn(t);
+  }
+  if (typeof rdIsAsk === 'function') {
+    const ask = rdIsAsk(prompt, pills || []);
+    if (ask) return rdTurn(prompt, ask);
+  }
   /* a conversation building a skill answers as the skill; a prompt that
      carries a skill runs it (skills.js) */
   if (thread?.id?.startsWith('sk-ses-') && typeof skBuildTurn === 'function') return skBuildTurn(ARTIFACTS[thread.id.slice(7)], prompt);
@@ -3948,6 +4359,57 @@ function suggestList(m) {
   return box;
 }
 
+/* ── keep this as a prompt ──────────────────────────────
+   The moment to offer this is after it is sent, not while it is being
+   written. Nobody opens the prompt library mid-sentence, so a signal
+   up there is either invisible or in the way; here the question
+   answers itself, because they have just finished writing the thing
+   and know whether it was any good.
+
+   Once in a session, under the first message long enough to be worth
+   keeping and not already on the shelf. Dismissed, it never asks
+   again — by then they know it is there, which was the whole job. */
+let PROMPT_OFFER_TAKEN = false;
+const promptOfferSeen = () => {
+  try { return !!(typeof state !== 'undefined' && state.promptOffer); } catch { return true; }
+};
+const promptOfferDone = () => {
+  try {
+    if (typeof state === 'undefined' || !state) return;
+    state.promptOffer = true;
+    if (typeof save === 'function') save();
+  } catch {}
+};
+function promptOffer(m) {
+  if (m._offer === false) return null;
+  if (m._offer !== true) {
+    const ok = !PROMPT_OFFER_TAKEN && !promptOfferSeen()
+      && typeof promptIsNew === 'function' && promptIsNew(m.text || '');
+    m._offer = ok;
+    if (!ok) return null;
+    PROMPT_OFFER_TAKEN = true;
+  }
+  const row = h('div', { class: 'keepoffer' },
+    h('button', {
+      class: 'keepoffer-go', type: 'button',
+      onclick: () => {
+        if (typeof openPromptEditor !== 'function') return;
+        openPromptEditor({ n: '', t: m.text, mine: true }, (p) => {
+          promptUpdate(p.n, p);
+          toast('“' + p.n + '” is on your shelf.');
+        }, { create: true });
+        m._offer = false; promptOfferDone(); row.remove();
+      },
+    }, 'Keep this as a prompt'),
+    h('button', {
+      class: 'keepoffer-x', type: 'button', 'aria-label': 'Not now',
+      html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+          + 'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+      onclick: () => { m._offer = false; promptOfferDone(); row.remove(); },
+    }));
+  return row;
+}
+
 function msgActions(m) {
   const act = (label, icon, run) => h('button', {
     class: 'msg-act', type: 'button', 'aria-label': label, title: label,
@@ -3985,6 +4447,37 @@ function msgActions(m) {
    John, and it is why the assistant stays quiet on the next turn. */
 const NAMED = () => ['Assistant', ...(thread?.people || []).map(p => p.name)];
 
+/* ── a reference, drawn as the chip it was ──────────────────────
+   The composer puts a playbook into the sentence as a chip. The
+   message has to read the same way it was written, or the chip was
+   a thing that happened in the box and nowhere else \u2014 so a source
+   on the message is drawn where its name appears in the text.
+------------------------------------------------------------------ */
+function bubbleChips(text, pills) {
+  const srcs = (pills || []).filter(p => p.kind === 'source' && p.label);
+  if (!srcs.length) return null;
+  const re = new RegExp('(' + srcs.map(p => p.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|') + ')', 'g');
+  if (!re.test(text)) return null;
+  re.lastIndex = 0;
+  const out = [];
+  let last = 0, m;
+  const mark = '<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" '
+    + 'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M12 6.6C10.4 5.3 8.2 4.7 5 4.8v12.6c3.2-.1 5.4.5 7 1.8 1.6-1.3 3.8-1.9 7-1.8V4.8'
+    + 'c-3.2-.1-5.4.5-7 1.8z"/><path d="M12 6.6v12.6"/></svg>';
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(...bubbleText(text.slice(last, m.index)));
+    const chip = h('span', { class: 'cp-chip cp-chip--said' });
+    chip.insertAdjacentHTML('beforeend', mark);
+    chip.append(document.createTextNode(m[1]));
+    out.push(chip);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(...bubbleText(text.slice(last)));
+  return out;
+}
+
 function bubbleText(text) {
   const names = NAMED();
   if (!names.length || text.indexOf('@') < 0) return [text];
@@ -4001,7 +4494,99 @@ function bubbleText(text) {
   return out;
 }
 
+/* what an attachment is called, and where it is. A link carries both
+   and shows neither until somebody reads the URL. */
+const AT_HOSTS = [
+  [/sharepoint\.com/i, 'SharePoint', 'sharepoint'],
+  [/drive\.google\.com|docs\.google\.com/i, 'Google Drive', 'drive'],
+  [/onedrive|1drv\.ms/i, 'OneDrive', 'onedrive'],
+  [/dropbox\.com/i, 'Dropbox', 'dropbox'],
+  [/box\.com/i, 'Box', 'box'],
+];
+const attLink = (n) => /^https?:\/\//i.test(String(n));
+function attName(n) {
+  if (!attLink(n)) return n;
+  return typeof rdLinkName === 'function' ? rdLinkName(n) : n;
+}
+function attWhere(n) {
+  const name = String(n);
+  if (attLink(name)) {
+    const hit = AT_HOSTS.find(([re]) => re.test(name));
+    let host = '';
+    try { host = new URL(name).host; } catch { host = ''; }
+    return hit ? `${hit[1]} \u00b7 ${host}` : host || 'Link';
+  }
+  return /\.xlsx?$/i.test(name) ? 'Excel'
+    : /\.pdf$/i.test(name) ? 'PDF'
+    : /^(re|fwd):/i.test(name) ? 'Outlook'
+    : /\(slack|slack\)/i.test(name) ? 'Slack'
+    : /\(teams\)/i.test(name) ? 'Teams'
+    : /\.zip$/i.test(name) ? 'Archive' : 'Word';
+}
+
 function messageEl(m) {
+  /* ── a card that belongs to the conversation ────────────────
+     Some cards are questions pinned above the box, because the
+     work stops until they are answered. The pairing is not one of
+     them: it is fourteen rows to read, and a panel that will not
+     scroll with the thread behind it reads as a thing bolted to
+     the window rather than something the agent said. So it is a
+     message \u2014 it scrolls, it stays in the record, and the answer
+     stays on it. */
+  if (m.role === 'rdcard' && m.node) {
+    return h('div', { class: 'msg msg-rdcard' }, m.node);
+  }
+  /* ── the job, read back ──
+     One line before any work: what it is about to do, with the playbook
+     changeable in place. A wrong pairing caught here costs nothing; the
+     same pairing caught after the work costs the work. */
+  if (m.role === 'readback') return null;
+  if (false) {
+    /* a ladder read out of a file is not in the library, so the line
+       carries its name rather than looking it up and finding nothing */
+    const pb = (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).find(b => b.id === m.pbId)
+      || (m.pbName ? { name: m.pbName } : null);
+    return h('div', { class: 'msg msg-readback' },
+      h('div', { class: 'rb' },
+        h('span', { class: 'rb-ic', 'aria-hidden': 'true',
+          html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+              + 'stroke-linecap="round" stroke-linejoin="round">'
+              + '<path d="M6.5 3.6h7.3l4.2 4.2v12.6H6.5z"/><path d="M13.6 3.6v4.4h4.4"/>'
+              + '<path d="M9.2 12.4h5.6M9.2 16h3.4"/></svg>' }),
+        h('span', { class: 'rb-t' },
+          h('b', {}, m.doc),
+          m.more > 0 ? h('span', { class: 'rb-more' }, ` and ${m.more} more`) : null,
+          /* "against the Our DPA positions playbook" — a ladder named
+             after a file brings its own article with it */
+          /^(our|my|the)\b/i.test(pb?.name || '') ? ' against ' : ' against the ',
+          /* the one thing on this line that can be wrong, and the one
+             thing that can be pressed */
+          h('button', {
+            class: 'rb-pb', type: 'button',
+            onclick: (e) => {
+              e.stopPropagation();
+              if (typeof menu !== 'function') return;
+              menu(e.currentTarget, (typeof rdPlaybooks === 'function' ? rdPlaybooks() : []).map(b => ({
+                label: b.name,
+                run: () => m.rerun && m.rerun(b),
+              })));
+            },
+          }, pb ? pb.name : 'playbook', h('span', { class: 'caret', 'aria-hidden': 'true' })),
+          /^(our|my|the)\b/i.test(pb?.name || '') ? '.' : ' playbook.')));
+  }
+
+  /* what was decided at one of those questions, kept in the thread as
+     one line so the conversation still records it */
+  if (m.role === 'rdnote') {
+    const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+      + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+    return h('div', { class: 'msg msg-rdnote' },
+      h('div', { class: 'rd-notes' }, ...(m.lines || [m.text]).map(t =>
+        h('div', { class: 'rd-note-l' },
+          h('span', { class: 'rd-tick', 'aria-hidden': 'true', html: tick }),
+          h('span', {}, t)))));
+  }
+
   /* someone arriving is not a turn — it is a note in the margin of one */
   if (m.role === 'system') {
     return h('div', { class: 'msg msg-system' },
@@ -4009,6 +4594,18 @@ function messageEl(m) {
   }
 
   if (m.role === 'user') {
+    /* ── what was attached, on the message that attached it ──────
+       The composer puts what you picked on the message as pills,
+       and the bubble only ever drew m.files \u2014 which the composer
+       sets and a journey started from the flows menu does not. So
+       an ask that was entirely about two documents arrived with
+       neither of them on it. Both shapes are the same fact. */
+    const atts = m.files?.length ? m.files
+      : (m.pills || []).filter(p => p.kind === 'file').map(p => ({ name: p.label }));
+    /* a reference typed into the sentence is already on the message:
+       drawing it again above is the same name twice */
+    const sources = (m.pills || []).filter(p => p.kind === 'source'
+      && !String(m.text || '').includes(p.label));
     return h('div', { class: 'msg msg-user' },
       h('div', { class: 'msg-col' },
         /* a comment knows the thing it was made on; the chip says which */
@@ -4021,13 +4618,44 @@ function messageEl(m) {
           h('span', { class: 'ctx-t' }, m.context.where),
           h('span', { class: 'ctx-of' }, m.context.artifact)) : null,
         /* the files you gave it ride above what you asked */
-        m.files?.length ? h('div', { class: 'msg-files' }, ...m.files.map(f => h('span', { class: 'msg-file' },
+        /* the chip opens what it names: in a prototype the document
+           is the one thing every later claim rests on, and a name
+           with an icon on it cannot be checked (addin.js) */
+        /* ── a link is a place, not a filename ──────────────────
+           A SharePoint or Drive URL on the ask was drawn as a Word
+           chip with forty characters of percent-encoding for a
+           name. What a person sees in their own tools is the
+           document's name, the service it is in, and its mark \u2014
+           so that is what the chip shows, and the host underneath
+           says where it lives. */
+        atts.length ? h('div', { class: 'msg-files' }, ...atts.map(f => h('span', {
+          class: 'msg-file' + (typeof rdSourceDoc === 'function' && rdSourceDoc(f.name)
+            ? ' msg-file--open' : ''),
+          title: typeof rdSourceDoc === 'function' && rdSourceDoc(f.name) ? 'Open ' + f.name : '',
+          onclick: () => {
+            const a = typeof rdSourceDoc === 'function' && ARTIFACTS[rdSourceDoc(f.name)];
+            if (a && typeof openArtifact === 'function') openArtifact(a);
+          } },
           /\.pdf$/i.test(f.name)
             ? h('span', { class: 'msg-file-pdf', html: '<svg viewBox="0 0 24 24"><path d="M6 2.5h8.5L20 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" fill="#E5484D"/><path d="M14.5 2.5V8H20" fill="#F7A5A7"/><text x="12" y="17.6" text-anchor="middle" font-family="Geist, sans-serif" font-size="5.6" font-weight="700" fill="#fff">PDF</text></svg>' })
             : h('img', { src: brandSrc(/\.xlsx?$/i.test(f.name) ? 'excel' : 'word'), alt: '' }),
-          h('span', { class: 'msg-file-t' }, h('span', { class: 'msg-file-n' }, f.name),
-            h('span', { class: 'msg-file-m' }, /\.xlsx?$/i.test(f.name) ? 'Excel' : /\.pdf$/i.test(f.name) ? 'PDF' : 'Word'))))) : null,
-        h('div', { class: 'bubble' }, ...bubbleText(m.text)),
+          h('span', { class: 'msg-file-t' },
+            h('span', { class: 'msg-file-n' }, attName(f.name)),
+            h('span', { class: 'msg-file-m' }, attWhere(f.name)),
+          )))) : null,
+        sources.length ? h('div', { class: 'msg-files' }, ...sources.map(p => h('span', {
+          class: 'msg-file msg-file--src' },
+          h('span', { class: 'msg-file-ic', 'aria-hidden': 'true',
+            html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+              + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+              + '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/>'
+              + '<path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5A1.5 1.5 0 0 0 20 18.5z"/>'
+              + '</svg>' }),
+          h('span', { class: 'msg-file-t' }, h('span', { class: 'msg-file-n' }, p.label),
+            h('span', { class: 'msg-file-m' }, 'Playbook'))))) : null,
+        h('div', { class: 'bubble' },
+          ...(bubbleChips(m.text, m.pills) || bubbleText(m.text))),
+        promptOffer(m),
         msgActions(m)));
   }
 
@@ -4041,7 +4669,8 @@ function messageEl(m) {
         h('div', { class: 'peer-who' },
           h('span', { class: 'peer-name' }, m.from),
           m.at ? h('span', { class: 'peer-at' }, m.at) : null),
-        h('div', { class: 'bubble' }, ...bubbleText(m.text)),
+        h('div', { class: 'bubble' },
+          ...(bubbleChips(m.text, m.pills) || bubbleText(m.text))),
         msgActions(m)));
   }
   const el = h('div', { class: 'msg msg-bot' });
@@ -4607,6 +5236,11 @@ register('thread', () => {
     ),
     threadScroll,
     h('div', { class: 'thread-dock' },
+      /* where the assistant stops to ask: above the box, not in the
+         thread. A question that needs answering before the work goes on
+         belongs where the answer gets typed, and it stays put while the
+         conversation scrolls behind it (redline.js) */
+      rdTray(),
       h('div', { class: 'askwrap' },
         /* the notice sits above the queue and the typing line, because it
            is about the chat rather than about this moment in it */
@@ -4621,7 +5255,9 @@ register('thread', () => {
            box to type it in. What replaces the composer says when the
            month comes back and offers the only thing left to do. */
         meOut() ? cappedBar() : h('div', { class: 'ask ask-mini',
-          html: '<textarea rows="1" aria-label="Write a message" placeholder="Write a message…"></textarea>' +
+          /* a box that can hold a chip (composer.js) */
+          html: '<div class="cp-ed" contenteditable="true" role="textbox" aria-multiline="true" '
+              + 'aria-label="Write a message" data-ph="Write a message…"></div>' +
                 '<div class="askbar"><button class="send" type="button" disabled aria-label="Send">' + ARROW + '</button></div>',
         }),
       ),
@@ -4638,11 +5274,12 @@ register('thread', () => {
       people: () => (thread?.people || [])
         .filter(p => p.name !== USER.name)
         .map(p => ({ label: p.name, mark: faceEl(p.name, 'tokface').outerHTML })),
-      onSend: (text) => {
-        say('user', text); paintThread();
+      onSend: (text, opts) => {
+        say('user', text, opts?.pills?.length ? { pills: [...opts.pills] } : undefined);
+        paintThread();
         /* switched off, it is a chat between people — unless somebody
            calls it in by name */
-        if (repOn() || /@?assistant\b/i.test(text)) answer(text);
+        if (repOn() || /@?assistant\b/i.test(text)) answer(text, opts?.pills || []);
       },
     });
   });
@@ -4825,8 +5462,9 @@ register('home', () => {
     homeHead(),
     h('div', { class: 'askwrap' },
       h('div', { class: 'ask',
-        html: '<textarea rows="2" aria-label="Ask anything" ' +
-              'placeholder="Ask anything, or hand over a piece of work…"></textarea>' +
+        html: '<div class="cp-ed cp-ed--home" contenteditable="true" role="textbox" '
+              + 'aria-multiline="true" aria-label="Ask anything" '
+              + 'data-ph="Ask anything, or hand over a piece of work…"></div>' +
               '<div class="askbar"><button class="send" type="button" disabled ' +
               'aria-label="Send">' + ARROW + '</button></div>',
       }),

@@ -23,7 +23,7 @@
   --jv-red: #D2332B;   --jv-red-soft: #FBE1DD;
   --jv-amber: #E07F0C; --jv-amber-soft: #FDEBCF;
   --jv-green: #1A8A3F; --jv-green-soft: #DDF2E3;
-  --jv-ours: #0E5B45;  --jv-ours-soft: #E1EEE8;        /* our redlines, in Clavia's green */
+  --jv-ours: var(--brand-deep);  --jv-ours-soft: #E1EEE8;        /* our redlines, in Clavia's green */
   --jv-paper: #FFFFFF;
 }
 /* the page takes the whole view; its two panes scroll, not the page */

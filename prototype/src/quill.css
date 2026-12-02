@@ -3,8 +3,8 @@
    a cq- prefix: the study's own names (rise, grow, body, pen) are
    ones this app already uses for other things.
 ================================================================ */
-.cq-t-paper { --q-f: #0E5B45; --q-s: #093D2F; --q-n: #B08A4E; --q-i: #0E5B45; --q-bg: #FFFFFF; }
-.cq-t-rail  { --q-f: #F1ECDF; --q-s: #D8D0BC; --q-n: #D4B173; --q-i: #F1ECDF; --q-bg: #0D1F16; }
+.cq-t-paper { --q-f: var(--brand-deep); --q-s: var(--brand-deeper); --q-n: #B08A4E; --q-i: var(--brand-deep); --q-bg: #FFFFFF; }
+.cq-t-rail  { --q-f: #F1ECDF; --q-s: #D8D0BC; --q-n: #D4B173; --q-i: #F1ECDF; --q-bg: var(--brand-rail); }
 
 .cq { display: inline-flex; flex: none; }
 .cq-svg { width: 100%; height: 100%; display: block; overflow: visible; }
