@@ -9,16 +9,16 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2774, removed 238, today 205, unknown 196). Ripple rows: 395. Part-way rows: 76. Questions: 1659.
+Things: 42. Actions: 397. Rules: 3675 (conflict 10, decided 2986, removed 260, today 205, unknown 214). Ripple rows: 395. Part-way rows: 97. Questions: 1784.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 32 |
-| part-1-chat | 311 | 54 | 230 |
+| part-1-chat | 567 | 76 | 354 |
 | part-2-playbooks | 196 | 7 | 96 |
-| part-3-templates | 518 | 1 | 138 |
+| part-3-templates | 518 | 1 | 139 |
 | part-4-requests | 854 | 67 | 640 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
@@ -34,6 +34,13 @@ Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2774, removed 238, to
 | part-0-front/features.md | 0 | 0 | 30 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/feature-chat-composer.md | 0 | 0 | 44 |
+| part-1-chat/feature-chat-drafting-and-templates.md | 0 | 0 | 2 |
+| part-1-chat/feature-chat-from-a-request.md | 0 | 0 | 2 |
+| part-1-chat/feature-chat-how-it-asks.md | 0 | 0 | 2 |
+| part-1-chat/feature-chat-outputs-from-one-analysis.md | 0 | 0 | 2 |
+| part-1-chat/feature-chat-redline-journeys.md | 0 | 0 | 2 |
+| part-1-chat/feature-chat-the-note.md | 0 | 0 | 2 |
+| part-1-chat/feature-chat-unlock-a-locked-file.md | 0 | 0 | 3 |
 | part-1-chat/kinds-chat-job.md | 0 | 0 | 3 |
 | part-1-chat/kinds-panel-surface.md | 0 | 0 | 1 |
 | part-1-chat/canvas/00-about.md | 22 | 1 | 44 |
@@ -53,49 +60,83 @@ Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2774, removed 238, to
 | part-1-chat/canvas/settle-every-change.md | 1 | 0 | 0 |
 | part-1-chat/canvas/switch-show-or-track-changes.md | 3 | 0 | 0 |
 | part-1-chat/canvas/tag-a-document-to-a-request.md | 1 | 1 | 0 |
-| part-1-chat/chat-thread/00-about.md | 32 | 1 | 22 |
+| part-1-chat/chat-thread/00-about.md | 33 | 1 | 22 |
 | part-1-chat/chat-thread/ask.md | 22 | 8 | 4 |
 | part-1-chat/chat-thread/attach-context.md | 9 | 0 | 0 |
 | part-1-chat/chat-thread/build-a-deal-review-pack.md | 3 | 0 | 4 |
 | part-1-chat/chat-thread/build-a-renewal-calendar.md | 2 | 0 | 16 |
-| part-1-chat/chat-thread/compare-two-versions.md | 3 | 0 | 4 |
+| part-1-chat/chat-thread/compare-two-versions.md | 6 | 0 | 4 |
 | part-1-chat/chat-thread/dictate-an-ask.md | 3 | 0 | 0 |
+| part-1-chat/chat-thread/draft-from-a-file-of-values.md | 5 | 0 | 1 |
+| part-1-chat/chat-thread/draft-from-a-template.md | 10 | 1 | 5 |
 | part-1-chat/chat-thread/edit-a-document.md | 1 | 0 | 6 |
 | part-1-chat/chat-thread/gather-my-actionables.md | 3 | 1 | 17 |
+| part-1-chat/chat-thread/help-me-negotiate.md | 9 | 1 | 4 |
 | part-1-chat/chat-thread/improve-an-ask.md | 3 | 0 | 0 |
+| part-1-chat/chat-thread/make-a-template.md | 7 | 2 | 4 |
+| part-1-chat/chat-thread/make-something-else-from-this.md | 4 | 0 | 2 |
 | part-1-chat/chat-thread/pick-a-model.md | 5 | 0 | 0 |
+| part-1-chat/chat-thread/plan-my-day.md | 7 | 0 | 6 |
 | part-1-chat/chat-thread/playbook-thread.md | 9 | 0 | 0 |
 | part-1-chat/chat-thread/pull-an-issues-list.md | 2 | 1 | 5 |
-| part-1-chat/chat-thread/redline-against-a-playbook.md | 5 | 0 | 7 |
+| part-1-chat/chat-thread/read-how-they-negotiate.md | 3 | 0 | 2 |
+| part-1-chat/chat-thread/read-my-habits.md | 4 | 0 | 4 |
+| part-1-chat/chat-thread/redline-a-batch.md | 12 | 1 | 4 |
+| part-1-chat/chat-thread/redline-against-a-playbook.md | 14 | 0 | 8 |
+| part-1-chat/chat-thread/redline-against-a-signed-agreement.md | 7 | 1 | 1 |
+| part-1-chat/chat-thread/redline-against-several-playbooks.md | 4 | 0 | 1 |
 | part-1-chat/chat-thread/remove.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/rename.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/request-thread.md | 2 | 0 | 0 |
+| part-1-chat/chat-thread/run-another-playbook-pass.md | 7 | 3 | 3 |
+| part-1-chat/chat-thread/say-where-a-request-stands.md | 10 | 1 | 8 |
 | part-1-chat/chat-thread/seed.md | 3 | 3 | 1 |
+| part-1-chat/chat-thread/settle-a-clause-reading.md | 9 | 0 | 2 |
+| part-1-chat/chat-thread/settle-a-ripple.md | 6 | 0 | 1 |
 | part-1-chat/chat-thread/start.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/summarise-a-contract.md | 3 | 0 | 5 |
+| part-1-chat/chat-thread/summarise-every-open-request.md | 7 | 1 | 5 |
 | part-1-chat/chat-thread/tag-in-an-ask.md | 8 | 0 | 0 |
+| part-1-chat/chat-thread/take-a-correction.md | 2 | 0 | 0 |
 | part-1-chat/chat-thread/template-thread.md | 5 | 0 | 4 |
+| part-1-chat/chat-thread/translate-a-template.md | 6 | 1 | 4 |
+| part-1-chat/chat-thread/unlock-a-locked-file.md | 11 | 0 | 7 |
+| part-1-chat/chat-thread/update-a-request-from-chat.md | 9 | 3 | 6 |
 | part-1-chat/chat-thread/use-the-prompt-library.md | 12 | 0 | 0 |
 | part-1-chat/chat-thread/write-a-memo-on-a-document.md | 1 | 0 | 5 |
+| part-1-chat/chat-thread/write-a-note.md | 4 | 0 | 1 |
 | part-1-chat/chat-turn/00-about.md | 19 | 4 | 10 |
+| part-1-chat/chat-turn/ask-a-list.md | 10 | 0 | 2 |
+| part-1-chat/chat-turn/ask-one-question.md | 13 | 3 | 7 |
 | part-1-chat/chat-turn/build-a-calendar.md | 7 | 7 | 3 |
 | part-1-chat/chat-turn/build-a-deck.md | 2 | 1 | 1 |
+| part-1-chat/chat-turn/build-a-negotiation-map.md | 4 | 0 | 2 |
 | part-1-chat/chat-turn/build-a-table.md | 6 | 1 | 3 |
 | part-1-chat/chat-turn/build-an-actionables-inbox.md | 5 | 5 | 0 |
+| part-1-chat/chat-turn/cite-a-source.md | 7 | 0 | 2 |
 | part-1-chat/chat-turn/draft-an-email.md | 4 | 1 | 2 |
 | part-1-chat/chat-turn/draw-a-reply.md | 4 | 3 | 2 |
+| part-1-chat/chat-turn/export-the-memo.md | 2 | 0 | 1 |
+| part-1-chat/chat-turn/gate-a-source.md | 14 | 2 | 4 |
 | part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md | 2 | 1 | 1 |
 | part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md | 2 | 1 | 1 |
 | part-1-chat/chat-turn/instruct-the-document-tool.md | 1 | 0 | 0 |
+| part-1-chat/chat-turn/leave-a-receipt.md | 6 | 0 | 2 |
+| part-1-chat/chat-turn/offer-follow-on-actions.md | 8 | 0 | 3 |
 | part-1-chat/chat-turn/press-a-suggestion.md | 3 | 0 | 0 |
+| part-1-chat/chat-turn/say-what-it-cannot-do.md | 7 | 0 | 2 |
+| part-1-chat/chat-turn/say-what-it-read-and-assumed.md | 5 | 0 | 1 |
+| part-1-chat/chat-turn/show-a-draft-and-its-fields.md | 11 | 1 | 4 |
 | part-1-chat/chat-turn/show-an-output-beside-the-chat.md | 2 | 1 | 1 |
 | part-1-chat/chat-turn/show-proposals-on-a-document.md | 4 | 0 | 0 |
+| part-1-chat/chat-turn/show-the-work-log.md | 10 | 1 | 4 |
 | part-1-chat/chat-turn/show-tracked-changes-on-a-document.md | 7 | 2 | 2 |
 | part-1-chat/chat-turn/switch-on-the-deck-tool.md | 1 | 0 | 0 |
 | part-1-chat/chat-turn/switch-on-the-email-tool.md | 1 | 0 | 0 |
 | part-1-chat/chat-turn/switch-on-the-table-tool.md | 2 | 0 | 0 |
 | part-1-chat/chat-turn/upload-the-deck-template.md | 2 | 2 | 2 |
 | part-1-chat/chat-turn/write-a-document.md | 5 | 1 | 3 |
+| part-1-chat/chat-turn/write-findings-as-json.md | 3 | 0 | 3 |
 | part-2-playbooks/e-playbook/00-about.md | 2 | 0 | 0 |
 | part-2-playbooks/obj-lb-playbook/00-about.md | 28 | 1 | 33 |
 | part-2-playbooks/obj-lb-playbook/change-owner.md | 7 | 0 | 4 |
@@ -171,7 +212,7 @@ Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2774, removed 238, to
 | part-3-templates/legal-template/upload-build-and-reply.md | 6 | 0 | 0 |
 | part-3-templates/legal-template/upload-group-and-name.md | 8 | 0 | 2 |
 | part-3-templates/legal-template/upload-read-template-files.md | 6 | 0 | 0 |
-| part-3-templates/legal-template/upload-sort-out-other-files.md | 6 | 0 | 0 |
+| part-3-templates/legal-template/upload-sort-out-other-files.md | 6 | 0 | 1 |
 | part-3-templates/legal-template-comment/00-about.md | 7 | 0 | 3 |
 | part-3-templates/legal-template-comment/add.md | 10 | 0 | 6 |
 | part-3-templates/legal-template-comment/delete.md | 4 | 0 | 2 |

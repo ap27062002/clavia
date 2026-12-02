@@ -88,8 +88,8 @@ sources:
   - pm:request-2026-11-26-templates.md "Asked to, it says who can and where (§B11.5), and does nothing."
 ```
 
-#### conv.template-drafting.r.never-uses-playbooks · Clavia never uses playbooks
-**The system shall** never have Clavia read, cite or follow a playbook in any template flow: no playbook is a source, an option on a card, a basis of a recommendation or a reason in a reply, and no playbook is linked to a template.
+#### conv.template-drafting.r.never-uses-playbooks · No template is ever linked to a playbook, and the Templates screens never read one
+**The system shall** never link a template to a playbook, name a playbook on a template, or record which playbook version a template's wording came from, in any flow anywhere; **and shall** never have Clavia read, cite or follow a playbook in a template flow started from the Templates screens, where no playbook is a source, an option on a card, a basis of a recommendation or a reason in a reply.
 
 ```rule
 id: conv.template-drafting.r.never-uses-playbooks
@@ -98,14 +98,22 @@ uses: [kind.template-source, kind.template-card.which-wording]
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions
 questions: []
 examples: [conv.template-drafting.x.no-playbook-is-read]
 sources:
+  - pm:answers.md "in a chat flow the user can ask to build the template from the starting positiond but it is never linked to the playbook"
   - pm:request-2026-11-26-templates.md "Templates do **not** use playbooks in any way."
   - pm:request-2026-11-26-templates.md "It never uses **playbooks**. Templates are built only from the person's words, the files they give, and the company's published templates."
   - pm:request-2026-11-26-templates.md "**Playbooks** are not linked to templates."
 ```
+
+**Narrowed on 2026-12-02.** One sentence of hers from 2026-11-26 was doing two jobs here, and her
+flow 33 of 2026-12-02 put them in opposition. She split it: the no-link half binds everywhere, the
+no-source half binds the Templates screens. Why, what it costs and both of her answers are on
+dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions; what a chat flow may now do is
+chat-thread.make-a-template.r.a-playbook-can-be-the-source. Her 26 November words are kept in the
+sources above, not replaced.
 
 The prototype's "Our playbook position" wording option and its playbook context example are not
 written (plan §8).

@@ -1029,3 +1029,23 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.legal-request-mail-which-file-goes-with-which-ask | Nishtha Sharma | 2026-12-02 | Clavia asks the sender which file goes where before raising |
 | q.legal-request-mail-a-mail-with-no-due-date | Nishtha Sharma | 2026-12-02 | no due date, as for the Slack form, and legal sets one later |
 | q.intake-channels-load-in-numbers | Nishtha Sharma | 2026-12-02 | to decide by engineering |
+| q.chat-thread-make-a-template-may-a-playbook-be-the-source | Apoorva Ankit | 2026-12-02 | in a chat flow the user can ask to build the template from the starting positiond but it is never linked to the playbook |
+| q.chat-thread-unlock-a-locked-file-which-surfaces | Apoorva Ankit | 2026-12-02 | every surface that takes a file, the templates upload included, so a locked file is never simply dropped |
+| q.chat-asks-cannot-do-which-surfaces-the-unlock-card-reaches | Apoorva Ankit | 2026-12-02 | every surface that takes a file, the templates upload included, so a locked file is never simply dropped |
+| q.chat-thread-where-a-remembered-habit-or-correction-is-kept | Apoorva Ankit | 2026-12-02 | kept we have a screen for that already |
+| q.chat-thread-summarise-every-open-request-does-the-note-send | Apoorva Ankit | 2026-12-02 | that is to explain the flow just that the user can ask this to request |
+| q.chat-thread-unlock-a-locked-file-which-locks-and-what-is-recorded | Apoorva Ankit | 2026-12-02 | a password to open only, and a record of who unlocked which file and when, holding no password and erased with the conversation it belongs to |
+| q.chat-thread-make-a-template-what-a-shared-chat-lets-a-person-do | Apoorva Ankit | 2026-12-02 | editors may edit it too: an editor on the chat can change the draft template as well as use it, a contributor may only use it, and publishing stays the maker's |
+| q.chat-thread-translate-a-template-what-the-translation-becomes | Apoorva Ankit | 2026-12-02 | its own template straight away, in the Templates list, as part-3-templates already says a document in another language does |
+| q.chat-thread-draft-from-a-template-may-the-draft-be-filed-on-a-request | Apoorva Ankit | 2026-12-02 | that is again to demonstrate what the user can expect |
+| q.chat-asks-cite-a-source-the-reader-may-not-open | Apoorva Ankit | 2026-12-02 | for citations let it be free around permissions |
+| q.chat-asks-work-log-what-a-step-may-name | Apoorva Ankit | 2026-12-02 | yes, same as citations: if Clavia read it the log says what it read, whoever is looking |
+| q.chat-thread-plan-my-day-wherever-the-user-is-an-admin | Apoorva Ankit | 2026-12-02 | admin of the channel |
+| q.chat-thread-from-a-request-what-a-page-may-hold | Apoorva Ankit | 2026-12-02 | state and short source names only: the state, the dates, the people inside our business and each source's short name, never an internal address, a file path, a channel name or the words of somebody else's message |
+| q.chat-thread-draft-from-a-template-may-the-draft-be-filed-on-a-request | Apoorva Ankit | 2026-12-02 | the pills are only for the prototype, all of them, so no follow-on pill is this phase's product |
+| q.chat-asks-gate-who-may-connect-a-provider | Apoorva Ankit | 2026-12-02 | that is a user level connection and should be done by user only |
+| q.chat-turn-build-a-negotiation-map-who-the-internal-email-goes-to | Apoorva Ankit | 2026-12-02 | nobody: it is drafted with no recipient, as the outward notes are, and the person addresses it themselves |
+| q.chat-turn-write-findings-as-json-which-system-reads-it | Apoorva Ankit | 2026-12-02 | depends on the user who is generated and editor/contributor |
+| q.chat-thread-where-a-remembered-habit-or-correction-is-kept | Apoorva Ankit | 2026-12-02 | will be there i settings |
+| q.chat-asks-receipt-never-carries-a-secret | Apoorva Ankit | 2026-12-02 | everywhere, and for every secret: a receipt says what was achieved and never what was typed |
+| q.chat-thread-who-may-run-a-job | Apoorva Ankit | 2026-12-02 | anyone who can open what it needs: what they get is bounded by what they could already open, so the document and playbook permissions do the gating |

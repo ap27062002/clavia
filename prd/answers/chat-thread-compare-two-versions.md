@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-1-chat
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`).
-- **Started from:** the diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor kind on The jobs Chat does, and the surface each one ends in; the action Send a message in a conversation, and get the turn it runs.
+- **Started from:** the 12 · Two versions of the same agreement kind on Every chat journey that can happen, one row each; the diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor kind on The jobs Chat does, and the surface each one ends in; the action Send a message in a conversation, and get the turn it runs.
 - **Where the code starts it:** `screen.composer.send`.
-- **Its own rules:** 3 (3 decided).
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in chat-turn.s.running → block. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -24,6 +24,13 @@ Each line names where its words come from. The action's own page is [part-1-chat
 A lawyer sends the version we sent and the one that came back, and asks what changed. Clavia shows the other side's edits as tracked changes on our version, in their name, and the reply names the clauses they touched. This is the job kind.chat-job.compare-two-versions.
 
 Our version with their marks on it is made by chat-turn.show-tracked-changes-on-a-document, which also makes the redline and the edit. Their edits on our version, in their name, are chat-turn.show-tracked-changes-on-a-document.r.a-comparison-puts-their-edits-on-our-version. This page keeps what is about the job as a whole: what Accept means here and the reply says, the clause chips, and the review of their version.
+
+**The job question comes first, and it is the fork of this journey.** Apoorva Ankit's PRD of
+2026-12-02 puts one question in front of both jobs, because the same two files can be two different
+jobs: a comparison, or the older one held as the position. Answered the second way, the journey is
+chat-thread.redline-against-a-signed-agreement, where the yardstick has one rung. Nothing of her
+PRD is built — it records a prototype on made-up data — so no rule added here from it is `today`,
+and her sample version names and clause counts are never rules.
 
 Accept and Reject sit on the same change cards as a redline's (canvas.settle-a-change.r.every-redline-change-is-tracked-and-has-a-card); what they mean on a comparison is the rule below.
 
@@ -46,6 +53,21 @@ Accept and Reject sit on the same change cards as a redline's (canvas.settle-a-c
 - Status: decided.
 - Example chat-thread.compare-two-versions.x.the-returned-version-is-reviewed: Given a comparison is open, showing what the other side changed in the version they returned; one of the playbook's positions covers a clause they deleted outright. When the lawyer asks for their version to be reviewed against the playbook. Then the redline job runs on their version, not on ours; the reply says which positions were not found in it, the deleted clause among them; read back: the editor holds a second review, of their version, and the comparison is still there to go back to.
 
+#### chat-thread.compare-two-versions.r.the-job-question-comes-first · The first question is about the job, because the same two files can be two different jobs
+**When** two agreements arrive together and the message does not settle what is wanted of them, **the system shall** ask first what the job is, before it reads either of them as a position, because the same two files can be a comparison or a redline against the older one.
+- Status: decided.
+- Example chat-thread.compare-two-versions.x.the-job-question-is-asked-first: Given a lawyer attaches two agreements with the same counterparty, one of them the version the other side marked up, and asks what changed between them. When the message is sent. Then one card asks first what the job is, before either file is read as a position; the card says what each answer produces: a comparison that judges nothing, or a redline of the newer one against what the older one says; read back: the receipt holds the job she picked, and what comes back is the thing that card said it would be.
+
+#### chat-thread.compare-two-versions.r.the-job-card-states-both-outcomes · The job card says what each answer produces, so the person picks an outcome rather than a label
+**When** the job question is asked, **the system shall** state both outcomes on the card: that showing what changed gives a comparison, what moved between the two, with nothing judged, and that holding the older one as the position gives a redline, the newer one marked up against what the older one says.
+- Status: decided.
+- Example chat-thread.compare-two-versions.x.the-job-question-is-asked-first: Given a lawyer attaches two agreements with the same counterparty, one of them the version the other side marked up, and asks what changed between them. When the message is sent. Then one card asks first what the job is, before either file is read as a position; the card says what each answer produces: a comparison that judges nothing, or a redline of the newer one against what the older one says; read back: the receipt holds the job she picked, and what comes back is the thing that card said it would be.
+
+#### chat-thread.compare-two-versions.r.a-comparison-judges-nothing-and-asks-none-of-the-redlines-questions · A comparison judges nothing, and asks none of the redline's questions
+**While** a comparison is the job, **the system shall** show what moved between the two versions, including what is gone from the newer one, and **shall** judge none of it: no playbook is read, no clause reading is settled, and nothing is asked about whose paper it is or which position to draft to.
+- Status: decided.
+- Example chat-thread.compare-two-versions.x.a-comparison-asks-nothing-else: Given the same two versions, and the job question answered as a comparison. When the comparison runs. Then what moved between the two is shown, including a clause that is gone from the newer one; no playbook is read, no clause reading is settled, and nothing is asked about whose paper it is or which position to draft to; nothing in it says whether a change is good or bad for us; read back: the comparison document holds one entry per clause they touched and the missing clause as a deletion, and the conversation holds no paper, side or position receipt for this run.
+
 ## 3. What happens to linked things
 
 None: it changes no link, and no end-of-life or copy answer applies.
@@ -59,6 +81,7 @@ None: it changes no link, and no end-of-life or copy answer applies.
 
 Kinds that run this action:
 
+- 12 · Two versions of the same agreement (kind.chat-flow.flow-15-12-two-versions-of-the-same-agreement): the 12 · Two versions of the same agreement kind on Every chat journey that can happen, one row each. Home: [kind.chat-flow.flow-15-12-two-versions-of-the-same-agreement](../part-1-chat/kinds-chat-flow.md).
 - diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor (kind.chat-job.compare-two-versions): the diff a counterparty's version against ours and show their edits as tracked changes on ours — the document editor kind on The jobs Chat does, and the surface each one ends in. Home: [kind.chat-job.compare-two-versions](../part-1-chat/kinds-chat-job.md).
 
 ## 6. History rows it writes
@@ -76,7 +99,7 @@ None: no history rule names this action.
 - **same-time**: [chat-thread.ask.r.one-typed-message-at-a-time](../part-1-chat/chat-thread/ask.md) · A chat's box refuses a typed message while the reply runs, and says so (decided).
 - **server-check**: [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md). Open question: Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too?
 - **time**: n/a, nothing in the job turns on a date or a timer.
-- **who-may**: [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md). Open question: The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison?
+- **who-may**: [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md). Answered question: The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison?
 
 ## 8. Where the screen says something else
 
@@ -90,7 +113,7 @@ None: no row on its page says the screen and the system disagree.
 ## 10. Open questions on the way
 
 - [q.chat-thread-a-job-checks-who-may-on-the-server](../part-1-chat/chat-thread/00-about.md) (one-way door, open): Each chat job runs for the person who pressed Send, and the PM's answer of 2026-11-18 is that the reads use "the signed-in person's own" permissions everywhere. Must the server check, on every call a job makes, that this person may write in the conversation and may open each thing the job reads, so a call made around the screen is refused too? If no answer: wait.
-- [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md) (one-way door, open): The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison? If no answer: wait.
+- [q.chat-thread-who-may-run-a-job](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The PRD's user is "an in-house lawyer or legal ops lead", and the composer that starts every job is open to a requester as well as a lawyer (chat-thread.ask). Who may run the chat jobs — the redline, the pack, an edit, a summary, a memo, an issues list and a comparison? If no answer: wait.
 - [q.canvas-asking-in-the-chat-to-export](../part-1-chat/canvas/00-about.md) (two-way door, open): In the shared Chat prototype asking in the chat to export or download a redline, a memo or a summary answers with one press per format, such as "Download the redline as Word (.docx)" and "Download the redline as PDF", and says the browser will ask before saving. For a summary it opens the Export options instead. What does asking in the chat do? If no answer: it answers with a press per format, as the shared Chat prototype does.
 - [q.canvas-each-kind-of-document-is-named-for-what-it-is](../part-1-chat/canvas/00-about.md) (two-way door, open): chat-turn.show-tracked-changes-on-a-document.r.a-redline-opens-named-after-its-source names a redline. The shared Chat prototype names the others the same way: "(edited).docx", "(compared with v1).docx", "- contract summary.docx", "- summary memo.docx", each with a note under the title saying where it came from. A saved file is named after the short name of the document with "- Clavia redline", "- edited", "- compared with v1" or "- summary memo", and "(clean)" for a clean copy. A PDF has the name and "Page i of n" at the foot. Is that how each is named? If no answer: as the shared Chat prototype does.
 - [q.canvas-the-export-dialog-keys-and-states](../part-1-chat/canvas/00-about.md) (two-way door, open): In the shared Chat prototype the Export dialog's title says what is exported (Export redline, Export memo, Export summary). Its button says "Download .docx", "Download PDF", "Tag to" the request, or "Choose a request" and is off until one is chosen. It reads "Preparing…" while the file is built. Cancel, the cross, Escape or a press outside close it, and Tab stays inside it. It says "Word document saved", "PDF saved", "Download cancelled" or "Couldn't build the file. Check your connection and try again." Is that how the dialog works? If no answer: as the shared Chat prototype does.

@@ -147,3 +147,4 @@ slice: gaps
 | scan-gaps | Time and the skill version: stamp gaps.md | todo.245844 |
 | write-prd | K24 | todo.172086 |
 | write-prd | K65 | todo.951239 |
+| write-prd | ids.py ACTION / NOT_PART | todo.731622 |

@@ -41,10 +41,19 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Ask Clavia](part-1-chat/feature-chat-ask.md) | feat.chat-ask | feature | draft | 0 | 0 | 0 |
 | [The canvas beside the conversation](part-1-chat/feature-chat-canvas.md) | feat.chat-canvas | feature | draft | 0 | 0 | 0 |
 | [Bring context into an ask, improve it, and reuse it as a prompt](part-1-chat/feature-chat-composer.md) | feat.chat-composer | feature | draft | 0 | 0 | 44 |
+| [Draft from a template, make one, translate one](part-1-chat/feature-chat-drafting-and-templates.md) | feat.chat-drafting-and-templates | feature | draft | 0 | 0 | 2 |
 | [Every AI flow starts here](part-1-chat/feature-chat-flows.md) | feat.chat-flows | feature | draft | 0 | 0 | 0 |
+| [Start from a piece of work rather than a document](part-1-chat/feature-chat-from-a-request.md) | feat.chat-from-a-request | feature | draft | 0 | 0 | 2 |
+| [How Clavia asks, and what it shows while it works](part-1-chat/feature-chat-how-it-asks.md) | feat.chat-how-it-asks | feature | draft | 0 | 0 | 2 |
+| [Eleven things made from one redline](part-1-chat/feature-chat-outputs-from-one-analysis.md) | feat.chat-outputs-from-one-analysis | feature | draft | 0 | 0 | 2 |
+| [Mark up a document against a playbook, or against another document](part-1-chat/feature-chat-redline-journeys.md) | feat.chat-redline-journeys | feature | draft | 0 | 0 | 2 |
+| [A note to the counterparty, in your own tone](part-1-chat/feature-chat-the-note.md) | feat.chat-the-note | feature | draft | 0 | 0 | 2 |
 | [Your conversations](part-1-chat/feature-chat-threads.md) | feat.chat-threads | feature | draft | 0 | 0 | 0 |
+| [A locked file is asked for its password, once](part-1-chat/feature-chat-unlock-a-locked-file.md) | feat.chat-unlock-a-locked-file | feature | draft | 0 | 0 | 3 |
+| [The six modes a chat flow asks in, and the surface each one uses](part-1-chat/kinds-asking-mode.md) | kind.asking-mode | kinds | draft | 0 | 0 | 0 |
 | [Canvas kinds](part-1-chat/kinds-canvas.md) | kind.canvas | kinds | draft | 0 | 0 | 0 |
 | [What a card under a reply leads to](part-1-chat/kinds-chat-artifact.md) | kind.chat-artifact | kinds | draft | 0 | 0 | 0 |
+| [Every chat journey that can happen, one row each](part-1-chat/kinds-chat-flow.md) | kind.chat-flow | kinds | draft | 0 | 0 | 0 |
 | [The jobs Chat does, and the surface each one ends in](part-1-chat/kinds-chat-job.md) | kind.chat-job | kinds | draft | 0 | 0 | 3 |
 | [What the panel beside the chat can be](part-1-chat/kinds-panel-surface.md) | kind.panel-surface | kinds | draft | 0 | 0 | 1 |
 | [Where a step, a result row or a citation says it went](part-1-chat/kinds-trace-source.md) | kind.trace-source | kinds | draft | 0 | 0 | 0 |
@@ -65,51 +74,85 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Accept every change, reject every change, or reset the review, from the editor's More menu](part-1-chat/canvas/settle-every-change.md) | canvas.settle-every-change | action | draft | 1 | 0 | 0 |
 | [Turn Show changes or Track changes on or off in the editor](part-1-chat/canvas/switch-show-or-track-changes.md) | canvas.switch-show-or-track-changes | action | draft | 3 | 0 | 0 |
 | [Tag a document to an Intake request from the editor](part-1-chat/canvas/tag-a-document-to-a-request.md) | canvas.tag-a-document-to-a-request | action | draft | 1 | 1 | 0 |
-| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 32 | 1 | 22 |
+| [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 33 | 1 | 22 |
 | [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 22 | 8 | 4 |
 | [Attach files and sources to an ask from the Add menu](part-1-chat/chat-thread/attach-context.md) | chat-thread.attach-context | action | draft | 9 | 0 | 0 |
 | [Build a deal review pack from a redline: issues table, deck, memo and email](part-1-chat/chat-thread/build-a-deal-review-pack.md) | chat-thread.build-a-deal-review-pack | action | draft | 3 | 0 | 4 |
 | [Build a renewal calendar from the term, renewal, notice and option clauses](part-1-chat/chat-thread/build-a-renewal-calendar.md) | chat-thread.build-a-renewal-calendar | action | draft | 2 | 0 | 16 |
-| [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 3 | 0 | 4 |
+| [Compare two versions, and show their edits as tracked changes on ours](part-1-chat/chat-thread/compare-two-versions.md) | chat-thread.compare-two-versions | action | draft | 6 | 0 | 4 |
 | [Write an ask with its context, improve it, and keep it as a prompt](part-1-chat/chat-thread/compose-an-ask.md) | chat-thread.compose-an-ask | action | removed | 0 | 0 | 0 |
 | [Dictate an ask into the box with the mic before Send](part-1-chat/chat-thread/dictate-an-ask.md) | chat-thread.dictate-an-ask | action | draft | 3 | 0 | 0 |
+| [Draft from a file of values, an email attachment or a sentence, with the pairing agreed first](part-1-chat/chat-thread/draft-from-a-file-of-values.md) | chat-thread.draft-from-a-file-of-values | action | draft | 5 | 0 | 1 |
+| [Draft a document from a template, asking only the fields about this deal](part-1-chat/chat-thread/draft-from-a-template.md) | chat-thread.draft-from-a-template | action | draft | 10 | 1 | 5 |
 | [Edit a document: open it as uploaded, and turn an instruction into proposals](part-1-chat/chat-thread/edit-a-document.md) | chat-thread.edit-a-document | action | draft | 1 | 0 | 6 |
 | [Gather the asks that mention me, wherever they came from](part-1-chat/chat-thread/gather-my-actionables.md) | chat-thread.gather-my-actionables | action | draft | 3 | 1 | 17 |
+| [Help negotiate, with what each point rests on and what it will not say](part-1-chat/chat-thread/help-me-negotiate.md) | chat-thread.help-me-negotiate | action | draft | 9 | 1 | 4 |
 | [Improve a half-written ask into the five-part shape](part-1-chat/chat-thread/improve-an-ask.md) | chat-thread.improve-an-ask | action | draft | 3 | 0 | 0 |
+| [Make a template in a chat, agreeing what becomes a field, and leave it a draft](part-1-chat/chat-thread/make-a-template.md) | chat-thread.make-a-template | action | draft | 7 | 2 | 4 |
+| [Make something else from this: the eleven outputs behind the pill, each one a button](part-1-chat/chat-thread/make-something-else-from-this.md) | chat-thread.make-something-else-from-this | action | removed | 4 | 0 | 2 |
 | [Pick the model a message goes with, from the model button under the box](part-1-chat/chat-thread/pick-a-model.md) | chat-thread.pick-a-model | action | draft | 5 | 0 | 0 |
+| [Lay out the day by what goes wrong if nobody touches it](part-1-chat/chat-thread/plan-my-day.md) | chat-thread.plan-my-day | action | draft | 7 | 0 | 6 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 9 | 0 | 0 |
 | [Pull the issues out of a document into a table](part-1-chat/chat-thread/pull-an-issues-list.md) | chat-thread.pull-an-issues-list | action | draft | 2 | 1 | 5 |
-| [Redline a contract against a playbook, and flag what is off-position](part-1-chat/chat-thread/redline-against-a-playbook.md) | chat-thread.redline-against-a-playbook | action | draft | 5 | 0 | 7 |
+| [Read how the other firm negotiates, and shape the letter with it](part-1-chat/chat-thread/read-how-they-negotiate.md) | chat-thread.read-how-they-negotiate | action | draft | 3 | 0 | 2 |
+| [Read the person's own habits out of the notes they have sent](part-1-chat/chat-thread/read-my-habits.md) | chat-thread.read-my-habits | action | draft | 4 | 0 | 4 |
+| [Redline several documents at once, each against the playbook on its row](part-1-chat/chat-thread/redline-a-batch.md) | chat-thread.redline-a-batch | action | draft | 12 | 1 | 4 |
+| [Redline a contract against a playbook, and flag what is off-position](part-1-chat/chat-thread/redline-against-a-playbook.md) | chat-thread.redline-against-a-playbook | action | draft | 14 | 0 | 8 |
+| [Redline a draft against an agreement we have signed, which has one rung](part-1-chat/chat-thread/redline-against-a-signed-agreement.md) | chat-thread.redline-against-a-signed-agreement | action | draft | 7 | 1 | 1 |
+| [Redline one document against several playbooks at once, one redline each](part-1-chat/chat-thread/redline-against-several-playbooks.md) | chat-thread.redline-against-several-playbooks | action | draft | 4 | 0 | 1 |
 | [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 0 | 0 |
 | [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 7 | 0 | 0 |
 | [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | removed | 2 | 0 | 0 |
+| [Run another playbook over a document already redlined, building on the redline as it stands](part-1-chat/chat-thread/run-another-playbook-pass.md) | chat-thread.run-another-playbook-pass | action | draft | 7 | 3 | 3 |
+| [Say where a request stands, and what it did not read](part-1-chat/chat-thread/say-where-a-request-stands.md) | chat-thread.say-where-a-request-stands | action | draft | 10 | 1 | 8 |
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 3 | 1 |
+| [Settle which clause answers which playbook position, before anything is drafted](part-1-chat/chat-thread/settle-a-clause-reading.md) | chat-thread.settle-a-clause-reading | action | draft | 9 | 0 | 2 |
+| [Settle what a change moves, and the doubts a clause raises, before drafting](part-1-chat/chat-thread/settle-a-ripple.md) | chat-thread.settle-a-ripple | action | draft | 6 | 0 | 1 |
 | [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | removed | 4 | 0 | 0 |
 | [Summarise a contract in a Word document](part-1-chat/chat-thread/summarise-a-contract.md) | chat-thread.summarise-a-contract | action | draft | 3 | 0 | 5 |
+| [Summarise every open request, grouped by what somebody senior would act on](part-1-chat/chat-thread/summarise-every-open-request.md) | chat-thread.summarise-every-open-request | action | draft | 7 | 1 | 5 |
 | [Tag a person or a resource at the cursor in an ask](part-1-chat/chat-thread/tag-in-an-ask.md) | chat-thread.tag-in-an-ask | action | draft | 8 | 0 | 0 |
+| [Take a correction the person made in passing, say it back, and keep it](part-1-chat/chat-thread/take-a-correction.md) | chat-thread.take-a-correction | action | draft | 2 | 0 | 0 |
 | [Open the conversation a template is changed in](part-1-chat/chat-thread/template-thread.md) | chat-thread.template-thread | action | draft | 5 | 0 | 4 |
+| [Translate a template, for reading and not for signing](part-1-chat/chat-thread/translate-a-template.md) | chat-thread.translate-a-template | action | draft | 6 | 1 | 4 |
+| [Unlock a locked file, by asking for its password on a card of its own](part-1-chat/chat-thread/unlock-a-locked-file.md) | chat-thread.unlock-a-locked-file | action | draft | 11 | 0 | 7 |
+| [Change a request from the chat, shown before it is written](part-1-chat/chat-thread/update-a-request-from-chat.md) | chat-thread.update-a-request-from-chat | action | draft | 9 | 3 | 6 |
 | [Use, keep, share or delete a prompt in the prompt library](part-1-chat/chat-thread/use-the-prompt-library.md) | chat-thread.use-the-prompt-library | action | draft | 12 | 0 | 0 |
 | [Write a memo on a document, in the house format](part-1-chat/chat-thread/write-a-memo-on-a-document.md) | chat-thread.write-a-memo-on-a-document | action | draft | 1 | 0 | 5 |
+| [Draft a note to the counterparty in the person's own tone](part-1-chat/chat-thread/write-a-note.md) | chat-thread.write-a-note | action | draft | 4 | 0 | 1 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 19 | 4 | 10 |
+| [Ask the person a whole list at once, on the mapping card](part-1-chat/chat-turn/ask-a-list.md) | chat-turn.ask-a-list | action | draft | 10 | 0 | 2 |
+| [Ask the person one question on a card docked above the composer](part-1-chat/chat-turn/ask-one-question.md) | chat-turn.ask-one-question | action | draft | 13 | 3 | 7 |
 | [Build the renewal calendar a chat job asks for, beside the chat](part-1-chat/chat-turn/build-a-calendar.md) | chat-turn.build-a-calendar | action | draft | 7 | 7 | 3 |
 | [Build the deck a chat job asks for, as the platform's own deck beside the chat](part-1-chat/chat-turn/build-a-deck.md) | chat-turn.build-a-deck | action | draft | 2 | 1 | 1 |
+| [Build the negotiation map from an analysis: what to hold, what to trade, what moves with what](part-1-chat/chat-turn/build-a-negotiation-map.md) | chat-turn.build-a-negotiation-map | action | removed | 4 | 0 | 2 |
 | [Build the issues table a chat job asks for, as the platform's own table beside the chat](part-1-chat/chat-turn/build-a-table.md) | chat-turn.build-a-table | action | draft | 6 | 1 | 3 |
 | [Build the actionables inbox a chat job asks for, beside the chat](part-1-chat/chat-turn/build-an-actionables-inbox.md) | chat-turn.build-an-actionables-inbox | action | draft | 5 | 5 | 0 |
+| [Cite the source of every value and every claim, as a chip](part-1-chat/chat-turn/cite-a-source.md) | chat-turn.cite-a-source | action | draft | 7 | 0 | 2 |
 | [Draft the email a chat job asks for, as the platform's own email draft beside the chat](part-1-chat/chat-turn/draft-an-email.md) | chat-turn.draft-an-email | action | draft | 4 | 1 | 2 |
 | [Draw an agent reply in the chat: what Clavia is doing, its steps, the result with clause chips, a card per output, and follow-ups](part-1-chat/chat-turn/draw-a-reply.md) | chat-turn.draw-a-reply | action | draft | 4 | 3 | 2 |
+| [The memo as a PDF and as Markdown: the same words, another file](part-1-chat/chat-turn/export-the-memo.md) | chat-turn.export-the-memo | action | removed | 2 | 0 | 1 |
+| [Gate a source the agent cannot reach, and confirm the place before the document](part-1-chat/chat-turn/gate-a-source.md) | chat-turn.gate-a-source | action | draft | 14 | 2 | 4 |
 | [Hand the agent the chosen playbook's positions and fallbacks](part-1-chat/chat-turn/hand-the-playbook-to-the-agent.md) | chat-turn.hand-the-playbook-to-the-agent | action | draft | 2 | 1 | 1 |
 | [Hand the agent the redline's review state, so every output agrees with it](part-1-chat/chat-turn/hand-the-review-state-to-the-agent.md) | chat-turn.hand-the-review-state-to-the-agent | action | draft | 2 | 1 | 1 |
 | [Tell the agent's document tool what each job's document holds](part-1-chat/chat-turn/instruct-the-document-tool.md) | chat-turn.instruct-the-document-tool | action | draft | 1 | 0 | 0 |
+| [Keep an answered card in the conversation as a one-line receipt](part-1-chat/chat-turn/leave-a-receipt.md) | chat-turn.leave-a-receipt | action | draft | 6 | 0 | 2 |
 | [Show a document with tracked changes beside the chat, for the person to accept or reject one by one](part-1-chat/chat-turn/mark-up-a-document.md) | chat-turn.mark-up-a-document | action | removed | 0 | 0 | 0 |
+| [Offer what the person might do next, as pills nothing runs on its own](part-1-chat/chat-turn/offer-follow-on-actions.md) | chat-turn.offer-follow-on-actions | action | removed | 8 | 0 | 3 |
 | [Press a follow-up under a reply, which sends it as your own message about its own output](part-1-chat/chat-turn/press-a-suggestion.md) | chat-turn.press-a-suggestion | action | draft | 3 | 0 | 0 |
+| [Say everything it cannot do once, together, and get on with the rest](part-1-chat/chat-turn/say-what-it-cannot-do.md) | chat-turn.say-what-it-cannot-do | action | draft | 7 | 0 | 2 |
+| [Say what it read and what it assumed, in one sentence, before any question](part-1-chat/chat-turn/say-what-it-read-and-assumed.md) | chat-turn.say-what-it-read-and-assumed | action | draft | 5 | 0 | 1 |
+| [Show a draft or a redline, with the panel of fields it was built from](part-1-chat/chat-turn/show-a-draft-and-its-fields.md) | chat-turn.show-a-draft-and-its-fields | action | draft | 11 | 1 | 4 |
 | [Show an output beside the chat, in the platform's viewer inside Clavia's own chat](part-1-chat/chat-turn/show-an-output-beside-the-chat.md) | chat-turn.show-an-output-beside-the-chat | action | draft | 2 | 1 | 1 |
 | [Open a person's own document as it was sent, with proposals that wait until they are applied](part-1-chat/chat-turn/show-proposals-on-a-document.md) | chat-turn.show-proposals-on-a-document | action | draft | 4 | 0 | 0 |
+| [Show the work log of what the agent is doing, step by step](part-1-chat/chat-turn/show-the-work-log.md) | chat-turn.show-the-work-log | action | draft | 10 | 1 | 4 |
 | [Show a document with tracked changes beside the chat, for the person to accept or reject one by one](part-1-chat/chat-turn/show-tracked-changes-on-a-document.md) | chat-turn.show-tracked-changes-on-a-document | action | draft | 7 | 2 | 2 |
 | [Switch on the agent's deck tool, and tell it how a job's deck is laid out](part-1-chat/chat-turn/switch-on-the-deck-tool.md) | chat-turn.switch-on-the-deck-tool | action | draft | 1 | 0 | 0 |
 | [Switch on the agent's email tool, and tell it what each job's email says](part-1-chat/chat-turn/switch-on-the-email-tool.md) | chat-turn.switch-on-the-email-tool | action | draft | 1 | 0 | 0 |
 | [Switch on the agent's table tool, and tell it never to make up a row](part-1-chat/chat-turn/switch-on-the-table-tool.md) | chat-turn.switch-on-the-table-tool | action | draft | 2 | 0 | 0 |
 | [Upload the firm's PowerPoint template that every deck is built on](part-1-chat/chat-turn/upload-the-deck-template.md) | chat-turn.upload-the-deck-template | action | draft | 2 | 2 | 2 |
 | [Write the memo or document a chat job asks for, as the platform's own document beside the chat](part-1-chat/chat-turn/write-a-document.md) | chat-turn.write-a-document | action | draft | 5 | 1 | 3 |
+| [Write the findings of an analysis as JSON, for a system rather than a person](part-1-chat/chat-turn/write-findings-as-json.md) | chat-turn.write-findings-as-json | action | removed | 3 | 0 | 3 |
 | [Chat message](part-1-chat/service-hub-message/00-about.md) | service-hub-message | thing | planned | 0 | 0 | 0 |
 
 ## part-2-playbooks
@@ -216,7 +259,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Build the uploaded templates, and reply](part-3-templates/legal-template/upload-build-and-reply.md) | legal-template.upload-build-and-reply | action | draft | 6 | 0 | 0 |
 | [Group uploaded files, name their templates, and follow the context note](part-3-templates/legal-template/upload-group-and-name.md) | legal-template.upload-group-and-name | action | draft | 8 | 0 | 2 |
 | [Read each uploaded template file as the kind of file it is](part-3-templates/legal-template/upload-read-template-files.md) | legal-template.upload-read-template-files | action | draft | 6 | 0 | 0 |
-| [Leave out, join or keep apart the uploaded files that are not one plain template](part-3-templates/legal-template/upload-sort-out-other-files.md) | legal-template.upload-sort-out-other-files | action | draft | 6 | 0 | 0 |
+| [Leave out, join or keep apart the uploaded files that are not one plain template](part-3-templates/legal-template/upload-sort-out-other-files.md) | legal-template.upload-sort-out-other-files | action | draft | 6 | 0 | 1 |
 | [Upload existing templates and keep them as they are](part-3-templates/legal-template/upload.md) | legal-template.upload | action | removed | 0 | 0 | 0 |
 | [Template comment thread](part-3-templates/legal-template-comment/00-about.md) | legal-template-comment | thing | draft | 7 | 0 | 3 |
 | [Start a comment thread on a template, on selected words or on the whole template](part-3-templates/legal-template-comment/add.md) | legal-template-comment.add | action | draft | 10 | 0 | 6 |
@@ -1238,10 +1281,20 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [View All Requests ↗ opens the Intake list, showing the requests the person raised](decisions/dec.2026-12-01.view-all-requests-opens-the-intake-list.md) | dec.2026-12-01.view-all-requests-opens-the-intake-list | decision | agreed | 0 | 0 | 0 |
 | [Write with AI in the prompt window shows the Improve Prompt working look](decisions/dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation.md) | dec.2026-12-01.write-with-ai-shows-the-improve-prompt-animation | decision | agreed | 0 | 0 | 0 |
 | [A cell can be Not run](decisions/dec.2026-12-02.a-cell-can-be-not-run.md) | dec.2026-12-02.a-cell-can-be-not-run | decision | agreed | 0 | 0 | 0 |
+| [A chat flow may build a template from a playbook's starting positions, and the template is never linked to the playbook](decisions/dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions.md) | dec.2026-12-02.a-chat-flow-may-build-a-template-from-the-starting-positions | decision | agreed | 0 | 0 | 0 |
+| [A citation, and a work log step, name and quote what Clavia read whatever the reader may open](decisions/dec.2026-12-02.a-citation-is-free-of-the-readers-permissions.md) | dec.2026-12-02.a-citation-is-free-of-the-readers-permissions | decision | agreed | 0 | 0 | 0 |
+| [A connection made from a gate is the person's own, and every later read goes through their own](decisions/dec.2026-12-02.a-connection-made-from-a-gate-is-the-persons-own.md) | dec.2026-12-02.a-connection-made-from-a-gate-is-the-persons-own | decision | agreed | 0 | 0 | 0 |
 | [A later mail in a thread that raised two requests goes to the one it names or is plainly about](decisions/dec.2026-12-02.a-later-mail-goes-to-the-request-it-names.md) | dec.2026-12-02.a-later-mail-goes-to-the-request-it-names | decision | agreed | 0 | 0 | 0 |
+| [A locked file is asked for its password, on a card of its own, and the password is kept nowhere](decisions/dec.2026-12-02.a-locked-file-is-asked-for-its-password.md) | dec.2026-12-02.a-locked-file-is-asked-for-its-password | decision | agreed | 0 | 0 | 0 |
 | [A person's list of requests says how many there are and that it shows the 10 due soonest, and Check on my requests shows it too](decisions/dec.2026-12-02.a-long-list-says-how-many-and-which-ten.md) | dec.2026-12-02.a-long-list-says-how-many-and-which-ten | decision | agreed | 0 | 0 | 0 |
+| [A page made from a reading carries the state and short source names only](decisions/dec.2026-12-02.a-page-that-leaves-the-chat-carries-short-names-only.md) | dec.2026-12-02.a-page-that-leaves-the-chat-carries-short-names-only | decision | agreed | 0 | 0 | 0 |
+| [A receipt says what was achieved and never what was typed, on every surface and for every secret](decisions/dec.2026-12-02.a-receipt-says-what-was-achieved-and-never-what-was-typed.md) | dec.2026-12-02.a-receipt-says-what-was-achieved-and-never-what-was-typed | decision | agreed | 0 | 0 | 0 |
+| [A habit and a correction are kept past the conversation, and the person clears them on a screen the product already has](decisions/dec.2026-12-02.a-remembered-habit-is-kept-and-cleared-on-a-screen-that-exists.md) | dec.2026-12-02.a-remembered-habit-is-kept-and-cleared-on-a-screen-that-exists | decision | agreed | 0 | 0 | 0 |
+| [A translation becomes a template of ours in that language straight away, in the Templates list](decisions/dec.2026-12-02.a-translation-becomes-a-template-of-its-own.md) | dec.2026-12-02.a-translation-becomes-a-template-of-its-own | decision | agreed | 0 | 0 | 0 |
 | [Add files has seven ways in](decisions/dec.2026-12-02.add-files-has-seven-ways.md) | dec.2026-12-02.add-files-has-seven-ways | decision | agreed | 0 | 0 | 0 |
 | [An answer is edited from the pencil in its card, or a double-click on the cell](decisions/dec.2026-12-02.an-answer-is-edited-from-its-pencil-or-a-double-click.md) | dec.2026-12-02.an-answer-is-edited-from-its-pencil-or-a-double-click | decision | agreed | 0 | 0 | 0 |
+| [An editor on the chat may change the draft template as well as use it, a contributor may only use it, and publishing stays the maker's](decisions/dec.2026-12-02.an-editor-on-the-chat-may-edit-the-draft-template.md) | dec.2026-12-02.an-editor-on-the-chat-may-edit-the-draft-template | decision | agreed | 0 | 0 | 0 |
+| [Anyone who can open what a chat job needs may run it, and no job has a gate of its own](decisions/dec.2026-12-02.any-signed-in-person-may-run-a-chat-job.md) | dec.2026-12-02.any-signed-in-person-may-run-a-chat-job | decision | agreed | 0 | 0 | 0 |
 | [Columns move only by dragging their header](decisions/dec.2026-12-02.columns-move-only-by-dragging.md) | dec.2026-12-02.columns-move-only-by-dragging | decision | agreed | 0 | 0 | 0 |
 | [Export is for the whole table, from Share › Export](decisions/dec.2026-12-02.export-is-for-the-whole-table.md) | dec.2026-12-02.export-is-for-the-whole-table | decision | agreed | 0 | 0 | 0 |
 | [Details given by somebody else on the mail thread are taken, and the sender stays the requester](decisions/dec.2026-12-02.mail-details-from-someone-else-keep-the-sender.md) | dec.2026-12-02.mail-details-from-someone-else-keep-the-sender | decision | agreed | 0 | 0 | 0 |
@@ -1265,9 +1318,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The template page's side tabs read Fields, Details and Activity, with no counts](decisions/dec.2026-12-02.template-side-tabs-show-no-counts.md) | dec.2026-12-02.template-side-tabs-show-no-counts | decision | agreed | 0 | 0 | 0 |
 | [Templates are picked field by field, in both places](decisions/dec.2026-12-02.templates-are-picked-field-by-field.md) | dec.2026-12-02.templates-are-picked-field-by-field | decision | agreed | 0 | 0 | 0 |
 | [The document view has no Previous, Next or Done](decisions/dec.2026-12-02.the-document-view-has-no-previous-next-or-done.md) | dec.2026-12-02.the-document-view-has-no-previous-next-or-done | decision | agreed | 0 | 0 | 0 |
+| [Every follow-on pill is the prototype's demonstration, and none of them is this phase's product](decisions/dec.2026-12-02.the-follow-on-pills-are-the-prototypes-and-not-this-phase.md) | dec.2026-12-02.the-follow-on-pills-are-the-prototypes-and-not-this-phase | decision | agreed | 0 | 0 | 0 |
 | [The table footer shows progress and clickable count filters](decisions/dec.2026-12-02.the-footer-shows-progress-and-count-filters.md) | dec.2026-12-02.the-footer-shows-progress-and-count-filters | decision | agreed | 0 | 0 | 0 |
+| [The previous redlined version is the text the next playbook reads, and nothing has to be accepted first](decisions/dec.2026-12-02.the-previous-redline-is-the-next-playbooks-text.md) | dec.2026-12-02.the-previous-redline-is-the-next-playbooks-text | decision | agreed | 0 | 0 | 0 |
 | [The Review Tables list's column order and Start in chat's second line follow the prototype](decisions/dec.2026-12-02.the-review-tables-list-follows-the-prototype.md) | dec.2026-12-02.the-review-tables-list-follows-the-prototype | decision | agreed | 0 | 0 | 0 |
 | [The list has a Source column listing every way documents came in](decisions/dec.2026-12-02.the-source-column-is-back.md) | dec.2026-12-02.the-source-column-is-back | decision | agreed | 0 | 0 | 0 |
+| [The note offered after a summary of every open request is drafted and never sent](decisions/dec.2026-12-02.the-summary-note-is-drafted-and-never-sent.md) | dec.2026-12-02.the-summary-note-is-drafted-and-never-sent | decision | agreed | 0 | 0 | 0 |
 | [In a Teams 1:1 chat, the request-created card ends with a short line saying to use Reply on it](decisions/dec.2026-12-02.the-teams-card-says-to-use-reply-in-a-1-1-chat.md) | dec.2026-12-02.the-teams-card-says-to-use-reply-in-a-1-1-chat | decision | agreed | 0 | 0 | 0 |
 | [The ways documents came in are kept on the table, for the Source column](decisions/dec.2026-12-02.the-ways-in-are-kept-on-the-table.md) | dec.2026-12-02.the-ways-in-are-kept-on-the-table | decision | agreed | 0 | 0 | 0 |
 | [Options take the next of 12 colours in order, and each can be changed](decisions/dec.2026-12-02.twelve-option-colours.md) | dec.2026-12-02.twelve-option-colours | decision | agreed | 0 | 0 | 0 |
