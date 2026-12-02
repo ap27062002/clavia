@@ -4,10 +4,10 @@
 
 | feature | rules | rules with a proof row | open one-way questions (main) | open one-way questions (edge) | agreed | draft | stale | pass | fail | not run | last run |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| (no feature) | 227 | 1 | 2 | 0 | 14 | 11 | 0 | 0 | 0 | 25 | never |
+| (no feature) | 227 | 1 | 2 | 0 | 14 | 12 | 0 | 0 | 0 | 26 | never |
 | feat.chat-ask | 56 | 37 | 0 | 0 | 10 | 38 | 1 | 0 | 0 | 49 | never |
 | feat.chat-canvas | 68 | 58 | 3 | 2 | 4 | 46 | 0 | 0 | 0 | 50 | never |
-| feat.chat-composer | 39 | 33 | 2 | 0 | 35 | 0 | 15 | 0 | 0 | 50 | never |
+| feat.chat-composer | 39 | 33 | 2 | 0 | 34 | 0 | 16 | 0 | 0 | 50 | never |
 | feat.chat-drafting-and-templates | 28 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
 | feat.chat-flows | 78 | 50 | 9 | 6 | 37 | 5 | 0 | 0 | 0 | 42 | never |
 | feat.chat-from-a-request | 42 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | never |
@@ -61,10 +61,10 @@
 | feat.template-review | 67 | 67 | 0 | 0 | 67 | 1 | 3 | 0 | 0 | 71 | never |
 | feat.template-upload | 46 | 43 | 0 | 0 | 28 | 0 | 14 | 0 | 0 | 42 | never |
 | feat.template-word-and-download | 21 | 20 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
-| feat.templates-library | 124 | 123 | 0 | 0 | 51 | 2 | 30 | 0 | 0 | 83 | never |
+| feat.templates-library | 124 | 123 | 0 | 0 | 51 | 5 | 30 | 0 | 0 | 86 | never |
 | feat.templates-list | 8 | 8 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3437** | **1652** | **79** | **29** | **1109** | **257** | **121** | **0** | **0** | **1487** | **never** |
+| **total** | **3437** | **1652** | **79** | **29** | **1108** | **261** | **122** | **0** | **0** | **1491** | **never** |
 
-1652 of 3437 rules have a proof row. 0 of 1487 proof rows pass now.
+1652 of 3437 rules have a proof row. 0 of 1491 proof rows pass now.

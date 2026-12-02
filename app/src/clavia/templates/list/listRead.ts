@@ -3,16 +3,20 @@
 // Book: feat.templates-list, legal-template.r.the-list-loads-as-the-intake-list-does,
 // legal-template.r.the-list-counts-follow-the-other-narrowing, legal-template.r.the-server-checks-every-action.
 import { useMemo } from 'react'
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import type { ContractType, TemplateStatus } from '@/clavia/data/templates'
 import { typeLabel } from '@/clavia/data/templates'
 import type { LegalTemplateGroupBy, LegalTemplateListFilters, LegalTemplateReadInput, LegalTemplateSortField } from '@/data/automationTypes'
 import { LEGAL_TEMPLATE_READ } from '@/data/callables'
 import { TEMPLATE_READS, callTemplate, templateRetry } from '@/data/templateCall'
-import { updatedRange, type ColumnKey, type Facet, type FilterKey, type ListState, type Row, type RowRights, type StatusView } from '@/clavia/templates/list/listModel'
+import { useSignedInUser } from '@/data/signedInUser'
+import { EMPTY_STATE, updatedRange, type ColumnKey, type Facet, type FilterKey, type ListState, type Row, type RowRights, type StatusView } from '@/clavia/templates/list/listModel'
 
 /** Rows per read: Intake's piece (feat.intake-list.scope.paging, "25 requests per read"). */
 export const LIST_PIECE = 25
+
+/** The may-see read wants only the counts, so one row is enough. */
+const MAY_SEE_PIECE = 1
 
 /* ------------------------------------------------------------------ the answer, as the server sends it */
 
@@ -92,6 +96,11 @@ export function listParams(s: ListState, offset: number, now = Date.now(), limit
     offset,
     limit,
   }
+}
+
+/** The read's parameters for the person's may-see counts: the same list op with nothing narrowing it. */
+export function maySeeParams(now = Date.now()): LegalTemplateReadInput {
+  return { ...listParams(EMPTY_STATE, 0, now, MAY_SEE_PIECE) }
 }
 
 /* ------------------------------------------------------------------ the answer, as the screen reads it */
@@ -181,4 +190,24 @@ export function useTemplateList(state: ListState) {
     },
     retry: () => void q.refetch(),
   }
+}
+
+/**
+ * The counts over every template the person may see, with nothing narrowing them, for the status view's rows
+ * (legal-template.r.the-status-view-counts): a row is offered while a template of that status is shared with
+ * them, and a search or a filter that matches none of them must not take the row away, while the counts the rows
+ * SHOW still follow the narrowing (legal-template.r.the-list-counts-follow-the-other-narrowing).
+ *
+ * `enabled` is false for a Legal person, who is offered every row anyway, so no read is sent for them.
+ */
+export function useTemplateMaySee(enabled: boolean): Partial<Record<StatusView, number>> | undefined {
+  // keyed by the person, so a sign-in as someone else in the same tab never reads the last person's counts
+  const me = useSignedInUser().userId
+  const q = useQuery({
+    queryKey: [TEMPLATE_READS, 'may-see', me] as const,
+    queryFn: ({ signal, meta }) => callTemplate<ListAnswer>(LEGAL_TEMPLATE_READ, maySeeParams(), { signal, meta }),
+    retry: templateRetry,
+    enabled,
+  })
+  return q.data?.counts
 }

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-template.r.the-status-view-counts.lb-1781",
+  "kind": "rule-differs",
+  "book_id": "legal-template.r.the-status-view-counts",
+  "part": "part-3-templates",
+  "target_says": "The status view and its counts: The system shall offer a single-choice status view, All Status (the default), Draft, Published and Archived, each with its mark and the number of templates the person may see in it, with a search box at the top of the menu, and shall make the button read the chosen view, and shall offer a Non-legal person only All Status and Published, and the Draft or the Archived row only while they are on the share list of a template that row holds (legal-template.r.a-non-legal-person-sees-published-and-shared-drafts).",
+  "code_does": "The Templates status menu offers All Status, Draft, Published and Archived to everyone, each with the server's count, so a Non-legal person who may see no draft or archived template is offered Draft 0 and Archived 0 (Atlas LB-1781)",
+  "source": "fe:clavia/templates/list/TemplatesListScreen.tsx \"...STATUS_ORDER] as StatusView[]\"",
+  "severity": "normal",
+  "slice": "slice.lb-1781-non-legal-status-view",
+  "feature": "feat.templates-list.scope.status-view",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1781: read on origin/main 95b6e3c6f; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1781",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.templates-list.status-option.lb-1781",
+  "kind": "rule-differs",
+  "book_id": "screen.templates-list.status-option",
+  "part": "part-3-templates",
+  "target_says": "control (words shown): All Status, Draft, Published or Archived, each with its mark and count; a Non-legal person gets All Status and Published, and Draft or Archived only while one is shared with them (legal-template.r.the-status-view-counts); where: ours: the status menu, one row each; action: no action: shows that view at once (legal-template.r.all-status-shows-archived-too); who sees it: actor.lawyer, actor.legal-admin, actor.requester: everyone signed in; source: pm:request-2026-11-26-templates.md \"All Status shows every template the person may see, archived ones included.\" · pm:request-2026-12-02-templates-status-menus.md \"Hide these details from them\"",
+  "code_does": "The Templates status menu offers All Status, Draft, Published and Archived to everyone, each with the server's count, so a Non-legal person who may see no draft or archived template is offered Draft 0 and Archived 0 (Atlas LB-1781)",
+  "source": "fe:clavia/templates/list/TemplatesListScreen.tsx \"...STATUS_ORDER] as StatusView[]\"",
+  "severity": "normal",
+  "slice": "slice.lb-1781-non-legal-status-view",
+  "feature": "feat.templates-list.scope.status-view",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-1781: read on origin/main 95b6e3c6f; a code error found by the build loop from the ticket. Severity normal.",
+  "found_by": "build-loop LB-1781",
+  "hint": "",
+  "keep_near": ""
+ }
+]

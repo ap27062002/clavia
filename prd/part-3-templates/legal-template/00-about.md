@@ -1517,7 +1517,7 @@ proof: none
 ```
 
 #### legal-template.r.the-status-view-counts · The status view and its counts
-**The system shall** offer a single-choice status view, All Status (the default), Draft, Published and Archived, each with its mark and the number of templates the person may see in it, with a search box at the top of the menu, and shall make the button read the chosen view, and shall offer a Non-legal person only All Status and Published, and the Draft or the Archived row only while they are on the share list of a template that row holds (legal-template.r.a-non-legal-person-sees-published-and-shared-drafts).
+**The system shall** offer a single-choice status view, All Status (the default), Draft, Published and Archived, each with its mark and the number of templates the person may see in it, with a search box at the top of the menu named "Search status", and shall make the button read the chosen view, and shall offer a Non-legal person only All Status and Published, and the Draft or the Archived row only while they are on the share list of a template that row holds (legal-template.r.a-non-legal-person-sees-published-and-shared-drafts). Until the first list read has answered, and after a read that failed, **the system shall** offer all four rows, each with a count of 0 or the last number it read. **While** the person is on a view whose row they are no longer offered, **the system shall** put them back on All Status (dec.2026-12-02.the-status-view-falls-back-and-the-toolbar-icons-take-the-prototypes-padding).
 
 ```rule
 id: legal-template.r.the-status-view-counts

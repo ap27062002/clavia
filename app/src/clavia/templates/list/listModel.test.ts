@@ -10,6 +10,7 @@ import {
   choicesFrom,
   dropEmptyAdded,
   emptyFor,
+  viewChoices,
   filterButtonLabel,
   fromSearch,
   groupRows,
@@ -224,5 +225,22 @@ describe('an added filter whose menu closes empty comes off the bar (legal-templ
   it('leaves the other added filter where it is', () => {
     const both: ListState = { ...EMPTY_STATE, extra: ['jurisdiction', 'updated'] }
     expect(dropEmptyAdded(both, 'filter:jurisdiction', null).extra).toEqual(['updated'])
+  })
+})
+
+// LB-1781: which status views the menu offers (legal-template.r.the-status-view-counts; the PM's Q4 for an
+// unanswered or failed may-see read, prd-work/pm/request-2026-12-02-lb-1781-status-view-questions.md)
+describe('viewChoices', () => {
+  it('offers a Legal person all four rows', () => {
+    expect(viewChoices(true, undefined)).toEqual(['all', 'draft', 'published', 'archived'])
+  })
+  it('offers a Non-legal person every row while their may-see read has not answered or failed', () => {
+    expect(viewChoices(false, undefined)).toEqual(['all', 'draft', 'published', 'archived'])
+  })
+  it('offers a Non-legal person with nothing shared only All Status and Published', () => {
+    expect(viewChoices(false, { all: 32, draft: 0, published: 32, archived: 0 })).toEqual(['all', 'published'])
+  })
+  it('keeps Draft for a Non-legal person with a shared draft', () => {
+    expect(viewChoices(false, { all: 33, draft: 1, published: 32, archived: 0 })).toEqual(['all', 'draft', 'published'])
   })
 })

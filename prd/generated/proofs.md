@@ -15,6 +15,7 @@
 - proof.intake-search-finds-a-request-by-words-in-any-order · draft · not run · screen not run, run not run
 - proof.lb995-the-assignee-picker-and-the-server-offer-nobody-when-the-legal-side-is-unread-or-empty · draft · not run · screen not run, api not run, stored not run
 - proof.lbs-a-slack-ask-is-answered-in-its-thread-within-a-minute · agreed · not run · run not run, stored not run, screen not run
+- proof.list-the-toolbars-icon-buttons-take-the-prototypes-padding · draft · not run · screen not run
 - proof.playbook-never-published-empty-draft-wording · draft · not run · screen not run
 - proof.playbook-sharing-missing-key-and-failed-read-default-to-on · draft · not run · screen not run
 - proof.playbook-sharing-reads-settings-not-code · draft · not run · screen not run
@@ -140,7 +141,7 @@
 - proof.a-prompt-needs-a-name-and-write-with-ai-leaves-it-empty · agreed · not run · screen not run
 - proof.add-context-escape-clears-the-search-then-closes · agreed · not run · screen not run
 - proof.add-context-every-kind-is-listed-newest-first-on-every-tab · agreed · not run · screen not run
-- proof.add-context-opens-the-window-with-five-tabs-and-three-of-each-on-all · agreed · not run · screen not run
+- proof.add-context-opens-the-window-with-five-tabs-and-three-of-each-on-all · stale · not run · screen not run
 - proof.add-context-search-stays-in-the-open-tab-and-the-confirm-counts · agreed · not run · screen not run
 - proof.composer-a-connected-drive-lists-its-three-newest-files-and-one-becomes-a-chip · stale · not run · screen not run, run not run
 - proof.composer-a-group-heading-takes-its-whole-group-and-shows-a-dash · stale · not run · screen not run
@@ -1485,6 +1486,7 @@
 - proof.last-updated-moves-on-a-change-never-on-use · stale · not run · screen not run, stored not run
 - proof.library-long-names-stay-inside-at-two-widths · agreed · not run · screen not run
 - proof.list-a-filter-offers-only-values-in-use-in-order · stale · not run · screen not run
+- proof.list-a-view-whose-row-is-gone-falls-back-to-all-status · draft · not run · screen not run
 - proof.list-added-filters-and-the-custom-range · stale · not run · screen not run
 - proof.list-an-owner-with-no-name-reads-unknown-user-everywhere · stale · not run · screen not run
 - proof.list-counts-cover-every-template-the-person-may-see-past-the-first-piece · stale · not run · screen not run
@@ -1504,6 +1506,8 @@
 - proof.list-the-column-choice-is-one-row-per-person-and-list · stale · not run · stored not run, screen not run
 - proof.list-the-one-off-move-lists-first-and-makes-one-moved-version · draft · not run · run not run, stored not run, screen not run
 - proof.list-the-range-calendar-stays-inside-at-two-widths · stale · not run · screen not run
+- proof.list-the-status-menu-search-box-is-named-search-status · draft · not run · screen not run
+- proof.list-the-status-view-before-the-first-read-answers-and-after-a-failed-one · draft · not run · screen not run
 - proof.list-with-no-template-at-all-says-no-templates-yet · agreed · not run · screen not run
 - proof.publish-a-lost-answer-looks-again-and-makes-one-version · agreed · not run · screen not run, stored not run
 - proof.publish-a-taken-name-is-refused-and-an-archived-name-does-not-count · agreed · not run · screen not run, stored not run

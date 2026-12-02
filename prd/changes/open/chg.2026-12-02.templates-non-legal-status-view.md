@@ -27,14 +27,19 @@ raised outside the book.
 | feat.templates-list.scope.status-view | changed | part-3-templates/feature-templates-list.md | the Non-legal view |
 | screen.templates-list.status-option | changed | screens/part-3-templates.md | the Non-legal view |
 | dec.2026-12-02.non-legal-status-view-hides-draft-and-archived | added | decisions/dec.2026-12-02.non-legal-status-view-hides-draft-and-archived.md | new |
+| dec.2026-12-02.the-status-view-falls-back-and-the-toolbar-icons-take-the-prototypes-padding | added | decisions/dec.2026-12-02.the-status-view-falls-back-and-the-toolbar-icons-take-the-prototypes-padding.md | new: Vinay Khatri's four answers on the menu's search-box name, the toolbar icon buttons' padding, the fall back to All Status, and the rows before a read answers (Atlas LB-1781) |
+| proof.list-a-view-whose-row-is-gone-falls-back-to-all-status | added | proofs.md | new |
+| proof.list-the-status-view-before-the-first-read-answers-and-after-a-failed-one | added | proofs.md | new |
+| proof.list-the-status-menu-search-box-is-named-search-status | added | proofs.md | new |
+| proof.list-the-toolbars-icon-buttons-take-the-prototypes-padding | added | proofs.md | new |
 
 ## 3. New and changed rows in full
 
 ```change
 id: chg.2026-12-02.templates-non-legal-status-view
 why: Hitansh Chandra asked that a Non-legal person's status view not show Draft and Archived rows they cannot fill
-decisions: [dec.2026-12-02.non-legal-status-view-hides-draft-and-archived]
-added: [legal-template.x.nora-sees-no-draft-view, dec.2026-12-02.non-legal-status-view-hides-draft-and-archived]
+decisions: [dec.2026-12-02.non-legal-status-view-hides-draft-and-archived, dec.2026-12-02.the-status-view-falls-back-and-the-toolbar-icons-take-the-prototypes-padding]
+added: [legal-template.x.nora-sees-no-draft-view, dec.2026-12-02.non-legal-status-view-hides-draft-and-archived, dec.2026-12-02.the-status-view-falls-back-and-the-toolbar-icons-take-the-prototypes-padding, proof.list-a-view-whose-row-is-gone-falls-back-to-all-status, proof.list-the-status-view-before-the-first-read-answers-and-after-a-failed-one, proof.list-the-status-menu-search-box-is-named-search-status, proof.list-the-toolbars-icon-buttons-take-the-prototypes-padding]
 changed: [legal-template.r.the-status-view-counts, feat.templates-list.scope.status-view, screen.templates-list.status-option]
 removed: []
 ```
