@@ -437,8 +437,8 @@ sources:
   - pm:request-2026-12-01-plain-email-format.md "depends on the message, if they say all list all, if they say open list only open. Understand the context from the message"
 ```
 
-#### legal-request.answer-update-ask.r.the-list-is-sorted-and-capped · The list runs soonest due first, shows at most 10, and ends with View All Requests ↗
-**When** Clavia lists a person's requests, **the system shall** sort them by due date, soonest first, with those that have no due date last, show the first 10, and, when there are more, end with View All Requests ↗, which opens the Intake list showing the requests they raised, Submitted by them: a link in an email, a button in Slack and Teams.
+#### legal-request.answer-update-ask.r.the-list-is-sorted-and-capped · The list runs soonest due first, shows at most 10, says how many there are and which 10 these are, and ends with View All Requests ↗
+**When** Clavia lists a person's requests, **the system shall** sort them by due date, soonest first, with those that have no due date last, and show the first 10; and, when there are more than 10, **shall** say before the list how many there are in all and that these are the 10 due soonest, and end with View All Requests ↗, which opens the Intake list showing the requests they raised, Submitted by them: a link in an email, a button in Slack and Teams.
 
 ```rule
 id: legal-request.answer-update-ask.r.the-list-is-sorted-and-capped
@@ -447,7 +447,7 @@ uses: [legal-request.f.due, legal-request.f.submitter]
 cases: [read-cap, outside-value]
 states: []
 status: decided
-decision: dec.2026-12-01.all-my-requests-is-listed-where-asked
+decision: dec.2026-12-02.a-long-list-says-how-many-and-which-ten
 questions: [q.legal-request-channel-which-page-view-all-requests-opens]
 level: edge
 feature: feat.intake-channels.scope.all-my-requests
@@ -457,12 +457,18 @@ sources:
   - pm:request-2026-12-01-plain-email-format.md "If there are more than 10, show the first 10 and end with **View All Requests ↗**."
   - pm:request-2026-12-01-plain-email-format.md "**All requests:** the text is exactly **View All Requests ↗**."
   - pm:request-2026-12-01-plain-email-format.md "they can view intake list. According to permissions in intake I think they should be able to view the intake they raise"
+  - pm:request-2026-12-02-my-requests-count.md "when no of requets are more show 10 and also show how many are present and say something about which 10 are these"
+  - pm:request-2026-12-02-my-requests-count.md "Due soonest (Recommended)"
 ```
+
+How it looks, an example only, in Clavia's own words: You have 23 open requests. Here are the 10 due
+soonest. Then the 10, then View All Requests ↗. With 10 or fewer, Clavia lists them all and says
+nothing about which ones (dec.2026-12-02.a-long-list-says-how-many-and-which-ten).
 
 View All Requests ↗ opens the Intake list filtered to Submitted by the person, as Nishtha Sharma
 answered (dec.2026-12-01.view-all-requests-opens-the-intake-list). Whether a person who is not on the legal team may open the Intake list at
-all is asked as q.feat-intake-list-a-requester-sees-their-own; the book's read rule already lets them
-read the requests they raised (legal-request.r.who-may-read-a-request).
+all was asked as q.feat-intake-list-a-requester-sees-their-own, and she answered yes, only their own
+(dec.2026-12-01.a-requester-sees-their-own-on-the-intake-list).
 
 #### legal-request.answer-update-ask.r.the-list-goes-where-it-was-asked · The list goes where it was asked, even in a Slack or Teams channel
 **When** a person asks for their requests, **the system shall** reply where they asked: in the mail thread, in the direct message or 1:1 chat, or in the Slack or Teams channel or thread, where everybody there reads it; in an email each request has its own bold heading, details and View Request ↗; in Slack and Teams several requests go in a box titled Your requests, one in a box titled Your request, each line with its View button, and none in a plain message.
@@ -688,7 +694,7 @@ given:
   - Kim submitted 13 requests, 9 open and 4 done, 2 of them with no due date
 when: Kim mails legal's mailbox "what are all my requests?"
 then:
-  - one plain email lists the first 10 of her 13, soonest due first, each under its own bold heading with its number and title, **Status:**, **Assigned to:** and **Due:** bullets and View Request ↗, then View All Requests ↗
+  - one plain email says she has 13 requests and that these are the 10 due soonest, then lists those 10, soonest due first, each under its own bold heading with its number and title, **Status:**, **Assigned to:** and **Due:** bullets and View Request ↗, then View All Requests ↗
   - had she written "my open requests", only the 9 open ones would be listed, all of them
   - read back: the list holds no internal note, and no request of anybody else
 proof: proof.all-my-requests-by-email-lists-ten-and-links-the-rest

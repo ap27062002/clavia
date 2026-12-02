@@ -107,8 +107,8 @@ review a named renewal (proto:teams-v1/teams.html "Can you review the Halcyon re
 and Ask a legal question an ask about a named NDA (proto:teams-v1/teams.html "Can we share pricing under the Acme NDA?").
 The names in them are sample words, not a rule.
 
-#### legal-request.show-teams-prompt-starters.r.check-on-my-requests · What Clavia answers to Check on my requests
-**When** the person sends the words of Check on my requests in the 1:1 chat without naming a request, **the system shall** ask which request they mean, by number or title, and answer that one as an ask for an update does (legal-request.answer-update-ask); listing every request of the person is later work and not taken.
+#### legal-request.show-teams-prompt-starters.r.check-on-my-requests · Check on my requests lists the person's requests, as any ask for them does
+**When** the person sends the words of Check on my requests in the 1:1 chat without naming a request, **the system shall** list their requests as legal-request.answer-update-ask.r.lists-a-persons-requests and the rules beside it say, all or only the open ones as their words say; and **when** they name one request, **shall** answer that one as an ask for an update does.
 
 ```rule
 id: legal-request.show-teams-prompt-starters.r.check-on-my-requests
@@ -117,15 +117,20 @@ uses: [legal-request.f.submitter, legal-request.f.thread]
 cases: [outside, scope]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.a-long-list-says-how-many-and-which-ten
 questions: [q.legal-request-teams-check-on-my-requests]
 examples: [legal-request.show-teams-prompt-starters.x.priya-checks-on-her-requests]
 proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "Check on my requests"
   - pm:request-2026-11-25-teams-intake.md "Clavia replies with who has the request and its status. Nothing is added to the request."
-  - pm:answers.md "it asks which request they mean, by number or title, and answers that one as an ask for an update does"
+  - pm:request-2026-12-02-my-requests-count.md "we want to show the rquests when someone asks"
 ```
+
+Until 2026-12-02 Clavia asked which request was meant and listed none
+(pm:answers.md "it asks which request they mean, by number or title, and answers that one as an ask for an update does");
+Nishtha Sharma replaced that the day after she settled the list of a person's requests
+(dec.2026-12-02.a-long-list-says-how-many-and-which-ten).
 
 ## 3. Examples
 
@@ -167,7 +172,8 @@ given:
   - Priya raised RQ-2301 and RQ-2302 from Teams; Omar raised RQ-2303
 when: Priya picks Check on my requests and sends its words without naming a request
 then:
-  - Clavia asks which request she means, by number or title; when she names RQ-2302 it answers with who has RQ-2302 and its status, as an ask for an update does
+  - Clavia replies in the chat with a box titled Your requests listing RQ-2301 and RQ-2302, soonest due first, each with its status, who has it, its due date and a View button
+  - had she written "how is RQ-2302 going?", Clavia would answer with who has RQ-2302 and its status, as an ask for an update does
   - nothing about RQ-2303 is said to Priya
   - read back: RQ-2301 and RQ-2302's Activity hold no new line
 proof: none
