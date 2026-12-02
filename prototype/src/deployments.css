@@ -3,13 +3,13 @@
 
 /* the colours the channel pages and their overlays share */
 .sx, .dp-si, .dpc {
-  --dp-green: #1D1C1A;
+  --dp-green: var(--ink-deep);
   --dp-ok: #2E8B57;
   --dp-ok-bg: #E9F2EC; --dp-ok-ink: #1E5A35;
   --dp-err: #A1361F; --dp-err-bg: #F6E6E1;
   --dp-wait-bg: #F5EEDD; --dp-wait-ink: #7A5A12;
   --dp-line: #E3E2DE; --dp-line-soft: #EEEDEA;
-  --dp-soft: #7A7975; --dp-ink2: #2E2D2A;
+  --dp-soft: var(--text-mute); --dp-ink2: #2E2D2A;
   --dp-chip: #F1F0EC;
 }
 .sx-dp { font-size: 13px; }
@@ -47,7 +47,7 @@
 .dp-sw.is-on { background: var(--dp-green); }
 .dp-sw-k {
   position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .15s;
+  background: var(--surface); box-shadow: 0 1px 2px color-mix(in srgb, var(--shade-black) 20%, transparent); transition: left .15s;
 }
 .dp-sw.is-on .dp-sw-k { left: 16px; }
 
@@ -105,7 +105,7 @@
 .dp-step-c {
   width: 22px; height: 22px; flex: none; border-radius: 50%; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
-  background: #fff; color: #8E8C86; border: 1px solid #D6D4CE;
+  background: var(--surface); color: #8E8C86; border: 1px solid #D6D4CE;
 }
 .dp-step.is-current .dp-step-c { color: var(--dp-green); border-color: var(--dp-line-strong, #D6D4CE); }
 /* a finished step is a quiet tick, not a filled badge */
@@ -129,7 +129,7 @@
 .dp-err[hidden] { display: none; }
 .dp-in {
   height: 32px; box-sizing: border-box; padding: 0 10px; border-radius: 7px;
-  border: 1px solid var(--dp-line); background: #fff; font: inherit; font-size: 12.5px; color: var(--text); outline: 0;
+  border: 1px solid var(--dp-line); background: var(--surface); font: inherit; font-size: 12.5px; color: var(--text); outline: 0;
 }
 .dp-in:focus { border-color: #B9B6AE; box-shadow: 0 0 0 3px rgba(31,74,51,.08); }
 .dp-in.is-sm { height: 30px; flex: 1; min-width: 0; border-color: #D6D4CE; }
@@ -143,7 +143,7 @@
 .dp-code.is-inline { height: auto; padding: 1px 5px; vertical-align: baseline; }
 
 /* step 4: the ways in */
-.dp-ways { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--dp-line); border-radius: 8px; }
+.dp-ways { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--dp-line); border-radius: 8px; }
 .dp-way + .dp-way { border-top: 1px solid var(--dp-line-soft); }
 .dp-way-b {
   appearance: none; border: 0; background: transparent; cursor: pointer; font: inherit; text-align: left;
@@ -155,7 +155,7 @@
 .dp-box {
   width: 15px; height: 15px; flex: none; margin-top: 1px; border-radius: 4px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center;
-  background: #fff; border: 1px solid #C9C7C1; color: #fff;
+  background: var(--surface); border: 1px solid #C9C7C1; color: var(--on-dark);
 }
 .dp-box svg { width: 10px; height: 10px; }
 .dp-box.is-on { background: var(--dp-green); border-color: var(--dp-green); }
@@ -167,7 +167,7 @@
 .dp-pick-wrap { position: relative; }
 .dp-pick-box {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 34px; padding: 4px 6px;
-  box-sizing: border-box; border: 1px solid var(--dp-line); border-radius: 8px; background: #fff;
+  box-sizing: border-box; border: 1px solid var(--dp-line); border-radius: 8px; background: var(--surface);
 }
 .dp-pick-go {
   flex: 1; min-width: 140px; height: 24px; border: 0; background: transparent; cursor: pointer; font: inherit;
@@ -184,11 +184,11 @@
   width: 18px; height: 18px; padding: 0; border: 0; background: transparent; border-radius: 4px; cursor: pointer;
   display: flex; align-items: center; justify-content: center; color: #6B6A65;
 }
-.dp-chip-x:hover { background: rgba(0,0,0,.06); }
+.dp-chip-x:hover { background: color-mix(in srgb, var(--shade-black) 6%, transparent); }
 .dp-menu {
   position: absolute; z-index: 3; top: calc(100% - 8px); left: 38px; right: 12px;
-  background: #fff; border: 1px solid var(--dp-line); border-radius: 9px; padding: 4px;
-  box-shadow: 0 10px 28px rgba(0,0,0,.12); display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--dp-line); border-radius: 9px; padding: 4px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--shade-black) 12%, transparent); display: flex; flex-direction: column;
 }
 .dp-menu.is-below { top: calc(100% + 4px); left: 0; right: 0; }
 .dp-menu-l { display: flex; flex-direction: column; max-height: 216px; overflow-y: auto; }
@@ -239,14 +239,14 @@
 
 /* the stand-in for Google's sign-in */
 .dp-si-dim {
-  position: fixed; inset: 0; z-index: 20; background: rgba(20,20,19,.22);
+  position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--shade-b) 22%, transparent);
   display: flex; align-items: center; justify-content: center;
   animation: fadeIn 150ms var(--ease) backwards;
 }
 .dp-si {
   width: min(380px, calc(100% - 32px)); box-sizing: border-box; padding: 18px 20px 16px;
-  background: #fff; border-radius: 12px; display: flex; flex-direction: column; gap: 10px;
-  box-shadow: 0 20px 50px -16px rgba(20,20,19,.4), 0 1px 4px rgba(20,20,19,.08);
+  background: var(--surface); border-radius: 12px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 20px 50px -16px color-mix(in srgb, var(--shade-b) 40%, transparent), 0 1px 4px color-mix(in srgb, var(--shade-b) 8%, transparent);
   animation: pbDlgIn 220ms var(--pb-open) backwards;
 }
 .dp-si-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-soft); }
@@ -287,17 +287,17 @@
 
 /* ── the platform's own connection window, over everything ── */
 .dpc-dim {
-  position: fixed; inset: 0; z-index: 20; background: rgba(20,20,19,.3);
+  position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--shade-b) 30%, transparent);
   display: flex; align-items: center; justify-content: center; padding: 20px;
   animation: fadeIn 150ms var(--ease) backwards;
 }
 .dpc {
   --dpc-line: #E7E6E2; --dpc-soft: #76756F; --dpc-bg: #FAFAF8;
-  --dp-green: #1D1C1A; --dp-err: #A1361F; --dp-soft: #7A7975; --dp-chip: #F1F0EC;
+  --dp-green: var(--ink-deep); --dp-err: #A1361F; --dp-soft: var(--text-mute); --dp-chip: #F1F0EC;
   width: min(720px, 100%); max-height: min(760px, 100%); box-sizing: border-box;
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--surface); border-radius: 12px; color: var(--text); font-size: 13px;
-  box-shadow: 0 28px 70px -22px rgba(20,20,19,.45), 0 2px 6px rgba(20,20,19,.08);
+  box-shadow: 0 28px 70px -22px color-mix(in srgb, var(--shade-b) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--shade-b) 8%, transparent);
   animation: pbDlgIn 240ms var(--pb-open) backwards;
 }
 
@@ -338,7 +338,7 @@
   border: 1px solid var(--dpc-line); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 12.5px;
 }
 .dpc-btn:hover { background: var(--dp-chip); }
-.dpc-btn.is-primary { border-color: #1D1C1A; background: #1D1C1A; color: var(--on-dark); font-weight: 500; }
+.dpc-btn.is-primary { border-color: var(--ink-deep); background: var(--ink-deep); color: var(--on-dark); font-weight: 500; }
 .dpc-btn.is-primary:hover { background: #000; }
 
 /* the form */
@@ -463,17 +463,17 @@
 
 /* ── the directory of plugins ── */
 .dpd-dim {
-  position: fixed; inset: 0; z-index: 20; background: rgba(20,20,19,.28);
+  position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--shade-b) 28%, transparent);
   display: flex; align-items: center; justify-content: center; padding: 24px;
   animation: fadeIn 150ms var(--ease) backwards;
 }
 .dpd-dim.is-closing { opacity: 0; transition: opacity 140ms var(--ease); }
 .dpd {
-  --dp-line: #E3E2DE; --dp-line-soft: #EEEDEA; --dp-soft: #7A7975; --dp-green: #1D1C1A;
+  --dp-line: #E3E2DE; --dp-line-soft: #EEEDEA; --dp-soft: var(--text-mute); --dp-green: var(--ink-deep);
   width: min(760px, 100%); max-height: min(760px, 100%); box-sizing: border-box;
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--surface); border-radius: 14px; color: var(--text); font-size: 13px;
-  box-shadow: 0 28px 70px -22px rgba(20,20,19,.45), 0 2px 6px rgba(20,20,19,.08);
+  box-shadow: 0 28px 70px -22px color-mix(in srgb, var(--shade-b) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--shade-b) 8%, transparent);
   animation: pbDlgIn 240ms var(--pb-open) backwards;
 }
 .dpd-head { display: flex; align-items: center; gap: 12px; flex: none; padding: 16px 14px 16px 18px; }
@@ -525,18 +525,18 @@
 
 /* ── a plugin's setup, over the list ── */
 .dps-dim {
-  position: fixed; inset: 0; z-index: 18; background: rgba(20,20,19,.28);
+  position: fixed; inset: 0; z-index: 18; background: color-mix(in srgb, var(--shade-b) 28%, transparent);
   display: flex; align-items: center; justify-content: center; padding: 24px;
   animation: fadeIn 150ms var(--ease) backwards;
 }
 .dps {
-  --dp-green: #1D1C1A; --dp-ok: #2E8B57; --dp-ok-bg: #E9F2EC; --dp-ok-ink: #1E5A35;
+  --dp-green: var(--ink-deep); --dp-ok: #2E8B57; --dp-ok-bg: #E9F2EC; --dp-ok-ink: #1E5A35;
   --dp-err: #A1361F; --dp-err-bg: #F6E6E1; --dp-wait-bg: #F5EEDD; --dp-wait-ink: #7A5A12;
-  --dp-line: #E3E2DE; --dp-line-soft: #EEEDEA; --dp-soft: #7A7975; --dp-ink2: #2E2D2A; --dp-chip: #F1F0EC;
+  --dp-line: #E3E2DE; --dp-line-soft: #EEEDEA; --dp-soft: var(--text-mute); --dp-ink2: #2E2D2A; --dp-chip: #F1F0EC;
   width: min(760px, 100%); max-height: min(780px, 100%); box-sizing: border-box;
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--surface); border-radius: 14px; color: var(--text); font-size: 13px;
-  box-shadow: 0 28px 70px -22px rgba(20,20,19,.45), 0 2px 6px rgba(20,20,19,.08);
+  box-shadow: 0 28px 70px -22px color-mix(in srgb, var(--shade-b) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--shade-b) 8%, transparent);
   animation: pbDlgIn 240ms var(--pb-open) backwards;
 }
 .dps-bar {

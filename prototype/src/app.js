@@ -1211,10 +1211,8 @@ function mountNav() {
    The Microsoft set the product is built on, and the two warehouses the
    numbers live in. One list, one state: connecting here is connecting
    everywhere, because it writes the same set the first-run card reads. */
-const BQ_MK = '<svg viewBox="0 0 24 24"><path d="M6.2 2.8h11.6L23.6 12l-5.8 9.2H6.2L.4 12z" fill="#4386FA"/>'
-  + '<circle cx="11" cy="11.2" r="4.4" fill="none" stroke="#fff" stroke-width="2"/>'
-  + '<path d="M9.2 12.6v-1.8M11 12.6V9.6M12.8 12.6v-1.2" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>'
-  + '<path d="m14.3 14.5 3.2 3.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+/* the mark from the brand folder, not a drawing of it, like Snowflake's below */
+const BQ_MK = '<img src="assets/brand/bigquery.svg" alt="" style="width:100%;height:100%;display:block;object-fit:contain">';
 /* the mark from the brand folder, not a drawing of it; the build inlines
    it like every other asset */
 const SF_MK = '<img src="assets/brand/snowflake-data-cloud-icon.svg" alt="" style="width:100%;height:100%;display:block;object-fit:contain">';
@@ -4637,7 +4635,7 @@ function messageEl(m) {
             if (a && typeof openArtifact === 'function') openArtifact(a);
           } },
           /\.pdf$/i.test(f.name)
-            ? h('span', { class: 'msg-file-pdf', html: '<svg viewBox="0 0 24 24"><path d="M6 2.5h8.5L20 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" fill="#E5484D"/><path d="M14.5 2.5V8H20" fill="#F7A5A7"/><text x="12" y="17.6" text-anchor="middle" font-family="Geist, sans-serif" font-size="5.6" font-weight="700" fill="#fff">PDF</text></svg>' })
+            ? h('span', { class: 'msg-file-pdf', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pdf"></use></svg>' })
             : h('img', { src: brandSrc(/\.xlsx?$/i.test(f.name) ? 'excel' : 'word'), alt: '' }),
           h('span', { class: 'msg-file-t' },
             h('span', { class: 'msg-file-n' }, attName(f.name)),

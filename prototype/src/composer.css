@@ -12,16 +12,16 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(20,20,19,.04),
-              0 4px 10px -5px rgba(20,20,19,.06),
-              0 14px 28px -20px rgba(20,20,19,.12);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade-b) 4%, transparent),
+              0 4px 10px -5px color-mix(in srgb, var(--shade-b) 6%, transparent),
+              0 14px 28px -20px color-mix(in srgb, var(--shade-b) 12%, transparent);
   transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
 .ask:focus-within {
   border-color: var(--line-strong);
-  box-shadow: 0 1px 2px rgba(20,20,19,.05),
-              0 5px 12px -5px rgba(20,20,19,.08),
-              0 16px 32px -20px rgba(20,20,19,.15);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade-b) 5%, transparent),
+              0 5px 12px -5px color-mix(in srgb, var(--shade-b) 8%, transparent),
+              0 16px 32px -20px color-mix(in srgb, var(--shade-b) 15%, transparent);
 }
 .ask textarea {
   width: 100%; border: 0; background: 0; outline: 0; resize: none;
@@ -53,7 +53,7 @@
   margin-left: auto; appearance: none; border: 0; cursor: pointer;
   width: 32px; height: 32px; border-radius: 9px;
   background: linear-gradient(180deg, var(--brand-rail-2), var(--brand-rail)); color: var(--on-primary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-dark) 14%, transparent);
   display: grid; place-items: center;
   transition: background .16s var(--ease), opacity .28s var(--e-out),
     transform .28s var(--e-out), margin-right .28s var(--e-out);
@@ -130,7 +130,7 @@
      than flipping over the composer — see openPlus in composer.js */
   overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-c) 7%, transparent), 0 22px 44px -24px color-mix(in srgb, var(--shade-c) 32%, transparent);
 }
 .plusmenu.afloat { position: fixed; z-index: 95; }
 .plusmenu[hidden] { display: none; }
@@ -169,7 +169,7 @@
   position: absolute; left: calc(100% + 6px); top: -5px; z-index: 50;
   width: 238px; padding: 5px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-c) 7%, transparent), 0 22px 44px -24px color-mix(in srgb, var(--shade-c) 32%, transparent);
 }
 .pmc.left { left: auto; right: calc(100% + 6px); }
 .pmc[hidden] { display: none; }
@@ -220,7 +220,7 @@
   width: 250px; padding: 5px;
   max-height: min(52vh, 380px); overflow-y: auto; scrollbar-width: thin;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-c) 7%, transparent), 0 22px 44px -24px color-mix(in srgb, var(--shade-c) 32%, transparent);
 }
 .tokmenu[hidden] { display: none; }
 .tokmenu.opening { animation: menuIn .16s var(--ease) backwards; }
@@ -250,7 +250,7 @@
   background: var(--text); color: var(--surface);
   font-size: 11.8px; line-height: 1.3; letter-spacing: .002em;
   padding: 5px 9px; border-radius: 7px;
-  box-shadow: 0 8px 20px -10px rgba(20, 20, 19, .5);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--shade-b) 50%, transparent);
   /* it arrives where it will sit, rising a couple of pixels out of the
      thing it names rather than appearing on top of it */
   opacity: 0; transform: translateY(2px);
@@ -266,7 +266,7 @@
   background: var(--text); color: var(--surface);
   font-size: 13.4px; line-height: 1.45;
   padding: 11px 16px; border-radius: 10px;
-  box-shadow: 0 12px 32px -12px rgba(20,20,19,.4);
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--shade-b) 40%, transparent);
   animation: menuIn .18s var(--ease) backwards;
 }
 
@@ -494,7 +494,7 @@
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
   width: 286px; padding: 5px; overflow-y: auto; scrollbar-width: thin;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-c) 7%, transparent), 0 22px 44px -24px color-mix(in srgb, var(--shade-c) 32%, transparent);
 }
 .mdlmenu[hidden] { display: none; }
 .mdlmenu.opening { animation: menuIn .16s var(--ease) backwards; }
@@ -664,13 +664,13 @@
   width: 100%; appearance: none; cursor: pointer;
   display: flex; align-items: center; gap: 9px;
   padding: 8px 10px; margin: 0 0 10px; border-radius: 10px;
-  border: 1px dashed rgba(255,255,255,.28);
-  background: rgba(255,255,255,.06);
+  border: 1px dashed color-mix(in srgb, var(--on-dark) 28%, transparent);
+  background: color-mix(in srgb, var(--on-dark) 6%, transparent);
   font: inherit; font-size: 13px; font-weight: 500;
-  color: rgba(255,255,255,.9);
+  color: color-mix(in srgb, var(--on-dark) 90%, transparent);
   transition: background .14s var(--ease), border-color .14s var(--ease);
 }
-.flows-btn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.46); }
+.flows-btn:hover { background: color-mix(in srgb, var(--on-dark) 13%, transparent); border-color: color-mix(in srgb, var(--on-dark) 46%, transparent); }
 .flows-ic { width: 17px; height: 17px; flex: none; opacity: .9; }
 .flows-t { flex: 1; text-align: left; }
 .flows-btn .caret { opacity: .7; }
@@ -679,7 +679,7 @@
   position: fixed; z-index: 90; width: 310px; padding: 6px;
   overflow-y: auto; scrollbar-width: thin;
   background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
-  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 26px 52px -24px rgba(70,66,58,.4);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-c) 7%, transparent), 0 26px 52px -24px color-mix(in srgb, var(--shade-c) 40%, transparent);
   animation: menuIn .16s var(--ease) backwards;
 }
 /* the list is long and it scrolls, so the group you are inside stays
@@ -766,14 +766,14 @@
   border-radius: 14px; padding: 6px 8px 8px;
   background: var(--surface);
   box-shadow: 0 0 0 .5px var(--hairline), 0 1px 2px var(--shadow-faint),
-              0 10px 28px -14px rgba(20, 22, 26, .16);
+              0 10px 28px -14px color-mix(in srgb, var(--shade-e) 16%, transparent);
 }
 .rd-card .agb-q-top { padding: 8px 6px 6px 12px; gap: 10px; }
 .rd-card .agb-q-top b { font-size: 15px; line-height: 22px; font-weight: 500; }
 /* the foot is a bar across the card, not a row inside it */
 .rd-card > .rd-card-foot {
   margin: 6px -8px -8px; padding: 10px 12px 10px 14px;
-  background: #F8F8F7; border-top: .5px solid var(--line-soft);
+  background: var(--foot); border-top: .5px solid var(--line-soft);
   border-radius: 0 0 14px 14px;
 }
 @keyframes fadein { from { opacity: 0; } }
@@ -959,7 +959,7 @@
 .cp-chip {
   display: inline-flex; align-items: center; gap: 5px; vertical-align: 1px;
   height: 22px; margin: 0 1px; padding: 0 7px; border-radius: 6px;
-  background: var(--surface); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14);
+  background: var(--surface); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--shade-black) 14%, transparent);
   font-size: 13px; line-height: 22px; color: var(--text); white-space: nowrap;
 }
 .cp-chip .ic { width: 13px; height: 13px; opacity: 1; color: var(--text-soft); }
@@ -987,7 +987,7 @@
 /* the same chip, once the message is sent */
 /* the same chip, once the message is sent: it sits on the bubble's
    own tint, so it keeps its ring and loses nothing else */
-.cp-chip--said { background: var(--surface); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14); }
+.cp-chip--said { background: var(--surface); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--shade-black) 14%, transparent); }
 
 /* ── what else can be made from a finished piece of work ──────────
    Offered as a row of quiet pills under the document, not as a stack

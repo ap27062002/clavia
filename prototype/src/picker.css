@@ -13,7 +13,7 @@
 ================================================================ */
 .pk-dim {
   position: fixed; inset: 0; z-index: 320;
-  background: rgba(20, 20, 19, .32);
+  background: color-mix(in srgb, var(--shade-b) 32%, transparent);
   display: grid; place-items: center;
   padding: 24px;
   animation: fadeIn 160ms var(--ease-out) backwards;
@@ -23,7 +23,7 @@
   display: flex; flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 2px 6px rgba(20,20,19,.06), 0 30px 60px -24px rgba(20,20,19,.45);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-b) 6%, transparent), 0 30px 60px -24px color-mix(in srgb, var(--shade-b) 45%, transparent);
   animation: pkIn 220ms var(--ease-out) backwards;
   overflow: hidden;
 }
@@ -155,7 +155,7 @@
   width: 264px; max-height: 320px; overflow-y: auto; scrollbar-width: thin;
   padding: 5px; background: var(--surface);
   border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--shade-c) 7%, transparent), 0 22px 44px -24px color-mix(in srgb, var(--shade-c) 32%, transparent);
   animation: menuIn .16s var(--ease) backwards;
 }
 .pk-facmenu[hidden] { display: none; }
@@ -442,8 +442,8 @@
 /* the dangerous answer wears the danger, and only it is filled —
    Cancel is a word you press, not a second button competing with it */
 .pk-add.cfm-go {
-  background: var(--danger); border-color: var(--danger); color: #fff;
-  box-shadow: 0 1px 2px rgba(20,20,19,.12);
+  background: var(--danger); border-color: var(--danger); color: var(--on-dark);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade-b) 12%, transparent);
 }
 .pk-add.cfm-go:hover { filter: brightness(.93); }
 .pk-add.cfm-go:active { filter: brightness(.88); }

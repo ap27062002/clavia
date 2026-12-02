@@ -1239,25 +1239,25 @@ const VD_IC = {
    each get a shape and a colour of their own. */
 const VD_TILE = {
   /* amber disc, two arrows passing: wording swapped for other wording */
-  changed: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#FDEBCF"/>'
+  changed: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-changed)"/>'
     + '<path d="M4.4 6.4h6.1M8.9 4.6l1.8 1.8-1.8 1.8M11.6 9.8H5.5m2.8-1.8L6.5 9.8l1.8 1.8" '
-    + 'fill="none" stroke="#C97608" stroke-width="1.25" stroke-linecap="round" '
+    + 'fill="none" style="stroke:var(--mv-changed-ink)" stroke-width="1.25" stroke-linecap="round" '
     + 'stroke-linejoin="round"/></svg>',
   /* green disc, a plus: wording that was not there before */
-  added: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#DDF2E3"/>'
-    + '<path d="M8 4.6v6.8M4.6 8h6.8" stroke="#1A8A3F" stroke-width="1.7" '
+  added: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-added)"/>'
+    + '<path d="M8 4.6v6.8M4.6 8h6.8" style="stroke:var(--mv-added-ink)" stroke-width="1.7" '
     + 'stroke-linecap="round"/></svg>',
   /* red disc, a bar: wording taken out */
-  cut: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#FBE1DD"/>'
-    + '<path d="M4.6 8h6.8" stroke="#D2332B" stroke-width="1.7" '
+  cut: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-cut)"/>'
+    + '<path d="M4.6 8h6.8" style="stroke:var(--mv-cut-ink)" stroke-width="1.7" '
     + 'stroke-linecap="round"/></svg>',
   /* violet disc, a cross: the clause itself is no longer here */
-  gone: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#E7E3F7"/>'
-    + '<path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#5B4CA8" stroke-width="1.6" '
+  gone: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-gone)"/>'
+    + '<path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" style="stroke:var(--mv-gone-ink)" stroke-width="1.6" '
     + 'stroke-linecap="round"/></svg>',
   /* grey disc, a dot: read, and nothing moved */
-  same: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#ECEAE5"/>'
-    + '<circle cx="8" cy="8" r="2.4" fill="#8C8880"/></svg>',
+  same: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" style="fill:var(--mv-same)"/>'
+    + '<circle cx="8" cy="8" r="2.4" style="fill:var(--mv-same-ink)"/></svg>',
 };
 
 /* what each mark means, in the words the panel uses for it */

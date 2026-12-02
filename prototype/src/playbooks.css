@@ -40,7 +40,7 @@
 .pb-card {
   border: 1px solid var(--line); border-radius: 12px;
   background: var(--surface);
-  box-shadow: 0 1px 2px rgba(20,20,19,.03);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade-b) 3%, transparent);
   overflow: hidden;
 }
 /* the filter: words along the card's top strip, the one you are on underlined */
@@ -127,7 +127,7 @@
   flex: none; position: relative;
   width: 24px; height: 29px; border-radius: 4px;
   border: .5px solid var(--line); background: #FCFCFB;
-  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .03);
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--shade-d) 3%, transparent);
   transition: border-color var(--fast) var(--ease),
     transform .2s var(--e-out, var(--ease-out)), box-shadow .2s var(--ease);
 }
@@ -143,7 +143,7 @@
 .pb-row:hover .pb-doc-ic {
   border-color: var(--line-strong);
   transform: translateY(-1px) rotate(-2deg);
-  box-shadow: 0 2px 6px -3px rgba(24, 24, 24, .25);
+  box-shadow: 0 2px 6px -3px color-mix(in srgb, var(--shade-d) 25%, transparent);
 }
 .pb-td-num, .pb-th-num { font-variant-numeric: tabular-nums; }
 .pb-row-name {
@@ -230,7 +230,7 @@
 /* ── a dialog: choosing a template ── */
 .pb-dim {
   position: fixed; inset: 0; z-index: 150;
-  background: rgba(20, 20, 19, .28);
+  background: color-mix(in srgb, var(--shade-b) 28%, transparent);
   display: grid; place-items: start center; padding-top: 14vh;
   animation: fadeIn 180ms var(--ease) backwards;
 }
@@ -238,7 +238,7 @@
 .pb-dlg {
   width: min(600px, calc(100vw - 32px));
   background: var(--surface); border-radius: 16px;
-  box-shadow: 0 24px 60px -20px rgba(20,20,19,.35), 0 2px 6px rgba(20,20,19,.06);
+  box-shadow: 0 24px 60px -20px color-mix(in srgb, var(--shade-b) 35%, transparent), 0 2px 6px color-mix(in srgb, var(--shade-b) 6%, transparent);
   padding: 16px 12px 12px;
   animation: pbDlgIn 260ms var(--pb-open) backwards;
 }
@@ -280,9 +280,9 @@
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
 .pb-btn:hover { background: var(--hover); }
-.pb-btn--danger { background: var(--pos-walkaway); border-color: var(--pos-walkaway); color: #fff; }
+.pb-btn--danger { background: var(--pos-walkaway); border-color: var(--pos-walkaway); color: var(--on-dark); }
 .pb-btn--danger:hover { background: #9E3D28; border-color: #9E3D28; }
-.pb-btn--primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pb-btn--primary { background: var(--primary); border-color: var(--primary); color: var(--on-dark); }
 .pb-btn--primary:hover:not(:disabled) { background: var(--rail-bg-active-solid); border-color: var(--rail-bg-active-solid); }
 .pb-btn:disabled { opacity: .45; cursor: default; }
 /* renaming: the name in one field, selected, ready to be typed over */
@@ -293,7 +293,7 @@
   border: 1px solid var(--line-strong); background: var(--surface); outline: 0;
   transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
-.pb-rename-in:focus { border-color: var(--text-faint); box-shadow: 0 0 0 3px rgba(20,20,19,.05); }
+.pb-rename-in:focus { border-color: var(--text-faint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--shade-b) 5%, transparent); }
 .pb-rename-in::placeholder { color: var(--text-faint); }
 
 /* ── Build with AI: the New Chat page, asked about a playbook ── */
@@ -409,7 +409,7 @@
   font: inherit; font-weight: 550; color: var(--on-primary);
   padding: 2px 4px; border-radius: 4px;
 }
-.pb-toast-act:hover { color: #fff; }
+.pb-toast-act:hover { color: var(--on-dark); }
 
 @media (max-width: 860px) {
   .pb-doc { padding: 28px 18px 110px; }
@@ -495,7 +495,7 @@
 .pbv-panel-btn {
   width: 30px; height: 30px; border-radius: 8px;
   background: var(--surface); border: 1px solid var(--line); color: var(--text-soft);
-  box-shadow: 0 1px 1px rgba(20,20,19,.03);
+  box-shadow: 0 1px 1px color-mix(in srgb, var(--shade-b) 3%, transparent);
 }
 .pbv-panel-btn { outline: 0; }
 .pbv-panel-btn:focus-visible { border-color: var(--text-faint); }
@@ -628,7 +628,7 @@
   position: fixed; z-index: 500; pointer-events: none; margin: 0;
   background: var(--surface); color: var(--text); font-weight: 500;
   border-radius: 9px;
-  box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 12px 28px -8px rgba(20,20,19,.28), 0 0 0 1px rgba(20,20,19,.06);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shade-b) 8%, transparent), 0 12px 28px -8px color-mix(in srgb, var(--shade-b) 28%, transparent), 0 0 0 1px color-mix(in srgb, var(--shade-b) 6%, transparent);
   transform: scale(1.03) rotate(-.6deg);
   transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease);
   animation: pbvLift 160ms var(--ease-out);
@@ -664,20 +664,20 @@
   max-width: 754px; margin: 0 auto;
   background: var(--surface);
   border: .5px solid var(--line); border-radius: 14px;
-  box-shadow: var(--lift-card, 0 0 0 .5px #E7E7E7, 0 1px 2px rgba(24,24,24,.03));
+  box-shadow: var(--lift-card, 0 0 0 .5px #E7E7E7, 0 1px 2px color-mix(in srgb, var(--shade-d) 3%, transparent));
 }
 .pbv-bar {
   position: sticky; top: -22px; z-index: 2;
   display: flex; align-items: center; gap: 8px;
   /* slim, and its tools end where the text below ends */
   height: 52px; padding: 0 48px 0 56px;
-  background: rgba(255,255,255,.95); backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--on-dark) 95%, transparent); backdrop-filter: blur(6px);
   border-bottom: .5px solid var(--line); border-radius: 14px 14px 0 0;
 }
 /* once the page is moving under it, the header casts one soft shadow from
    its own edge — pulled in at the sides, so there is no hard line and no gap */
 .pbv-bar { transition: box-shadow 220ms var(--ease); }
-.pbv-bar.is-stuck { box-shadow: 0 12px 16px -14px rgba(20,20,19,.22); }
+.pbv-bar.is-stuck { box-shadow: 0 12px 16px -14px color-mix(in srgb, var(--shade-b) 22%, transparent); }
 .pbv-bar-t { font-size: 13px; font-weight: 500; }
 .pbv-count {
   /* a hairline around the number, no fill */
@@ -695,7 +695,7 @@
   font-size: 12px; line-height: 29px; color: var(--text-soft); white-space: nowrap;
   /* opaque: the page goes under it, and none of it shows through */
   background: #FCFBF9; box-sizing: border-box; height: 30px;
-  box-shadow: 0 12px 16px -14px rgba(20,20,19,.22);
+  box-shadow: 0 12px 16px -14px color-mix(in srgb, var(--shade-b) 22%, transparent);
   border-bottom: 1px solid var(--line-soft);
   transform: translateY(-101%); visibility: hidden;
   transition: transform 260ms var(--pb-open), visibility 0s 260ms, color var(--fast) var(--ease);
@@ -1091,7 +1091,7 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 /* an attached file you can open */
 .msg-file--open { cursor: pointer; transition: box-shadow var(--fast) var(--ease); }
 .msg-file--open:hover {
-  box-shadow: 0 0 0 .5px var(--hairline-strong), 0 6px 18px -8px rgba(20, 22, 26, .18);
+  box-shadow: 0 0 0 .5px var(--hairline-strong), 0 6px 18px -8px color-mix(in srgb, var(--shade-e) 18%, transparent);
 }
 
 /* ── the shelf as covers ──────────────────────────────────────────
@@ -1110,21 +1110,21 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pb-cover {
   position: relative; display: block; height: 196px; border-radius: 14px; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 0%, #FAF9F6 0%, #EFEDE8 100%);
-  box-shadow: var(--lift-card, 0 0 0 .5px #E7E7E7, 0 1px 2px rgba(24, 24, 24, .03));
+  box-shadow: var(--lift-card, 0 0 0 .5px #E7E7E7, 0 1px 2px color-mix(in srgb, var(--shade-d) 3%, transparent));
   transition: box-shadow .45s var(--e-out, var(--ease-out));
 }
 /* the page behind the page */
 .pb-cover-back {
   position: absolute; left: 50%; top: 22px; width: 74%; height: 100%;
   margin-left: -37%; border-radius: 6px 6px 0 0;
-  background: var(--surface); box-shadow: 0 0 0 .5px rgba(24, 24, 24, .06);
+  background: var(--surface); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--shade-d) 6%, transparent);
   transform: translateY(0); transition: transform .35s var(--e-out, var(--ease-out));
 }
 .pb-sheet {
   position: absolute; left: 50%; top: 18px; width: 74%; height: 100%;
   margin-left: -37%; border-radius: 6px 6px 0 0; box-sizing: border-box;
   padding: 13px 14px; background: var(--surface);
-  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .08), 0 6px 14px -10px rgba(24, 24, 24, .25);
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--shade-d) 8%, transparent), 0 6px 14px -10px color-mix(in srgb, var(--shade-d) 25%, transparent);
   display: flex; flex-direction: column; gap: 5px; overflow: hidden;
   transform: translateY(0); transition: transform .35s var(--e-out, var(--ease-out));
 }
@@ -1148,7 +1148,7 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pb-sheet-cl u.is-short { width: 62%; }
 .pb-card-it:hover .pb-sheet { transform: translateY(-6px); }
 .pb-card-it:hover .pb-cover-back { transform: translateY(-3px); }
-.pb-card-it:hover .pb-cover { box-shadow: var(--lift-card-hover, 0 0 0 .5px #D7D7D7, 0 18px 36px -22px rgba(24, 24, 24, .28)); }
+.pb-card-it:hover .pb-cover { box-shadow: var(--lift-card-hover, 0 0 0 .5px #D7D7D7, 0 18px 36px -22px color-mix(in srgb, var(--shade-d) 28%, transparent)); }
 .pb-card-it:active .pb-cover { transform: scale(.99); transition-duration: .12s; }
 
 .pb-card-m { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; min-width: 0; }
@@ -1159,8 +1159,8 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pb-card-more {
   position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
   display: grid; place-items: center; border: 0; border-radius: 8px; cursor: pointer;
-  background: rgba(255, 255, 255, .86); color: var(--text-faint);
-  box-shadow: 0 0 0 .5px rgba(24, 24, 24, .10);
+  background: color-mix(in srgb, var(--on-dark) 86%, transparent); color: var(--text-faint);
+  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--shade-d) 10%, transparent);
   opacity: 0; transition: opacity var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .pb-card-it:hover .pb-card-more, .pb-card-more:focus-visible { opacity: 1; }
@@ -1182,7 +1182,7 @@ p.pbv-pos-t.is-empty { color: var(--text-faint); font-style: italic; }
 .pb-seg-b[aria-checked="true"] { color: var(--text); }
 .pb-seg-glide {
   position: absolute; left: 2px; top: 2px; height: 24px; border-radius: 6px;
-  background: var(--surface); box-shadow: 0 0 0 .5px rgba(24, 24, 24, .08), 0 1px 2px rgba(24, 24, 24, .08);
+  background: var(--surface); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--shade-d) 8%, transparent), 0 1px 2px color-mix(in srgb, var(--shade-d) 8%, transparent);
   opacity: 0;
 }
 .pb-seg-glide.is-placed { opacity: 1; transition: transform .42s var(--e-spring), width .42s var(--e-spring); }

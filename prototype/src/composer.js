@@ -416,9 +416,7 @@ function initComposer(askEl, opts = {}) {
   const fileMark = (name) => {
     const n = String(name);
     if (/\.pdf$/i.test(n) || /\(signed/i.test(n)) {
-      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L20 8v12a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5z" fill="#E5484D"/>'
-        + '<path d="M14.5 2.5V8H20" fill="#F7A5A7"/><text x="12" y="17.6" text-anchor="middle" '
-        + 'font-family="Geist, sans-serif" font-size="5.6" font-weight="700" fill="#fff">PDF</text></svg>';
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pdf"></use></svg>';
     }
     const src = typeof brandSrc === 'function'
       ? brandSrc(/\.xlsx?$/i.test(n) ? 'excel' : 'word') : '';

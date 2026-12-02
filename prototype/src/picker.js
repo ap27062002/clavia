@@ -23,50 +23,20 @@
    this company actually holds.
 ------------------------------------------------------------------ */
 
-/* The marks, simplified to their geometry and kept in their own
-   colours — a grey outline of a brand is harder to recognise than no
-   mark at all, and recognising it is the whole job. */
+/* The marks, simplified to their geometry and kept in their own colours — a grey outline
+   of a brand is harder to recognise than no mark at all, and recognising it is the whole
+   job. They are brand files (design/icons/brand/pk-*.svg), not drawings in this script,
+   and come through the sprite: a logo's colours are the brand's, and no theme should move
+   them. */
 const PK_MARKS = {
-  sharepoint: '<svg viewBox="0 0 24 24" aria-hidden="true">'
-    + '<circle cx="9.3" cy="7.1" r="4.6" fill="#036C70"/>'
-    + '<circle cx="15.1" cy="12.1" r="4.9" fill="#1A9BA1"/>'
-    + '<circle cx="10.2" cy="17.6" r="3.9" fill="#37C6D0"/>'
-    + '<path d="M4.2 8.4h7.2v9.9H4.2z" fill="#000" opacity=".12"/>'
-    + '<rect x="1.6" y="7.4" width="9.6" height="9.6" rx="1.2" fill="#03787C"/>'
-    + '<path d="M8.6 10.3a2.4 2.4 0 0 0-3.4.3c-.5.9.2 1.6 1.1 1.9 1 .4 1.9.9 1.6 1.9-.3.9-1.7 1.2-2.9.5" '
-    + 'fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round"/></svg>',
-  gdrive: '<svg viewBox="0 0 24 24" aria-hidden="true">'
-    + '<path d="M8.6 2.8h6.8l6.4 11.1h-6.8z" fill="#FFCF63"/>'
-    + '<path d="M2.2 13.9L5.6 8l6.8 11.8H5.6z" fill="#11A861"/>'
-    + '<path d="M8.6 2.8L2.2 13.9h6.8L12.4 8z" fill="#4688F1"/>'
-    + '<path d="M12.4 19.8h9l-3.4-5.9h-9z" fill="#4688F1" opacity="0"/>'
-    + '<path d="M5.6 19.8h12.4l3.4-5.9H9z" fill="#3C7DE0"/></svg>',
-  onedrive: '<svg viewBox="0 0 24 24" aria-hidden="true">'
-    + '<path d="M7.9 8.4a4.6 4.6 0 0 1 8.4-1.3 3.7 3.7 0 0 1 4.3 2.6 3.3 3.3 0 0 1-.9 6.5H7.2A4.2 4.2 0 0 1 7.9 8.4z" fill="#0364B8"/>'
-    + '<path d="M7.2 16.2h11.5a3.3 3.3 0 0 0 2.6-5.3 10 10 0 0 0-6.6 1.1 9 9 0 0 0-5.4-1.4 4.2 4.2 0 0 0-2.1 5.6z" fill="#28A8EA"/></svg>',
-  /* the places a document gets posted rather than sent */
-  slack: '<svg viewBox="0 0 24 24" aria-hidden="true">'
-    + '<rect x="9.4" y="2.6" width="4.1" height="11.4" rx="2" fill="#36C5F0"/>'
-    + '<rect x="2.6" y="9.9" width="11.4" height="4.1" rx="2" fill="#2EB67D"/>'
-    + '<rect x="10.5" y="10" width="4.1" height="11.4" rx="2" fill="#ECB22E"/>'
-    + '<rect x="10" y="10" width="11.4" height="4.1" rx="2" fill="#E01E5A"/></svg>',
-  teams: '<svg viewBox="0 0 24 24" aria-hidden="true">'
-    + '<rect x="2.4" y="5.4" width="13" height="13.2" rx="2" fill="#5059C9"/>'
-    + '<path d="M4.6 8.6h8.6v1.7H10v6.1H7.8v-6.1H4.6z" fill="#fff"/>'
-    + '<circle cx="18.4" cy="7.4" r="2.6" fill="#7B83EB"/>'
-    + '<path d="M15.6 11.2h5.8v5.2a2.9 2.9 0 0 1-2.9 2.9h0a2.9 2.9 0 0 1-2.9-2.9z" fill="#7B83EB"/></svg>',
-  /* mail, for a document that arrives as an attachment */
-  outlook: '<svg viewBox="0 0 24 24" aria-hidden="true">'
-    + '<rect x="9.6" y="4.6" width="12" height="14.8" rx="1.1" fill="#0F6CBD"/>'
-    + '<path d="M9.6 8.2h12v1.1l-6 3.8-6-3.8z" fill="#fff" opacity=".85"/>'
-    + '<rect x="1.6" y="3.2" width="11.4" height="17.6" rx="1.6" fill="#0A5AA8"/>'
-    + '<ellipse cx="7.3" cy="12" rx="3.1" ry="3.8" fill="none" stroke="#fff" stroke-width="1.5"/></svg>',
-  dropbox: '<svg viewBox="0 0 24 24" aria-hidden="true">'
-    + '<path d="M6.6 3.4L1.6 6.9l5 3.5 5.4-3.5zM17.4 3.4l5 3.5-5 3.5L12 6.9zM1.6 13.9l5-3.5 5.4 3.5-5.4 3.5zM22.4 13.9l-5-3.5-5.4 3.5 5.4 3.5z" fill="#0061FE"/>'
-    + '<path d="M6.8 18.6l5.2-3.4 5.2 3.4-5.2 2.9z" fill="#0061FE" opacity=".85"/></svg>',
-  repository: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0E5B45" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
-    + '<path d="M3.8 9.7L12 5.1l8.2 4.6"/><path d="M6.5 11.4v5.9M10.2 11.4v5.9M13.8 11.4v5.9M17.5 11.4v5.9"/>'
-    + '<path d="M4.2 19.4h15.6"/></svg>',
+  sharepoint: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pk-sharepoint"></use></svg>',
+  gdrive: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pk-gdrive"></use></svg>',
+  onedrive: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pk-onedrive"></use></svg>',
+  slack: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pk-slack"></use></svg>',
+  teams: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pk-teams"></use></svg>',
+  outlook: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pk-outlook"></use></svg>',
+  dropbox: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pk-dropbox"></use></svg>',
+  repository: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#b-pk-repository"></use></svg>',
 };
 
 /* Each service's own words. `home` is what it calls the place you
@@ -152,15 +122,15 @@ function pkRepoRows() {
 
 /* the kind of document, said in a word and in a small coloured mark */
 const PK_FILE_IC = {
-  pdf:  { c: '#B4483C', s: 'PDF', n: 'PDF' },
-  docx: { c: '#3A6AA8', s: 'DOC', n: 'Document' },
-  doc:  { c: '#3A6AA8', s: 'DOC', n: 'Document' },
-  gdoc: { c: '#3A6AA8', s: 'DOC', n: 'Document' },
-  xlsx: { c: '#1F6E46', s: 'XLS', n: 'Spreadsheet' },
-  gsheet: { c: '#1F6E46', s: 'XLS', n: 'Spreadsheet' },
-  pptx: { c: '#C0624A', s: 'PPT', n: 'Presentation' },
+  pdf:  { s: 'PDF', n: 'PDF' },
+  docx: { s: 'DOC', n: 'Document' },
+  doc:  { s: 'DOC', n: 'Document' },
+  gdoc: { s: 'DOC', n: 'Document' },
+  xlsx: { s: 'XLS', n: 'Spreadsheet' },
+  gsheet: { s: 'XLS', n: 'Spreadsheet' },
+  pptx: { s: 'PPT', n: 'Presentation' },
 };
-const pkKind = (t) => PK_FILE_IC[t] || { c: '#6B6862', s: (t || 'file').slice(0, 3).toUpperCase(), n: 'File' };
+const pkKind = (t) => PK_FILE_IC[t] || { s: (t || 'file').slice(0, 3).toUpperCase(), n: 'File' };
 /* The kind of thing, in the same grey as everything else that is not
    the name. Coloured badges down the right-hand edge turned a list of
    documents into a bar chart of file formats, which is not the thing
@@ -542,27 +512,27 @@ function pickLocalFiles(folder, onAdd) {
    the top was a sentence to read before you could start looking, and
    the list underneath says what each one is anyway. */
 const PK_SRC_KINDS = [
-  { k: 'web', label: 'Web', c: '#3A6AA8', s: 'WEB',
+  { k: 'web', label: 'Web', s: 'WEB',
     i: '<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.4 2.7 2.4 14.1 0 16.8M12 3.6c-2.4 2.7-2.4 14.1 0 16.8"/>' },
-  { k: 'playbook', label: 'Playbooks', c: '#0E5B45', s: 'PB',
+  { k: 'playbook', label: 'Playbooks', s: 'PB',
     i: '<path d="M12 6.6C10.4 5.3 8.2 4.7 5 4.8v12.6c3.2-.1 5.4.5 7 1.8 1.6-1.3 3.8-1.9 7-1.8V4.8c-3.2-.1-5.4.5-7 1.8z"/><path d="M12 6.6v12.6"/>' },
-  { k: 'template', label: 'Templates', c: '#A19164', s: 'TPL',
+  { k: 'template', label: 'Templates', s: 'TPL',
     i: '<path d="M6.5 3.6h7.3l4.2 4.2v12.6H6.5z"/><path d="M13.6 3.6v4.4h4.4"/><path d="M9 12.6h6M9 16h4"/>' },
-  { k: 'review', label: 'Review tables', c: '#B4483C', s: 'RVW',
+  { k: 'review', label: 'Review tables', s: 'RVW',
     i: '<rect x="3.8" y="4.6" width="16.4" height="14.8" rx="2"/><path d="M3.8 9.4h16.4M9.6 9.4v10M3.8 14.4h16.4"/>' },
-  { k: 'doc', label: 'Documents', c: '#3A6AA8', s: 'DOC',
+  { k: 'doc', label: 'Documents', s: 'DOC',
     i: '<path d="M6.5 3.6h7.3l4.2 4.2v12.6H6.5z"/><path d="M13.6 3.6v4.4h4.4"/>' },
-  { k: 'deck', label: 'Presentations', c: '#C0624A', s: 'PPT',
+  { k: 'deck', label: 'Presentations', s: 'PPT',
     i: '<rect x="3.6" y="4.8" width="16.8" height="11.4" rx="2"/><path d="M12 16.2v3.4M8.6 19.6h6.8"/>' },
-  { k: 'sheet', label: 'Sheets', c: '#1F6E46', s: 'XLS',
+  { k: 'sheet', label: 'Sheets', s: 'XLS',
     i: '<rect x="4" y="4.6" width="16" height="14.8" rx="2"/><path d="M4 9.6h16M9.4 9.6v9.8M14.8 9.6v9.8"/>' },
-  { k: 'app', label: 'Apps', c: '#8D75A8', s: 'APP',
+  { k: 'app', label: 'Apps', s: 'APP',
     i: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>' },
-  { k: 'skill', label: 'Skills', c: '#6B6862', s: 'SKL',
+  { k: 'skill', label: 'Skills', s: 'SKL',
     i: '<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.4"/><path d="M8 9.6h8M8 14h5"/>' },
-  { k: 'agent', label: 'Agents', c: '#8D75A8', s: 'AGT',
+  { k: 'agent', label: 'Agents', s: 'AGT',
     i: '<path d="M12 4.2c.6 4.3 3.3 7 7.6 7.6-4.3.6-7 3.3-7.6 7.6-.6-4.3-3.3-7-7.6-7.6 4.3-.6 7-3.3 7.6-7.6z"/>' },
-  { k: 'project', label: 'Projects', c: '#847347', s: 'PRJ',
+  { k: 'project', label: 'Projects', s: 'PRJ',
     i: '<path d="M3.8 7.4A2.4 2.4 0 0 1 6.2 5h3.3a2 2 0 0 1 1.6.8l1 1.3a2 2 0 0 0 1.6.8h4.1a2.4 2.4 0 0 1 2.4 2.4v7.3a2.4 2.4 0 0 1-2.4 2.4H6.2a2.4 2.4 0 0 1-2.4-2.4z"/>' },
 ];
 for (const k of PK_SRC_KINDS) k.one = k.label === 'Web' ? 'Web' : k.label.replace(/s$/, '');
