@@ -2,11 +2,13 @@
 """N1 of the nightly run: find.py on tonight's feature, the new gap candidates, and the checked rows.
 
     python3 new_candidates.py find --book <book> --report <work>/nightly/<date>/report.json -- <find.py flags>
-    python3 new_candidates.py count --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json \
+    python3 new_candidates.py count --scratch <work>/nightly/<date>/gaps --book <book> \
         --report <work>/nightly/<date>/report.json
-    python3 new_candidates.py todo --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json
-    python3 new_candidates.py keep --scratch <work>/nightly/<date>/gaps --gaps <work>/gaps/gaps.json \
+    python3 new_candidates.py todo --scratch <work>/nightly/<date>/gaps --book <book>
+    python3 new_candidates.py keep --scratch <work>/nightly/<date>/gaps --book <book> \
         --work <work> --report <work>/nightly/<date>/report.json
+
+--book: the book whose data/gaps.json is the full gap list.
 
 `find` reads tonight's feature from report.json (N0 wrote it) and runs scan-gaps' find.py on
 <book> with the flags after `--` (they must name `--out`), plus one `--only` per id of the
@@ -24,17 +26,17 @@ that fact from `old_inventory` in find.py's candidates.json (one line per such i
 find.py's warning text, so a change to the words cannot turn the refusal off. N1 runs the code
 reader first, so this happens only when that step was skipped.
 
-`count` counts the candidates in the scratch candidates.json whose id is not in gaps.json. It
+`count` counts the candidates in the scratch candidates.json whose id is not in the gap list. It
 sets counts.new_candidates in report.json, so a re-run gives the same number. It never writes
-to <work>/gaps/.
+to <work>/gaps/ or the book.
 
 `todo` rewrites the scratch todo/ folder so it holds only the new candidates, one file per part
-(`unplaced` for a seeded row). The confirm agents then never spend time on a row gaps.json has.
+(`unplaced` for a seeded row). The confirm agents then never spend time on a row the list has.
 
 `keep` reads the scratch gaps.json that scan-gaps' join.py wrote after the confirm agents, and
 copies the new rows that were checked (confirmed or dropped, never a row still `candidate`), with
 the rows an agent added, into <work>/gaps/done/<feature>-nightly-<date>-confirmed.json, whole
-rows, so join.py can add them to <work>/gaps/gaps.json. A dropped row is kept too, so the same
+rows, so join.py can add them to <book>/data/gaps.json. A dropped row is kept too, so the same
 lead is not checked again. It sets counts.confirmed_gaps, counts.dropped_candidates and
 counts.candidates_left. A re-run writes the same file.
 """
@@ -63,6 +65,14 @@ def _pick_feature():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _list_ids(book):
+    """The ids of the full gap list, <book>/data/gaps.json. A book with no list stops, as a missing file did."""
+    data = _scan_common().data
+    if not os.path.isfile(data.path(book, "gaps")):
+        raise ValueError(f"no gap rows: {data.path(book, 'gaps')} does not exist")
+    return {r.get("id") for r in data.load(book, "gaps")}
 
 
 def _rows(path):
@@ -126,8 +136,8 @@ def find(book, report, flags):
     return 0
 
 
-def new_ids(scratch, gaps_json):
-    known = {r.get("id") for r in _rows(gaps_json)}
+def new_ids(scratch, book):
+    known = _list_ids(book)
     return sorted(r["id"] for r in _rows(os.path.join(scratch, "candidates.json"))
                   if r.get("id") and r["id"] not in known)
 
@@ -144,15 +154,15 @@ def _set_counts(report, **counts):
         json.dump(rep, fh, indent=1)
 
 
-def count(scratch, gaps_json, report):
-    ids = new_ids(scratch, gaps_json)
+def count(scratch, book, report):
+    ids = new_ids(scratch, book)
     _set_counts(report, new_candidates=len(ids))
     return ids
 
 
-def todo(scratch, gaps_json):
+def todo(scratch, book):
     """Only the new candidates go to the confirm agents: one todo/<part>.json per part."""
-    ids = set(new_ids(scratch, gaps_json))
+    ids = set(new_ids(scratch, book))
     rows = [r for r in _rows(os.path.join(scratch, "candidates.json")) if r.get("id") in ids]
     folder = os.path.join(scratch, "todo")
     os.makedirs(folder, exist_ok=True)
@@ -172,15 +182,15 @@ def done_path(work, feature, date):
     return os.path.join(work, "gaps", "done", f"{feature}-nightly-{date}-confirmed.json")
 
 
-def keep(scratch, gaps_json, work, report):
+def keep(scratch, book, work, report):
     """Copies the checked new rows into <work>/gaps/done/, whole, and counts them."""
     feature, date = _report(report, "feature", "date")
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", date):
         raise ValueError(f"date {date!r} is not yyyy-mm-dd")
     path = done_path(work, feature, date)
-    # a re-run after join.py: the rows this file wrote are in gaps.json now, and still ours
+    # a re-run after join.py: the rows this file wrote are in data/gaps.json now, and still ours
     mine = {r.get("id") for r in _rows(path)} if os.path.exists(path) else set()
-    known = {r.get("id") for r in _rows(gaps_json)} - mine
+    known = _list_ids(book) - mine
     joined = os.path.join(scratch, "gaps.json")
     if not os.path.exists(joined):
         raise ValueError(f"{joined} is missing: run scan-gaps' join.py on the scratch folder first")
@@ -205,13 +215,13 @@ if __name__ == "__main__":
     o.add_argument("--report", required=True)
     o.add_argument("find_flags", nargs=argparse.REMAINDER, help="-- then find.py's own flags")
     c = sub.add_parser("count")
-    for k in ("--scratch", "--gaps", "--report"):
+    for k in ("--scratch", "--book", "--report"):
         c.add_argument(k, required=True)
     t = sub.add_parser("todo")
-    for k in ("--scratch", "--gaps"):
+    for k in ("--scratch", "--book"):
         t.add_argument(k, required=True)
     k_ = sub.add_parser("keep")
-    for k in ("--scratch", "--gaps", "--work", "--report"):
+    for k in ("--scratch", "--book", "--work", "--report"):
         k_.add_argument(k, required=True)
     a = ap.parse_args()
     try:
@@ -219,14 +229,14 @@ if __name__ == "__main__":
             flags = a.find_flags[1:] if a.find_flags[:1] == ["--"] else a.find_flags
             sys.exit(find(a.book, a.report, flags))
         elif a.cmd == "count":
-            print(f"{len(count(a.scratch, a.gaps, a.report))} new gap candidates")
+            print(f"{len(count(a.scratch, a.book, a.report))} new gap candidates")
         elif a.cmd == "todo":
-            got = todo(a.scratch, a.gaps)
+            got = todo(a.scratch, a.book)
             print(", ".join(f"{n} new candidates in todo/{p}.json" for p, n in got.items()) or "0 new candidates")
         else:
-            got = keep(a.scratch, a.gaps, a.work, a.report)
+            got = keep(a.scratch, a.book, a.work, a.report)
             print(f"{got['confirmed_gaps']} confirmed, {got['dropped_candidates']} dropped, "
                   f"{got['candidates_left']} left unchecked -> {got['path']}")
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, _scan_common().data.DataError) as e:
         print(f"refused: {e}")
         sys.exit(1)

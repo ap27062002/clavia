@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run every agreed row of the book's proofs page, with no person: the nightly run (lead-loop N4).
+"""Run every agreed row of the book's proof rows, with no person: the nightly run (lead-loop N4).
 
     python3 all_rows.py plan   --book <book> --out <dir> [--slice <slice-dir>]
     python3 all_rows.py cases  --book <book> --cases <cases.json>
@@ -29,7 +29,7 @@ record reads run_test_cases' executions (fetch_run_executions, failedOnly false)
        1. A run with nothing planned may be left out: the report says there was nothing to run.
        A failed row's report line and bug line keep what was seen (the case's error, or the test row's
        why), each on one line.
-       Each failed row gets one `bug` line in <work>/findings/<part>.md (LINE.md rule 12), once: scan-gaps
+       Each failed row gets one `bug` finding in <book>/data/findings.json (LINE.md rule 12), once: scan-gaps
        seeds it, a confirmer checks the code, and it becomes a gap row and a ticket the normal way.
        The report also says how many screen rows ran and how many wait for a Test Studio case. When no
        screen row ran and some wait, --report gets one N4 failure with the cost: how many rows wait, and
@@ -50,6 +50,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 from common import (AGREED, NO_CASE_YET, cell, one_line, parse, read_book_rows, rules_of_row,  # noqa: E402
                     set_cells, slice_proofs, split_list)
+import data  # noqa: E402  (write-prd: the one reader and writer of <book>/data/; common put it on the path)
 
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 
@@ -87,7 +88,7 @@ def case_of(row):
 
 
 def rows_in_scope(book, slice_dir=None):
-    rows = read_book_rows(os.path.join(book, "proofs.md"))
+    rows = read_book_rows(book)
     if slice_dir:
         keep = set(slice_proofs(parse(os.path.abspath(book)), book, slice_dir)["proofs"])
         rows = {p: r for p, r in rows.items() if p in keep}
@@ -126,7 +127,7 @@ def write_plan(book, out_dir, slice_dir=None):
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "plan.json"), "w", encoding="utf-8") as fh:
         json.dump(p, fh, indent=1)
-    head = ("# Cases to make\n\nEach scenario is an agreed row of the book's proofs page, word for word. The row is the "
+    head = ("# Cases to make\n\nEach scenario is an agreed row of the book's proof rows, word for word. The row is the "
             "approved scenario. Name each case with its title, which starts with the proof id.\n\n")
     with open(os.path.join(out_dir, "cases-to-make.md"), "w", encoding="utf-8") as fh:
         fh.write(head + "\n".join(scenario_text(m) for m in p["make"]))
@@ -153,8 +154,7 @@ def load(path):
 
 def write_cases(book, cases_json):
     """Write each case id into the row whose proof id its name holds. Returns {proof id: case id} written."""
-    page = os.path.join(book, "proofs.md")
-    rows = read_book_rows(page)
+    rows = read_book_rows(book)
     got = {}
     for c in rows_of(load(cases_json)):
         cid = str(c.get("id") or c.get("ID") or "").strip()
@@ -162,7 +162,7 @@ def write_cases(book, cases_json):
         if cid and m and m.group(0) in rows and m.group(0) not in got and not case_of(rows[m.group(0)]):
             got[m.group(0)] = cid
     if got:
-        set_cells(page, {pid: {"test case": cid} for pid, cid in got.items()})
+        set_cells(book, {pid: {"test case": cid} for pid, cid in got.items()})
     return got
 
 
@@ -246,19 +246,19 @@ def part_of(B, row):
     return "proofs"
 
 
-def add_finding(work, part, date, pid, row, report_path, seen=""):
-    """One bug line per failed row, once while it is open. Returns True when it wrote one."""
-    findings = os.path.join(work, "findings")
-    os.makedirs(findings, exist_ok=True)
-    path = os.path.join(findings, f"{part}.md")
+def add_finding(book, part, date, pid, row, report_path, seen=""):
+    """One bug finding per failed row in <book>/data/findings.json, once while it is open. Returns True when it
+    wrote one."""
     key = f"{pid} {FAILED_TEXT}"
-    if os.path.exists(path) and key in open(path, encoding="utf-8").read():
+    rows = data.load(book, "findings") if os.path.isfile(data.path(book, "findings")) else []
+    if any(r.get("status") == "open" and key in r.get("text", "") for r in rows):
         return False
     expected = one_line((row.get("expected") or "").strip().strip('"'))
-    line = (f"- **bug** {FINDINGS._new_id(findings, date, 'bug', key)} · {key} of {date}; proves "
-            f"{one_line(row.get('proves'))}; expected {expected}; seen {one_line(seen) or 'no reason given'} "
-            f"({report_path})")
-    FINDINGS._append(path, line)
+    text = (f"{key} of {date}; proves {one_line(row.get('proves'))}; expected {expected}; seen "
+            f"{one_line(seen) or 'no reason given'} ({report_path})")
+    data.set_row(book, "findings", {"id": FINDINGS._new_id({r["id"] for r in rows}, date, "bug", key), "kind": "bug",
+                                    "part": part, "text": text, "found_by": "prove all_rows record", "date": date,
+                                    "status": "open"})
     return True
 
 
@@ -281,8 +281,7 @@ def nights_without_screen(folder, date):
 
 def record(book, work, date, executions_json=None, results_json=None, report_json=None, root="."):
     B = parse(os.path.abspath(book))
-    page = os.path.join(book, "proofs.md")
-    rows = read_book_rows(page)
+    rows = read_book_rows(book)
     # None, not []: a run that was not given did not happen, which is not a run that found nothing (#281)
     executions = rows_of(load(executions_json)) if executions_json else None
     run_tests_json = load(results_json) if results_json else {}
@@ -311,7 +310,7 @@ def record(book, work, date, executions_json=None, results_json=None, report_jso
         if result in ("pass", "fail"):
             cells[pid] = {"last run": f"{result} {date} {report_path}"}
         if result == "fail":
-            findings += add_finding(work, part_of(B, r), date, pid, r, report_path,
+            findings += add_finding(book, part_of(B, r), date, pid, r, report_path,
                                     " / ".join(w for res, w in parts if res == "fail"))
     full = os.path.join(root, report_path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -327,7 +326,7 @@ def record(book, work, date, executions_json=None, results_json=None, report_jso
         for pid, result, what in table:
             fh.write(f"| {pid} | {result} | {cell(what)} |\n")
     if cells:
-        set_cells(page, cells)
+        set_cells(book, cells, by="nightly")
     counts["findings_from_rows"] = findings
     if report_json:
         failures = [{"step": "N4", "what": m} for m in missed]

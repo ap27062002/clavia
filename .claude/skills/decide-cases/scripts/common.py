@@ -48,10 +48,80 @@ HARD_HEADINGS = ["1. Finders", "2. Hard parts", "3. Prompt list"]
 REQUIRED_FINDERS = ["book", "code", "reference", "findings", "scale"]
 
 
-def finder_agents(required_rows):
-    """How many finder agents step 2 starts. A slice with fewer required rows than there are sources gets one
-    finder, which reads every source in turn and writes one file per source; else one finder per source (#279).
-    H01 asks for the same five files either way."""
+# S1 writes the callers and siblings of the change here (ticket/scripts/reach.py --out); S2 answers each one
+REACH_FILE = "reach.json"
+SCREEN_SHAPES = ("screen", "control", "screen-case")
+
+
+def risk_of(slice_dir, rows=None):
+    """Why this slice needs the full case work: five finders, the judge, the decider's second pass and the fresh
+    review. [] means a light slice: one code finder writes the hard parts itself, and no review round runs.
+    Rounds follow risk (Saumya, 2 December 2026). Risk is:
+    - a door word in the change note, or a screen id it names (in backticks too);
+    - a confirmed gap row of the slice whose severity is a door (door_gap_rows);
+    - a door the book's own shape shows, so no word list can miss it: a part-way row the note names, a touched
+      action that deletes, archives or merges (END_COLS), a step kind row (its kind has an outside effect), or a
+      history row that copies a personal field. These come from cases.md's touched actions and row kinds, which
+      list_rows.py writes from the book, so they hold before any agent answers a row;
+    - once rows are answered (`rows`), a one-way row or a row that names a screen."""
+    why = []
+    p = os.path.join(slice_dir, "chg.md")
+    text = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
+    why += [f"chg.md hits the door test '{test}' ({words})" for test, words in door_hits(text)]
+    named = sorted(set(ids_in(text)) | set(ids_in(text.replace("`", " "))))
+    why += [f"chg.md names the screen id {i}" for i in named if shape(i) in SCREEN_SHAPES]
+    why += [f"chg.md names the part-way row {i} (people part way)" for i in named if shape(i) == "partway"]
+    why += [f"gap row {g['id']} has the severity {g['severity']}" for g in door_gap_rows(slice_dir, text)]
+    cp = os.path.join(slice_dir, "cases.md")
+    cases = read_cases(cp) if os.path.isfile(cp) else {"touched": [], "rows": {}}
+    for r in cases["touched"]:
+        if r.get("verb", "").strip() in END_COLS:
+            why.append(f"{r['action'].strip()} has the verb {r['verb'].strip()}: it ends a {r.get('thing', '').strip()} (deletes data)")
+    for rid, r in (rows if rows is not None else cases["rows"]).items():
+        kind = r.get("row kind", "").strip()
+        if kind == "step-kind":
+            why.append(f"{rid} is a step kind row: its kind has an outside effect (sends to real people)")
+        elif kind == "history" and personal_copied(r.get("book says", "")):
+            why.append(f"{rid} copies a personal field (law or privacy)")
+    for rid, r in (rows or {}).items():
+        if r["door"].strip() == "one-way":
+            why.append(f"{rid} is one-way")
+        elif any(shape(i) in SCREEN_SHAPES for i in ids_in(rid + " " + r["other end"])):
+            why.append(f"{rid} names a screen")
+    return why
+
+
+def door_gap_rows(slice_dir, chg_text=""):
+    """The slice's confirmed gap rows (<book>/data/gaps.json, the book of product-book.json) whose severity is a
+    door: every severity but 'normal' (write-prd's data.SEVERITIES: one-way-door, law, privacy, part-way). The
+    scan and the person who confirmed the gap already judged it, so a word the change note leaves out cannot
+    hide it. [] when there is no product-book.json, no book or no gaps file. A gaps file that does not read
+    stops with data.py's error, never a quiet 'light'."""
+    import data  # noqa: E402  (write-prd)
+    import levels  # noqa: E402  (write-prd)
+    try:
+        book = settings.load().folder("book")
+    except settings.MissingSetting:
+        return []
+    if not book or not os.path.isfile(data.path(str(book), "gaps")):
+        return []
+    sid = md.front_matter(chg_text).get("slice") or "slice." + os.path.basename(
+        os.path.abspath(slice_dir)).replace("slice.", "", 1)
+    held = levels.slice_rows(data.load(str(book), "gaps"), sid, ("confirmed",))
+    return [g for g in held if g.get("severity", "normal") in data.SEVERITIES and g.get("severity", "normal") != "normal"]
+
+
+def required_finders(slice_dir):
+    """The finder files H01 asks for: all five for a slice with risk, the code finder alone for a light one."""
+    return REQUIRED_FINDERS if risk_of(slice_dir) else ["code"]
+
+
+def finder_agents(required_rows, slice_dir=None):
+    """How many finder agents step 2 starts. A light slice gets one code finder. A slice with fewer required rows
+    than there are sources gets one finder, which reads every source in turn and writes one file per source;
+    else one finder per source (#279)."""
+    if slice_dir is not None and not risk_of(slice_dir):
+        return 1
     return 1 if required_rows < len(REQUIRED_FINDERS) else len(REQUIRED_FINDERS)
 HARD_STATUSES = ["kept", "merged", "dropped"]
 HP_ID = re.compile(r"^hp\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")

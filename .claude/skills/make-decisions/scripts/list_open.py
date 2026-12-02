@@ -39,7 +39,7 @@ def main():
     root = reference_root(a.book, B["aliases"], a.ref_alias, a.reference)
     work, elsewhere, homeless = open_work(cases, hard)
     settled = {q: d["fm"].get("id")
-               for d in slice_decisions(a.slice_dir, a.decisions or os.path.join(a.book, "decisions"), B["aliases"].get("pm"))
+               for d in slice_decisions(a.slice_dir, a.decisions or os.path.join(a.book, "decisions"), B)
                if d["reused"] for q in md.as_list(d["block"].get("answers"))}
     print(f"reference root: {root}")
     print(f"open questions: {len(work)}  (S2 one-way: {sum(1 for w in work.values() if w['s2_door'] == 'one-way')})")

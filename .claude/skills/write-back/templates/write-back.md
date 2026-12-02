@@ -3,7 +3,7 @@ id: wb.<slice slug>
 slice: slice.<thing>-<slug>
 change: chg.<yyyy-mm-dd>.<slug>
 book: <book-dir>
-gaps: <work>/gaps, or none
+gaps: data/gaps.json, or none
 as_built: <as-built>, or none
 status: open
 ---
@@ -25,12 +25,12 @@ status: open
 <!-- One row per row of bugs.md, and one per proof that failed in any round (bug id fail:<proof id>).
      A bugs.md row that a fail row names (same bug. id) is listed once, as fail:<proof id>.
      A check in a skill this run may not edit: where and test are "proposed: <skill>".
-     becomes: check, proof or rule. A proof is a new draft row in the book's proofs.md. new id: the check id, proof id or rule id that now exists.
+     becomes: check, proof or rule. A proof is a new draft row in the book's data/proofs.json. new id: the check id, proof id or rule id that now exists.
      where: the skill script that holds the check, or the book page that holds the proof or rule.
      test: for a check, the test file that plants the fault; otherwise "n/a: <reason>". EXAMPLE ROWS below. -->
 | bug | what | becomes | new id | where | test |
 |---|---|---|---|---|---|
-| bug.remind-retry-twice | a failed send was retried and a second reminder went out | proof | proof.remind-retry-once | proofs.md | n/a: a proof is its own test |
+| bug.remind-retry-twice | a failed send was retried and a second reminder went out | proof | proof.remind-retry-once | data/proofs.json | n/a: a proof is its own test |
 | fail:proof.remind-once | the build marked the reminder sent before the email went | check | S9X1 | skills/fixture-skill/scripts/check.py | skills/fixture-skill/scripts/test_check.py |
 
 ## 3. Gaps closed

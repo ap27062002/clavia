@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Stage 4 of lead-loop: close-done. For every Atlas sub-issue that is in Done, marks the
-matching gap rows fixed in `<work>/gaps/gaps.json`, with the ticket key and the date, so
+matching gap rows fixed in `<book>/data/gaps.json`, with the ticket key and the date, so
 Atlas reaching Done is what finally closes the gap that ticket was opened for — nothing else
 in the line does this today (the book rules' "one fact, one home": this is the one place a ticket
 status is ever allowed to change a gap row).
 
-It never hand-edits `gaps.json`: like every other scan-gaps write, it changes the row in the
-`done/<part>.json` file that holds it, then runs scan-gaps' own `join.py` to rebuild
-`gaps.json`/`gaps.md` from `done/`.
+It never hand-edits `data/gaps.json`: like every other scan-gaps write, it changes the row in the
+`<work>/gaps/done/<part>.json` file that holds it, then runs scan-gaps' own `join.py` to rebuild
+`data/gaps.json` and `gaps.md` from `done/`. `<work>/gaps` must be the full list's folder of `<book>`
+(its candidates.json names that book), or it refuses.
 
-    python3 close_done.py --work <work> --atlas-issues issues.json --date 2026-10-19
+    python3 close_done.py --book <book> --work <work> --atlas-issues issues.json --date 2026-10-19
 
 issues.json: the same rows `reconcile.py` reads: the tickets as the tracker's list tool
 returns them (`list_issues` with field customFields), each with a `key`, a `status` name and
@@ -38,8 +39,10 @@ Rules, each with its own planted-fault test in `test_lead_loop.py`:
 
 Prints one JSON report: `{closed: [...], already_closed: [...], skipped_not_done: [...],
 no_gap_rows: [...], newer_than_done: [...], needs_done_time: [...], needs_row_history: [...],
-missing_owner: [...]}`.
-Exit 0 always — a locked-out slice is a report, never a crash.
+missing_owner: [...], not_joined: [...]}`. `not_joined` holds join.py's problems: when join.py could not
+write `data/gaps.json`, the `closed` rows are closed only in their done/ files until it runs clean.
+Exit 0 always — a locked-out slice is a report, never a crash. Only a book and work folder that do not
+belong together, or a gap list that cannot be read, exit 1 with one `refused:` line.
 """
 import argparse
 import glob
@@ -69,7 +72,7 @@ SCAN_GAPS_SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "scan-g
 if SCAN_GAPS_SCRIPTS not in sys.path:
     sys.path.insert(0, SCAN_GAPS_SCRIPTS)
 import join as scan_gaps_join  # noqa: E402  (scan-gaps)
-from common import load_json, save_json  # noqa: E402  (scan-gaps: the one format of a done/ file)
+from common import list_book, load_json, save_json  # noqa: E402  (scan-gaps: the one format of a done/ file)
 
 
 def fixed_reason(ticket_key, date):
@@ -93,7 +96,7 @@ def find_owning_done_file(gaps_dir, row_id):
 def close_rows(gaps_dir, row_ids, ticket_key, date):
     """Sets status=dropped, reason='fixed: <ticket> (<date>)' on each row, in the done/
     file that owns it. Returns the row ids actually changed (skips a row with no owning
-    file, reporting it rather than crashing -- a row in gaps.json with no done/ file behind
+    file, reporting it rather than crashing -- a row in data/gaps.json with no done/ file behind
     it is itself a book-keeping bug worth seeing, not something to paper over)."""
     changed = []
     missing_owner = []
@@ -122,14 +125,18 @@ def already_closed_by(row, ticket_key):
     return row.get("status") == "dropped" and row.get("reason", "").startswith(f"fixed: {ticket_key} ")
 
 
-def run(work, atlas_issues, date):
+def run(book, work, atlas_issues, date):
     gaps_dir = os.path.join(work, "gaps")
-    all_rows = common.all_gaps_rows(work)
+    joins_to = list_book(gaps_dir)
+    if not joins_to or os.path.realpath(joins_to) != os.path.realpath(book):
+        raise ValueError(f"{gaps_dir} is not the full gap list of {book}: its candidates.json names "
+                         f"{joins_to or 'no book whose work folder it is'}, so join.py would not write {book}/data/gaps.json")
+    all_rows = common.all_gaps_rows(book)
 
     closed, already_closed, skipped_not_done, no_gap_rows = [], [], [], []
     missing_owner_report, newer_than_done, needs_done_time, needs_row_history = [], [], [], []
     filed = {common.ticket_book_id(i) for i in atlas_issues}
-    history = common.RowHistory(work)
+    history = common.RowHistory(book)
 
     for issue in atlas_issues:
         bid = common.ticket_book_id(issue)
@@ -177,8 +184,7 @@ def run(work, atlas_issues, date):
             closed.extend({"slice": sid, "key": key, "row": rid} for rid in changed)
             missing_owner_report.extend({"slice": sid, "key": key, "row": rid} for rid in missing_owner)
 
-    if closed:
-        scan_gaps_join.join(gaps_dir)
+    not_joined = scan_gaps_join.join(gaps_dir) if closed else []
 
     return {
         "closed": closed,
@@ -189,18 +195,26 @@ def run(work, atlas_issues, date):
         "needs_done_time": needs_done_time,
         "needs_row_history": needs_row_history,
         "missing_owner": missing_owner_report,
+        # join.py's problems: when it could not write data/gaps.json, the rows in `closed` are closed in their
+        # done/ files only, and the list still shows them open until the problem is fixed and join.py runs again
+        "not_joined": not_joined,
     }
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--work", required=True)
+    ap.add_argument("--book", required=True, help="the book whose data/gaps.json holds the gap rows")
+    ap.add_argument("--work", required=True, help="the work folder whose gaps/done/ files hold the rows")
     ap.add_argument("--atlas-issues", required=True)
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
 
     atlas_issues = common.read_json(args.atlas_issues)
-    report = run(args.work, atlas_issues, args.date)
+    try:
+        report = run(args.book, args.work, atlas_issues, args.date)
+    except (OSError, ValueError, common.data.DataError) as e:
+        print(f"refused: {e}")
+        sys.exit(1)
     print(json.dumps(report, indent=2))
 
 

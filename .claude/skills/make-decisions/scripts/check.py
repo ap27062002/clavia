@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "scripts"))
 from judged import judged_fault  # noqa: E402
 import review_rounds  # noqa: E402  (the one rule for a review's rounds: cap, hand-off in the last round, start again)
-from common import (answers_not_written, book_check, DEC_ID, DOOR_TESTS, LAST_ROUND, LAW, MY_DEC_KEYS, OPEN_HEADER, OPEN_SECTION, PERSON, REVIEW, Q_ID, Q_KEYS, SRC, STEPS,  # noqa: E402
+from common import (answers_not_written, book_check, review_reasons, DEC_ID, DOOR_TESTS, LAST_ROUND, LAW, MY_DEC_KEYS, OPEN_HEADER, OPEN_SECTION, PERSON, REVIEW, Q_ID, Q_KEYS, SRC, STEPS,  # noqa: E402
                     candidate_pages, default_ref_alias, open_blocking, review_findings, door_tests, door_word_faults, permanence_faults, find_quote, ids_in, lines_of, md, norm, open_work, parse,
                     read, read_cases, read_hard_parts, read_questions, read_standing, slice_decisions,
                     ref_path_of, reference_root, rule_texts_not_written, sections, shape_of_page, slice_id_of, steps_in,
@@ -71,7 +71,7 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     # one list for check.py and name_decisions.py (#235): the slice's own pages, and the person's book
     # decisions it reuses. A reused page is backed by the person's PM answer row (common.pm_answered): it is
     # never asked for the ten steps or the door tests, and it counts as the outcome of each question it answers.
-    every = slice_decisions(slice_dir, dec_dir or os.path.join(book, "decisions"), B["aliases"].get("pm"))
+    every = slice_decisions(slice_dir, dec_dir or os.path.join(book, "decisions"), B)
     decs = [d for d in every if not d["reused"]]
     reused = [d for d in every if d["reused"]]
     qs = read_questions(os.path.join(slice_dir, "questions.md"))
@@ -418,7 +418,10 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     add("D25", True, "the book's id check (write-prd K03) passes on this slice's decision pages", d25)
 
     to_person = []
-    if final:
+    need = review_reasons(outs)
+    if final and not need and not os.path.exists(os.path.join(slice_dir, REVIEW)):
+        add("D16", True, "decisions-review.md: not needed, no outcome is one-way or names a door", [])
+    elif final:
         faults, to_person = review_faults(slice_dir, outs, judged_paths(slice_dir, decs))
         add("D16", True, f"decisions-review.md: judged: matches the outcomes now, counts match, earlier rounds are kept, and no blocking finding is open "
             f"(after round {LAST_ROUND}, one named under '## {OPEN_SECTION}' goes to the person)", faults)

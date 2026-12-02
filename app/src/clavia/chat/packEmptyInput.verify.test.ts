@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 const PRD = process.env.LB_PRD_DIR ?? join(__dirname, '../../../../prd')
 
 const PACK = 'part-1-chat/chat-thread/build-a-deal-review-pack.md'
-const PROOFS = 'proofs.md'
+const PROOFS = 'generated/proofs.md'
 const DECISION = 'decisions/dec.2026-11-30.a-pack-with-nothing-to-build-from-says-so.md'
 
 const QUESTION = 'q.chat-thread-build-a-deal-review-pack-nothing-to-build-from'

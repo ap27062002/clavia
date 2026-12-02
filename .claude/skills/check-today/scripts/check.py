@@ -2,10 +2,11 @@
 """Checks the files check-today writes in one slice folder: today.md, chg.md and, with --final, today-check.md.
 
     python3 scripts/check.py <slice-dir> --book <book> --inventory <inventory.json>
-        [--as-built <dir>] [--gaps <gaps.json>] [--work <book>-work] [--final] [--full]
+        [--as-built <dir>] [--work <book>-work] [--final] [--full]
 
 It also runs bugs.py (B, F and M checks: bug class, feature rows in the book, similar misses judged)
-and skills_todo.py (W1 to W4: no skill-todo line from an earlier run left open).
+and skills_todo.py (W0 to W4: no lesson from an earlier run left open, read from <book>/data/lessons.json).
+A gap row today.md names is checked against <book>/data/gaps.json, when the book has that file.
 --work defaults to the folder two levels above the slice folder (<book>-work).
     python3 scripts/check.py <slice-dir> --sample      # print the claims the fresh checker must re-open
 
@@ -29,6 +30,7 @@ from common import (AGREE, ANSWERS, CALL_ALIAS, CHANGE_TYPES, CHECK_HEADER, CLAI
                     help_text_problem, quote_problem, read, section_text, sections, settled_ids, shape, source_parts,
                     split_sources, tables_by_header, thing_of, UNPROVEN, version_problem)
 import bugs
+import data  # noqa: E402  (write-prd, on the path common.py set: the one reader of <book>/data/)
 import skills_todo
 from parse import HEADINGS as PAGE_HEADINGS
 from parse import T as PARSE_T
@@ -106,7 +108,7 @@ def sample(slice_id, claims):
     return sorted(set(must) | set(rest[:n]))
 
 
-def run(d, book, as_built, inventory, gaps, final):
+def run(d, book, as_built, inventory, final):
     out = []
 
     def add(cid, blocking, name, items):
@@ -161,12 +163,16 @@ def run(d, book, as_built, inventory, gaps, final):
     if fm.get("from") in ("gaps", "both"):
         if not gap_rows:
             t2.append("no gap rows table")
-        if gaps:
-            g = {r["id"]: r for r in load_json(gaps).get("rows", [])}
+        if os.path.isfile(data.path(book, "gaps")):
+            try:
+                g = {r["id"]: r for r in data.load(book, "gaps")}
+            except data.DataError as e:
+                g = {}
+                t2.append(f"the gap rows cannot be read: {e}")
             for r in gap_rows:
                 gr = g.get(r["gap id"])
                 if not gr:
-                    t2.append(f"{r['gap id']}: not in gaps.json")
+                    t2.append(f"{r['gap id']}: not in data/gaps.json")
                 elif gr.get("status") != "confirmed" or gr.get("slice") != slice_id:
                     t2.append(f"{r['gap id']}: not a confirmed row of {slice_id}")
     add("T2", True, "the ask is quoted, and every gap row is a confirmed row of this slice", t2)
@@ -548,7 +554,10 @@ def run(d, book, as_built, inventory, gaps, final):
         [r["id"] for r in dis if r.get("kind") in FIX_KINDS and not re.search(rf"\b{re.escape(r['id'])}\b", whys)])
 
     # ---- today-check.md (the fresh checker's file) -------------------------------------------
-    if final:
+    need_check = checker_reasons(d, claims)
+    if final and not need_check and not os.path.isfile(kpath):
+        add("K1", True, "today-check.md: not needed, every claim agrees with the book and the slice is light", [])
+    elif final:
         k = []
         if not os.path.isfile(kpath):
             k.append("no today-check.md")
@@ -644,13 +653,26 @@ def to_epoch(stamp):
         return None
 
 
+def checker_reasons(slice_dir, claims):
+    """Why S1 needs the fresh checker, or [] when it needs none. Work follows risk (2 December 2026): a claim that
+    disagrees with the book, or a slice with risk (decide-cases risk_of; before cases.md exists, a door word, screen or part-way row in chg.md). In 110
+    legal-brain slices the checker reopened 475 claims that agreed with the book and found 0 wrong."""
+    why = [f"{c['id']} says agree {c.get('agree')}" for c in claims if c.get("agree") != "yes"]
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "decide_cases_common_for_s1", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.realpath(__file__)))), "decide-cases", "scripts", "common.py"))
+    dc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dc)
+    return why + dc.risk_of(slice_dir)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("slice_dir")
     ap.add_argument("--book")
     ap.add_argument("--as-built")
     ap.add_argument("--inventory")
-    ap.add_argument("--gaps")
     ap.add_argument("--work", help="the work folder; default: two levels above the slice folder")
     ap.add_argument("--final", action="store_true", help="also check today-check.md")
     ap.add_argument("--sample", action="store_true", help="print the claims the checker must re-open")
@@ -668,8 +690,11 @@ def main():
                  "every book row of this slice is a gap. Otherwise run the code reader first.")
     failed = False
     work = args.work or os.path.dirname(os.path.dirname(os.path.abspath(args.slice_dir)))
-    results = run(args.slice_dir, args.book, args.as_built, args.inventory, args.gaps, args.final)
-    results += bugs.run(args.slice_dir, args.book, work, "start") + skills_todo.check(work)
+    results = run(args.slice_dir, args.book, args.as_built, args.inventory, args.final)
+    # lessons (W1 to W4) are improve-loop's nightly work and never hold a slice (2 December 2026: 123 old lesson
+    # rows held a one-word fix at its end). Only W0 blocks: a lessons file that cannot be read at all
+    results += bugs.run(args.slice_dir, args.book, work, "start") + [
+        (cid, blocking and cid == "W0", name, items) for cid, blocking, name, items in skills_todo.check(work, args.book)]
     for cid, blocking, name, items in results:
         label = "block" if blocking else "report"
         print(f"{cid} {label} {len(items)} {items[:5]}  # {name}")

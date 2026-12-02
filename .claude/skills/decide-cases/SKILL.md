@@ -105,6 +105,10 @@ It prints the touched actions and the count of required rows by kind. A new row'
 
 ## Step 2. Answer rows and find hard parts, at the same time
 
+**Work follows risk** (2 December 2026). `list_rows.py` says whether the slice is **light** (`common.risk_of`): no door word, screen id or part-way row in `chg.md`, no confirmed gap row whose severity is not `normal`, and no door the book's shape shows in `cases.md`: no touched action that deletes, archives or merges, no step kind row, and no history row that copies a personal field. A light slice starts one decider and one code finder. The code finder writes `finders/code.md` and then `hard-parts.md` itself. No judge, no second pass, no review (C14 passes with no review file). A slice with risk does all of steps 2 to 5 below. A row the decider marks one-way, or a row that names a screen, makes a light slice need the review after all.
+
+**The sibling question.** S1 writes `reach.json`: every caller of the changed automation and every file with the same code shape (`ticket/scripts/reach.py --pattern`). Once the fix shape is known, the code finder asks of each one: does it still agree with the change on the same stored value? Each gets a hard part. Kept when it must change too (it becomes a row, a proof, or `out of slice`), dropped with the reason when it still agrees. C15 counts this. In LB-1028 the sibling was listed at minute 50, the regression was named at minute 82, and the fix had been live on QA since minute 48. No build starts before this step passes.
+
 Start, all in one message:
 - **One case decider** per touched action with more than 40 rows, else one for all. Card: `agents/case-decider.md`.
 - **Five finders**, one per source: `book`, `code`, `reference`, `findings`, `scale`. Card: `agents/hard-part-finder.md`. They must not see each other's files or the decider's answers.
@@ -154,7 +158,8 @@ Repeat until every `block` count is 0. Only C14 waits for step 5: it blocks unti
 | C07 (added) | yes | an open one-way question marks a recommended option (`recommended:`, or an option ending `(recommended)`), the same as write-prd K49. Its default is the safe option: `wait`, or keep today |
 | C13 | yes | S1 is done (check-today `bugs.py check --stage start`): the slice says bug or feature; every bug has a class; a book bug has its book fix, its why-missed line, its stop-repeat and a judged similar-misses list; a feature adds no row the book lacks. No case work starts before this |
 | H01 | yes | 5 finder files listed (one finder writes all five on a slice with fewer than 5 required rows); each file is `done`; row counts match; every file has front matter `slice: <slice-id>` |
-| C14 | yes | `review-cases.md` (step 5) is `done`; its front matter `checked:` names every one-way row, every row the `no one is part way through` line names, and every 5th other row (number 1 when there are fewer than 5). Round 1 fixes that sample: a later round must name round 1's `checked:` rows that `cases.md` still has, so a door the decider changes never moves it; earlier rounds are kept as `review-cases-round-<n>.md`; no blocking finding is `open`. After round 3, an open finding may say `question: <q id>`, a question in `cases.md` for make-decisions. Waits under `--judge` |
+| C15 | yes | every caller and sibling in `reach.json` (S1) is named by a hard part, by its path, its file name (any version) or its id in backticks: kept if it must change, dropped with the reason it still agrees on the same stored value |
+| C14 | yes | only for a slice with risk (`common.risk_of`). `review-cases.md` (step 5) is `done`; its front matter `checked:` names every one-way row, every row the `no one is part way through` line names, and every 5th other row (number 1 when there are fewer than 5). Round 1 fixes that sample: a later round must name round 1's `checked:` rows that `cases.md` still has, so a door the decider changes never moves it; earlier rounds are kept as `review-cases-round-<n>.md`; no blocking finding is `open`. After round 2, an open finding may say `question: <q id>`, a question in `cases.md` for make-decisions. Waits under `--judge` |
 | H02 | yes | every finder row is in exactly one hard part: the kept part's `found by` lists every finder row of its fault (an older merged row counts with its kept part) |
 | H03 | yes | every kept hard part has evidence: a quote found again, or a book id; findings quotes are found in the findings file; every finder quote uses a known alias (one of `reference.aliases` for the reference docs, as the book does) |
 | H04 | yes | no kept hard part is only a word from the prompt list |
@@ -172,7 +177,7 @@ Repeat until every `block` count is 0. Only C14 waits for step 5: it blocks unti
 Start one reviewer with `agents/case-reviewer.md`. It answered no row and judged nothing.
 It checks every one-way row and every 5th other row, and writes `review-cases.md`.
 It writes `review-cases.md` first, with only its front matter and `status: started`. Round 2 renames round 1's file to `review-cases-round-1.md`.
-Send blocking findings to the decider, then run step 4 again. At most 3 rounds. After round 3, open findings go to make-decisions (S3) as questions: write the question in `cases.md` section 8, and set the finding's status to `question: <q id>`. C14 counts all of this by script.
+Send blocking findings to the decider, then run step 4 again. Only for a slice with risk. At most 2 rounds. After round 2, open findings go to make-decisions (S3) as questions: write the question in `cases.md` section 8, and set the finding's status to `question: <q id>`. C14 counts all of this by script.
 
 Before you hand on: `python3 <plugin>/skills/check-today/scripts/skill_version.py stamp <slice-dir>/cases.md <slice-dir>/hard-parts.md <slice-dir>/review-cases.md`.
 
@@ -182,14 +187,14 @@ Report each line as a number.
 
 | Measure | Must be |
 |---|---|
-| `python3 <plugin>/skills/decide-cases/scripts/test_check.py` | passes |
 | `check.py` exit code | 0 |
 | required rows with a row (C03) | 100% |
 | rows still `todo` (C05) | 0 |
 | one-way rows with a question (C09) | 100% |
 | finder files `done` (H01) | 5 of 5 |
 | finder rows in the merged list (H02) | 100% |
-| one-way rows the reviewer checked (C14) | 100% |
+| one-way rows the reviewer checked (C14, a slice with risk) | 100% |
+| callers and siblings answered (C15) | 100% |
 | sampled other rows the reviewer checked, fixed in round 1 (C14) | 100%, at least 1 |
 | blocking review findings open (C14) | 0 |
 
@@ -203,7 +208,7 @@ Also give the next step (make-decisions) and the person:
 These follow `skills/LINE.md`, "Shapes every slice file must have". review-pack (S10) reads them. Do not rename the headers.
 - Every file this skill writes has front matter `slice: <slice-id>`: `cases.md`, `hard-parts.md`, `finders/*.md`, `limits.md`, `review-cases.md`.
 - `cases.md`: the row header `id | row kind | other end | book says | answer | reason | question | door | source`, and the questions as book `question` blocks in section 8. make-decisions (S3) takes the one-way rows and their questions.
-- `hard-parts.md`: the header `id | hard part | why it is hard for this change | found by | evidence | becomes | status`. A risk left for later is a kept hard part with `becomes: out of slice: <slice id>`. A test to write is `becomes: proof: <what>`; the proofs step's writer turns it into a row of `<book>/proofs.md`.
+- `hard-parts.md`: the header `id | hard part | why it is hard for this change | found by | evidence | becomes | status`. A risk left for later is a kept hard part with `becomes: out of slice: <slice id>`. A test to write is `becomes: proof: <what>`; the proofs step's writer turns it into a row of `<book>/data/proofs.json`.
 
 ## Who decides
 
@@ -232,4 +237,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill decide-cases`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

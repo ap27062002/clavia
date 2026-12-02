@@ -125,7 +125,7 @@ def feature_rows(book, gap_rows, issues):
             row.update(slices=nc, tickets_open=nc, tickets_done=nc,
                        proofs_pass=nc, proofs_fail=nc, proofs_not_run=nc)
         else:
-            p = count_work.proof_numbers(book, [r for r in proofs if r.get("source") in slices])
+            p = count_work.proof_numbers(book, [r for r in proofs if r["feature"] == f.get("feature")])
             row.update(slices=len(slices), proofs_pass=p["pass"], proofs_fail=p["fail"], proofs_not_run=p["not_run"])
             if issues is None:
                 row.update(tickets_open=nc, tickets_done=nc)

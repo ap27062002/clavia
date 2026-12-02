@@ -27,6 +27,7 @@ for need in (BOOK_SCRIPTS, CASES_COMMON, GAPS_COMMON, PROVE_COMMON):
 sys.path.insert(0, BOOK_SCRIPTS)
 
 import md  # noqa: E402  (write-prd)
+from data import DataError  # noqa: E402  (write-prd)
 from ids import shape  # noqa: E402  (write-prd)
 from parse import SRC, ids_in, parse, sections  # noqa: E402,F401  (write-prd)
 
@@ -34,6 +35,21 @@ _spec = importlib.util.spec_from_file_location("decide_cases_common", CASES_COMM
 cases_reader = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cases_reader)
 read_cases = cases_reader.read_cases      # cases.md -> {rows{id: row}, questions{id: block}, ...}
+SIZE_CHECK_ITEMS = 3     # more build items than this always gets a fresh size check
+
+
+def size_check_reasons(slice_dir, T, case_rows=None):
+    """Why this plan needs a fresh size checker, or [] when it needs none. Work follows risk (2 December 2026):
+    a slice with risk (decide-cases risk_of: a door word or screen in chg.md, a door gap row, a one-way, screen or
+    delete row), or more
+    than SIZE_CHECK_ITEMS build items. A light slice of 1 to 3 build items is checked by script alone."""
+    why = list(cases_reader.risk_of(slice_dir, case_rows))
+    items = len(T.get("items", []))
+    if items > SIZE_CHECK_ITEMS:
+        why.append(f"{items} build items, more than {SIZE_CHECK_ITEMS}")
+    return why
+
+
 read_change = cases_reader.read_change    # chg.md -> {added, changed, removed, ...}
 
 _spec = importlib.util.spec_from_file_location("scan_gaps_common", GAPS_COMMON)
@@ -268,7 +284,7 @@ def slice_decisions(B, cases, chg, named=()):
 
 def rows_to_cover(B, book, slice_dir):
     """{row id: where it came from}. The rows the tasks must cover, and the slice's proofs (the agreed rows of
-    <book>/proofs.md, through prove's slice_proofs), counted by script."""
+    <book>/data/proofs.json, through prove's slice_proofs), counted by script."""
     cases = read_cases(os.path.join(slice_dir, "cases.md"))
     chg = read_change(os.path.join(slice_dir, "chg.md"))
     rows = {}
@@ -292,7 +308,12 @@ def rows_to_cover(B, book, slice_dir):
         for rid in md.as_list(d.get("changes")):
             if shape(rid) in ROW_SHAPES and (own or rid in rows):
                 rows.setdefault(rid, did)
-    S = slice_proofs(B, book, slice_dir)
+    try:
+        S = slice_proofs(B, book, slice_dir)
+    except DataError as e:
+        # data.py refuses a proof row it cannot read, such as a check that is not screen, stored, api or run.
+        # P04 caught that oracle word on the old page, so P04 still names the stop.
+        sys.exit(f"P04 block 1 the book's data is refused; fix the file it names first: {e}")
     proofs, tests = proof_rows(S)
     missing = [d for d in named if d not in B["decisions"]]
     return {"rows": rows, "proofs": proofs, "tests": tests, "slice_proofs": S,

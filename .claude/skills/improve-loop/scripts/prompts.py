@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find saved prompts that hold a skill's steps, and make each one a skills-todo line.
+"""Find saved prompts that hold a skill's steps, and make each one a lesson (a todo.<n> row).
 
 A saved prompt (a scheduled task, for example) should be setup plus one command. When it lists
 a skill's steps, changes them or grows long, the steps live in a prompt nobody reviews, and
@@ -11,10 +11,12 @@ every app copies them again. A prompt is flagged when it:
 - is over WORD_LIMIT words.
 
 The script only counts. The agent reads each flagged prompt and judges what its text should
-become. Each flagged prompt becomes one line through `skills_todo.py add --skill prompt:<name>`;
-a second run of the same prompt adds no second line. This script never writes to a prompt.
+become. Each flagged prompt becomes one open row of <book>/data/lessons.json, skill
+prompt:<name>, written through write-prd's data.py with check-today's id (skills_todo.new_id), and
+one row of <work>/gaps/went-wrong.md that points at it. A second run of the same prompt finds its
+open row and adds no second one. This script never writes to a prompt.
 
-    python3 prompts.py [--prompts <file | folder | glob> ...] [--work <work>]
+    python3 prompts.py [--prompts <file | folder | glob> ...] [--work <work> [--book <book>]]
 
 Where the prompts are: --prompts, else `improve.prompts` in product-book.json. A folder that
 holds SKILL.md is one prompt (the shape of a scheduled task); any other folder is read for
@@ -25,16 +27,20 @@ import argparse
 import glob
 import json
 import os
+import datetime
 import re
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(SKILLS), "scripts"))
 import settings  # noqa: E402
+sys.path.append(os.path.join(SKILLS, "write-prd", "book", "scripts"))
+import data  # noqa: E402  (the one writer of <book>/data/lessons.json)
+sys.path.append(os.path.join(SKILLS, "check-today", "scripts"))
+import skills_todo  # noqa: E402  (new_id makes the id from the line's words; add_went writes went-wrong.md)
 
-SKILLS_TODO = os.path.join(SKILLS, "check-today", "scripts", "skills_todo.py")
+STEP = "saved prompt"
 WORD_LIMIT = 150
 STEP_ROW = re.compile(r"^\|\s*\**([A-Z]{1,2}\d{1,2})\**\s*\|", re.M)
 STEP_WORD = re.compile(r"\b[A-Z]{1,2}\d{1,2}\b")
@@ -103,29 +109,39 @@ def read_prompt(path, steps):
     return {"name": name, "path": path, "words": words, "steps": held, "changes": changes, "reasons": reasons}
 
 
-def add_line(work, p):
+def add_line(book, work, p):
+    """The id of the open lesson for this prompt: the one already there, or a new row."""
     where = " and ".join(p["steps"]) or "the skill it runs"
+    skill = f"prompt:{p['name']}"
     what = "the saved prompt holds skill steps: it " + "; it ".join(p["reasons"])
     fix = (f"move the steps into {where} as a flag or a stage; "
            f"shrink the prompt from {p['words']} words to setup plus one command")
-    out = subprocess.run([sys.executable, SKILLS_TODO, "add", "--work", work, "--slice", "gaps",
-                          "--skill", f"prompt:{p['name']}", "--step", "saved prompt", "--what", what, "--fix", fix],
-                         capture_output=True, text=True, check=True)
-    return out.stdout.strip()
+    rows = data.load(book, "lessons")
+    same = next((r for r in rows if r["status"] == "open" and (r["skill"], r["step"], r["what"]) == (skill, STEP, what)),
+                None)
+    if same:
+        return same["id"]
+    tid = skills_todo.new_id(skill, STEP, what, " ".join(r["id"] for r in rows))
+    data.set_row(book, "lessons", {"id": tid, "skill": skill, "step": STEP, "what": what, "smallest_fix": fix,
+                                   "evidence": ["gaps"], "date": datetime.date.today().isoformat(), "status": "open"})
+    skills_todo.add_went(work, "gaps", skill, STEP, tid)
+    return tid
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--prompts", nargs="+", help="files, folders or globs; default: improve.prompts")
-    ap.add_argument("--work", help="add one skills-todo line per flagged prompt to this work folder")
+    ap.add_argument("--work", help="add one lesson per flagged prompt; this work folder gets its went-wrong.md row")
+    ap.add_argument("--book", help="the book whose data/lessons.json gets the row; default: folders.book of the settings")
     x = ap.parse_args()
     paths = x.prompts or settings.load().get("improve.prompts") or []
     files, missing = prompt_files(paths)
     steps = skill_steps()
     found = [read_prompt(f, steps) for f in files]
+    book = (x.book or str(settings.load().folder("book"))) if x.work and any(p["reasons"] for p in found) else None
     for p in found:
         if p["reasons"] and x.work:
-            p["todo"] = add_line(x.work, p)
+            p["todo"] = add_line(book, x.work, p)
     print(json.dumps({"read": len(found), "flagged": sum(bool(p["reasons"]) for p in found),
                       "word_limit": WORD_LIMIT, "missing": missing, "prompts": found}, indent=2))
     sys.exit(1 if missing else 0)

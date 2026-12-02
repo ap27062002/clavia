@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Write each proof row's `last run` and `test case` in the book's proofs page, from a slice's run.
+"""Write each proof row's `last run` and `test case` in the book's proof rows (data/proofs.json and runs.json), from a slice's run.
 
     python3 <plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> [--results <results.json>] \\
         [--root <repo root>] [--date YYYY-MM-DD] [--check]
 
-The slice's rows are the agreed rows of <book>/proofs.md whose `proves` names an id the slice touches
+The slice's rows are the agreed rows of <book>/data/proofs.json whose `proves` names an id the slice touches
 (common.slice_proofs). For each one, the result comes from a file, never from an agent's word:
 1. <slice-dir>/proof-results.md (prove, S8): the row's result in its highest round, and its evidence cell.
 2. Else <slice-dir>/evidence.md (dev-loop's test stage): its screen table `row | address | expected | seen |
@@ -117,7 +117,7 @@ def main(argv=None):
         return 2
     B = parse(os.path.abspath(a.book))
     S = slice_proofs(B, a.book, a.slice_dir)
-    page = os.path.join(a.book, "proofs.md")
+    page = os.path.join(a.book, "data", "proofs.json")
     got = from_proof_results(a.slice_dir, a.root, set(S["proofs"])) or \
         from_evidence_md(a.slice_dir, a.root, S["proofs"], a.results)
     cells = {}
@@ -128,7 +128,7 @@ def main(argv=None):
         if case and case != NO_CASE_YET:
             new["test case"] = case
         cells[pid] = new
-    n = set_cells(page, cells) if cells else 0
+    n = set_cells(a.book, cells) if cells else 0
     # done counts what the page holds now, read again: a row set_cells could not write must not look written
     S = slice_proofs(B, a.book, a.slice_dir)
     lost = sorted(pid for pid, new in cells.items()
@@ -141,7 +141,7 @@ def main(argv=None):
     for rule in S["no_proof"]:
         print(f"  no row: {rule}")
     if lost:
-        print("not written (the row in proofs.md does not have the page's columns; fix the row, then run again):")
+        print("not written (the row is not in data/proofs.json; fix the row, then run again):")
         for pid in lost:
             print(f"  {pid}: {cells[pid]['last run']}")
         return 1

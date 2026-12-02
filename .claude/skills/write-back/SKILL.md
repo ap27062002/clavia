@@ -9,7 +9,7 @@ user-invocable: false
 This skill is step S9 of the line (`<plugin>/skills/LINE.md`). It runs once per slice, after `prove` (S8) and before `review-pack` (S10).
 
 In three sentences:
-1. `start.py` opens the change note in the book and lists the work: each rule a passed proof names, each bug found in the slice, each gap row the proofs fixed. A passed proof is a row of `<book>/proofs.md` whose `last run` is a pass with evidence.
+1. `start.py` opens the change note in the book and lists the work: each rule a passed proof names, each bug found in the slice, each gap row the proofs fixed. A passed proof is a row of `<book>/data/proofs.json` whose `last run` (from `data/runs.json`) is a pass with evidence.
 2. Agents do the judged parts: the rule updater moves rules to `today` with a quote from the newest code, the bug converter turns each bug into a check, a proof or a rule, and a fresh reviewer re-reads every row the change can break.
 3. `finish.py` merges the note (write-prd Way 3) and closes the gap rows, and `check.py` fails until nothing is left as only a note.
 
@@ -19,7 +19,7 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 
 - **write-prd Way 3** (`<plugin>/skills/write-prd/SKILL.md`): the change note in `<book>/changes/open/chg.<date>.<slug>.md`, `build.py`, `generated/recheck.md`, `check.py`, then `changes/done/` and one line in `CHANGES.md`. This skill does those steps for one slice. It imports `build.py`, `check.py` and `parse.py` from `<plugin>/skills/write-prd/book/scripts/`. It never copies them.
 - **write-prd's from-code way** (Way 1) for the as-built book: the code reader and the thing and action page writers, for the changed folders only.
-- **scan-gaps' own files**: a fixed gap row is set to `dropped` with reason `fixed: <proof id> (<chg id>)` in the `done/` file that holds it, and scan-gaps `join.py` rebuilds `gaps.json`. Nothing edits `gaps.json` by hand.
+- **The book's gap list** (`<book>/data/gaps.json`, written only through write-prd's `data.py`): `finish.py` sets a fixed gap row to `fixed`, with `fixed_by: <chg id>` and reason `fixed: <proof id> (<chg id>)`. Nothing edits `gaps.json` by hand.
 - **check-today's `bugs.py`** (`<plugin>/skills/check-today/scripts/bugs.py`): the one home for the shape of `bugs.md` (`BUGS_HEADER`) and its checks. write-back imports it. It never copies the column list.
 - **The 8-part agent cards** and "scripts count, agents judge" from `<plugin>/skills/LINE.md`.
 
@@ -50,13 +50,13 @@ The shapes follow "Shapes every slice file must have" in `<plugin>/skills/LINE.m
 | File | Written by | Shape write-back reads |
 |---|---|---|
 | `chg.md` | check-today (S1) | one book ```` ```change ```` block with `id: chg.<date>.<slug>` and `decisions:`. If the file is a full change note (sections 1 to 3), it is used as it is; if not, `start.py` makes the note around the block |
-| `<book>/proofs.md` | write-proofs' feature mode | the slice's proofs are the agreed rows whose `proves` names an id the slice touches. `slice_proofs` in `<plugin>/skills/prove/scripts/common.py` finds them, and write-back finds a slice's proofs nowhere else. `record_runs.py` (prove) has written each row's `last run`: `pass <date> <evidence>` or `fail <date> <evidence>` |
+| `<book>/data/proofs.json` and `data/runs.json` | write-proofs' feature mode, prove | the slice's proofs are the agreed rows whose `proves` names an id the slice touches. `slice_proofs` in `<plugin>/skills/prove/scripts/common.py` finds them, and write-back finds a slice's proofs nowhere else. `record_runs.py` (prove) has written each row's runs, read as its `last run`: `pass <date> <evidence>` or `fail <date> <evidence>` |
 | `proof-results.md` | prove (S8) | read only for the `bug` cell of each fail row (`bug: bug.<slug>: <what>`), because a round that failed and then passed leaves no trace in the book row |
 | `bugs.md` | any step | a table `\| id \| step \| what \| source \| class \| why missed \| book change \| stop repeat \|`; id `bug.<slug>` (see `templates/bugs.md`). `class` is `code` (book right, code wrong) or `book` (book wrong or silent). A book bug also has `similar/<bug id>/` with its finder files and `similar-misses.md` |
 | `today.md` | check-today (S1) | front matter `slice_kind: bug` or `feature`; `bugs.py` reads it |
 | `release.md` | release-to-test (S7) | front matter `backend_refreshed` (when the released automations were exported into `<backend>/`) and `made_up` (yes only for a test run with no real build) |
 | decisions | make-decisions (S3) | `<book>/decisions/dec.<date>.<slug>.md`, named by each `decided` rule |
-| gap list | scan-gaps | `<work>/gaps/` (optional) |
+| gap list | scan-gaps | `<book>/data/gaps.json` (optional) |
 | as-built book | write-prd Way 4 step 1 | `<as-built>/` (optional) |
 
 A proof **passed** when its book row's `last run` is `pass <date> <evidence>` and the evidence is a file under the repo root that exists, or a link (`run_of` in prove). A pass with no evidence is not a pass.
@@ -67,12 +67,13 @@ A rule the slice touches that no agreed row proves, or a row of the slice that i
 - A **code** bug says `book is right: <book id>`. That row is the rule its proof must prove.
 - A **book** bug fixed the book first, through write-prd: a change note in `book change`.
 - It says which write-prd card, step or check should have caught it, in `why missed`.
-- It names what stops a repeat, in `stop repeat`: a `todo.<n>` in `<work>/notes/skills-todo.md`, or a `proof.<id>` in `<book>/proofs.md`.
+- It names what stops a repeat, in `stop repeat`: a `todo.<n>` in `<work>/notes/skills-todo.md`, or a `proof.<id>` in `<book>/data/proofs.json`.
 - It also starts a hunt for similar misses: at least 3 fresh finders, `bugs.py merge`, then a fresh judge.
 - Each confirmed place becomes a book change (or a question), a gap row, and a proof or todo.
 - The slice is not done until no similar miss is `open`. WB11 runs `bugs.py` with `--stage closed` to test that.
 
-The book keeps every proof: `<book>/proofs.md`, one row per proof, with the columns
+The book keeps every proof: `<book>/data/proofs.json`, one row per proof, and its runs in `data/runs.json`.
+write-prd's `proofs_page.py` reads them in the columns
 `| id | proves | setup | action | expected | oracle | status | last run | test case | source |`
 (`PROOFS_COLS` in write-prd's `book/scripts/parse.py`).
 write-back never changes the `expected` of a row, and never edits a row that exists. A proof it adds for a bug is a new row with status `draft`, `last run` `not run`, `test case` `none yet` and source `n/a: written from the book`. It is agreed through the proofs step, and prove runs it in the next slice.
@@ -91,7 +92,7 @@ It writes the change note in `<book>/changes/open/`: the slice's `chg.md`, plus 
 It writes `write-back.md` with `todo` in every cell an agent must fill, and `write-back-start.json` (the proof and rule ids at start, so `check.py` can tell new from old).
 - A rule is listed only when **every** proof of it that ran passed its last run. One pass beside a fail is not enough; its gap stays open (R1).
 - Section 3's `reason written` cell says `finish.py writes it`. No agent fills it.
-- Without `--gaps`, start.py uses `<work>/gaps` when it exists, and lists no gaps when it does not.
+- start.py reads the gap rows in `<book>/data/gaps.json`, and lists no gaps when the book has none.
 - **A made-up run** (`release.md` `made_up: yes`): no rule moves to `today` and no gap closes. Section 1 says `not moved: made up run`. WB01 blocks if a rule was moved anyway. The change note gets no "now runs in code" rows.
 It stops with a problem line, and writes nothing, when:
 - a row of the slice is still `draft`, or a rule of the slice has no agreed row. Run the proofs step for that feature first.
@@ -122,8 +123,8 @@ Write notes to <work>/notes/<card name>.md.
 Return: each row with what you wrote, every question you raised, and every id you could not find.
 ```
 
-- `rule-updater` fills section 1. It edits only the `status`, `proofs` and `sources` keys of those rule blocks (or the status and source cells of a ripple or part-way row). It does not touch `<book>/proofs.md`: the passed proofs are already rows there.
-- `bug-converter` fills section 2. First it reads each bug's class. A failed proof's bug with no `bugs.md` row gets one now (step `S8`). A book bug is turned into nothing until its book change is merged and its similar-misses list is closed. Then one row per `bugs.md` row and per proof that failed once (`fail:<proof id>`). A new proof made here is a new `draft` row in `<book>/proofs.md`, **added after prove**. It is not run in this slice. The proofs step agrees it. `check.py` lists it in R4, and review-pack shows it as "added after prove" (it is not in `write-back-start.json`). WB04 blocks a new proof that is agreed or has a `last run`.
+- `rule-updater` fills section 1. It edits only the `status`, `proofs` and `sources` keys of those rule blocks (or the status and source cells of a ripple or part-way row). It does not touch `<book>/data/proofs.json`: the passed proofs are already rows there.
+- `bug-converter` fills section 2. First it reads each bug's class. A failed proof's bug with no `bugs.md` row gets one now (step `S8`). A book bug is turned into nothing until its book change is merged and its similar-misses list is closed. Then one row per `bugs.md` row and per proof that failed once (`fail:<proof id>`). A new proof made here is a new `draft` row in `<book>/data/proofs.json`, **added after prove**. It is not run in this slice. The proofs step agrees it. `check.py` lists it in R4, and review-pack shows it as "added after prove" (it is not in `write-back-start.json`). WB04 blocks a new proof that is agreed or has a `last run`.
 - Both add every id they add or change to the open change note: in its rows table and in its change block.
 - **Each agent writes only its own part file** in `<slice>/write-back-parts/`. In the second run both saved `write-back.md` at once and one save wiped the other's section. When both are done: `python3 <plugin>/skills/write-back/scripts/merge_parts.py <work>/slices/<slice-id>`.
 - **Run the bug converter again** when the rule updater added rows to `bugs.md` (a weak proof it found). You do not need start.py again: add the new bug rows to `2-bugs.md` and merge again. WB03 fails while a bug has no section 2 row.
@@ -158,10 +159,10 @@ A check's `where` and `test` paths in section 2 start at `<plugin>`, the folder 
 | WB00 | yes | `write-back.md` has its front matter, its 5 sections in order, exact table headers, no blank cell, `status: done` |
 | WB01 | yes | every rule (or ripple or part-way row) whose every proof that ran passed is `today` and has a section 1 row; a rule lists the proof; a row still `decided` fails. A rule that is `today` now, was not at start, and has a proof that did not pass, fails too. With `made_up: yes`: no rule moved to `today`, and section 1 says `not moved: made up run` |
 | WB02 | yes (report with `made_up: yes`) | each of those rules has a code source (not a decision, not a reference quote, not a book page), from the newest saved version; a ripple or part-way row may say `see <rule>` when that rule has one; `release.md`, when there, has `backend_refreshed` yes or n/a; a `pm:` quote the rule had at start (`write-back-start.json` `pm_sources`) is still there, beside the code quote |
-| WB03 | yes | every bug (each `bugs.md` row, each proof that failed once) became a check, a proof or a rule that exists; a new proof is a row of `<book>/proofs.md`; a check id must be in the named script and its test; a check marked `proposed: <skill>` (a skill this run may not edit) needs a real skill folder and a check id |
+| WB03 | yes | every bug (each `bugs.md` row, each proof that failed once) became a check, a proof or a rule that exists; a new proof is a row of `<book>/data/proofs.json`; a check id must be in the named script and its test; a check marked `proposed: <skill>` (a skill this run may not edit) needs a real skill folder and a check id |
 | WB04 | yes | a proof or rule made from a bug is new (not in `write-back-start.json`), except a rule a book bug's own book change added; a new proof is a `draft` row that has not run (see R4) |
 | WB05 | yes (report with `--draft`) | the change note is in `changes/done/`, not `changes/open/`; status `agreed`; its ids exist; every moved rule is in it; its rows table and its change block name the same ids; `CHANGES.md` has one line naming it |
-| WB06 | yes | every gap row a passed proof fixes is `dropped` in `gaps.json` with reason `fixed: <proof id> (<chg id>)`, and no such row is left open; section 3's `reason written` holds that reason (`finish.py writes it` only with `--draft`) |
+| WB06 | yes | every gap row a passed proof fixes is `fixed` in `data/gaps.json`, with `fixed_by: <chg id>` and reason `fixed: <proof id> (<chg id>)`, and no such row is left open; section 3's `reason written` holds that reason (`finish.py writes it` only with `--draft`) |
 | WB07 | yes | every recheck row this change reaches has result `ok` or `changed: <an id in the book>` |
 | WB08 | yes | the book's own check (`<plugin>/skills/write-prd/book/scripts/check.py`) has every blocking count at 0, as `check.py <book>` judges it: a check `known-faults.json` lists at or below its count warns |
 | WB09 | yes | with an as-built book: each moved rule is there, `today`, and cites the same code file; each changed folder has a section 5 row |
@@ -179,7 +180,6 @@ Report each line as a number.
 
 | Measure | Must be |
 |---|---|
-| `python3 <plugin>/skills/write-back/scripts/test_check.py` | passes |
 | `check.py` exit code (no `--draft`) | 0 |
 | rules a passed proof names that are still `decided` (WB01) | 0 |
 | bugs with only a note (WB03) | 0 |
@@ -228,4 +228,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill write-back`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

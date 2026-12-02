@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 const PRD = process.env.LB_PRD_DIR ?? join(__dirname, '../../../../prd')
 const ABOUT = 'part-1-chat/chat-thread/00-about.md'
 const PAGE = 'part-1-chat/chat-thread/redline-against-a-playbook.md'
-const PROOFS = 'proofs.md'
+const PROOFS = 'generated/proofs.md'
 const DECISION = 'decisions/dec.2026-11-30.a-gone-job-input-is-named-and-nothing-runs.md'
 
 const ACTION = 'chat-thread.redline-against-a-playbook'

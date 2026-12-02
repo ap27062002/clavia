@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """dev-loop pick, short path: write each slice's chg.md from batch.json, by script.
 
-    python3 <plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json [--work <work>] [--date YYYY-MM-DD]
+    python3 <plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json [--work <work>] [--book <book>] [--date YYYY-MM-DD]
 
 write-back (S9) needs the change note. In a batch, no agent wrote it, so write-back found nothing
 to read and an agent edited the book by hand. This script writes it from what pick.py already
-put in batch.json, for every slice of the batch (each gap row names its slice in gaps.json):
+put in batch.json, for every slice of the batch (each gap row names its slice in <book>/data/gaps.json):
 
   <work>/slices/<slice-id>/chg.md     a change block that names every book id the slice's gap rows
                                       fix as `changed` (the book text is kept; the code follows it)
 
-It writes no proof file. The slice's tests are the rows of <book>/proofs.md that prove its rules.
-It never overwrites a file.
-Exit 0 when done, 2 when batch.json or gaps.json cannot be read.
+It writes no proof file. The slice's tests are the book's proof rows (<book>/data/proofs.json) that prove its
+rules. It never overwrites a file.
+Exit 0 when done, 2 when batch.json or the gap rows cannot be read.
 """
 import argparse
 import datetime
@@ -23,6 +23,8 @@ import sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(os.path.dirname(SKILLS), "scripts"))
+sys.path.insert(0, os.path.join(SKILLS, "write-prd", "book", "scripts"))
+import data  # noqa: E402  (write-prd: the one reader of <book>/data/)
 import settings  # noqa: E402
 
 
@@ -73,15 +75,18 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--batch", required=True, help="pick.py's batch.json")
     ap.add_argument("--work", help="the <work> folder (default: folders.work)")
+    ap.add_argument("--book", help="the book folder, whose data/gaps.json holds the gap rows (default: folders.book)")
     ap.add_argument("--date", default=datetime.date.today().isoformat(), help="the date in the chg id")
     a = ap.parse_args(argv)
     work = a.work or str(settings.load().folder("work"))
+    book = a.book or str(settings.load().folder("book"))
     try:
         with open(a.batch, encoding="utf-8") as fh:
             batch = json.load(fh)
-        with open(os.path.join(work, "gaps", "gaps.json"), encoding="utf-8") as fh:
-            gap_slices = {r["id"]: r.get("slice") for r in json.load(fh).get("rows", [])}
-    except (OSError, json.JSONDecodeError) as exc:
+        if not os.path.isfile(data.path(book, "gaps")):
+            raise OSError(f"no gap rows: {data.path(book, 'gaps')} does not exist")
+        gap_slices = {r["id"]: r.get("slice") for r in data.load(book, "gaps")}
+    except (OSError, json.JSONDecodeError, data.DataError) as exc:
         print(f"write_short_slice: {exc}", file=sys.stderr)
         return 2
     for sid, s in slices_of(batch, gap_slices).items():

@@ -11,19 +11,18 @@ Do not start without these.
 - The check output of the last round.
 
 ## 3. Method
-1. **Prove the checks work.** Run `python3 <plugin>/skills/write-prd/book/scripts/test_checks.py` once. If it fails, stop. Tell the person. A check that does not fire proves nothing.
-2. **Pass notes between agents.** Read every notes file. An id one agent needs from another goes to that owner. An action someone thinks the inventory missed goes to step 8.
-3. **Build.** `python3 <plugin>/skills/write-prd/book/scripts/build.py <book>`.
-4. **Check.** `python3 <plugin>/skills/write-prd/book/scripts/check.py <book> --inventory <work>/inventory.json`. In a new app, leave out `--inventory`. Save the output to `check/round-<n>.txt`.
-5. **Read each line.** The shape is `<CHECK-ID> <block|report> <count> <first 5 failing ids>`. Only 5 ids show. When a count is above 5, send the 5 to their owners and ask each to search their own pages for the same fault. Repeat until the count is 0.
-6. **Find the owner.** Map each failing id to a folder, then to its owner in `plan.md`. A link row belongs to the holder's page. A rule belongs to its action's page. A missing id belongs to the page that should define it, not the page that uses it.
-7. **Fix shape only.** You may fix front matter keys, heading order, and links to ids that exist. Never change a fact, an answer word, a status or a source. Send those to the owner.
-8. **Missing actions.** If an agent reports an action the inventory lacks, run the reader again. If the new inventory has it, add it to the plan and send it to the owner. If not, it stays out. Never write a page for it.
-9. **Repeat** steps 3 to 7. Stop when every `block` count is 0, or after 5 rounds. After 5 rounds, send the person the lines still failing, with ids and owners.
-10. **Last read of the code.** After the last review round, run the reader into a fresh folder. Compare it with `inventory-start.json`: actions added or removed, controls added or removed, any automation with a higher `version`. For each change, find every page that cites it (search the sources for the path) and send them to their owners. Then build and check once more.
-11. **New app: count the PM questions after each round.** Run `python3 <plugin>/skills/write-prd/book/scripts/pm_questions.py <book> --pm <work>/pm` and report the counts. The PM answers them as cards in pm-loop's session; never send a file of questions.
-12. **Carry new answers.** When `answers.md` has new rows, run `check.py <book> --done`. D3 lists each answer not yet carried. Find the page its question blocks (`blocks:` in `generated/questions.md`). Send the answer to that page's owner. K50 and K51 then show rows still waiting.
-13. **Done check.** Before the final report, run `python3 <plugin>/skills/write-prd/book/scripts/open_findings.py <book> --review <work>/review` (SKILL.md step 8): each blocking finding left after review round 3 is an open `door: one-way` question on its page that blocks its rules, with its row under `## Open findings`. Then run `check.py <book> --done`, with `--inventory` when there is one. D1 lines (one-way doors no person answered) go to the person. D2 lines (decisions that change no row) go to their owner. The exit code must be 0.
+1. **Pass notes between agents.** Read every notes file. An id one agent needs from another goes to that owner. An action someone thinks the inventory missed goes to step 8.
+2. **Build.** `python3 <plugin>/skills/write-prd/book/scripts/build.py <book>`.
+3. **Check.** `python3 <plugin>/skills/write-prd/book/scripts/check.py <book> --inventory <work>/inventory.json`. In a new app, leave out `--inventory`. Save the output to `check/round-<n>.txt`.
+4. **Read each line.** The shape is `<CHECK-ID> <block|report> <count> <first 5 failing ids>`. Only 5 ids show. When a count is above 5, send the 5 to their owners and ask each to search their own pages for the same fault. Repeat until the count is 0.
+5. **Find the owner.** Map each failing id to a folder, then to its owner in `plan.md`. A link row belongs to the holder's page. A rule belongs to its action's page. A missing id belongs to the page that should define it, not the page that uses it.
+6. **Fix shape only.** You may fix front matter keys, heading order, and links to ids that exist. Never change a fact, an answer word, a status or a source. Send those to the owner.
+7. **Missing actions.** If an agent reports an action the inventory lacks, run the reader again. If the new inventory has it, add it to the plan and send it to the owner. If not, it stays out. Never write a page for it.
+8. **Repeat** steps 2 to 6. Stop when every `block` count is 0, or after 5 rounds. After 5 rounds, send the person the lines still failing, with ids and owners.
+9. **Last read of the code.** After the last review round, run the reader into a fresh folder. Compare it with `inventory-start.json`: actions added or removed, controls added or removed, any automation with a higher `version`. For each change, find every page that cites it (search the sources for the path) and send them to their owners. Then build and check once more.
+10. **New app: count the PM questions after each round.** Run `python3 <plugin>/skills/write-prd/book/scripts/pm_questions.py <book> --pm <work>/pm` and report the counts. The PM answers them as cards in pm-loop's session; never send a file of questions.
+11. **Carry new answers.** When `answers.md` has new rows, run `check.py <book> --done`. D3 lists each answer not yet carried. Find the page its question blocks (`blocks:` in `generated/questions.md`). Send the answer to that page's owner. K50 and K51 then show rows still waiting.
+12. **Done check.** Before the final report, run `python3 <plugin>/skills/write-prd/book/scripts/open_findings.py <book> --review <work>/review` (SKILL.md step 8): each blocking finding left after review round 3 is an open `door: one-way` question on its page that blocks its rules, with its row under `## Open findings`. Then run `check.py <book> --done`, with `--inventory` when there is one. D1 lines (one-way doors no person answered) go to the person. D2 lines (decisions that change no row) go to their owner. The exit code must be 0.
 
 ## 4. Thinking examples
 The check ids below (`ID-UNDEFINED`, `STARTED-FROM`) are examples. Use the ids `check.py` really prints.

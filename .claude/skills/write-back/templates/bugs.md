@@ -27,7 +27,7 @@ slice: slice.<thing>-<slug>
      book change (B6): book bug only. The change note (chg.<date>.<slug>) that fixed the book first,
                        through write-prd. It must exist in <book>/changes/. Code bug: n/a.
      stop repeat (B7, B8): a book bug, or a code bug a person reported. What stops the miss coming back: a todo.<n> in
-                       <work>/notes/skills-todo.md, or a proof.<id> in <book>/proofs.md. Other code bugs: n/a.
+                       <work>/notes/skills-todo.md, or a proof.<id> in <book>/data/proofs.json. Other code bugs: n/a.
 
      A book bug, and a code bug a person reported, start a hunt for similar bugs (M1 to M6):
        at least 3 fresh finders, each from its own angle, write similar/<bug id>/finder-<x>.md;

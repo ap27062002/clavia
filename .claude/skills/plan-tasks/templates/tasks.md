@@ -24,7 +24,7 @@ status: draft
        side: the side of the task's layer, from the note. Never two.
        entity: <kind>: <name>. A build or data move task uses an entity from section 2. A test uses test: <scenario>.
        rows, proofs, needs: ids split by ", ", or "none". Every task names at least one proof: a row of
-       <book>/proofs.md whose proves cell names one of the task's rows. needs: task ids only.
+       <book>/data/proofs.json whose proves cell names one of the task's rows. needs: task ids only.
        layer and agent: from the note, by the entity's kind.
        test: split the proof's oracle cell on commas. Only screen: ua:test-author-agent.
          A stored, api or run part, or a setup needing the engine, a timer or a worker: ua:automation-agent (a test run).
@@ -54,7 +54,7 @@ status: draft
 | rows to cover | <start.py> | cases.md, chg.md, decisions |
 | rows that need no build | <weigh.py> | section 4 |
 | rows to build | <weigh.py> | rows to cover minus section 4 |
-| proofs | <start.py> | <book>/proofs.md |
+| proofs | <start.py> | <book>/data/proofs.json |
 | build items | <weigh.py> | section 2 |
 | layers | <weigh.py> | section 2 |
 | data moves | <weigh.py> | section 2 |

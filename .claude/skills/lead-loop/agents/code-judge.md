@@ -41,8 +41,8 @@ Never drop a finding because the fix is big, touches many files, or needs a pers
   starts `cannot undo:`). A kept `kind: not-in-book` also needs `missed_by`. The script refuses
   a finding with a missing or bad key, lists it in `report.json` with the reason, and writes the
   rest.
-- The script skips a bullet whose `code_does` and `source` are already in the target file
-  ("already written"). Running the judge again for the same night is safe.
+- The script skips a finding whose kind, part, `code_does` and `source` are already a row of
+  `<book>/data/findings.json` ("already written"). Running the judge again for the same night is safe.
 
 Then run:
 `python3 <plugin>/skills/lead-loop/scripts/code_findings.py --work <work> --judged <that file> --report <work>/nightly/<date>/report.json`.

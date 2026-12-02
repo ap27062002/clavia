@@ -249,8 +249,12 @@ def call_nebula(automation, inputs, run_type, answer_node=None):
     the output of the step named `answer_node`. run_type `workflow_test` is the latest saved draft;
     `workflow` the deployed version. A deployed API callable answers in `response`; any other run
     needs its step read back."""
-    run = nebula_call("trigger_workflow_run", {"runType": run_type, "workflowId": automation, "triggerInput": inputs,
-                                               "fullValues": ["response", "nodeExecutions"]})
+    # trigger_workflow_run takes no `fullValues` since UnifyApps Headless 3.76.3 (it refuses the key), and already
+    # answers every step and the whole `response`.
+    # Never retried: a start that timed out on our side may still have run, and a second start of a create
+    # then answers "duplicate" (a false fail, and a leaked record).
+    run = nebula_call("trigger_workflow_run", {"runType": run_type, "workflowId": automation, "triggerInput": inputs},
+                      tries=1)
     if "response" in run and not answer_node:
         return run["response"]
     if "runId" not in run:
@@ -685,6 +689,9 @@ def main(argv=None, call=None, read=read_record):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--mode", choices=["draft", "deployed"])
     ap.add_argument("--check-sign-in", action="store_true", help="only check the sign-in files; run nothing")
+    ap.add_argument("--deployed-via-nebula", action="store_true",
+                    help="with --mode deployed: run the deployed versions through UnifyApps Headless instead of the "
+                         "app endpoint, for when no test sign-in cookie is at hand")
     ap.add_argument("--automation", action="append", default=[], help="an automation id; repeat for more; default all")
     ap.add_argument("--rule", help="only rows for this book rule id")
     ap.add_argument("--ticket", help="only rows for this ticket, e.g. TB-289")
@@ -738,6 +745,10 @@ def main(argv=None, call=None, read=read_record):
             return 2
     if call is None and a.mode == "draft":
         call = lambda aid, inputs, ds, node=None: call_draft(aid, inputs, node)
+    elif call is None and a.deployed_via_nebula:
+        # No app sign-in cookie: run each automation's DEPLOYED version through UnifyApps Headless (runType
+        # `workflow`, or the saved draft when it is the deployed version), the same path a setup takes.
+        call = lambda aid, inputs, ds, node=None: call_setup_deployed(aid, inputs, node)
     elif call is None:
         sources = app_data_sources()
         # The app's endpoint answers only `response`, so a step's own output is read through UnifyApps Headless.

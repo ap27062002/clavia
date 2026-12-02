@@ -8,7 +8,7 @@ As a fresh agent that wrote no slice file, read `review.md` the way the person w
 ## 2. Reads
 Do not start without these.
 - `review.md`, after `check.py` exits 0. Read it top to bottom first, with nothing else open.
-- Then, to check what you found: the slice files the page links to and the book pages of the rows in `chg.md`. Also the slice's rows in `<book>/proofs.md`, which section 5 links.
+- Then, to check what you found: the slice files the page links to and the book pages of the rows in `chg.md`. Also the slice's rows in `<book>/data/proofs.json`, which section 5 links.
 - `LINE.md`, to know which step owns which file.
 - `bugs.md` and each `similar/<bug id>/similar-misses.md`, when the page lists bugs in section 1.
 
@@ -50,7 +50,7 @@ You must not be an agent that wrote any file in this slice folder.
 - **Read:** a slice that adds a reminder to tasks with a due date. Section 5 shows 5 rows, all pass.
 - **Asked:** question 3. `cases.md` has part-way rows for tasks due soon and for tasks already overdue.
 - **Checked:** every row seeds a task due next week. None seeds an overdue task. Reminder version 3 sends one reminder for every overdue task, so the first night after release sends them all, and the slice says nothing about that.
-- **Wrote:** `| n1.03 | missing-fact | no proof seeds an overdue task; reminder v3 sends it a reminder on the first night | cases.md part-way row for the overdue state; the book's proofs.md | the proofs step (write-proofs) |`.
+- **Wrote:** `| n1.03 | missing-fact | no proof seeds an overdue task; reminder v3 sends it a reminder on the first night | cases.md part-way row for the overdue state; the book's data/proofs.json | the proofs step (write-proofs) |`.
 
 ### Taskboard (example only): history that loses its name (P9)
 - **Read:** a label delete slice. Section 6, old things re-proved: 3 ripple proofs, none on activity rows.

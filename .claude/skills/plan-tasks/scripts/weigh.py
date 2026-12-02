@@ -62,7 +62,7 @@ def main(argv=None):
     how = "features.md" if c["depth how"] == "chosen" else "proposed in features.md; the person has not chosen"
     t = set_row(t, "depth", c["depth"], how)
     t = set_row(t, "rows to cover", c["rows to cover"], "cases.md, chg.md and the decisions, counted by script")
-    t = set_row(t, "proofs", c["proofs"], "<book>/proofs.md")
+    t = set_row(t, "proofs", c["proofs"], "<book>/data/proofs.json")
     t = set_row(t, "rows that need no build", c["rows that need no build"], "section 4")
     t = set_row(t, "rows to build", c["rows to build"], "rows to cover minus section 4")
     t = set_row(t, "build items", c["build items"], "section 2")

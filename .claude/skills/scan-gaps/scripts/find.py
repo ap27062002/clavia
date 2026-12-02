@@ -2,14 +2,15 @@
 """Step 1: list candidate gaps.
 
     python3 scripts/find.py <target-book> --inventory <inventory.json>
-                            [--as-built <book>-as-built] [--seed <findings folder>] [--out <dir>]
+                            [--as-built <book>-as-built] [--seed] [--out <dir>]
                             [--only <id prefix>]...
 
 Joins the target book's ids with the code reader's inventory and the as-built book.
 Writes, in <out> (default <target-book>-work/gaps/):
   candidates.json    every candidate gap, status "candidate"
   todo/<part>.json   the candidates of one book part, for its confirm agent
-  gaps.json, gaps.md made by join.py from the candidates and any done/<part>.json
+  gaps.md            made by join.py from the candidates and any done/<part>.json, with the joined rows:
+                     <target-book>/data/gaps.json for the full list's folder, else <out>/gaps.json
 
 A candidate is only a lead. A confirm agent reads the code and confirms or drops it.
 With no code (a new app), every action is not built: find.py confirms its own rows in
@@ -26,7 +27,7 @@ from collections import Counter
 from common import (ID_FIND, NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SAVE_RULE_QUESTIONS, SAVE_RULE_SUFFIX, SEVERITIES, SRC,
                     UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule, is_removed, is_slice_id, is_write,
                     kind_id, live_id, load_json, md, own_feature, parse, quote_found, removed_lines, renamed_ids, row,
-                    rule_says, save_json, scope_folder, sections, settings, shape, thing_of, work_dir)
+                    rule_says, save_json, scope_folder, sections, settings, shape, thing_of, work_dir, data, list_book)
 import hazards
 import join
 import seed
@@ -2074,8 +2075,8 @@ def in_scope(r, prefixes, held=()):
 
 def scope_clash(out, prefixes, own):
     """Why this scoped run may not write into `out`, or None. A gaps folder holds one run: the full list, or
-    one scope. A scoped run in the full list's folder would shrink gaps.json to its scope, and later steps read
-    gaps.json. A second scope in a folder whose confirmers already wrote done/ files would write over them,
+    one scope. A scoped run in the full list's folder would shrink data/gaps.json to its scope, and later steps
+    read it. A second scope in a folder whose confirmers already wrote done/ files would write over them,
     since a done file is named after its part only. `own` is the folder this scope gets by default."""
     path = os.path.join(out, "candidates.json")
     if not prefixes or not os.path.isfile(path):
@@ -2094,7 +2095,8 @@ def main():
     ap.add_argument("book")
     ap.add_argument("--inventory", required=True)
     ap.add_argument("--as-built")
-    ap.add_argument("--seed", help="a findings file; each finding becomes a candidate row")
+    ap.add_argument("--seed", action="store_true",
+                    help="each open finding in <book>/data/findings.json becomes a candidate row")
     ap.add_argument("--out")
     ap.add_argument("--only", action="append", default=[],
                     help="keep only rows whose book id, id or slice starts with this (repeat for more); "
@@ -2110,6 +2112,9 @@ def main():
     clash = scope_clash(out, args.only, own)
     if clash:
         sys.exit(clash)
+    if out == main_gaps and not list_book(out):
+        sys.exit(f"refused: {out} is the full list's folder, but its book cannot be read back from it, so the rows "
+                 f"would not reach {data.path(book, 'gaps')}. Check folders.book and folders.work in product-book.json")
     inv = read_inventory(args.inventory)
     no_code = reads_no_code(inv)
     inv_dir = os.path.dirname(os.path.abspath(args.inventory))
@@ -2121,8 +2126,10 @@ def main():
     renamed = renamed_ids(finder.T)
     # a finding that names a renamed id is about the row its live id names, so it is not seeded twice (#266)
     known_ids |= {o for o, live in renamed.items() if live in known_ids}
-    seeded = seed.rows(args.seed, known_ids) if args.seed else []
-    unread = seed.unread(args.seed) if args.seed else []
+    try:
+        seeded = seed.rows(book, known_ids) if args.seed else []
+    except data.DataError as e:
+        sys.exit(f"refused: the findings cannot be seeded: {e}")
     rows += seeded
     dropped_seeded = 0
     empty_scopes = []
@@ -2136,7 +2143,7 @@ def main():
         rows = keep
     head = {"made_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "book": book, "as_built": as_built, "inventory": os.path.abspath(args.inventory) if inv else None,
-            "seed": os.path.abspath(args.seed) if args.seed else None, "only": sorted(set(args.only))}
+            "seed": data.path(book, "findings") if args.seed else None, "only": sorted(set(args.only))}
     # The same lines are printed as warnings below. A script reads this list, never the warning text.
     old = old_versions(inv, alias_map)
     # renamed: {old id: live id}, so join.py moves a done row written on an old id onto its live row (#266)
@@ -2166,7 +2173,8 @@ def main():
     if no_code:
         print(f"no code yet: every action is not built. {len(done)} rows confirmed in done/{NO_CODE_FILE}, "
               "no confirm agent needed")
-    print(f"wrote {out}/candidates.json, gaps.json, gaps.md")
+    joined = list_book(out)
+    print(f"wrote {out}/candidates.json, gaps.md and " + (data.path(joined, "gaps") if joined else "gaps.json"))
     if args.only and args.seed:
         # a scoped run drops every seeded finding that names no prefix; say how many (the second run dropped
         # 692 with no word)
@@ -2174,7 +2182,7 @@ def main():
     for p in empty_scopes:
         print(f"--only {p}: no row. No join finds a difference there: the code does what the book says, or the id "
               f"names nothing in the book")
-    for w in old + unread:
+    for w in old:
         print("warning:", w)
     for p in problems:
         print("problem:", p)

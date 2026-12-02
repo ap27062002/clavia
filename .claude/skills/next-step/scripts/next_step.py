@@ -107,8 +107,9 @@ STEPS = [
      "why": "actions with more main rules than one ticket may reach (check R39): split, each trigger gets its own slice"},
     {"step": "proofs", "count": lambda h: len((h.get("proofs") or {}).get("features_to_write") or []),
      "person": False, "needs_book": True, "for": None,
-     "skill": "write-proofs", "stage": "feature mode, once per feature in proofs.features_to_write",
-     "why": "features whose main questions are all answered and that have rules or targets with no proof row"},
+     "skill": "write-proofs", "stage": "once per feature in proofs.features_to_write: its proof writer writes the rows, "
+                                       "a fresh reviewer tries to break them, feature_proofs.py agrees them",
+     "why": "features whose main questions are all answered and that have rules with no proof row"},
     {"step": "gaps", "count": gaps_count, "person": False, "needs_book": True, "for": None,
      "skill": "lead-loop", "stage": "--mode now",
      "why": "gaps not scanned since the book changed, or tickets out of step with the book"},

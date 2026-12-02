@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Work-folder numbers for doctor-prd: gaps, findings, PM answers, proofs, open skill-todo
-lines, summary files that are older than the folder they describe, and the three numbers each
+"""Work-folder numbers for doctor-prd: gaps, findings, PM answers, proofs, open lessons
+(skill-todo lines), summary files that are older than the folder they describe, and the three numbers each
 version of product-book is measured by (`progress`)."""
 import glob
 import json
@@ -13,7 +13,6 @@ _spec = importlib.util.spec_from_file_location("doctor_prd_common", os.path.join
 common = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(common)
 
-FINDING_RE = re.compile(r"^- \*\*([a-z-]+)\*\*", re.M)
 QUESTION_BLOCK_RE = re.compile(r"^```question\n(.*?)^```", re.M | re.S)
 ANSWERED_RE = re.compile(r"^status:\s*answered\s*$", re.M)
 BY_PERSON_RE = re.compile(r"^answer:.*\(person: ", re.M)
@@ -27,15 +26,18 @@ def _add(d, k):
     d[k] = d.get(k, 0) + 1
 
 
-def gap_numbers(work):
-    path = os.path.join(work, "gaps", "gaps.json")
-    if not os.path.isfile(path):
+def gaps_made_at(root, book_rel):
+    """The day <book>/data/gaps.json was last committed: the last gap scan. A row edit moves it too."""
+    return common.last_commit(root, os.path.join(book_rel, "data", "gaps.json"))[1]
+
+
+def gap_numbers(root, book_rel):
+    rows = common.rows(os.path.join(root, book_rel), "gaps")
+    if rows is None:
         nc = common.NOT_CHECKED
         return {"made_at": None, "confirmed": nc, "candidate": nc, "dropped": nc, "serious": nc,
                 "by_severity": {}, "by_kind": {}, "by_part": {}}
-    data = common.read_json(path)
-    rows = data.get("rows", [])
-    out = {"made_at": data.get("made_at"), "confirmed": 0, "candidate": 0, "dropped": 0,
+    out = {"made_at": gaps_made_at(root, book_rel), "confirmed": 0, "candidate": 0, "dropped": 0,
            "serious": 0, "by_severity": {}, "by_kind": {}, "by_part": {}}
     for r in rows:
         s = r.get("status")
@@ -51,42 +53,57 @@ def gap_numbers(work):
     return out
 
 
-def finding_numbers(work):
+def finding_numbers(book):
+    """Findings of <book>/data/findings.json, by part and kind."""
     by_part, total = {}, 0
-    for path in sorted(glob.glob(os.path.join(work, "findings", "*.md"))):
-        kinds = {}
-        for k in FINDING_RE.findall(common.read_text(path)):
-            _add(kinds, k)
-            total += 1
-        if kinds:
-            by_part[os.path.basename(path)[:-3]] = kinds
-    return {"total": total, "by_part": by_part}
+    for r in common.rows(book, "findings") or []:
+        _add(by_part.setdefault(r.get("part", "?"), {}), r.get("kind", "?"))
+        total += 1
+    return {"total": total, "by_part": dict(sorted(by_part.items()))}
 
 
-def pm_answers_7_days(work, today):
-    rows = common.md_table(common.read_text(os.path.join(work, "pm", "answers.md")), "question")
-    days = [common.days_since(r.get("date"), today) for r in rows]
+def answer_rows(book):
+    """The rows of <book>/data/answers.json, or [] with no such file."""
+    try:
+        return common.data().load(book, "answers")
+    except common.data().DataError:
+        return []
+
+
+def pm_answers_7_days(book, today):
+    days = [common.days_since(r.get("date"), today) for r in answer_rows(book)]
     return sum(1 for d in days if d is not None and 0 <= d <= 7)
 
 
+def _rows(book, kind):
+    try:
+        return common.data().load(book, kind)
+    except common.data().DataError:
+        return []
+
+
 def proof_rows(book):
-    return common.md_table(common.read_text(os.path.join(book, "proofs.md")), "id")
+    """The rows of <book>/data/proofs.json, or [] with none."""
+    return _rows(book, "proofs")
 
 
 def proof_numbers(book, rows=None):
-    """Pass, fail and not-run proofs in <book>/proofs.md, or in `rows` when given."""
+    """Pass, fail and not-run proof rows of the book, or of `rows` when given, by render.result_of."""
     rows = proof_rows(book) if rows is None else rows
     out = {"total": len(rows), "pass": 0, "fail": 0, "not_run": 0}
+    if not rows:
+        return out
+    render = common.render()
+    B = render.parse.parse(book)
+    runs = _rows(book, "runs")
     for r in rows:
-        last = r.get("last run", "").lower()
-        key = "pass" if last.startswith("pass") else "fail" if last.startswith("fail") else "not_run"
-        out[key] += 1
+        out[render.result_of(B, r, runs).replace(" ", "_")] += 1
     return out
 
 
-def skill_todo_open(work):
-    rows = common.md_table(common.read_text(os.path.join(work, "notes", "skills-todo.md")), "id")
-    return sum(1 for r in rows if r.get("status") == "open")
+def skill_todo_open(book):
+    """Lessons not closed yet: open, or filed as an issue and not fixed."""
+    return sum(1 for r in common.rows(book, "lessons") or [] if r.get("status") in ("open", "filed"))
 
 
 def stale_files(root, work_rel):
@@ -114,13 +131,12 @@ def person_steps(work):
         return sum(1 for line in fh if line.strip() and json.loads(line).get("person") is True)
 
 
-def questions_asked(work):
+def questions_asked(work, book):
     """Questions a person answered on a session card, one per question id: the questions of the rows of
-    <work>/pm/answers.md (book and slice questions alike), and slice questions an older version saved in
+    <book>/data/answers.json (book and slice questions alike), and slice questions an older version saved in
     questions.md, answered with `(person: <name>, <date>)`. A question answered again, or held by two
     slices, counts once."""
-    rows = common.md_table(common.read_text(os.path.join(work, "pm", "answers.md")), "question")
-    ids = {r["question"].strip("` ") for r in rows if r.get("question")}
+    ids = {r["question"] for r in answer_rows(book) if r.get("question")}
     for path in glob.glob(os.path.join(work, "slices", "*", "questions.md")):
         for b in QUESTION_BLOCK_RE.findall(common.read_text(path)):
             m = ID_RE.search(b)
@@ -142,17 +158,18 @@ def first_time_proofs(work):
     return passed, run
 
 
-def progress_numbers(work):
+def progress_numbers(work, book):
     passed, run = first_time_proofs(work)
-    return {"person_steps": person_steps(work), "questions_asked": questions_asked(work),
+    return {"person_steps": person_steps(work), "questions_asked": questions_asked(work, book),
             "proofs_first_time": passed, "proofs_run": run}
 
 
 def count_work(root, folders, today):
     work = os.path.join(root, folders["work"])
-    return {"gaps": gap_numbers(work), "findings": finding_numbers(work),
-            "pm_answers_7_days": pm_answers_7_days(work, today),
-            "proofs": proof_numbers(os.path.join(root, folders["book"])),
-            "skill_todo_open": skill_todo_open(work),
-            "progress": progress_numbers(work),
+    book = os.path.join(root, folders["book"])
+    return {"gaps": gap_numbers(root, folders["book"]), "findings": finding_numbers(book),
+            "pm_answers_7_days": pm_answers_7_days(book, today),
+            "proofs": proof_numbers(book),
+            "skill_todo_open": skill_todo_open(book),
+            "progress": progress_numbers(work, os.path.join(root, folders["book"])),
             "stale_files": stale_files(root, folders["work"])}

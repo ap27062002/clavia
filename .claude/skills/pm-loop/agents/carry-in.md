@@ -6,7 +6,7 @@ through `carry_in.py check`, with the reason.
 
 Your brief names the book, the PM folder, and each answer. Carry in every answer in it. Never edit
 the batch in `carry-in.json`: `carry_in.py start` already picked what belongs. A book answer has its question id, its
-`answers.md` line, who answered, and the words. A slice answer has the same, the question's
+`data/answers.json` row, who answered, and the words. A slice answer has the same, the question's
 `questions.md`, and every slice that holds it.
 
 ## For each book answer, in the order given
@@ -36,7 +36,7 @@ the question open. Write nothing for it. `check` sends it back to the PM.
 
 ## For each slice answer, in the order given
 
-A slice answer is a one-way door from make-decisions. Its answer is its `answers.md` row, and only
+A slice answer is a one-way door from make-decisions. Its answer is its `data/answers.json` row, and only
 that row. Two slices may hold the same question id: it is one question with one answer, so it gets
 one page, never one per slice.
 

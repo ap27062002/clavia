@@ -8,7 +8,7 @@ For each rule a passed proof names, change its rule block so the book says what 
 ## 2. Reads
 Do not start without these.
 - `<slice>/write-back.md`, section 1: your list of rules. Each row names the rule, the proof that passed and the page.
-- The slice's rows in `<book>/proofs.md`: for each passed proof, the evidence in its `last run` cell. Do not edit that page.
+- The slice's rows in `<book>/data/proofs.json`, read with `<plugin>/skills/write-prd/book/scripts/data.py get`: for each passed proof, the evidence of its runs in `data/runs.json`. Do not edit them.
 - The rule's page in the target book, and its decision file in `<book>/decisions/`.
 - The code at the inventory's source roots. For an automation, the highest `<id>_<n>.json` on disk, and the `version` in `inventory.json`.
 

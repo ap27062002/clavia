@@ -3,7 +3,7 @@
 
     python3 <plugin>/skills/plan-tasks/scripts/start.py <book-dir> <slice-dir> --planner <agent name>
 
-Reads <slice-dir>/cases.md, chg.md and limits.md, and the book (its proofs.md is where the slice's proofs are).
+Reads <slice-dir>/cases.md, chg.md and limits.md, and the book (its data/proofs.json is where the slice's proofs are).
 Writes <slice-dir>/tasks.md from templates/tasks.md, with the counts filled in, the rows to cover
 listed in a note above the tasks table, the layers, kinds and agents in a note above the build items
 (common.kinds_note), and one row per read limit in section 5.
@@ -33,7 +33,7 @@ def main(argv=None):
     R = rows_to_cover(B, a.book, a.slice_dir)
     stops, waiting = proof_stops(B, R["slice_proofs"], "its feature")
     if not stops and not R["proofs"]:
-        stops = ["no agreed row of <book>/proofs.md proves a row this slice touches, and every task names one "
+        stops = ["no agreed row of <book>/data/proofs.json proves a row this slice touches, and every task names one "
                  "(P05)"] + waiting
     if stops:
         sys.exit("The slice's proofs are not ready, so every plan would fail P20 or P05. Run /next-step's proofs "
@@ -60,7 +60,7 @@ def main(argv=None):
     rows_src = ", ".join(f"{k} {len(v)}" for k, v in src_of.items()) or "none"
     t = t.replace("| rows to cover | <start.py> | cases.md, chg.md, decisions |",
                   f"| rows to cover | {len(R['rows'])} | start.py: {rows_src} |")
-    t = t.replace("| proofs | <start.py> | <book>/proofs.md |", f"| proofs | {len(R['proofs'])} | start.py: <book>/proofs.md |")
+    t = t.replace("| proofs | <start.py> | <book>/data/proofs.json |", f"| proofs | {len(R['proofs'])} | start.py: <book>/data/proofs.json |")
     note = ["<!-- ROWS TO COVER (start.py). Each one goes in a task's rows, or in section 4.",
             *[f"     {rid}  ({where})" for rid, where in R["rows"].items()],
             "     PROOFS. Each one goes in exactly one test task.",

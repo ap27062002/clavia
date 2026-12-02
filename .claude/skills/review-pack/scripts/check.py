@@ -8,8 +8,9 @@ Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing i
 Exit code 1 when any blocking check counts more than 0.
 The book defaults to <book> when the slice sits in <book>-work/slices/<slice-id>/.
 Decisions default to <book>/decisions/.
-The slice's proofs are its agreed rows in <book>/proofs.md. An evidence path in a row's `last run` is from the
-repo root (--root, default the current folder).
+The slice's proofs are its agreed rows in <book>/data/proofs.json, with their runs in data/runs.json. An evidence
+path in a row's `last run` is from the repo root (--root, default the current folder). The todo ids went-wrong.md
+names are rows of <book>/data/lessons.json.
 """
 import argparse
 import os
@@ -18,10 +19,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from build_review import BUGS_TITLE, render  # noqa: E402
-from common import (FIRST_SECTION, RELEASE_HEADINGS, RELEASE_KEYS, RELEASE_STATUSES, REVIEW,  # noqa: E402
+from common import (FIRST_SECTION, NO_EVIDENCE, RELEASE_HEADINGS, RELEASE_KEYS, RELEASE_STATUSES, REVIEW,  # noqa: E402
                     SLICE_FILES, SUMMARY, SUMMARY_MAX_SENTENCES, SUMMARY_MAX_WORDS, TITLE_MAX_WORDS,
                     WAITS_ON_PROOFS, answering_decision, bugs, ids_in, is_person, load_slice, md, numbered_steps,
-                    open_one_way, prove, read, sections, skills_todo)
+                    open_one_way, prove, read, sections, skills_todo, WENT)
 
 
 def run(slice_dir, book=None, decisions=None, root="."):
@@ -57,8 +58,10 @@ def run(slice_dir, book=None, decisions=None, root="."):
         cell = (p["row"].get("last run") or "").strip()
         if p["result"] == prove.NOT_RUN and cell != prove.NOT_RUN:
             bad.append(f"{p['id']}: last run '{cell}' is not '{prove.NOT_RUN}' or '<pass or fail> <date> <evidence>'")
+        elif p["result"] != prove.NOT_RUN and p["evidence"] == NO_EVIDENCE:
+            bad.append(f"{p['id']}: last run '{cell}' has no evidence; its run in <book>/data/runs.json names none")
     if not S["proofs"] and not S["waiting"] and S["book"]:
-        bad.append("the slice has no agreed row in the book's proofs page, and nothing waits on one")
+        bad.append("the slice has no agreed row in the book's data/proofs.json, and nothing waits on one")
     add("P03", True, "every agreed row of the slice has a last run: 'not run' (the page says not ready), or pass or "
         "fail with a date and evidence (a row write-back added after prove is listed, not counted; a rule that waits "
         "on a question or on the proofs step is listed, not failed)", bad)
@@ -221,12 +224,15 @@ def run(slice_dir, book=None, decisions=None, root="."):
     add("P13", True, "bugs.md gives each bug a class (code or book) and a why-missed line; each book bug fixed "
         "the book first; every similar miss is closed (bugs.py check --stage closed)", bad)
 
-    # P14 every line skill S1 to S9 left a row in went-wrong.md (check-today's W5)
-    bad = []
-    for cid, blocking, _name, items in skills_todo.ran(S["dir"], work=S["work"]):
-        if blocking:
-            bad += [f"{cid} {i}" for i in items]
-    add("P14", True, "every skill S1 to S9 wrote a row in went-wrong.md: a todo id in skills-todo, or none", bad)
+    # P14 every line skill S1 to S9 left a row in went-wrong.md (check-today's W5), and each todo it names is a
+    # row of <book>/data/lessons.json
+    have = {r["skill"] for r in S["went"]}
+    todos = {r["id"] for r in S["lessons"]}
+    bad = [f"{s}: no row in {WENT}" for s in skills_todo.SLICE_SKILLS if s not in have]
+    bad += [f"{r['skill']}: todo {r['todo']} is not a row of <book>/data/lessons.json" for r in S["went"]
+            if r["todo"] != "none" and r["todo"] not in todos]
+    add("P14", True, "every skill S1 to S9 wrote a row in went-wrong.md: a todo id in <book>/data/lessons.json, "
+        "or none", bad)
 
     # reports
     add("R01", False, "proofs that failed", [p["id"] for p in S["proofs"] if p["result"] == "fail"])
@@ -260,7 +266,7 @@ def main():
     ap.add_argument("slice_dir")
     ap.add_argument("--book")
     ap.add_argument("--decisions")
-    ap.add_argument("--root", default=".", help="the repo root; evidence paths in the book's proofs page are from it")
+    ap.add_argument("--root", default=".", help="the repo root; evidence paths in the book's proof runs are from it")
     ap.add_argument("--full", action="store_true")
     a = ap.parse_args()
     if not a.book:

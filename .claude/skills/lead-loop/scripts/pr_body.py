@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """N7 of the nightly run: the PR title and body, from the night's report.json.
 
-    python3 pr_body.py --report <work>/nightly/<date>/report.json
+    python3 pr_body.py --book <book> --report <work>/nightly/<date>/report.json
 
 Line 1: the title, "Nightly review: <feature>, <date>". pick_feature.py reads that shape back to
 know when each feature was last reviewed, so a squash merge keeps the record.
@@ -21,8 +21,8 @@ The CLI also reads N3's book review next to the report: the line
 review.md. A missing review, a missing line, or fewer rows than the floor (at least 20%, and at
 least 30, or every row when there are fewer) is a failed step, so the PR is a draft. The two numbers
 go into the counts as `today_rows_read` and `today_rows_total`.
-It also counts the rows the night added to <work>/notes/skills-todo.md (N6), from git: the rows on
-this branch and not on the default branch, as `skills_todo_added`.
+It also counts the lessons the night added to <book>/data/lessons.json (N6, the rows skills_todo.py
+writes), from git: the rows on this branch and not on the default branch, as `skills_todo_added`.
 """
 import argparse
 import importlib.util
@@ -70,23 +70,26 @@ def review_failure(night_dir, counts=None):
                                   f"(at least 20%, and at least 30). Missed by {floor - read}"}
 
 
-def skills_todo_added(report_path):
-    """Rows the night added to <work>/notes/skills-todo.md: table rows on this branch, less the ones it
-    removed, against the default branch. None when git cannot say."""
-    work = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(report_path))))
-    todo = os.path.join(work, "notes", "skills-todo.md")
+ROW_LINE = re.compile(r'^([+-])\{"(?!kind": )')   # data.py writes one row per line; its first line names the kind
+
+
+def skills_todo_added(book):
+    """Lessons the night added to <book>/data/lessons.json: row lines on this branch, less the ones it
+    removed, against the default branch. A changed row is one line out and one in, so it adds none.
+    None when git cannot say."""
+    lessons = os.path.join("data", "lessons.json")
 
     def git(*a):
-        return subprocess.run(["git", *a], cwd=work, capture_output=True, text=True, errors="replace")
+        return subprocess.run(["git", *a], cwd=book, capture_output=True, text=True, errors="replace")
 
-    if not os.path.isdir(work) or git("rev-parse", "--git-dir").returncode != 0:
+    if not os.path.isdir(book) or git("rev-parse", "--git-dir").returncode != 0:
         return None
     head = git("symbolic-ref", "--short", "refs/remotes/origin/HEAD").stdout.strip() or "origin/main"
-    diff = git("diff", "-U0", f"{head}...HEAD", "--", todo)
+    diff = git("diff", "-U0", f"{head}...HEAD", "--", lessons)
     if diff.returncode != 0:
         return None
-    lines = diff.stdout.splitlines()
-    return max(0, sum(l.startswith("+|") for l in lines) - sum(l.startswith("-|") for l in lines))
+    signs = [m.group(1) for m in map(ROW_LINE.match, diff.stdout.splitlines()) if m]
+    return max(0, signs.count("+") - signs.count("-"))
 
 
 def findings_lines(found):
@@ -171,6 +174,7 @@ def body(report, after_merge=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--book", required=True, help="the book whose data/lessons.json holds the lessons the night wrote")
     ap.add_argument("--report", required=True)
     a = ap.parse_args()
     try:
@@ -185,7 +189,7 @@ if __name__ == "__main__":
     missed = review_failure(os.path.dirname(os.path.abspath(a.report)), counts)
     if missed:
         rep["failures"] = (rep.get("failures") or []) + [missed]
-    added = skills_todo_added(a.report)
+    added = skills_todo_added(a.book)
     if added is not None and "counts" in rep:
         counts["skills_todo_added"] = added
     t, b, d = body(rep, after_merge_commands())

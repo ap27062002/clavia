@@ -16,6 +16,7 @@ SKILL = os.path.dirname(HERE)
 BOOK_SCRIPTS = os.path.normpath(os.path.join(SKILL, "..", "write-prd", "book", "scripts"))
 sys.path.insert(0, BOOK_SCRIPTS)
 
+import data  # noqa: E402  (write-prd: the book's data files)
 import md  # noqa: E402  (write-prd)
 from parse import ids_in, parse, sections  # noqa: E402,F401  (write-prd)
 
@@ -37,7 +38,7 @@ def _load(name, skill):
     return module
 
 
-# the slice's proofs are rows of the book's proofs page (LINE.md: the one test store); prove reads them
+# the slice's proofs are rows of the book's data/proofs.json (LINE.md: the one test store); prove reads them
 prove = _load("prove_common", "prove")
 write_proofs = _load("write_proofs_common", "write-proofs")
 
@@ -55,6 +56,7 @@ RELEASE_KEYS = ["released_to", "released_at", "undo_tested", "status"]
 RELEASE_STATUSES = ["draft", "ready"]
 OPEN_FINDINGS = "Open findings"            # decisions-review.md "## Open findings" (make-decisions' open_finding.py)
 OPEN_FINDINGS_HEADER = ["finding", "what", "why left open"]
+NO_EVIDENCE = "-"                          # the evidence of a last run cell whose run names none (proofs_page)
 WAITS_ON_PROOFS = "the proofs step"        # what a rule with no agreed row, or a draft row, waits on
 NOT_STAMPED = ("review.md", "review-notes.md", "summary.md")  # made by this step; the version table lists the steps before it
 WRITE_BACK_START = prove.WRITE_BACK_START
@@ -156,7 +158,7 @@ def load_slice(slice_dir, decisions_dir=None, book_dir=None):
                      if re.sub(r"^\d+\.\s*", "", h.strip()).lower() == OPEN_FINDINGS.lower())
         S["open_findings"] = [r for r in tables_with(of, OPEN_FINDINGS_HEADER) if r["finding"].strip()]
 
-    # the slice's proofs: its agreed rows in the book's proofs page, and what each says it ran
+    # the slice's proofs: its agreed rows in the book's data/proofs.json, and what each says it ran (runs.json)
     S["B"] = parse(book_dir) if book_dir else None
     S["found"] = (prove.slice_proofs(S["B"], book_dir, slice_dir) if S["B"]
                   else {"proofs": {}, "draft": [], "no_proof": {}, "ids": set(), "counts_from": "",
@@ -202,6 +204,8 @@ def load_slice(slice_dir, decisions_dir=None, book_dir=None):
     S["bugs"] = (bugs.table(S["texts"][BUGS], bugs.BUGS_HEADER) or []) if S["has_bugs"] else []
     S["bug_counts"] = bugs.counts(slice_dir)
     S["went"] = (skills_todo.table(S["texts"][WENT], skills_todo.WENT_HEADER) or []) if S["texts"][WENT] else []
+    # the todo ids went-wrong.md may name: the rows of <book>/data/lessons.json
+    S["lessons"] = data.load(book_dir, "lessons") if book_dir else []
     S["similar_texts"] = sorted(
         read(os.path.join(dp, f)) for dp, _, fs in os.walk(os.path.join(slice_dir, bugs.SIMILAR_DIR))
         for f in fs if f.endswith(".md"))

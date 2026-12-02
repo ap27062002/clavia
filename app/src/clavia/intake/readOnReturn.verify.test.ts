@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 
 const PRD = process.env.LB_PRD_DIR ?? join(__dirname, '../../../../prd')
 const ABOUT = 'part-4-requests/legal-request/00-about.md'
-const PROOFS = 'proofs.md'
+const PROOFS = 'generated/proofs.md'
 
 const RULE = 'legal-request.r.the-page-reads-again-when-it-comes-back-into-view'
 const EXAMPLE = 'legal-request.x.a-note-posted-in-another-tab-shows'

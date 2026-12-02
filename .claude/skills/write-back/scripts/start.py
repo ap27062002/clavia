@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Step 1 of write-back: open the change note and list the work.
 
-    python3 scripts/start.py <book> <slice-dir> [--gaps <gaps-dir>] [--as-built <as-built-book>] [--root <repo root>]
+    python3 scripts/start.py <book> <slice-dir> [--as-built <as-built-book>] [--root <repo root>]
 
-Reads the slice's chg.md and bugs.md, the slice's rows in <book>/proofs.md (prove's slice_proofs) with their
-`last run`, the fail rows of proof-results.md, and the book. Evidence paths in `last run` start at --root
+Reads the slice's chg.md and bugs.md, the slice's proof rows in <book>/data/proofs.json and runs.json (prove's
+slice_proofs) with their `last run`, the fail rows of proof-results.md, the gap rows in <book>/data/gaps.json,
+and the book. Evidence paths in `last run` start at --root
 (default: the current folder).
 It stops, and writes nothing, while a row of the slice is still draft, a rule of the slice has no agreed row, or
 an agreed row has no run with evidence (run prove/scripts/record_runs.py first).
@@ -20,9 +21,9 @@ import os
 import re
 import sys
 
-from common import (CHG_FILE, FINISH_WRITES, START_FILE, TODO, WB_FILE, book_rows, cell, change_block, feature_of_block,
+from common import (CHG_FILE, FINISH_WRITES, GAPS, START_FILE, TODO, WB_FILE, book_rows, cell, change_block, feature_of_block,
                     feature_of_row, find_change, fully_proven, gap_rows, made_up_run, md, parse, passed,
-                    proof_results, proof_rows, read, row_info, save_json, slice_bugs, slice_proofs, work_dir, write)
+                    proof_results, proof_rows, read, row_info, save_json, slice_bugs, slice_proofs, write)
 
 sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
                              "check-today", "scripts"))
@@ -56,7 +57,7 @@ def full_note(chg_text, chg_id, B):
 def slice_stops(B, book, S, results):
     """Why write-back cannot start: the lines of the slice that the proofs step or prove has not finished.
     A rule whose status is unknown gets no row until its question is answered; that is a wait, not a stop."""
-    rows, out = book_rows(os.path.join(book, "proofs.md")), []
+    rows, out = book_rows(book), []
     for pid in S["draft"]:
         out.append(f"{pid} is still draft. Run the proofs step for {feature_of_row(B, rows[pid]) or 'its feature'} first")
     for rule in S["no_proof"]:
@@ -128,7 +129,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("book")
     ap.add_argument("slice_dir")
-    ap.add_argument("--gaps", help="scan-gaps folder (default <book>-work/gaps if it exists)")
     ap.add_argument("--as-built", help="as-built book (default <book>-as-built if it exists)")
     ap.add_argument("--root", default=".", help="the repo root; evidence paths in `last run` start here")
     a = ap.parse_args(argv)
@@ -142,8 +142,7 @@ def main(argv=None):
     if not chg_id.startswith("chg."):
         print(f"{chg_path}: the change block id must be chg.<date>.<slug>, got '{chg_id}'", file=sys.stderr)
         return 2
-    gaps = a.gaps or os.path.join(work_dir(book), "gaps")
-    gaps = gaps if os.path.isfile(os.path.join(gaps, "gaps.json")) else None
+    gaps = GAPS if gap_rows(book) else None
     as_built = a.as_built or book.rstrip(os.sep) + "-as-built"
     as_built = as_built if os.path.isdir(as_built) else None
 
@@ -163,7 +162,7 @@ def main(argv=None):
     flips = rules_to_flip(proofs, results)
     bugs = slice_bugs(sdir, results)
     fixed_ids = {rid: pid for rid, pid in flips}
-    gap_list = [] if made_up else [(g, fixed_ids[g.get("book_id")]) for g in gap_rows(gaps)
+    gap_list = [] if made_up else [(g, fixed_ids[g.get("book_id")]) for g in gap_rows(book)
                                    if g.get("status") in ("confirmed", "candidate") and g.get("book_id") in fixed_ids]
     folders = sorted({os.path.dirname(row_info(B, r)[1]) for r, _ in flips if row_info(B, r)[1]})
 

@@ -9,7 +9,7 @@ As a fresh agent that wrote nothing in this slice, try to break the release plan
 Do not start without these.
 - `<slice-dir>/release.md` and `release-brief.md`. Read them first, alone.
 - `<slice-dir>/release/*.json`: every UnifyApps Headless report the runs name. Open each one.
-- `<slice-dir>/build/*.json`, `tasks.md`, `nebula-brief.md`, `questions.md`, and the slice's proof rows in `<book>/proofs.md`.
+- `<slice-dir>/build/*.json`, `tasks.md`, `nebula-brief.md`, `questions.md`, and the slice's proof rows in `<book>/data/proofs.json`.
 - The book page of each thing a move or a released item writes: its fields, history rule, keep rule, and the "Points at me" block of the things it links to.
 - The output of `python3 <plugin>/skills/release-to-test/scripts/check.py <slice-dir>`.
 - Round 2 and later: the last `release-review.md`.

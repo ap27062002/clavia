@@ -33,7 +33,7 @@ results in each slice's `proof-results.md`).
 
 ## It only reads
 It writes only `<run>/` and one skills-todo line through `skills_todo.py`. It never edits the
-book, `gaps.json` or the tracker, and never commits. Add `<work>/doctor/` to the app's `.gitignore` if the team does not want runs in git.
+book, its `data/` files or the tracker, and never commits. Add `<work>/doctor/` to the app's `.gitignore` if the team does not want runs in git.
 
 ## Steps
 Run from the app repo root. `<date>` is today, `YYYY-MM-DD`. `<run>` is `<work>/doctor/<date>`.
@@ -71,7 +71,7 @@ All three scripts in steps 5, 7 and 8 take `--repo <folder>` when you do not run
 | D1 | block | Every number on the page equals `health.json`. |
 | D2 | block | The page equals a fresh build. |
 | D3 | block | Every job has a number and an owner; the number is in `health.json` with the same value; 10 jobs at most. |
-| D4 | block | A failed tracker read shows "not checked" on every sync number. With no `gaps.json` on `origin/main`, the two main checks show "not checked". |
+| D4 | block | A failed tracker read shows "not checked" on every sync number. With no `<book>/data/gaps.json` on `origin/main`, the two main checks show "not checked". |
 | D5 | report | No app, tool or ticket name in the skill's own files. |
 | D6 | report | `health.json` carries a skill version. |
 

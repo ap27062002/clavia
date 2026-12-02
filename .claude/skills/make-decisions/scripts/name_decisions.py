@@ -49,7 +49,7 @@ def main():
     if not os.path.exists(os.path.join(a.slice_dir, "cases.md")):
         sys.exit(f"no cases.md in {a.slice_dir}. decide-cases (S2) writes it.")
     B = parse(a.book)
-    decs = slice_decisions(a.slice_dir, a.decisions or os.path.join(a.book, "decisions"), B["aliases"].get("pm"))
+    decs = slice_decisions(a.slice_dir, a.decisions or os.path.join(a.book, "decisions"), B)
     t = read(chg_p)
     m = re.search(r"(```change\n.*?)^decisions:[^\n]*$", t, re.S | re.M)
     if not m:

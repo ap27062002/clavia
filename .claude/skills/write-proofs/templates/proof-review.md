@@ -7,7 +7,7 @@ round: <n>
 status: done
 ---
 <!-- TEMPLATE for <work>/proofs/<feature>-review.md (round 2 and later: <feature>-review-round-<n>.md).
-     The fresh proof reviewer writes it. It never edits <book>/proofs.md. feature_proofs.py agree reads it:
+     The fresh proof reviewer writes it. It never edits <book>/data/proofs.json. feature_proofs.py agree reads it:
      status done, slice: the feature id, a reviewed_by, a section 2 row per proof, and no blocking finding.
      Section 1: the counts. Section 2: one row per proof, all of them.
      wrong build: one bad build you tried to imagine that would still pass this proof. "none found" only after you tried.
@@ -20,8 +20,8 @@ status: done
      Section 3: one row per finding. kind: weak-expected, wrong-build-passes, missing-state, missing-person,
        seeded-wrong, not-runnable, wrong-answer, missing-proof.
      Open findings: round 3 only, written by the main session, never the reviewer. One row per blocking finding
-       still open after the last round, handed to the person: what names the F- id add_finding.py gave it in
-       <work>/findings/. agree passes those findings and names them. Leave the section out when there are none.
+       still open after the last round, handed to the person: what names the F- id of its row in
+       <book>/data/findings.json. agree passes those findings and names them. Leave the section out when there are none.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Proof review: feat.<page>, round <n>

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Checks gaps.json.
+"""Checks a gap list: the full list's folder (its rows in <book>/data/gaps.json), or another folder's gaps.json.
 
     python3 scripts/check.py <gaps-dir or gaps.json> [--draft] [--full]
     python3 scripts/check.py <gaps-dir>/done/<part>.json      checks one agent's rows alone
 
 Given one done/<part>.json, it takes the book, as-built book and inventory from candidates.json
 beside done/, and checks only that file's rows. A confirm agent runs it before join.py.
-G12 is stricter here than on gaps.json: a row being written must name its feature. G15 runs only here: a row
-being written quotes the text of its rule; on gaps.json, R4 lists the same rows and blocks nothing.
+G12 is stricter here than on the list: a row being written must name its feature. G15 runs only here: a row
+being written quotes the text of its rule; on the list, R4 lists the same rows and blocks nothing.
 
-Given gaps.json, G14 also runs join.py on a copy of candidates.json and done/ in a temp folder,
-and blocks when gaps.json or gaps.md is not what join.py writes. A row closed by hand fails it:
+Given a list, G14 also runs join.py on a copy of candidates.json and done/ in a temp folder,
+and blocks when the list or gaps.md is not what join.py writes. A row closed by hand fails it:
 close a row in its done/<part>.json and run join.py.
 
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing ids>
@@ -28,8 +28,9 @@ import tempfile
 
 import join
 
-from common import (LEVELS, SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, parse,
-                    questions_skipped, quote_found, row_problems, rows_with_no_feature, target_not_in_rule)
+from common import (LEVELS, SRC, STATUSES, aliases, data, folder_head, inventory_ids, is_slice_id, list_book,
+                    list_rows, live_features, load_json, parse, questions_skipped, quote_found, row_problems,
+                    rows_with_no_feature, target_not_in_rule)
 
 BLANK = ("", "-", "n/a", "unknown")
 
@@ -43,9 +44,17 @@ def old_id_hint(T, i):
 
 
 def load(path):
-    """(head, rows, one_part). A gaps.json holds both. A done/<part>.json holds rows only (a list, or
+    """(head, rows, one_part). The full list's folder: its head from candidates.json, its rows from
+    <book>/data/gaps.json. A folder's own gaps.json holds both. A done/<part>.json holds rows only (a list, or
     {"rows": [...]}); its head comes from candidates.json (or gaps.json) in the gaps folder above done/.
     A done row with no feature key takes its candidate's, the same as in join.py."""
+    if os.path.isdir(path):
+        if list_book(path):
+            try:
+                return folder_head(path), list_rows(path), False
+            except data.DataError as e:
+                sys.exit(f"refused: {e}")
+        path = os.path.join(path, "gaps.json")
     got = load_json(path)
     if isinstance(got, dict) and "book" in got:
         return got, got.get("rows", []), False
@@ -63,9 +72,9 @@ def load(path):
 
 
 def candidate_says(gaps_path):
-    """{row id: target_says} of the candidates find.py wrote from the book in this run: candidates.json beside
-    gaps.json, or in the gaps folder above done/."""
-    here = os.path.dirname(os.path.abspath(gaps_path))
+    """{row id: target_says} of the candidates find.py wrote from the book in this run: candidates.json in the
+    gaps folder, beside gaps.json, or in the gaps folder above done/."""
+    here = os.path.abspath(gaps_path) if os.path.isdir(gaps_path) else os.path.dirname(os.path.abspath(gaps_path))
     for d in (here, os.path.dirname(here)):
         p = os.path.join(d, "candidates.json")
         if os.path.exists(p):
@@ -82,12 +91,16 @@ def target_problems(T, rows, cand_says):
 
 
 def join_differs(gaps_path):
-    """G14: how gaps.json and gaps.md differ from what join.py builds from candidates.json and done/.
-    Only for a gaps.json with candidates.json beside it; a done/<part>.json alone has nothing to join."""
-    gaps_dir = os.path.dirname(os.path.abspath(gaps_path))
+    """G14: how the list and gaps.md differ from what join.py builds from candidates.json and done/.
+    Only for a gaps folder or a gaps.json with candidates.json beside it; a done/<part>.json alone has nothing
+    to join. The full list's rows are read from <book>/data/gaps.json; its head is candidates.json itself."""
+    is_dir = os.path.isdir(gaps_path)
+    gaps_dir = os.path.abspath(gaps_path) if is_dir else os.path.dirname(os.path.abspath(gaps_path))
     cand = os.path.join(gaps_dir, "candidates.json")
-    if os.path.basename(gaps_path) != "gaps.json" or not os.path.exists(cand):
+    if not (is_dir or os.path.basename(gaps_path) == "gaps.json") or not os.path.exists(cand):
         return []
+    book = list_book(gaps_dir)
+    name = "data/gaps.json" if book else "gaps.json"
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copy(cand, tmp)
         if os.path.isdir(os.path.join(gaps_dir, "done")):
@@ -96,9 +109,12 @@ def join_differs(gaps_path):
         want = load_json(os.path.join(tmp, "gaps.json"))
         with open(os.path.join(tmp, "gaps.md")) as fh:
             want_md = fh.read()
-    have = load_json(gaps_path)
+    try:
+        have = {"rows": list_rows(gaps_dir)} if book else load_json(os.path.join(gaps_dir, "gaps.json"))
+    except (OSError, ValueError, data.DataError) as e:
+        return [f"{name}: cannot be read ({e})"]
     out = []
-    head_keys = sorted(k for k in set(have) | set(want) if k != "rows" and have.get(k) != want.get(k))
+    head_keys = [] if book else sorted(k for k in set(have) | set(want) if k != "rows" and have.get(k) != want.get(k))
     if head_keys:
         out.append(f"gaps.json: {', '.join(head_keys)} differ from join.py's output")
     have_rows = {r.get("id"): r for r in have.get("rows", [])}
@@ -106,12 +122,12 @@ def join_differs(gaps_path):
     for rid in sorted(set(have_rows) | set(want_rows), key=str):
         h, w = have_rows.get(rid), want_rows.get(rid)
         if w is None:
-            out.append(f"{rid}: in gaps.json, but join.py does not make it")
+            out.append(f"{rid}: in {name}, but join.py does not make it")
         elif h is None:
-            out.append(f"{rid}: join.py makes it, but gaps.json does not have it")
+            out.append(f"{rid}: join.py makes it, but {name} does not have it")
         elif h != w:
             keys = sorted(k for k in set(h) | set(w) if h.get(k) != w.get(k))
-            said = [f"status '{h.get('status')}' in gaps.json, '{w.get('status')}' from join.py"] if "status" in keys else []
+            said = [f"status '{h.get('status')}' in {name}, '{w.get('status')}' from join.py"] if "status" in keys else []
             out.append(f"{rid}: {', '.join(said + [k for k in keys if k != 'status'])} differ from join.py's output")
     md = os.path.join(gaps_dir, "gaps.md")
     if not os.path.exists(md):
@@ -124,16 +140,16 @@ def join_differs(gaps_path):
 
 
 def run(gaps_path, draft=False):
-    data, rows, one_part = load(gaps_path)
-    T = parse(data["book"])
-    A = parse(data["as_built"]) if data.get("as_built") else None
-    inv = load_json(data["inventory"]) if data.get("inventory") else {}
+    head, rows, one_part = load(gaps_path)
+    T = parse(head["book"])
+    A = parse(head["as_built"]) if head.get("as_built") else None
+    inv = load_json(head["inventory"]) if head.get("inventory") else {}
     known = set(T["defs"]) | set(T["actions"]) | set(T["things"]) | inventory_ids(inv)
     if A:
         known |= set(A["defs"]) | set(A["actions"]) | set(A["things"])
     slices = {k for k in T["defs"] if k.startswith("slice.")}
-    inv_dir = os.path.dirname(data["inventory"]) if data.get("inventory") else "."
-    alias_map = aliases(inv, [data["book"], data.get("as_built")], inv_dir)
+    inv_dir = os.path.dirname(head["inventory"]) if head.get("inventory") else "."
+    alias_map = aliases(inv, [head["book"], head.get("as_built")], inv_dir)
     conf = [r for r in rows if r.get("status") == "confirmed"]
     # A row being written must quote the live book (G15). On the whole list an old row may predate the check,
     # so R4 lists it and blocks nothing: a copy may not add blocking items to an app's list.
@@ -214,7 +230,7 @@ def run(gaps_path, draft=False):
                       "blank lets the row's kind decide)",
          [f"{r.get('id')}: level '{r.get('level')}'" for r in rows
           if (r.get("level") or "").strip() not in ("",) + LEVELS]),
-        ("G14", True, "gaps.json and gaps.md are what join.py builds from candidates.json and done/: nobody edits "
+        ("G14", True, "the list (data/gaps.json, or a folder's own gaps.json) and gaps.md are what join.py builds from candidates.json and done/: nobody edits "
                       "them by hand; to close or change a row, change it in its done/<part>.json and run join.py",
          join_differs(gaps_path)),
         ("G15", one_part, "every confirmed row on one done file whose book_id is a live rule quotes that rule: its "
@@ -242,9 +258,11 @@ def main():
     ap.add_argument("--draft", action="store_true")
     ap.add_argument("--full", action="store_true")
     args = ap.parse_args()
-    path = os.path.join(args.gaps, "gaps.json") if os.path.isdir(args.gaps) else args.gaps
+    target = args.gaps
+    if os.path.basename(target) == "gaps.json" and list_book(os.path.dirname(os.path.abspath(target))):
+        target = os.path.dirname(os.path.abspath(target))   # the full list's rows are in <book>/data/gaps.json now
     failed = False
-    for cid, blocking, name, items in run(path, args.draft):
+    for cid, blocking, name, items in run(target, args.draft):
         print(f"{cid} {'block' if blocking else 'report'} {len(items)} {items[:5]}  # {name}")
         if args.full:
             for i in items:

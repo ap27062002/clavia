@@ -30,7 +30,7 @@ No code yet (no inventory, no code roots)? There is nothing to compare. Do not s
 - **write-prd's ids and sources.** Book ids, `alias:path "quote"` sources and slice ids are the book's own.
 - **write-prd's change note.** `chg.md` has exactly the shape of `write-prd/book/templates/change-note.md`, so write-back (S9) can move it into `<book>/changes/open/` unchanged. As LINE.md asks, it has front matter `slice:` and one `change` block whose `decisions:` starts as `[]`; make-decisions (S3) fills it.
 - **decide-cases' page block.** An action the change adds gets a ```page block in `chg.md`, the shape decide-cases' `list_rows.py` reads.
-- **scan-gaps' gap rows.** Input rows are read from `<work>/gaps/gaps.json` by `slice` and `status: confirmed`.
+- **scan-gaps' gap rows.** Input rows are read from `<book>/data/gaps.json` by `slice` and `status: confirmed`.
 - **The inventory** from write-prd's code reader: its `sources` are the code roots, its `actions`, `automations` and `json_id_paths` are leads.
 
 New here: the **claim** (one thing the code does, with a quote and a book id) and the **hidden-link row**. A gap row judges code against the target book. A claim states what the code does, and compares it with the book.
@@ -45,7 +45,7 @@ New here: the **claim** (one thing the code does, with a quote and a book id) an
 | `scripts/bugs.py` | the bug and feature gate (B, F and M checks), `merge` for similar misses, and the `closed` stage write-back and review-pack run |
 | `scripts/skills_todo.py` | `add` and `none` (the last step of every line skill), `check` (W1 to W4), `ran` (W5, used by review-pack) |
 | `scripts/test_check.py` | runs the scripts on a tiny fixture and plants 24 faults that must be caught, and 4 changes that must pass |
-| `scripts/test_bugs.py` | plants 24 faults in the bug, similar-miss and skill-todo checks |
+| `scripts/test_bugs.py` | plants 36 faults in the bug, similar-miss and lesson checks |
 | `scripts/line_check.py` | checks LINE.md itself: one maker per slice file (L1, L2), no step reads a later step's file (L3) |
 | `scripts/test_line.py` | runs `line_check.py` on the real LINE.md and plants 3 faults |
 | `scripts/fixtures/` | a 2-thing sample book (projects and tasks), its code, an inventory, a good slice folder |
@@ -59,13 +59,13 @@ New here: the **claim** (one thing the code does, with a quote and a book id) an
 
 | Input | Where | Needed |
 |---|---|---|
-| the ask | a request in words, or gap rows in `<work>/gaps/gaps.json`, or both | yes |
+| the ask | a request in words, or gap rows in `<book>/data/gaps.json`, or both | yes |
 | book | `<book>/` (the target book; for an app with no target book yet, the as-built book) | yes |
 | as-built book | `<as-built>/` | no; without it, claims are compared with `<book>` |
 | inventory | `<work>/inventory.json`, from a code reader run today | yes |
 | slice id | `slice.<thing>-<slug>`, from the book's `slices.md` or the gap rows | yes |
 | feature: the book change | the change note write-prd's way for a feature wrote, in `<book>/changes/` | yes, for a feature |
-| skills-todo | `<work>/notes/skills-todo.md`, section `## From line runs` | no; when present, no line may be open and not filed |
+| lessons | `<book>/data/lessons.json` (each skill's `skills_todo.py add` writes a row) | no; when present, it must be readable |
 
 **Which book `agree` compares with.** With `--as-built`, a claim's `agree` compares the code with the **as-built** book: it says whether the book of today is right about the code. What the target book wants is not a disagreement; it goes in `chg.md` as a change. Without `--as-built`, `agree` compares with `<book>`.
 
@@ -87,13 +87,18 @@ All in `<work>/slices/<slice-id>/`:
 
 Every file has front matter `slice: <slice-id>` (LINE.md, "Shapes every slice file must have"); `touched.json` has a `slice` key.
 
-## Step 0. Open skill-todo lines, then bug or feature
+## Step 0. Start checks, then bug or feature
+
+A stop found in the middle of a run costs everything done before it. So these run first, before any agent:
 
 ```
-python3 <plugin>/skills/check-today/scripts/skills_todo.py check --work <work>
+python3 <plugin>/skills/check-today/scripts/start_checks.py <slice-dir> --book <book> \
+    --automation <id>=<deployed version>,<newest saved version> ...
 ```
 
-It must exit 0. Every line from an earlier run is fixed (with a planted fault in that skill's test), marked `not fixing: <why>`, or filed as an issue by improve-loop (`-> #<n>` after its smallest fix). If not, fix the skills or file the lines first. The slice waits.
+Read the two versions of each automation the fix edits from the tenant first (a read, never a save). It stops the slice when a saved version is newer than the deployed one (someone's work not deployed: a person decides), when the repo's export is behind the tenant, when another open PR changes the same automation, when the test sign-in cookie is missing, or when an open one-way question names a rule the slice changes. It also says whether the slice is light. A `not checked` line could not run (gh not signed in, versions not read from the tenant): it is never an ok, so run it again or check that thing by hand. Reproducing the bug on the tenant is fine at this step; saving or deploying is not, until S2 is done.
+
+Lessons in `<book>/data/lessons.json` (`skills_todo.py check`, W1 to W4) no longer hold a slice: improve-loop files and fixes them every night (2 December 2026). Only W0, a lessons file that cannot be read, blocks.
 
 Then say what the slice is, in `today.md` front matter `slice_kind`:
 - **feature**: refuse to start unless write-prd's way for a feature has put its rows in the book (pages, rules, links, ripple, questions answered or decided). Write that change note's id as `book_change`. `chg.md` must add no row (F2): a row the feature needs and the book lacks goes back to write-prd.
@@ -106,7 +111,7 @@ The reader picks the seeds (see its card). Then:
 ```
 python3 <plugin>/skills/check-today/scripts/find_touched.py <book> --inventory <work>/inventory.json \
     --out <work>/slices/<slice-id> --slice <slice-id> \
-    [--seed <id>,<id>] [--gaps <work>/gaps/gaps.json]
+    [--seed <id>,<id>] [--gaps]
 ```
 
 A thing or action seed opens the whole thing: its links, states, part-way states, history and keep rows, every link pointing at it and the actions that change those links. A field, state or link seed adds only itself. A rule seed (or another row of an action page) adds itself, names its action and thing, and lists every book id its rule block names (uses, states, examples, questions, proofs) and every row that names it. Its code is the files its sources cite, its action's code, and the files that name its thing's table, as for an action seed. A change to one rule's text once had to list the whole action's links, states and history (#268). A slice already past this step keeps its `touched.json` and its table, and nothing runs again. If `find_touched.py` runs again for it, a table row it no longer lists either leaves the table or says `added by reader: <why>` (T6).
@@ -122,7 +127,7 @@ Start one reader with `agents/today-reader.md`. Brief:
 Read <skill-folder>/agents/today-reader.md and follow it exactly.
 Book: <book>. As-built book: <as-built or "same">. Inventory: <work>/inventory.json.
 Slice: <slice-id>. Folder: <work>/slices/<slice-id>.
-The ask: <request text> and/or gap rows of this slice in <work>/gaps/gaps.json.
+The ask: <request text> and/or gap rows of this slice in <book>/data/gaps.json.
 Your name: <reader name>. Return: the claim counts by agree value, every disagreement, the "already true?" answer, every one-way-door open point.
 ```
 
@@ -131,8 +136,17 @@ The reader runs `check.py` (no `--final`) until every blocking count is 0.
 A claim that the platform cannot do something is proven by one real call and its answer, never by a type or a doc alone (T14).
 
 ```
-python3 <plugin>/skills/check-today/scripts/check.py <slice-dir> --book <book> --inventory <work>/inventory.json [--as-built <dir>] [--gaps <gaps.json>]
+python3 <plugin>/skills/check-today/scripts/check.py <slice-dir> --book <book> --inventory <work>/inventory.json [--as-built <dir>]
 ```
+
+Once the reader has written `chg.md`, list what the change reaches, for S2's sibling question:
+
+```
+python3 <plugin>/skills/ticket/scripts/reach.py <book> --slice <slice-dir> --inventory <work>/inventory.json \
+    --automation <id of each automation the fix edits> [--pattern "<the wrong code shape, a few words>"]
+```
+
+It writes `<slice-dir>/reach.json`: every caller of the edited automation, and with `--pattern` every file with the same code shape. S2 answers each one (its check C15): does it still agree with the change on the same stored value? Give `--pattern` the wrong value as the code holds it (a status word, a field write), not a word that is also part of field names: a pattern that matched field names once gave 11 callers to drop by hand. Then run the start checks again: with `chg.md` written, they check the questions and the risk.
 
 ## Step 2b. Book bugs and reported bugs: say why we missed it, then hunt similar bugs
 
@@ -148,7 +162,7 @@ The reader classes every bug in `bugs.md` (card, method step 0):
   5. Start **at least 3 fresh finders** with `agents/similar-finder.md`, at the same time, each from its own angle: by thing, by link kind, by step kind, by code (or by screen, by history row). One angle is always `by code`: that finder walks the code roots, not the book (M6). Each writes `similar/<bug id>/finder-<x>.md`.
   6. Merge: `python3 <plugin>/skills/check-today/scripts/bugs.py merge <slice-dir> --bug <bug id>`. It writes `similar-misses.md` with every place once, and keeps judged cells if you merge again.
   7. Start **one fresh judge** with `agents/similar-judge.md`. It confirms or rejects every place, with evidence.
-  8. Each confirmed place becomes a gap row in `<work>/gaps/gaps.json` and a proof or skill-todo line. Where the book is wrong or silent there, it also becomes a book change (or a question); a book bug's places always do. Fill `becomes` and `status`. This may run beside S2 to S8; the slice is not done until every row is `fixed`, `question` or `rejected` (M4, checked by write-back and review-pack).
+  8. Each confirmed place becomes a gap row in `<book>/data/gaps.json` and a proof or skill-todo line. Where the book is wrong or silent there, it also becomes a book change (or a question); a book bug's places always do. Fill `becomes` and `status`. This may run beside S2 to S8; the slice is not done until every row is `fixed`, `question` or `rejected` (M4, checked by write-back and review-pack).
 
 `python3 <plugin>/skills/check-today/scripts/bugs.py check <slice-dir> --book <book>` must exit 0 before decide-cases runs. decide-cases checks it again (its C13).
 
@@ -159,6 +173,7 @@ python3 <plugin>/skills/check-today/scripts/check.py <slice-dir> --sample
 ```
 
 It prints every claim whose `agree` is not `yes`, plus 1 in 5 of the rest (at least 1), picked by a hash of the slice and claim ids. Nobody chooses.
+Only when the slice needs it (`check.py`'s `checker_reasons`, 2 December 2026): a claim that disagrees with the book, or a slice with risk. A light slice whose claims all agree skips this step, and `--final` passes with no `today-check.md`. In 110 legal-brain slices the checker reopened 475 agreeing claims and found 0 wrong.
 Start one checker with `agents/today-checker.md`. It must be a new agent that wrote nothing in this slice.
 Each `found: no` or `holds: no` goes back to the reader. The reader fixes `today.md`; the same checker re-checks those rows. At most 3 rounds. After that the row goes to the person in the review pack, with both views.
 Then run `check.py ... --final`. It must exit 0.
@@ -196,13 +211,13 @@ If section 7 says `Answer: yes`, stop the slice. Tell the person in one line, wi
 | C8 | yes | every added or changed rule is written `#### <id> · <title>` with its sentence on the next line; every added or changed table row is written in full under the book's own table header; every `### <page>, <section>` line names a real section of that page (for example `6. Links it stores`, not `5. Links`), and each row sits under the line of its own page (LINE.md; hand-to-nebula reads them) |
 | C9 | yes | a row that says its rule holds on every screen (not one action on one thing) is a `conv.<area>.r.<slug>` rule on a conventions page, `conventions/<area>.md`; the book had no such home before, so such a rule was recorded as a decision and no row carried it |
 | K1 to K3 | yes, with `--final` | the checker is not the reader; every sampled claim re-opened; no claim of today's sample left with found or holds `no` |
-| W1 to W4 | yes | no skill-todo line from a run is open and unfiled; a `fixed:` line names a fault in that skill's test; `not fixing:` has a why; every line has the fixed shape |
+| W0 to W4 | W0 only | `<book>/data/lessons.json` is read; no lesson from a run is open (filed ones are not); a fixed lesson's `fault` is in that skill's test; a `not fixing` lesson has a why of 3 or more words; every lesson names its skill, step, what, smallest fix and slice |
 | B1 | yes | `today.md` says `slice_kind: bug` or `feature` |
 | B2, B3 | yes | a bug slice has `bugs.md` in the 8-column shape; every bug has class `code` or `book` |
 | B4 | yes | a code bug says `book is right: <book id>`, and the id is in the book |
 | B5 | yes | a book bug says `write-prd <card, Way n step m, or check id>: <why>` |
 | B6 | yes | a book bug names its change note, and it exists in `<book>/changes/` |
-| B7 | yes | a book bug names a `todo.<n>` in skills-todo, or a `proof.<id>` in the book, that stops a repeat |
+| B7 | yes | a book bug names a `todo.<n>` in `<book>/data/lessons.json`, or a `proof.<id>` in the book, that stops a repeat |
 | F1, F2 | yes | a feature names its book change, and `chg.md` adds no row |
 | M1 | yes | every book bug has 3+ finders, 3+ angles, one kind-of-miss line |
 | M2 | yes | `similar-misses.md` holds every finder place once, and nothing else |
@@ -219,7 +234,6 @@ Report each line as a number.
 
 | Measure | Must be |
 |---|---|
-| `python3 <plugin>/skills/check-today/scripts/test_check.py` | passes |
 | `check.py --final` exit code | 0 |
 | rows of `touched.json` not in the touched table (T6) | 0 |
 | code files of `touched.json` not in the code table (T7) | 0 |
@@ -227,7 +241,7 @@ Report each line as a number.
 | hidden-link kinds not searched (T8) | 0 |
 | claims re-opened by the checker (K2) | every disagreeing claim, and at least 1 in 5 of the rest |
 | re-opened claims left with found or holds `no` (K3) | 0 |
-| skill-todo lines open and unfiled from earlier runs (W1) | 0 |
+| lessons file read (W0) | yes |
 | bugs with no class (B3) | 0 |
 | book bugs with no book change, why-missed line or stop-repeat (B5, B6, B7) | 0 |
 | book bugs with fewer than 3 finders (M1) | 0 |
@@ -271,4 +285,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill check-today`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

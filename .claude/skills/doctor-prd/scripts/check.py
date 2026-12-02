@@ -8,7 +8,7 @@ D2 block   page.html equals a fresh build_page.py build
 D3 block   every job has a number and an owner, its number is in health.json with the same value,
            and there are at most 10 jobs
 D4 block   a failed tracker read shows "not checked" on every sync number, never 0; with no
-           origin/main gaps.json, the two main checks show "not checked"
+           origin/main <book>/data/gaps.json, the two main checks show "not checked"
 D5 report  no app, tool or ticket name inside the skill's own files (fixtures are left out)
 D6 report  health.json carries a skill_version
 """

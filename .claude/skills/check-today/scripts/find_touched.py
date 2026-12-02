@@ -2,13 +2,13 @@
 """Lists every book row and code file a slice may touch, so the reader starts from a full list.
 
     python3 scripts/find_touched.py <book> --inventory <inventory.json> --out <slice-dir>
-        [--seed id,id,...] [--gaps <gaps.json> --slice <slice-id>] [--as-built <dir>] [--max-callers 10]
+        [--seed id,id,...] [--gaps --slice <slice-id>] [--as-built <dir>] [--max-callers 10]
 
 Seeds are book ids: the actions the request changes and the things they write.
 For code it lists each seed action's own source file (for a record the frontend writes, the only code
 that does it), its automation's file and the files that start it. It also follows the inventory one hop:
 the automations a seed automation calls, and every automation that writes a store the seed or called automations read.
-With --gaps, the book id of every confirmed gap row of that slice is a seed too.
+With --gaps, the book id of every confirmed gap row of the --slice in <book>/data/gaps.json is a seed too.
 A rule seed (or another row of an action page) lists itself, its action and thing by name, every book id its
 rule block names (uses, states, examples and the rest) and the rows that name it, not its action's whole graph.
 Its code is the files its sources cite, its action's code, and the files that name its thing's table.
@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 
 from common import (VERSIONED, action_of, code_aliases, highest_version, load_json, md, parse, read, save_json,
                     shape, source_parts, split_sources, thing_of)
+import data  # noqa: E402  (write-prd: the one reader of <book>/data/)
 import levels  # noqa: E402  (write-prd: the rows one ticket's slice id holds)
 
 TEXT_EXT = (".json", ".ts", ".tsx", ".js", ".jsx", ".py", ".groovy", ".sql", ".java", ".kt", ".go", ".rb", ".cs")
@@ -33,9 +34,8 @@ MAX_BYTES = 8_000_000
 SKIP_DIRS = "node_modules,dist,build,docs,records,plans,specs,notes,fixtures,__tests__,test,tests"
 
 
-def seeds_from_gaps(path, slice_id):
-    data = load_json(path)
-    return [r["book_id"] for r in levels.slice_rows(data.get("rows", []), slice_id, ("confirmed",)) if r.get("book_id")]
+def seeds_from_gaps(book, slice_id):
+    return [r["book_id"] for r in levels.slice_rows(data.load(book, "gaps"), slice_id, ("confirmed",)) if r.get("book_id")]
 
 
 class Finder:
@@ -267,7 +267,7 @@ def main():
     ap.add_argument("--inventory", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", default="")
-    ap.add_argument("--gaps")
+    ap.add_argument("--gaps", action="store_true", help="seed from the book's confirmed gap rows of --slice")
     ap.add_argument("--slice", default="")
     ap.add_argument("--max-callers", type=int, default=10,
                     help="skip an automation that more than this many others call (a shared gate)")
@@ -283,7 +283,7 @@ def main():
     aliases = code_aliases(inv, os.path.dirname(os.path.abspath(args.inventory)))
     seeds = [s.strip() for s in args.seed.split(",") if s.strip()]
     if args.gaps:
-        seeds += seeds_from_gaps(args.gaps, args.slice)
+        seeds += seeds_from_gaps(args.book, args.slice)
     if not seeds:
         sys.exit("no seeds: give --seed, or --gaps with --slice")
     missing = [s for s in seeds if not shape(s)]

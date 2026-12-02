@@ -29,7 +29,7 @@ For each row in your sample:
 - **Read:** `rule-differs:invoice.create.r.due-in-14`, severity `normal`.
 - **Checked:** `billing.py:17 "due_days = 30"`. The target says 14 days.
 - **Noticed:** late fees start from the due date. With 30 days, customers pay late fees 16 days later than the target says.
-- **Wrote:** `| g1.01 | rule-differs:invoice.create.r.due-in-14 | wrong-label | real; late fees move with it, so severity is money | refuted: yes |`.
+- **Wrote:** `| g1.01 | rule-differs:invoice.create.r.due-in-14 | wrong-label | real; late fees move with it, so severity is one-way-door | refuted: yes |`.
 
 ### HR leave app: a gap that is not there
 - **Read:** `access:leave-request.approve`. It says any manager may approve any request.

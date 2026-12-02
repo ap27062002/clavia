@@ -21,18 +21,19 @@ path still works.
                                                          in an app repo: fail if any book check
                                                          blocks on more items here than on main
 
-Writing the copy also brings the app's book up to the new skills, so no person has to:
-1. write-prd's upgrade_book.py rewrites the book, the as-built book and the work folder in the shapes the
-   new skills read (scan-gaps reads the as-built book with the same reader as the book),
-   then build.py makes the book's built pages again (generated/, 00-contents.md), so a skill that
+The copy holds only what an app runs. It leaves out every test (`test_*.py`), every `fixtures/` folder
+and the scripts only this repo runs (TEST_ONLY below). Those stay here, where CI runs them.
+
+The copy never rewrites the app's hand-written book. A book moves to a new shape once, with
+write-prd's convert.py, in the app's own PR. After the copy:
+1. build.py makes the book's built pages again (generated/, 00-contents.md), so a skill that
    changes what a built page shows does not leave the old page behind.
 2. A check of write-prd's book check that is new to this book (the old copy's check.py did not print it)
    and fails it is listed in the book's known-faults.json with its count. It warns until its count
    reaches 0, then blocks. Other skills' checks judge one slice's or feature's file when their step
    runs; the app's PR check never runs them, so they need no list.
 A check that already existed and now fails more items is not listed: the app's PR check
-(--no-worse-than) refuses the copy. Give the stricter part its own check id, or put a fix in
-upgrade_book.py.
+(--no-worse-than) refuses the copy. Give the stricter part its own check id.
 
 Never edit the copy. Change the skill in the plugin repo; its GitHub Action opens a PR here.
 The token that Action uses needs the Workflows permission, because the copy writes a file in
@@ -54,6 +55,9 @@ import settings  # noqa: E402
 RECORD = "product-book-copy.json"
 SKIP_NAMES = {"__pycache__", ".DS_Store"}
 SKIP_SUFFIXES = (".pyc",)
+# Scripts only this repo runs: the test runner and its helpers, and the Action's own report step.
+TEST_ONLY = {"scripts/run_tests.py", "scripts/run_script.py", "scripts/report_copy_run.py",
+             "skills/dev-loop/scripts/taskboard_book.py", "skills/ticket/scripts/taskboard_book.py"}
 FOLDERS = ("skills", "scripts")  # copied to <app>/.claude/<folder>/
 WORKFLOWS = {"templates/pr-check.yml": ".github/workflows/product-book-check.yml"}  # plugin file -> app file
 BOOK_SCRIPTS = "skills/write-prd/book/scripts"  # under the plugin root, and under <app>/.claude/
@@ -63,16 +67,22 @@ def plugin_root():
     return Path(__file__).resolve().parents[1]
 
 
-def wanted(path):
+def not_cache(path):
     return not any(part in SKIP_NAMES for part in path.parts) and not path.name.endswith(SKIP_SUFFIXES)
 
 
-def files_under(root, folder):
+def shipped(path):
+    """True for a file an app gets: not a cache file, a test, a fixture or a script only this repo runs."""
+    return (not_cache(path) and not path.name.startswith("test_") and "fixtures" not in path.parts
+            and path.as_posix() not in TEST_ONLY)
+
+
+def files_under(root, folder, keep=shipped):
     base = root / folder
     if not base.is_dir():
         return []
     return sorted(p.relative_to(root).as_posix() for p in base.rglob("*")
-                  if p.is_file() and wanted(p.relative_to(root)))
+                  if p.is_file() and keep(p.relative_to(root)))
 
 
 def sha(path):
@@ -185,16 +195,13 @@ def blocking(result):
 
 
 def bring_book_up(app, before):
-    """After the copy: upgrade the app's book, as-built book and work folder, then list each check that is new
-    to this book (not in `before`, the old copy's run) and fails it, so it warns. Returns those check ids.
-    The as-built book is a book too: scan-gaps compares it row by row with the book, so an old source shape
-    left there (a line number) was read wrongly (#275)."""
-    book, work, as_built = app_folders(app, ("book", "work", "as_built"))
+    """After the copy: build the book's built pages again, then list each check that is new to this book
+    (not in `before`, the old copy's run) and fails it, so it warns. Returns those check ids.
+    The hand-written pages are never rewritten here: a book changes shape once, with convert.py."""
+    book, = app_folders(app, ("book",))
     if not book or not book.is_dir():
         return []
     scripts = app / ".claude" / BOOK_SCRIPTS
-    folders = [str(f) for f in (book, as_built, work) if f and f.is_dir()]
-    subprocess.run([sys.executable, str(scripts / "upgrade_book.py"), *folders], check=True)
     subprocess.run([sys.executable, str(scripts / "build.py"), str(book)], check=True, stdout=subprocess.DEVNULL)
     after = run_book_check(scripts, book)
     new = sorted(cid for cid, n in blocking(after).items() if n and cid not in (before or {}))
@@ -228,7 +235,7 @@ def check_copy(app):
     with open(path) as f:
         record = json.load(f)
     want = record.get("files", {})
-    have = {rel for folder in FOLDERS for rel in files_under(dest, folder)}
+    have = {rel for folder in FOLDERS for rel in files_under(dest, folder, keep=not_cache)}
     problems = []
     for rel, digest in sorted(want.items()):
         if rel not in have:
@@ -270,9 +277,8 @@ def main(argv=None):
         print("product-book: the book check blocks on %d items on main and %d here" % (on_main, here))
         if rose:
             print("These checks block on more items than on main. A skills update may not add blocking "
-                  "items: give the stricter part its own check id (the copy then lists it as a warning), "
-                  "or put a fix in write-prd/book/scripts/upgrade_book.py. A change to the book: fix the "
-                  "items it added.", file=sys.stderr)
+                  "items: give the stricter part its own check id (the copy then lists it as a warning). "
+                  "A change to the book: fix the items it added.", file=sys.stderr)
             for line in rose:
                 print("  " + line, file=sys.stderr)
             return 1

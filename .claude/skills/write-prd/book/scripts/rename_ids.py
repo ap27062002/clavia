@@ -15,7 +15,12 @@ For each id it:
 2. adds `<old> -> <new>` to `old_ids` in the front matter of the page that now defines the new id, so a reader
    who still holds the old id finds the new one (K45, K74);
 3. writes the new id in every gap row of `<work>/gaps` whose `book_id` is the old one (K74): every .json file
-   there, `candidates.json` and `done/` too, because scan-gaps' join.py builds `gaps.json` again from them.
+   there, `candidates.json` and `done/` too, because scan-gaps' join.py builds `gaps.json` again from them;
+4. writes the new id wherever the old one stands as a whole id in a row of data/proofs, gaps, states and
+   tickets (data.py): a proof row's `proves`, a gap row's `book_id`, a states row's `screen`, a ticket's `rules`,
+   and the text around them. A row's own `id` stays, as it does in <work>/gaps (scan-gaps join.py matches closes
+   by it). Answers keep theirs: an answer's id is ans.<its question>, so the two must not part.
+   Every data file is read before any page is written, so a broken one stops the rename with nothing changed.
 
 It refuses an old id no page defines, a new id some page already defines, and a page that defines none of them.
 Run it again with the same ids: it finds the old ids gone and changes nothing.
@@ -29,6 +34,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import data  # noqa: E402
 import md  # noqa: E402
 from check import work_dir_for  # noqa: E402
 from parse import parse  # noqa: E402
@@ -74,6 +80,7 @@ def rename(book, mapping):
     home = {}                              # page -> [(old, new)] it now defines
     for o, n in mapping.items():
         home.setdefault(sorted(B["defs"][o])[0], []).append((o, n))
+    data_rows = renamed_data(book, mapping, pats)      # reads, and refuses a broken file, before any write
     changed = []
     for path in md.walk(book, skip=SKIP):
         rel = os.path.relpath(path, book)
@@ -88,6 +95,9 @@ def rename(book, mapping):
             with open(path, "w") as f:
                 f.write(new)
             changed.append(rel)
+    for kind, rows in data_rows.items():
+        data.save(book, kind, rows)
+        changed.append(os.path.relpath(data.path(book, kind), book))
     gaps = os.path.join(work_dir_for(book), "gaps")
     for p in gap_files(gaps):
         with open(p) as f:
@@ -103,6 +113,31 @@ def rename(book, mapping):
             f.write("\n")
         changed.append(os.path.join("gaps", os.path.relpath(p, gaps)))
     return changed
+
+
+# the data kinds whose rows name book ids
+DATA_KINDS = ("proofs", "gaps", "states", "tickets")
+
+
+def renamed_data(book, mapping, pats):
+    """{kind: its rows with the ids renamed}, for each data file a rename changes. Writes nothing."""
+    def sub(v):
+        if isinstance(v, str):
+            for o, n in mapping.items():
+                v = pats[o].sub(n, v)
+            return v
+        if isinstance(v, list):
+            return [sub(x) for x in v]
+        if isinstance(v, dict):
+            return {k: sub(x) for k, x in v.items()}
+        return v
+    out = {}
+    for kind in DATA_KINDS:
+        rows = data.load(book, kind)
+        new = [dict(sub(r), id=r["id"]) for r in rows]
+        if new != rows:
+            out[kind] = new
+    return out
 
 
 def gap_files(gaps):
@@ -128,7 +163,11 @@ def main(argv=None):
     if not mapping:
         print("nothing to rename")
         return 0
-    for rel in rename(a.book, mapping):
+    try:
+        changed = rename(a.book, mapping)
+    except data.DataError as e:
+        raise SystemExit(f"nothing renamed: {e}")
+    for rel in changed:
         print(rel)
     return 0
 

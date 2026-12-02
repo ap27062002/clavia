@@ -8,9 +8,9 @@ Time: about 5 minutes per bug. Write your part file after each bug, so a restart
 ## 2. Reads
 Do not start without these.
 - `<slice>/write-back.md`, section 2: your list. One row per row of `bugs.md`, and one per proof that failed in any round (`fail:<proof id>`).
-- `<slice>/bugs.md` and `<slice>/proof-results.md`: what went wrong, with evidence. A proof's result is also in its row in `<book>/proofs.md`, in the `last run` cell. Each bug's `class`, `why missed`, `book change` and `stop repeat` cells (shape: `templates/bugs.md`).
+- `<slice>/bugs.md` and `<slice>/proof-results.md`: what went wrong, with evidence. A proof's result is also in its runs in `<book>/data/runs.json`. Each bug's `class`, `why missed`, `book change` and `stop repeat` cells (shape: `templates/bugs.md`).
 - `<slice>/similar/<bug id>/similar-misses.md` for each book bug and each code bug a person reported: the places where the same miss can hide.
-- The book pages the bug touches, and `<book>/proofs.md`.
+- The book pages the bug touches, and `<book>/data/proofs.json`.
 - The skill whose step should have caught it: its `SKILL.md`, `scripts/check.py` and its test.
 - `<work>/findings/`: the bug may be written there already.
 
@@ -21,14 +21,14 @@ Do not start without these.
 - **Class `book`:** the book was wrong or said nothing. Before you turn it into anything, these must all be true:
   - the change note in `book change` is merged through write-prd;
   - `why missed` names the write-prd card, step or check that should have caught it;
-  - `stop repeat` names a `todo.<n>` in `<work>/notes/skills-todo.md` or a `proof.<id>` in `<book>/proofs.md`;
+  - `stop repeat` names a `todo.<n>` in `<work>/notes/skills-todo.md` or a `proof.<id>` in `<book>/data/proofs.json`;
   - the similar-misses list is closed: no row is `open`. Run `python3 <plugin>/skills/check-today/scripts/bugs.py check <slice> --book <book> --stage closed`.
   If one is not true, stop and send the bug back to the step that owns it. Do not guess the cells.
 - **Where a book bug's new check or proof goes:** to the step named in `why missed`. A write-prd card or check gets the check, in write-prd. That is a "must ask" (section 8).
 
 Then, for each bug, ask 3 questions in this order. Take the first "yes".
 1. **Did a step miss something a script could count?** (A field nobody named, a version not the newest, a proof with no setup line.) Then it becomes a **check** in that step's skill. Add the check to its `scripts/check.py`, add one planted fault to its test, run the test. `new id` is the check id, `where` the script, `test` the test file.
-2. **Is the right result already decided, and does no proof lock it?** Then it becomes a **proof**. Write a new proof row in `<book>/proofs.md` with a new id: status `draft`, `last run` `not run`, `test case` `none yet`, source `n/a: written from the book`. Write setup, action and expected from the book, in the columns `PROOFS_COLS` names. It is added after prove: do not run it or agree it in this slice. The proofs step agrees it, prove runs it in the next slice, and review-pack lists it as "added after prove" (WB04). Never change the `expected` of a row that exists.
+2. **Is the right result already decided, and does no proof lock it?** Then it becomes a **proof**. Write a new proof row in `<book>/data/proofs.json` with a new id, with `python3 <plugin>/skills/write-prd/book/scripts/data.py set <book> proofs --json '<row>'`: status `draft`, no runs, no `test_case`, source `n/a: written from the book`. Write setup, action, expected and checks from the book, in the fields `data.py` names. It is added after prove: do not run it or agree it in this slice. The proofs step agrees it, prove runs it in the next slice, and review-pack lists it as "added after prove" (WB04). Never change the `expected` of a row that exists.
 3. **Is the right result not decided?** Then it becomes a **rule** on the page of the stored thing it belongs to. Status `unknown`, with a question. A one-way door question waits for the person. A two-way door goes to make-decisions in the next slice. For a book bug, this rule is the one its own book change added: name that id, do not make a second one (WB04 allows it).
 
 Then:
@@ -75,7 +75,7 @@ Then:
 
 ## 5. Writes
 - `<slice>/write-back-parts/2-bugs.md`: section 2 rows with `becomes`, `new id`, `where`, `test` (one table with section 2's header). Never write `write-back.md` itself; `merge_parts.py` joins your file.
-- New draft proof rows in `<book>/proofs.md`; new rules and questions on their pages; new ids in the change note.
+- New draft proof rows in `<book>/data/proofs.json`; new rules and questions on their pages; new ids in the change note.
 - New checks and planted faults in the owning skill's `scripts/`.
 - New bullets in `<work>/findings/`.
 - A `bugs.md` row (step `S8`) for each failed proof's bug that has none.
@@ -84,7 +84,7 @@ Then:
 ## 6. Judged by
 - `python3 <plugin>/skills/write-back/scripts/check.py` WB03, WB04, WB11 and WB12 are 0.
 - Every new check's skill test passes, and fails when its planted fault is put back.
-- Every new proof is a `draft` row in `<book>/proofs.md` that has not run.
+- Every new proof is a `draft` row in `<book>/data/proofs.json` that has not run.
 
 ## 7. Decides alone
 - Check, proof or rule, using the 3 questions.

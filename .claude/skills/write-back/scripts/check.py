@@ -10,7 +10,7 @@ for use before finish.py. --full prints every failing item under its line.
 --repo is where skill paths in section 2 start (default: <plugin>, the folder that holds this skill's
 skills/ folder: the plugin root here, `.claude` in an app repo's copy).
 --root is where the evidence paths in the book rows' `last run` start (default: the current folder).
-A slice's proofs are its agreed rows in <book>/proofs.md (prove's slice_proofs); a proof passed when its `last run`
+A slice's proofs are its agreed rows in <book>/data/proofs.json (prove's slice_proofs); a proof passed when its `last run`
 is a pass with evidence that exists.
 Exit code 1 when any blocking check counts more than 0.
 """
@@ -79,7 +79,7 @@ def run(book, sdir, inventory=None, repo=None, draft=False, root="."):
     B = parse(book)
     S = slice_proofs(B, book, sdir)
     proofs = proof_rows(S)
-    in_book = book_rows(os.path.join(book, "proofs.md"))
+    in_book = book_rows(book)
     results = proof_results(S, root)
     ok = passed(results)
     rel = release_front(sdir)
@@ -181,7 +181,7 @@ def run(book, sdir, inventory=None, repo=None, draft=False, root="."):
             if kind not in BECOMES:
                 bad.append(f"{bid}: becomes '{kind}' is not one of {', '.join(BECOMES)}; a note is not enough")
             elif kind == "proof" and new not in in_book:
-                bad.append(f"{bid}: proof {new} is not a row of {os.path.join(os.path.basename(book), 'proofs.md')}")
+                bad.append(f"{bid}: proof {new} is not a row of {os.path.join(os.path.basename(book), 'data', 'proofs.json')}")
             elif kind == "rule" and new not in B["rules"]:
                 bad.append(f"{bid}: rule {new} is not in the book")
             elif kind == "check" and proposed_skill(r["where"]) is not None:
@@ -262,17 +262,18 @@ def run(book, sdir, inventory=None, repo=None, draft=False, root="."):
         gaps = fm.get("gaps", "none")
         if gaps == "none":
             return []
-        rows = {g["id"]: g for g in gap_rows(gaps)}
+        rows = {g["id"]: g for g in gap_rows(book)}
         bad = []
         for r in section_rows(wb, "3. Gaps closed"):
             g, pid = rows.get(r["gap"].strip()), r["proof"].strip()
             if pid not in ok:
                 bad.append(f"{r['gap']}: proof {pid} did not pass at its last run")
             if not g:
-                bad.append(f"{r['gap']}: not in gaps.json")
-            elif not draft and (g.get("status") != "dropped" or g.get("reason") != fixed_reason(pid, chg)):
-                bad.append(f"{r['gap']}: gaps.json still has it {g.get('status')}; want dropped, "
-                           f"'{fixed_reason(pid, chg)}'")
+                bad.append(f"{r['gap']}: not in data/gaps.json")
+            elif not draft and (g.get("status") != "fixed" or g.get("fixed_by") != chg
+                                or g.get("reason") != fixed_reason(pid, chg)):
+                bad.append(f"{r['gap']}: data/gaps.json still has it {g.get('status')}; want fixed, fixed_by {chg}, "
+                           f"reason '{fixed_reason(pid, chg)}'")
             reason = r["reason written"].strip()
             if reason != fixed_reason(pid, chg) and not (draft and reason == FINISH_WRITES):
                 bad.append(f"{r['gap']}: reason written is '{reason}'; want '{fixed_reason(pid, chg)}' "
@@ -282,7 +283,7 @@ def run(book, sdir, inventory=None, repo=None, draft=False, root="."):
             if g.get("status") in ("confirmed", "candidate") and g.get("book_id") in flips and gid not in listed3:
                 bad.append(f"{gid}: its rule's proof passed, but the gap is still open and not in section 3")
         return bad
-    add("WB06", "every gap a passed proof fixes is closed in the gap list with that proof id", wb06)
+    add("WB06", "every gap a passed proof fixes is fixed in data/gaps.json by this change, with that proof id", wb06)
 
     def wb07():
         where, note = find_change(book, chg)

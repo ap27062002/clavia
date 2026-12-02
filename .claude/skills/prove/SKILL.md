@@ -86,6 +86,8 @@ For `screen` proofs, the main session makes and runs the Test Studio cases the w
 `python3 <plugin>/skills/prove/scripts/all_rows.py plan --book <book-dir> --out <slice-dir>/rows --slice <slice-dir>` writes `cases-to-make.md`, the slice's agreed screen rows with no case, word for word. `/ua:app-test-create-loop` takes it as its case source; its run contract answers every question. `all_rows.py cases` writes each new case id into its row. Then one `run_test_cases` call runs every case id of the slice, and `fetch_run_executions` is saved as `<slice-dir>/rows/executions.json`.
 The main session gives the prover the case ids and that file. The prover reads each execution and writes the evidence. A row that already has a case keeps it.
 
+**The siblings' rows too** (2 December 2026). S1's `<slice-dir>/reach.json` lists every caller and sibling of the changed automation. Run the test rows of each one that is an automation, with no agent: `python3 <plugin>/skills/dev-loop/scripts/run_tests.py --mode draft --automation <id>` per id. A red row there is a regression this slice made, and it goes back to the build like a red proof (step 6). For a sibling S2 kept (it changed too), the slice also has one row that runs the same input through both automations and compares the stored value. In LB-1028 the sibling's regression sat on shared QA for 54.5 minutes, and only a run of both automations shows it for sure.
+
 Before each later round, run `start.py` again (step 2). It refuses if a row stopped being agreed.
 
 ### Step 4. Check the results
@@ -197,4 +199,4 @@ python3 <plugin>/skills/check-today/scripts/skills_todo.py add --work <work> --s
 If nothing went wrong, say so: `python3 <plugin>/skills/check-today/scripts/skills_todo.py none --work <work> --slice <slice-id> --skill prove`.
 A skill problem is: a check that fired wrongly or missed a fault, a card that says two things, a file another step could not read, a step done by hand, a wait on a later step's result.
 A wrong claim you fixed inside the slice is slice work, not a skill problem.
-The next slice cannot start (check-today W1) until each line is closed or filed as an issue (LINE.md rule 9).
+improve-loop closes or files each line every night (LINE.md rule 9); it no longer holds the next slice.

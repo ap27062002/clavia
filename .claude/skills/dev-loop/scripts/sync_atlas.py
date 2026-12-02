@@ -187,7 +187,7 @@ def check_slice_shape(*, book_id, title, body, has_project, status, needs_pm):
 
 def book_rule_meta(book, rule_id):
     """The `decision:` id and `sources:` (reference quotes) a book rule block names for
-    rule_id, read from the book's own files. `gaps.json` does not carry either -- it is a diff
+    rule_id, read from the book's own files. A gap row does not carry either -- it is a diff
     against the book, not a copy of the book's own fields -- so a gap row's `target_says` can
     drift once the book's decision changes (#841's second incident: the gap row still said
     "confirm the refusal" after the book had decided the opposite). `{decision: None, sources:
@@ -389,7 +389,7 @@ def slice_description(module, s, gaps_by_id, book=None):
         lines.append("The book has no worked example for these rules yet. Write one in the book first.")
     if is_screen_change:
         lines.append(
-            f"The tests for this change are the agreed rows of `{common.book_folder_name()}/proofs.md` that prove "
+            f"The tests for this change are the agreed rows of `{common.book_folder_name()}/data/proofs.json` that prove "
             "the rules below. Each row names the screen to open and the text it must show."
         )
     lines.append("")
@@ -398,7 +398,7 @@ def slice_description(module, s, gaps_by_id, book=None):
     if targets:
         lines.append("**Targets**")
         lines.append("The feature this ticket touches promises these numbers. Do not make one worse; "
-                     f"the proof rows in `{common.book_folder_name()}/proofs.md` that name them measure them.")
+                     f"the proof rows in `{common.book_folder_name()}/data/proofs.json` that name them measure them.")
         lines += common.target_lines(targets, plain=True)
         lines.append("")
 
@@ -687,7 +687,7 @@ def tree_parent_description(slices, titles, targets=()):
         lines.append("**Targets**")
         lines += common.target_lines(targets)
         lines.append("")
-    lines.append(f"Built from `{common.work_folder_name()}/gaps/gaps.json` by `sync_atlas.py plan-feature`.")
+    lines.append(f"Built from `{common.book_folder_name()}/data/gaps.json` by `sync_atlas.py plan-feature`.")
     return "\n".join(lines)
 
 
@@ -1470,15 +1470,15 @@ def feature_result(args, feature=None):
     """The slices of one feature page, or with `common.NO_FEATURE` the slices whose rows name none."""
     feature = feature or args.feature
     slices_for = __import__("slices_for")
-    grouped = (common.slices_with_no_feature(args.work) if feature == common.NO_FEATURE
-               else common.slices_in_feature(args.work, feature))
+    grouped = (common.slices_with_no_feature(args.work, args.book) if feature == common.NO_FEATURE
+               else common.slices_in_feature(args.work, feature, book=args.book))
     return say_too_big(slices_for.to_result(feature, grouped, book=args.book))
 
 
-def no_feature_refusal(work):
+def no_feature_refusal(work, book=None):
     """The refusal text while some slices' rows name no feature, or None. A per-feature plan never
     visits those slices, so without this they would get no ticket and nobody would know."""
-    lost = common.slices_with_no_feature(work)
+    lost = common.slices_with_no_feature(work, book)
     if not lost:
         return None
     rows = sorted(r["id"] for rs in lost.values() for r in rs)
@@ -1503,10 +1503,10 @@ def cmd_plan_feature(args):
         sys.exit("refused: product-book.json names what the tracker does not hold now. Fix the settings "
                  "(SETTINGS.md), then plan again:\n  " + "\n  ".join(not_live))
     existing = read_json(args.existing) if args.existing and os.path.isfile(args.existing) else []
-    refusal = no_feature_refusal(args.work)
+    refusal = no_feature_refusal(args.work, args.book)
     if refusal and not args.no_feature_group:
         sys.exit(f"refused: {refusal}")
-    gaps_by_id = {r["id"]: r for r in common.gaps_rows(args.work)}
+    gaps_by_id = {r["id"]: r for r in common.gaps_rows(args.work, book=args.book)}
     titles = read_titles(titles_path(args))
     try:
         plan = plan_feature_calls(args.feature, feature_result(args), existing, args.project_id,
@@ -1531,7 +1531,7 @@ def cmd_titles(args):
         for sid, probs in bad.items():
             print(f"{sid}: {titles[sid]!r}: " + "; ".join(probs))
         sys.exit(1 if bad else 0)
-    gaps_by_id = {r["id"]: r for r in common.gaps_rows(args.work)}
+    gaps_by_id = {r["id"]: r for r in common.gaps_rows(args.work, book=args.book)}
     print(json.dumps(titles_todo(feature_result(args)["slices"], gaps_by_id, titles), indent=2))
 
 

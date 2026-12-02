@@ -5,7 +5,7 @@ The owner's rules (LINE.md, "One way in for bugs and features"):
 - No bug is fixed before we know its class. code: the book is right and the code is wrong.
   book: the book is wrong or says nothing. A book bug first fixes the book through write-prd
   (a change note), says which write-prd step or check should have caught it, and adds a
-  skill-todo line or a proof so the miss cannot come back.
+  lesson (todo.<n> in <book>/data/lessons.json) or a proof so the miss cannot come back.
 - A code bug a person reported (source "request") got past every step of the line. It names the
   step that let it through ("missed by <skill>: <why>") and what stops a repeat, like a book bug.
 - A book bug, and a code bug a person reported, start a hunt for similar bugs: at least 3 fresh
@@ -18,7 +18,9 @@ The owner's rules (LINE.md, "One way in for bugs and features"):
 - A feature slice starts only after its rows are in the book (write-prd's way for a feature).
 
     python3 scripts/bugs.py merge <slice-dir> --bug <bug id>
-    python3 scripts/bugs.py check <slice-dir> --book <book> [--work <book>-work] [--stage start|closed] [--full]
+    python3 scripts/bugs.py check <slice-dir> --book <book> [--stage start|closed] [--full]
+
+The gap rows, proof rows and lessons are read from <book>/data/ (write-prd's data.py).
 
 --stage start (default): what S2 (decide-cases) needs before it may run.
 --stage closed: also every similar-misses list is closed (write-back S9 and review-pack S10).
@@ -35,7 +37,9 @@ import sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.append(os.path.join(SKILLS, "write-prd", "book", "scripts"))
+import data  # noqa: E402  (write-prd: the one reader of <book>/data/)
 import md  # noqa: E402  (write-prd)
+import proofs_page  # noqa: E402  (write-prd: the proof rows by id)
 from parse import parse  # noqa: E402  (write-prd)
 
 sys.path.append(HERE)
@@ -125,18 +129,29 @@ def f1_items(bc, book, changes):
 
 
 def book_proof_ids(book):
-    p = os.path.join(book, "proofs.md")
-    if not os.path.isfile(p):
+    """The ids of the book's proof rows. A file data.py refuses counts as none; its own check says why."""
+    try:
+        return set(proofs_page.read_rows(book))
+    except data.DataError:
         return set()
-    return {r.get("id", "") for tb in md.tables(read(p)) for r in tb["rows"] if "proves" in tb["header"]}
 
 
-def gap_ids(work):
-    p = os.path.join(work, "gaps", "gaps.json")
-    if not os.path.isfile(p):
+def gap_ids(book):
+    """The ids of the book's gap rows, or None when the book has no gap rows file or data.py refuses it."""
+    if not os.path.isfile(data.path(book, "gaps")):
         return None
-    with open(p) as fh:
-        return {r.get("id") for r in json.load(fh).get("rows", [])}
+    try:
+        return {r["id"] for r in data.load(book, "gaps")}
+    except data.DataError:
+        return None
+
+
+def todo_ids(book):
+    """The ids of the book's lessons. A file data.py refuses counts as none: skills_todo's W0 says why."""
+    try:
+        return {r["id"] for r in todo_rows(book)}
+    except data.DataError:
+        return set()
 
 
 def line_skill_names():
@@ -211,13 +226,13 @@ def merge(slice_dir, bug):
 # ---- checks ---------------------------------------------------------------------------------
 
 def run(slice_dir, book, work=None, stage="start"):
-    """List of (check id, blocking, what it asks, failing items)."""
+    """List of (check id, blocking, what it asks, failing items). `work` is read no more: everything this
+    checks besides the slice is in the book's data. It stays so callers that pass it keep working."""
     out = []
 
     def add(cid, name, items, blocking=True):
         out.append((cid, blocking, name, items))
 
-    work = work or os.path.dirname(os.path.dirname(os.path.abspath(slice_dir)))
     tpath = os.path.join(slice_dir, "today.md")
     fm = md.front_matter(read(tpath)) if os.path.isfile(tpath) else {}
     kind = fm.get("slice_kind", "")
@@ -273,10 +288,10 @@ def run(slice_dir, book, work=None, stage="start"):
         [f"{r['id']}: '{r['why missed']}'" for r in book_rows if not why_missed_ok(r["why missed"])])
     add("B6", "a book bug names the change note that fixed the book first, and it exists in <book>/changes/",
         [f"{r['id']}: '{r['book change']}'" for r in book_rows if r["book change"] not in changes])
-    todos = {t["id"] for t in todo_rows(work)}
+    todos = todo_ids(book)
     proofs = book_proof_ids(book)
-    add("B7", "a book bug names what stops the miss coming back: a todo.<n> in the work folder's "
-              "skills-todo, or a proof.<id> in the book's proofs.md",
+    add("B7", "a book bug names what stops the miss coming back: a todo.<n> in the book's "
+              "data/lessons.json, or a proof.<id> in its data/proofs.json",
         [f"{r['id']}: '{r['stop repeat']}'" for r in book_rows
          if r["stop repeat"] not in todos and r["stop repeat"] not in proofs])
     b8 = []
@@ -292,7 +307,7 @@ def run(slice_dir, book, work=None, stage="start"):
 
     # similar bugs, one folder per book bug and per code bug a person reported
     m1, m2, m3, m4, m5, m6 = [], [], [], [], [], []
-    gaps = gap_ids(work)
+    gaps = gap_ids(book)
     for r in [r for r in rows if needs_hunt(r)]:
         bug = r["id"]
         folder = os.path.join(slice_dir, SIMILAR_DIR, bug)
@@ -365,9 +380,9 @@ def run(slice_dir, book, work=None, stage="start"):
                 if not gp:
                     m4.append(f"{bug} {s['id']}: names no 'gap: <id>' or 'gap: none: <why>'")
                 elif not gp[0].startswith("none: ") and (gaps is None or gp[0] not in gaps):
-                    m4.append(f"{bug} {s['id']}: gap {gp[0]} is not in {work}/gaps/gaps.json")
+                    m4.append(f"{bug} {s['id']}: gap {gp[0]} is not in {data.path(book, 'gaps')}")
                 if not any(p in todos or p in proofs for p in parts):
-                    m4.append(f"{bug} {s['id']}: names no proof in the book or todo in skills-todo")
+                    m4.append(f"{bug} {s['id']}: names no proof or lesson (todo.<n>) in the book's data")
     add("M1", f"every book bug, and every code bug a person reported, has at least {MIN_FINDERS} fresh "
               "finders, each from its own angle, with one plain line for the kind of miss", m1)
     add("M2", "similar-misses.md holds every place the finders listed, once, and nothing else", m2)
@@ -415,7 +430,7 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("slice_dir")
     c.add_argument("--book", required=True)
-    c.add_argument("--work")
+    c.add_argument("--work", help="read no more; kept so old commands still run")
     c.add_argument("--stage", choices=("start", "closed"), default="start")
     c.add_argument("--full", action="store_true")
     a = ap.parse_args()
