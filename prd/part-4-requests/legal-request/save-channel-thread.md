@@ -144,8 +144,8 @@ ears: event
 uses: [legal-request.f.thread]
 cases: [outside]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-12-02.a-later-mail-goes-to-the-request-it-names
 questions: [q.legal-request-mail-a-thread-with-two-requests]
 level: edge
 feature: feat.intake-channels.scope.mail-request-created-email
@@ -153,6 +153,7 @@ examples: [legal-request.save-channel-thread.x.one-thread-two-requests]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "two requests, each with its own details"
+  - pm:answers.md "the one it names by number or is plainly about; Clavia asks the sender which one when it cannot tell"
 ```
 
 ### Added on 2026-11-25: a Teams request's post or 1:1 chat
@@ -380,9 +381,9 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Aashima Chopra
-status: open
+status: answered
 seen: chat 2026-11-24, Aashima Chopra "if two requests are given with different details two different requests will be raised"
-answer: none
+answer: pm:answers.md "the one it names by number or is plainly about; Clavia asks the sender which one when it cannot tell"
 ```
 
 ```question

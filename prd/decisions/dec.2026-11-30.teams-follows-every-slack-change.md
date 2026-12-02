@@ -43,3 +43,8 @@ Exceptions: the pinned Need legal?, and Teams' own mechanics, the replies to a p
 (where a line still names the request), Teams' Reply, the Teams form, and how Teams delivers a message.
 How a form link opens the Teams form is an engineering question
 (q.legal-request-teams-how-a-form-link-opens-the-form).
+
+**Changed for 1:1 chats on 2026-12-02.** The request-created card's foot line, dropped here to follow
+Slack, comes back in a Teams 1:1 chat only, saying to use Reply on the card
+(dec.2026-12-02.the-teams-card-says-to-use-reply-in-a-1-1-chat). A card under a channel post still has
+none.

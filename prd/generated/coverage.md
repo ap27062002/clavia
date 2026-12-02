@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2767, removed 238, today 205, unknown 203). Ripple rows: 395. Part-way rows: 76. Questions: 1659.
+Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2774, removed 238, today 205, unknown 196). Ripple rows: 395. Part-way rows: 76. Questions: 1659.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2767, removed 238, to
 | part-1-chat | 311 | 54 | 230 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 518 | 1 | 138 |
-| part-4-requests | 854 | 74 | 640 |
+| part-4-requests | 854 | 67 | 640 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
 | part-9-settings | 118 | 28 | 74 |
@@ -232,7 +232,7 @@ Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2767, removed 238, to
 | part-4-requests/legal-request/answer-an-edited-post.md | 7 | 1 | 3 |
 | part-4-requests/legal-request/answer-channel-ask.md | 9 | 0 | 4 |
 | part-4-requests/legal-request/answer-update-ask.md | 18 | 0 | 9 |
-| part-4-requests/legal-request/ask-for-mail-details.md | 6 | 3 | 3 |
+| part-4-requests/legal-request/ask-for-mail-details.md | 6 | 0 | 3 |
 | part-4-requests/legal-request/ask-for-missing-details.md | 14 | 0 | 11 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 3 |
 | part-4-requests/legal-request/join-channel-ask.md | 6 | 0 | 5 |
@@ -249,11 +249,11 @@ Things: 42. Actions: 363. Rules: 3419 (conflict 6, decided 2767, removed 238, to
 | part-4-requests/legal-request/open-teams-form.md | 4 | 1 | 2 |
 | part-4-requests/legal-request/post-request-created-message.md | 21 | 0 | 6 |
 | part-4-requests/legal-request/raise-from-channel.md | 16 | 4 | 7 |
-| part-4-requests/legal-request/raise-from-mail.md | 15 | 4 | 5 |
+| part-4-requests/legal-request/raise-from-mail.md | 15 | 1 | 5 |
 | part-4-requests/legal-request/read-channel-ask.md | 14 | 0 | 10 |
 | part-4-requests/legal-request/reply-to-mail-ask.md | 5 | 0 | 4 |
 | part-4-requests/legal-request/route-teams-chat-reply.md | 5 | 0 | 2 |
-| part-4-requests/legal-request/save-channel-thread.md | 8 | 3 | 5 |
+| part-4-requests/legal-request/save-channel-thread.md | 8 | 2 | 5 |
 | part-4-requests/legal-request/send-daily-digest.md | 24 | 5 | 12 |
 | part-4-requests/legal-request/show-teams-prompt-starters.md | 4 | 0 | 2 |
 | part-4-requests/legal-request/start-channel-agent.md | 2 | 2 | 1 |

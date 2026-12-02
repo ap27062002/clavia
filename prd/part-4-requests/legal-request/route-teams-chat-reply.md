@@ -56,8 +56,9 @@ sources:
   - proto:teams-v1/teams.html "a reply to a quoted message in a 1:1 chat goes to that message's conversation"
 ```
 
-How it looks: the card's last small line tells the person to use Reply on it
-(legal-request.post-request-created-message.r.the-teams-card), and Teams shows the reply with the
+How it looks: in the 1:1 chat the card's last short line tells the person to use Reply on it
+(legal-request.post-request-created-message.r.the-teams-card, again since 2026-12-02 after it was
+dropped on 2026-11-30: dec.2026-12-02.the-teams-card-says-to-use-reply-in-a-1-1-chat), and Teams shows the reply with the
 quoted message above it.
 
 #### legal-request.route-teams-chat-reply.r.two-requests-in-one-chat · Two requests in one 1:1 chat stay apart

@@ -92,14 +92,15 @@ ears: event
 uses: [legal-request.f.type]
 cases: []
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-mail-what-type-each-kind-gets]
 level: edge
 examples: [legal-request.raise-from-mail.x.omar-asks-a-question, legal-request.raise-from-mail.x.omar-sends-the-globex-msa]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "the same way as the Slack workflow"
+  - pm:answers.md "Ask legal a question is Advice; a contract ask's type is read off its details by the create run, as for the Slack form"
 ```
 
 #### legal-request.raise-from-mail.r.a-questions-title-details-and-summary · A question's title is written from its details, which become its details and AI summary
@@ -211,8 +212,8 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "they are added to the request too."
 ```
 
-#### legal-request.raise-from-mail.r.a-mail-with-no-due-date · A mail that gives no due date gets the due date every channel ask gets
-**When** a mail gives no due date, **the system shall** let the create run stamp the due date it stamps on every request but the Slack form's, and legal may change it later.
+#### legal-request.raise-from-mail.r.a-mail-with-no-due-date · A mail that gives no due date makes a request with none, and legal sets one later
+**When** a mail's request is raised with no due date, **the system shall** make it with none, stamping none in the create run and flooring none in routing, show it as a request with no due date is shown (legal-request.submit-slack-form.r.no-due-date-on-the-list), and leave legal to set one later.
 
 ```rule
 id: legal-request.raise-from-mail.r.a-mail-with-no-due-date
@@ -220,15 +221,23 @@ ears: event
 uses: [legal-request.f.due]
 cases: [time, empty-input]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-mail-a-mail-with-no-due-date]
 level: edge
 examples: [legal-request.raise-from-mail.x.omar-asks-a-question]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "Due date: optional, if the email gives one."
+  - pm:answers.md "no due date, as for the Slack form, and legal sets one later"
 ```
+
+Nishtha Sharma picked this, not the recommended option. A contract mail is still asked whether
+there is a due date before its confirm (legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm),
+and one whose person says there is none already gets none
+(legal-request.ask-for-missing-details.r.no-due-date-given). So this rule reaches a question mail that
+gives no date, and any mail raised with none: the Due column shows No due date, it sorts after every
+dated request, and it is never overdue until legal sets a date.
 
 #### legal-request.raise-from-mail.r.what-is-missing-is-asked-before-the-confirm · A contract ask that leaves out what is needed is asked for it before the confirm; one with no file is still raised
 **When** a Get a contract drafted or reviewed mail names no counterparty, or does not say our template or their paper, or whether there is a due date, **the system shall** ask for it before the confirm (legal-request.ask-for-missing-details.r.mail-asks-too) and raise the request, with what the sender told Clavia, only once the sender confirms; and **when** it has no file attached, **the system shall** still raise it, with no document, and no mail asks for the file (dec.2026-11-27.mail-asks-for-what-is-missing-before-its-confirm).
@@ -288,8 +297,8 @@ sources:
   - pm:request-2026-11-24-intake-by-email.md "two requests, each with its own details"
 ```
 
-#### legal-request.raise-from-mail.r.which-file-goes-with-which-ask · In a mail with two asks, each file goes with the ask that names it
-**When** a mail raises two requests, **the system shall** put each file on the request whose ask names it, and put a file that no ask names on the first request, which the "request created" mail says.
+#### legal-request.raise-from-mail.r.which-file-goes-with-which-ask · In a mail with two asks and files, Clavia asks the sender which file goes with which ask before raising
+**When** a mail asks for two things or more and has files, **the system shall** ask the sender which file goes with which ask, in the same plain email as its reading and confirm, and raise the requests, each with the files the sender gave it, only once the sender has said which file goes where and confirmed; when a confirm does not say where the files go, **shall** ask once more, and when the next answer still does not say, **shall** raise the requests with each file on the ask that names it and any other file on the first request, and say so in the "request created" email.
 
 ```rule
 id: legal-request.raise-from-mail.r.which-file-goes-with-which-ask
@@ -297,15 +306,26 @@ ears: event
 uses: [legal-document.f.request-id]
 cases: [empty-input]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-mail-which-file-goes-with-which-ask]
 level: edge
+remembers: Clavia's reading email in the mail thread and the sender's answer on where each file goes, read back from legal's mailbox, until the requests are raised or seven days have passed
 examples: [legal-request.raise-from-mail.x.two-asks-in-one-mail]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "two requests, each with its own details"
+  - pm:answers.md "Clavia asks the sender which file goes where before raising"
+  - pm:request-2026-12-02-teams-reply-hint.md "Ask once more, then guess (Recommended)"
 ```
+
+Nishtha Sharma picked this, not the recommended option. The question goes in the reading email that
+already asks for the confirm (legal-request.reply-to-mail-ask), in the plain email format: each ask
+under its own bold name, the files named, and one question, or a numbered list when there are more
+(legal-request.post-request-created-message.r.how-an-email-is-formatted). A reply that confirms but
+does not say where the files go is not yet a yes, and is asked again as any unclear reply to the
+confirm is (legal-request.raise-from-channel.r.a-reply-that-is-neither-yes-nor-no). A mail with one
+ask keeps every file on its one request (legal-request.raise-from-mail.r.one-thing-one-request).
 
 #### legal-request.raise-from-mail.r.the-same-ask-twice-joins · A later mail about the same open ask joins the first request
 **When** a later mail from the same sender asks about the same thing as one of their requests that is still open, and the sender confirms it, **the system shall** join it to that request as legal-request.join-channel-ask.r.the-same-ask-joins-the-first says, and **shall not** raise a second request.
@@ -362,7 +382,7 @@ given:
 when: Omar mails legal@acme.example "What notice do we have to give to end the Globex reseller deal?", with no file and no date; Clavia finds nothing that answers it and offers to raise it, and Omar replies "yes"
 then:
   - RQ-2201 is raised as Ask legal a question, type Advice, titled "Notice to end the Globex reseller deal"
-  - its details and its AI summary hold Omar's full words, and its due date is the one the create run stamps
+  - its details and its AI summary hold Omar's full words, and it has no due date: the Intake list shows No due date
   - nothing was raised before Omar's "yes"
   - read back: the Intake list shows RQ-2201 with Source Outlook and Omar as Submitted by
 proof: none
@@ -434,8 +454,9 @@ case: outside
 states: []
 given:
   - Omar is in the company
-when: Omar mails "Please review the attached Globex NDA, their paper, no due date. Also, can we use the Initech logo in our sales deck?" with Globex-NDA.pdf
+when: Omar mails "Please review the attached Globex NDA, their paper, no due date. Also, can we use the Initech logo in our sales deck?" with Globex-NDA.pdf; Clavia's reading email lists the two asks and asks which of them Globex-NDA.pdf goes with; Omar replies "yes, the file is for the NDA"
 then:
+  - nothing is raised before Omar's reply
   - RQ-2205, Get a contract drafted or reviewed, holds Globex-NDA.pdf and the NDA ask
   - RQ-2206, Ask legal a question, holds the logo question and no file
   - read back: the Intake list shows both, each with Source Outlook and Omar as Submitted by
@@ -500,8 +521,8 @@ default_if_no_answer: Ask legal a question is Advice; a contract ask's type is r
 door: two-way
 level: edge
 who: the PM, Aashima Chopra
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "Ask legal a question is Advice; a contract ask's type is read off its details by the create run, as for the Slack form"
 ```
 
 ```question
@@ -528,8 +549,8 @@ default_if_no_answer: the due date the create run stamps on every request but th
 door: two-way
 level: edge
 who: the PM, Aashima Chopra
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "no due date, as for the Slack form, and legal sets one later"
 ```
 
 ```question
@@ -542,8 +563,8 @@ default_if_no_answer: each file goes with the ask that names it; a file no ask n
 door: two-way
 level: edge
 who: the PM, Aashima Chopra
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "Clavia asks the sender which file goes where before raising"
 ```
 
 ```question

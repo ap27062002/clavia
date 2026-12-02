@@ -538,7 +538,7 @@ sources:
 ```
 
 #### legal-request.post-request-created-message.r.the-teams-card · The Teams card shows the number and key details, links to the requester view, and is the only card with an action
-**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), Due date among them when the request has one, link to the request's requester view in Clavia, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
+**When** the request-created card is posted in Teams, **the system shall** show the request's number and its key details (legal-request.post-request-created-message.r.which-key-details), Due date among them when the request has one, link to the request's requester view in Clavia, end with a short line saying to use Reply on it to add anything when it is posted in a 1:1 chat and with no such line when it is a reply to a channel post, and be the only card in the conversation with an action on it from then on; the link follows legal-request.post-request-created-message.r.a-link-the-asker-cannot-open as in Slack.
 
 ```rule
 id: legal-request.post-request-created-message.r.the-teams-card
@@ -547,10 +547,10 @@ uses: [legal-request.f.thread, legal-request.f.title, legal-request.f.type, lega
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-12-01.the-teams-card-shows-the-due-date
+decision: dec.2026-12-02.the-teams-card-says-to-use-reply-in-a-1-1-chat
 questions: []
 feature: feat.intake-channels.scope.teams-request-created-card
-examples: [legal-request.post-request-created-message.x.rq-2301-in-teams, legal-request.post-request-created-message.x.rq-2302-in-teams-with-a-due-date]
+examples: [legal-request.post-request-created-message.x.rq-2301-in-teams, legal-request.post-request-created-message.x.rq-2302-in-teams-with-a-due-date, legal-request.post-request-created-message.x.a-channel-card-has-no-reply-line]
 proofs: []
 sources:
   - pm:request-2026-11-25-teams-intake.md "The card shows the request number and its key details, and links to the request's requester view in Clavia."
@@ -558,21 +558,40 @@ sources:
   - proto:teams-v1/teams.html "View in Clavia"
   - pm:request-2026-11-30-teams-message-boxes.md "also any thing that was changed in slack should be applied to teams too"
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "Yes, add Due date (Recommended)"
+  - pm:request-2026-12-02-teams-reply-hint.md "Hint back on the card"
 ```
 
 How it looks: a card whose first line is the number and created, "RQ-2301 created", in bold; then
 fields one per line, Request (the title), Type, Status, Assigned to, which reads Not assigned yet
 until a lawyer has it, and, since 2026-12-01, Due date when the request has one, as in Slack
 (dec.2026-12-01.the-teams-card-shows-the-due-date) (proto:teams-v1/teams.html "Assigned to"; proto:teams-v1/teams.html "Not assigned yet");
-and one button, View, opening the requester view. Since 2026-11-30 it has no small line at
-its foot, as in Slack (dec.2026-11-30.teams-follows-every-slack-change); the Teams prototype's
-Updates will follow in this thread. Reply here to add anything. and its 1:1 chat form are gone
-(proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything."). Teams'
-Reply on the card still works (legal-request.route-teams-chat-reply). Since 2026-11-30 the two ways
+and one button, View, opening the requester view. From 2026-11-30 it had no small line at its
+foot, as in Slack (dec.2026-11-30.teams-follows-every-slack-change). Since 2026-12-02, in a 1:1 chat
+only, it ends again with one short line, in Clavia's own words, saying to use Reply on the card to
+add anything, because a 1:1 chat has no thread and nothing else tells the person that Teams' Reply
+sends their answer to this request (dec.2026-12-02.the-teams-card-says-to-use-reply-in-a-1-1-chat;
+legal-request.route-teams-chat-reply). A card posted as a reply to a channel post has no such line:
+the replies there are already the request's thread. The prototype's own words for the line are not
+taken (proto:teams-v1/teams.html "Updates will follow in this thread. Reply here to add anything."). Since 2026-11-30 the two ways
 to ask and the confirm before it are plain messages with no buttons, as in Slack. The prototype
 redraws the card as the request moves; that is not taken.
 
 ## 3. Examples
+
+```example
+id: legal-request.post-request-created-message.x.a-channel-card-has-no-reply-line
+rules: [legal-request.post-request-created-message.r.the-teams-card]
+case: outside
+states: []
+given:
+  - Omar posts an ask in the Teams channel Contracts desk and confirms with yes
+when: RQ-2303 is raised
+then:
+  - the card RQ-2303 created goes as a reply to Omar's post, with its fields and the View button, and no line about Reply
+  - read back: a reply Omar writes under his post goes to RQ-2303, as every reply in that thread does
+proof: none
+```
+
 
 ```example
 id: legal-request.post-request-created-message.x.rq-2302-in-teams-with-a-due-date
@@ -712,7 +731,7 @@ given:
   - in her 1:1 chat with Clavia, Priya opens the request form from Clavia's option and submits it, asking legal a question with no due date
 when: RQ-2301 is raised
 then:
-  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, no Due date as the request has none, and the View button
+  - Priya's 1:1 chat with Clavia gets one card, RQ-2301 created, with Request, Type, Status New and Assigned to Not assigned yet, no Due date as the request has none, the View button, and a last short line saying to use Reply on the card to add anything
   - no Teams channel gets anything
   - read back: View opens RQ-2301's requester view; the card is the only message in her chat with a button on it
 proof: none
@@ -812,11 +831,11 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Aashima Chopra
-status: open
+status: answered
 seen: chat 2026-11-24, Aashima Chopra "they would be added in prototype later"
 seen: chat 2026-11-24, Aashima Chopra "will confirm this later"
 seen: chat 2026-11-24, Aashima Chopra "will be added in the prototype later"
-answer: none
+answer: overtaken by Nishtha Sharma's doc of 2026-12-01 - pm:request-2026-12-01-plain-email-format.md "Yes, my doc wins (Recommended)": every email is written freely in one plain format, so there are no templates to keep. Carried by dec.2026-12-01.emails-are-plain-and-written-freely
 ```
 
 ```question

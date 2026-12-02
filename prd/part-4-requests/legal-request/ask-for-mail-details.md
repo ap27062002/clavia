@@ -61,13 +61,14 @@ ears: event
 uses: [legal-request.f.detail]
 cases: [empty-input]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-mail-what-says-what-they-need]
 examples: [legal-request.ask-for-mail-details.x.a-file-with-no-words, legal-request.ask-for-mail-details.x.omar-says-hi-legal]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "If the email doesn't say what they need"
+  - pm:answers.md "it names no question, no agreement, no counterparty and no task for legal in its subject or words; a file with no words counts too, and the file goes on the request the reply raises"
 ```
 
 A mail that does say what is needed gets Clavia's reading at once, with no ask for details.
@@ -100,8 +101,8 @@ ears: state
 uses: [legal-request.f.thread]
 cases: [time]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-request-mail-how-long-the-ask-for-details-waits]
 level: edge
 remembers: Clavia's own ask in the mail thread and the time it was sent, read back from legal's mailbox, until seven days have passed
@@ -109,10 +110,11 @@ examples: [legal-request.ask-for-mail-details.x.omar-replies-after-ten-days]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "the same way as the Slack workflow"
+  - pm:answers.md "seven days, the same as an ask in Slack, after which a reply is read as a fresh mail"
 ```
 
-#### legal-request.ask-for-mail-details.r.who-may-give-the-details · Somebody else in the company on the thread who gives the details becomes the requester
-**When** somebody in the company other than the sender, who is on the mail thread, replies with the details, **the system shall** take their reply as the ask and make them the requester, as in Slack (legal-request.offer-two-ways-to-ask.r.whoever-picks-becomes-the-asker).
+#### legal-request.ask-for-mail-details.r.who-may-give-the-details · Somebody else in the company on the thread may give the details, and the sender stays the requester
+**When** somebody in the company other than the sender, who is on the mail thread, replies with the details, **the system shall** take their reply as the ask and keep the sender as the requester, and **shall** write their reply on Activity under their own name without adding them to the request's deal team.
 
 ```rule
 id: legal-request.ask-for-mail-details.r.who-may-give-the-details
@@ -120,15 +122,22 @@ ears: event
 uses: [legal-request.f.submitter]
 cases: [who-may]
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-12-02.mail-details-from-someone-else-keep-the-sender
 questions: [q.legal-request-mail-who-may-give-the-details]
 level: edge
 examples: [legal-request.ask-for-mail-details.x.lena-answers-for-omar]
 proofs: []
 sources:
   - pm:request-2026-11-24-intake-by-email.md "the same way as the Slack workflow"
+  - pm:answers.md "yes, and the sender stays the requester"
+  - pm:request-2026-12-02-teams-reply-hint.md "No, words only (Recommended)"
 ```
+
+This is not Slack's way, where whoever picks becomes the asker
+(legal-request.offer-two-ways-to-ask.r.whoever-picks-becomes-the-asker): Nishtha Sharma picked, not
+the recommended option, that by mail the person who wrote first stays the requester. The details and
+the files of the reply go on the request as if the sender had given them.
 
 #### legal-request.ask-for-mail-details.r.made-from-its-template · The ask for details is written by Clavia in the plain email format
 **When** Clavia asks for the details by mail, **the system shall** write the ask itself, in the plain email format (legal-request.post-request-created-message.r.every-mail-is-made-from-a-template), as one question in a sentence, or two or more as a numbered list.
@@ -206,8 +215,8 @@ given:
   - Omar mailed "Hi legal" with Lena (lena@acme.example) on copy, and Clavia asked for the details
 when: Lena replies to everyone "We need the Globex NDA reviewed" with Globex-NDA.pdf, and then "yes" to Clavia's reading
 then:
-  - RQ-2213 is raised with Lena as the requester
-  - read back: RQ-2213's Submitted by shows Lena
+  - RQ-2213 is raised with Lena's details and Globex-NDA.pdf, and Omar stays the requester
+  - read back: RQ-2213's Submitted by shows Omar, not Lena
 proof: none
 ```
 
@@ -249,8 +258,8 @@ default_if_no_answer: it names no question, no agreement, no counterparty and no
 door: two-way
 level: main
 who: the PM, Aashima Chopra
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "it names no question, no agreement, no counterparty and no task for legal in its subject or words; a file with no words counts too, and the file goes on the request the reply raises"
 ```
 
 ```question
@@ -263,8 +272,8 @@ default_if_no_answer: seven days, the same as an ask in Slack, after which a rep
 door: two-way
 level: edge
 who: the PM, Aashima Chopra
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "seven days, the same as an ask in Slack, after which a reply is read as a fresh mail"
 ```
 
 ```question
@@ -277,6 +286,6 @@ default_if_no_answer: wait
 door: one-way
 level: edge
 who: the PM, Aashima Chopra
-status: open
-answer: none
+status: answered
+answer: pm:answers.md "yes, and the sender stays the requester"
 ```
