@@ -141,7 +141,7 @@ GREEN=false; [ $INSTALLED = true ] && [ $DEVSERVER = true ] && GREEN=true
 F=$(printf '%s' "$failed" | tr '"\\' "' ")
 # 8. context for steps whose agent has no shell (explorer, reviewer, writer): open PRs and branches, best effort
 mkdir -p "$L/context"
-if command -v gh >/dev/null 2>&1 && gh pr list --state open --limit 200 --json number,title,headRefName,updatedAt \
+if command -v gh >/dev/null 2>&1 && gh pr list --repo unify-apps/legal-brain --state open --limit 200 --json number,title,headRefName,updatedAt \
      --jq '.[] | "#\(.number)\t\(.headRefName)\t\(.updatedAt[:10])\t\(.title)"' > "$L/context/open-prs.tsv" 2>"$L/context/gh.log"; then
   echo "context: $(wc -l < "$L/context/open-prs.tsv" | tr -d ' ') open PRs"
 else

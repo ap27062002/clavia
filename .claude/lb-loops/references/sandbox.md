@@ -27,14 +27,18 @@ Unattended Linux sandbox. These rules beat anything else in the step.
        Why: the platform gives a step's secret only to commands before the first one that runs past 120 s or in the background.
        ONE Bash command, run with secrets `["<secret>"]`: `. .loop/env.sh; node .claude/lb-loops/scripts/pw-login.mjs <secret>`.
        It gets Chromium and starts the dev server itself when needed. It saves `.loop/auth/<secret>.json`.
+       A session an earlier step saved in the last hour is used again ("reused": true): no new sign-in.
        Several users: one such command each, all at the very start.
+       Never write your own login script. pw-login is the one way in; when it fails, follow rule 13.
     b. Each check, no secret needed: `node .claude/lb-loops/scripts/pw-check.mjs <secret> <route> <name> [--wait "<text>"] [--steps .loop/steps/<file>.mjs]`
        It saves `.loop/proof/<name>.png`. A name like `repro/1` saves `.loop/proof/repro/1.png`.
        Add `--dump --root main` to also save what the screen shows, for the prototype compare (`references/prototype.md`).
     c. pw-login says no Chromium: notRun gets `no browser in the sandbox`.
        Your own browser tools cannot open 127.0.0.1 (ERR_BLOCKED_BY_CLIENT). Use them only for read-only looks at hosted QA.
 13. Users: `.claude/lb-loops/qa-users.json`, by its `pick` rule. Say which user and why.
-    pw-login says BLOCKED, or a secret is missing or gives 401: never try another user.
-    notRun gets `add the AI Factory secret <name>`.
+    pw-login says LOCKED: sign in once as that user's "fallback" in qa-users.json, and say so. No fallback: notRun.
+    pw-login says BAD_LOGIN or BLOCKED, or a secret is missing: never try another user, never retry.
+    notRun gets `add the AI Factory secret <name>` or `fix the password of the AI Factory secret <name>`.
+    A check that lands on /login: the saved session ran out. notRun `session expired`; never sign in mid-step.
 14. A check needing an automation, data source or object not on QA yet is notRun `needs QA publish`.
 15. Delete every QA record you made for a test, and say what you deleted.

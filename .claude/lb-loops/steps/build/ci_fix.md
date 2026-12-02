@@ -13,7 +13,7 @@ DO:
    b. Exit 3 names real conflicts. Run `git merge origin/main`. Settle each conflict by reading both sides. Then run sync_main.sh again.
    c. Never hand-edit prd/generated, gaps.json or gaps.md.
 3. For each failed check:
-   a. `gh pr checks chore/loop-<runId from FACTS>`.
+   a. `gh pr checks chore/loop-<runId from FACTS> --repo unify-apps/legal-brain`.
    b. `gh run view <run id> --log-failed | tail -80`.
    c. Find the cause.
 4. Fix it within the ticket's scope. Build only from the book in prd/.

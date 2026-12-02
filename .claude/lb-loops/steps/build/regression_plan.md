@@ -4,11 +4,16 @@ FACTS in your prompt hold this run's values. Where this file says "from FACTS", 
 
 First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
 GOAL: List at most 6 places outside the ticket that the diff could break. Read-only.
-READ: .claude/lb-loops/references/legal-brain.md part "What counts as expected"; each changed file (the diff is git diff origin/main...HEAD); the files that import them; the prd/ actions they serve.
+This step has no shell: never call Bash (it is refused). The loop wrote the diff for you:
+.loop/context/diff.patch (git diff origin/main...HEAD) and .loop/context/diff-files.txt. Find importers with your search tool.
+READ: .claude/lb-loops/references/legal-brain.md part "What counts as expected"; .loop/context/diff.patch; the files that import the changed files; the prd/ actions they serve.
 DO:
 1. For each changed file in app/, search app/src for files that import it or use its exports.
 2. For each importer, find the screen (route) that renders it and the book action it serves.
 3. Keep at most 6, riskiest first: shared components and helpers, then screens that save data.
+   Leave out a screen and case that Verify checks from FACTS already proved on this branch: it is not run twice.
+   A small change (Diff from FACTS: appLines 20 or less and shared 0): at most 2 areas, only other screens that
+   render the changed component. Layer areas (point 8) still count on top.
 4. For each area: the screen to open, the steps to do, and why it is at risk. Cover its error, empty and no-answer cases too.
 5. For each area and case:
    - expected and source (the row id and its words);
@@ -18,7 +23,7 @@ DO:
    Compare what each shows in the same case on this branch. One differs from the others: bookGaps, with siblingsShow.
 7. otherScreens true when any area is a screen the ticket does not name.
 8. Layers. The diff adds or changes z-index, isolation, position, transform, filter, opacity below 1, or overflow on an
-   element (`git diff origin/main...HEAD -- '*.css' '*.tsx' | grep -nE "z-index|isolation|position|transform|filter|opacity|overflow"`):
+   element (search .loop/context/diff.patch for added lines with z-index, isolation, position, transform, filter, opacity or overflow):
    that element now caps the layer of everything inside it. Add an area for EVERY menu, pop-up, tooltip or list that opens
    from inside it or next to it on that screen (the + menu, @, model picker, any dropdown). Its expected: nothing else on
    the page covers any row of it, the same as on main. Never write the expected only as "it is above the new layer".

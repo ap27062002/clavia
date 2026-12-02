@@ -42,7 +42,7 @@
 
 ## Verdict: is the ticket solvable now?
 
-Read the ticket, every comment (with replies), linked PRs (`gh pr list --search "LB-<n>" --state all`), the book
+Read the ticket, every comment (with replies), linked PRs (`gh pr list --repo unify-apps/legal-brain --search "LB-<n>" --state all`), the book
 pages it touches, the PM answers, and the prototype screen. Then give exactly one verdict:
 
 | verdict | when | what happens |
@@ -110,7 +110,7 @@ A `bookGaps` item: `{"screen","case","shows","siblingsShow","why","question","op
    difference is fixed or allowed by its rule 5. Nothing the ticket did not ask for was added or removed.
 5. **Review**: the `code-review` skill at high effort on the PR; every real finding fixed, then re-verified in the browser.
 6. **Up to date**: `scripts/sync_main.sh <wt>` exits 0, pushed.
-7. **CI**: `gh pr checks <n>` all green (including "slice path") and `mergeStateStatus` is `CLEAN`.
+7. **CI**: `gh pr checks <n> --repo unify-apps/legal-brain` all green (including "slice path") and `mergeStateStatus` is `CLEAN`.
 
 Merge with `gh pr merge <n> --squash`. Never `--admin`, never delete the branch, never merge on a red or
 pending check.

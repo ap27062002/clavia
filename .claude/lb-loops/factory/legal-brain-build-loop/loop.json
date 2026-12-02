@@ -534,11 +534,23 @@
           }
         },
         {
+          "type": "STAGE",
+          "name": "diff_context",
+          "when": "(verify.pass == true || verify_again.pass == true)",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/diff-context.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop/context\nB=$(cat .loop/base 2>/dev/null || echo main)\ngit fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" 2>/dev/null || true\ngit diff \"origin/$B\"...HEAD > .loop/context/diff.patch\ngit diff --stat \"origin/$B\"...HEAD > .loop/context/diff-stat.txt\ngit diff --name-only \"origin/$B\"...HEAD > .loop/context/diff-files.txt\n[ -f .loop/context/verified-head ] || git rev-parse HEAD > .loop/context/verified-head\nN=$(git diff --numstat \"origin/$B\"...HEAD -- app/src | grep -v '\\.test\\.' | awk '{a+=$1+$2} END{print a+0}')\nSH=$(grep -cE '^app/src/(data|clavia/shared)/' .loop/context/diff-files.txt || true)\nprintf '{\"files\": %s, \"appLines\": %s, \"shared\": %s, \"head\": \"%s\"}\\n' \"$(wc -l < .loop/context/diff-files.txt | tr -d ' ')\" \"$N\" \"${SH:-0}\" \"$(git rev-parse HEAD)\" > .loop/diff-context.json\ncat .loop/diff-context.json"
+        },
+        {
           "type": "AGENT_TURN",
           "name": "regression_plan",
           "run": "reviewer",
           "retries": 1,
-          "with": "Loop legal-brain-build-loop, step \"regression_plan\". Open .claude/lb-loops/steps/build/regression_plan.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nChanged files (from build): {{steps.build.output.files}}",
+          "with": "Loop legal-brain-build-loop, step \"regression_plan\". Open .claude/lb-loops/steps/build/regression_plan.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nChanged files (from build): {{steps.build.output.files}}\nDiff: {{steps.diff_context.output}}\nVerify checks: {{steps.verify.output.checks}} {{steps.verify_again.output.checks}}",
           "outputSchema": {
             "required": [
               "areas"
@@ -638,6 +650,18 @@
           }
         },
         {
+          "type": "STAGE",
+          "name": "diff_context_review",
+          "when": "(verify.pass == true || verify_again.pass == true)",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/diff-context-review.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop/context\nB=$(cat .loop/base 2>/dev/null || echo main)\ngit fetch -q origin \"+refs/heads/$B:refs/remotes/origin/$B\" 2>/dev/null || true\ngit diff \"origin/$B\"...HEAD > .loop/context/diff.patch\ngit diff --stat \"origin/$B\"...HEAD > .loop/context/diff-stat.txt\ngit diff --name-only \"origin/$B\"...HEAD > .loop/context/diff-files.txt\n[ -f .loop/context/verified-head ] || git rev-parse HEAD > .loop/context/verified-head\nN=$(git diff --numstat \"origin/$B\"...HEAD -- app/src | grep -v '\\.test\\.' | awk '{a+=$1+$2} END{print a+0}')\nSH=$(grep -cE '^app/src/(data|clavia/shared)/' .loop/context/diff-files.txt || true)\nprintf '{\"files\": %s, \"appLines\": %s, \"shared\": %s, \"head\": \"%s\"}\\n' \"$(wc -l < .loop/context/diff-files.txt | tr -d ' ')\" \"$N\" \"${SH:-0}\" \"$(git rev-parse HEAD)\" > .loop/diff-context-review.json\ncat .loop/diff-context-review.json"
+        },
+        {
           "type": "AGENT_TURN",
           "name": "review",
           "run": "reviewer",
@@ -647,7 +671,7 @@
               "ok"
             ]
           },
-          "with": "Loop legal-brain-build-loop, step \"review\". Open .claude/lb-loops/steps/build/review.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nBuild: {{steps.build.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}",
+          "with": "Loop legal-brain-build-loop, step \"review\". Open .claude/lb-loops/steps/build/review.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nBuild: {{steps.build.output}}\nVerify: {{steps.verify.output}} {{steps.verify_again.output}}\nRegression: {{steps.regression.output}} {{steps.regression_browser.output}}\nDiff: {{steps.diff_context_review.output}}",
           "tools": {
             "mode": "read-only"
           },
@@ -702,17 +726,29 @@
           "when": "(verify.pass == true || verify_again.pass == true)"
         },
         {
+          "type": "STAGE",
+          "name": "fix_diff",
+          "when": "regression_fix.summary != null || review_fix.summary != null",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/fix-diff.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop\nV=$(cat .loop/context/verified-head 2>/dev/null || echo \"\")\nif [ -z \"$V\" ]; then printf '{\"appChanged\": true, \"files\": [], \"why\": \"no verified head\"}\\n' > .loop/fix-diff.json\nelse\n  F=$(git diff --name-only \"$V\" HEAD -- app/ | grep -v '\\.test\\.' | grep -v '__tests__' || true)\n  J=$(printf '%s\\n' \"$F\" | node -e 'let d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>console.log(JSON.stringify(d.split(\"\\n\").filter(Boolean))))')\n  if [ -n \"$F\" ]; then A=true; else A=false; fi\n  printf '{\"appChanged\": %s, \"files\": %s, \"since\": \"%s\"}\\n' \"$A\" \"$J\" \"$V\" > .loop/fix-diff.json\nfi\ncat .loop/fix-diff.json"
+        },
+        {
           "type": "AGENT_TURN",
           "name": "final_verify",
           "run": "coder",
           "retries": 1,
-          "with": "Loop legal-brain-build-loop, step \"final_verify\". Open .claude/lb-loops/steps/build/final_verify.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nFixes: {{steps.regression_fix.output.summary}} {{steps.review_fix.output.summary}}\nTicket checks: {{steps.verify.output.checks}}\nAreas: {{steps.regression_plan.output.areas}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}\nParent plan: {{steps.parent_plan.output}}",
+          "with": "Loop legal-brain-build-loop, step \"final_verify\". Open .claude/lb-loops/steps/build/final_verify.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTask: {{task}}\nAsks (from decide, each \"in\" one must be built and proved): {{steps.decide.output.asks}}\nFixes: {{steps.regression_fix.output.summary}} {{steps.review_fix.output.summary}}\nFix changed (app files since verify passed): {{steps.fix_diff.output}}\nTicket checks: {{steps.verify.output.checks}}\nAreas: {{steps.regression_plan.output.areas}}\nBrowser needed: {{steps.decide.output.browser}}\nqaUser: {{input.qaUser}}\nParent plan: {{steps.parent_plan.output}}",
           "outputSchema": {
             "required": [
               "pass"
             ]
           },
-          "when": "regression_fix.summary != null || review_fix.summary != null",
+          "when": "regression_fix.summary != null || fix_diff.appChanged == true",
           "tools": {
             "ownTargets": [
               "agent/loop-{{loopRunId}}",
@@ -762,7 +798,7 @@
         {
           "type": "STAGE",
           "name": "pr_candidate",
-          "when": "(final_checks.green == true && (verify.pass == true || verify_again.pass == true) && (final_verify.pass == true || (final_verify.pass == null && regression.green == true && regression_browser.pass != false && review.ok == true)) && (review.ok == true || review_fix.summary != null) && review_fix.stop != true && input.dryRun != 'true') || (book_checks.green == true && book_add.stop != true && input.dryRun != 'true')",
+          "when": "(final_checks.green == true && (verify.pass == true || verify_again.pass == true) && (final_verify.pass == true || (final_verify.pass == null && regression.green == true && regression_browser.pass != false && (review.ok == true || fix_diff.appChanged == false))) && (review.ok == true || review_fix.summary != null) && review_fix.stop != true && input.dryRun != 'true') || (book_checks.green == true && book_add.stop != true && input.dryRun != 'true')",
           "retries": 1,
           "parse": ".loop/pr-candidate.json",
           "limits": {
@@ -1060,7 +1096,22 @@
           "retries": 1,
           "run": "writer",
           "tools": {
-            "mode": "read-only"
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
           },
           "type": "AGENT_TURN",
           "with": "Loop legal-brain-build-loop, step \"remember\". Open .claude/lb-loops/steps/build/remember.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows."

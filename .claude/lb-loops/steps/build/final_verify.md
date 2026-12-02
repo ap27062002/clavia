@@ -3,11 +3,16 @@
 FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
 
 First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
-GOAL: Last check after the fixes: the ticket checks, the looks and the regression areas. Do not change app code.
+GOAL: Last check after the fixes: the ticket checks, the looks and the regression areas the fixes could change. Do not change app code.
 READ: .claude/lb-loops/references/legal-brain.md part "What counts as expected"; the checks and areas above; .claude/lb-loops/qa-users.json; .claude/lb-loops/references/prototype.md.
 DO:
 1. Sandbox rules 7 and 8. Any check needs the browser: sign in NOW, before any other command (sandbox rule 12a).
-2. Use the same user as verify (none named: <qaUser from FACTS>).
+2. Use the same user as verify (none named: <qaUser from FACTS>). pw-login reuses its saved session.
+   Scope: "Fix changed" in FACTS lists the app files the fixes changed since verify passed.
+   - A regression fix ran: re-run every check and area, as below.
+   - Only review fixes: re-run a check or area only when its screen renders one of those files (or a file
+     that imports one). Every "ask:" check is re-run always. Others keep their verify or regression result:
+     copy it with "carried": true and its old screenshot.
 3. Each ticket check with screenshot "n/a (unit test)", or Browser needed false: re-run its vitest test with
    `( cd app && vitest run <test file>; echo "exit=$?" ) > .loop/final-unit.log 2>&1 &` and poll.
 4. Other ticket checks: pw-check (sandbox rule 12b) with `--dump --root main`, name final/check-<n>.

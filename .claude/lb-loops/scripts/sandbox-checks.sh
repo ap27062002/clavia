@@ -33,9 +33,20 @@ cmd_for() {
 
 declare -A RES
 failed=""; flaky=""; failsOnBase=""
+# A check that already passed clean on this exact tree is not run again: checks, regression and
+# final_checks ran the same types and tests up to three times per run, ~8 min each (2026-12-02 time
+# analysis). Only a clean pass is kept (no flaky, no failsOnBase), and only with no uncommitted change.
+TREE=$(git rev-parse 'HEAD^{tree}' 2>/dev/null || echo "")
+DIRTY=$(git status --porcelain --untracked-files=no 2>/dev/null | head -1)
+mkdir -p .loop/pass-cache
 for c in "$@"; do
   C=$(cmd_for "$c") || { echo "unknown check $c"; RES[$c]=false; continue; }
   log=".loop/check-$c.log"; failfiles=""
+  cache=".loop/pass-cache/$c-$TREE"
+  if [ -n "$TREE" ] && [ -z "$DIRTY" ] && [ -f "$cache" ]; then
+    RES[$c]=true; echo "[$c] pass (same tree passed in $(cat "$cache"); not run again)"; continue
+  fi
+  f0="$flaky$failsOnBase"
   ( bash -c "$C"; echo "exit=$?" ) > "$log" 2>&1 &
   pid=$! t=0
   while kill -0 "$pid" 2>/dev/null; do
@@ -77,6 +88,7 @@ for c in "$@"; do
     fi
   fi
   if tail -1 "$log" | grep -qx 'exit=0'; then RES[$c]=true; echo "[$c] pass"
+    [ -n "$TREE" ] && [ -z "$DIRTY" ] && [ "$f0" = "$flaky$failsOnBase" ] && echo "$OUT" > "$cache"
   else
     RES[$c]=false; echo "[$c] FAIL"; tail -25 "$log"
     # name the failing test files first: the summary tail alone does not say which file broke
