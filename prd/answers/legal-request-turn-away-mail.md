@@ -87,7 +87,7 @@ None: no history rule names this action.
 
 - **call-fails**: [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md). Open question: Clavia's reply into a channel or a mail fails or times out. What happens?
 - **copy**: n/a, nothing is stored, so nothing can be copied.
-- **deleted-link**: [legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · It listens only while a Gmail mailbox is connected, and says so where channels are connected (conflict; open: q.legal-intake-settings-where-channels-are-connected).
+- **deleted-link**: [legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · It listens only where a Gmail plugin is Live (decided).
 - **empty-input**: n/a, an empty mail is asked for the details (legal-request.ask-for-mail-details), whoever sent it.
 - **outside**: [legal-request.turn-away-mail.r.not-a-legal-matter](../part-4-requests/legal-request/turn-away-mail.md) · A mail that is not a legal matter gets one reply saying who to ask, and raises nothing (unknown; open: q.legal-request-mail-a-mail-that-is-not-for-legal).
 - **outside-must-not-hold**: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
@@ -105,7 +105,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · It listens only while a Gmail mailbox is connected, and says so where channels are connected (conflict; open: q.legal-intake-settings-where-channels-are-connected).
+- [legal-intake-settings.connect-gmail-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-gmail-mailbox.md) · It listens only where a Gmail plugin is Live (decided).
 - [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 - [legal-request.match-channel-sender.r.a-forged-sender-is-not-matched](../part-4-requests/legal-request/match-channel-sender.md) · A sender whose address the channel cannot vouch for is not matched to a user (unknown; open: q.legal-request-channel-a-forged-sender).
 - [legal-request.match-channel-sender.r.the-asker-is-matched-by-address](../part-4-requests/legal-request/match-channel-sender.md) · The sender is matched to a user by the email address the channel gives, and kept as a name and address when no user has it (decided).
@@ -113,7 +113,6 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
-- [q.legal-intake-settings-where-channels-are-connected](../part-9-settings/legal-intake-settings/connect-slack.md) (one-way door, open): Where does a legal admin connect Slack and Gmail now, and who sees it? On 2026-11-20 you chose a Channels tab of its own in Settings, gated to a Legal Admin. The design shared on 2026-11-21 puts it under Deployments in the account menu, beside Settings, and draws it for everyone. Underneath, connecting needs the right to deploy Clavia and to make connections on the platform. If no answer: wait.
 - [q.legal-request-channel-a-forged-sender](../part-4-requests/legal-request/match-channel-sender.md) (one-way door, open): Matching is on the address the channel gives. A mail can claim any From address, and a webhook call can be made by anyone who finds its address. What is checked first? If no answer: wait.
 - [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, open): Clavia's reply into a channel or a mail fails or times out. What happens? If no answer: wait.
 - [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.

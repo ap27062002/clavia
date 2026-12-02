@@ -94,7 +94,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, nothing is stored, so nothing can be copied.
-- **deleted-link**: [legal-intake-settings.connect-slack.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-slack.md) · It listens only on a connected workspace or mailbox, and says so on Settings when one is not (conflict; open: q.legal-intake-settings-where-channels-are-connected).
+- **deleted-link**: [legal-intake-settings.connect-slack.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-slack.md) · It listens only where a Slack plugin is Live (decided).
 - **empty-input**: [legal-request.open-slack-form.r.what-the-contract-kind-requires](../part-4-requests/legal-request/open-slack-form.md) · The title, the template or paper, and the counterparty's name are required (decided; answered: q.legal-request-channel-what-the-contract-form-requires).
 - **outside**: [legal-request.open-slack-form.r.opens-from-the-shortcut-or-the-option](../part-4-requests/legal-request/open-slack-form.md) · The form opens from Slack's create shortcut or from Clavia's option (decided).
 - **outside-must-not-hold**: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
@@ -112,13 +112,12 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-intake-settings.connect-slack.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-slack.md) · It listens only on a connected workspace or mailbox, and says so on Settings when one is not (conflict; open: q.legal-intake-settings-where-channels-are-connected).
+- [legal-intake-settings.connect-slack.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-slack.md) · It listens only where a Slack plugin is Live (decided).
 - [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 - [legal-request.submit-slack-form.r.one-submission-makes-one-request](../part-4-requests/legal-request/submit-slack-form.md) · One submission makes one request, however often it is pressed or delivered (unknown; open: q.legal-request-channel-a-form-submitted-twice).
 
 ## 10. Open questions on the way
 
-- [q.legal-intake-settings-where-channels-are-connected](../part-9-settings/legal-intake-settings/connect-slack.md) (one-way door, open): Where does a legal admin connect Slack and Gmail now, and who sees it? On 2026-11-20 you chose a Channels tab of its own in Settings, gated to a Legal Admin. The design shared on 2026-11-21 puts it under Deployments in the account menu, beside Settings, and draws it for everyone. Underneath, connecting needs the right to deploy Clavia and to make connections on the platform. If no answer: wait.
 - [q.legal-request-channel-a-form-submitted-twice](../part-4-requests/legal-request/submit-slack-form.md) (one-way door, open): Slack can deliver one form submission twice, and a person can press twice. How is the second known? If no answer: wait.
 - [q.legal-request-channel-how-the-run-knows-the-channel-called](../part-4-requests/legal-request/raise-from-channel.md) (one-way door, open): The create run's gate refuses a caller who is not signed in, and a channel is not a signed-in person. How does the run know a call really came from the channel, so a browser cannot send source slack and a made-up submitter? If no answer: wait.
 - [q.legal-request-channel-what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) (one-way door, answered): Clavia's replies go into rooms with other people in them. Besides what the PM already allowed, what must a reply never hold? If no answer: wait.

@@ -56,22 +56,24 @@ sources:
   - pm:answers.md "being tagged starts a reading and not a request"
 ```
 
-#### legal-request.notice-channel-ask.r.slack-has-three-doorways · In Slack, a mention, legal's own channel and a direct message are each a doorway
-**When** a new message arrives in Slack that tags the app, or is written in legal's own channel, or is a direct message to the app, **the system shall** hand it to legal-request.read-channel-ask with the doorway it came through.
+#### legal-request.notice-channel-ask.r.slack-has-three-doorways · In Slack, a direct message, a mention and a dedicated channel are each a doorway, where its plugin has it on
+**When** a new message arrives in the workspace of a live Slack plugin that is a direct message to the app, tags the app, or is written in one of its dedicated channels, and that plugin has that way switched on, **the system shall** hand it to legal-request.read-channel-ask with the doorway it came through, and hand on nothing that came a way switched off.
 
 ```rule
 id: legal-request.notice-channel-ask.r.slack-has-three-doorways
 ears: event
-uses: [legal-request.f.source, legal-request.f.where]
+uses: [legal-request.f.source, legal-request.f.where, legal-plugin.f.reach, legal-plugin.f.channels]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.three-ways-to-reach-clavia
 questions: []
 examples: [legal-request.notice-channel-ask.x.three-doorways]
 proofs: []
 sources:
   - pm:answers.md "Slack has three doorways and an ask may come through any of them: a direct mention anywhere the app can see, a specific channel of legal's own, and a direct message to the app"
+  - pm:request-2026-12-02-settings-plugins.md "Yes, three switches (Recommended)"
+  - pm:request-2026-12-02-settings-plugins.md "Clavia replies when someone tags it in a channel it has been added to"
 ```
 
 In Teams, Nishtha Sharma named the ways in on 2026-11-25, which settles
@@ -203,17 +205,17 @@ in of its own, as Slack's channel of legal's own is
 channel on Slack's rules and took out the Request legal tab and its pinned post that her request
 named (dec.2026-11-25.legals-own-teams-channel-on-slacks-rules-and-no-tab).
 
-#### legal-request.notice-channel-ask.r.teams-has-its-ways-in · In Teams, a mention, legal's own channel and a 1:1 chat with Clavia are each a doorway
-**When** a new message arrives in Teams that tags Clavia in a channel or a chat, or is written in legal's own Teams channel, named by a Legal Admin, or is written in a person's 1:1 chat with Clavia, **the system shall** hand it to legal-request.read-channel-ask with the doorway it came through, and **shall** hand on no other Teams message.
+#### legal-request.notice-channel-ask.r.teams-has-its-ways-in · In Teams, a 1:1 chat, a mention and a dedicated channel are each a way in, where its plugin has it on
+**When** a new message arrives through a live Teams plugin that tags Clavia in a channel or a chat, is written in one of its dedicated channels, or is written in a person's 1:1 chat with Clavia, and that plugin has that way switched on, **the system shall** hand it to legal-request.read-channel-ask with the doorway it came through, and **shall** hand on no other Teams message.
 
 ```rule
 id: legal-request.notice-channel-ask.r.teams-has-its-ways-in
 ears: event
-uses: [legal-request.f.source, legal-request.f.where]
+uses: [legal-request.f.source, legal-request.f.where, legal-plugin.f.reach, legal-plugin.f.channels]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about
+decision: dec.2026-12-02.three-ways-to-reach-clavia
 questions: []
 feature: feat.intake-channels.scope.the-three-in-teams
 examples: [legal-request.notice-channel-ask.x.teams-ways-in]
@@ -225,10 +227,11 @@ sources:
   - pm:answers.md "every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own"
   - pm:request-2026-11-25-teams-intake.md "okay then keep the same legal reuest thing in teams too with slack rules applied for how many can be created and all of that"
   - pm:request-2026-11-25-teams-intake.md "maybe just remove the teams tab workflow for creating request. It is getting confusing."
+  - pm:request-2026-12-02-settings-plugins.md "Choose how people reach Clavia — same three switches, validation and Finish as Slack."
 ```
 
-#### legal-request.notice-channel-ask.r.a-message-in-the-legal-requests-channel · A message in legal's own Teams channel is a doorway even with no tag of Clavia
-**When** a person writes in legal's own Teams channel, named by a Legal Admin, without tagging Clavia, **the system shall** hand it to legal-request.read-channel-ask as a message in legal's own channel, so Clavia's first reply asks only whether it was for legal, as in Slack's channel of legal's own.
+#### legal-request.notice-channel-ask.r.a-message-in-the-legal-requests-channel · A message in a dedicated Teams channel is a doorway even with no tag of Clavia
+**When** a person writes, without tagging Clavia, in a dedicated channel of a live Teams plugin whose Dedicated channels switch is on, **the system shall** hand it to legal-request.read-channel-ask as a message in legal's own channel, so Clavia's first reply asks only whether it was for legal, as in Slack.
 
 ```rule
 id: legal-request.notice-channel-ask.r.a-message-in-the-legal-requests-channel
@@ -237,7 +240,7 @@ uses: [legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about
+decision: dec.2026-12-02.three-ways-to-reach-clavia
 questions: []
 feature: feat.intake-channels.scope.the-three-in-teams
 examples: [legal-request.notice-channel-ask.x.a-line-in-legal-requests]
@@ -245,6 +248,8 @@ proofs: []
 sources:
   - pm:answers.md "every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own"
   - pm:request-2026-11-25-teams-intake.md "okay then keep the same legal reuest thing in teams too with slack rules applied for how many can be created and all of that"
+  - pm:request-2026-12-02-settings-plugins.md "Clavia picks up every new message in the channels you choose"
+  - pm:request-2026-12-02-settings-plugins.md "Yes, ask first (Recommended)"
 ```
 
 In Slack, every message in legal's own channel starts a thread

@@ -85,7 +85,7 @@ None: no history rule names this action.
 
 - **call-fails**: [q.legal-request-channel-a-reply-that-did-not-go-out](../part-4-requests/legal-request/read-channel-ask.md). Open question: Clavia's reply into a channel or a mail fails or times out. What happens?
 - **copy**: n/a, nothing is stored, so nothing can be copied.
-- **deleted-link**: [legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · It listens only while an Outlook mailbox is connected, and says so on Settings when it is not (decided).
+- **deleted-link**: [legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · It reads no mail where no Outlook plugin is Live (decided).
 - **empty-input**: [legal-request.ask-for-mail-details.r.what-says-nothing](../part-4-requests/legal-request/ask-for-mail-details.md) · What counts as a mail that does not say what is needed (decided; answered: q.legal-request-mail-what-says-what-they-need).
 - **outside**: [legal-request.ask-for-mail-details.r.asks-for-the-details](../part-4-requests/legal-request/ask-for-mail-details.md) · A mail that does not say what is needed gets a reply asking for the details (decided).
 - **outside-must-not-hold**: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
@@ -103,7 +103,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · It listens only while an Outlook mailbox is connected, and says so on Settings when it is not (decided).
+- [legal-intake-settings.connect-outlook-mailbox.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-outlook-mailbox.md) · It reads no mail where no Outlook plugin is Live (decided).
 - [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 - [legal-request.listen-to-outlook.r.hears-nothing-twice](../part-4-requests/legal-request/listen-to-outlook.md) · A message Outlook sends twice is handed on once (unknown; open: q.legal-request-channel-a-second-delivery).
 - [legal-request.reply-to-mail-ask.r.the-reply-goes-to-everyone-on-the-mail](../part-4-requests/legal-request/reply-to-mail-ask.md) · The reply goes to everyone on the mail, as reply-all (decided; answered: q.legal-request-channel-who-the-mail-reply-goes-to).

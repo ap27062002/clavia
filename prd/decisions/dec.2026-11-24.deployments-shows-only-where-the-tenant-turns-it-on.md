@@ -7,6 +7,8 @@ status: agreed
 
 # Deployments shows only where the tenant's settings switch turns it on
 
+> **Replaced on 2026-12-02 by [dec.2026-12-02.plugins-under-connections](dec.2026-12-02.plugins-under-connections.md).**
+
 ## 1. Question
 The deploy flow behind Deployments (connect Slack and Gmail) is not finished. Where may a legal
 admin see Deployments in the account menu until it is, Atlas LB-1048?

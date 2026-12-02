@@ -74,7 +74,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, nothing is stored, so nothing can be copied.
-- **deleted-link**: [legal-intake-settings.connect-teams.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-teams.md) · It listens only while Teams is connected, and says so on Settings when it is not (decided).
+- **deleted-link**: [legal-intake-settings.connect-teams.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-teams.md) · It listens only where a Teams plugin is Live (decided).
 - **empty-input**: [legal-request.open-teams-form.x.no-details](../part-4-requests/legal-request/open-teams-form.md). Given Priya opened the form from Clavia's option and picked Ask legal a question. When she presses Submit with Details empty. Then the form stays open, and Details is marked as required; read back: the Intake list shows no new request.
 - **outside**: [legal-request.open-teams-form.r.opens-from-the-tab-the-post-or-the-option](../part-4-requests/legal-request/open-teams-form.md) · The form opens inside Teams from Clavia's option, and from no tab or pinned post (decided).
 - **outside-must-not-hold**: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
@@ -92,7 +92,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-intake-settings.connect-teams.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-teams.md) · It listens only while Teams is connected, and says so on Settings when it is not (decided).
+- [legal-intake-settings.connect-teams.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-teams.md) · It listens only where a Teams plugin is Live (decided).
 - [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 - [legal-request.open-slack-form.r.which-templates-are-offered](../part-4-requests/legal-request/open-slack-form.md) · The templates offered are the ones the New Request form offers: every Published template (decided; answered: q.legal-request-channel-which-templates-the-form-offers).
 - [legal-request.submit-slack-form.r.one-submission-makes-one-request](../part-4-requests/legal-request/submit-slack-form.md) · One submission makes one request, however often it is pressed or delivered (unknown; open: q.legal-request-channel-a-form-submitted-twice).

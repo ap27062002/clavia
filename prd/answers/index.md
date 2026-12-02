@@ -577,22 +577,37 @@ Thing page: [part-7-contracts/obj-lb-document-version/00-about.md](../part-7-con
 
 Thing page: [part-9-settings/ai-agent-user-setting/00-about.md](../part-9-settings/ai-agent-user-setting/00-about.md)
 
+- [Install or remove a Clavia app from Get App & Extension](ai-agent-user-setting-install-app.md) (`ai-agent-user-setting.install-app`)
+- [Open Settings and move between its pages](ai-agent-user-setting-open-settings.md) (`ai-agent-user-setting.open-settings`)
 - [Save my full name, what Clavia calls me, or my instructions](ai-agent-user-setting-save-profile-field.md) (`ai-agent-user-setting.save-profile-field`)
-- [Set my daily digest on Clavia's Settings, whether it comes and the time of day it arrives](ai-agent-user-setting-set-digest-time.md) (`ai-agent-user-setting.set-digest-time`)
+- [Set my notifications on Settings › Notifications, where each message comes and when the digest arrives](ai-agent-user-setting-set-digest-time.md) (`ai-agent-user-setting.set-digest-time`)
 
 ## legal-intake-settings
 
 Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settings/legal-intake-settings/00-about.md)
 
-- [Connect a Gmail mailbox so Clavia can hear asks there](legal-intake-settings-connect-gmail-mailbox.md) (`legal-intake-settings.connect-gmail-mailbox`)
-- [Connect an Outlook mailbox so Clavia can hear asks there](legal-intake-settings-connect-outlook-mailbox.md) (`legal-intake-settings.connect-outlook-mailbox`)
-- [Connect Slack so Clavia can hear asks there](legal-intake-settings-connect-slack.md) (`legal-intake-settings.connect-slack`)
-- [Connect Teams so Clavia can hear asks there](legal-intake-settings-connect-teams.md) (`legal-intake-settings.connect-teams`)
-- [Disconnect Slack or Gmail so Clavia stops hearing asks there](legal-intake-settings-disconnect-channel.md) (`legal-intake-settings.disconnect-channel`)
+- [Set up a Gmail plugin so Clavia hears its intake mailbox](legal-intake-settings-connect-gmail-mailbox.md) (`legal-intake-settings.connect-gmail-mailbox`)
+- [Set up an Outlook plugin so Clavia hears its intake mailbox](legal-intake-settings-connect-outlook-mailbox.md) (`legal-intake-settings.connect-outlook-mailbox`)
+- [Set up a Slack plugin so Clavia can hear asks there](legal-intake-settings-connect-slack.md) (`legal-intake-settings.connect-slack`)
+- [Set up a Teams plugin so Clavia can hear asks there](legal-intake-settings-connect-teams.md) (`legal-intake-settings.connect-teams`)
+- [Disconnect a plugin so Clavia stops working there](legal-intake-settings-disconnect-channel.md) (`legal-intake-settings.disconnect-channel`)
 - [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
 - [Let a channel make a request though it is not a signed-in person](legal-intake-settings-let-a-channel-caller-create.md) (`legal-intake-settings.let-a-channel-caller-create`)
 - [Change the company name in Settings › General](legal-intake-settings-save-company.md) (`legal-intake-settings.save-company`)
 - [Choose in Settings › Templates whether templates are edited in Word or in Clavia](legal-intake-settings-set-template-edit-mode.md) (`legal-intake-settings.set-template-edit-mode`)
+
+## legal-plugin
+
+Thing page: [part-9-settings/legal-plugin/00-about.md](../part-9-settings/legal-plugin/00-about.md)
+
+- [Start a new plugin from the directory of plugins](legal-plugin-add.md) (`legal-plugin.add`)
+- [Change a plugin's display name and description, and reconnect it](legal-plugin-edit-details.md) (`legal-plugin.edit-details`)
+- [See every plugin on Settings › Plugins, filter them, and open one](legal-plugin-list.md) (`legal-plugin.list`)
+- [Re-authorize a disconnected plugin, bringing it back as it was](legal-plugin-re-authorize.md) (`legal-plugin.re-authorize`)
+- [Refresh a live plugin's connection](legal-plugin-refresh.md) (`legal-plugin.refresh`)
+- [Choose who is always copied on replies from an intake mailbox](legal-plugin-set-always-cc.md) (`legal-plugin.set-always-cc`)
+- [Choose how people reach Clavia in Slack or Teams, and its dedicated channels](legal-plugin-set-reach.md) (`legal-plugin.set-reach`)
+- [Set up the Word add-in as a plugin](legal-plugin-set-up-word.md) (`legal-plugin.set-up-word`)
 
 ## office-add-in
 

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 42. Actions: 397. Rules: 3675 (conflict 10, decided 2986, removed 260, today 205, unknown 214). Ripple rows: 395. Part-way rows: 97. Questions: 1784.
+Things: 43. Actions: 407. Rules: 3723 (conflict 5, decided 3050, removed 262, today 205, unknown 201). Ripple rows: 395. Part-way rows: 97. Questions: 1787.
 
 ## Per part
 
@@ -19,10 +19,10 @@ Things: 42. Actions: 397. Rules: 3675 (conflict 10, decided 2986, removed 260, t
 | part-1-chat | 567 | 76 | 354 |
 | part-2-playbooks | 196 | 7 | 96 |
 | part-3-templates | 518 | 1 | 139 |
-| part-4-requests | 854 | 67 | 640 |
+| part-4-requests | 854 | 66 | 640 |
 | part-6-vault | 236 | 14 | 144 |
 | part-7-contracts | 60 | 18 | 48 |
-| part-9-settings | 118 | 28 | 74 |
+| part-9-settings | 166 | 11 | 77 |
 | part-10-review-tables | 900 | 14 | 226 |
 | screens | 0 | 0 | 9 |
 | conventions | 226 | 0 | 22 |
@@ -244,7 +244,7 @@ Things: 42. Actions: 397. Rules: 3675 (conflict 10, decided 2986, removed 260, t
 | part-4-requests/legal-activity/post-update-to-channel.md | 15 | 3 | 6 |
 | part-4-requests/legal-activity/send-reply-to-channel.md | 24 | 3 | 16 |
 | part-4-requests/legal-activity/take-channel-reply.md | 23 | 2 | 14 |
-| part-4-requests/legal-activity/tell-the-assignee.md | 18 | 3 | 11 |
+| part-4-requests/legal-activity/tell-the-assignee.md | 18 | 2 | 11 |
 | part-4-requests/legal-comment/00-about.md | 26 | 0 | 31 |
 | part-4-requests/legal-comment/sync-comment.md | 20 | 4 | 19 |
 | part-4-requests/legal-document/00-about.md | 14 | 0 | 18 |
@@ -357,18 +357,29 @@ Things: 42. Actions: 397. Rules: 3675 (conflict 10, decided 2986, removed 260, t
 | part-7-contracts/obj-lb-document-version/finish-review.md | 3 | 4 | 2 |
 | part-9-settings/feature-settings-app.md | 0 | 0 | 16 |
 | part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
+| part-9-settings/ai-agent-user-setting/install-app.md | 4 | 0 | 1 |
+| part-9-settings/ai-agent-user-setting/open-settings.md | 5 | 0 | 0 |
 | part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
-| part-9-settings/ai-agent-user-setting/set-digest-time.md | 8 | 1 | 6 |
+| part-9-settings/ai-agent-user-setting/set-digest-time.md | 12 | 1 | 6 |
 | part-9-settings/legal-intake-settings/00-about.md | 2 | 0 | 4 |
-| part-9-settings/legal-intake-settings/connect-gmail-mailbox.md | 9 | 5 | 1 |
+| part-9-settings/legal-intake-settings/connect-gmail-mailbox.md | 12 | 1 | 1 |
 | part-9-settings/legal-intake-settings/connect-outlook-mailbox.md | 4 | 0 | 0 |
-| part-9-settings/legal-intake-settings/connect-slack.md | 15 | 13 | 17 |
-| part-9-settings/legal-intake-settings/connect-teams.md | 6 | 0 | 4 |
-| part-9-settings/legal-intake-settings/disconnect-channel.md | 3 | 3 | 2 |
+| part-9-settings/legal-intake-settings/connect-slack.md | 16 | 3 | 17 |
+| part-9-settings/legal-intake-settings/connect-teams.md | 9 | 0 | 4 |
+| part-9-settings/legal-intake-settings/disconnect-channel.md | 5 | 0 | 2 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 27 | 1 | 11 |
 | part-9-settings/legal-intake-settings/let-a-channel-caller-create.md | 1 | 1 | 0 |
 | part-9-settings/legal-intake-settings/save-company.md | 6 | 1 | 0 |
 | part-9-settings/legal-intake-settings/set-template-edit-mode.md | 6 | 0 | 2 |
+| part-9-settings/legal-plugin/00-about.md | 4 | 0 | 2 |
+| part-9-settings/legal-plugin/add.md | 5 | 0 | 0 |
+| part-9-settings/legal-plugin/edit-details.md | 2 | 0 | 0 |
+| part-9-settings/legal-plugin/list.md | 3 | 0 | 0 |
+| part-9-settings/legal-plugin/re-authorize.md | 3 | 0 | 0 |
+| part-9-settings/legal-plugin/refresh.md | 2 | 0 | 0 |
+| part-9-settings/legal-plugin/set-always-cc.md | 2 | 0 | 0 |
+| part-9-settings/legal-plugin/set-reach.md | 3 | 0 | 0 |
+| part-9-settings/legal-plugin/set-up-word.md | 2 | 0 | 0 |
 | part-9-settings/office-add-in/00-about.md | 1 | 0 | 0 |
 | part-9-settings/office-add-in/download-file.md | 3 | 0 | 0 |
 | part-9-settings/skill/00-about.md | 5 | 0 | 4 |

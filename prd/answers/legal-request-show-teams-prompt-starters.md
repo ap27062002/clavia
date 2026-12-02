@@ -74,7 +74,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, nothing is stored, so nothing can be copied.
-- **deleted-link**: [legal-intake-settings.connect-teams.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-teams.md) · It listens only while Teams is connected, and says so on Settings when it is not (decided).
+- **deleted-link**: [legal-intake-settings.connect-teams.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-teams.md) · It listens only where a Teams plugin is Live (decided).
 - **empty-input**: [legal-request.show-teams-prompt-starters.x.priya-clears-the-words](../part-4-requests/legal-request/show-teams-prompt-starters.md). Given Priya picked Ask a legal question, and its words are in the message box. When she deletes the words and closes the chat without sending. Then nothing reaches Clavia and nothing is raised; read back: the Intake list shows no new request, and the chat holds no message.
 - **outside**: [legal-request.show-teams-prompt-starters.r.starters-instead-of-a-welcome](../part-4-requests/legal-request/show-teams-prompt-starters.md) · A 1:1 chat with Clavia opens on three prompt starters and no welcome message (decided).
 - **outside-must-not-hold**: [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
@@ -91,7 +91,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-intake-settings.connect-teams.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-teams.md) · It listens only while Teams is connected, and says so on Settings when it is not (decided).
+- [legal-intake-settings.connect-teams.r.listens-only-where-connected](../part-9-settings/legal-intake-settings/connect-teams.md) · It listens only where a Teams plugin is Live (decided).
 - [legal-request.read-channel-ask.r.what-a-reply-must-not-hold](../part-4-requests/legal-request/read-channel-ask.md) · What a reply Clavia posts must never hold (decided; answered: q.legal-request-channel-what-a-reply-must-not-hold).
 
 ## 10. Open questions on the way

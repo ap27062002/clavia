@@ -169,6 +169,9 @@ Actions of other things that change links this thing holds:
 ## legal-intake-settings
 None.
 
+## legal-plugin
+None.
+
 ## legal-repository-document
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|

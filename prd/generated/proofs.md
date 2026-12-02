@@ -300,7 +300,7 @@
 - proof.a-contract-mail-with-no-counterparty-is-asked-before-the-confirm · agreed · not run · run not run, screen not run
 - proof.a-copied-persons-reply-all-gets-a-note-to-them-only · draft · not run · run not run, screen not run, stored not run
 - proof.a-detail-from-another-person-is-taken-but-only-the-asker-confirms · agreed · not run · run not run, screen not run, stored not run
-- proof.a-digest-time-that-is-not-a-time-of-day-is-refused-and-the-last-minute-is-kept · agreed · not run · api not run, screen not run, stored not run, run not run
+- proof.a-digest-time-that-is-not-a-time-of-day-is-refused-and-the-last-minute-is-kept · draft · not run · api not run, screen not run, stored not run, run not run
 - proof.a-file-in-a-reply-is-added-on-a-yes-and-confirmed · agreed · not run · run not run, screen not run
 - proof.a-form-from-the-shortcut-is-joined-to-the-dm-and-one-from-a-thread-to-that-thread · agreed · not run · stored not run, run not run, screen not run
 - proof.a-forward-of-an-outsiders-mail-keeps-the-outsider-as-requester · agreed · not run · run not run, screen not run, stored not run
@@ -359,7 +359,7 @@
 - proof.a-teams-channel-form-gets-its-card-as-a-reply-to-the-post · agreed · not run · run not run, screen not run
 - proof.a-teams-guest-with-no-platform-user-submits-and-gets-no-link · draft · not run · run not run, screen not run, stored not run
 - proof.a-teams-reply-on-sams-message-goes-to-that-request-only · agreed · not run · screen not run, stored not run, run not run
-- proof.a-teams-request-is-joined-to-its-post-and-a-chat-request-to-the-chat · agreed · not run · stored not run, run not run, screen not run
+- proof.a-teams-request-is-joined-to-its-post-and-a-chat-request-to-the-chat · draft · not run · stored not run, run not run, screen not run
 - proof.a-thread-whose-request-was-deleted-takes-nothing · agreed · not run · run not run, stored not run, screen not run
 - proof.a-yes-after-the-run-ended-is-read-from-the-thread · agreed · not run · screen not run, run not run, stored not run
 - proof.a-yes-with-no-tag-raises-the-request-with-its-source · agreed · not run · run not run, screen not run, stored not run
@@ -379,22 +379,26 @@
 - proof.anybody-on-the-mail-gets-the-status-email · draft · not run · run not run, screen not run, stored not run
 - proof.check-on-my-requests-lists-her-requests · draft · not run · run not run, screen not run, stored not run
 - proof.dana-on-the-deal-team-has-no-box-and-her-call-sends-nothing · agreed · not run · screen not run, run not run
-- proof.deployments-shows-only-where-the-tenant-switch-is-on · agreed · not run · screen not run
-- proof.deployments-stays-hidden-while-the-settings-read-runs-or-fails · agreed · not run · screen not run
+- proof.dedicated-channels-picker-saves-names-and-pins-need-legal-in-each · draft · not run · screen not run, stored not run, run not run
+- proof.deployments-shows-only-where-the-tenant-switch-is-on · draft · not run · screen not run
+- proof.deployments-stays-hidden-while-the-settings-read-runs-or-fails · draft · not run · screen not run
 - proof.digest-a-day-with-nothing-assigned-still-comes-with-no-table · agreed · not run · run not run, screen not run
 - proof.digest-a-person-in-both-slack-and-teams-gets-it-in-each · draft · not run · run not run, stored not run
 - proof.digest-a-person-not-found-in-slack-gets-none · draft · not run · run not run, screen not run, stored not run
 - proof.digest-a-refused-digest-is-tried-for-an-hour-then-skipped · draft · not run · run not run, stored not run
 - proof.digest-a-second-timer-run-and-a-moved-time-send-no-second-digest · draft · not run · run not run, screen not run
-- proof.digest-grace-gets-her-open-requests-in-order-at-her-time · agreed · not run · run not run, screen not run, stored not run
+- proof.digest-and-assignment-go-only-to-kinds-switched-on · draft · not run · run not run, screen not run
+- proof.digest-grace-gets-her-open-requests-in-order-at-her-time · draft · not run · run not run, screen not run, stored not run
 - proof.digest-lena-gets-the-grouped-email-with-what-changed · draft · not run · run not run, screen not run
 - proof.digest-review-table-section-shows-only-graces-rows-and-no-obligations · agreed · not run · run not run, screen not run
 - proof.digest-skips-a-holiday-and-comes-on-the-next-working-day · agreed · not run · run not run, stored not run
 - proof.digest-switched-off-gets-none-and-a-non-legal-person-with-it-on-gets-one · draft · not run · run not run, screen not run
 - proof.digest-thirty-requests-are-all-listed-with-no-cut · agreed · not run · run not run, screen not run
+- proof.disconnect-asks-first-stops-everything-and-re-authorize-replays-nothing · draft · not run · screen not run, run not run, stored not run
 - proof.files-in-kims-and-joes-mail-replies-are-asked-about-first · draft · not run · run not run, screen not run
-- proof.gmail-connect-press-grants-only-the-legal-mailbox · agreed · not run · run not run, stored not run, screen not run
-- proof.gmail-hears-the-legal-mailbox-from-any-sender-and-no-one-else · agreed · not run · run not run, stored not run, screen not run
+- proof.gmail-connect-press-grants-only-the-legal-mailbox · draft · not run · run not run, stored not run, screen not run
+- proof.gmail-hears-the-legal-mailbox-from-any-sender-and-no-one-else · draft · not run · run not run, stored not run, screen not run
+- proof.gmail-setup-adds-a-mailbox-hides-another-and-copies-always-cc · draft · not run · screen not run, stored not run, run not run
 - proof.grace-gets-one-new-assignment-message-in-slack-with-its-key-details · draft · not run · run not run, screen not run, stored not run
 - proof.grace-sets-her-digest-to-8-30-on-settings-and-it-comes-at-8-30 · draft · not run · screen not run, stored not run, run not run
 - proof.kims-gmail-and-outlook-replies-and-joes-reply-all-land-on-activity · draft · not run · screen not run, run not run, stored not run
@@ -407,12 +411,11 @@
 - proof.legals-file-goes-with-the-email-to-kim · agreed · not run · run not run, screen not run
 - proof.legals-file-goes-with-the-message-to-the-slack-thread · agreed · not run · run not run, screen not run
 - proof.legals-file-stays-on-its-activity-line · agreed · not run · screen not run, stored not run
-- proof.legals-own-channel-asks-whether-it-was-for-legal · agreed · not run · run not run, screen not run
-- proof.legals-own-channel-has-a-plain-pinned-need-legal · agreed · not run · run not run, screen not run
-- proof.legals-own-teams-channel-is-asked-was-this-for-legal · agreed · not run · run not run, screen not run
+- proof.legals-own-channel-asks-whether-it-was-for-legal · draft · not run · run not run, screen not run
+- proof.legals-own-channel-has-a-plain-pinned-need-legal · draft · not run · run not run, screen not run
+- proof.legals-own-teams-channel-is-asked-was-this-for-legal · draft · not run · run not run, screen not run
 - proof.lena-not-in-slack-and-an-old-name-only-assignee-get-no-message · draft · not run · run not run, screen not run, stored not run
 - proof.lena-not-in-slack-gets-the-assignment-email-from-legals-mailbox · draft · not run · run not run, screen not run
-- proof.lena-not-in-slack-sees-email-on-and-grace-sees-it-off · draft · not run · screen not run
 - proof.mail-a-hi-and-a-file-alone-are-asked-for-details-and-the-reply-raises-with-the-file · draft · not run · run not run, screen not run
 - proof.mail-a-later-reply-in-a-two-request-thread-goes-to-the-one-it-names · draft · not run · screen not run, run not run
 - proof.mail-a-reply-after-seven-days-is-read-as-a-fresh-mail · draft · not run · run not run, screen not run
@@ -426,19 +429,27 @@
 - proof.matt-who-never-picked-gets-his-digest-at-9-in-kolkata · draft · not run · run not run, screen not run, stored not run
 - proof.message-kim-is-one-email-from-the-message-from-legal-template · draft · not run · run not run, screen not run
 - proof.mia-assigning-herself-gets-the-message-with-her-own-name · agreed · not run · run not run, screen not run
-- proof.need-legal-is-pinned-once-and-not-pinned-again · agreed · not run · screen not run, run not run, stored not run
+- proof.need-legal-is-pinned-once-and-not-pinned-again · draft · not run · screen not run, run not run, stored not run
+- proof.new-plugin-starts-slack-2-and-leaves-no-row-until-finish · draft · not run · screen not run, stored not run
 - proof.no-template-fits-so-every-published-one-is-named · agreed · not run · run not run, screen not run
+- proof.notifications-a-kind-with-no-live-plugin-greys-out-and-comes-back · draft · not run · screen not run, stored not run
+- proof.notifications-start-with-chat-on-and-email-off-and-send-from-the-oldest-mailbox · draft · not run · screen not run, run not run
 - proof.omar-and-lee-get-feed-items-and-jo-not-found-gets-none · agreed · not run · run not run, stored not run
+- proof.only-a-legal-admin-may-act-on-plugins-and-the-first-of-two-wins · draft · not run · screen not run, api not run, stored not run
 - proof.only-a-tag-of-clavia-is-read-in-slack · agreed · not run · run not run, screen not run
 - proof.only-an-open-request-is-joined-however-old · agreed · not run · screen not run, stored not run
 - proof.only-the-askers-no-counts · agreed · not run · run not run, screen not run, stored not run
-- proof.outlook-connect-grants-only-the-legal-mailbox · agreed · not run · run not run, stored not run, screen not run
-- proof.outlook-not-connected-hears-nothing-and-says-so · agreed · not run · run not run, stored not run
+- proof.outlook-connect-grants-only-the-legal-mailbox · draft · not run · run not run, stored not run, screen not run
+- proof.outlook-not-connected-hears-nothing-and-says-so · draft · not run · run not run, stored not run
+- proof.outlook-setup-signs-in-with-microsoft-and-goes-live · draft · not run · screen not run, run not run
 - proof.plain-lines-leave-the-number-out-in-the-thread-and-keep-it-in-the-dm · agreed · not run · run not run, screen not run
+- proof.plugins-list-shows-every-plugin-filters-and-opens-one · draft · not run · screen not run
 - proof.priya-on-the-non-legal-side-has-the-settings-and-turns-the-digest-off · draft · not run · screen not run, run not run
 - proof.priyas-files-in-the-thread-version-own-document-or-left-on-the-line · agreed · not run · run not run, screen not run
 - proof.priyas-teams-card-makes-one-feed-item-even-after-a-retry · agreed · not run · run not run, screen not run
 - proof.priyas-teams-replies-are-marked-teams-and-confirmed · agreed · not run · screen not run, run not run
+- proof.refresh-renews-teams-and-a-rejected-token-disconnects-gmail · draft · not run · screen not run
+- proof.rename-and-reconnect-keep-the-old-name-on-empty · draft · not run · screen not run, stored not run
 - proof.requester-tag-works-for-omar-with-no-account-and-64-characters-go-out · agreed · not run · screen not run, run not run
 - proof.sam-asks-priya-in-negotiation-and-after-done-in-her-direct-message · agreed · not run · run not run, screen not run
 - proof.sam-turns-the-assignment-message-off-and-grace-still-gets-hers · draft · not run · screen not run, run not run
@@ -450,16 +461,18 @@
 - proof.slack-edit-in-a-direct-message-gets-its-note-there · agreed · not run · run not run, stored not run, screen not run
 - proof.slack-edit-of-a-deleted-request-gets-nothing · agreed · not run · run not run, stored not run, screen not run
 - proof.slack-edits-change-nothing-and-each-gets-a-private-note · agreed · not run · run not run, stored not run, screen not run
-- proof.slack-finish-setup-asks-only-the-doorway-form-and-file-grants · agreed · not run · run not run, stored not run, screen not run
+- proof.slack-finish-setup-asks-only-the-doorway-form-and-file-grants · draft · not run · run not run, stored not run, screen not run
 - proof.slack-form-a-file-no-document-can-be-made-from-is-named-back · agreed · not run · screen not run, run not run, stored not run
 - proof.slack-form-a-question-with-blank-details-is-refused · agreed · not run · run not run, stored not run
 - proof.slack-form-a-template-deleted-or-archived-before-submit-is-named-back · agreed · not run · run not run, screen not run, stored not run
 - proof.slack-form-contract-is-stored-like-new-request-with-a-first-draft-from-the-published-version · agreed · not run · screen not run, stored not run
 - proof.slack-form-no-due-date-shows-no-due-date-sorts-last-and-is-never-overdue · agreed · not run · screen not run, stored not run
 - proof.slack-form-question-raises-at-once-with-its-title-details-file-and-no-due-date · agreed · not run · run not run, screen not run, stored not run
-- proof.slack-has-three-doorways · agreed · not run · run not run, screen not run
+- proof.slack-has-three-doorways · draft · not run · run not run, screen not run
 - proof.slack-nda-is-asked-what-is-missing-then-confirmed · agreed · not run · run not run, screen not run
 - proof.slack-replies-go-in-a-box-only-with-something-to-act-on · agreed · not run · run not run, screen not run
+- proof.slack-replies-in-thread-with-citations-from-the-newest-clavia · draft · not run · screen not run, run not run
+- proof.slack-setup-makes-a-connection-gives-two-urls-and-goes-live · draft · not run · screen not run, stored not run, run not run
 - proof.slack-then-mail-ask-joins-the-open-request · agreed · not run · stored not run, screen not run, run not run
 - proof.slack-update-ask-says-who-and-status-of-that-request-only · agreed · not run · run not run, stored not run, screen not run
 - proof.someone-else-in-teams-is-added-and-told · agreed · not run · run not run, screen not run, stored not run
@@ -468,12 +481,13 @@
 - proof.taking-a-request-off-grace-sends-nobody-anything · agreed · not run · run not run, screen not run
 - proof.teams-chat-opens-on-three-starters-and-a-starter-only-fills-the-box · agreed · not run · run not run, screen not run, stored not run
 - proof.teams-form-raises-at-once-with-no-confirm-card-into-the-chat-it-came-from · agreed · not run · run not run, screen not run, stored not run
-- proof.teams-grant-is-the-doorways-chat-form-files-and-feed-and-no-tab · agreed · not run · run not run, stored not run
-- proof.teams-hears-a-1-1-chat-ask-and-passes-an-untagged-line · agreed · not run · run not run, screen not run
+- proof.teams-grant-is-the-doorways-chat-form-files-and-feed-and-no-tab · draft · not run · run not run, stored not run
+- proof.teams-hears-a-1-1-chat-ask-and-passes-an-untagged-line · draft · not run · run not run, screen not run
 - proof.teams-hears-a-typed-yes-a-reply-on-a-card-and-an-edit · agreed · not run · run not run, screen not run, stored not run
-- proof.teams-legal-channel-has-no-pinned-need-legal · agreed · not run · run not run, screen not run
-- proof.teams-legals-own-channel-is-the-one-named-and-clavia-posts-nothing · agreed · not run · stored not run, run not run
-- proof.teams-not-connected-hears-nothing-and-says-so · agreed · not run · run not run, stored not run
+- proof.teams-legal-channel-has-no-pinned-need-legal · draft · not run · run not run, screen not run
+- proof.teams-legals-own-channel-is-the-one-named-and-clavia-posts-nothing · draft · not run · stored not run, run not run
+- proof.teams-not-connected-hears-nothing-and-says-so · draft · not run · run not run, stored not run
+- proof.teams-setup-signs-in-adds-the-azure-bot-and-goes-live · draft · not run · screen not run, stored not run, run not run
 - proof.teams-update-ask-is-answered-where-it-was-asked · agreed · not run · run not run, stored not run, screen not run
 - proof.teams-updates-go-plain-to-the-post-and-the-chat-and-nothing-off-the-view · agreed · not run · run not run, screen not run
 - proof.the-askers-own-answer-stays-on-the-request · agreed · not run · screen not run, run not run, stored not run
@@ -496,6 +510,7 @@
 - proof.view-in-clavia-link-for-an-asker-with-no-account · agreed · not run · run not run, screen not run, stored not run
 - proof.what-counts-as-asking-to-create-gets-options-or-a-reading · agreed · not run · run not run, screen not run
 - proof.whoever-types-under-the-two-ways-becomes-the-asker · agreed · not run · run not run, screen not run, stored not run
+- proof.word-plugin-has-three-steps-and-never-disconnects · draft · not run · screen not run
 
 ## feat.intake-documents
 
@@ -1091,6 +1106,7 @@
 
 ## feat.settings-app
 
+- proof.get-app-installs-and-removes-for-each-person · draft · not run · screen not run, run not run, stored not run
 - proof.journey-lena-sets-up-settings-general · agreed · not run · stored not run, screen not run, run not run
 - proof.office-add-in-a-lawyer-downloads-the-file-for-the-app-she-is-in · draft · not run · screen not run
 - proof.office-add-in-off-https-the-button-is-off-and-says-why · draft · not run · screen not run
@@ -1111,6 +1127,7 @@
 - proof.settings-company-name-who-can-and-who-cannot · agreed · not run · screen not run, run not run, api not run, stored not run
 - proof.settings-first-full-name-save-makes-the-one-row · agreed · not run · screen not run, run not run, stored not run
 - proof.settings-long-names-stay-inside-their-boxes-at-two-widths · agreed · not run · screen not run
+- proof.settings-opens-on-its-own-page-with-its-menu-and-search · draft · not run · screen not run
 - proof.settings-two-saves-of-the-company-the-later-stands · agreed · not run · stored not run, screen not run
 - proof.settings-two-tabs-the-later-full-name-stands · agreed · not run · stored not run, screen not run
 - proof.settings-typing-a-64-character-company-name-fast-keeps-every-character · agreed · not run · screen not run, stored not run

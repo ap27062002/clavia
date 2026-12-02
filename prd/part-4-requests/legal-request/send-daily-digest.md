@@ -56,7 +56,8 @@ the time. On cards the same day she answered how it works:
 **By email too, 2026-12-01.** The PM's request of that day sends the digest by email as well
 (pm:request-2026-12-01-digest-and-assignment-by-email.md "digest and assignee messages on gmail").
 On cards she chose that each person turns Slack and Teams and email on or off for it
-(dec.2026-12-01.digest-and-assignment-by-email-person-picks), that it comes from legal's connected
+(since 2026-12-02 one switch per plugin kind, email off at the start:
+dec.2026-12-02.one-notification-switch-per-plugin-kind), that it comes from legal's connected
 mailbox (dec.2026-12-01.digest-and-assignment-emails-come-from-legals-mailbox), and that the email
 lists every request, grouped by what needs the person, with one line on what changed since the last
 digest (dec.2026-12-01.the-email-digest-is-grouped-with-what-changed). Only the email is grouped; the
@@ -163,7 +164,7 @@ person's own time (pm:request-2026-11-28-slack-message-formats.md "Person picks 
 The id keeps its old words.
 
 #### legal-request.send-daily-digest.r.who-gets-a-digest · Who gets a daily digest: each person who has it on in their notification settings
-**When** the digest runs, **the system shall** send one to each person, Legal or Non-Legal, whose digest is on for at least one channel, Slack and Teams or email, and who can be reached there (found in a connected Slack or Teams, or by email from legal's connected mailbox), whether or not anything is assigned to them; nobody with it off on every channel gets one.
+**When** the digest runs, **the system shall** send one to each person, Legal or Non-Legal, whose daily digest switch is on for at least one plugin kind with a Live plugin, Slack, Microsoft Teams, Gmail or Outlook, and who can be reached there (found by their login email in a live Slack or Teams plugin's workspace, or at their login email for Gmail and Outlook), whether or not anything is assigned to them; nobody with every such switch off gets one.
 
 ```rule
 id: legal-request.send-daily-digest.r.who-gets-a-digest
@@ -181,6 +182,7 @@ sources:
   - pm:answers.md "anyone signed in, a Non-Legal person too"
   - pm:answers.md "both on until the person turns one off"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "Every working morning, each person gets a direct message from Clavia listing"
+  - pm:request-2026-12-02-settings-plugins.md "Each user chooses, per plugin, whether they get two notifications, and when the daily digest arrives."
 ```
 
 Who has the switch, and how it starts, are ai-agent-user-setting.set-digest-time.r.who-has-notification-settings,
@@ -350,53 +352,55 @@ which keeps its obligations line. History: the 27 November answer read "the dige
 the plan check of 30 November ended the "requests only" part by adding the review-table section, and kept the
 rest of that answer, that obligations join once the book defines them.
 
-#### legal-request.send-daily-digest.r.when-both-are-connected · A person reached on more than one channel gets their digest on each
-**When** a person due a digest can be reached on more than one channel whose switch is on, Slack, Teams or email, **the system shall** send the digest on each of them.
+#### legal-request.send-daily-digest.r.when-both-are-connected · A person with more than one kind on gets their digest in each
+**When** a person due a digest has the daily digest switch on for more than one kind with a Live plugin, **the system shall** send it in each: one in Slack, one in Teams, one email by Gmail and one by Outlook.
 
 ```rule
 id: legal-request.send-daily-digest.r.when-both-are-connected
 ears: event
-uses: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.digest-in-slack-and-teams, ai-agent-user-setting.f.digest-by-email]
+uses: [ai-agent-user-setting.f.digest-time, ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
 cases: [outside]
 states: []
 level: edge
 status: decided
-decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
 questions: [q.legal-activity-assignee-message-slack-and-teams-both-connected]
 examples: [legal-request.send-daily-digest.x.grace-gets-her-digest, legal-request.send-daily-digest.x.grace-also-by-email]
 sources:
   - pm:answers.md "to both, so each app shows the same thing"
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "each person turns Slack/Teams and email on or off for each message"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "both get the assignment message and the digest, so the two stay alike"
+  - pm:request-2026-12-02-settings-plugins.md "Gmail and Outlook both on means one email from each"
 ```
 
-#### legal-request.send-daily-digest.r.no-slack-or-teams-match · A person Clavia cannot find in Slack or Teams gets the digest by email, or none
-**If** a person due a digest cannot be found in a connected Slack or Teams by their login email, **then the system shall** send them no digest there, and send it by email when their email switch is on and legal has a mailbox connected, which it is until they turn it off.
+#### legal-request.send-daily-digest.r.no-slack-or-teams-match · A person Clavia cannot find in Slack or Teams gets no digest there
+**If** a person due a digest cannot be found in a live Slack or Teams plugin's workspace by their login email, **then the system shall** send them no digest there; they get it by email only where they turned Gmail or Outlook on.
 
 ```rule
 id: legal-request.send-daily-digest.r.no-slack-or-teams-match
 ears: unwanted
-uses: [legal-request.f.assignee, ai-agent-user-setting.f.digest-by-email]
+uses: [legal-request.f.assignee, ai-agent-user-setting.f.notify-slack, ai-agent-user-setting.f.notify-teams, ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook]
 cases: [deleted-link]
 states: []
 level: edge
 status: decided
-decision: dec.2026-12-01.digest-and-assignment-by-email-person-picks
+decision: dec.2026-12-02.one-notification-switch-per-plugin-kind
 questions: [q.legal-activity-assignee-message-no-slack-or-teams-match]
 examples: [legal-request.send-daily-digest.x.lena-gets-none, legal-request.send-daily-digest.x.lena-gets-the-grouped-email, legal-request.send-daily-digest.x.grace-gets-her-digest]
 sources:
   - pm:answers.md "nothing is sent there, and the assignment stands"
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "email is on by default only for people Clavia can't find in Slack or Teams"
   - pm:request-2026-11-27-assignment-and-daily-digest.md "Every working morning, each person gets a direct message from Clavia listing"
+  - pm:request-2026-12-02-settings-plugins.md "Yes, per plugin, email off (Recommended)"
 ```
 
-#### legal-request.send-daily-digest.r.by-email-from-legals-mailbox · By email, from legal's connected mailbox, to the person's login email
-**Where** legal has an Outlook or Gmail mailbox connected and a person's digest email switch is on, **the system shall** send them their digest at their time also as an email from that mailbox to their login email, signed with the legal team's name, and send no digest email while no mailbox is connected.
+#### legal-request.send-daily-digest.r.by-email-from-legals-mailbox · By email from the oldest live mailbox of each kind switched on, to the person's login email
+**Where** a person's daily digest switch for Gmail or Outlook is on and a plugin of that kind is Live, **the system shall** send them their digest at their time as an email from the oldest live mailbox of that kind to their login email, signed with the legal team's name.
 
 ```rule
 id: legal-request.send-daily-digest.r.by-email-from-legals-mailbox
 ears: optional
-uses: [ai-agent-user-setting.f.digest-by-email, legal-intake-settings.f.channels, legal-intake-settings.f.email-team-name]
+uses: [ai-agent-user-setting.f.notify-gmail, ai-agent-user-setting.f.notify-outlook, legal-plugin.f.mailbox, legal-plugin.f.set-up-at, legal-intake-settings.f.email-team-name]
 cases: [outside, empty-input]
 states: []
 level: main
@@ -407,10 +411,11 @@ examples: [legal-request.send-daily-digest.x.lena-gets-the-grouped-email, legal-
 sources:
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "Legal's connected mailbox (Recommended)"
   - pm:request-2026-12-01-digest-and-assignment-by-email.md "the same Outlook or Gmail mailbox Clavia already sends from, with the team name the legal admin set; with no mailbox connected, no emails are sent"
+  - pm:request-2026-12-02-settings-plugins.md "emails go from the oldest live mailbox of that kind"
 ```
 
-Which mailbox sends when legal has both Outlook and Gmail connected is
-legal-activity.tell-the-assignee.r.which-mailbox-sends, the same for the assignment email. The email
+Which mailbox sends is legal-activity.tell-the-assignee.r.which-mailbox-sends, the same for the
+assignment email. The email
 follows Clavia's plain email format (legal-request.post-request-created-message.r.the-shape-of-an-email,
 legal-request.post-request-created-message.r.the-same-templates-in-outlook-and-gmail).
 
@@ -627,7 +632,7 @@ rules: [legal-request.send-daily-digest.r.no-slack-or-teams-match, legal-request
 case: deleted-link
 states: []
 given:
-  - Slack and legal's Outlook mailbox are connected; the team name for emails is Acme Legal; Lena, a legal admin, has no Slack account with her login email and never set her notifications, and her digest time is 9:00
+  - Slack and an Outlook plugin are Live; the team name for emails is Acme Legal; Lena, a legal admin, has no Slack account with her login email, turned Outlook on for Daily digest, and her digest time is 9:00 AM
   - on Wednesday 2 December Lena has RQ-1061 due that day; RQ-1062, where she asked Priya for the signed order form on Monday and Priya has not answered; RQ-1063, due in two weeks, where Priya replied with a new draft yesterday afternoon; and RQ-1064, due on 18 December, where nothing happened since her last digest email
 when: it is 9:00 on Wednesday 2 December
 then:
@@ -646,7 +651,7 @@ rules: [legal-request.send-daily-digest.r.when-both-are-connected, legal-request
 case: outside
 states: []
 given:
-  - Slack and legal's Gmail mailbox are connected; Grace, a lawyer in Slack, has turned her digest's email switch on and never had a digest email before
+  - Slack and a Gmail plugin are Live; Grace, a lawyer in Slack, has turned Gmail on for Daily digest and never had a digest email before
   - all her open requests are due next month, none waits on a requester, and nothing happened on any of them on the last working day
 when: her digest time comes on a working day
 then:
@@ -800,7 +805,7 @@ rules: [legal-request.send-daily-digest.r.no-slack-or-teams-match, legal-request
 case: deleted-link
 states: []
 given:
-  - Slack is connected and legal has no Outlook or Gmail mailbox connected; Lena, a legal admin with requests assigned and the daily digest on, has no Slack account with her login email
+  - Slack and a Gmail plugin are Live; Lena, a legal admin with requests assigned, has never set her notifications, so Gmail and Outlook are off for her, and has no Slack account with her login email
 when: the digest runs on a working day
 then:
   - Lena gets no digest, in Slack or by email

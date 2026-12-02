@@ -44,7 +44,7 @@ legal-request.read-channel-ask.r.what-a-reply-must-not-hold stands beside it unc
 ## 2. Rules
 
 #### legal-request.read-channel-ask.r.legals-own-channel-asks-first · In legal's own channel, the first reply asks only whether the message was for legal
-**When** a message arrives in legal's own channel, in Slack or in legal's own Teams channel, named by a Legal Admin, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
+**When** a message arrives in a dedicated channel of a live Slack or Teams plugin, **the system shall** reply in a thread under it asking only whether the message was for legal, and **shall** read which kind of ask it is once somebody in that thread says yes.
 
 ```rule
 id: legal-request.read-channel-ask.r.legals-own-channel-asks-first
@@ -53,7 +53,7 @@ uses: [legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-25.every-message-in-teams-legal-requests-is-asked-about
+decision: dec.2026-12-02.settings-pending-answers
 questions: []
 examples: [legal-request.read-channel-ask.x.chatter-in-ask-legal, legal-request.read-channel-ask.x.yes-it-was-for-legal]
 proofs: []
@@ -62,6 +62,8 @@ sources:
   - pm:answers.md "every message there starts a reply from Clavia asking whether it was for legal, as in Slack's channel of legal's own"
   - pm:answers.md "one reply that asks only whether the message was for legal, and the reading she already ruled on takes it from there"
   - pm:request-2026-11-25-teams-intake.md "okay then keep the same legal reuest thing in teams too with slack rules applied for how many can be created and all of that"
+  - pm:request-2026-12-02-settings-plugins.md "Clavia picks up every new message in the channels you choose"
+  - pm:request-2026-12-02-settings-plugins.md "Yes, ask first (Recommended)"
 ```
 
 Which channel is legal's own is set when Slack is connected: legal-intake-settings.connect-slack.
@@ -314,8 +316,8 @@ question and its answers (legal-activity.take-channel-reply), the confidential a
 (legal-activity.take-channel-reply.r.someone-else-is-always-added), a failed raise, a decline
 (legal-request.raise-from-channel) and the edit note (legal-request.answer-an-edited-post).
 
-#### legal-request.read-channel-ask.r.legals-own-channel-has-a-pinned-need-legal · Legal's own Slack channel has a pinned Need legal? message, plain, with the form as a link
-**When** legal's own Slack channel is in use, **the system shall** have one pinned message from Clavia in it that says how to reach legal (fill in the form, mention Clavia in any channel, or message it directly), in Clavia's own words, as a plain message with no box, no title and no button, with the request form as a link in its sentence.
+#### legal-request.read-channel-ask.r.legals-own-channel-has-a-pinned-need-legal · Each dedicated Slack channel has a pinned Need legal? message, plain, with the form as a link
+**When** a dedicated channel of a live Slack plugin is in use, **the system shall** have one pinned message from Clavia in it that says how to reach legal (fill in the form, mention Clavia in any channel, or message it directly), in Clavia's own words, as a plain message with no box, no title and no button, with the request form as a link in its sentence.
 
 ```rule
 id: legal-request.read-channel-ask.r.legals-own-channel-has-a-pinned-need-legal
@@ -332,16 +334,21 @@ proofs: [proof.legals-own-channel-has-a-plain-pinned-need-legal]
 sources:
   - pm:request-2026-11-28-slack-message-formats.md "Also add the pinned 'need legal' for that"
   - proto:slack-v3/message-formats.md "Pinned in #legal-requests"
+  - pm:request-2026-12-02-settings-plugins.md "Yes, three switches (Recommended)"
+  - pm:request-2026-12-02-settings-plugins.md "Every dedicated Slack channel (Recommended)"
 ```
 
 How it looks, as an example only: Need legal? Fill in the form, mention @Clavia in any channel, or
 message Clavia directly., with only the word "form" as the link
 (proto:slack-v3/message-formats.md "Need legal? Fill in the form, mention @Clavia in any channel, or message Clavia directly.").
+Since 2026-12-02 there may be any number of dedicated channels, or none, in place of one channel of
+legal's own (dec.2026-12-02.three-ways-to-reach-clavia). She confirmed on 2026-12-02 that each dedicated Slack channel gets its own pin, once, and none when
+there is no dedicated channel (dec.2026-12-02.settings-pending-answers).
 The doc's Open the request form button is not taken. Who pins it and when, Teams, and an unpin, each settled on 2026-11-28, are
 the three rules after this one.
 
 #### legal-request.read-channel-ask.r.who-pins-need-legal-and-when · Who pins the Need legal? message, and when
-**When** Clavia is added to legal's own Slack channel, **the system shall** post the Need legal? message there and pin it, once; connecting Slack asks Slack for the pin permission (legal-intake-settings.connect-slack).
+**When** Clavia is added to a dedicated Slack channel, **the system shall** post the Need legal? message there and pin it, once in each such channel; connecting Slack asks Slack for the pin permission (legal-intake-settings.connect-slack).
 
 ```rule
 id: legal-request.read-channel-ask.r.who-pins-need-legal-and-when
@@ -350,7 +357,7 @@ uses: [legal-request.f.where]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-11-28.clavia-pins-need-legal-when-it-joins-legals-channel
+decision: dec.2026-12-02.settings-pending-answers
 questions: [q.legal-request-channel-who-pins-need-legal-and-when]
 level: edge
 feature: feat.intake-channels.scope.slack-message-formats
@@ -359,10 +366,12 @@ proofs: [proof.legals-own-channel-has-a-plain-pinned-need-legal]
 sources:
   - pm:request-2026-11-28-slack-message-formats.md "Also add the pinned 'need legal' for that"
   - pm:answers.md "Clavia posts and pins it once, when it is added to legal's own channel, and Slack is asked for the pin permission"
+  - pm:request-2026-12-02-settings-plugins.md "Turning on Dedicated channels reveals a channel picker under it:"
+  - pm:request-2026-12-02-settings-plugins.md "pinned once in each dedicated Slack channel when the channel is added; with none, no pin; Teams still has none"
 ```
 
 #### legal-request.read-channel-ask.r.need-legal-in-teams · Teams' legal channel has no pinned Need legal? message
-**When** legal's own Teams channel is in use, **the system shall** post and pin no Need legal? message there, as Teams keeps no pinned post.
+**When** a dedicated Teams channel is in use, **the system shall** post and pin no Need legal? message there, as Teams keeps no pinned post.
 
 ```rule
 id: legal-request.read-channel-ask.r.need-legal-in-teams
