@@ -5,7 +5,7 @@ FACTS in your prompt hold this run's values. Where this file says "from FACTS", 
 First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.
 GOAL: Write what goes on the Atlas ticket: ONE comment, the ticket's links with the PR added, and its next status. Read-only.
 The run moved the ticket to "In Dev" when it started. This step always runs, so it must move the ticket out of "In Dev":
-a PR -> "Dev Review"; a PM answer needed -> "Dev Blocked"; no PR and nothing to ask -> "Dev Todo".
+a PR -> "Dev Review"; a PM answer needed, or a ticket this loop cannot build -> "Dev Blocked"; no PR and nothing to ask -> "Dev Todo".
 READ: FACTS (this run's values).
 
 DO:
@@ -22,6 +22,10 @@ DO:
       status "" (a person or another run moved it on; never move it back). Body: "This run finished after the ticket
       moved on to <status>; its status is left as it is." Then the PR line of case READY or NONE.
    A. verdict is against-prd, missing-from-prd or needs-pm? -> case PM. status "Dev Blocked".
+      verdict is needs-backend, duplicate or already-fixed? -> case BLOCKED. status "Dev Blocked".
+      A Dev Todo ticket is picked up and built again; this one would stop at decide again.
+      Body: "No PR: <verdict>." Then from Decision, in plain words: the backend change and who owns it, the ticket
+      or PR that already covers it, or the merged PR or commit that already does it. Last: "Moved to Dev Blocked."
    B. Book gaps is not empty? -> case PM. status "Dev Blocked".
    C. Build from FACTS has stop true? -> case STOPPED.
       status "Dev Blocked" when its summary says needs-backend, a one-way door or a PM question. Else "Dev Todo".
