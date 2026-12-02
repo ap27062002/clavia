@@ -168,28 +168,6 @@
         },
         {
           "type": "ACTION",
-          "name": "ticket_start",
-          "when": "input.key != null && input.key != '' && input.dryRun != 'true'",
-          "action": {
-            "appName": "mcp_servers",
-            "resourceName": "mcp_servers_invoke_tool",
-            "connectionId": "6ada5378ee0a6c17e8ef8172",
-            "continueOnError": true,
-            "inputs": {
-              "toolName": "update_issues",
-              "record": {
-                "updates": [
-                  {
-                    "issue": "{{input.key}}",
-                    "status": "In Dev"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        {
-          "type": "ACTION",
           "name": "parent_read",
           "when": "input.key != null && input.key != ''",
           "action": {
@@ -210,6 +188,28 @@
                 ],
                 "fullValues": [
                   "rows"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "ACTION",
+          "name": "ticket_start",
+          "when": "input.key != null && input.key != '' && input.dryRun != 'true' && any(steps.parent_read.output.rows, i -> i.status in ['Todo', 'Dev Todo', 'QA Rejected', 'UAT Rejected', 'Reopened'])",
+          "action": {
+            "appName": "mcp_servers",
+            "resourceName": "mcp_servers_invoke_tool",
+            "connectionId": "6ada5378ee0a6c17e8ef8172",
+            "continueOnError": true,
+            "inputs": {
+              "toolName": "update_issues",
+              "record": {
+                "updates": [
+                  {
+                    "issue": "{{input.key}}",
+                    "status": "In Dev"
+                  }
                 ]
               }
             }
