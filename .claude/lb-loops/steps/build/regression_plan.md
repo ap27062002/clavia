@@ -1,12 +1,12 @@
 # legal-brain-build-loop: regression_plan
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: List at most 6 places outside the ticket that the diff could break. Read-only.
 This step has no shell: never call Bash (it is refused). The loop wrote the diff for you:
 .loop/context/diff.patch (git diff origin/main...HEAD) and .loop/context/diff-files.txt. Find importers with your search tool.
-READ: .claude/lb-loops/references/legal-brain.md part "What counts as expected"; .loop/context/diff.patch; the files that import the changed files; the prd/ actions they serve.
+READ: .claude/lb-loops/references/recipes/expected.md; .loop/context/diff.patch; the files that import the changed files; the prd/ actions they serve.
 DO:
 1. For each changed file in app/: search app/src for files that import it or use its exports.
 2. For each importer: find the screen (route) that renders it and the book action it serves.

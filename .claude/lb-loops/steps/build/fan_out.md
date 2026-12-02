@@ -1,6 +1,6 @@
 # legal-brain-build-loop: fan_out
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
 First read .claude/lb-loops/references/sandbox.md and obey it.
 Never push, never open a PR. Never print a secret, cookie or token.

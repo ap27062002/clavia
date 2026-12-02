@@ -3,9 +3,9 @@
 Shared by `lb-generate-test-loop` (writes the cases) and `lb-validate-test-loop` (runs them and reports). Both read
 `legal-brain.md` first for the fixed facts and the rules that never bend.
 
-## Why this exists next to `prd/proofs.md`
+## Why this exists next to `prd/data/proofs.json`
 
-`prd/proofs.md` is the book's own test store: one heavy row per rule, written before the build, agreed by a
+`prd/data/proofs.json` (shown as `prd/generated/proofs.md`) is the book's own test store: one heavy row per rule, written before the build, agreed by a
 fresh review, run by `lb-test-loop` and the nightly. It proves the rules the book holds. It does not look at
 the product the way a tester does: every state of every screen, every step of every feature in a row, the
 sharp corners (reload, back, two tabs, slow network, a role that must be refused), or craft (a loading state

@@ -16,8 +16,8 @@ Its definition is `loop.json` next to this file.
 | stage | steps |
 |---|---|
 | setup | `setup` runs `.claude/lb-loops/scripts/sandbox-setup.sh`: bun installs `app/` from `app/bun.lock`, headless Chromium, and a first start of the Vite dev server. It stops the run when `.loop/setup.json` is not green |
-| build | `decide` (solvable, needs PM, needs backend, already fixed, duplicate; short path or full line) → `build` → `checks` |
-| verify on the dev server | `verify` → `verify_fix` + `verify_again` when it failed |
+| build | `decide_facts` (script: earlier PRs and open PRs with their files) → `decide` (solvable, needs PM, needs backend, already fixed, duplicate; short path or full line) → `build_slice` (slice files and book change, by `references/recipes/`) → `design` (prototype markup and CSS written down, accepted differences, before any code) → `design_gate` (`scripts/gate.py design`) → `build` (code and look check) → `checks` |
+| verify on the dev server | `verify` → `verify_gate` (`scripts/gate.py verify`: every check has a source and a screenshot, every "in" ask has a check, pass agrees with the checks) → `verify_fix` + `verify_again` → `again_gate` when it failed. Later steps read the gate's pass, never the agent's alone |
 | regression | `regression_plan` (screens the diff could break) → `regression` (tsc -b, oxlint, full vitest, vite build) → `regression_browser` → `regression_fix` |
 | review | `review` (severity per finding) → `review_fix` → `final_checks` → `final_verify` |
 | PR | only when every gate is green: `pr_candidate` → `pr_branch` → `pr_text` (with the proof) → `create_pr` (draft) |
@@ -48,5 +48,5 @@ never push or open a PR (only `pr_branch` pushes).
 
 ## Each run
 
-Each run follows `.claude/commands/lb-build-loop.md` (worker part), after reading `.claude/lb-loops/references/legal-brain.md`.
+Each step follows its file in `.claude/lb-loops/steps/build/`, written for a small model (DeepSeek Flash): see `steps/README.md`.
 A one-way door stops the run with a PM question. With `dryRun` false (the default) it opens its PR.

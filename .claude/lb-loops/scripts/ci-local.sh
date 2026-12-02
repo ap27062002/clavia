@@ -21,11 +21,11 @@ for f in $(printf '%s\n' $files | sort -u); do
 done
 SG=.claude/skills/scan-gaps/scripts
 python3 "$SG/join.py" prd-work/gaps >/dev/null 2>&1 || true
-if ! git diff --quiet -- prd-work/gaps/gaps.json prd-work/gaps/gaps.md; then
-  echo "ci-local: gaps.json or gaps.md was not what join.py builds; join.py rewrote them: git add prd-work/gaps and commit (G14)"
+if ! git diff --quiet -- prd/data/gaps.json prd-work/gaps/gaps.md; then
+  echo "ci-local: gaps.json or gaps.md was not what join.py builds; join.py rewrote them: git add prd/data/gaps.json prd-work/gaps and commit (G14)"
   fail=1
 fi
-blk=$(python3 "$SG/check.py" prd-work/gaps/gaps.json --draft 2>&1 | grep -E '^G[0-9]+ block [1-9]')
+blk=$(python3 "$SG/check.py" prd-work/gaps --draft 2>&1 | grep -E '^G[0-9]+ block [1-9]')
 [ -n "$blk" ] && { echo "ci-local: gap check blocks:"; echo "$blk"; fail=1; }
 for d in $(printf '%s\n' $files | grep -E '^prd-work/gaps/done/.*\.json$' | sort -u); do
   [ -f "$d" ] || continue

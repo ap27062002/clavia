@@ -1,12 +1,12 @@
 # legal-brain-build-loop: book_add
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Add the rule the ticket asks for to the book, as an open PM question. Book only: change nothing in app/ or backend/.
-READ: .claude/skills/write-prd/SKILL.md; the prd/ page in the decision's bookIds; prd-work/pm/answers.md.
+READ: .claude/lb-loops/references/recipes/book-edit.md; the prd/ page in the decision's bookIds; prd/data/answers.json.
 DO:
-1. Through .claude/skills/write-prd, add ONE rule on that page:
+1. Follow book-edit.md Case 1. Add ONE rule on that page:
    - Its words: the decision's proposal.
    - It is not decided: status unknown.
    - One question for the PM with options. The ticket's way is recommended.

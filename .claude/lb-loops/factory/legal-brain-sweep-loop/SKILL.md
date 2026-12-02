@@ -11,3 +11,7 @@ Its definition is `loop.json` next to this file.
 - It follows the decide part of `.claude/commands/lb-sweep-loop.md`.
 - It keeps the person as assignee. It moves no ticket and merges nothing. The child runs open the PRs.
 - With `dryRun` true (the default) it only lists, sorts and reports.
+- `pre_sort` (`scripts/sweep-context.sh` + `scripts/sweep-sort.py`) drops other people's tickets and skips In Dev or
+  later, off-list statuses and parents by script, and gives the `sort` agent only the rest, with the runs going,
+  open PRs and main commits that name each key.
+- `dispatch_plan` (`scripts/sweep-dispatch.py`) writes the exact Start Loop Run calls (max applied); `dispatch` only makes them.

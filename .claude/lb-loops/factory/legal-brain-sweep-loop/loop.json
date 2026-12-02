@@ -142,6 +142,17 @@
           }
         },
         {
+          "type": "STAGE",
+          "name": "pre_sort",
+          "retries": 1,
+          "gitCredential": true,
+          "parse": ".loop/sweep-tickets.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop/sweep-raw\nbash .claude/lb-loops/scripts/sweep-context.sh > .loop/sweep-context.log 2>&1 || true\ncat > .loop/sweep-raw/issues.txt <<'EOF_LB_ISSUES'\n{{steps.list.output.issues}}\nEOF_LB_ISSUES\ncat > .loop/sweep-raw/build-runs.txt <<'EOF_LB_BUILD_RUNS'\n{{steps.build_runs.output}}\nEOF_LB_BUILD_RUNS\ncat > .loop/sweep-raw/triage-runs.txt <<'EOF_LB_TRIAGE_RUNS'\n{{steps.triage_runs.output}}\nEOF_LB_TRIAGE_RUNS\ncat > .loop/sweep-raw/person.txt <<'EOF_LB_PERSON'\n{{input.assignee}}\nEOF_LB_PERSON\ncat > .loop/sweep-raw/statuses.txt <<'EOF_LB_STATUSES'\n{{input.statuses}}\nEOF_LB_STATUSES\npython3 .claude/lb-loops/scripts/sweep-sort.py .loop/sweep-raw > /dev/null 2> .loop/sweep-sort.log || true\n[ -s .loop/sweep-tickets.json ] || printf '{\"parsed\": false, \"kept\": [], \"skipped\": [], \"dropped\": 0, \"notes\": [\"sweep-sort.py did not run\"]}\\n' > .loop/sweep-tickets.json\npython3 -c \"import json; d=json.load(open('.loop/sweep-tickets.json')); print(json.dumps({k: d.get(k) for k in ('parsed', 'counts', 'notes')}))\" 2>/dev/null || cat .loop/sweep-tickets.json"
+        },
+        {
           "type": "AGENT_TURN",
           "name": "sort",
           "run": "runner",
@@ -155,19 +166,30 @@
               "summary"
             ]
           },
-          "with": "Loop legal-brain-sweep-loop, step \"sort\". Open .claude/lb-loops/steps/sweep/sort.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nPerson: {{input.assignee}}. Statuses: {{input.statuses}}. Kinds: {{input.kinds}}.\nOpen tickets: {{steps.list.output.issues}}\nBuild runs: {{steps.build_runs.output}}\nTriage runs: {{steps.triage_runs.output}}"
+          "with": "Loop legal-brain-sweep-loop, step \"sort\". Open .claude/lb-loops/steps/sweep/sort.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nPerson: {{input.assignee}}. Statuses: {{input.statuses}}. Kinds: {{input.kinds}}.\nPre-sorted tickets (from .loop/sweep-tickets.json): {{steps.pre_sort.output}}"
+        },
+        {
+          "type": "STAGE",
+          "name": "dispatch_plan",
+          "when": "input.dryRun != 'true' && sort.tickets != null",
+          "retries": 1,
+          "parse": ".loop/sweep-dispatch.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop/sweep-raw\ncat > .loop/sweep-raw/tickets.txt <<'EOF_LB_TICKETS'\n{{steps.sort.output.tickets}}\nEOF_LB_TICKETS\ncat > .loop/sweep-raw/max.txt <<'EOF_LB_MAX'\n{{input.max}}\nEOF_LB_MAX\ncat > .loop/sweep-raw/run-id.txt <<'EOF_LB_RUN'\n{{runId}}\nEOF_LB_RUN\ncat > .loop/sweep-raw/assignee.txt <<'EOF_LB_ASSIGNEE'\n{{input.assignee}}\nEOF_LB_ASSIGNEE\npython3 .claude/lb-loops/scripts/sweep-dispatch.py .loop/sweep-raw > /dev/null 2> .loop/sweep-dispatch.log || true\n[ -s .loop/sweep-dispatch.json ] || printf '{\"parsed\": false, \"calls\": [], \"notStarted\": [], \"notes\": [\"sweep-dispatch.py did not run\"]}\\n' > .loop/sweep-dispatch.json\ncat .loop/sweep-dispatch.json"
         },
         {
           "type": "AGENT_TURN",
           "name": "dispatch",
           "agentId": "ai_frontend_engineer_agent",
-          "when": "input.dryRun != 'true' && sort.tickets != null",
+          "when": "input.dryRun != 'true' && sort.tickets != null && dispatch_plan.parsed == true",
           "outputSchema": {
             "required": [
               "started"
             ]
           },
-          "with": "Loop legal-brain-sweep-loop, step \"dispatch\". Open .claude/lb-loops/steps/sweep/dispatch.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nTickets: {{steps.sort.output.tickets}}\nmax: {{input.max}}\nrunId: {{runId}}\nassignee: {{input.assignee}}"
+          "with": "Loop legal-brain-sweep-loop, step \"dispatch\". Open .claude/lb-loops/steps/sweep/dispatch.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nCalls: {{steps.dispatch_plan.output.calls}}\nNot started: {{steps.dispatch_plan.output.notStarted}}"
         },
         {
           "type": "AGENT_TURN",

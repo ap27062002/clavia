@@ -1,13 +1,13 @@
 # legal-brain-build-loop: review
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Review the committed diff as a senior reviewer who did not build it. Read-only.
 This step has no shell: never call Bash (it is refused). The loop wrote the diff for you:
 .loop/context/diff.patch (git diff origin/main...HEAD), .loop/context/diff-stat.txt, .loop/context/diff-files.txt.
 Test and lint results are in .loop/checks.json and .loop/regression.json (logs: .loop/check-<name>.log).
-READ: .claude/lb-loops/references/legal-brain.md part "What counts as expected"; .loop/context/diff.patch; each file in Build's files; the prd/ pages of its bookIds; .loop/design.json and .loop/proof/match/parity.md when they exist.
+READ: .claude/lb-loops/references/recipes/expected.md; .loop/context/diff.patch; each file in Build's files; the prd/ pages of its bookIds; .loop/design.json and .loop/proof/match/parity.md when they exist.
 DO: check each point below. Each miss is one finding with file and line.
 1. It does what the ticket and the book ask, and nothing more.
 2. It is right on edge cases: empty, error, not allowed, two people at once.

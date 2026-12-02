@@ -1,12 +1,12 @@
 # legal-brain-build-loop: ci_fix
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Make the draft PR's checks green. Commit on chore/loop-<runId from FACTS>. Never merge; the ci_push stage pushes.
 READ: the CI result above; the failing check logs.
 DO:
-1. Sandbox rules 7 and 8. Work on branch chore/loop-<runId from FACTS>.
+1. Do SETUP. Work on branch chore/loop-<runId from FACTS>.
 2. conflict true:
    a. Run `bash .claude/lb-loops/scripts/sync_main.sh .`.
       It takes main's copy of the book's generated files and the gap list, then rebuilds them (build.py, join.py).

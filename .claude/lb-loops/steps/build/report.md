@@ -1,8 +1,8 @@
 # legal-brain-build-loop: report
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Write ONE plain-words report of this run. Read-only.
 READ: only the facts above.
 DO:

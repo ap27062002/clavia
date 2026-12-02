@@ -17,7 +17,8 @@ Its definition is `loop.json` next to this file. Shaped like www's `nocode-triag
 | `setup` | `.claude/lb-loops/scripts/sandbox-setup.sh`: bun installs `app/`, headless Chromium, a first dev server start. Stops the run when not green |
 | `read` | reads the ticket with comments and history, the whole Slack thread, every link. Names what was seen, expected, where, and the book pages |
 | `ask_back` + `wait_for_info` | one question on the ticket and to the person when a must-have fact is missing |
-| `settled` | open or merged PR, duplicate, or the book already says so |
+| `prior` | `scripts/triage-prior.py`: open PRs, branches, main commits and merged PRs that name the ticket key, in `.loop/triage-prior.json` |
+| `settled` | open or merged PR (from `prior`), duplicate, or the book or a PM answer already says so |
 | `reproduce` | once, in a headless browser on the dev server (proxying to QA) or QA, with screenshots, network calls and run ids. Runs `bash .loop/dev.sh <route>` first and signs in with `pw-login.mjs` (Playwright). Its own browser tools are the fallback |
 | `cause` | the single root cause, proven not inferred. Class: code, book, environment drift, data, permission, backend or platform |
 | `similar` | the same miss elsewhere in the code, board and book |

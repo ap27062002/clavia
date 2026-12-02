@@ -11,7 +11,7 @@
 # Works in its own temp worktree, so the current checkout is never touched. Merges the base in (a merge commit,
 # so no force-push), and lets sync_main.sh settle the files every loop PR shares: the book's generated files and
 # the gap list take the base's copy and are rebuilt (build.py, join.py), append-only notes keep both sides.
-# Why: every build PR commits prd-work/gaps/gaps.md and gaps.json, so any two open PRs collide there once one
+# Why: every build PR commits prd-work/gaps/gaps.md and prd/data/gaps.json, so any two open PRs collide there once one
 # merges; on 2026-12-01 nine PRs needed a person to start a session for this.
 set -euo pipefail
 N="${1:?usage: refresh-pr.sh <PR number> [--no-push]}"

@@ -220,11 +220,22 @@
           "when": "pick.api > 0 && actors.count > 0"
         },
         {
+          "type": "STAGE",
+          "name": "browser_plan",
+          "when": "pick.browser > 0",
+          "retries": 1,
+          "parse": ".loop/qa-browser-plan-out.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": ". .loop/env.sh 2>/dev/null || true\npython3 .claude/lb-loops/scripts/valtest-plan.py plan > .loop/qa-browser-plan.log 2>&1 || true\ntest -s .loop/qa-browser-plan-out.json || echo '{\"ok\": false, \"error\": \"valtest-plan.py plan wrote nothing\", \"toRun\": 0}' > .loop/qa-browser-plan-out.json\ncat .loop/qa-browser-plan-out.json"
+        },
+        {
           "type": "AGENT_TURN",
           "name": "browser",
           "run": "coder",
           "retries": 1,
-          "with": "Loop legal-brain-validate-test-loop, step \"browser\". Open .claude/lb-loops/steps/validate-test/browser.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nRun: {{steps.pick.output.run}}\nShard: {{steps.pick.output.shard}} (run only its cases whose category is not api)\nActors: .loop/qa-actors.json {{steps.actors.output.actors}}\nActors missing: {{steps.actors.output.missing}}",
+          "with": "Loop legal-brain-validate-test-loop, step \"browser\". Open .claude/lb-loops/steps/validate-test/browser.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nRun: {{steps.pick.output.run}}\nShard: {{steps.pick.output.shard}} (the plan holds only its browser cases)\nPlan: .loop/qa-browser-plan.json ({{steps.browser_plan.output.toRun}} cases, {{steps.browser_plan.output.sessions}} sessions)\nActors: {{steps.actors.output.actors}}\nActors missing: {{steps.actors.output.missing}}",
           "outputSchema": {
             "required": [
               "ran",
@@ -254,10 +265,21 @@
               }
             ]
           },
-          "when": "pick.browser > 0 && actors.count > 0",
+          "when": "browser_plan.toRun > 0",
           "limits": {
             "timeoutMillis": 12600000
           }
+        },
+        {
+          "type": "STAGE",
+          "name": "browser_fill",
+          "when": "pick.browser > 0",
+          "retries": 1,
+          "parse": ".loop/qa-browser-fill-out.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": ". .loop/env.sh 2>/dev/null || true\npython3 .claude/lb-loops/scripts/valtest-plan.py fill > .loop/qa-browser-fill.log 2>&1 || true\ntest -s .loop/qa-browser-fill-out.json || echo '{\"ok\": false, \"error\": \"valtest-plan.py fill wrote nothing\", \"toRun\": 0}' > .loop/qa-browser-fill-out.json\ncat .loop/qa-browser-fill-out.json"
         },
         {
           "type": "STAGE",
@@ -335,7 +357,7 @@
           "name": "report",
           "run": "writer",
           "retries": 1,
-          "with": "Loop legal-brain-validate-test-loop, step \"report\". Open .claude/lb-loops/steps/validate-test/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nRun: {{steps.pick.output}}\nStore: {{steps.store.output.errors}} errors\nSigned in: {{steps.signin.output}}\nActors missing: {{steps.actors.output.missing}}\nAPI lane: {{steps.api.output}}\nBrowser lane: {{steps.browser.output}}\nSummary: {{steps.results.output.summary}}\nReport file: {{steps.results.output.reportFile}}\nPR: {{steps.create_pr.output}}\nPR candidate: {{steps.pr_candidate.output}}\ndryRun: {{input.dryRun}}",
+          "with": "Loop legal-brain-validate-test-loop, step \"report\". Open .claude/lb-loops/steps/validate-test/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nRun: {{steps.pick.output}}\nStore: {{steps.store.output.errors}} errors\nSigned in: {{steps.signin.output}}\nActors missing: {{steps.actors.output.missing}}\nAPI lane: {{steps.api.output}}\nBrowser plan: {{steps.browser_plan.output}}\nBrowser lane: {{steps.browser.output}}\nBrowser fill: {{steps.browser_fill.output}}\nSummary: {{steps.results.output.summary}}\nReport file: {{steps.results.output.reportFile}}\nPR: {{steps.create_pr.output}}\nPR candidate: {{steps.pr_candidate.output}}\ndryRun: {{input.dryRun}}",
           "outputSchema": {
             "required": [
               "report"

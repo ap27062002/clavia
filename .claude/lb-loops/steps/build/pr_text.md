@@ -1,8 +1,8 @@
 # legal-brain-build-loop: pr_text
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never push or open a PR. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Write the pull request title and body. Read-only.
 READ: .github/pull_request_template.md; prd-work/slices/<slice-id>/size.json (short or full); .loop/proof/match/parity.md when it exists.
 DO:

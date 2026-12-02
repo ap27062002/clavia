@@ -1,10 +1,10 @@
 # legal-brain-build-loop: gaps
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Gather every book gap this run found into one list. Read-only.
-READ: .claude/lb-loops/references/legal-brain.md part "What counts as expected".
+READ: .claude/lb-loops/references/recipes/expected.md.
 DO:
 1. Join them. The same screen and case appears once.
 2. Drop a gap only when a prd/ row or PM answer does state that case. Name it in dropped with the row id.

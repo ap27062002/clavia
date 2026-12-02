@@ -116,7 +116,23 @@ def check():
     for f in (ROOT / '.claude/lb-loops/steps').rglob('*.md'):
         r = str(f.relative_to(ROOT))
         if f.name != 'README.md' and r not in used: print(f'{r}: no step points to it'); bad += 1
+        if f.name != 'README.md': bad += lint(f, r)
     print('ok' if not bad else f'{bad} problems'); return 1 if bad else 0
+
+# steps/README.md "How to write a step for a small model": rules 1, 2, 5 and 6, checked
+POINTERS = re.compile(r'\b(?:[Ss]andbox )?rules? \d+[a-z]?\b|\bstep \d+ of\b|\.md step \d|legal-brain\.md|skills/[\w-]+/SKILL\.md')
+WORDS_WARN = 1000
+
+def lint(f, r):
+    text = f.read_text()
+    bad = 0
+    for part in ('GOAL', 'DO:', 'ANSWER', 'STOP'):
+        if part not in text: print(f'{r}: no {part} part (README rule 1)'); bad += 1
+    for m in POINTERS.finditer(text):
+        print(f'{r}: points to "{m.group(0)}": name a sandbox rule or write the line here (README rules 5, 6)'); bad += 1
+    n = len(text.split())
+    if n > WORDS_WARN: print(f'{r}: {n} words, over {WORDS_WARN} (README rule 2): split the step')
+    return bad
 
 if __name__ == '__main__':
     cmd = sys.argv[1:2]

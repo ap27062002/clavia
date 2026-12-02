@@ -124,11 +124,26 @@
           "when": "checkout.python == true"
         },
         {
+          "type": "STAGE",
+          "name": "inputs",
+          "when": "scope.count > 0",
+          "retries": 1,
+          "parse": ".loop/qa-gen/inputs-out.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop/qa-gen\npython3 .claude/lb-loops/scripts/gentest-inputs.py > .loop/qa-gen/inputs.log 2>&1 || true\ntest -s .loop/qa-gen/inputs-out.json || echo '{\"ok\": false, \"error\": \"gentest-inputs.py wrote nothing\", \"count\": 0, \"write\": [], \"skipped\": []}' > .loop/qa-gen/inputs-out.json\ncat .loop/qa-gen/inputs-out.json",
+          "proof": {
+            "check": "output.ok == true",
+            "evidence": "per feature in scope: its case file, target size, book pages, screens, proofs, files and skip reason, found by script"
+          }
+        },
+        {
           "type": "AGENT_TURN",
           "name": "generate",
           "run": "coder",
           "retries": 1,
-          "with": "Loop legal-brain-generate-test-loop, step \"generate\". Open .claude/lb-loops/steps/generate-test/generate.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nScope: {{steps.scope.output.scope}}\nFeatures: {{steps.scope.output.features}}\nParts: {{steps.scope.output.parts}}\nCategory: {{input.category}}\ndate: {{steps.checkout.output.date}}",
+          "with": "Loop legal-brain-generate-test-loop, step \"generate\". Open .claude/lb-loops/steps/generate-test/generate.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nScope: {{steps.scope.output.scope}}\nFeatures: {{steps.scope.output.features}}\nCategory: {{input.category}}\nSkipped by script: {{steps.inputs.output.skipped}}\ndate: {{steps.checkout.output.date}}",
           "outputSchema": {
             "required": [
               "done",
@@ -158,17 +173,68 @@
               }
             ]
           },
-          "when": "scope.count > 0",
+          "when": "scope.count > 0 && input.category != 'api'",
           "limits": {
-            "timeoutMillis": 12600000
+            "timeoutMillis": 9000000
           }
+        },
+        {
+          "type": "AGENT_TURN",
+          "name": "generate_api",
+          "run": "coder",
+          "retries": 1,
+          "with": "Loop legal-brain-generate-test-loop, step \"generate_api\". Open .claude/lb-loops/steps/generate-test/generate_api.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nFeatures: {{steps.scope.output.features}}\nWritten by the generate step: {{steps.generate.output.done}}\ndate: {{steps.checkout.output.date}}",
+          "outputSchema": {
+            "required": [
+              "done",
+              "stop"
+            ]
+          },
+          "tools": {
+            "ownTargets": [
+              "agent/loop-{{loopRunId}}",
+              "agent/loop-{{loopRunId}}-*",
+              "{{workspaceBranch}}"
+            ],
+            "denyRules": [
+              {
+                "name": "no-push",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgit(\\s+(-[cC]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--(git-dir|work-tree|namespace|exec-path|super-prefix|config-env|attr-source)[=\\s]\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+|--?[A-Za-z][\\w-]*(=(?:\"[^\"]*\"|'[^']*'|[^\\s\"'])+)?))*\\s+((subtree|lfs)\\s+)?push\\b"
+                },
+                "refusal": "This step may not push. Commit on the run's branch; the loop's pr_branch stage pushes the PR branch."
+              },
+              {
+                "name": "no-pr",
+                "argumentPatterns": {
+                  "command": "(?i)\\bgh\\b[^;&|\\n]*\\spr\\s+(create|merge)\\b"
+                },
+                "refusal": "This step may not open or merge a PR. The loop opens one draft PR at create_pr."
+              }
+            ]
+          },
+          "when": "scope.count > 0 && generate.stop != true && input.category != 'ui' && input.category != 'flow' && input.category != 'access'",
+          "limits": {
+            "timeoutMillis": 5400000
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "gen_done",
+          "when": "scope.count > 0",
+          "retries": 1,
+          "parse": ".loop/qa-gen/done-out.json",
+          "limits": {
+            "timeoutMillis": 120000
+          },
+          "command": "mkdir -p .loop/qa-gen\npython3 .claude/lb-loops/scripts/gentest-done.py > .loop/qa-gen/done.log 2>&1 || true\ntest -s .loop/qa-gen/done-out.json || echo '{\"ok\": false, \"done\": [], \"count\": 0, \"cases\": 0, \"notDone\": []}' > .loop/qa-gen/done-out.json\ncat .loop/qa-gen/done-out.json"
         },
         {
           "type": "AGENT_TURN",
           "name": "review",
           "run": "tester",
           "retries": 1,
-          "with": "Loop legal-brain-generate-test-loop, step \"review\". Open .claude/lb-loops/steps/generate-test/review.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nWritten: {{steps.generate.output.done}}",
+          "with": "Loop legal-brain-generate-test-loop, step \"review\". Open .claude/lb-loops/steps/generate-test/review.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nWritten: {{steps.gen_done.output.done}}",
           "outputSchema": {
             "required": [
               "reviewed",
@@ -198,7 +264,7 @@
               }
             ]
           },
-          "when": "generate.stop != true && generate.done != null && input.review != 'false'",
+          "when": "gen_done.count > 0 && input.review != 'false'",
           "limits": {
             "timeoutMillis": 7200000
           }
@@ -212,7 +278,7 @@
             "timeoutMillis": 600000
           },
           "retries": 1,
-          "when": "generate.done != null"
+          "when": "gen_done.done != null"
         },
         {
           "type": "AGENT_TURN",
@@ -303,7 +369,7 @@
           "name": "pr_text",
           "run": "writer",
           "retries": 1,
-          "with": "Loop legal-brain-generate-test-loop, step \"pr_text\". Open .claude/lb-loops/steps/generate-test/pr_text.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nScope: {{steps.scope.output.scope}}\nGenerated: {{steps.generate.output.done}}\nReview: {{steps.review.output.reviewed}}\nHoles: {{steps.generate.output.holes}}\nNot done: {{steps.generate.output.notDone}} {{steps.scope.output.rest}}\nStamp: {{steps.stamp.output.summary}}",
+          "with": "Loop legal-brain-generate-test-loop, step \"pr_text\". Open .claude/lb-loops/steps/generate-test/pr_text.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nScope: {{steps.scope.output.scope}}\nGenerated: {{steps.gen_done.output.done}}\nReview: {{steps.review.output.reviewed}}\nHoles: {{steps.generate.output.holes}} {{steps.generate_api.output.holes}}\nNot done: {{steps.gen_done.output.notDone}} {{steps.generate.output.notDone}} {{steps.generate_api.output.notDone}} {{steps.scope.output.rest}}\nStamp: {{steps.stamp.output.summary}}",
           "outputSchema": {
             "required": [
               "title",
@@ -339,7 +405,7 @@
           "name": "report",
           "run": "writer",
           "retries": 1,
-          "with": "Loop legal-brain-generate-test-loop, step \"report\". Open .claude/lb-loops/steps/generate-test/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nScope: {{steps.scope.output}}\nGenerated: {{steps.generate.output}}\nReview: {{steps.review.output.reviewed}}\nCheck: {{steps.check.output.errors}} {{steps.check_again.output.errors}}\nStamp: {{steps.stamp.output.summary}}\nPR: {{steps.create_pr.output}}\nPR candidate: {{steps.pr_candidate.output}}\ndryRun: {{input.dryRun}}",
+          "with": "Loop legal-brain-generate-test-loop, step \"report\". Open .claude/lb-loops/steps/generate-test/report.md in this checkout and do exactly what it says, in order. Read it before anything else. Answer only with the JSON its ANSWER part shows.\nFACTS:\nScope: {{steps.scope.output}}\nGenerated: {{steps.gen_done.output.done}}\nHoles: {{steps.generate.output.holes}} {{steps.generate_api.output.holes}}\nNot done: {{steps.gen_done.output.notDone}} {{steps.generate.output.notDone}} {{steps.generate_api.output.notDone}} {{steps.scope.output.rest}}\nReview: {{steps.review.output.reviewed}}\nCheck: {{steps.check.output.errors}} {{steps.check_again.output.errors}}\nStamp: {{steps.stamp.output.summary}}\nPR: {{steps.create_pr.output}}\nPR candidate: {{steps.pr_candidate.output}}\ndryRun: {{input.dryRun}}",
           "outputSchema": {
             "required": [
               "report"

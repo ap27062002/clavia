@@ -488,7 +488,7 @@ def cmd_diff(a):
                     f = inv["_features"][fid]
                     if ch == f["file"] or any(ch == inv["_actions"][x]["file"] for x in f["actions"] if x in inv["_actions"]) or "screens/" in ch:
                         hit[fid].add(ch)
-            elif ch in ("prd/proofs.md", "prd/journeys.md") or ch.startswith("prd/conventions/"):
+            elif ch in ("prd/data/proofs.json", "prd/data/states.json", "prd/journeys.md") or ch.startswith("prd/conventions/"):
                 for fid in inv["_features"]:
                     hit[fid].add(ch)
         elif ch.startswith("app/src/"):

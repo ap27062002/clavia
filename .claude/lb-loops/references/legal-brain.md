@@ -22,7 +22,7 @@
 
 ## The rules that never bend (from CLAUDE.md)
 
-- The book (`prd/`) decides. PM answers are in `prd-work/pm/answers.md`. Never invent behaviour. The prototype
+- The book (`prd/`) decides. PM answers are in `prd/data/answers.json` (quoted as `pm:answers.md "<words>"`). Never invent behaviour. The prototype
   shows screens, never behaviour; sample data is never a rule.
 - A one-way door (stored data shape, messages to real people, people part way through, deleting data, money,
   law, privacy, permissions) is decided by a person, never by an agent.
@@ -63,7 +63,7 @@ A rule with `status: today` or `decision: none` describes the code as it was whe
 not a decision. When the code now differs from it, find the change with `git log -S "<code line>"`. If the change
 was on purpose (a review fix, a comment saying why), the book is stale: `needs-pm`, with the code's way recommended.
 Never revert a deliberate change to match a today row.
-A behaviour that `prd-work/findings/` names as a doubt is not a rule either: `needs-pm`. And a build never
+A behaviour that `prd/data/findings.json` names as a doubt is not a rule either: `needs-pm`. And a build never
 rewrites what an undecided rule says to fit its change; it may only refresh that rule's sources and quotes.
 
 ## Writing a ticket for the build loop
@@ -81,7 +81,7 @@ rewrites what an undecided rule says to fit its change; it may only refresh that
 
 A check passes only against an expected result someone decided. The loop never decides one itself.
 
-1. **Quote the source.** Every expected result names a book row (`prd/` or `prd/proofs.md`) or a PM answer, with
+1. **Quote the source.** Every expected result names a book row (`prd/` or `prd/data/proofs.json`) or a PM answer, with
    its id and its words. Write it as `expected` and `source` on the check before running it.
 2. **No source means a gap, not a check.** When no row or answer says what a case should show, do not write
    your own expected result, and never write "nothing may appear". Put it in `bookGaps`.

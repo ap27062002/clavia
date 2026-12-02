@@ -1,8 +1,8 @@
 # legal-brain-build-loop: parent_find
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Read the ticket's internal id from what Atlas sent. Read-only. Run no commands.
 READ: FACTS (this run's values).
 

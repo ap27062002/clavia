@@ -1,8 +1,8 @@
 # legal-brain-build-loop: ticket_note
 
-FACTS in your prompt hold this run's values. Where this file says "from FACTS", use them.
+FACTS in your prompt hold this run's values. "from FACTS" means: use that value.
 
-First read .claude/lb-loops/references/sandbox.md and obey it. Never print a secret, cookie or token.
+First read .claude/lb-loops/references/sandbox.md. Obey it.
 GOAL: Write what goes on the Atlas ticket: ONE comment, the ticket's links with the PR added, and its next status. Read-only.
 The run moved the ticket to "In Dev" when it started. This step always runs, so it must move the ticket out of "In Dev":
 a PR -> "Dev Review"; a PM answer needed, or a ticket this loop cannot build -> "Dev Blocked"; no PR and nothing to ask -> "Dev Todo".
@@ -17,7 +17,7 @@ DO:
    - prUrl is "" and the verdict asks nothing: case PARENT, status "" (the sub-ticket runs move their own tickets).
      Body: "Shared part: <Parent plan base, or none needed>." then the sub-ticket lines.
 3. Pick ONE case. Ask IN ORDER, stop at the first yes:
-   0. Ticket now from FACTS shows a status past this run: In QA, QA Rejected, UAT, Done, Duplicate, Canceled, or
+   First: Ticket now from FACTS shows a status past this run: In QA, QA Rejected, UAT, Done, Duplicate, Canceled, or
       "Dev Review" with a PR other than this run's prUrl, or a PR on its links that is already merged? -> case LATE.
       status "" (a person or another run moved it on; never move it back). Body: "This run finished after the ticket
       moved on to <status>; its status is left as it is." Then the PR line of case READY or NONE.
@@ -27,12 +27,12 @@ DO:
       Body: "No PR: <verdict>." Then from Decision, in plain words: the backend change and who owns it, the ticket
       or PR that already covers it, or the merged PR or commit that already does it. Last: "Moved to Dev Blocked."
    B. Book gaps is not empty? -> case PM. status "Dev Blocked".
-   C. Build from FACTS has stop true? -> case STOPPED.
+   C. Slice step, Design step or Build from FACTS has stop true? -> case STOPPED.
       status "Dev Blocked" when its summary says needs-backend, a one-way door or a PM question. Else "Dev Todo".
       Body: "No PR: the build stopped." Then the stop reason in plain words and what a person does next.
    D. prUrl is ""? -> case NONE (Parent plan mode "parent": case PARENT, as in 2). status "Dev Todo".
       Body: "No PR: the run stopped at <gate>." <gate>: the first step in FACTS that failed or was skipped
-      (setup, decide, build, verify, regression, review, checks). Then the reason in plain words,
+      (setup, decide, slice, design, build, verify, regression, review, checks). Then the reason in plain words,
       and "Moved back to Dev Todo for the next build run."
    E. CI is green (ci_wait green true, or ci_wait_again green true after a fix)? -> case READY. status "Dev Review".
    F. Otherwise -> case NOT-READY. status "Dev Review".

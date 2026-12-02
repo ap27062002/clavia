@@ -45,11 +45,11 @@ Each worker writes `prd-work/qa/cases/<part>/<feature-short>.json`. Its prompt h
 - the feature's `inventory.json` entry (steps, screens, actions, proofs, fe files);
 - the feature page; every action page it owns (`actions[].file`);
 - its part's screens index page, and for each screen it names, that screen's `controls` and `states`;
-- `prd/proofs.md` rows naming the feature's actions: never duplicate one; name them in `covers_proof`;
+- `prd/data/proofs.json` rows naming the feature's actions: never duplicate one; name them in `covers_proof`;
 - `prd/conventions/*.md`; the prototype files its screens quote (`screens[].proto_files`, under `prototype/`);
 - the quoted code files (`fe_files`, under `app/src/`), **only to learn which words the screen draws and which
   states it has (loading, empty, error branches)**, never to decide what is right;
-- `prd-work/pm/answers.md` for the feature's part (grep the feature's words);
+- `prd/data/answers.json` for the feature's part (grep the feature's words);
 - the existing case file, if any: keep the ids of cases it still believes in; drop or change the rest.
   A dropped case becomes `status: retired` with a `retired_reason`, so the run history stays joined.
 

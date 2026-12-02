@@ -26,7 +26,7 @@ One script: `node .claude/lb-loops/scripts/proto.mjs`. It starts the prototype b
 
 ## The design file
 
-The build step writes `.loop/design.json`. Later steps read it.
+The design step writes `.loop/design.json` and `.loop/design/<screen>.md` before any code. Later steps read them. `scripts/gate.py design` checks them.
 
 ```json
 {"looks": true, "screens": [{"route": "/playbooks", "proto": "#playbooks", "state": "the list", "steps": "", "files": ["prototype/src/playbooks.js"]}], "protoOnly": [], "accepted": [{"what": "font Instrument Sans vs Geist", "why": "D: design/prototype-looks.json"}], "none": ""}
@@ -35,7 +35,7 @@ The build step writes `.loop/design.json`. Later steps read it.
 - `looks`: true when the ticket is about how a screen looks (words like match, design, prototype, UI, align, spacing, colour, icon, style, layout).
 - `screens`: one per screen state the change shows. Empty when the change shows on no screen.
 - `protoOnly`: controls the prototype shows that the book has no rule for. Never build their behaviour.
-- `accepted`: the look differences kept on purpose, written by build BEFORE any code (rule 5). Verify may not add to it.
+- `accepted`: the look differences kept on purpose, written by the design step BEFORE any code (rule 5). Verify may not add to it.
 - `none`: why there is no prototype screen, or "".
 
 ## Rules
