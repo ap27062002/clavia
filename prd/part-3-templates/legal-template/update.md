@@ -556,7 +556,7 @@ rules: [legal-template.update.r.read-only-takes-no-typing]
 case: locked
 states: [legal-template.s.published]
 given:
-  - Roger is looking at v3 of "Mutual NDA (UK)" under the band "Viewing v3 · 5 Sep 2026 · Roger Bennett"
+  - Roger is looking at v3 of "Mutual NDA (UK)" under the band "Viewing v3 · 05 Sep 2026 · Roger Bennett"
 when: he types in clause 2 and in the title
 then:
   - nothing goes in; Back to latest brings the draft back, where he may type

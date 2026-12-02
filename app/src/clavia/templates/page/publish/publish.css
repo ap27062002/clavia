@@ -26,7 +26,6 @@
 .tpl-vers .ver-row { position: relative; align-items: center; padding: 9px; }
 .tpl-vers .ver-row:disabled { cursor: default; opacity: .6; }
 .tpl-vers .ver-row-tag { margin-top: 0; }
-.tpl-vers .ver-row.is-draft { padding-left: 9px; }
 .tpl-vers-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tpl-vers-note { margin: 0; padding: 9px; font-size: 13px; color: var(--text-soft); }
 .tpl-vers-err { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

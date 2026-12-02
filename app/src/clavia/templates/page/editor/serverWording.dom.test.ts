@@ -152,7 +152,7 @@ describe('the template page draws its draft’s wording from the doc (LB-1550)',
     expect(server.doc.blocks[1]!.md).toBe('This agreement is made with {{counterparty}}. Signed in London.')
   })
 
-  it('no editContent (a Commenter): the wording is drawn, read only, with no tip and no Track changes', async () => {
+  it('no editContent (a Commenter): the wording is drawn, read only, with no tip and no editor toolbar', async () => {
     server.get = getAnswer({
       ...RIGHTS,
       change: false,

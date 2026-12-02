@@ -13,7 +13,6 @@ import {
   GROUPS,
   GROUP_LABEL,
   STATUS_LABEL,
-  STATUS_ORDER,
   isDefaultColumns,
   type Choice,
   type ColumnKey,
@@ -21,7 +20,7 @@ import {
   type StatusTarget,
 } from '@/clavia/templates/list/listModel'
 import RangeCalendar from '@/clavia/templates/list/RangeCalendar'
-import { pickStatus } from '@/clavia/templates/list/statusActions'
+import { STATUS_CHANGES, pickStatus } from '@/clavia/templates/list/statusActions'
 
 /* ------------------------------------------------------------------ glyphs */
 
@@ -480,8 +479,12 @@ export function StatusButton({ t }: { t: StatusTarget }) {
   )
 }
 
-/** Draft, Published and Archived, each with its mark, the current one ticked: the list's Status cell and the
- *  template page's Details › Status open this same menu (LB-1674 follow-up). */
+/**
+ * The changes the template's status allows, each with its mark: Archived for a Draft or a Published template, and
+ * Draft (Restore) for an Archived one. The list's Status cell and the template page's Details › Status open this
+ * same menu (LB-1674 follow-up), and neither offers a change that is not allowed
+ * (legal-template.r.only-the-allowed-status-changes-are-offered, dec.2026-12-02.status-menus-offer-only-allowed-changes).
+ */
 export function StatusMenu({ anchor, status, onPick, onClose, span }: { anchor: HTMLElement; status: TemplateStatus; onPick: (s: TemplateStatus) => void; onClose: () => void; span?: number }) {
   return (
     <WaysMenu
@@ -490,13 +493,13 @@ export function StatusMenu({ anchor, status, onPick, onClose, span }: { anchor: 
       span={span}
       onClose={onClose}
       onPick={(s) => onPick(s as TemplateStatus)}
-      ways={STATUS_ORDER.map((s) => ({
-        key: s,
-        name: STATUS_LABEL[s],
-        on: s === status,
+      ways={STATUS_CHANGES[status].map((c) => ({
+        key: c.status,
+        name: c.name,
+        on: false,
         icon: (
-          <span className="mx-st-mi" style={{ color: ST_COLOR[s] }}>
-            <StatusGlyph mark={DOC_MARK[s]} />
+          <span className="mx-st-mi" style={{ color: ST_COLOR[c.status] }}>
+            <StatusGlyph mark={DOC_MARK[c.status]} />
           </span>
         ),
       }))}

@@ -307,13 +307,13 @@ describe('Side panel tabs (LB-1666)', () => {
   })
 })
 
-describe('Details › Status opens the list\'s Status menu', () => {
-  it('each status has its mark, the current one ticked', async () => {
+describe("Details › Status opens the list's Status menu", () => {
+  it('offers only the change its status allows: Archived for the Published template, with its mark', async () => {
     await page('mutual-nda', () => createElement(DetailsTab), undefined, serverOf('mutual-nda', OWNER))
     const btn = host.querySelector<HTMLButtonElement>('button[aria-label="Change status"]')!
     await act(async () => btn.click())
     const rows = [...document.querySelectorAll('[role="menu"] [role="menuitem"], [role="menu"] [role="menuitemradio"]')]
-    expect(rows.map((r) => r.textContent?.trim())).toEqual(['Draft', 'Published', 'Archived'])
+    expect(rows.map((r) => r.textContent?.trim())).toEqual(['Archived'])
     expect(rows.every((r) => r.querySelector('.mx-st-mi svg'))).toBe(true)
   })
 })

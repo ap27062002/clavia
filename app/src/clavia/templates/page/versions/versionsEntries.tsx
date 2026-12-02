@@ -1,6 +1,7 @@
-// Area B — Name ▾ → Versions ▸: the draft and every version, newest first (feat.template-page.scope.versions,
-// legal-template-version.r.every-published-version-is-kept-and-opens-read-only, r.the-words-for-a-clavia-version):
-// a published one as "v3 · 5 Sep 2026", one Clavia saved as "v6 · 27 Nov 2026 · by Clavia", "in use" after the
+// Area B — Name ▾ → Versions ▸: every version, newest first, and no Draft row (feat.template-page.scope.versions,
+// legal-template-version.r.every-published-version-is-kept-and-opens-read-only, r.the-words-for-a-clavia-version,
+// r.how-many-versions-the-list-reads): the draft is the page's own state, reached by Back to latest.
+// A published one as "v3 · 05 Sep 2026", one Clavia saved as "v6 · 27 Nov 2026 · by Clavia", "in use" after the
 // version in use, and the one on show ticked. A version Clavia saved that no Publish put in use is listed only for
 // who may see the draft (r.who-sees-a-clavia-version). There is no compare.
 // LB-1546: on a template the server read, the rows are Read versions (read when the menu opens), the one picked is
@@ -26,14 +27,14 @@ import { maySeeDraft } from '@/clavia/templates/who'
 import '@/clavia/templates/page/publish/publish.css'
 
 /** One row of Versions ▸, as the prototype's cascade draws it (artifacts.js titleMenu `ver-row`): the number as a small
- * tag, then the rest of the book's words ("5 Sep 2026 · in use"); the one on show is marked. The " · " after the tag is
+ * tag, then the rest of the book's words ("05 Sep 2026 · in use"); the one on show is marked. The " · " after the tag is
  * kept for screen readers and the words, and hidden. */
 function VerRow({ words, on, disabled, onPick }: { words: string; on: boolean; disabled?: boolean; onPick: () => void }) {
   const cut = words.indexOf(' · ')
   const tag = cut < 0 ? '' : words.slice(0, cut)
   const rest = cut < 0 ? words : words.slice(cut + 3)
   return (
-    <button className={`ver-row${on ? ' is-on' : ''}${tag ? '' : ' is-draft'}`} type="button" role="menuitemradio" aria-checked={on} disabled={disabled} onClick={onPick}>
+    <button className={`ver-row${on ? ' is-on' : ''}`} type="button" role="menuitemradio" aria-checked={on} disabled={disabled} onClick={onPick}>
       {tag && <span className="ver-row-tag">{tag}</span>}
       {tag && <span className="tpl-vers-sep"> · </span>}
       <span className="ver-row-main">
@@ -43,7 +44,7 @@ function VerRow({ words, on, disabled, onPick }: { words: string; on: boolean; d
   )
 }
 
-/** The row's words: "v3 · 5 Sep 2026", "v6 · 27 Nov 2026 · by Clavia", with "in use" after the version in use. */
+/** The row's words: "v3 · 05 Sep 2026", "v6 · 27 Nov 2026 · by Clavia", with "in use" after the version in use. */
 export function versionRowWords(v: TemplateVersion, inUse: number | undefined): string {
   const parts = [`v${v.number}`, fmtDate(v.publishedOn ?? v.madeOn)]
   if (v.madeBy === 'clavia') parts.push('by Clavia')
@@ -91,13 +92,12 @@ function ServerVersions({ ctx, server, close }: { ctx: PageCtx; server: GetAnswe
   }
   return (
     <div className="tpl-vers" role="group" aria-label="Versions">
-      {seeDraft && <VerRow words="Draft" on={!viewing} onPick={() => (setViewing(undefined), close())} />}
       {q.isPending && (
         <div className="tpl-vers-note">
           <RingWords label="Loading…" />
         </div>
       )}
-      {/* a failed read says so in its own place, with Try again; the Draft row and the page stay
+      {/* a failed read says so in its own place, with Try again; the page stays
           (legal-template.r.the-template-page-loads-in-pieces) */}
       {q.isError && !q.data && (
         <div className="tpl-vers-note tpl-vers-err" role="alert">
@@ -123,15 +123,14 @@ export function hasVersions(ctx: PageCtx): boolean {
   return ctx.serverRead ? serverHasVersions(ctx.serverRead) : versionsFor(ctx).versions.length > 0
 }
 
-/** The versions, newest first, the draft on top for who sees it: Versions ▸ and the beside-chat picker both list these. */
+/** The versions, newest first: Versions ▸ and the beside-chat picker both list these. */
 export function VersionsList({ ctx, close }: { ctx: PageCtx; close: () => void }) {
   const { t, viewing, setViewing, serverRead } = ctx
   if (serverRead) return <ServerVersions ctx={ctx} server={serverRead} close={close} />
-  const { draft, versions } = versionsFor(ctx)
+  const { versions } = versionsFor(ctx)
   const inUse = publishedVersion(t)?.number
   return (
     <div className="tpl-vers" role="group" aria-label="Versions">
-      {draft && <VerRow words="Draft" on={!viewing} onPick={() => (setViewing(undefined), close())} />}
       {versions.map((v) => (
         <VerRow key={v.number} words={versionRowWords(v, inUse)} on={viewing?.number === v.number} onPick={() => (setViewing(v), close())} />
       ))}

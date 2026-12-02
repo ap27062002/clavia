@@ -160,12 +160,12 @@ rules: [legal-template.restore-a-version.r.who-may, legal-template.restore-a-ver
 case: happy path
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA (UK)" is Published at v4; v3, published on 5 Sep 2026 by Roger Bennett, had no non-solicitation clause and no field Notice address, which v4 and the draft have
+  - "Mutual NDA (UK)" is Published at v4; v3, published on 05 Sep 2026 by Roger Bennett, had no non-solicitation clause and no field Notice address, which v4 and the draft have
 when: Roger opens v3 from Versions ▸ and presses Restore this version
 then:
   - the message says "v3 is restored into the draft."; the page shows the draft, without the non-solicitation clause and without Notice address
   - Activity's top line reads "You restored v3 into the draft"; Details reads "v5 · v4 published"
-  - read back: Priya makes a draft with Use Template; it still has v4's non-solicitation clause; Versions ▸ lists v1 to v4 and the draft, and v3 and v4 read as before
+  - read back: Priya makes a draft with Use Template; it still has v4's non-solicitation clause; Versions ▸ lists v1 to v4, and v3 and v4 read as before
 proof: none
 ```
 
@@ -245,7 +245,7 @@ proof: none
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | legal-template.restore-a-version.t.restored-into-the-draft | screen.template-page.version-band-restore | v3 is restored into the draft. | v3's wording and fields replace the draft's; nothing is published, and documents are still drafted from the last published version until the next Publish (screen.template-page.publish) | legal-template.restore-a-version.r.writes-the-version-into-the-draft | n/a: no code yet |
-| legal-template.restore-a-version.t.band | screen.template-page.version-band | Viewing v3 · 5 Sep 2026 · Roger Bennett · Back to latest · Restore this version | the older version is read only; Back to latest (screen.template-page.version-band-back) shows the draft again, and Restore this version, for the owner and Legal Admins only, writes it into the draft | legal-template.restore-a-version.r.who-may | n/a: no code yet |
+| legal-template.restore-a-version.t.band | screen.template-page.version-band | Viewing v3 · 05 Sep 2026 · Roger Bennett · Back to latest · Restore this version | the older version is read only; Back to latest (screen.template-page.version-band-back) shows the draft again, and Restore this version, for the owner and Legal Admins only, writes it into the draft | legal-template.restore-a-version.r.who-may | n/a: no code yet |
 
 ## 8. Open questions
 

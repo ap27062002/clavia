@@ -17,6 +17,7 @@ import {
   listDate,
   nextSort,
   placeUnder,
+  rangeLabel,
   rangeValue,
   tickSpan,
   toSearch,
@@ -186,6 +187,12 @@ describe('Last updated as the one range the read takes (legal-template.r.the-cus
       to: new Date(2026, 10, 17, 23, 59, 59, 999).getTime(),
     })
     expect(tickSpan('Someday', NOW)).toBeNull()
+  })
+
+  it('a one-day range reads its single day; two or more days keep the form (legal-template.r.the-custom-range-calendar)', () => {
+    expect(rangeLabel(rangeValue('2026-12-01', '2026-12-01'))).toBe('1 Dec')
+    expect(rangeLabel(rangeValue('2026-12-01', '2026-12-05'))).toBe('1–5 Dec')
+    expect(rangeLabel(rangeValue('2026-11-28', '2026-12-02'))).toBe('28 Nov – 2 Dec')
   })
 
   it('ticks that touch make one exact range; ticks with a gap make the range that holds them, marked not exact', () => {

@@ -5,16 +5,15 @@
 //
 // It draws `shown` (the draft, or the older version area B put on show), never `t.blocks`, and writes the words
 // selected for area D's Comment (`setSelection`). Who may type is `can('update')`: never in Word mode, never read only.
-// Track changes (legal-template.update.r.tracked-changes-in-the-clavia-editor): the toggle in the editor's toolbar, for
-// who may change the draft in Clavia mode (`can('suggestion-create')`); while on, a paragraph's typing is kept apart as
-// a waiting suggestion (area D's createSuggestion, drawn by SuggestionMarks) and the draft stays as it was.
+// Clavia's editor has no Track changes (legal-template.update.r.no-track-changes-in-the-clavia-editor): every change
+// typed in Clavia mode goes straight into the draft, and a suggested change comes only from Word's own tracked
+// changes in the template's Word file.
 // Which other Word features the editor has the book does not list (legal-template.r.in-clavia-mode-a-docx-editor-with-words-main-features).
 // LB-1550: a template the server read draws its draft's wording from the template's doc (api/editorDoc.ts), read here
 // when the page opens and again when the doc changes; while it is read, or when it cannot be, the page says so and
 // never draws the in-memory stand-in's words. Who may type is the server's rights (pageRead.ts rightsSay).
-// LB-1491, LB-1492: on a server template, Track changes writes the typing into the doc as the signed-in person's
-// tracked change (api/trackedDoc.ts), Enter and joining a paragraph too, and every paragraph with a tracked change
-// draws it the way Word does: inserted words marked, struck words struck through in place, who and when on pointing
+// LB-1491: a tracked change that came from Word is drawn the way Word shows one — inserted words marked, struck
+// words struck through in place, who and when on pointing
 // (legal-template-suggestion.r.shown-as-word-shows-tracked-changes). Accept and Reject stay area D's (SuggestionMarks).
 import './editor.css'
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
@@ -28,13 +27,12 @@ import { readOnReturn } from '@/clavia/intake/readOnReturn'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { RingWords } from '@/clavia/shared/Ring'
 import { drawPlaceholder, textOf, type TemplateBlock, type TemplateField } from '@/clavia/data/templates'
-import { addField, fieldKeyFor, insertBlockAfter, joinTracked, renameTemplate, splitTracked, suggestBlock, updateBlock } from '@/clavia/templates/api/editor'
+import { addField, fieldKeyFor, insertBlockAfter, renameTemplate, updateBlock } from '@/clavia/templates/api/editor'
 import { clashSaid, docMdOf, FIXED_PART, fixedBlock, isClash, noteTyping, refreshWording, rereadWording, useServerDrafts, useTemplateDocCalls } from '@/clavia/templates/api/editorDoc'
 import { tcSegments, type TcSegment, type Typist } from '@/clavia/templates/api/trackedDoc'
 import { TemplateError } from '@/clavia/templates/api/_shared'
-import { createSuggestion, trackedChange } from '@/clavia/templates/api/review'
 import { usePage } from '@/clavia/templates/page/context'
-import { SAVE_AFTER_MS, flushAll, hideHint, hintHidden, savers, useEditorUi } from '@/clavia/templates/page/editor/editorUi'
+import { SAVE_AFTER_MS, hideHint, hintHidden, savers, useEditorUi } from '@/clavia/templates/page/editor/editorUi'
 import { say } from '@/clavia/templates/page/editor/notify'
 import { paginate } from '@/clavia/templates/page/editor/paginate'
 import { RenameBox } from '@/clavia/templates/page/editor/renameEntries'
@@ -55,28 +53,6 @@ function insertChip(node: Text, start: number, end: number, key: string, label: 
   rest.before(c)
   const r = document.createRange()
   r.setStart(rest, 0)
-  r.collapse(true)
-  const sel = getSelection()
-  sel?.removeAllRanges()
-  sel?.addRange(r)
-}
-
-/** Puts the caret at a place in a paragraph's stored text, a placeholder counting as its `{{key}}` (read()). */
-function caretAt(el: HTMLElement, offset: number) {
-  let left = offset
-  const r = document.createRange()
-  r.setStart(el, 0)
-  for (const n of el.childNodes) {
-    const chip = n.nodeType !== 3 && (n as HTMLElement).classList?.contains('mx-chip')
-    const len = chip ? `{{${(n as HTMLElement).dataset.key}}}`.length : (n.textContent ?? '').length
-    if (n.nodeType === 3 && left <= len) {
-      r.setStart(n, left)
-      break
-    }
-    r.setStartAfter(n)
-    if (left < len) break
-    left -= len
-  }
   r.collapse(true)
   const sel = getSelection()
   sel?.removeAllRanges()
@@ -195,8 +171,6 @@ interface BlockProps {
   editable: boolean
   /** a closed bracket makes a placeholder (who may add a field, legal-template-field.add.r.who-may) */
   places: boolean
-  /** Track changes is on: what is typed is kept apart as a suggestion, and the paragraph shows the draft again */
-  tracking: boolean
   label: (key: string) => string
   resolve: (name: string) => Placed
   /** the template's fields as they are now */
@@ -215,16 +189,10 @@ interface BlockProps {
   md?: string
   /** who made a tracked change and when, for pointing at it */
   who: (s: TcSegment) => string
-  /** Track changes is on for a server template: Enter and Backspace at the start are tracked too (LB-1491) */
-  serverTrack: boolean
-  /** Enter with Track changes on, at a place in the stored text */
-  onSplit: (b: TemplateBlock, offset: number) => void
-  /** Backspace at the start with Track changes on: joined to the paragraph above */
-  onJoin: (b: TemplateBlock) => void
 }
 
 /** One heading or paragraph, typed into where it is read. React does not own its children: the typing does. */
-function Block({ b, templateId, index, rkey, editable, places, tracking, label, resolve, fieldsOf, save, commits, onEnter, onKey, onCheck, onCaret, typing, note, md, who, serverTrack, onSplit, onJoin }: BlockProps) {
+function Block({ b, templateId, index, rkey, editable, places, label, resolve, fieldsOf, save, commits, onEnter, onKey, onCheck, onCaret, typing, note, md, who }: BlockProps) {
   const ref = useRef<HTMLElement>(null)
   const isH = 'h' in b
   const shown = useRef<string | null>(null)
@@ -233,8 +201,8 @@ function Block({ b, templateId, index, rkey, editable, places, tracking, label, 
   const pending = useRef<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [, redraw] = useReducer((x: number) => x + 1, 0)
-  const latest = useRef({ b, save, tracking, label, typing, templateId, serverTrack })
-  latest.current = { b, save, tracking, label, typing, templateId, serverTrack }
+  const latest = useRef({ b, save, label, typing, templateId })
+  latest.current = { b, save, label, typing, templateId }
   /** typed words wait a moment, then save (legal-template.update.r.typing-saves-a-moment-after-it-stops) */
   const typed = () => {
     const text = read(ref.current!)
@@ -267,48 +235,30 @@ function Block({ b, templateId, index, rkey, editable, places, tracking, label, 
     redraw()
   }, [])
 
-  /* legal-template-suggestion.create.r.a-suggestion-leaves-the-template-as-it-was: with Track changes on, the
-     paragraph shows the draft again at once, the deleted words struck through and the typed ones in the margin
-     (SuggestionMarks), so the next typing is measured against the draft, never against a change still waiting */
-  const backToDraft = useCallback((text: string) => {
-    const el = ref.current
-    const { b: now, label: name } = latest.current
-    const was = textOf(now)
-    if (!el) return
-    const focused = el.contains(getSelection()?.anchorNode ?? null)
-    paint(el, was)
-    for (const c of el.querySelectorAll<HTMLElement>('.mx-chip')) c.textContent = name(c.dataset.key!)
-    shown.current = was
-    const ch = trackedChange(now.id ?? '', was, text)
-    if (focused) caretAt(el, ch ? (ch.at ?? 0) + (ch.delete?.length ?? 0) : was.length)
-  }, [])
-
   /* legal-template.update.r.typing-saves-a-moment-after-it-stops */
   const flush = useCallback(async () => {
     clearTimeout(timer.current)
     const text = pending.current
     if (text == null) return
     pending.current = null
-    const { b: now, save: send, tracking: kept, typing: typed } = latest.current
-    if (kept) backToDraft(text)
+    const { b: now, save: send, typing: typed } = latest.current
     await send(now, text)
       .catch(revert)
       .finally(() => pending.current == null && typed(now, false))
-  }, [revert, backToDraft])
+  }, [revert])
 
   const commit = useCallback<Commit>(
     (text, placed) => {
       clearTimeout(timer.current)
       pending.current = null
       shown.current = text
-      const { b: now, save: send, tracking: kept, typing: typed } = latest.current
-      if (kept) backToDraft(text)
+      const { b: now, save: send, typing: typed } = latest.current
       typed(now, true)
       void send(now, text, placed)
         .catch(revert)
         .finally(() => pending.current == null && typed(now, false))
     },
-    [revert, backToDraft],
+    [revert],
   )
 
   useEffect(() => {
@@ -422,28 +372,11 @@ function Block({ b, templateId, index, rkey, editable, places, tracking, label, 
           getSelection()?.removeAllRanges()
           getSelection()?.addRange(r)
         }
-        // with Track changes on, Backspace at the very start joins the paragraph to the one above, as a tracked change
-        if (back && latest.current.serverTrack && index > 0 && getSelection()?.isCollapsed && caretOffset(ref.current!) === 0) {
-          e.preventDefault()
-          void flush()
-          onJoin(b)
-        }
         return
       }
       // legal-template.update.r.enter-in-the-title-and-in-a-paragraph: Enter starts the next paragraph
       if (e.key !== 'Enter') return
       e.preventDefault()
-      // LB-1491: with Track changes on a server template, Enter is tracked: the words after the caret move to the new
-      // paragraph (the contract agreed with the server on LB-1491)
-      if (latest.current.serverTrack) {
-        const at = caretOffset(ref.current!)
-        void flush()
-        onSplit(b, at ?? read(ref.current!).length)
-        return
-      }
-      // PM: a tracked change is one paragraph's words (kinds-template-suggestion); the book does not say how a new
-      // paragraph is tracked, so with Track changes on Enter only saves the typing as a suggestion
-      if (latest.current.tracking) return void flush()
       // both writes reach the store at once, in order; the caret moves before the next key
       void flush()
       onEnter(b)
@@ -596,45 +529,6 @@ function HintStrip({ editable, stuck }: { editable: boolean; stuck: boolean }) {
   )
 }
 
-const TRACK_IC = (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3 12.5h3.5L13 6l-3.5-3.5L3 9v3.5z" />
-    <path d="M8.5 3.5l3.5 3.5" />
-  </svg>
-)
-
-/**
- * The editor's toolbar: Track changes, a toggle, pressed while on (legal-template.update.r.tracked-changes-in-the-clavia-editor).
- * Shown only to who may change the draft in Clavia mode: never to a Commenter, never read only, never in Word mode,
- * where Track changes is Word's own (legal-template.r.in-word-mode-the-content-is-read-only-in-clavia).
- */
-export function EditorTools() {
-  const { t, can } = usePage()
-  const tracking = useEditorUi((s) => s.tracking === t.id)
-  const setTracking = useEditorUi((s) => s.setTracking)
-  const signedIn = useSignedInUser()
-  if (!can('suggestion-create')) return null
-  // a server template's tracked change names the signed-in person by their user id (LB-1491): none known, none offered
-  if (t.serverKey && !signedIn.userId) return null
-  return (
-    <div className="mx-doc-tools" role="toolbar" aria-label="Editor">
-      <button
-        type="button"
-        className={`mx-tool${tracking ? ' is-on' : ''}`}
-        aria-pressed={tracking}
-        title={tracking ? 'Track changes is on: what you type waits as a suggestion' : 'Track changes'}
-        onClick={() => {
-          // what was typed before the switch saves as it was typed (on: into the draft; off: as a suggestion)
-          void flushAll().then(() => setTracking(tracking ? null : t.id))
-        }}
-      >
-        {TRACK_IC}
-        <span>Track changes</span>
-      </button>
-    </div>
-  )
-}
-
 /** How often an open, visible template page reads its wording again (LB-1597). */
 const REFRESH_EVERY_MS = 20_000
 
@@ -687,9 +581,6 @@ export default function WordingEditor() {
   const signedIn = useSignedInUser()
   // a server template's tracked change names the signed-in person: their platform user id, never anyone else's (LB-1491)
   const me: Typist | undefined = onServer && signedIn.userId ? { by: signedIn.userId, ...(signedIn.name ? { name: signedIn.name } : {}) } : undefined
-  // legal-template.update.r.tracked-changes-in-the-clavia-editor: only who may suggest, and only while they may
-  const trackOn = useEditorUi((s) => s.tracking === t.id)
-  const tracking = trackOn && can('suggestion-create') && (!onServer || !!me)
   // the doc's markdown behind each paragraph, read again whenever it changes (its tracked changes are drawn from it)
   const docRev = useServerDrafts((s) => s.docRev[t.id] ?? 0)
   // read during render: `docRev` re-renders the page whenever the doc changes
@@ -751,21 +642,6 @@ export default function WordingEditor() {
     if (index < 0) {
       // the paragraph went (read again from the server) while its words waited: say so, with the words
       if (text.trim() && text !== textOf(b)) say(new TemplateError('not-found', `That paragraph is not there any more, so this was not saved: “${text.trim()}”`))
-      return
-    }
-    if (tracking && onServer) {
-      // LB-1491: the typing goes into the doc as the signed-in person's tracked change; a placeholder whose field is new
-      // suggests the field with it (Change field-add, suggested)
-      if (me) await suggestBlock(t.id, index, text, me, placed)
-      return
-    }
-    if (tracking) {
-      // legal-template-suggestion.create.r.a-tracked-change-is-a-suggestion: kept apart, the draft as it was; a new
-      // placeholder's field comes with the suggestion when it is accepted (r.how-much-is-one-suggestion)
-      const blk = now?.blocks[index]
-      if (!blk?.id) return
-      const change = trackedChange(blk.id, textOf(blk), text)
-      if (change) await createSuggestion(t.id, change)
       return
     }
     if (placed?.made) await addField(t.id, { key: placed.key, name: placed.name }, { index, text })
@@ -1043,7 +919,6 @@ export default function WordingEditor() {
   return (
     <div className="mx-tpl-canvas">
     <div className="mx-tpl-doc" ref={docScroll}>
-      <EditorTools />
       <HintStrip editable={mayAdd} stuck={stuck} />
       <article
         className={`mx-doc is-paged${editable ? '' : ' is-use'}`}
@@ -1077,36 +952,8 @@ export default function WordingEditor() {
                   editable={editable && !fixedBlock(t.id, b.id)}
                   note={fixedBlock(t.id, b.id) ? FIXED_PART : undefined}
                   typing={(blk, on) => blk.id && noteTyping(t.id, blk.id, on)}
-                  // the store-only Track changes keeps a suggestion apart and shows the draft again; a server
-                  // template's is written into the doc as tracked changes (LB-1491)
-                  tracking={tracking && !onServer}
-                  serverTrack={tracking && onServer}
                   md={mdOf(b.id)}
                   who={who}
-                  onSplit={(blk, offset) => {
-                    if (!me) return
-                    const now = useTemplateStore.getState().templates.find((x) => x.id === t.id)
-                    const index = blk.id && now ? now.blocks.findIndex((x) => x.id === blk.id) : i
-                    if (index < 0) return
-                    void splitTracked(t.id, index, offset, me).catch(say)
-                    requestAnimationFrame(() => sheet.current?.querySelector<HTMLElement>(`[data-index="${index + 1}"]`)?.focus())
-                  }}
-                  onJoin={(blk) => {
-                    if (!me) return
-                    const now = useTemplateStore.getState().templates.find((x) => x.id === t.id)
-                    const index = blk.id && now ? now.blocks.findIndex((x) => x.id === blk.id) : -1
-                    const above = now?.blocks[index - 1]
-                    // only into a paragraph that takes typing (never a list, a table or a picture drawn as it is)
-                    if (index < 1 || !above?.id || fixedBlock(t.id, above.id) || fixedBlock(t.id, blk.id)) return
-                    const at = textOf(above).length
-                    void joinTracked(t.id, index, me).catch(say)
-                    requestAnimationFrame(() => {
-                      const el = sheet.current?.querySelector<HTMLElement>(`[data-index="${index - 1}"]`)
-                      if (!el) return
-                      el.focus()
-                      placeCaret(el, at)
-                    })
-                  }}
                   label={label}
                   resolve={resolve}
                   fieldsOf={() => (useTemplateStore.getState().templates.find((x) => x.id === t.id) ?? t).fields}

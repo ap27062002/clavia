@@ -24,7 +24,7 @@ import { templateRequest, templateWritten, type TemplateSend } from '@/data/temp
 import { readWebDoc } from '@/documentHost/web/read'
 import { wordsToMd } from '@/documentHost/web/replace'
 import { afterClosers, wordsOf } from '@/clavia/templates/api/docWords'
-import { trackedJoin, trackedMdForWords, trackedSplit, type Typist } from '@/clavia/templates/api/trackedDoc'
+import { trackedMdForWords, type Typist } from '@/clavia/templates/api/trackedDoc'
 
 export { wordsOf } from '@/clavia/templates/api/docWords'
 
@@ -72,10 +72,6 @@ const rereadAfterSave = () => {
   clearTimeout(rereadTimer)
   rereadTimer = setTimeout(() => templateWritten(), REREAD_AFTER_SAVE_MS)
 }
-
-/** Remembers the name of a field a tracked placeholder suggested, so its placeholder shows the name (LB-1491). */
-export const rememberSuggestedField = (id: string, key: string, name: string) =>
-  useServerDrafts.setState((s) => ({ suggestedFields: { ...s.suggestedFields, [id]: { ...s.suggestedFields[id], [key]: name } } }))
 
 /** Remembers a template the server answered for. Called by the page's Read get (pageRead.ts). */
 export function rememberServerTemplate(id: string, info: ServerTemplate) {
@@ -650,122 +646,6 @@ export function writeBlockAfter(id: string, index: number, block: TemplateBlock)
       throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', withTyped(`The new paragraph was not added. ${reasonOf(e)}`, typedThere, id))
     } finally {
       hold(id, tempId, -1)
-    }
-  })
-}
-
-/** A tracked Enter or join whose paragraph's words changed before it went (LB-1491). */
-export const CHANGED_BEFORE_ENTER = 'The paragraph changed before that went, so nothing was split or joined. Try again.'
-
-/**
- * Enter with Track changes on (LB-1491): the paragraph split at shown offset `offset`, as the person's tracked change
- * (trackedDoc.ts trackedSplit): the words after the caret struck in it and a new paragraph after it wholly inserted
- * with them; at the end, an empty inserted paragraph. The page shows both at once (the new one under an id of the
- * page's own); refused, the paragraph shows the doc's words again and the new one goes.
- */
-export function writeTrackedSplit(id: string, pageId: string, offset: number, me: Typist): Promise<void> {
-  const before = textNow(id, pageId)
-  if (before === undefined) return Promise.reject(new TemplateError('not-found', 'That paragraph is not there any more.'))
-  const tempId = uid('b')
-  useTemplateStore.getState().edit(id, (x) => {
-    const at = x.blocks.findIndex((y) => y.id === pageId)
-    const b = x.blocks[at]
-    if (!b) return
-    if ('h' in b) b.h = before.slice(0, offset)
-    else b.p = before.slice(0, offset)
-    x.blocks.splice(at + 1, 0, { id: tempId, p: before.slice(offset).trim() })
-  })
-  hold(id, pageId, 1)
-  hold(id, tempId, 1)
-  return queued(id, async () => {
-    try {
-      const doc = await guarded(id, pageId)
-      // the caret's place was counted in the words on the page: when the doc's words are not those any more (a write
-      // before it refused, someone else's change), no new paragraph is made at a wrong place
-      if (squashed(wordsOf(doc.md).text) !== squashed(before)) throw new TemplateError('failed', CHANGED_BEFORE_ENTER)
-      const { first, second } = trackedSplit(doc, offset, me, String(Date.now()))
-      const d = docOf(id)
-      await send(
-        id,
-        [
-          {
-            pageId,
-            op: { op: 'replace', target: { kind: 'blocks', ids: [doc.docId] }, with: { kind: 'markdown', content: `${first}\n\n${second}` }, ifRev: d.revision, ifHash: doc.hash },
-            out: [
-              { pageId, md: first, heading: doc.heading },
-              { pageId: tempId, md: second },
-            ],
-          },
-        ],
-        undefined,
-        true,
-      )
-    } catch (e) {
-      const typedThere = textNow(id, tempId)
-      useTemplateStore.getState().edit(id, (x) => void (x.blocks = x.blocks.filter((y) => y.id !== tempId)))
-      // the paragraph shows the doc's words again (a clash read them again already)
-      const doc = docs.get(id)?.blocks.get(pageId)
-      if (!isClash(e) && holding(id, pageId) === 1) setBlockText(id, pageId, doc ? wordsOf(doc.md).text : before)
-      if (isClash(e)) throw e
-      const why = e instanceof Error && e.message ? e.message : DOC_NO_ANSWER
-      throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', withTyped(`The new paragraph was not added. ${why}`, typedThere))
-    } finally {
-      hold(id, pageId, -1)
-      hold(id, tempId, -1)
-    }
-  })
-}
-
-/**
- * Backspace at the start of paragraph `pageId` with Track changes on (LB-1491): joined to the paragraph above
- * (`intoId`) as the person's tracked change (trackedDoc.ts trackedJoin): its words inserted at the end of the one
- * above and the paragraph wholly struck, or taken back when it is wholly the person's own insertion. The page shows
- * the joined words at once; refused, the doc's words come back.
- */
-export function writeTrackedJoin(id: string, intoId: string, pageId: string, me: Typist): Promise<void> {
-  const a = textNow(id, intoId)
-  const b = textNow(id, pageId)
-  if (a === undefined || b === undefined) return Promise.reject(new TemplateError('not-found', 'That paragraph is not there any more.'))
-  setBlockText(id, intoId, a + b)
-  setBlockText(id, pageId, '')
-  hold(id, intoId, 1)
-  hold(id, pageId, 1)
-  return queued(id, async () => {
-    try {
-      const into = await guarded(id, intoId)
-      const doc = await guarded(id, pageId)
-      if (squashed(wordsOf(into.md).text) !== squashed(a) || squashed(wordsOf(doc.md).text) !== squashed(b)) throw new TemplateError('failed', CHANGED_BEFORE_ENTER)
-      const { first, second } = trackedJoin(into, doc, me, String(Date.now()))
-      const d = docOf(id)
-      const planned: Planned[] = []
-      if (first != null)
-        planned.push({
-          pageId: intoId,
-          op: { op: 'replace', target: { kind: 'blocks', ids: [into.docId] }, with: { kind: 'markdown', content: first }, ifRev: d.revision, ifHash: into.hash },
-          out: [{ pageId: intoId, md: first, heading: into.heading }],
-        })
-      planned.push(
-        second == null
-          ? { pageId, op: { op: 'delete', target: { kind: 'blocks', ids: [doc.docId] }, ifRev: d.revision, ifHash: doc.hash }, out: [] }
-          : { pageId, op: { op: 'replace', target: { kind: 'blocks', ids: [doc.docId] }, with: { kind: 'markdown', content: second }, ifRev: d.revision, ifHash: doc.hash }, out: [{ pageId, md: second, heading: doc.heading }] },
-      )
-      await send(id, planned, undefined, true)
-      // the paragraph taken back goes from the page too
-      if (second == null) useTemplateStore.getState().edit(id, (x) => void (x.blocks = x.blocks.filter((y) => y.id !== pageId)))
-    } catch (e) {
-      if (!isClash(e))
-        for (const [pid, was] of [
-          [intoId, a],
-          [pageId, b],
-        ] as const) {
-          const doc = docs.get(id)?.blocks.get(pid)
-          if (holding(id, pid) === 1) setBlockText(id, pid, doc ? wordsOf(doc.md).text : was)
-        }
-      if (isClash(e)) throw e
-      throw new TemplateError(e instanceof TemplateError ? e.code : 'failed', `The paragraphs were not joined. ${e instanceof Error && e.message ? e.message : DOC_NO_ANSWER}`)
-    } finally {
-      hold(id, intoId, -1)
-      hold(id, pageId, -1)
     }
   })
 }

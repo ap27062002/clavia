@@ -57,14 +57,14 @@
 | feat.template-describe | 60 | 57 | 0 | 0 | 30 | 0 | 9 | 0 | 0 | 39 | never |
 | feat.template-edit-with-chat | 59 | 59 | 0 | 0 | 51 | 0 | 1 | 0 | 0 | 52 | never |
 | feat.template-extract | 33 | 32 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
-| feat.template-page | 80 | 79 | 0 | 0 | 43 | 0 | 2 | 0 | 0 | 45 | never |
+| feat.template-page | 80 | 79 | 0 | 0 | 42 | 1 | 2 | 0 | 0 | 45 | never |
 | feat.template-review | 67 | 67 | 0 | 0 | 67 | 1 | 3 | 0 | 0 | 71 | never |
 | feat.template-upload | 46 | 43 | 0 | 0 | 28 | 0 | 14 | 0 | 0 | 42 | never |
 | feat.template-word-and-download | 21 | 20 | 0 | 0 | 21 | 0 | 3 | 0 | 0 | 24 | never |
-| feat.templates-library | 124 | 123 | 0 | 0 | 51 | 5 | 30 | 0 | 0 | 86 | never |
+| feat.templates-library | 124 | 123 | 0 | 0 | 46 | 18 | 24 | 0 | 0 | 88 | never |
 | feat.templates-list | 8 | 8 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 10 | never |
 | feat.use-template | 7 | 7 | 0 | 0 | 13 | 0 | 3 | 0 | 0 | 16 | never |
 | feat.web-review-redline | 18 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | never |
-| **total** | **3437** | **1652** | **79** | **29** | **1108** | **261** | **122** | **0** | **0** | **1491** | **never** |
+| **total** | **3437** | **1652** | **79** | **29** | **1102** | **275** | **116** | **0** | **0** | **1493** | **never** |
 
-1652 of 3437 rules have a proof row. 0 of 1491 proof rows pass now.
+1652 of 3437 rules have a proof row. 0 of 1493 proof rows pass now.

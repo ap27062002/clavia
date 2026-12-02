@@ -10,13 +10,6 @@ interface EditorUi {
   /** Name ▾ → Rename's box in the header */
   renaming: boolean
   setRenaming: (on: boolean) => void
-  /**
-   * The template whose editor has Track changes on, for the person at this page (legal-template.update.r.tracked-changes-in-the-clavia-editor).
-   * PM: the book does not say whether Track changes stays on when the person leaves and comes back, or is
-   * shared with others as Word keeps it in the file; here it is the person's own, for this page, off at first.
-   */
-  tracking: string | null
-  setTracking: (templateId: string | null) => void
   /** the field a placeholder was just put in for (typed, picked or pasted): its row in Fields flashes and comes into view */
   flash: { key: string; n: number; at: number } | null
   setFlash: (key: string) => void
@@ -27,8 +20,6 @@ export const useEditorUi = create<EditorUi>((set) => ({
   setAt: (at) => set({ at }),
   renaming: false,
   setRenaming: (renaming) => set({ renaming }),
-  tracking: null,
-  setTracking: (tracking) => set({ tracking }),
   flash: null,
   setFlash: (key) => set((s) => ({ flash: { key, n: (s.flash?.n ?? 0) + 1, at: Date.now() } })),
 }))

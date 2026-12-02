@@ -61,7 +61,7 @@ holds the record, its statuses, who may do what, and the list and page behaviour
 | legal-template.f.owner | Owner | `owner` | id | yes | yes | legal-template.l.owner | the person who made the template: whoever started the flow that made it, or whoever cloned it. Written once by the create flows and legal-template.clone, and by no other action: it never changes (legal-template.r.the-owner-never-changes). The owner may see and do everything on it that a Legal Admin may (legal-template.c.may-manage). Marked personal: it names a person | pm:request-2026-11-26-templates.md "Owner: the person who started the flow." · pm:request-2026-11-26-templates.md "A template's owner can't be changed." |
 | legal-template.f.shared-with | Shared with | not stored on the template: its conversation's chat share is the one list (dec.2026-11-29.the-template-share-list-is-the-chat-share) | list | no | yes | n/a: each item is a user id and a role; the ids are the link legal-template.l.shared-with | the people the template is shared with, each with a role: Editor (edits the draft directly, in Clavia and in Word, like the owner and Legal Admins, and comments: dec.2026-11-27.editors-edit-the-draft-directly) or Commenter (reads the draft and comments, in Clavia only). Anyone in the company, Legal or Non-legal. It is one list with the conversation's chat share (legal-template.r.list-share-and-chat-share-are-one-list). Written by legal-template.share; the owner is always listed first and is not an item of it. A clone carries none of it. Marked personal: it names people | pm:request-2026-11-26-templates.md "People are added by name, anyone in the company, Legal or Non-legal, with a role:" · pm:request-2026-11-26-templates.md "List Share and chat share are one list." |
 | legal-template.f.conversation | Conversation | `chatId` | id | no | no | legal-template.l.conversation | the chat that is this template's conversation: the chat it was made in (legal-template.r.the-chat-a-template-was-made-in-is-its-conversation), or, for a template with none (an older template, a clone), the chat chat-thread.template-thread starts the first time Edit with Chat is used. One chat may be the conversation of several templates made in it | pm:request-2026-11-26-templates.md "The chat a template was made in" · pm:request-2026-11-26-templates.md "Opens the template's conversation with the template beside it." |
-| legal-template.f.created-on | Created | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the template was made. Written once by the create flows and legal-template.clone; shown in Details as "D Mon YYYY" (legal-template.r.dates-on-the-template-page) | pm:request-2026-11-26-templates.md "On the template page:" |
+| legal-template.f.created-on | Created | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the template was made. Written once by the create flows and legal-template.clone; shown in Details as "DD Mon YYYY" (legal-template.r.dates-on-the-template-page) | pm:request-2026-11-26-templates.md "On the template page:" |
 | legal-template.f.last-updated | Last updated | `lastUpdated` | date | yes | no | n/a: a timestamp, not an id | when the wording, fields or details last changed, or the template was last published, archived or restored; using the template never moves it (legal-template.r.last-updated-moves-on-every-change-and-never-on-use). Set when the template is made; moved by every action that changes the draft, and by Publish, Archive and Restore, though they change no draft (legal-template.r.a-status-change-and-last-updated). A list column (legal-template.r.dates-in-the-list) and a Details row | pm:request-2026-11-26-templates.md "Every save moves Last updated." · pm:answers.md "Publish, Archive and Restore move Last updated, and each is logged in Activity" |
 | legal-template.f.drafts-made | Drafts made | `draftsMade` | number | no | no | n/a: a count, not an id | **removed on 2026-11-28** (dec.2026-11-28.drafts-made-and-its-activity-line-are-taken-out): Templates no longer counts the documents drafted from a template, and nothing writes, stores or shows it; the id is kept for the record. As it stood before: how many documents were drafted from the template, 0 when it was made or cloned and one more on each document drafted from it | pm:answers.md "C: remove both" · pm:request-2026-11-26-templates.md "The template's **Drafts made** goes up by one" |
 | legal-template.f.versions | Versions | not stored on the template: its versions | list | no | no | n/a: each version stores this template's id (legal-template-version.l.template); this row stores none of theirs | the template's versions, each a legal-template-version, newest first: v1, v2 and on, published or saved by Clavia. Each change Clavia makes to the draft adds one (legal-template-version.r.each-clavia-change-saves-a-version), and legal-template-version.publish adds one when the draft holds changes no version has; nothing changes or removes one while the template lives (legal-template-version.r.every-published-version-is-kept-and-opens-read-only). Whether each is a row of its own is q.legal-template-version-is-its-own-row. The version the list and Details show is worked out from these and the draft (legal-template.r.the-version-cell, legal-template.r.the-version-detail). Under dec.2026-11-26.word-edits-go-into-the-draft a Word session no longer adds a version | pm:request-2026-11-26-templates.md "Every published version is kept and can be opened read only (9.10)." · pm:request-2026-11-26-templates.md "Into the draft; Publish makes versions (Recommended)" · pm:request-2026-11-26-templates.md "each change Clavia makes saves a new numbered version (v5, v6…) in Versions, marked as made by Clavia; Intake keeps using the published version until Publish, which puts the latest version in use; typing by hand and Word edits stay in the draft with no new number." |
@@ -1446,7 +1446,7 @@ given:
   - Grace, a Legal Senior, describes a mutual NDA and Clavia drafts it
 when: Clavia's reply ends
 then:
-  - "Mutual NDA" is a Draft, v1, owned by Grace, and Versions ▸ lists the draft and v1, marked as made by Clavia
+  - "Mutual NDA" is a Draft, v1, owned by Grace, and Versions ▸ lists v1, marked as made by Clavia
   - it opens beside the chat and is at the top of the list, highlighted
   - read back: Grace reloads the Templates list; Mutual NDA's Version cell reads v1, and Intake offers it nowhere until it is published
 proof: none
@@ -1779,7 +1779,7 @@ proof: none
 ```
 
 #### legal-template.r.the-custom-range-calendar · Last updated: the windows and the custom range
-**When** a person opens Last updated, **the system shall** give the windows This week, This month, Past 3 months and Older, then Custom range…: a calendar in the menu with weeks from Monday, where the start is clicked first and the end second, its hint going "Pick a start date" → "<start> – pick an end" → "<start> – <end>", with Back and Apply (Apply off until both ends are set), and the filter showing a range as "3–17 Nov".
+**When** a person opens Last updated, **the system shall** give the windows This week, This month, Past 3 months and Older, then Custom range…: a calendar in the menu with weeks from Monday, where the start is clicked first and the end second, its hint going "Pick a start date" → "<start> – pick an end" → "<start> – <end>", with Back and Apply (Apply off until both ends are set), and the filter showing a range of two or more days as "3–17 Nov", or "28 Oct – 3 Nov" across two months, and a range whose start and end are the same day as that single day, "3 Dec", never "3–3 Dec".
 
 ```rule
 id: legal-template.r.the-custom-range-calendar
@@ -1788,14 +1788,29 @@ uses: [legal-template.f.last-updated]
 cases: [time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.a-one-day-range-reads-its-day
 questions: []
-examples: [legal-template.x.three-to-seventeen-november]
+examples: [legal-template.x.three-to-seventeen-november, legal-template.x.one-day-range]
 sources:
   - pm:request-2026-11-26-templates.md "This week · This month · Past 3 months · Older · **Custom range…** (a calendar in the menu, Monday first: first click the start, second the end,"
   - pm:request-2026-11-26-templates.md "Pick a start date"
   - pm:request-2026-11-26-templates.md "<start> – pick an end"
   - pm:request-2026-11-26-templates.md "Apply off until both ends are picked). A range reads"
+  - pm:request-2026-12-02-lb-1780-one-day-range.md "the first option: a one-day range reads its single day"
+```
+
+```example
+id: legal-template.x.one-day-range
+rules: [legal-template.r.the-custom-range-calendar]
+case: time
+states: []
+given:
+  - Roger opens Last updated → Custom range…
+when: he clicks 3 Dec, then 3 Dec again, then Apply
+then:
+  - the calendar reads "Pick a start date", then "3 Dec – pick an end" with Apply off, then "3 Dec – 3 Dec" with Apply on
+  - the filter reads "3 Dec", with the day once, and the table shows the templates last updated on 3 Dec
+proof: none
 ```
 
 ```example
@@ -2075,7 +2090,7 @@ proof: none
 ```
 
 #### legal-template.r.dates-on-the-template-page · Dates on the template page
-**The system shall** show every date on the template page as "D Mon YYYY".
+**The system shall** show every date on the template page as "DD Mon YYYY", the day padded to two digits, as "02 Dec 2026".
 
 ```rule
 id: legal-template.r.dates-on-the-template-page
@@ -2084,11 +2099,11 @@ uses: [legal-template.f.created-on, legal-template.f.last-updated]
 cases: [time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-versions-list-shows-no-draft-and-dates-carry-a-leading-zero
 questions: []
 examples: [legal-template.x.created-5-sep-2026]
 sources:
-  - pm:request-2026-11-26-templates.md "On the template page:"
+  - pm:request-2026-12-02-templates-versions-list.md "day with a leading zero, short month, full year, for example '02 Dec 2026'"
   - pm:request-2026-11-26-templates.md "D Mon YYYY"
 ```
 
@@ -2098,10 +2113,10 @@ rules: [legal-template.r.dates-on-the-template-page]
 case: time
 states: []
 given:
-  - "Mutual NDA (UK)" was made on 5 Sep 2026 and last updated today
+  - "Mutual NDA (UK)" was made on 05 Sep 2026 and last updated today
 when: Roger opens Details
 then:
-  - Created reads "5 Sep 2026" and Last updated reads today's date the same way
+  - Created reads "05 Sep 2026" and Last updated reads today's date the same way
 proof: none
 ```
 

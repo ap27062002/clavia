@@ -170,11 +170,15 @@ const localDay = (ymd: string, end: boolean) => {
   return new Date(y!, m! - 1, d!, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0).getTime()
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-/** "3–17 Nov", or "28 Oct – 3 Nov" across two months. */
+/**
+ * "3–17 Nov", "28 Oct – 3 Nov" across two months, or the single day "3 Dec" when both ends are the
+ * same day (dec.2026-12-02.a-one-day-range-reads-its-day).
+ */
 export function rangeLabel(v: string): string {
   const [, a, b] = v.split(':')
   const A = new Date(localDay(a!, false))
   const B = new Date(localDay(b!, false))
+  if (a === b) return `${A.getDate()} ${MONTHS[A.getMonth()]}`
   return A.getMonth() === B.getMonth() && A.getFullYear() === B.getFullYear()
     ? `${A.getDate()}–${B.getDate()} ${MONTHS[B.getMonth()]}`
     : `${A.getDate()} ${MONTHS[A.getMonth()]} – ${B.getDate()} ${MONTHS[B.getMonth()]}`

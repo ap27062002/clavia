@@ -1491,7 +1491,7 @@ proof: none
 ```
 
 #### legal-review-table.r.last-updated-buckets-and-the-custom-range · The Last updated filter and its custom range
-**The system shall** offer in Last updated: This week, This month, Past 3 months, Older and Custom range…, the custom range as the Templates list's calendar (legal-template.r.the-custom-range-calendar): Monday first, "Pick a start date", then "<start> – pick an end", then "<start> – <end>", Back and Apply, Apply off until both ends are picked, and a range read as "3–17 Nov".
+**The system shall** offer in Last updated: This week, This month, Past 3 months, Older and Custom range…, the custom range as the Templates list's calendar (legal-template.r.the-custom-range-calendar): Monday first, "Pick a start date", then "<start> – pick an end", then "<start> – <end>", Back and Apply, Apply off until both ends are picked, a range of two or more days read as "3–17 Nov", and a range whose start and end are the same day read as that single day, "3 Dec".
 
 ```rule
 id: legal-review-table.r.last-updated-buckets-and-the-custom-range
@@ -1500,13 +1500,27 @@ uses: [legal-review-table.f.last-updated, legal-template.r.the-custom-range-cale
 cases: [time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.a-one-day-range-reads-its-day
 questions: []
-examples: [legal-review-table.x.three-to-seventeen]
+examples: [legal-review-table.x.three-to-seventeen, legal-review-table.x.one-day]
 sources:
   - pm:request-2026-11-30-review-tables.md "Past 3 months"
   - pm:request-2026-11-30-review-tables.md "Apply off until both ends are picked"
   - pm:request-2026-11-30-review-tables.md "A range reads"
+  - pm:request-2026-12-02-lb-1780-one-day-range.md "the first option: a one-day range reads its single day"
+```
+
+```example
+id: legal-review-table.x.one-day
+rules: [legal-review-table.r.last-updated-buckets-and-the-custom-range]
+case: time
+states: []
+given:
+  - Matt opens Custom range…
+when: he picks 3 Dec, then 3 Dec again, and presses Apply
+then:
+  - the filter reads "3 Dec", with the day once, and the list shows the tables last updated on 3 Dec
+proof: none
 ```
 
 ```example

@@ -48,8 +48,8 @@ dec.2026-11-27.a-version-holds-the-details-too).
 | legal-template-version.f.wording | wording | planned `blocks` (dec.2026-11-29.a-template-version-is-its-own-row) | list | yes | no | n/a: a paragraph's `id` is its own handle inside the version, and names no other record | the template's wording as the draft stood at Publish: only accepted wording, with no waiting suggestion in it (legal-template-version.publish). Read by Intake and Use Template for the last version, and shown read only for an older one | pm:request-2026-11-26-templates.md "Only accepted wording is published." · pm:request-2026-11-26-templates.md "Intake and Use Template always use the **last published version**, never unpublished changes." |
 | legal-template-version.f.fields | fields | planned `fieldList` (dec.2026-11-29.a-template-version-is-its-own-row) | list | yes | no | n/a: each item is a field held in this version (legal-template-field), with a key of its own; no item names another record | the template's fields as they stood at Publish, each a legal-template-field: name, example and key. Use Template shows one box per field of the last version. Restore this version writes these back with the wording | pm:request-2026-11-26-templates.md "**Restore this version** writes an old version's wording and fields back into the draft; it publishes nothing." |
 | legal-template-version.f.details | details | planned `details` | json | no | no | n/a: keys are name, type, language, jurisdiction and placeholderStyle, none an id | the template's name, type, language, jurisdiction and placeholder style as they stood at Publish, so Intake and Use Template read them from the last version, and a change after Publish waits in the draft like the wording; Restore this version still writes back only the wording and fields (dec.2026-11-27.a-version-holds-the-details-too) | pm:request-2026-11-26-templates.md "Everything — typing in Clavia, edits in Word, changes asked of Clavia, accepted suggestions — goes into the template's" · pm:answers.md "yes: a version holds the name, type, language, jurisdiction and placeholder style too; Intake and Use Template read them from the last version, and Restore this version still writes back only the wording and fields" |
-| legal-template-version.f.published-by | published by | planned `publishedBy` (dec.2026-11-29.a-template-version-is-its-own-row) | id | no | yes | legal-template-version.l.published-by | the owner or Legal Admin whose Publish put it in use. Empty on a version saved by Clavia that no Publish has put in use; written once, at that Publish. Shown on the band of an older version on show ("Viewing v3 · 5 Sep 2026 · Roger Bennett"). Marked personal: it names a person | pm:request-2026-11-26-templates.md "Publishing is done by the owner or a Legal Admin" |
-| legal-template-version.f.published-on | published on | planned `publishedOn` (dec.2026-11-29.a-template-version-is-its-own-row) | date | no | no | n/a: a timestamp, not an id | when Publish put it in use; empty on a version saved by Clavia that no Publish has put in use. Shown as "D Mon YYYY" in Versions ▸ and on the band. legal-template.c.has-unpublished-changes compares the template's Last updated with the last published version's | pm:request-2026-11-26-templates.md "lists every published version and the draft:" · pm:request-2026-11-26-templates.md "Intake keeps using the published version until Publish, which puts the latest version in use" |
+| legal-template-version.f.published-by | published by | planned `publishedBy` (dec.2026-11-29.a-template-version-is-its-own-row) | id | no | yes | legal-template-version.l.published-by | the owner or Legal Admin whose Publish put it in use. Empty on a version saved by Clavia that no Publish has put in use; written once, at that Publish. Shown on the band of an older version on show ("Viewing v3 · 05 Sep 2026 · Roger Bennett"). Marked personal: it names a person | pm:request-2026-11-26-templates.md "Publishing is done by the owner or a Legal Admin" |
+| legal-template-version.f.published-on | published on | planned `publishedOn` (dec.2026-11-29.a-template-version-is-its-own-row) | date | no | no | n/a: a timestamp, not an id | when Publish put it in use; empty on a version saved by Clavia that no Publish has put in use. Shown as "DD Mon YYYY" in Versions ▸ and on the band. legal-template.c.has-unpublished-changes compares the template's Last updated with the last published version's | pm:request-2026-11-26-templates.md "lists every published version and the draft:" · pm:request-2026-11-26-templates.md "Intake keeps using the published version until Publish, which puts the latest version in use" |
 
 ## 3. States
 None: a version has no status. Its wording is written once and never changed, and it goes only with its
@@ -150,7 +150,7 @@ when: Ana asks Clavia in the same chat to make confidentiality two years, then t
 then:
   - making the template saved v1, the first ask saved v2 and the second v3, each marked as made by Clavia
   - the box reads "Publish v3" and "Once v3 is published, everyone can use it in Intake and Use Template."; she presses Publish v3, and no new number is made
-  - read back: Ana reloads the page; Versions ▸ lists the draft, v3 (in use), v2 and v1, Details reads "v3", and Intake drafts from v3
+  - read back: Ana reloads the page; Versions ▸ lists v3 (in use), v2 and v1, Details reads "v3", and Intake drafts from v3
 proof: none
 ```
 
@@ -191,7 +191,7 @@ when: Roger asks Clavia in its conversation to make the cap 24 months, and then 
 then:
   - the first reply saves v5 and the second saves v6, each marked as made by Clavia
   - Intake still offers Mutual NDA (UK) from v4
-  - read back: Roger reloads the template page; Versions ▸ lists the draft, v6 and v5 marked as made by Clavia, then v4 to v1, and Details reads "v6 · v4 published"
+  - read back: Roger reloads the template page; Versions ▸ lists v6 and v5 marked as made by Clavia, then v4 to v1, and Details reads "v6 · v4 published"
 proof: none
 ```
 
@@ -245,7 +245,7 @@ when: Matt asks Clavia in its conversation to add a sub-processor clause
 then:
   - the clause goes into the draft at once, with no suggestion marks, and Clavia saves v4, marked as made by Clavia, holding the draft with the clause in it
   - Intake still offers DPA (EU) from v3
-  - read back: Roger, the owner, reloads the page; the draft holds the clause, Versions ▸ lists the draft, v4 marked as made by Clavia, then v3 in use, and Details reads "v4 · v3 published"
+  - read back: Roger, the owner, reloads the page; the draft holds the clause, Versions ▸ lists v4 marked as made by Clavia, then v3 in use, and Details reads "v4 · v3 published"
 proof: none
 ```
 
@@ -340,10 +340,10 @@ rules: [legal-template-version.r.the-words-for-a-clavia-version]
 case: figures
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA (UK)" is Published at v4, published on 5 Sep 2026; Clavia saved v5 on 27 Nov 2026 on Roger's ask
+  - "Mutual NDA (UK)" is Published at v4, published on 05 Sep 2026; Clavia saved v5 on 27 Nov 2026 on Roger's ask
 when: Roger opens Versions ▸ and picks v5
 then:
-  - under the recommended answer, Versions ▸ lists the draft, "v5 · 27 Nov 2026 · by Clavia", then "v4 · 5 Sep 2026 · in use"
+  - Versions ▸ lists "v5 · 27 Nov 2026 · by Clavia", then "v4 · 05 Sep 2026 · in use"
   - the band reads "Viewing v5 · 27 Nov 2026 · saved by Clavia, not published"
 proof: none
 ```
@@ -382,7 +382,7 @@ proof: none
 ```
 
 #### legal-template-version.r.every-published-version-is-kept-and-opens-read-only · Every published version is kept and opens read only
-**The system shall** keep every version of a template while the template lives, published or saved by Clavia, list them and the draft under Name ▾ → Versions ▸, newest first, a published one as "v3 · 5 Sep 2026" and one saved by Clavia marked as made by Clavia (legal-template-version.r.the-words-for-a-clavia-version), with the one on show marked, and show an older version read only with the band "Viewing v3 · 5 Sep 2026 · Roger Bennett", Back to latest, and, for the owner and Legal Admins, Restore this version; there is no compare between versions.
+**The system shall** keep every version of a template while the template lives, published or saved by Clavia, list them under Name ▾ → Versions ▸, newest first, a published one as "v3 · 05 Sep 2026" and one saved by Clavia marked as made by Clavia (legal-template-version.r.the-words-for-a-clavia-version), with the one on show marked, and show an older version read only with the band "Viewing v3 · 05 Sep 2026 · Roger Bennett", Back to latest, and, for the owner and Legal Admins, Restore this version; the draft is not a row of the list (it is the page's own state, reached by Back to latest), and there is no compare between versions.
 
 ```rule
 id: legal-template-version.r.every-published-version-is-kept-and-opens-read-only
@@ -391,13 +391,13 @@ uses: [legal-template-version.f.number, legal-template-version.f.published-on, l
 cases: []
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.the-versions-list-shows-no-draft-and-dates-carry-a-leading-zero
 questions: []
 examples: [legal-template-version.x.viewing-v3]
 sources:
   - pm:request-2026-11-26-templates.md "Every published version is kept and can be opened read only (9.10)."
   - pm:request-2026-11-26-templates.md "There is no compare between versions."
-  - pm:request-2026-11-26-templates.md "lists every published version and the draft:"
+  - pm:request-2026-12-02-templates-versions-list.md "Draft row: do not show the draft in the Versions list"
   - pm:request-2026-11-26-templates.md "the one on show marked."
   - pm:request-2026-11-26-templates.md "Fields, Details and Activity are read only while an older version is on show."
 ```
@@ -408,10 +408,10 @@ rules: [legal-template-version.r.every-published-version-is-kept-and-opens-read-
 case: n/a: an always-true rule, not a case
 states: [legal-template.s.published]
 given:
-  - "Mutual NDA (UK)" has v1 to v4 published; Roger Bennett published v3 on 5 Sep 2026
+  - "Mutual NDA (UK)" has v1 to v4 published; Roger Bennett published v3 on 05 Sep 2026
 when: Matt Rivera, an Editor, picks v3 under Versions ▸
 then:
-  - the wording is v3's, read only, under the band "Viewing v3 · 5 Sep 2026 · Roger Bennett" with Back to latest and no Restore this version
+  - the wording is v3's, read only, under the band "Viewing v3 · 05 Sep 2026 · Roger Bennett" with Back to latest and no Restore this version
   - Fields, Details and Activity are read only; nothing offers a compare
 proof: none
 ```
@@ -484,7 +484,7 @@ proof: none
 ```
 
 #### legal-template-version.r.how-many-versions-the-list-reads · How many versions Versions ▸ lists
-**When** Versions ▸ opens, **the system shall** list the draft and every published version, newest first, however many there are, loading more as the person scrolls.
+**When** Versions ▸ opens, **the system shall** list every version, published or saved by Clavia, newest first, however many there are, loading more as the person scrolls; the draft is not a row of the list, and a template that holds no version yet shows no Versions entry under Name ▾.
 
 ```rule
 id: legal-template-version.r.how-many-versions-the-list-reads
@@ -494,11 +494,12 @@ cases: [read-cap]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-12-02.a-template-with-no-version-shows-no-versions-entry
 questions: []
 examples: [legal-template-version.x.a-template-with-130-versions]
 sources:
-  - pm:request-2026-11-26-templates.md "lists every published version and the draft:"
+  - pm:request-2026-12-02-templates-versions-list.md "hidden, as the design draws it and as the code does today"
+  - pm:request-2026-12-02-templates-versions-list.md "Draft row: do not show the draft in the Versions list"
   - pm:answers.md "every version, however many, loaded as the person scrolls"
 ```
 
@@ -511,7 +512,7 @@ given:
   - a template has been published 130 times
 when: Roger opens Versions ▸
 then:
-  - it lists the draft and v130 down, and scrolling to the end loads the rest, down to v1
+  - it lists v130 down, and scrolling to the end loads the rest, down to v1
 proof: none
 ```
 

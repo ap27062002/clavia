@@ -1308,7 +1308,7 @@
 - proof.tp-one-name-typed-by-two-people-at-once-makes-one-field · agreed · not run · screen not run, stored not run
 - proof.tp-opened-from-the-list-it-is-the-page-at-its-own-address-not-the-canvas · agreed · not run · screen not run
 - proof.tp-parentheses-typed-in-a-parentheses-template-make-a-field-shown-in-parentheses · agreed · not run · screen not run, stored not run
-- proof.tp-restore-this-version-writes-it-into-the-draft-and-publishes-nothing · agreed · not run · screen not run, stored not run
+- proof.tp-restore-this-version-writes-it-into-the-draft-and-publishes-nothing · draft · not run · screen not run, stored not run
 - proof.tp-the-field-list-opens-on-a-bracket-tab-places-create-makes-escape-keeps-with-keys-only · agreed · not run · screen not run, stored not run
 - proof.tp-tracked-changes-in-clavias-editor-make-a-waiting-suggestion · agreed · not run · screen not run, stored not run
 - proof.tp-two-detail-changes-at-once-keep-the-later-a-cleared-jurisdiction-is-blank-and-type-cannot-be-cleared · agreed · not run · screen not run, stored not run
@@ -1486,6 +1486,7 @@
 - proof.last-updated-moves-on-a-change-never-on-use · stale · not run · screen not run, stored not run
 - proof.library-long-names-stay-inside-at-two-widths · agreed · not run · screen not run
 - proof.list-a-filter-offers-only-values-in-use-in-order · stale · not run · screen not run
+- proof.list-a-one-day-range-reads-its-day · draft · not run · screen not run
 - proof.list-a-view-whose-row-is-gone-falls-back-to-all-status · draft · not run · screen not run
 - proof.list-added-filters-and-the-custom-range · stale · not run · screen not run
 - proof.list-an-owner-with-no-name-reads-unknown-user-everywhere · stale · not run · screen not run
@@ -1512,17 +1513,17 @@
 - proof.publish-a-lost-answer-looks-again-and-makes-one-version · agreed · not run · screen not run, stored not run
 - proof.publish-a-taken-name-is-refused-and-an-archived-name-does-not-count · agreed · not run · screen not run, stored not run
 - proof.publish-an-archived-template-has-no-publish-then-restored-publishes-as-v4 · agreed · not run · screen not run, api not run, stored not run
-- proof.publish-first-time-puts-clavias-v1-in-use-and-intake-offers-it · stale · not run · screen not run, stored not run
+- proof.publish-first-time-puts-clavias-v1-in-use-and-intake-offers-it · draft · not run · screen not run, stored not run
 - proof.publish-is-stopped-while-someone-is-in-word · agreed · not run · screen not run, stored not run
 - proof.publish-one-suggestion-waiting-says-one · agreed · not run · screen not run, stored not run
-- proof.publish-puts-clavias-v3-in-use-with-no-new-number · agreed · not run · screen not run, stored not run
+- proof.publish-puts-clavias-v3-in-use-with-no-new-number · draft · not run · screen not run, stored not run
 - proof.publish-takes-the-draft-as-it-stands-at-the-press · agreed · not run · screen not run, stored not run
 - proof.publish-the-button-reads-each-state-and-a-press-only-opens-the-box · agreed · not run · screen not run, stored not run
 - proof.publish-the-owner-and-a-legal-admin-only-an-editor-sees-no-publish · agreed · not run · screen not run, api not run, stored not run
 - proof.publish-two-presses-at-once-make-one-version · agreed · not run · screen not run, stored not run
 - proof.publish-two-same-name-publishes-at-once-only-the-first-lands · agreed · not run · screen not run, stored not run
-- proof.publish-typing-after-a-clavia-version-makes-the-next-number · agreed · not run · screen not run, stored not run
-- proof.publish-typing-saves-no-version-and-cancel-changes-nothing · stale · not run · screen not run, stored not run
+- proof.publish-typing-after-a-clavia-version-makes-the-next-number · draft · not run · screen not run, stored not run
+- proof.publish-typing-saves-no-version-and-cancel-changes-nothing · draft · not run · screen not run, stored not run
 - proof.publish-v2-takes-accepted-wording-and-leaves-three-suggestions-waiting · agreed · not run · screen not run, stored not run
 - proof.restore-a-commenter-is-not-offered-it-and-the-server-refuses · agreed · not run · screen not run, api not run, stored not run
 - proof.restore-from-the-row-is-always-a-draft-offered-nowhere · agreed · not run · screen not run, stored not run
@@ -1538,18 +1539,19 @@
 - proof.template-page-a-fresh-template-shows-its-empty-pieces · stale · not run · screen not run, stored not run
 - proof.template-page-escape-closes-the-innermost-first-with-keys-only · agreed · not run · screen not run
 - proof.template-page-has-its-own-address-a-hidden-draft-says-ask-the-owner · agreed · not run · screen not run
-- proof.template-page-loads-in-pieces-and-a-failed-read-tries-again · agreed · not run · screen not run
+- proof.template-page-loads-in-pieces-and-a-failed-read-tries-again · draft · not run · screen not run
 - proof.template-page-side-panel-tabs-and-one-side-open · stale · not run · screen not run
 - proof.template-page-the-hint-hides-for-good-for-that-person · agreed · not run · screen not run, stored not run
 - proof.template-page-the-owner-never-changes · agreed · not run · screen not run, stored not run
 - proof.template-page-the-type-is-one-of-the-contract-types · agreed · not run · screen not run
 - proof.template-share-on-a-template-deleted-while-the-dialog-is-open · agreed · not run · api not run, screen not run, stored not run
-- proof.versions-a-clavia-version-is-seen-only-by-who-sees-the-draft · stale · not run · screen not run, api not run
-- proof.versions-a-clavia-version-while-the-owner-is-in-word-holds-the-synced-edit · agreed · not run · screen not run, stored not run
-- proof.versions-a-list-of-130-loads-more-as-it-scrolls · agreed · not run · screen not run
-- proof.versions-an-editors-ask-of-clavia-changes-the-draft-and-saves-a-version · stale · not run · screen not run, stored not run
-- proof.versions-an-older-version-opens-read-only-with-its-band · stale · not run · screen not run, stored not run
-- proof.versions-each-clavia-ask-saves-a-version-not-in-use · stale · not run · screen not run, stored not run
+- proof.versions-a-clavia-version-is-seen-only-by-who-sees-the-draft · draft · not run · screen not run, api not run
+- proof.versions-a-clavia-version-while-the-owner-is-in-word-holds-the-synced-edit · draft · not run · screen not run, stored not run
+- proof.versions-a-list-of-130-loads-more-as-it-scrolls · draft · not run · screen not run
+- proof.versions-a-template-with-no-version-shows-no-entry · draft · not run · screen not run
+- proof.versions-an-editors-ask-of-clavia-changes-the-draft-and-saves-a-version · draft · not run · screen not run, stored not run
+- proof.versions-an-older-version-opens-read-only-with-its-band · draft · not run · screen not run, stored not run
+- proof.versions-each-clavia-ask-saves-a-version-not-in-use · draft · not run · screen not run, stored not run
 - proof.versions-restore-this-version-changes-no-version · agreed · not run · screen not run, stored not run
 - proof.word-mode-the-content-is-read-only-in-clavia-and-changed-in-word-or-by-clavia · stale · not run · screen not run, api not run, stored not run
 

@@ -76,7 +76,7 @@ beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   setLatency(0)
   s().reset()
-  useEditorUi.setState({ tracking: null, flash: null, at: 0 })
+  useEditorUi.setState({ flash: null, at: 0 })
   host = document.createElement('div')
   host.className = 'cv-app'
   document.body.append(host)

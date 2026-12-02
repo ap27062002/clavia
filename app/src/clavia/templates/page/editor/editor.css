@@ -130,14 +130,6 @@ div.mx-bk-dd { background: transparent; color: var(--text-soft); }
 .mx-bk-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mx-bk-chev { width: 14px; height: 14px; flex: none; color: var(--text-faint); }
 
-/* the editor's toolbar over the sheet: Track changes, pressed while on (legal-template.update.r.tracked-changes-in-the-clavia-editor) */
-.mx-doc-tools { display: flex; justify-content: flex-end; gap: 4px; box-sizing: border-box; max-width: 816px; margin: 0 auto 6px; }
-.mx-tool { appearance: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--surface); font: inherit; font-size: 12.5px; color: var(--text-soft); cursor: pointer; }
-.mx-tool svg { width: 14px; height: 14px; flex: none; }
-.mx-tool:hover, .mx-tool:focus-visible { border-color: var(--line-strong); color: var(--text); outline: 0; }
-.mx-tool.is-on { background: #FBEFC4; border-color: #E8D27A; color: var(--text); font-weight: 500; }
-
 /* a tracked change drawn in the wording the way Word shows one (LB-1491, legal-template-suggestion.r.shown-as-word-shows-tracked-changes):
    inserted words underlined, struck words struck through in place, in the suggestion marks' colours (review.css) */
 .mx-doc .mx-tc-ins { color: #1F6B45; text-decoration: underline; text-decoration-color: #1F6B45; }

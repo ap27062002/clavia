@@ -31,9 +31,10 @@ beforeEach(() => {
 })
 
 describe('dates (legal-template.r.dates-on-the-template-page)', () => {
-  it('reads D Mon YYYY', () => {
-    expect(fmtDate('2026-09-05T10:00:00Z')).toBe('5 Sep 2026')
+  it('reads DD Mon YYYY, the day padded to two digits', () => {
+    expect(fmtDate('2026-09-05T10:00:00Z')).toBe('05 Sep 2026')
     expect(fmtDate('2026-11-27T10:00:00Z')).toBe('27 Nov 2026')
+    expect(fmtDate('2026-12-02T10:00:00Z')).toBe('02 Dec 2026')
   })
 })
 
@@ -61,8 +62,8 @@ describe('Versions ▸ and the band (feat.template-page.scope.versions)', () => 
 })
 
 describe('Versions ▸ on a template the server read (LB-1546)', () => {
-  it('the rows read as the page’s own: "v2 · 5 Nov 2026 · in use", a Clavia one "· by Clavia"', () => {
-    expect(serverRowWords({ n: 2, madeBy: 'publish', madeOn: Date.parse('2026-11-05T10:00:00Z'), publishedOn: Date.parse('2026-11-05T10:00:00Z') }, 2)).toBe('v2 · 5 Nov 2026 · in use')
+  it('the rows read as the page’s own: "v2 · 05 Nov 2026 · in use", a Clavia one "· by Clavia"', () => {
+    expect(serverRowWords({ n: 2, madeBy: 'publish', madeOn: Date.parse('2026-11-05T10:00:00Z'), publishedOn: Date.parse('2026-11-05T10:00:00Z') }, 2)).toBe('v2 · 05 Nov 2026 · in use')
     expect(serverRowWords({ n: 3, madeBy: 'clavia', madeOn: Date.parse('2026-11-27T10:00:00Z') }, 2)).toBe('v3 · 27 Nov 2026 · by Clavia')
   })
 

@@ -14,6 +14,8 @@ import { setLatency } from '@/clavia/templates/api/_shared'
 import PageShell from '@/clavia/templates/page/PageShell'
 import { PageContext, type PageCtx } from '@/clavia/templates/page/context'
 import VersionPicker from '@/clavia/templates/page/versions/VersionPicker'
+import { VersionsList } from '@/clavia/templates/page/versions/versionsEntries'
+import { viewerNow } from '@/clavia/templates/who'
 import { useTemplateCalls } from '@/data/templateCall'
 
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss: vi.fn() }) }))
@@ -116,15 +118,15 @@ const openVersions = async () => {
 }
 
 describe('Versions ▸ on a server template (feat.template-page.scope.versions)', () => {
-  it('proof.versions-an-older-version-opens-read-only-with-its-band: Read versions lists the draft and v3, v2 in use, v1; v1 opens with Read version', async () => {
+  it('proof.versions-an-older-version-opens-read-only-with-its-band: Read versions lists v3, v2 in use and v1, no Draft row; v1 opens with Read version', async () => {
     await draw()
     await openVersions()
     expect(sent).toContainEqual({ op: 'versions', templateId: 'e_6b0c1' })
     const rows = [...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)
-    expect(rows).toEqual(['Draft', 'v3 · 27 Nov 2026 · by Clavia', 'v2 · 5 Oct 2026 · in use', 'v1 · 5 Sep 2026'])
+    expect(rows).toEqual(['v3 · 27 Nov 2026 · by Clavia', 'v2 · 05 Oct 2026 · in use', 'v1 · 05 Sep 2026'])
     await click(byText('.tpl-vers [role="menuitemradio"]', 'v1 ·'))
     expect(sent).toContainEqual({ op: 'version', templateId: 'e_6b0c1', n: 1 })
-    expect(host.querySelector('.tpl-band')?.textContent).toContain('Viewing v1 · 5 Sep 2026 · Roger Bennett')
+    expect(host.querySelector('.tpl-band')?.textContent).toContain('Viewing v1 · 05 Sep 2026 · Roger Bennett')
     expect(host.textContent).toContain('The first wording of the NDA.')
   })
 
@@ -192,13 +194,32 @@ describe('a lost answer to Publish (legal-template-version.publish.r.a-lost-answ
     await openVersions()
     const err = document.querySelector('.tpl-vers-err')
     expect(err?.textContent).toContain("Couldn't load")
-    // the Draft row stays
-    expect(byText('.tpl-vers [role="menuitemradio"]', 'Draft')).toBeTruthy()
+    // no Draft row is drawn while the read is down
+    expect(byText('.tpl-vers [role="menuitemradio"]', 'Draft')).toBeUndefined()
     versionsFail = false
     await click(byText('.tpl-vers-err button', 'Try again'))
     await settle()
     expect(document.querySelector('.tpl-vers-err')).toBeNull()
-    expect([...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)).toContain('v2 · 5 Oct 2026 · in use')
+    expect([...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)).toContain('v2 · 05 Oct 2026 · in use')
+  })
+})
+
+describe('Versions ▸ on a template only the store holds (no server read)', () => {
+  const drawStoreList = async () => {
+    const t = s().templates.find((x) => x.id === 'mutual-nda')!
+    const ctx = { t, viewer: viewerNow(), viewing: undefined, setViewing: () => {}, serverRead: undefined } as unknown as PageCtx
+    const List = () => createElement(VersionsList, { ctx, close: () => {} })
+    await act(async () => root.render(createElement(List)))
+    await settle()
+  }
+
+  it('feat.template-page.scope.versions: the rows are the versions, newest first, with no Draft row', async () => {
+    await drawStoreList()
+    const rows = [...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent)
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows[0]).toMatch(/^v5 · /)
+    expect(rows.some((r) => r === 'Draft')).toBe(false)
+    expect(byText('.tpl-vers [role="menuitemradio"]', 'Draft')).toBeUndefined()
   })
 })
 
@@ -250,23 +271,23 @@ describe('Versions ▸ loads more as you scroll (LB-1571, legal-template-version
   }
   const reads = () => sent.filter((p) => p.op === 'versions')
   const numbers = () => [...document.querySelectorAll('.tpl-vers [role="menuitemradio"]')].map((b) => b.textContent?.split(' · ')[0])
-  const EVERY = ['Draft', ...ALL.map((v) => `v${v.n}`)]
+  const EVERY = ALL.map((v) => `v${v.n}`)
 
-  it('proof.versions-a-list-of-130-loads-more-as-it-scrolls: the first page is the draft and v130 down; the end asks from the rows already sent, down to v1', async () => {
+  it('proof.versions-a-list-of-130-loads-more-as-it-scrolls: the first page is v130 down; the end asks from the rows already sent, down to v1', async () => {
     versionsPage = paged
     await draw()
     await openVersions()
     expect(reads()).toEqual([{ op: 'versions', templateId: 'e_6b0c1' }])
-    // before any scroll the list holds fewer than 130: the draft, then v130 in use
-    expect(numbers()).toHaveLength(1 + PAGE)
-    expect(numbers().slice(0, 2)).toEqual(['Draft', 'v130'])
+    // before any scroll the list holds fewer than 130 versions: v130 in use first
+    expect(numbers()).toHaveLength(PAGE)
+    expect(numbers().slice(0, 1)).toEqual(['v130'])
     expect(byText('.tpl-vers [role="menuitemradio"]', 'v130 ·')?.textContent).toContain('in use')
     await scrollToEnd()
     expect(reads()).toEqual([
       { op: 'versions', templateId: 'e_6b0c1' },
       { op: 'versions', templateId: 'e_6b0c1', offset: PAGE },
     ])
-    // the draft and 130 versions, each number once, newest first
+    // 130 versions, each number once, newest first
     expect(numbers()).toEqual(EVERY)
     // nothing more is asked once the server says there is no more
     expect(watching()).toHaveLength(0)
@@ -279,7 +300,7 @@ describe('Versions ▸ loads more as you scroll (LB-1571, legal-template-version
     await openVersions()
     await scrollToEnd()
     // page 1 stays, with no "Couldn't load" over the list; the end says what failed
-    expect(numbers()).toHaveLength(1 + PAGE)
+    expect(numbers()).toHaveLength(PAGE)
     expect(document.querySelector('.tpl-vers-err')).toBeNull()
     expect(document.querySelector('.tpl-vers')?.textContent).toContain('More could not be loaded.')
     // a failed page is not asked for again on scroll: it waits for Retry
@@ -301,7 +322,7 @@ describe('Versions ▸ loads more as you scroll (LB-1571, legal-template-version
     await settle()
     await click(document.querySelector('button[aria-label="Version history"]'))
     expect(document.querySelector('.ver-list .tpl-vers')).toBeTruthy()
-    expect(numbers()).toHaveLength(1 + PAGE)
+    expect(numbers()).toHaveLength(PAGE)
     await scrollToEnd()
     expect(reads()).toContainEqual({ op: 'versions', templateId: 'e_6b0c1', offset: PAGE })
     expect(numbers()).toEqual(EVERY)
