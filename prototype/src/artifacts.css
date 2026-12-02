@@ -15,12 +15,12 @@
   border: 0;
   border-radius: 12px;
   font: inherit;
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .04);
+  box-shadow: 0 0 0 .5px var(--hairline), 0 1px 2px var(--shadow-faint);
   transition: box-shadow .15s var(--ease);
   animation: fadeIn 340ms var(--ease-out) backwards;
 }
 .artifact:hover {
-  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 6px 18px -8px rgba(20, 22, 26, .18);
+  box-shadow: 0 0 0 .5px var(--hairline-strong), 0 6px 18px -8px rgba(20, 22, 26, .18);
 }
 .artifact:focus-visible { outline: 0; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25), 0 0 0 3px rgba(0, 0, 0, .06); }
 .artifact-ico { flex: none; width: 32px; height: 32px; display: block; }
@@ -2173,11 +2173,11 @@ span.fl-f:hover, span.fl-f.hl { background: #EEF2F8; }
 .mq-tick.is-on, .mq-tick.is-some { background: #1C1C1B; box-shadow: none; }
 .mq-tick.is-on::after {
   content: ''; position: absolute; left: 5.5px; top: 2px; width: 4px; height: 8px;
-  border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(42deg);
+  border: solid var(--on-dark); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg);
 }
 .mq-tick.is-some::after {
   content: ''; position: absolute; left: 3.5px; top: 7.2px; width: 9px; height: 1.6px;
-  border-radius: 1px; background: #fff;
+  border-radius: 1px; background: var(--on-dark);
 }
 
 /* ── which field it fills ─────────────────────────── */

@@ -484,10 +484,10 @@
    base.css. What stays here is what only this screen has: the role picker,
    the email chips and the cards' radius. */
 .sx .sx-in { border-radius: 9px; }
-.sx-rolepop { border: 0; border-radius: 12px; padding: 5px; background: #fff;
+.sx-rolepop { border: 0; border-radius: 12px; padding: 5px; background: var(--surface);
   box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 30px -10px rgba(20, 22, 26, .25); }
-.sx-rolepop-o:hover, .sx-rolepop-x:hover { background: #f3f3f2; }
-.sx-rolepop-a { box-shadow: inset 0 .5px 0 #ebeae7; }
+.sx-rolepop-o:hover, .sx-rolepop-x:hover { background: var(--plate); }
+.sx-rolepop-a { box-shadow: inset 0 .5px 0 var(--line); }
 /* one ring on the email field: the box carries it, not the input inside */
 .sx-chips-in:focus, .sx-chips-in:focus-visible { outline: 0; box-shadow: none; }
 /* cards are 12px, everywhere on the page */
@@ -508,9 +508,9 @@
 .sx-dpd .dp-set-r + .dp-set-r, .sx-dpd .dp-set-sub + .dp-set-r { box-shadow: inset 0 .5px 0 var(--line); }
 .sx-dpd .dp-btn { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 13px; background: var(--surface);
   box-shadow: inset 0 0 0 .5px #d4d4d4; color: var(--text); }
-.sx-dpd .dp-btn:hover { background: #f3f3f2; }
-.sx-dpd .dp-btn.is-primary { background: var(--primary); box-shadow: none; color: #fff; font-weight: 500; }
+.sx-dpd .dp-btn:hover { background: var(--plate); }
+.sx-dpd .dp-btn.is-primary { background: var(--primary); box-shadow: none; color: var(--on-dark); font-weight: 500; }
 .sx-dpd .dp-btn.is-primary:hover { background: var(--primary); filter: brightness(.82); }
 .sx-dpd .dp-menu { border: 0; border-radius: 12px; padding: 5px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 30px -10px rgba(20, 22, 26, .25); }
-.sx-dpd .dp-menu-rule { height: .5px; background: #ebeae7; margin: 4px 6px; }
+.sx-dpd .dp-menu-rule { height: .5px; background: var(--line); margin: 4px 6px; }
 

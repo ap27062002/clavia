@@ -10,13 +10,8 @@
   --e-out: cubic-bezier(.22, 1, .36, 1);
   --e-io: cubic-bezier(.65, 0, .35, 1);
   --e-spring: cubic-bezier(.34, 1.36, .64, 1);
-
-  /* the shadow ladder: a hairline ring, then a very soft lift */
-  --ring: 0 0 0 .5px rgba(24, 24, 24, .09);
-  --lift-card: 0 0 0 .5px #E7E7E7, 0 1px 2px rgba(24, 24, 24, .03);
-  --lift-card-hover: 0 0 0 .5px #D7D7D7, 0 18px 36px -22px rgba(24, 24, 24, .28);
-  --lift-menu: 0 0 0 .5px rgba(24, 24, 24, .09), 0 2px 6px -2px rgba(24, 24, 24, .10), 0 16px 36px -12px rgba(24, 24, 24, .22);
-  --lift-modal: 0 24px 60px -20px rgba(20, 22, 26, .35), 0 0 0 .5px rgba(0, 0, 0, .08);
+  /* the shadow ladder (--ring, --lift-card, --lift-card-hover, --lift-menu, --lift-modal) is
+     generated into tokens.css from design/tokens.json */
 }
 
 /* ── weight: nothing above 500, anywhere ── */
@@ -81,14 +76,14 @@ hr { border: 0; height: .5px; background: var(--line); }
   background: var(--surface); box-shadow: inset 0 0 0 .5px #d4d4d4;
   font-size: 13px; font-weight: 400; color: var(--text);
 }
-.btn:hover, .pb-btn:hover:not(:disabled) { background: #f3f3f2; border: 0; }
+.btn:hover, .pb-btn:hover:not(:disabled) { background: var(--plate); border: 0; }
 .btn--ghost { background: transparent; box-shadow: none; }
-.btn--ghost:hover { background: #f3f3f2; }
+.btn--ghost:hover { background: var(--plate); }
 /* the one dark key; its hover goes darker in either colourway, never lighter */
-.btn.btn--primary, .pb-btn.pb-btn--primary { background: var(--primary); box-shadow: none; color: #fff; font-weight: 500; }
+.btn.btn--primary, .pb-btn.pb-btn--primary { background: var(--primary); box-shadow: none; color: var(--on-dark); font-weight: 500; }
 .btn.btn--primary:hover, .btn.btn--primary:active, .pb-btn.pb-btn--primary:hover:not(:disabled) {
   background: var(--primary); filter: brightness(.82); transform: none; }
-.pb-btn.pb-btn--danger { background: var(--danger); box-shadow: none; color: #fff; font-weight: 500; }
+.pb-btn.pb-btn--danger { background: var(--danger); box-shadow: none; color: var(--on-dark); font-weight: 500; }
 .pb-btn.pb-btn--danger:hover:not(:disabled) { background: var(--danger); filter: brightness(.88); }
 .pb-btn.pb-btn--primary:disabled, .btn.btn--primary[disabled] { background: #f1f1f0; color: #9a9a96; opacity: 1; filter: none; }
 
@@ -99,14 +94,14 @@ hr { border: 0; height: .5px; background: var(--line); }
 
 /* popovers: a hairline ring and one soft drop; rows inset 5px at 8px */
 .menu, .mx-fpop {
-  border: 0; border-radius: 12px; background: #fff;
+  border: 0; border-radius: 12px; background: var(--surface);
   box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 30px -10px rgba(20, 22, 26, .25);
 }
 .menu { padding: 5px; }
 .menu-item { min-height: 32px; padding: 6px 8px; font-size: 13px; line-height: 18px; border-radius: 8px; }
-.menu-item:hover { background: #f3f3f2; }
-.menu-rule { border-top: .5px solid #ebeae7; margin: 4px 6px; }
-.mx-fpop-opt:hover { background: #f3f3f2; }
+.menu-item:hover { background: var(--plate); }
+.menu-rule { border-top: .5px solid var(--line); margin: 4px 6px; }
+.mx-fpop-opt:hover { background: var(--plate); }
 .mx-fpop-sec + .mx-fpop-sec { border-top-width: .5px; }
 
 /* dialogs */
@@ -128,6 +123,6 @@ hr { border: 0; height: .5px; background: var(--line); }
 .mx-rule-how { border: 0; border-radius: 0; gap: 2px; overflow: visible; }
 .mx-rule-opt { margin: 0 -12px; padding: 10px 12px; border-radius: 8px; }
 .mx-rule-opt + .mx-rule-opt { border-top: 0; }
-.mx-rule-opt:hover { background: #f3f3f2; }
+.mx-rule-opt:hover { background: var(--plate); }
 .mx-rule-radio { border-color: #c4c4c4; }
 .mx-rule-opt.is-on .mx-rule-radio { border-color: var(--primary); }

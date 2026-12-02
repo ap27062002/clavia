@@ -17,7 +17,7 @@
 .dp-tile {
   width: 34px; height: 34px; flex: none; border-radius: 9px;
   display: flex; align-items: center; justify-content: center;
-  background: #fff; border: 1px solid var(--dp-line);
+  background: var(--surface); border: 1px solid var(--dp-line);
 }
 .dp-logo { width: 20px; height: 20px; object-fit: contain; display: block; }
 .dp-tile.is-sm { width: 20px; height: 20px; border: 0; background: none; }
@@ -259,7 +259,7 @@
 /* ── the connections a channel can be deployed to ── */
 .dp-conns {
   display: flex; flex-direction: column;
-  border: 1px solid var(--dp-line); border-radius: 9px; overflow: hidden; background: #fff;
+  border: 1px solid var(--dp-line); border-radius: 9px; overflow: hidden; background: var(--surface);
 }
 .dp-conn-none { font-size: 12px; color: var(--dp-soft); padding: 12px 13px; }
 .dp-conn-r {
@@ -272,7 +272,7 @@
 .dp-conn-r.is-on { background: transparent; }
 .dp-radio {
   width: 14px; height: 14px; flex: none; border-radius: 50%;
-  border: 1.5px solid #BFBCB3; background: #fff; box-sizing: border-box;
+  border: 1.5px solid #BFBCB3; background: var(--surface); box-sizing: border-box;
 }
 .dp-radio.is-on { border-color: var(--dp-green); border-width: 4px; }
 .dp-conn-ic { width: 15px; height: 15px; flex: none; object-fit: contain; display: block; }
@@ -296,7 +296,7 @@
   --dp-green: #1D1C1A; --dp-err: #A1361F; --dp-soft: #7A7975; --dp-chip: #F1F0EC;
   width: min(720px, 100%); max-height: min(760px, 100%); box-sizing: border-box;
   display: flex; flex-direction: column; overflow: hidden;
-  background: #fff; border-radius: 12px; color: var(--text); font-size: 13px;
+  background: var(--surface); border-radius: 12px; color: var(--text); font-size: 13px;
   box-shadow: 0 28px 70px -22px rgba(20,20,19,.45), 0 2px 6px rgba(20,20,19,.08);
   animation: pbDlgIn 240ms var(--pb-open) backwards;
 }
@@ -304,7 +304,7 @@
 /* the connector's own bar across the top */
 .dpc-bar {
   display: flex; align-items: center; gap: 10px; flex: none;
-  padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--dpc-line); background: #fff;
+  padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--dpc-line); background: var(--surface);
 }
 .dpc-bar-ic { display: flex; flex: none; }
 .dpc-bar-logo { width: 22px; height: 22px; object-fit: contain; display: block; }
@@ -321,10 +321,10 @@
 /* each pane's own header */
 .dpc-lhead {
   display: flex; align-items: center; gap: 11px; flex: none;
-  padding: 14px 18px; border-bottom: 1px solid var(--dpc-line); background: #fff;
+  padding: 14px 18px; border-bottom: 1px solid var(--dpc-line); background: var(--surface);
 }
 .dpc-lic {
-  width: 30px; height: 30px; flex: none; border-radius: 8px; background: #fff;
+  width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--surface);
   border: 1px solid var(--dpc-line); color: var(--dp-soft);
   display: flex; align-items: center; justify-content: center;
 }
@@ -335,10 +335,10 @@
 .dpc-btn {
   appearance: none; cursor: pointer; font: inherit;
   display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px;
-  border: 1px solid var(--dpc-line); border-radius: 7px; background: #fff; color: var(--text); font-size: 12.5px;
+  border: 1px solid var(--dpc-line); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 12.5px;
 }
 .dpc-btn:hover { background: var(--dp-chip); }
-.dpc-btn.is-primary { border-color: #1D1C1A; background: #1D1C1A; color: #fff; font-weight: 500; }
+.dpc-btn.is-primary { border-color: #1D1C1A; background: #1D1C1A; color: var(--on-dark); font-weight: 500; }
 .dpc-btn.is-primary:hover { background: #000; }
 
 /* the form */
@@ -356,7 +356,7 @@
 .dpc-hint { margin: 0; font-size: 11.5px; color: var(--dpc-soft); line-height: 1.5; }
 .dpc-in {
   appearance: none; font: inherit; box-sizing: border-box; width: 100%; height: 36px;
-  padding: 0 12px; border: 1px solid var(--dpc-line); border-radius: 8px; background: #fff;
+  padding: 0 12px; border: 1px solid var(--dpc-line); border-radius: 8px; background: var(--surface);
   color: var(--text); font-size: 13px;
 }
 .dpc-in:focus { outline: 2px solid rgba(29,28,26,.18); outline-offset: 0; border-color: var(--dp-green); }
@@ -387,7 +387,7 @@
   font-size: 12px; color: var(--dp-green); text-decoration: underline; text-underline-offset: 2px;
 }
 .dp-empty + .dp-conn-r.is-dead {
-  margin-top: 2px; border: 1px solid var(--dp-line); border-radius: 9px; background: #fff;
+  margin-top: 2px; border: 1px solid var(--dp-line); border-radius: 9px; background: var(--surface);
 }
 
 /* ── settings, once the channel is connected ──
@@ -406,7 +406,7 @@
    own, so nothing needs the rounded corners to cut it off. */
 .dp-set-list {
   display: flex; flex-direction: column;
-  border: 1px solid var(--dp-line); border-radius: 9px; background: #fff;
+  border: 1px solid var(--dp-line); border-radius: 9px; background: var(--surface);
 }
 .dp-set-r {
   box-sizing: border-box; display: flex; align-items: center; gap: 13px;
@@ -433,7 +433,7 @@
 .dp-time {
   appearance: none; cursor: pointer; font: inherit;
   display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px;
-  border: 1px solid var(--dp-line); border-radius: 7px; background: #fff;
+  border: 1px solid var(--dp-line); border-radius: 7px; background: var(--surface);
   font-size: 12.5px; color: var(--text);
 }
 .dp-time:hover { border-color: #C9C6BD; }
@@ -472,7 +472,7 @@
   --dp-line: #E3E2DE; --dp-line-soft: #EEEDEA; --dp-soft: #7A7975; --dp-green: #1D1C1A;
   width: min(760px, 100%); max-height: min(760px, 100%); box-sizing: border-box;
   display: flex; flex-direction: column; overflow: hidden;
-  background: #fff; border-radius: 14px; color: var(--text); font-size: 13px;
+  background: var(--surface); border-radius: 14px; color: var(--text); font-size: 13px;
   box-shadow: 0 28px 70px -22px rgba(20,20,19,.45), 0 2px 6px rgba(20,20,19,.08);
   animation: pbDlgIn 240ms var(--pb-open) backwards;
 }
@@ -494,18 +494,18 @@
 .dpd-find { margin-left: auto; }
 .dpd-in {
   appearance: none; font: inherit; box-sizing: border-box; width: 230px; height: 32px;
-  padding: 0 11px; border: 1px solid var(--dp-line); border-radius: 8px; background: #fff; font-size: 12.5px;
+  padding: 0 11px; border: 1px solid var(--dp-line); border-radius: 8px; background: var(--surface); font-size: 12.5px;
 }
 .dpd-in:focus { outline: 0; border-color: #C9C6BD; }
 .dpd-list {
   flex: 1; min-height: 0; overflow-y: auto;
-  border: 1px solid var(--dp-line); border-radius: 10px; background: #fff;
+  border: 1px solid var(--dp-line); border-radius: 10px; background: var(--surface);
 }
 .dpd-r { display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
 .dpd-r + .dpd-r { box-shadow: inset 0 1px 0 var(--dp-line-soft); }
 .dpd-ic {
   width: 30px; height: 30px; flex: none; border-radius: 8px; box-sizing: border-box;
-  border: 1px solid var(--dp-line-soft); background: #fff;
+  border: 1px solid var(--dp-line-soft); background: var(--surface);
   display: flex; align-items: center; justify-content: center;
 }
 .dpd-ic img { width: 17px; height: 17px; object-fit: contain; display: block; }
@@ -535,7 +535,7 @@
   --dp-line: #E3E2DE; --dp-line-soft: #EEEDEA; --dp-soft: #7A7975; --dp-ink2: #2E2D2A; --dp-chip: #F1F0EC;
   width: min(760px, 100%); max-height: min(780px, 100%); box-sizing: border-box;
   display: flex; flex-direction: column; overflow: hidden;
-  background: #fff; border-radius: 14px; color: var(--text); font-size: 13px;
+  background: var(--surface); border-radius: 14px; color: var(--text); font-size: 13px;
   box-shadow: 0 28px 70px -22px rgba(20,20,19,.45), 0 2px 6px rgba(20,20,19,.08);
   animation: pbDlgIn 240ms var(--pb-open) backwards;
 }
