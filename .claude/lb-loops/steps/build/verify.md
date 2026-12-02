@@ -34,7 +34,10 @@ DO:
    a. For each screen state, bring the prototype to the same state:
       `node .claude/lb-loops/scripts/proto.mjs shot "<proto>" design/verify-<n> --root main [--steps .loop/steps/design-<n>.mjs]`.
    b. Compare: `node .claude/lb-loops/scripts/proto.mjs compare design/verify-<n> verify-<n> --out match/verify-<n>`.
-   c. Read .loop/proof/match/verify-<n>.md. For each row, use rule 5 of prototype.md: allowed (A, B or C) or a failure.
+   c. Read .loop/proof/match/verify-<n>.md and both screenshots side by side. A row is allowed only when .loop/design.json
+      "accepted" lists it (written by build before the code), or it is a C row. You may not add to "accepted" or allow a
+      row for any other reason (not "the harness font", not "the app's token", not "the prototype's frame").
+      Every other row is a failure. A prototype shot with count 0 is a failed check "design: the prototype did not draw".
    d. Each failure is a failed check: what = "looks: <row>", expected = what the prototype shows, source "proto: <hash>".
    e. A C row (protoOnly) goes in bookGaps, not in failures.
    f. Write .loop/proof/match/parity.md (prototype.md rule 7).
