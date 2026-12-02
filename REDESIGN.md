@@ -124,6 +124,28 @@ rules:
   panel, so a 168px column gets 14px margins instead of 28px. Three steps:
   56/60 on a full page, 32/28 under 560px, 18/14 under 340px.
 
+**Where the tokens live** — `prototype/src/tokens.css` is generated from
+`design/tokens.json` by `design/copy.mjs` and says "Do not edit here"; the
+re-skin edited it by hand before that rule reached this branch. The values
+are now in the source: 24 shared colours changed and 15 tokens added
+(`brand-*`, `chip`, `press`, `ins`, `del`, `prov-*`), and the regenerated
+prototype CSS is value-identical to the hand edit (84 root tokens, 9 navy).
+What only the prototype has is in `design/prototype-looks.json`, which only
+the prototype's copy reads: the font (the React app loads Geist, not
+Instrument Sans), the 250px rail, midnight navy, and **three values the
+artifact uses that fail the repo's own contrast floor** — `text-faint`
+`#959595` is 3.00:1 on white against 4.5, `rail-text-faint` at 0.40 alpha is
+3.23:1, and a `#F0F0F0` hover takes the Word review's faint text to 4.44:1.
+The shared source keeps the passing values, so the app stays compliant and
+the prototype matches the artifact; which one moves is the designers' call.
+
+The shared change retints the React app: `check-same-look` reports 1,202
+rules in `app/` whose colour differs from `main`, none in `prototype/`.
+`count-raw-colours --check` already fails on `main` (39 files over their
+allowance); it is 49 now, 12 files worse, from repeated literals the
+re-skin wrote (hairline rings, the card foot, the work-log tick). Not
+re-baselined.
+
 **How this was finally done** — the first passes went by my notes and by
 grepping the artifact for one class at a time, which is why the cards, the
 work log and the document all stayed visibly off. The artifact's stylesheet

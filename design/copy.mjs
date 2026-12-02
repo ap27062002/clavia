@@ -7,7 +7,8 @@
  *   node design/copy.mjs --check   change nothing; fail if a copy does not match design/
  *
  * Tokens: design/tokens.json, one value per name, named as the prototype names them.
- *   prototype/src/tokens.css       --text, --line, ...   (the prototype's own names)
+ *   prototype/src/tokens.css       --text, --line, ...   (the prototype's own names), then
+ *                                  design/prototype-looks.json, which only the prototype reads
  *   app/src/clavia/tokens.css      --cv-text, --cv-line, ...   (prefixed: the app's UI kit
  *                                  already uses names like --radius)
  * Icons: design/icons/**.svg
@@ -37,7 +38,27 @@ function tokensCss(prefix) {
     if (ref && !(ref[1] in tokens)) throw new Error(`design/tokens.json: ${name} points at {${ref[1]}}, which is not a token`);
   }
   const lines = Object.entries(tokens).map(([name, value]) => `  --${prefix}${name}: ${cssValue(value, prefix)};`);
-  return `${HEAD}:root {\n${lines.join('\n')}\n}\n${prefix ? engineCss(tokens, ':root') + themesCss(tokens, prefix) : ''}`;
+  return `${HEAD}:root {\n${lines.join('\n')}\n}\n${prefix ? engineCss(tokens, ':root') + themesCss(tokens, prefix) : prototypeCss(tokens)}`;
+}
+
+// design/prototype-looks.json: what only the prototype has, written into its copy and nowhere
+// else. Its own file, not themes/, because the scripts that walk themes/ take every file there
+// for an app theme. A look on the root element resolves its aliases there too, so it needs no
+// alias written out again.
+function prototypeCss(tokens) {
+  const file = join(design, 'prototype-looks.json');
+  if (!existsSync(file)) return '';
+  const spec = JSON.parse(readFileSync(file, 'utf8'));
+  const decl = (where, map) => {
+    for (const name of Object.keys(map)) {
+      if (!(name in tokens)) throw new Error(`design/prototype-looks.json: ${where} sets ${name}, which is not a token in design/tokens.json`);
+    }
+    return Object.entries(map).map(([name, value]) => `  --${name}: ${cssValue(value, '')};`).join('\n');
+  };
+  const root = spec.root ? `\n/* design/prototype-looks.json: set on the prototype only */\n:root {\n${decl('root', spec.root.tokens)}\n}\n` : '';
+  const looks = (spec.looks || []).map(look =>
+    `\n/* design/prototype-looks.json: ${look.name} */\n${look.selectors.join(',\n')} {\n${decl(look.name, look.tokens)}\n}\n`).join('');
+  return root + looks;
 }
 
 // design/engine-names.json: the engine's own names follow Clavia's tokens. Written on :root

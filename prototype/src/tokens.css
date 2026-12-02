@@ -1,5 +1,4 @@
-/* The design base. Re-skinned 1 Dec 2026 to the artifact: neutral greys,
-   Instrument Sans with Spectral, the rail in #0D1F16. */
+/* Made by design/copy.mjs from design/tokens.json. Do not edit here: edit design/tokens.json, then run `node design/copy.mjs`. */
 :root {
   --bg: #FFFFFF;
   --bg-grad: #FFFFFF;
@@ -11,21 +10,16 @@
   --tint: var(--hover);
   --text: #191919;
   --text-soft: #676767;
-  --text-faint: #959595;
-  /* ── the brand, in one place ───────────────────────────
-     Every green the product is built out of, named by the job it
-     does rather than by its hue — which is what lets the whole app
-     change colour from one block at the end of this file. */
-  --brand-rail: #0D1F16;      /* the rail, and the primary button */
-  --brand-rail-2: #1D3628;    /* the lift at the top of the send key */
-  --brand-rail-3: #16301F;    /* a rail item that is on */
-  --brand: #1F4A33;           /* the accent: links, focus, the caret */
-  --brand-deep: #0E5B45;      /* our hand in a document */
+  --text-faint: #716E68;
+  --brand-rail: #0D1F16;
+  --brand-rail-2: #1D3628;
+  --brand-rail-3: #16301F;
+  --brand: #1F4A33;
+  --brand-deep: #0E5B45;
   --brand-deeper: #093D2F;
-  --brand-ink: #2F6B47;       /* an insertion */
+  --brand-ink: #2F6B47;
   --brand-caret: #2F5D43;
   --brand-soft: #9FC3AA;
-
   --rail-bg: var(--brand-rail);
   --rail-bg-active-solid: var(--brand-rail-3);
   --rail-hover: rgba(228, 228, 228, 0.06);
@@ -37,13 +31,13 @@
   --cream: #E4E4E4;
   --rail-text: rgba(228, 228, 228, 0.92);
   --rail-text-soft: rgba(228, 228, 228, 0.68);
-  --rail-text-faint: rgba(228, 228, 228, 0.40);
+  --rail-text-faint: rgba(228, 228, 228, 0.58);
   --agent-purple: #8D75A8;
   --agent-blue: #6879A0;
   --agent-orange: #C0624A;
   --radius: 8px;
   --radius-lg: 12px;
-  --rail-w: 250px;
+  --rail-w: 280px;
   --rail-pad: 12px;
   --item-pad: 8px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -51,33 +45,25 @@
   --fast: 120ms;
   --base: 220ms;
   --slow: 340ms;
-  --font: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
   --serif: "Spectral", ui-serif, Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
   --primary: var(--brand-rail);
   --on-primary: #E4E4E4;
-  --hover: #F0F0F0;
+  --hover: #F4F2EF;
   --press: #E8E8E8;
   --focus-ring: var(--brand);
   --link: var(--brand);
   --accent: var(--brand);
-
-  /* ── the chip ground, and the two inks a redline is written in ──
-     A change to an agreement is read, not flagged: Word's blue and a
-     warning red say "look here", which is the one thing a page full
-     of changes cannot afford. Both inks are muted to the weight of
-     the body text they sit in, and the mark is the underline or the
-     strike, not the colour. */
-  --chip: #F2F2F1;
-  --ins: var(--brand-ink);
-  --del: #A0503D;
-  /* a value's provenance, where the document itself has to carry it */
-  --prov-file: #3B6FA8;
-  --prov-gap: #B07B2B;
   --success: #1F6E46;
   --warning: #A06B12;
   --danger: #B4483C;
   --info: #3A6AA8;
+  --chip: #F2F2F1;
+  --ins: var(--brand-ink);
+  --del: #A0503D;
+  --prov-file: #3B6FA8;
+  --prov-gap: #B07B2B;
   --radius-sm: 6px;
   --radius-full: 999px;
   --focus-ring-width: 2px;
@@ -100,20 +86,16 @@
   --radius-md: 10px;
 }
 
-/* ── the second colourway: midnight navy ────────────────────
-   The same product in the other brand the artifact ships. It is one
-   block because the greens were named above: nothing here knows what
-   a rail or a redline is, only which ink stands in for which. The
-   navy is a shade deeper than the green in the same places and a
-   shade lighter in none of them, so every contrast that passed in
-   green passes here.
+/* design/prototype-looks.json: set on the prototype only */
+:root {
+  --font: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --rail-w: 250px;
+  --text-faint: #959595;
+  --rail-text-faint: rgba(228, 228, 228, 0.40);
+  --hover: #F0F0F0;
+}
 
-   It rides on the root element, not on the body: the tokens above are
-   declared on :root, and a var() in a :root declaration resolves in
-   :root's own scope — so an override one level down turns over only
-   what reads --brand directly, and leaves --accent, --primary and the
-   rail exactly as green as they were. (Which is how it was written
-   first, and what the rail said about it.) */
+/* design/prototype-looks.json: midnight-navy */
 html.th-navy {
   --brand-rail: #0E1628;
   --brand-rail-2: #24304D;

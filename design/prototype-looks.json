@@ -1,0 +1,33 @@
+{
+  "about": "What only the prototype has. The React app takes design/tokens.json as it stands; this file is read for prototype/src/tokens.css alone, so nothing here reaches app/. It is not in themes/ because check-same-look.mjs and check-parts-reach.mjs treat every file there as an app theme.",
+  "root": {
+    "about": "Set on :root, after the base block. Two kinds of thing. The prototype loads Instrument Sans for the artifact's look; the app loads Geist and would fall back to the system font if it were given a face it does not load, and the rail is 250px here where the app lays out its own. And the artifact's three values that fail design/check-contrast.mjs: text-faint is #959595, 3.00:1 on white against a floor of 4.5, rail-text-faint at 0.40 alpha is 3.23:1, and a #F0F0F0 hover puts the Word review's faint text at 4.44:1. They stay here, so the prototype matches the artifact, until the designers decide whether the artifact or the floor moves.",
+    "tokens": {
+      "font": "\"Instrument Sans\", ui-sans-serif, -apple-system, \"Segoe UI\", system-ui, sans-serif",
+      "rail-w": "250px",
+      "text-faint": "#959595",
+      "rail-text-faint": "rgba(228, 228, 228, 0.40)",
+      "hover": "#F0F0F0"
+    }
+  },
+  "looks": [
+    {
+      "name": "midnight-navy",
+      "about": "The second brand colourway, one block of the brand tokens. It is on the root element, not on <body>: the aliases (accent, primary, rail-bg) are declared on :root, and a var() in a :root declaration resolves in :root's own scope, so a selector on a descendant would turn over only what reads --brand directly and leave the rail as green as it was. Set from the swatches under your name in the rail (app.js, setTheme).",
+      "selectors": [
+        "html.th-navy"
+      ],
+      "tokens": {
+        "brand-rail": "#0E1628",
+        "brand-rail-2": "#24304D",
+        "brand-rail-3": "#1D2944",
+        "brand": "#24457A",
+        "brand-deep": "#24457A",
+        "brand-deeper": "#16305A",
+        "brand-ink": "#2A3A58",
+        "brand-caret": "#24457A",
+        "brand-soft": "#A9BDE0"
+      }
+    }
+  ]
+}

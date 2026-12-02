@@ -10,6 +10,7 @@ The one true copy of Clavia's tokens and icons. The prototype and the React app 
 | `check-contrast.mjs`, `contrast.json` | checks text tokens are readable on the backgrounds they sit on |
 | `count-raw-colours.mjs`, `raw-colours.json` | counts colours written straight into the code, per file |
 | `theme-reach.mjs` | prints a loud test theme, to see what a theme change can reach |
+| `prototype-looks.json` | what only the prototype has, written into `prototype/src/tokens.css` and nowhere else: the Instrument Sans font and 250px rail, the artifact's three values that fail `check-contrast.mjs` (kept so the prototype matches the artifact until the designers decide), and the midnight-navy colourway. Not in `themes/`, because `check-same-look.mjs` and `check-parts-reach.mjs` take every file there for an app theme |
 | `themes/` | looks that set some tokens to other values on part of the app. Today one: `word-review.json`, the Playbook review's Word add-in look. `copy.mjs` writes it into the app's `tokens.css` |
 | `read-tokens.mjs` | reads `tokens.json` with every `{name}` alias followed to its value |
 | `check-same-look.mjs` | proves a token change kept the look: every CSS colour matches a git ref (main) |
