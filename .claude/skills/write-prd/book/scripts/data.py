@@ -81,7 +81,7 @@ SPECS = {
     "health": {
         "id": "health.",
         "required": ["id", "date", "since", "numbers"],
-        "optional": [],
+        "optional": ["book"],
         "enums": {},
     },
 }

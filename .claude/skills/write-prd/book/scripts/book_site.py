@@ -1,25 +1,32 @@
 #!/usr/bin/env python3
-"""A local web page for the whole book: what is left in each feature, every problem, and a prompt to fix each one.
+"""The book's dashboard: one local page that shows how healthy each feature is, with a prompt to fix each problem.
 
-    python3 book_site.py <book>                  read the book once, then serve it on http://127.0.0.1:8765
+    python3 book_site.py <book>                  read the book once, then serve the page on http://127.0.0.1:8765
     python3 book_site.py <book> --port 9000      the same, on another port
-    python3 book_site.py <book> --out <dir>      write the same pages as HTML files into <dir>, then stop
+    python3 book_site.py <book> --out <dir>      write the page as <dir>/index.html, then stop
 
-The home page has one row per feature with its counts, worst first, and the totals on top. Each feature
-has one page: its things, actions and rules, with each problem under the item it is about. Every problem
-has a "Copy prompt" button. The prompt names the skill to run, the item id, and what done looks like.
+The page is book_site.html, the same for every app. This script reads the book and fills the page's one
+data block (dashboard_data); the page draws everything from it. It has 3 tabs:
+- Dashboard: since yesterday, the features worst first, rules proven over time, tests per feature, features
+  due for a gap scan, questions answered and gaps per week.
+- Features: one card per feature. A card opens the feature: its rules by state, questions, gaps and book check.
+- All rules: one tile per rule, last night's changes replayed, and a prompt for any group of tiles.
 
-Every prompt comes from one table, PROMPTS, keyed by the kind of problem. A kind that /next-step has a step
-for takes its skill from next_step.py's STEPS, so the page and /next-step never name different skills.
+The history comes from the rows of <book>/data/health.json that health.py --save writes each night (lead-loop N4).
+With fewer than 2 saved rows the charts that need history say so instead of drawing.
+
+Every problem's prompt comes from one table, PROMPTS, keyed by the kind of problem. A kind that /next-step has a
+step for takes its skill from next_step.py's STEPS, so the page and /next-step never name different skills.
 
 It only reads. It never writes inside the book or the repo that holds it: it never calls check.py's main
 (a full run there can rewrite known-faults.json), only check.run, read_known and apply_known.
 The book is read once at start, because the book check takes about a minute on a big book.
-The server's "Read the book again" link reads it again.
+The page's "Read again" button reads it again.
 Standard library only.
 """
 import argparse
-import html
+import datetime
+import json
 import http.server
 import importlib.util
 import os
@@ -35,6 +42,7 @@ import levels  # noqa: E402
 import md  # noqa: E402
 import parse  # noqa: E402
 import pm_questions  # noqa: E402
+import health  # noqa: E402
 import render  # noqa: E402
 from ids import action_of, thing_of  # noqa: E402
 
@@ -328,11 +336,11 @@ def read_book(book):
         features[fid] = {"id": fid, "title": fm.get("title") or fid, "depth": (fm.get("depth") or "").strip()}
     if any(p["feature"] == NO_FEATURE for p in problems):
         features[NO_FEATURE] = {"id": NO_FEATURE, "title": "Problems with no feature found", "depth": ""}
-    return {"book": os.path.abspath(book), "B": B, "pages": pages, "titles": pm_questions.rule_titles(B), "features": features, "problems": problems,
+    return {"runs": runs, "book": os.path.abspath(book), "B": B, "pages": pages, "titles": pm_questions.rule_titles(B), "features": features, "problems": problems,
             "seconds": round(time.time() - start, 1), "read_at": time.strftime("%Y-%m-%d %H:%M")}
 
 
-# ---- counts -------------------------------------------------------------------------------------
+
 
 def counts(problems):
     c = {col: 0 for col in COLUMNS}
@@ -341,157 +349,199 @@ def counts(problems):
     return c
 
 
-def worst_first(site):
-    """Feature ids, the one with the most problems first; check warns only break a tie."""
-    def key(fid):
-        c = counts([p for p in site["problems"] if p["feature"] == fid])
-        return (-sum(v for k, v in c.items() if k != "check warns"), -c["check warns"], fid)
-    return sorted(site["features"], key=key)
+
+# ---- the dashboard's data ------------------------------------------------------------------------
+
+PAGE = os.path.join(HERE, "book_site.html")
+DATA_BLOCK = '<script type="application/json" id="book-data"></script>'
+SCAN_EVERY_DAYS = 21
+FAIL_KINDS = ("gap", "proof-fail", "check-block")
 
 
-# ---- pages --------------------------------------------------------------------------------------
-
-E = html.escape
-STYLE = """
-:root{--bg:#fbfaf8;--fg:#1d1d1b;--dim:#6b6a66;--line:#e4e1db;--card:#fff;--bad:#b3261e;--warn:#8a5a00;--ok:#2e6b3a;--btn:#1d1d1b;--btnfg:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#eceae6;--dim:#9b9993;--line:#2e2d2a;--card:#1e1d1b;--bad:#f2867e;--warn:#e0b257;--ok:#8fcf9b;--btn:#eceae6;--btnfg:#161615}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}a{color:inherit}h1{font-size:24px;margin:0 0 4px}
-h2{font-size:18px;margin:32px 0 8px}h3{font-size:15px;margin:20px 0 6px}.dim{color:var(--dim)}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12px;color:var(--dim);font-weight:600}
-td.n{text-align:right}td.z{color:var(--dim)}tr.total td{font-weight:700}
-.p{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
-.p .k{font-size:12px;color:var(--dim)}code{font-size:13px}.item{margin:4px 0 4px 16px}
-button{background:var(--btn);color:var(--btnfg);border:0;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;margin-top:4px}
-details{margin:4px 0}summary{cursor:pointer}textarea.hide{position:absolute;left:-9999px}
-"""
-SCRIPT = """
-function copyPrompt(b){var t=b.nextElementSibling.value;function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy prompt'},1500)}
-function old(){var a=b.nextElementSibling;a.classList.remove('hide');a.select();try{document.execCommand('copy');done()}catch(e){}a.classList.add('hide')}
-if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,old)}else{old()}}
-"""
+def git(root, *args):
+    r = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
 
 
-def frame(title, body, up=""):
-    return (f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,"
-            f"initial-scale=1'><title>{E(title)}</title><style>{STYLE}</style><script>{SCRIPT}</script></head>"
-            f"<body><main>{body}</main></body></html>")
+def days_ago(day, today):
+    try:
+        return (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(day[:10])).days
+    except (TypeError, ValueError):
+        return None
 
 
-def copy_button(text):
-    return f"<button onclick='copyPrompt(this)'>Copy prompt</button><textarea class=hide readonly>{E(text)}</textarea>"
+def last_night(root, runs, today):
+    """One line: when the nightly run (newest nightly/<date> branch) and the proof rows (newest run) last ran."""
+    nights = sorted(ln.strip().rsplit("/", 1)[-1] for ln in git(
+        root, "for-each-ref", "--format=%(refname)", "refs/remotes/origin/nightly/", "refs/heads/nightly/").splitlines()
+        if ln.strip())
+    tests = sorted(str(r.get("time", ""))[:10] for r in runs if r.get("time"))
+
+    def when(day):
+        d = days_ago(day, today) if day else None
+        return "never seen" if d is None else "today" if d == 0 else "yesterday" if d == 1 else f"{d} days ago"
+    night = when(nights[-1] if nights else None)
+    return {"nightly": night, "tests": when(tests[-1] if tests else None), "ran": night in ("today", "yesterday"),
+            "date": nights[-1] if nights else None}
 
 
-def problem_html(p, book):
-    what = PROMPTS[p["kind"]]["what"].format_map(Fill(p))
-    return (f"<div class=p><div class=k>{E(p['kind'])} · <code>{E(p['item'])}</code> · {E(skill_of(p['kind']))}</div>"
-            f"<div>{E(what)}</div>{copy_button(prompt_of(p, book))}</div>")
+def last_scans(root):
+    """Feature id -> the date of its last gap scan: the newest 'Nightly review: <feature>, <date>' commit."""
+    pick = _load("book_site_pick", os.path.join(SKILLS, "lead-loop", "scripts", "pick_feature.py"))
+    try:
+        return pick.last_reviewed(root)
+    except Exception:  # noqa: BLE001  no git: no scan dates, the widget says so
+        return {}
 
 
-def counts_row(label, c, link=None):
-    cells = "".join(f"<td class='n{' z' if not c[k] else ''}'>{c[k]}</td>" for k in COLUMNS)
-    name = f"<a href='{E(link)}'>{E(label)}</a>" if link else E(label)
-    return f"<tr><td>{name}</td>{cells}</tr>"
+def _why(c, holds):
+    """The feature's biggest problem in a few words, worst kind first."""
+    parts = [(c["proofs failing"], "test fails", "tests fail"), (c["open gaps"], "gap is open", "gaps are open"),
+             (c["check blocks"], "book check item", "book check items"),
+             (c["one-way questions"] + c["two-way questions"], "question is open", "questions are open"),
+             (c["rules with no proof row"] + c["proofs not agreed"] + c["proofs stale"], "rule needs a test", "rules need a test"),
+             (c["proofs never run"], "test never ran", "tests never ran")]
+    words = [f"{n} {one if n == 1 else many}" for n, one, many in parts if n][:2]
+    text = " and ".join(words)
+    if holds and (c["one-way questions"] + c["two-way questions"]) and len(words) == 1:
+        text += f", holding back {holds} rules"
+    return text[:1].upper() + text[1:] if text else ""
 
 
-def feature_file(fid):
-    return "feature/" + ("no-feature" if fid == NO_FEATURE else fid) + ".html"
+def _weeks(today, n=8):
+    """The Monday of each of the last n weeks, oldest first, and their labels; the last is this week."""
+    d = datetime.date.fromisoformat(today)
+    monday = d - datetime.timedelta(days=d.weekday())
+    starts = [monday - datetime.timedelta(weeks=n - 1 - i) for i in range(n)]
+    labels = [f"{s.strftime('%b')} {s.day}" for s in starts[:-1]] + ["This week"]
+    return starts, labels
 
 
-def home_page(site, serving):
-    total = counts(site["problems"])
-    named = sum(1 for f in site["features"] if f != NO_FEATURE)
-    rows = [f"<tr class=total><td>All {named} features</td>"
-            + "".join(f"<td class=n>{total[k]}</td>" for k in COLUMNS) + "</tr>"]
-    for fid in worst_first(site):
-        rows.append(counts_row(fid, counts([p for p in site["problems"] if p["feature"] == fid]), feature_file(fid)))
-    head = "<tr><th>feature</th>" + "".join(f"<th>{E(k)}</th>" for k in COLUMNS) + "</tr>"
-    again = " · <a href='/reload'>Read the book again</a>" if serving else ""
-    body = (f"<h1>What is left</h1><p class=dim>{E(site['book'])} · read {E(site['read_at'])} in {site['seconds']} s{again}</p>"
-            f"<p>{len(site['problems'])} problems in all. Worst feature first. Open a feature to see each problem "
-            "and copy a prompt that fixes it in Claude Code. Check warns are old faults listed in known-faults.json; "
-            "they do not block, so they come last.</p>"
-            f"<div class=wrap><table>{head}{''.join(rows)}</table></div>"
-            "<h2>Which skill each kind of problem goes to</h2><div class=wrap><table><tr><th>kind</th><th>counted in</th>"
-            "<th>skill</th><th>/next-step step</th></tr>"
-            + "".join(f"<tr><td>{E(k)}</td><td>{E(r['column'])}</td><td>{E(skill_of(k))}</td><td>{E(r.get('step') or '')}</td></tr>"
-                      for k, r in PROMPTS.items()) + "</table></div>")
-    return frame("What is left", body)
+def history(rows, now, answers, today):
+    """What the dashboard's charts draw, from the saved daily rows plus today's state."""
+    days = sorted([r for r in rows if r.get("book") and r["date"] < today], key=lambda r: r["date"])
+    days = [(r["date"], r["book"]) for r in days][-30:] + [(today, now)]
+    out = {"proven_by_day": [b["rules"] - len(b["not_passing"]) for _, b in days], "days": len(days)}
+    answered = {}
+    for a in answers:
+        answered[a["date"][:10]] = answered.get(a["date"][:10], 0) + 1
+    if len(days) >= 2:
+        last7 = days[-8:]
+        since = {"proven": [], "failing": [], "answered": [], "new_questions": []}
+        for (d0, b0), (d1, b1) in zip(last7, last7[1:]):
+            n0, n1 = b0["not_passing"], b1["not_passing"]
+            since["proven"].append(sum(1 for r in n0 if r not in n1))
+            since["failing"].append(sum(1 for r, s in n1.items() if s == "fail" and n0.get(r) != "fail"))
+            since["answered"].append(answered.get(d1, 0))
+            since["new_questions"].append(len(set(b1["open_questions"]) - set(b0["open_questions"])))
+        out["since"] = since
+    starts, labels = _weeks(today)
+    out["weeks"] = labels
+    ends = starts[1:] + [datetime.date.fromisoformat(today) + datetime.timedelta(days=1)]
+    out["answered_by_week"] = [sum(n for d, n in answered.items() if s.isoformat() <= d < e.isoformat())
+                               for s, e in zip(starts, ends)]
+
+    def per_week(key):
+        vals = []
+        for s, e in zip(starts, ends):
+            inside = [b for d, b in days if s.isoformat() <= d < e.isoformat()]
+            vals.append(len(inside[-1][key]) if inside else None)
+        return vals if sum(v is not None for v in vals) >= 2 else None
+    out["open_questions_by_week"] = per_week("open_questions")
+    out["open_gaps_by_week"] = per_week("open_gaps")
+    asked = {}
+    for d, b in days:
+        for q in b["open_questions"]:
+            asked.setdefault(q, d)
+    waits = [days_ago(asked[a["question"]], a["date"][:10]) for a in answers
+             if a.get("question") in asked and a["date"][:10] >= starts[0].isoformat()]
+    waits = [w for w in waits if w is not None and w >= 0]
+    out["days_to_answer"] = round(sorted(waits)[len(waits) // 2], 1) if waits else None
+    return out
 
 
-def node_of(B, i):
-    """Where a problem sits on its feature page: ("rule", id), ("action", id), ("thing", id) or ("other", "")."""
-    rule = levels.rule_of_block(B, i)
-    if rule:
-        return "rule", rule
-    a = action_of(i)
-    if a in B["actions"]:
-        return "action", a
-    if thing_of(i) in B["things"]:
-        return "thing", thing_of(i)
-    return "other", ""
+def dashboard_data(site, today=None, serving=False):
+    """The one JSON object the page draws from. Its shape is written at the data block in book_site.html."""
+    today = today or datetime.date.today().isoformat()
+    B, book, pages, problems, titles = site["B"], site["book"], site["pages"], site["problems"], site["titles"]
+    root = subprocess.run(["git", "-C", book, "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() \
+        or os.path.dirname(book)
+    now = health.book_state(B, book)
+    feature_of = now.pop("_feature")
+    rows = data.load(book, "health")
+    before = max((r for r in rows if r.get("book") and r["date"] < today), key=lambda r: r["date"], default=None)
+    was_np = before["book"]["not_passing"] if before else None
+    proofs_of = {}
+    for row in data.load(book, "proofs"):
+        for rid in render.common.rules_of_row(B, render.book_row(row)):
+            proofs_of.setdefault(rid, []).append(row["id"])
+    rank = {k: i for i, k in enumerate(("gap", "proof-fail", "question-one-way", "question-two-way", "rule-no-proof-waits",
+                                        "rule-no-proof", "proof-draft", "proof-stale", "proof-never-run"))}
+    for_rule = {}
+    for p in problems:
+        for rid in {p.get("about"), p["item"], *[x.strip() for x in p.get("proves", "").split(",")]}:
+            if rid in feature_of:
+                for_rule.setdefault(rid, []).append(p)
+    scans = last_scans(root)
+    saved = sorted([r for r in rows if r.get("book")], key=lambda r: r["date"], reverse=True)
+    features = []
+    for fid in pages:
+        mine = [p for p in problems if p["feature"] == fid]
+        rids = sorted(r for r, f in feature_of.items() if f == fid)
+        if not rids and not mine:
+            continue
+        rules = []
+        for rid in rids:
+            state = now["not_passing"].get(rid, "pass")
+            ps = sorted(for_rule.get(rid, []), key=lambda p: rank.get(p["kind"], 99))
+            rule = {"id": rid, "name": titles.get(rid) or rid, "state": state,
+                    "was": (was_np.get(rid, "pass") if was_np is not None else state),
+                    "text": check.rule_sentence(B["rules"][rid]).replace("**", "").strip(),
+                    "test": (proofs_of.get(rid) or [""])[0]}
+            if ps:
+                rule["prompt"] = prompt_of(ps[0], book)
+            rules.append(rule)
+        questions = [{"id": p["item"], "text": (B["questions"].get(p["item"]) or {}).get("ask", p["item"]),
+                      "must_ask": p["kind"] == "question-one-way", "prompt": prompt_of(p, book),
+                      "holds": sum(1 for x in md.as_list((B["questions"].get(p["item"]) or {}).get("blocks")))}
+                     for p in mine if p["kind"].startswith("question-")]
+        gaps = [{"id": p["item"], "text": p["code_does"], "rule": p["book_id"], "high": p["severity"] != "normal",
+                 "prompt": prompt_of(p, book)} for p in mine if p["kind"] == "gap"]
+        checks = [{"id": p["check"], "text": p["text"], "prompt": prompt_of(p, book)} for p in mine if p["kind"] == "check-block"]
+        healthy_days = 0
+        if all(r["state"] == "pass" for r in rules) and not (questions or gaps or checks):
+            for r in saved:
+                if r["date"] >= today:
+                    continue
+                if any(feature_of.get(x) == fid for x in r["book"]["not_passing"]):
+                    break
+                healthy_days += 1
+        scan = scans.get(fid)
+        features.append({"id": fid, "name": site["features"][fid]["title"], "rules": rules, "questions": questions,
+                         "gaps": gaps, "checks": checks, "healthy_days": healthy_days,
+                         "why": _why(counts(mine), sum(q["holds"] for q in questions)),
+                         "last_scan_days": days_ago(scan, today) if scan else None,
+                         "scan_prompt": prompt_of({"kind": "scan-due", "feature": fid, "item": fid}, book)
+                         if "scan-due" in PROMPTS else ""})
+    app = os.path.basename(root) or "this app"
+    return {"app": app, "read": site["read_at"], "demo": False, "scan_every_days": SCAN_EVERY_DAYS,
+            "night": last_night(root, site["runs"], today), "reload": "/reload" if serving else "",
+            "history": history(rows, now, data.load(book, "answers"), today), "features": features}
 
 
-def feature_page(site, fid):
-    B, book = site["B"], site["book"]
-    mine = [p for p in site["problems"] if p["feature"] == fid]
-    titles = site["titles"]
-    under, shown = {}, set()
-    for p in mine:
-        under.setdefault(node_of(B, p.get("about") or p["item"]), []).append(p)
-    rules = {r for r in B["rules"] if levels.feature_of_block(B, r, site["pages"]) == fid} | \
-            {i for (k, i) in under if k == "rule"}
-    actions = sorted(a for a in B["actions"] if levels.feature_of_block(B, a, site["pages"]) == fid
-                     or ("action", a) in under or a in {action_of(r) for r in rules})
-    things = sorted({thing_of(a) for a in actions} | {thing_of(r) for r in rules} | {i for (k, i) in under if k == "thing"})
-
-    def problems(key):
-        shown.add(key)
-        ps = under.get(key, [])
-        return "".join(problem_html(p, book) for p in ps)
-
-    def rule_block(r):
-        ps = under.get(("rule", r), [])
-        mark = f" <span class=dim>· {len(ps)} problems</span>" if ps else ""
-        return (f"<div class=item id='{E(r)}'><code>{E(r)}</code> {E(titles.get(r, ''))}{mark}"
-                + (f"<details{' open' if len(ps) <= 3 else ''}><summary>show</summary>{problems(('rule', r))}</details>" if ps else "")
-                + "</div>")
-
-    c = counts(mine)
-    head = "<tr><th></th>" + "".join(f"<th>{E(k)}</th>" for k in COLUMNS) + "</tr>"
-    f = site["features"][fid]
-    out = [f"<p><a href='../index.html'>What is left</a></p><h1>{E(f['title'])}</h1>",
-           f"<p class=dim><code>{E(fid)}</code>{' · depth ' + E(f['depth']) if f['depth'] else ''} · {len(mine)} problems</p>",
-           f"<div class=wrap><table>{head}{counts_row('this feature', c)}</table></div>"]
-    by_kind = {}
-    for p in mine:
-        by_kind.setdefault((p["kind"], p.get("check", "")), []).append(p)
-    if by_kind:
-        out.append("<h2>Fix a whole kind at once</h2>")
-        for (kind, cid), ps in sorted(by_kind.items(), key=lambda kv: (-len(kv[1]), kv[0])):
-            out.append(f"<div class=p><div>{len(ps)} × <b>{E(kind)}</b>{' ' + E(cid) if cid else ''} · {E(skill_of(kind))}</div>"
-                       f"{copy_button(prompt_of(ps[0], book, many=[p['item'] for p in ps]))}</div>")
-    for t in things:
-        out.append(f"<h2 id='{E(t)}'>Thing <code>{E(t)}</code></h2>{problems(('thing', t))}")
-        for r in sorted(r for r in rules if thing_of(r) == t and action_of(r) not in B["actions"]):
-            out.append(rule_block(r))
-        for a in (a for a in actions if thing_of(a) == t):
-            title = (B["pages"].get(B["actions"][a]["rel"]) or {}).get("title", "")
-            out.append(f"<h3 id='{E(a)}'>Action <code>{E(a)}</code> {E(title)}</h3>{problems(('action', a))}")
-            out += [rule_block(r) for r in sorted(r for r in rules if action_of(r) == a)]
-    left = [k for k in under if k not in shown]   # every problem shows once, even one no heading above holds
-    if left:
-        out.append("<h2>Other problems</h2>" + "".join(problems(k) for k in left))
-    return frame(f['title'], "".join(out))
+def page_html(site, today=None, serving=False):
+    """book_site.html with the data block filled: one full page."""
+    with open(PAGE, encoding="utf-8") as fh:
+        page = fh.read()
+    blob = json.dumps(dashboard_data(site, today, serving), ensure_ascii=False).replace("</", "<\\/")
+    page = page.replace(DATA_BLOCK, f'<script type="application/json" id="book-data">{blob}</script>', 1)
+    return ('<!doctype html>\n<html lang="en">\n<meta name="viewport" content="width=device-width, initial-scale=1, '
+            'viewport-fit=cover">\n' + page + "\n</html>\n")
 
 
 def build_pages(site, serving=False):
-    """{relative path: html} for every page. The server and --out show the same dict."""
-    out = {"index.html": home_page(site, serving)}
-    for fid in site["features"]:
-        out[feature_file(fid)] = feature_page(site, fid)
-    return out
+    """{relative path: html}. The server and --out show the same dict."""
+    return {"index.html": page_html(site, serving=serving)}
 
 
 # ---- writing and serving ------------------------------------------------------------------------
@@ -580,8 +630,8 @@ def main(argv=None):
                 return 2
             site = read_book(book)
             write_pages(build_pages(site), a.out)
-            print(f"wrote {len(site['features']) + 1} pages to {a.out} ({len(site['problems'])} problems, "
-                  f"read in {site['seconds']} s)")
+            print(f"wrote {os.path.join(a.out, 'index.html')} ({len(site['features'])} features, "
+                  f"{len(site['problems'])} problems, read in {site['seconds']} s)")
             return 0
         return serve(book, a.port)
     except data.DataError as e:

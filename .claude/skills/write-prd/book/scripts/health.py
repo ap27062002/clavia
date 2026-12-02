@@ -28,6 +28,11 @@ The 6 numbers, each counted from one place:
 5. one-way questions open, by level.
 6. lessons: written in the window, and open, filed and fixed in all.
 A number with nothing to count from says so. It is never shown as 0.
+
+A saved row also holds `book`: the state of every rule that needs a test, and the open questions and
+gaps, on that day (book_state). book_site.py reads these rows as the history its dashboard draws:
+rules proven each day, what turned red since yesterday, open questions and gaps each week. The nightly
+run saves one row each night (lead-loop N4), so the history grows by itself.
 """
 import datetime
 import json
@@ -41,6 +46,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "scripts"))
 import data  # noqa: E402
+import md  # noqa: E402
 import parse  # noqa: E402
 import render  # noqa: E402
 import settings  # noqa: E402
@@ -183,6 +189,51 @@ def one_way_open(B):
     return out
 
 
+# a rule's state, worst first. The dashboard and every saved row use these words.
+STATES = ("fail", "wait", "test", "run", "pass")
+
+
+def book_state(B, book):
+    """The state of every rule that needs a test, by feature, and the open questions and gaps.
+
+    fail: a confirmed gap on the rule, or a proof row of it fails. wait: an open question blocks it, or it
+    has no proof row while its feature has an open main question. test: no proof row, or a draft or stale
+    one. run: an agreed row that never ran. pass: an agreed row that passes. The worst state wins."""
+    pages = render.levels.feature_pages(B)
+    proofs, runs, gaps = data.load(book, "proofs"), data.load(book, "runs"), data.load(book, "gaps")
+    rules = {rid: None for rid in B["rules"] if render.common.needs_row(B, rid, pages)}
+
+    def worse(rid, state):
+        if rid in rules and (rules[rid] is None or STATES.index(state) < STATES.index(rules[rid])):
+            rules[rid] = state
+
+    for row in proofs:
+        state, result = render.state_of(B, row), render.result_of(B, row, runs)
+        s = "test" if state in ("draft", "stale") else {"fail": "fail", "pass": "pass"}.get(result, "run")
+        for rid in render.common.rules_of_row(B, render.book_row(row)):
+            worse(rid, s)
+    open_gaps = sorted(g["id"] for g in gaps if g["status"] == "confirmed")
+    for g in gaps:
+        if g["status"] == "confirmed":
+            worse(g["book_id"], "fail")
+    open_q, open_main = [], set()
+    for qid, q in B["questions"].items():
+        if (q.get("status") or "").strip() != "open":
+            continue
+        open_q.append(qid)
+        for rid in md.as_list(q.get("blocks")):
+            worse(rid, "wait")
+        if render.levels.question_level(q) == "main":
+            open_main.update(render.levels.question_features(B, q, pages))
+    feature = {rid: render.levels.feature_of_block(B, rid, pages) for rid in rules}
+    for rid in rules:
+        if rules[rid] is None:
+            rules[rid] = "wait" if feature[rid] in open_main else "test"
+    return {"rules": len(rules), "not_passing": {r: s for r, s in sorted(rules.items()) if s != "pass"},
+            "open_questions": sorted(open_q), "open_gaps": open_gaps,
+            "_feature": feature}
+
+
 def lessons(rows, since):
     out = {"written": sum(1 for r in rows if r["date"] >= since)}
     for status in ("open", "filed", "fixed"):
@@ -209,7 +260,9 @@ def count(repo, days=14, today=None, prs=None, history=None):
         "one_way_open": one_way_open(B),
         "lessons": lessons(load("lessons"), since),
     }
-    return {"id": f"health.{today}", "date": today, "since": since, "numbers": numbers}, book
+    state = book_state(B, book)
+    state.pop("_feature")
+    return {"id": f"health.{today}", "date": today, "since": since, "numbers": numbers, "book": state}, book
 
 
 # ---- the page -------------------------------------------------------------------------------
