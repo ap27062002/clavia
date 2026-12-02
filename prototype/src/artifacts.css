@@ -1,35 +1,37 @@
 /* ================================================================
    The artifact card, standing in for the deck in the conversation
 ================================================================ */
+/* ── the thing it made, offered in the thread ──────────────
+   A hairline ring and a whisper of a lift, deepening on hover — and
+   no rise: a card that lifts off the page competes with the page. */
 .artifact {
   appearance: none; cursor: pointer;
-  display: flex; align-items: center; gap: 13px;
-  width: 100%; max-width: 480px;
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; max-width: 520px;
   text-align: left;
-  margin-top: 18px;
-  padding: 13px 14px;
+  margin-top: 14px;
+  padding: 12px 14px 12px 12px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 12px;
   font: inherit;
-  transition: border-color var(--fast) var(--ease), box-shadow var(--base) var(--ease),
-              transform var(--base) var(--ease-out);
-  animation: rise 340ms var(--ease-out) backwards;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .04);
+  transition: box-shadow .15s var(--ease);
+  animation: fadeIn 340ms var(--ease-out) backwards;
 }
 .artifact:hover {
-  border-color: var(--line-strong);
-  box-shadow: 0 1px 2px rgba(20,20,19,.04), 0 10px 24px -14px rgba(20,20,19,.24);
-  transform: translateY(-1px);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 6px 18px -8px rgba(20, 22, 26, .18);
 }
-.artifact-ico { flex: none; width: 30px; height: 30px; display: block; }
+.artifact:focus-visible { outline: 0; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25), 0 0 0 3px rgba(0, 0, 0, .06); }
+.artifact-ico { flex: none; width: 32px; height: 32px; display: block; }
 .artifact-ico svg { width: 100%; height: 100%; display: block; }
 .artifact-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .artifact-name {
-  font-size: 14px; font-weight: 550; color: var(--text);
+  font-size: 14px; line-height: 20px; font-weight: 400; color: var(--text);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .artifact-sub {
-  font-size: 12.4px; color: var(--text-faint);
+  font-size: 12.5px; line-height: 18px; color: var(--text-soft);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .artifact-open {
@@ -388,7 +390,7 @@
 .sheet-risk::before {
   content: ""; position: absolute; left: 3px; top: 4px; bottom: 4px;
   width: calc((var(--heat) * 1%) - 6px);
-  background: color-mix(in srgb, #C0624A calc(var(--heat) * 1%), #E8E4DF);
+  background: color-mix(in srgb, #C0624A calc(var(--heat) * 1%), var(--line));
   opacity: .38; border-radius: 2px;
 }
 .sheet-tabs {
@@ -408,15 +410,41 @@
 /* ================================================================
    Doc — a page, on a surround
 ================================================================ */
-.doc-scroll { overflow-y: auto; background: #EDEAE4; min-height: 0; padding: 20px; scrollbar-width: thin; }
-.doc-page {
-  max-width: 720px; margin: 0 auto;
-  background: var(--surface);
-  border-radius: 3px;
-  padding: 56px 62px 72px;
-  box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 12px 28px -18px rgba(20,20,19,.3);
+/* ── the surround, after the artifact ───────────────────
+   A cool grey, lit from above the page rather than a flat warm board:
+   a radial wash over a soft vertical gradient, so the sheet reads as
+   lying under a window. The page keeps 16px corners and a hairline
+   ring with a wide, low lift — paper on a desk, not a card in a deck. */
+.doc-scroll {
+  overflow-y: auto; min-height: 0; padding: 32px; scrollbar-width: thin;
+  /* the page answers the width of its own column, which in the ladder
+     view is a good deal narrower than the panel around it */
+  container-type: inline-size;
+  background:
+    radial-gradient(1200px 480px at 50% -140px, rgba(222, 228, 236, .35), rgba(222, 228, 236, 0) 70%),
+    linear-gradient(180deg, #F4F5F6 0, #F6F6F7 100%);
 }
-.doc-h1 { font-family: var(--serif); font-weight: 400; font-size: 27px; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 6px; }
+.doc-page {
+  max-width: 640px; margin: 0 auto;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 56px 60px 64px;
+  box-shadow: 0 0 0 .5px rgba(24, 26, 30, .1), 0 1px 2px rgba(24, 26, 30, .04),
+              0 24px 48px -28px rgba(24, 26, 30, .14);
+}
+/* ── and the same page in a column ─────────────────────
+   56px of margin on each side of a 340px panel is most of the panel.
+   The sheet keeps its shape and gives back the margins, which is what
+   a narrow page does on paper too. */
+@container (max-width: 560px) {
+  .doc-scroll { padding: 16px; }
+  .doc-page { padding: 32px 28px 40px; border-radius: 12px; }
+}
+/* a column, not a page: at this width the margins are the whole of it */
+@container (max-width: 340px) {
+  .doc-page { padding: 18px 14px 22px; border-radius: 10px; }
+}
+.doc-h1 { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 32px; letter-spacing: -0.015em; margin: 0 0 4px; }
 .doc-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-faint); margin: 0 0 26px; }
 .doc-h2 { font-family: var(--serif); font-weight: 400; font-size: 18px; margin: 28px 0 8px; }
 .doc-p { font-size: 14.4px; line-height: 1.72; color: var(--text); margin: 0 0 14px; }
@@ -735,7 +763,10 @@
 
 /* every kind opens into the same shell: its body, and comments beside it */
 /* every kind opens into the same shell */
-.artifact-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.artifact-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0;
+  /* so the page inside can answer the width of the panel rather than the
+     width of the window */
+  container-type: inline-size; }
 .artifact-shell > :first-child { min-width: 0; }
 
 .menu-item .brand-ic { width: 16px; height: 16px; flex: none; }
@@ -1602,7 +1633,9 @@
    expecting: the deletion stays legible rather than vanishing, so
    you can see what was given up. */
 .doc-p del, .doc-ul del {
-  color: var(--danger); text-decoration: line-through;
+  /* a deletion is not a danger, and the red that warns about losing
+     data is the wrong red for words somebody agreed to give up */
+  color: var(--del); text-decoration: line-through;
   text-decoration-thickness: 1px; opacity: .85;
 }
 /* two hands in one document. Theirs is the default pair above;
@@ -1621,13 +1654,94 @@
 }
 .doc-p ins.ours, .doc-ul ins.ours {
   color: var(--accent); font-weight: 500;
-  background: rgba(14, 91, 69, .10);
-  box-shadow: inset 0 -1px 0 rgba(14, 91, 69, .5);
+  background: color-mix(in srgb, var(--ins) 11%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ins) 50%, transparent);
 }
 .doc-p ins, .doc-ul ins {
-  color: var(--accent); text-decoration: none;
-  background: rgba(14, 91, 69, .07); border-radius: 3px;
-  padding: 0 1px; box-shadow: inset 0 -1px 0 rgba(14, 91, 69, .35);
+  /* theirs: the muted ink. Ours keeps the accent below, so two hands
+     in one document are still two hands. */
+  color: var(--ins); text-decoration: none;
+  background: color-mix(in srgb, var(--ins) 8%, transparent); border-radius: 3px;
+  padding: 0 1px; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ins) 35%, transparent);
+}
+
+/* ── provenance, rendered into the document ────────────────
+   A rule under the value, drawn as an inset shadow rather than an
+   underline: it sits tight under the line of type, does not break for
+   descenders, and does not read as a hyperlink or a spelling error.
+   Each ink is translucent, so on a page that is mostly filled fields
+   the marks sit under the words instead of competing with them —
+   blue read out of their document, grey our own standard, amber a
+   field nobody has answered. */
+span.fl-f {
+  background: none; color: inherit;
+  padding: 0 2px; margin: 0 -1px; border-radius: 4px;
+  text-decoration: none;
+  transition: background .25s var(--e-out);
+}
+span.fl-f.fv-sheet { box-shadow: inset 0 -1.5px 0 rgba(74, 111, 168, .45); }
+span.fl-f.fv-ours { box-shadow: inset 0 -1.5px 0 #CFCEC9; }
+span.fl-f.fv-you { box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--ins) 45%, transparent); }
+/* a gap is the one that should stop a page, so it is the one that
+   takes the ink as well as the rule */
+span.fl-f.fv-gap { color: #9A6A1F; box-shadow: inset 0 -1.5px 0 rgba(201, 151, 63, .6); }
+/* pointed at from the panel, or pointed at with the mouse */
+span.fl-f:hover, span.fl-f.hl { background: #EEF2F8; }
+
+/* ── the field pane, beside the draft ───────────────────
+   280px on the left, white against the page's grey, so the document
+   keeps the width it had and the claims sit outside it. A row is a
+   label, the value as something you type, and the source — which
+   shows only while the row has the focus, because twenty source lines
+   at once is a second document nobody asked for. */
+.artifact-shell > .doc-fl {
+  display: flex; min-height: 0; overflow: hidden;
+  container-type: inline-size;
+}
+.doc-fl > .doc-scroll { flex: 1; min-width: 0; }
+.fl-fl {
+  flex: none; width: 280px; display: flex; flex-direction: column;
+  overflow-y: auto; scrollbar-width: thin;
+  padding: 18px 12px; background: var(--surface);
+  border-right: .5px solid var(--line);
+}
+.ff-gh {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px; margin: 0 0 6px;
+  font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-soft);
+}
+.ff-gn { letter-spacing: 0; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.ff-it {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 10px; margin: 0 0 2px; border-radius: 10px;
+}
+.ff-it:hover { background: #F7F7F6; }
+.ff-it:focus-within {
+  background: var(--surface);
+  box-shadow: 0 0 0 .5px #D6D5D1, 0 2px 6px -3px rgba(20, 22, 26, .12);
+}
+.ff-l { font-size: 12px; line-height: 17px; color: var(--text-soft); cursor: text; }
+.ff-v {
+  width: 100%; box-sizing: border-box; border: 0; outline: 0; resize: none;
+  /* one line, before anything has measured it */
+  min-height: 20px;
+  overflow: hidden; background: none; padding: 0;
+  font: 13.5px/20px var(--font); color: var(--text);
+}
+.ff-v::placeholder { color: #B9B8B4; }
+.ff-s { font-size: 11.5px; line-height: 16px; color: var(--text-faint); }
+.ff-it:not(:focus-within) .ff-s { display: none; }
+
+/* ── and only where the document still has a page to be ───────
+   The artifact opens in a panel beside the conversation, which can be
+   dragged down to a column. 280px of fields out of 320px of panel
+   leaves the agreement one letter wide, so under 640px the pane steps
+   out and the document has the whole of it — the provenance is still
+   on every value's own rule, and in the Filled list in the chat.
+   Widen the panel, or expand it, and the pane comes back. */
+@container (max-width: 639px) {
+  .doc-fl .fl-fl { display: none; }
 }
 
 /* ── the clause mapping, as a surface ────────────────────────────
@@ -2010,139 +2124,96 @@
    pill greys and strikes through — the row stays, because what you
    turned down is part of the answer.
 ------------------------------------------------------------------ */
-.rd-mapq .mq-list {
-  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 12px;
-}
+/* ── the mapping card, after the artifact ──────────────────
+   No box around the list: the rows sit on the card, 38px each, with a
+   16px checkbox, the value in the middle and the field it fills as a
+   quiet button on the right. An unticked row greys its value rather
+   than striking it — what you turned down is still part of the answer,
+   and does not need shouting about. */
+.rd-mapq .mq-list { padding: 0 2px 6px; }
 .mq-row {
-  display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center;
-  padding: 10px 14px; border-top: 1px solid var(--line-soft); min-height: 46px;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 12px; align-items: center;
+  min-height: 38px; padding: 0 6px 0 12px; border-radius: 8px;
 }
-.mq-row:first-child { border-top: 0; }
-.mq-head { color: var(--text-faint); font-size: 13px; }
-.mq-head .mq-rung { background: none; padding: 0; color: var(--text-faint); font-size: 13px; }
-.mq-doc { min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.mq-row:hover { background: #F6F6F5; }
+/* the row should not light up when the thing being pointed at is the
+   picker inside it */
+.mq-row:has(.mq-pick:hover) { background: none; }
+.mq-head {
+  padding: 4px 14px 6px 12px; min-height: 0;
+  font-size: 12px; color: var(--text-soft);
+}
+.mq-head:hover { background: none; }
+.mq-head .mq-rung { background: none; padding: 0; font-size: 12px; color: var(--text-soft); }
+.mq-box { display: grid; place-items: center; }
+.mq-doc {
+  min-width: 0; display: flex; align-items: center; gap: 6px;
+  font-size: 13.5px; color: var(--text-soft);
+}
+.mq-row.is-on .mq-doc, .mq-head .mq-doc { color: var(--text); }
 .mq-why { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
-/* the clause, as something you can change */
-.mq-pick {
-  display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%;
-  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
-  font-size: 14px; color: var(--text); padding: 3px 6px; margin-left: -6px; border-radius: 7px;
-  text-align: left;
-}
-.mq-pick:hover { background: var(--hover); }
-.mq-pick-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mq-pick .caret { opacity: .45; }
-.mq-pick:hover .caret { opacity: .8; }
-.mq-pick.is-empty .mq-pick-t { color: var(--text-faint); }
-.mq-rung {
-  font-size: 13.5px; color: var(--text-soft); background: var(--bg-sunk);
-  border-radius: 8px; padding: 5px 11px; white-space: nowrap;
-}
-.mq-row.is-off .mq-rung { color: var(--text-faint); text-decoration: line-through; opacity: .75; }
-.mq-row.is-off .mq-pick-t { color: var(--text-faint); }
-/* the tick: a rounded square, filled when it is on */
+
+/* ── the checkbox ───────────────────────────────── */
 .mq-tick {
-  width: 21px; height: 21px; border-radius: 6px; border: 1.5px solid var(--line-strong);
-  background: var(--surface); cursor: pointer; padding: 0; display: block; position: relative;
-  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+  width: 16px; height: 16px; border-radius: 4px; border: 0;
+  box-shadow: inset 0 0 0 1px #C9C8C4;
+  background: var(--surface); cursor: pointer; padding: 0;
+  display: grid; place-items: center; position: relative;
+  transition: background .12s var(--ease), box-shadow .12s var(--ease);
 }
-.mq-tick:disabled { cursor: default; opacity: .5; }
-.mq-tick.is-on, .mq-tick.is-some { background: var(--text); border-color: var(--text); }
+.mq-tick:disabled { cursor: default; }
+.mq-tick.is-on, .mq-tick.is-some { background: #1C1C1B; box-shadow: none; }
 .mq-tick.is-on::after {
-  content: ''; position: absolute; left: 6.5px; top: 2.5px; width: 5px; height: 10px;
-  border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(42deg);
+  content: ''; position: absolute; left: 5.5px; top: 2px; width: 4px; height: 8px;
+  border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(42deg);
 }
 .mq-tick.is-some::after {
-  content: ''; position: absolute; left: 4.5px; top: 8.5px; width: 10px; height: 2px;
-  border-radius: 1px; background: var(--surface);
+  content: ''; position: absolute; left: 3.5px; top: 7.2px; width: 9px; height: 1.6px;
+  border-radius: 1px; background: #fff;
 }
-/* the paper, in a panel rather than on a desk: the margins come in,
-   because 62px of white on a 420px column is most of the column */
-.jv.ad .doc-scroll { padding: 14px; }
-.jv.ad .doc-page { padding: 38px 40px 52px; }
-.ad-detail { padding: 0 14px 12px 40px; }
-.ad-detail .ad-why { margin: 0; font-size: 12.6px; line-height: 1.55; color: var(--text-soft); }
-/* the applied card, at the foot of the reason it gives */
-.ad-detail .jv-scard { margin-top: 10px; }
-.ad-detail .jv-applied.is-off { color: var(--text-faint); }
-.ad-detail .jv-acts2 { display: flex; gap: 4px; }
-.ad-detail .jv-ic-btn { display: inline-flex; align-items: center; gap: 6px; }
-.ad-detail .jv-ic-btn svg { width: 13px; height: 13px; }
-/* the proposal, waiting to be applied again */
-.ad-prop .jv-sg-h { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; }
-.ad-prop .jv-sg-t { font-size: 13px; font-weight: 600; color: var(--text); }
-.ad-prop .jv-rl { margin: 0 12px 10px; }
-/* the card is rounded at 12px and the foot was padded at 5; the
-   button's corner ran into the card's curve and read as clipped */
-.ad-prop .jv-sfoot { justify-content: space-between; padding: 9px 12px 11px; }
-.ad-prop .jv-btn.jv-primary { height: 30px; line-height: 30px; padding: 0 16px; border-radius: 9px; }
-/* the pairing card, in the thread rather than pinned over it */
-.msg-rdcard { justify-content: flex-start; }
-.msg-rdcard .rd-mapq { width: 100%; }
-.rd-mapq.is-done { opacity: .9; }
+
+/* ── which field it fills ─────────────────────────── */
+.mq-rung { font-size: 13.5px; color: var(--text); }
+.mq-rung--pick { display: inline-flex; }
+.mq-pick {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%;
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
+  height: 26px; padding: 0 4px 0 8px; border-radius: 7px;
+  font-size: 13px; color: var(--text); text-align: left;
+  transition: background .12s var(--ease);
+}
+.mq-pick:hover { background: #ECECEA; }
+.mq-pick.is-empty { color: var(--text-soft); }
+.mq-pick-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── the ones waiting on you ─────────────────────────
+   A heading and a count, in the same quiet ink as the column names.
+   It is not a warning: a value nothing asks for is an ordinary thing
+   for a deal sheet to carry. */
+.mq-group {
+  display: flex; align-items: baseline; gap: 6px;
+  margin: 10px 0 4px; padding: 0 12px;
+  border-top: 0; font-size: 12px; color: var(--text-soft);
+}
+.mq-group-d {
+  font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none;
+  color: var(--text-soft);
+}
+.mq-group-n { font-style: normal; color: var(--text-faint); }
+.mq-of { margin-left: auto; font-size: 11px; color: var(--text-faint); }
+.mq-row.is-gap .mq-rung, .mq-row.is-gap .mq-pick-t { color: var(--text-faint); }
+.mq-done { display: block; margin-top: 10px; font-size: 12.5px; color: var(--text-faint); }
 .rd-mapq.is-done .mq-row { cursor: default; }
 .rd-mapq.is-done .mq-row:hover { background: none; }
 .rd-mapq.is-done .mq-tick:disabled { opacity: 1; }
 .rd-mapq.is-done .mq-pick:hover { background: none; }
 .rd-mapq.is-done .mq-pick .caret { display: none; }
-.mq-done { display: block; margin-top: 10px; font-size: 12.5px; color: var(--text-faint); }
-.mq-rung--pick { padding: 0; background: none; }
-.mq-rung--pick .mq-pick { font-size: 13.5px; color: var(--text-soft);
-  background: var(--bg-sunk); border-radius: 8px; padding: 5px 9px 5px 11px; margin: 0; }
-.mq-rung--pick .mq-pick:hover { background: var(--hover); }
-.mq-row.is-off .mq-rung--pick .mq-pick-t { color: var(--text-faint); text-decoration: line-through; }
 
-/* ── two versions: the deviations, as the add-in lays them out ── */
-.vd-in { font-size: 11.5px; color: var(--text-faint); white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
-.vd-dev { padding: 14px 16px 16px; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
-.vd-dev:hover { background: var(--hover); }
-.vd-sec { margin: 0 0 4px; font-size: 11.5px; color: var(--text-faint); }
-.vd-head { margin: 0 0 7px; font-size: 14px; font-weight: 600; line-height: 1.35;
-  color: var(--text); }
-.vd-body2 { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text); }
-.vd-body2 del { color: #C8553D; text-decoration: line-through; }
-.vd-body2 ins { color: #2F7A55; text-decoration: underline; text-decoration-thickness: 1px;
-  text-underline-offset: 3px; }
-.vd-prov { margin: 8px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-faint); }
-.vd-none { padding: 18px 14px; font-size: 13px; color: var(--text-faint); }
-.mq-doc-n { font-size: 11px; color: var(--text-faint); white-space: nowrap; }
-/* a row the reading is not sure about: a question, not a rejection */
-/* the rail says it is a question; a tinted row said it twice and
-   made eight of them look like eight errors */
-.mq-row.is-ask { box-shadow: inset 2px 0 0 #D9A441; }
-.mq-row.is-ask .mq-rung { color: var(--text-soft); text-decoration: none; }
-.mq-row.is-ask .mq-pick-t { color: var(--text); }
-.mq-tick.is-ask { border-color: #D9A441; background: #fff; }
-.mq-left { margin-right: auto; font-size: 12.5px; color: #B07B2B; }
-.rd-card-foot { align-items: center; }
-/* several documents in one card: each is a heading over its rows */
-.mq-group {
-  display: flex; align-items: baseline; gap: 8px; padding: 14px 14px 6px;
-  border-top: 1px solid var(--line-soft);
-}
-.mq-group:first-child { border-top: 0; }
-.mq-group-d { font-size: 11.5px; font-weight: 600; letter-spacing: .03em;
-  text-transform: uppercase; color: var(--text-soft); }
-.mq-group-p { font-size: 11px; color: var(--text-faint); }
-.mq-of { margin-left: auto; font-size: 11px; color: var(--text-faint); }
-.mq-arrow {
-  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
-  font-size: 16px; line-height: 1; color: var(--text-faint); padding: 2px 6px;
-  border-radius: 6px;
-}
-.mq-arrow:hover { background: var(--hover); color: var(--text); }
-.mq-group { align-items: center; }
-/* a position the document does not answer: filed, not struck */
-.mq-group--ask { background: none; }
-.mq-group--ask .mq-group-d { color: #B07B2B; font-weight: 600; }
-.mq-row.is-gap .mq-rung { color: var(--text-faint); text-decoration: none; }
-.mq-row.is-gap .mq-pick-t { color: var(--text-faint); }
-/* the reason behind the row, a mark you can point at */
-.mq-i { display: inline-flex; align-items: center; margin-left: 6px; color: #C9A227;
+/* the reason a row is a question, on the value it is about */
+.mq-i { display: inline-grid; place-items: center; margin-left: 0; color: #B08A4E;
   cursor: help; }
-.mq-i svg { display: block; }
-.mq-row.is-off .mq-i { color: var(--text-faint); }
+.mq-i svg { display: block; width: 13px; height: 13px; }
 
 /* the panel's section headings: Added, Reworded, Untouched, Missing.
    They carry the structure of the whole list, and at 12px in the
@@ -2320,8 +2391,8 @@
   color: var(--text-faint); }
 .ad-tl-t { margin: 3px 0 0; font-size: 12.4px; line-height: 1.5; color: var(--text); }
 .ad-tl-t.is-quiet { color: var(--text-faint); font-style: italic; }
-.ad-tl-t del { color: #C8553D; text-decoration: line-through; }
-.ad-tl-t ins { color: #2F7A55; text-decoration: underline;
+.ad-tl-t del { color: var(--del); text-decoration: line-through; }
+.ad-tl-t ins { color: var(--ins); text-decoration: underline;
   text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .ad-tl-m { margin: 8px 0 8px 4px; padding: 0 0 8px 15px; font-size: 11.5px;
   color: var(--text-soft); border-left: 1px solid var(--line); }

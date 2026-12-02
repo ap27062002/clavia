@@ -17,8 +17,12 @@ const ST_NAV = [
   { group: 'Workspace', items: [['general', 'General'], ['members', 'Members']] },
   { group: 'Intake', items: [['channels', 'Channels'], ['details', 'Request details'], ['rules', 'Routing rules']] },
   { group: 'Horizon', items: [['profile', 'Company profile'], ['delivery', 'Delivery']] },
-  { group: 'Connections', items: [['connectors', 'Connectors']] },
+  { group: 'Connections', items: [['connectors', 'Connectors'], ['plugins', 'Plugins']] },
 ];
+
+/* where Clavia answers outside the app: one page per channel (deployments.js,
+   which loads after this file, so the group is built when the page is drawn) */
+const stNav = () => ST_NAV.concat([{ group: 'Apps', items: [['apps', 'Get App & Extension']] }]);
 
 function stConns() {
   const d = mxData();
@@ -30,7 +34,12 @@ const stConn = (id) => { const all = stConns(); return all[id] ||= { st: 'off', 
 const stOf = (id) => ST_CONNECTORS.find(c => c.id === id);
 const stLink = (sec) => location.origin + location.pathname + '#settings/' + sec;
 const stDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
-const stGo = (sec) => { MX.settings.open = sec; go('settings'); };
+const stGo = (sec) => {
+  /* arriving at a page is a clean slate: Reconnect only after an edit here */
+  if (typeof DP === 'object') for (const k of Object.keys(DP)) if (DP[k] && typeof DP[k] === 'object') DP[k].dirty = false;
+  MX.settings.open = sec;
+  go('settings');
+};
 
 /* the vendor's own mark from the brand folder; where we don't have it yet, a quiet tile with the kind of thing it is */
 function stMark(c, cls = '') {
@@ -55,12 +64,17 @@ function settingsView() {
   const [top, sub] = sec.split('/');
   const side = h('aside', { class: 'sx-side' },
     h('h1', { class: 'sx-side-t' }, 'Settings'),
-    ...ST_NAV.map(g => h('nav', { class: 'sx-side-g', 'aria-label': g.group },
+    ...stNav().map(g => h('nav', { class: 'sx-side-g', 'aria-label': g.group },
       h('div', { class: 'sx-side-l' }, g.group),
-      ...g.items.map(([k, label]) => h('button', { class: 'sx-side-i' + (top === k ? ' is-on' : ''), type: 'button', 'aria-current': top === k ? 'page' : null,
+      ...g.items.map(([k, label]) => { const on = k.includes('/') ? sec === k : top === k;
+        return h('button', { class: 'sx-side-i' + (on ? ' is-on' : ''), type: 'button', 'aria-current': on ? 'page' : null,
         onclick: () => stGo(k) }, label,
-        k === 'connectors' ? h('span', { class: 'sx-side-n' }, String(ST_CONNECTORS.filter(c => stConn(c.id).st === 'on').length)) : null)))));
-  const body = top === 'connectors' && sub ? stConnectorPage(stOf(sub)) || stConnectorsPage()
+        k === 'connectors' ? h('span', { class: 'sx-side-n' }, String(ST_CONNECTORS.filter(c => stConn(c.id).st === 'on').length)) : null,
+        k === 'plugins' ? h('span', { class: 'sx-side-n' }, String(DP_CHANNELS.filter(c => dpCoarse(c.id) === 'live').length)) : null); }))));
+  DP.page = top === 'plugins';
+  const body = top === 'apps' ? stAppsPage()
+    : top === 'plugins' ? stDeployPage(sub)
+    : top === 'connectors' && sub ? stConnectorPage(stOf(sub)) || stConnectorsPage()
     : top === 'connectors' ? stConnectorsPage()
     : top === 'channels' ? stChannelsPage()
     : top === 'details' ? stDetailsPage()
@@ -81,12 +95,12 @@ function stConnectorsPage() {
   const on = ST_CONNECTORS.filter(c => stConn(c.id).st === 'on').length;
   const attention = ST_CONNECTORS.filter(c => ['fix', 'wait'].includes(stConn(c.id).st));
   return h('div', { class: 'sx-page' },
-    stHead('Connectors', `${on} of ${ST_CONNECTORS.length} connected. Each one says what it’s for, where it shows up, and what it can see before you connect it.`),
+    stHead('Connectors', `${on} of ${ST_CONNECTORS.length} connected.`),
     attention.length ? h('div', { class: 'sx-notice' }, ...attention.map(c => h('button', { class: 'sx-notice-r', type: 'button', onclick: () => stGo('connectors/' + c.id) },
       stMark(c, 'is-xs'), h('span', {}, h('b', {}, c.name), ' ', stConn(c.id).st === 'fix' ? 'needs reconnecting. Requests from it aren’t coming in.' : 'is waiting on IT.'),
       h('span', { class: 'sx-notice-go' }, stConn(c.id).st === 'fix' ? 'Reconnect' : 'See what’s left')))) : null,
     ...ST_GROUPS.map(g => h('section', { class: 'sx-group' },
-      h('div', { class: 'sx-group-h' }, h('h3', { class: 'sx-group-t' }, g.label), h('p', { class: 'sx-group-s' }, g.say)),
+      h('div', { class: 'sx-group-h' }, h('h3', { class: 'sx-group-t' }, g.label)),
       h('div', { class: 'sx-list' }, ...ST_CONNECTORS.filter(c => c.group === g.k).map(c => {
         const x = stConn(c.id);
         return h('button', { class: 'sx-row', type: 'button', onclick: () => stGo('connectors/' + c.id) },
@@ -95,6 +109,137 @@ function stConnectorsPage() {
           h('span', { class: 'sx-row-u' }, c.uses.map(u => ST_USES[u]).join(' · ')),
           h('span', { class: 'sx-row-r' }, stState(c) || h('span', { class: 'sx-row-go' }, x.st === 'off' ? 'Set up' : '')));
       })))));
+}
+
+/* ── Get App & Extension: the pieces of Clavia that live outside this tab ── */
+const ST_APPS = [
+  { id: 'slack', name: 'Slack app', mark: 'slack', tone: 'plum',
+    say: 'Put Clavia in your workspace, so the business can ask legal in a channel or a direct message and get the answer in the same thread.',
+    pv: 'slack' },
+  { id: 'word', name: 'Word add-in', mark: 'word', tone: 'blue',
+    say: 'Review and redline in Word itself — every change, what it is against and why, beside the document you are already in.',
+    pv: 'word' },
+  { id: 'teams', name: 'Teams app', mark: 'teams', tone: 'violet', soon: true,
+    say: 'The same as the Slack app, in a Teams channel or a chat with Clavia.',
+    pv: 'teams' },
+];
+
+const stApps = () => (mxData().apps ||= {});
+
+function stAppsPage() {
+  const got = stApps();
+  return h('div', { class: 'sx-page sx-apps' },
+    stHead('Get App & Extension'),
+    h('div', { class: 'ap-grid' }, ...ST_APPS.map(a => {
+      const on = !!got[a.id];
+      return h('section', { class: 'ap-card is-' + a.tone },
+        h('div', { class: 'ap-m' },
+          h('div', { class: 'ap-t' }, h('img', { class: 'ap-logo', src: brandSrc(a.mark), alt: '' }), a.name),
+          h('p', { class: 'ap-s' }, a.say),
+          a.soon ? h('span', { class: 'dp-soon' }, 'Coming soon')
+            : on ? h('div', { class: 'ap-done' },
+                h('span', { class: 'ap-on' }, h('span', { 'aria-hidden': 'true', html: DP_SVG.check }), 'Installed'),
+                h('button', { class: 'sx-link', type: 'button', onclick: () => { delete got[a.id]; save(); go('settings'); pbToast(`${a.name} removed`); } }, 'Remove'))
+            : h('button', { class: 'ap-btn', type: 'button',
+                onclick: () => { got[a.id] = true; save(); go('settings'); pbToast(`${a.name} installed`); } }, 'Install')),
+        h('div', { class: 'ap-pv' }, stAppPreview(a.pv)));
+    })));
+}
+
+/* a small, flat picture of the thing, bleeding off the foot of the card */
+function stAppPreview(kind) {
+  const bar = (w) => h('span', { class: 'ap-bar', style: `width:${w}%` });
+  if (kind === 'word') {
+    return h('div', { class: 'ap-win is-word' },
+      h('div', { class: 'ap-win-bar' }, h('i'), h('i'), h('i')),
+      h('div', { class: 'ap-win-b' },
+        h('div', { class: 'ap-doc' }, bar(92), bar(78), bar(85), bar(60), bar(88), bar(70)),
+        h('div', { class: 'ap-side' },
+          h('div', { class: 'ap-side-h' }, h('img', { src: brandSrc('word'), alt: '' }), 'Clavia'),
+          h('div', { class: 'ap-pill' }, 'Liability cap'),
+          h('div', { class: 'ap-pill' }, 'Payment terms'),
+          h('div', { class: 'ap-pill' }, 'Governing law'))));
+  }
+  const who = kind === 'teams' ? 'Legal › Ask Legal' : '#ask-legal';
+  return h('div', { class: 'ap-win' },
+    h('div', { class: 'ap-win-bar' }, h('i'), h('i'), h('i'), h('span', { class: 'ap-chan' }, who)),
+    h('div', { class: 'ap-chat' },
+      h('div', { class: 'ap-msg' }, h('span', { class: 'ap-av' }, 'PS'),
+        h('div', {}, h('b', {}, 'Priya Shah'), h('p', {}, 'Birch Labs sent their NDA for the pilot. Can legal take a look?'))),
+      h('div', { class: 'ap-msg is-bot' }, h('span', { class: 'ap-av is-bot' }, h('img', { src: brandSrc(kind), alt: '' })),
+        h('div', {}, h('b', {}, 'Clavia'), h('p', {}, 'Thanks Priya. This is RQ-1039, with legal now. I’ll post here when someone picks it up.')))));
+}
+
+/* the channel's state as a dot in the sidebar */
+function stDeployDot(id) {
+  const st = dpCoarse(id);
+  return st === 'off' ? null : h('span', { class: 'sx-side-dot dp-dot is-' + st, role: 'img',
+    'aria-label': DP_STATES.find(s => s[0] === st)[1] });
+}
+
+/* ── one deployment channel, as a page of its own ── */
+/* a plugin has a page of its own; its setup is a window over it */
+function stDeployPage(sub) {
+  const c = sub && dpChan(sub);
+  /* nothing to show about a plugin that is not working yet: its setup opens instead */
+  if (c && !dpLive(c.id)) { setTimeout(() => dpShow(c.id), 0); return stDeployListPage(); }
+  if (!c) return stDeployListPage();
+  const page = h('div', { class: 'sx-page sx-dpl sx-dpd' },
+    h('button', { class: 'mx-back', type: 'button', onclick: () => stGo('plugins') },
+      h('span', { class: 'mx-back-ar', html: PB_SVG.chev }), 'Plugins'),
+    ...dpDetail(c));
+  /* the hairline under the sticky header only once something is behind it */
+  setTimeout(() => {
+    const main = page.closest('.sx-main'), bar = page.querySelector('.dpl-bar');
+    if (!main || !bar) return;
+    const stick = () => bar.classList.toggle('is-stuck', main.scrollTop > 40);
+    main.addEventListener('scroll', stick); stick();
+  }, 0);
+  return page;
+}
+
+/* where Clavia answers outside this tab, as the same table as Templates */
+MX.deploy = MX.deploy || { list: { tab: 'all', find: '', sort: { key: 'name', dir: 1 } } };
+
+const DP_KIND = { slack: 'Chat', teams: 'Chat', word: 'Document', gmail: 'Email', outlook: 'Email' };
+const DP_ST = {
+  live:      ['live', 'Live', MX_DONE],
+  deploying: ['draft', 'Deploying', MX_HALF],
+  paused:    ['archived', 'Paused', MX_PAUSE],
+  failed:    ['failed', 'Failed', MX_CANCEL],
+  off:       ['archived', 'Not connected', MX_RING],
+};
+const dpStatusCell = (c) => {
+  const [k, label, svg] = c.soon ? ['archived', 'Coming soon', MX_RING] : DP_ST[dpCoarse(c.id)];
+  return h('span', { class: 'pb-st', 'data-st': k }, h('span', { class: 'pb-st-ic', html: svg }), label);
+};
+function stDeployListPage() {
+  const t = mxTable({
+    label: 'Plugins', st: MX.deploy.list, empty: 'No plugins yet.',
+    grid: 'minmax(190px, 2.4fr) minmax(90px, 1fr) minmax(124px, 1fr) minmax(150px, 1.4fr) 32px',
+    cols: [{ key: 'name', label: 'Name' }, { key: 'kind', label: 'Kind' },
+      { key: 'status', label: 'Status' }, { key: 'by', label: 'Created by' }],
+    tabs: () => [...new Set(DP_CHANNELS.map(c => DP_KIND[c.base || c.id]))].filter(Boolean).map(k => ({ k, label: k })),
+    tabOf: (c) => DP_KIND[c.base || c.id],
+    items: () => DP_CHANNELS,
+    text: (c) => [c.name, c.blurb, DP_KIND[c.base || c.id]].join(' '),
+    val: (c, k) => k === 'status' ? (c.soon ? 9 : ['live', 'deploying', 'paused', 'failed', 'off'].indexOf(dpCoarse(c.id)))
+      : k === 'by' ? (c.by || '').toLowerCase() : (k === 'kind' ? (DP_KIND[c.base || c.id] || '') : c.name).toLowerCase(),
+    cells: (c) => [[h('span', { class: 'sx-mk is-xs' }, h('img', { src: brandSrc(c.logo), alt: '' })),
+        h('span', { class: 'pb-row-name' }, c.name)],
+      DP_KIND[c.base || c.id] || 'Plugin', dpStatusCell(c), c.by ? mxPerson(c.by) : h('span', { class: 'sx-dpl-w' }, '—')],
+    open: (c) => dpShow(c.id),
+    menu: (c) => [
+      { label: 'Open', icon: 'files', run: () => dpShow(c.id) },
+      c.soon || dpCoarse(c.id) === 'off' ? null
+        : { label: 'Set up', icon: 'files', run: () => dpShow(c.id) },
+    ],
+  });
+  return h('div', { class: 'sx-page sx-dpl' },
+    h('header', { class: 'lib-head pb-head' },
+      h('h1', { class: 'view-title' }, 'Plugins'),
+      mxCta('New Plugin', () => dpDirectory(() => stGo('plugins')))),
+    t.el);
 }
 
 /* ── one connector ── */

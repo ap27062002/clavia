@@ -44,15 +44,13 @@ const AD_INFO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" '
   + 'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
   + '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.4"/></svg>';
 
-function adWhyMark(reason, title) {
+function adWhyMark(reason) {
   if (!reason) return null;
-  const b = h('span', { class: 'mq-i', role: 'img', 'aria-label': reason, html: AD_INFO });
-  if (typeof rdHover === 'function') {
-    rdHover(b, () => h('div', {},
-      h('p', { class: 'rd-hov-t' }, title || 'Not confident'),
-      h('p', { class: 'rd-hov-x' }, reason)));
-  }
-  return b;
+  /* the artifact's own mark: an amber info glyph on the value, with the
+     reason on the pointer. A hover card was a card too many — the
+     reason is one sentence, and a sentence is what a tooltip is for. */
+  return h('span', { class: 'mq-i', role: 'img', 'aria-label': reason,
+    'data-tip': reason, 'data-tip-wide': '', html: AD_INFO });
 }
 
 function adCard(q) {
@@ -79,12 +77,19 @@ function adCard(q) {
      read as. The paragraph was read once, skipped forever after,
      and pushed the thing being asked about below the fold. */
   el.append(h('div', { class: 'agb-q-top' }, h('b', {}, q.title)));
+  /* ── the one line that says what the list is ──────────────
+     Not the paragraph that explained what a tick does — the count of
+     what was matched and the count of what still needs a field, which
+     is the thing you would want to know before reading twenty rows. */
+  if (q.body) el.append(h('p', { class: 'rd-card-b' }, q.body));
 
   const list = h('div', { class: 'mq-list' });
   const foot = h('button', { class: 'btn btn--primary', type: 'button' }, '');
   const count = () => {
     const k = rows.filter(r => r.on && !r.dead).length;
     foot.textContent = (q.apply || 'Apply') + ' ' + k + ' ' + (k === 1 ? q.one : q.many);
+    /* nothing ticked is nothing to apply */
+    foot.disabled = k === 0;
   };
 
   const side = (r, k) => {
@@ -121,8 +126,11 @@ function adCard(q) {
           type: 'button', 'aria-label': 'All of them',
           onclick: (e) => {
             e.stopPropagation();
+            /* all of them means all the ones that have a field; a value
+               with nowhere to go cannot be used, so selecting
+               everything must not pretend otherwise */
             const to = lit !== live.length;
-            live.forEach(r => { r.on = to; });
+            live.forEach(r => { r.on = to && !r.right?.empty; });
             paint(); count();
           } })),
       h('span', { class: 'mq-doc' }, q.head[0]),
@@ -135,13 +143,29 @@ function adCard(q) {
     for (const r of [...live2.filter(x => !x.need), ...live2.filter(x => x.need)]) {
       if (r.need && !askHead) {
         askHead = true;
+        /* how many are waiting on you, and why they are: an absence is
+           not an error, and the heading should not read like one */
+        const nAsk = live2.filter(x => x.need).length;
         list.append(h('div', { class: 'mq-group mq-group--ask' },
-          h('span', { class: 'mq-group-d' }, 'Mapping required')));
+          h('span', { class: 'mq-group-d' }, 'Mapping required'),
+          h('em', { class: 'mq-group-n' }, String(nAsk))));
       }
       const tick = h('button', { class: 'mq-tick' + (r.on ? ' is-on' : '')
           + (r.need ? ' is-ask' : ''), type: 'button', 'aria-pressed': String(r.on),
-        onclick: (e) => { e.stopPropagation(); r.on = !r.on; r.need = false;
-          paint(); count(); } });
+        onclick: (e) => {
+          e.stopPropagation();
+          /* ── where it goes, before whether to use it ──────────
+             Ticking a value the reading could not place would put
+             it in the document with no field to land in. So the
+             tick opens the field menu instead, and the value is
+             taken only once it has somewhere to go. */
+          if (!r.on && r.right?.empty) {
+            const pick = row.querySelector('.mq-rung--pick .mq-pick');
+            if (pick) return pick.click();
+          }
+          r.on = !r.on; r.need = false;
+          paint(); count();
+        } });
       const row = h('div', { class: 'mq-row'
           + (r.need ? ' is-ask' : r.on ? '' : ' is-off') },
         h('span', { class: 'mq-box' }, tick),
@@ -166,19 +190,46 @@ function adCard(q) {
   count();
   el.append(list);
   el.append(h('div', { class: 'agb-q-foot rd-card-foot' }, foot));
+
+  /* ── docked above the box, like a question ────────────────
+     This is a question — twenty of them — and a question belongs
+     where the answer gets typed. Left in the thread it scrolls away
+     behind the reading that produced it, and a card you have
+     scrolled past is a card nobody answers. So it sits in the tray
+     with the list scrolling inside it and the count always in view,
+     and answered it leaves one line behind, the same shape an
+     answered question leaves. */
+  const dock = (typeof RD_TRAY !== 'undefined' && RD_TRAY) || null;
+
   foot.addEventListener('click', (e) => {
     e.stopPropagation();
     const k = rows.filter(r => r.on && !r.dead).length;
-    el.classList.add('is-done');
-    for (const b of el.querySelectorAll('button')) b.disabled = true;
-    foot.replaceWith(h('span', { class: 'mq-done' },
-      k + ' ' + (k === 1 ? q.one : q.many) + ' ' + (q.done || 'applied') + '.'));
+    const ans = k + ' ' + (k === 1 ? q.one : q.many) + ' ' + (q.done || 'applied');
+    if (dock) {
+      dock.replaceChildren(h('div', { class: 'rd-ans' },
+        h('span', { class: 'rd-ans-t', 'aria-hidden': 'true' }, '\u2713'),
+        h('span', { class: 'rd-ans-q' }, q.title),
+        h('span', { class: 'rd-ans-a' }, ans)));
+    } else {
+      el.classList.add('is-done');
+      for (const b of el.querySelectorAll('button')) b.disabled = true;
+      foot.replaceWith(h('span', { class: 'mq-done' }, ans + '.'));
+    }
     paintThread();
     q.onApply(rows);
   });
-  const m = say('rdcard', '');
-  m.node = el;
-  paintThread();
+
+  if (dock) {
+    el.classList.add('rd-mapq--dock');
+    dock.replaceChildren(el);
+    if (typeof threadScroll !== 'undefined' && threadScroll) {
+      threadScroll.scrollTo({ top: threadScroll.scrollHeight, behavior: 'smooth' });
+    }
+  } else {
+    const m = say('rdcard', '');
+    m.node = el;
+    paintThread();
+  }
 }
 
 /* ── the pairing, asked ──────────────────────────────────────────
@@ -263,6 +314,7 @@ function rdMapAskMany(groups, then, opts) {
        lawyer knows and the reading cannot */
     if (mine.length > 1) {
       return rdPick({
+        step: n + 1, of: queue.length,
         title: `${where}Which clause answers ${q.topic.toLowerCase()}?`,
         body: `Two answer it: ${mine.map(r => r.head).join(' and ')}. They may not say the `
           + 'same thing, and which governs decides what gets marked up.',
@@ -282,6 +334,7 @@ function rdMapAskMany(groups, then, opts) {
     const r = mine[0];
     const others = (g.all || []).filter(c => c.n !== r.n).slice(0, 3);
     rdPick({
+        step: n + 1, of: queue.length,
       title: `${where}Is ${r.head} the clause that answers ${q.topic.toLowerCase()}?`,
       body: 'The playbook\u2019s words and the agreement\u2019s words do not match here, so I '
         + 'paired it on what the clause does rather than on what it is called.',

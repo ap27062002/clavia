@@ -173,6 +173,29 @@ const mxPerson = (name) => [faceEl(name, 'pb-av'), h('span', { class: 'pb-owner-
    The Playbooks table, for anything: words along the top edge to
    filter, a glass to search, column names you can sort by, and rows.
    A tab can bring a body of its own in place of the rows. */
+/* ── a document as a cover ────────────────────────────────────────
+   The same sheet the playbooks shelf uses: the thing's own title and
+   the first few lines of what is in it, set small, over a backing
+   page. Given what to read off the item, any list can draw one. */
+function mxDocCard({ name, desc, lines, meta, open, menu }) {
+  const more = menu ? h('button', { class: 'pb-card-more', type: 'button',
+    'aria-label': `Actions for ${name}`, 'data-tip': 'More Actions', html: PB_SVG.dots,
+    onclick: (e) => { e.stopPropagation(); mxGlyphs(); menu(more, card); } }) : null;
+  const card = h('button', { class: 'pb-card-it', type: 'button', onclick: open },
+    h('span', { class: 'pb-cover', 'aria-hidden': 'true' },
+      h('span', { class: 'pb-cover-back' }),
+      h('span', { class: 'pb-sheet' },
+        h('span', { class: 'pb-sheet-t' }, name),
+        desc ? h('span', { class: 'pb-sheet-d' }, desc) : null,
+        ...(lines || []).slice(0, 7).map(l => h('span', { class: 'pb-sheet-cl' },
+          h('i', {}, l), h('u', {}), h('u', { class: 'is-short' }))))),
+    h('span', { class: 'pb-card-m' },
+      h('span', { class: 'pb-card-n' }, name),
+      h('span', { class: 'pb-card-s' }, ...meta)),
+    more);
+  return card;
+}
+
 function mxTable(cfg) {
   const st = cfg.st;
   const rows = h('div', { class: 'pb-tbody', role: 'rowgroup' });
@@ -227,12 +250,32 @@ function mxTable(cfg) {
     return row;
   };
 
+  /* ── rows or covers ───────────────────────────────────────────
+     The same list read two ways. Only tables that can draw a cover
+     get the switch; the rest are rows, as they were. */
+  if (cfg.cards) st.view = st.view || 'list';
+  const cards = cfg.cards ? h('div', { class: 'pb-cards', hidden: st.view !== 'grid' }) : null;
+  const glide = h('span', { class: 'pb-seg-glide', 'aria-hidden': 'true' });
+  const segBtns = !cfg.cards ? [] : [['grid', 'Grid view', PB_SVG.grid], ['list', 'List view', PB_SVG.list]]
+    .map(([k, label, svg]) => h('button', { class: 'pb-seg-b', type: 'button', role: 'radio', 'data-k': k,
+      'aria-label': label, 'data-tip': label, html: svg,
+      onclick: () => { st.view = k; paint(); } }));
+  const seg = cfg.cards ? h('div', { class: 'pb-seg', role: 'radiogroup', 'aria-label': 'View' }, ...segBtns, glide) : null;
+  const placeGlide = () => {
+    const on = segBtns.find(b => b.dataset.k === st.view);
+    if (!on?.offsetWidth) return;
+    glide.style.width = on.offsetWidth + 'px';
+    glide.style.transform = `translateX(${on.offsetLeft}px)`;
+    glide.classList.add('is-placed');
+  };
+
   /* filters: any number of values per field; a row stays if it has one of them */
   const fval = (f, x) => f.of(x) ?? '';
   const passes = (x) => (cfg.filters || []).every(f => !(st.filters?.[f.key]?.length) || (f.test ? st.filters[f.key].some(v => f.test(v, x)) : st.filters[f.key].includes(fval(f, x))));
   function paint() {
     const q = st.find.trim().toLowerCase();
     const all = cfg.items().filter(passes);
+    const grid = !!cfg.cards && st.view === 'grid';
     paintTabs(all);
     paintChips?.();
     paintDrops?.();
@@ -248,7 +291,15 @@ function mxTable(cfg) {
       const list = all.filter(x => st.tab === 'all' || (tabDef?.in ? tabDef.in(x) : cfg.tabOf(x) === st.tab))
         .filter(x => !q || cfg.text(x).toLowerCase().includes(q))
         .sort((a, b) => { const x = cfg.val(a, key), y = cfg.val(b, key); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
-      rows.replaceChildren(...list.map(rowEl));
+      rows.replaceChildren(...(grid ? [] : list.map(rowEl)));
+      if (cards) {
+        cards.replaceChildren(...(grid ? list.map(cfg.cards) : []));
+        cards.hidden = !grid;
+        table.hidden = grid;
+        for (const b of segBtns) b.setAttribute('aria-checked', String(b.dataset.k === st.view));
+        placeGlide();
+        if (!glide.classList.contains('is-placed')) requestAnimationFrame(placeGlide);
+      }
       empty.replaceChildren(q ? `Nothing matches “${st.find.trim()}”.`
         : st.tab === 'all' ? (cfg.empty || 'Nothing here yet.') : `Nothing under ${tab.label}.`);
       empty.hidden = list.length > 0;
@@ -314,7 +365,7 @@ function mxTable(cfg) {
 
   paint();
   return { el: h('div', { class: 'pb-card' + (cfg.filters ? ' has-filters' : '') },
-    h('div', { class: 'pb-bar-list' + (dropsEl ? ' has-drops' : '') }, dropsEl || tabs, fbtn ? h('span', { class: 'mx-fwrap' }, fbtn) : null, search), table, alt), paint };
+    h('div', { class: 'pb-bar-list' + (dropsEl ? ' has-drops' : '') }, dropsEl || tabs, fbtn ? h('span', { class: 'mx-fwrap' }, fbtn) : null, search, seg), table, cards, alt), paint };
 }
 
 /* the view picker, drawn exactly like a field dropdown: a box, the name, its count; one view at a time */
@@ -599,6 +650,9 @@ function vaultList() {
     cells: (v) => [[mxTile('vault'), h('span', { class: 'pb-row-name' }, v.name || 'Untitled vault')],
       mxSource(v), String(v.files.length), mxPerson(v.owner), pbWhen(v.updated)],
     open: (v) => mxOpen('vault', v.id),
+    /* no covers here: the 'vault' route redirects to the Repository
+       (app.js), so nothing in this function reaches a screen. The
+       Repository has the grid, wired into its own renderer. */
     menu: (v, row) => [
       { label: 'Open', icon: 'files', run: () => mxOpen('vault', v.id) },
       { label: 'Ask Clavia', icon: 'ask', run: () => vaultAsk(v) },
@@ -882,6 +936,16 @@ function templateList() {
     cells: (x) => [[mxTile('tpl'), h('span', { class: 'pb-row-name' }, x.name || 'Untitled template')], x.kind, pbStatus(x.status), 'v' + mxTplVer(x),
       String(x.used), mxPerson(x.owner), pbWhen(x.updated)],
     open: (x) => mxOpen('templates', x.id),
+    /* a template read as its own first page: the name, what it is for,
+       and the blanks it asks for */
+    cards: (x) => mxDocCard({
+      name: x.name || 'Untitled template',
+      desc: x.description || '',
+      lines: (x.fields || []).map(f => f.label),
+      meta: [pbStatus(x.status), h('span', { class: 'pb-card-dot' }, '\u00b7'), x.kind,
+        h('span', { class: 'pb-card-dot' }, '\u00b7'), 'v' + mxTplVer(x)],
+      open: () => mxOpen('templates', x.id),
+    }),
     menu: (x, row) => [
       { label: 'Use Template', icon: 'fillin', run: () => mxOpen('templates', x.id + '/use') },
       { label: 'Open', icon: 'files', run: () => mxOpen('templates', x.id) },

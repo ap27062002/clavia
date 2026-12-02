@@ -442,8 +442,19 @@ function tpMakeDoc(ask, tpl, vals) {
       id, kind: 'doc', ext: 'docx',
       name: `${who || 'Draft'} — ${tpl.name}`,
       sub: `From ${tpl.name} v${typeof mxTplVer === 'function' ? mxTplVer(tpl) : 1}`,
+      /* ── the fields, carried onto the document ──────────────
+         Every field of the template, filled or not, with where its
+         value came from. The panel beside the draft reads this: it is
+         the one place that knows a value's provenance after the chat
+         message has scrolled away. */
+      fields: (tpl.fields || []).map(f => ({
+        key: f.key, label: f.label, value: vals[f.key] || '',
+        how: vals[f.key] ? ((ask.prov || {})[f.key]?.how || 'ours') : 'gap',
+        file: (ask.prov || {})[f.key]?.file || null,
+        quote: (ask.prov || {})[f.key]?.quote || null,
+      })),
       versions: [{ name: 'First draft', when: 'Just now', by: 'Clavia',
-        blocks: typeof mxDraftBlocks === 'function' ? mxDraftBlocks(tpl, vals)
+        blocks: typeof mxDraftBlocks === 'function' ? mxDraftBlocks(tpl, vals, ask.prov)
           : [{ t: 'p', v: tpl.name }] }],
     };
     /* what a junior says when they hand it over: not what they did,
@@ -480,9 +491,15 @@ function tpMakeDoc(ask, tpl, vals) {
        same reading tpDraft did, which is cheap and keeps the two
        from ever disagreeing */
     const { why } = tpKnown(tpl, who);
+    /* ── the four things a field can be ───────────────────
+       Read out of somebody's document, our standard on every one of
+       these, said by you, or not filled at all. The document
+       underlines each of them in its own ink and the pill carries the
+       same distinction, so the draft and the list agree without
+       either of them having to explain it. */
     const SRC = {
-      file: (pr) => `from ${pr.file}`,
-      you: () => 'you said so',
+      file: (pr) => `From ${pr.file}`,
+      you: () => 'You said so',
     };
     const filled = (tpl.fields || []).filter(f => vals[f.key]);
     const out = [];
@@ -492,20 +509,44 @@ function tpMakeDoc(ask, tpl, vals) {
       + (blanks.length ? `, ${blanks.length} left open` : '') + '.');
     if (filled.length) {
       out.push('**Filled**');
+      /* ── the source goes on the pointer, not on the line ─────
+         Seven fields each followed by "— from Northwind — deal
+         sheet.xlsx" is the same seven words said seven times, and it
+         pushes the values themselves into the second half of the
+         line. The pill says which kind of reason it is; the pointer
+         says which document, and which sentence in it. */
       out.push(filled.slice(0, 7).map(f => {
         const pr = prov[f.key] || {};
-        const how = (SRC[pr.how] ? SRC[pr.how](pr) : (why[f.key] || 'from the record'));
-        return `- ${f.label}: ${vals[f.key]} \u2014 ${how}`
+        const how = (SRC[pr.how] ? SRC[pr.how](pr) : (why[f.key] || 'Our standard'));
+        /* the pill names the record it came out of, the way the record
+           is named everywhere else — the file by its file name, our
+           own position by what it is. The tip is the sentence: what
+           kind of source that is, and the words it was read from. */
+        /* short enough to sit in a line of prose: a file is known by
+           the thing it is, not by the party and the extension */
+        const short = (n) => String(n || '').split(/\s—\s|\s-\s/).pop()
+          .replace(/\.(xlsx|xls|csv|docx|doc|pdf|txt|md)$/i, '').trim() || 'the file';
+        const label = pr.how === 'file' ? short(pr.file)
+          : pr.how === 'you' ? 'you said so' : 'our standard';
+        const cap = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
+        const tip = pr.how === 'file'
+          ? `Read from ${pr.file}${pr.quote ? ` \u2014 \u201c${pr.quote}\u201d` : ''}`
+          : pr.how === 'you' ? 'You gave this in the chat, so it is not from the record.'
+          : cap(why[f.key] || 'ours, and the same on every one of these') + '.';
+        return `- ${f.label}: ${vals[f.key]}`
           + cite({ kind: 'prov', f, v: vals[f.key], p: pr, why: why[f.key],
-              title: `${f.label} \u00b7 ${how}`,
-              label: pr.how === 'file' ? 'file' : pr.how === 'you' ? 'you' : 'record',
-              source: pr.how === 'file' ? 'outlook' : 'internal' });
+              title: `${f.label} \u00b7 ${how}`, from: tip, label,
+              source: pr.how === 'file' ? 'sheet' : pr.how === 'you' ? 'edit' : 'internal' });
       }).join('\n'));
     }
     if (blanks.length) {
       out.push('**Left open**');
       out.push(blanks.map(b2 => `- ${b2.label} \u2014 nothing in the record answers it, and `
-        + 'a plausible value here is worse than an obvious gap').join('\n'));
+        + 'a plausible value here is worse than an obvious gap'
+        + cite({ kind: 'prov', f: b2, p: {}, label: 'not filled',
+            title: `${b2.label} \u00b7 not filled`,
+            from: 'Left as a marked gap in the draft, so it cannot be signed '
+              + 'past by accident.' })).join('\n'));
     }
     m.cites = cites;
     m.text = out.join('\n\n') + '\n\n'
@@ -1101,10 +1142,21 @@ function tpFromValues(ask, tpl, file) {
       p.hedged = true;
     }
   }
+  /* what it could not place, said once here rather than left to be
+     counted off the card: a reading is not only what it found */
+  const stray = pairs.filter(p => !p.f).map(p => p.label);
   rdSteps([
-    { source: 'internal', query: `Read ${file}`, count: `${rows.length} values` },
+    { source: 'internal', query: `Read ${file}`, count: `${rows.length} values`,
+      ms: 1150 },
     { source: 'think', query: `Matched them to the ${tpl.name} fields`,
-      count: `${pairs.filter(p => p.f).length} of ${rows.length}` },
+      count: `${pairs.filter(p => p.f).length} of ${rows.length}`, ms: 900,
+      sub: stray.length ? {
+        label: `${stray.length} it could not place`,
+        text: `Nothing in ${tpl.name} asks for ${stray.slice(0, -1).join(', ')}`
+          + (stray.length > 1 ? ` or ${stray[stray.length - 1]}` : stray[0])
+          + '. They are on the card with the fields unset, so they can be pointed '
+          + 'at one or left out \u2014 a value nothing asks for is not an error.',
+      } : null },
   ], (m) => {
     m.text = `${file} holds ${rows.length} values. `
       + `${pairs.filter(p => p.f).length} of them answer a field in ${tpl.name}`
@@ -1141,11 +1193,16 @@ function tpFromValues(ask, tpl, file) {
     }));
     adCard({
       title: 'What in the file answers what',
-      body: `${rows.length} values in ${file}, against the ${tpl.name} fields. Their word `
-        + 'for a thing is not always ours, so untick a pairing that is wrong or point the '
-        + 'value at another field. Nothing is drafted until you apply it.',
+      /* the two counts, which is what you want to know before reading
+         twenty rows — not a paragraph explaining what a tick does */
+      body: `${pairs.filter(p => p.f && !p.hedged).length} values in ${file} match a field `
+        + `in ${tpl.name}.`
+        + (pairs.filter(p => !p.f || p.hedged).length
+          ? ` ${pairs.filter(p => !p.f || p.hedged).length} more need a field before they `
+            + 'can be used.' : ''),
       head: ['In the file', 'Fills'],
       one: 'value', many: 'values', apply: 'Use',
+      askTip: `Nothing in ${tpl.name} asks for this. Pick a field to use it.`,
       rows: items,
       quiet: (rs) => `Every value in ${file} answers a field by name \u2014 `
         + `${rs.filter(r => r.on).length} of them, nothing hedged and nothing left over.`,

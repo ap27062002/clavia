@@ -1,0 +1,133 @@
+/* ── The base, after the artifact ─────────────────────────────────
+   The conventions that hold across every screen, so a re-skin does not
+   have to be repeated in twenty stylesheets. Loaded last, and kept to
+   the rules that are the same everywhere: weight, titles, hairlines,
+   the shadow ladder, the easings, how a control answers a press.
+   Anything a single screen needs stays in that screen's own file. */
+
+:root {
+  /* the three easings everything moves on */
+  --e-out: cubic-bezier(.22, 1, .36, 1);
+  --e-io: cubic-bezier(.65, 0, .35, 1);
+  --e-spring: cubic-bezier(.34, 1.36, .64, 1);
+
+  /* the shadow ladder: a hairline ring, then a very soft lift */
+  --ring: 0 0 0 .5px rgba(24, 24, 24, .09);
+  --lift-card: 0 0 0 .5px #E7E7E7, 0 1px 2px rgba(24, 24, 24, .03);
+  --lift-card-hover: 0 0 0 .5px #D7D7D7, 0 18px 36px -22px rgba(24, 24, 24, .28);
+  --lift-menu: 0 0 0 .5px rgba(24, 24, 24, .09), 0 2px 6px -2px rgba(24, 24, 24, .10), 0 16px 36px -12px rgba(24, 24, 24, .22);
+  --lift-modal: 0 24px 60px -20px rgba(20, 22, 26, .35), 0 0 0 .5px rgba(0, 0, 0, .08);
+}
+
+/* ── weight: nothing above 500, anywhere ── */
+h1, h2, h3, h4, h5, h6, b, strong, th { font-weight: 500; }
+[style*="font-weight:600"], [style*="font-weight: 600"],
+[style*="font-weight:700"], [style*="font-weight: 700"] { font-weight: 500 !important; }
+
+/* ── titles: Spectral, and only ever 400 ── */
+.view-title, .sx-title, .pb-title, .mx-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -.015em;
+}
+.view-title { font-size: 28px; line-height: 36px; }
+
+/* ── ink: no pure black, and numbers always line up ── */
+body { color: var(--text); }
+time, .num, [class*="-when"], [class*="-n"], td, th { font-variant-numeric: tabular-nums; }
+
+/* ── the house rule is a hairline ── */
+hr { border: 0; height: .5px; background: var(--line); }
+
+/* ── how a control answers a press ── */
+@media (prefers-reduced-motion: no-preference) {
+  button, .btn, [role="button"], [role="tab"], [role="radio"] {
+    transition: background-color .2s var(--e-out), color .2s var(--e-out),
+      box-shadow .2s var(--e-out), opacity .2s var(--e-out), transform .2s var(--e-out);
+  }
+  button:active, .btn:active, [role="button"]:active { transform: scale(.94); transition-duration: .08s; }
+  .btn--primary:active, .pb-new:active, .send:active { transform: scale(.97); }
+  .sx-row:active, .pb-row:active, .rail button:active { transform: scale(.985); }
+}
+
+/* ── focus, once, for everything ── */
+:focus-visible {
+  outline: 2px solid rgba(24, 24, 24, .30);
+  outline-offset: 1px;
+}
+
+/* ── the caret is the brand's, the only green in a field ── */
+[contenteditable], input, textarea { caret-color: var(--brand-caret); }
+
+/* ── a tooltip waits before it speaks, and leaves at once ── */
+[data-tip]::after { transition-delay: .35s; }
+[data-tip]:not(:hover)::after { transition-delay: 0s; }
+
+/* ── components, at the artifact's values ───────────────────────────
+   Promoted from Settings, where they were proved first. The shared pieces
+   predated the artifact: 1px edges, 34px keys, a primary whose hover went
+   lighter and greener, a warm popover shadow, a serif 22px dialog title and
+   a white footer. They now take the artifact's own numbers (.sh2-*, .acm-*,
+   .dc, .menu, .row): hairlines at 0.5px, 32px keys at 8px, popovers inset
+   5px with 8px rows, one 22px padding in a dialog, a grey footer band.
+
+   Only dialogs whose layout is known are restructured (.mx-rqf-* and
+   .pb-confirm). Any other .pb-dlg keeps its own padding and takes just the
+   radius, the shadow and the title. */
+
+/* buttons */
+.btn, .pb-btn {
+  height: 32px; padding: 0 12px; border: 0; border-radius: 8px; gap: 6px;
+  background: var(--surface); box-shadow: inset 0 0 0 .5px #d4d4d4;
+  font-size: 13px; font-weight: 400; color: var(--text);
+}
+.btn:hover, .pb-btn:hover:not(:disabled) { background: #f3f3f2; border: 0; }
+.btn--ghost { background: transparent; box-shadow: none; }
+.btn--ghost:hover { background: #f3f3f2; }
+/* the one dark key; its hover goes darker in either colourway, never lighter */
+.btn.btn--primary, .pb-btn.pb-btn--primary { background: var(--primary); box-shadow: none; color: #fff; font-weight: 500; }
+.btn.btn--primary:hover, .btn.btn--primary:active, .pb-btn.pb-btn--primary:hover:not(:disabled) {
+  background: var(--primary); filter: brightness(.82); transform: none; }
+.pb-btn.pb-btn--danger { background: var(--danger); box-shadow: none; color: #fff; font-weight: 500; }
+.pb-btn.pb-btn--danger:hover:not(:disabled) { background: var(--danger); filter: brightness(.88); }
+.pb-btn.pb-btn--primary:disabled, .btn.btn--primary[disabled] { background: #f1f1f0; color: #9a9a96; opacity: 1; filter: none; }
+
+/* fields: 36px, 9px, a 0.5px edge that darkens on focus */
+.mx-rqf-in { border-width: .5px; border-color: #d6d5d1; border-radius: 9px; font-size: 13.5px; }
+.mx-rqf-in:focus { border-color: #8f8f8b; box-shadow: none; }
+.mx-rqf-in:not(.mx-rqf-ta):not(.sx-ta) { height: 36px; }
+
+/* popovers: a hairline ring and one soft drop; rows inset 5px at 8px */
+.menu, .mx-fpop {
+  border: 0; border-radius: 12px; background: #fff;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 12px 30px -10px rgba(20, 22, 26, .25);
+}
+.menu { padding: 5px; }
+.menu-item { min-height: 32px; padding: 6px 8px; font-size: 13px; line-height: 18px; border-radius: 8px; }
+.menu-item:hover { background: #f3f3f2; }
+.menu-rule { border-top: .5px solid #ebeae7; margin: 4px 6px; }
+.mx-fpop-opt:hover { background: #f3f3f2; }
+.mx-fpop-sec + .mx-fpop-sec { border-top-width: .5px; }
+
+/* dialogs */
+.pb-dlg { border-radius: 16px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 24px 60px -20px rgba(0, 0, 0, .35); }
+.pb-dlg-t, .pb-confirm .pb-dlg-t, .mx-look-id .pb-dlg-t { font: 500 15px/22px var(--font); letter-spacing: 0; }
+.mx-rqf-head { padding: 20px 22px 0; }
+.mx-rqf-body { padding: 16px 22px 24px; }
+.mx-rqf-foot, .pb-confirm-foot { padding: 12px 22px 16px; border-top: .5px solid var(--line); background: #f8f8f7; }
+.pb-confirm { width: min(420px, calc(100vw - 32px)); padding: 0; overflow: hidden; }
+.pb-confirm .pb-dlg-t { padding: 22px 22px 0; }
+/* the consequence carries meaning, so it is ink, not grey */
+.pb-confirm-lead { margin: 8px 0 0; padding: 0 22px; font-size: 13.5px; line-height: 20px; color: var(--text); }
+.pb-confirm-list { margin: 14px 22px 0; border: 0; box-shadow: inset 0 0 0 .5px var(--line); border-radius: 12px; }
+.pb-confirm-list li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.pb-confirm-foot { margin-top: 22px; }
+
+/* choices (a role, a rule's handling): inset rows on a neutral hover, no
+   box and no divider between them — the ring on the radio says which */
+.mx-rule-how { border: 0; border-radius: 0; gap: 2px; overflow: visible; }
+.mx-rule-opt { margin: 0 -12px; padding: 10px 12px; border-radius: 8px; }
+.mx-rule-opt + .mx-rule-opt { border-top: 0; }
+.mx-rule-opt:hover { background: #f3f3f2; }
+.mx-rule-radio { border-color: #c4c4c4; }
+.mx-rule-opt.is-on .mx-rule-radio { border-color: var(--primary); }

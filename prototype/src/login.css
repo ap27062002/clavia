@@ -65,7 +65,7 @@
 }
 .lg-banner.on { display: flex; }
 .lg-banner.bad { background: rgba(180, 72, 60, .07); color: var(--text); }
-.lg-banner.say { background: #E1EEE8; color: #0E5B45; }
+.lg-banner.say { background: #E1EEE8; color: var(--brand-deep); }
 .lg-banner svg { flex: 0 0 14px; margin-top: 3px; }
 
 .lg-card label { display: block; font-size: 15px; font-weight: 500; margin-bottom: 10px; }

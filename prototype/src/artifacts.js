@@ -466,7 +466,99 @@ function renderDoc(a) {
   };
 
   paint();
-  return { body: scroll, where: () => here };
+
+  /* ── the fields, beside the document ────────────────────
+     A draft made by filling a template is two things at once: a
+     document to read and a set of claims to check. The page is the
+     document; this is the claims, one row per field, with where the
+     value came from under it. It is not a read-out — the value is
+     typed here, the document changes with it, and a field you change
+     stops saying it came from their sheet and starts saying you
+     edited it, because that is what happened.
+
+     Only a draft that carries fields gets it. Every other document
+     opens exactly as it did. */
+  if (!a.fields?.length) return { body: scroll, where: () => here };
+
+  const SRC = (f) => f.how === 'gap' ? 'Not filled'
+    : f.how === 'file' ? `From ${f.file || 'the file'}`
+    : f.how === 'edit' ? 'Edited'
+    : 'Our standard';
+  const CLS = { file: 'fv-sheet', edit: 'fv-you', gap: 'fv-gap' };
+
+  const count = h('span', { class: 'ff-gn' });
+  const recount = () => {
+    count.textContent = `${a.fields.filter(f => f.value).length} of ${a.fields.length}`;
+  };
+  const pane = h('div', { class: 'fl-fl' },
+    h('div', { class: 'ff-gh' }, h('span', {}, 'Fields'), count));
+  recount();
+
+  /* ── measured only while it is on screen ─────────────────
+     The pane steps out of a narrow panel, and a textarea measured while
+     it is display:none reports no height at all — which, written back,
+     is a row with a label and no value under it. So a measurement of
+     zero is thrown away, and every row is measured again when the pane
+     comes back. */
+  const boxes = [];
+  const fit = (t) => {
+    if (!t.isConnected || !t.offsetParent) return;
+    t.style.height = 'auto';
+    if (t.scrollHeight) t.style.height = t.scrollHeight + 'px';
+  };
+  const fitAll = () => boxes.forEach(fit);
+  /* a block is editable, so what is on the page is the truth: after
+     changing a span, the block it sits in is read back the same way a
+     keystroke in the page reads it back */
+  const syncBlock = (el) => {
+    const b = el.closest('.doc-p, .doc-h1, .doc-h2, .doc-quote, .doc-ul');
+    if (!b) return;
+    const i = [...page.children].indexOf(b);
+    if (i >= 0 && blocks[i] && blocks[i].t !== 'ul') blocks[i].v = b.innerHTML;
+  };
+
+  for (const f of a.fields) {
+    /* what it was when the draft was made, so putting a value back the
+       way it was stops calling it an edit */
+    const was = f.value, wasHow = f.how;
+    const say = h('span', { class: 'ff-s' }, SRC(f));
+    const box = h('textarea', { class: 'ff-v', rows: '1', spellcheck: 'false',
+      placeholder: 'Add a value', 'aria-label': f.label }, '');
+    box.value = f.value;
+    const row = h('div', { class: 'ff-it', 'data-k': f.key },
+      h('label', { class: 'ff-l' }, f.label), box, say);
+
+    const spans = () => [...page.querySelectorAll(`.fl-f[data-cl="f${CSS.escape(f.key)}"]`)];
+    box.addEventListener('focus', () => {
+      for (const x of page.querySelectorAll('.fl-f.hl')) x.classList.remove('hl');
+      const [first] = spans();
+      if (!first) return;
+      for (const x of spans()) x.classList.add('hl');
+      first.scrollIntoView({ block: 'center',
+        behavior: matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    box.addEventListener('input', () => {
+      fit(box);
+      const v = box.value.trim();
+      /* a value you typed is yours now, whatever it was before */
+      f.value = v;
+      f.how = !v ? 'gap' : v === was ? wasHow : 'edit';
+      say.textContent = SRC(f);
+      recount();
+      for (const x of spans()) {
+        x.textContent = v || `[${f.label}]`;
+        x.className = 'fl-f ' + (v ? (CLS[f.how] || 'fv-ours') : 'fv-gap') + ' hl';
+        syncBlock(x);
+      }
+    });
+    pane.append(row);
+    boxes.push(box);
+  }
+
+  const wrap = h('div', { class: 'doc-fl' }, pane, scroll);
+  requestAnimationFrame(fitAll);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fitAll).observe(wrap);
+  return { body: wrap, where: () => here };
 }
 
 /* ══════════════════ INTERACTIVE APP ══════════════════

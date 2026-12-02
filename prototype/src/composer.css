@@ -52,12 +52,21 @@
 .send {
   margin-left: auto; appearance: none; border: 0; cursor: pointer;
   width: 32px; height: 32px; border-radius: 9px;
-  background: var(--primary); color: var(--on-primary);
+  background: linear-gradient(180deg, var(--brand-rail-2), var(--brand-rail)); color: var(--on-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
   display: grid; place-items: center;
-  transition: background .16s var(--ease), opacity .16s;
+  transition: background .16s var(--ease), opacity .28s var(--e-out),
+    transform .28s var(--e-out), margin-right .28s var(--e-out);
 }
-.send:hover { background: var(--rail-bg-active-solid); }
-.send[disabled] { background: var(--tint); color: var(--text-faint); cursor: not-allowed; }
+.send:hover { background: linear-gradient(180deg, #24432F, #12281B); }
+/* ── the key arrives with the sentence ────────────────────────────
+   There is nothing to send until something has been written, so the
+   send key is not a dead grey square waiting: it slides out from
+   under the mic once there is text, and goes back when there is not. */
+.send[disabled] {
+  opacity: 0; transform: translateX(10px) scale(.94);
+  margin-right: -38px; pointer-events: none;
+}
 
 /* ── mode pills ───────────────────────────────────────────────
    What you picked sits on its own row above the text, always —
@@ -704,8 +713,9 @@
 
 /* a citation you can look into rather than only click: the dotted
    underline is the same promise the playbook's rungs make */
-.cite--look { cursor: help; }
-.cite--look:hover { border-color: var(--line-strong); }
+/* it opens the working at the row it points at, so it is a pointer;
+   the chip has no border to light up any more */
+.cite--look { cursor: pointer; }
 
 /* ── a connector the work is waiting on ──────────────────────────
    In the message, not the tray: the tray holds questions about the
@@ -746,7 +756,27 @@
    you while the conversation scrolls behind it */
 .rd-tray { width: 100%; max-width: 660px; margin: 0 auto 10px; }
 .rd-tray:empty { display: none; }
-.rd-card { animation: rbIn 220ms var(--ease-out) backwards; }
+/* ── the card itself, after the artifact ──────────────────
+   A hairline ring and a soft lift, not a 1px warm border: the card
+   should read as a sheet laid on the conversation rather than as a
+   box drawn around it. 14px corners, and the title at the size of a
+   question rather than the weight of a heading. */
+.agb-q.rd-card, .rd-card {
+  animation: fadein 300ms var(--e-out, ease-out) backwards;
+  border-radius: 14px; padding: 6px 8px 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .04),
+              0 10px 28px -14px rgba(20, 22, 26, .16);
+}
+.rd-card .agb-q-top { padding: 8px 6px 6px 12px; gap: 10px; }
+.rd-card .agb-q-top b { font-size: 15px; line-height: 22px; font-weight: 500; }
+/* the foot is a bar across the card, not a row inside it */
+.rd-card > .rd-card-foot {
+  margin: 6px -8px -8px; padding: 10px 12px 10px 14px;
+  background: #F8F8F7; border-top: .5px solid var(--line-soft);
+  border-radius: 0 0 14px 14px;
+}
+@keyframes fadein { from { opacity: 0; } }
 
 /* what was decided, kept in the thread as one quiet block.
    The thread sets 30px between turns, which is right for a turn and
@@ -833,20 +863,70 @@
 }
 .rd-fact.is-same .rd-fact-m { color: var(--text-faint); opacity: .65; }
 
-/* a clarifying card's answers: rows you pick, each saying what
-   picking it means */
-.rd-rows { display: flex; flex-direction: column; gap: 4px; }
+/* ── a clarifying card's answers ────────────────────────
+   Rows you pick, each saying what picking it means. Taken from the
+   artifact rule for rule: a three-column grid with the number key as a
+   28px square in the first, the label and its consequence stacked in
+   the second, no gap between rows and a hairline between them instead,
+   and nothing in italic — a consequence is a fact about the option,
+   not an aside about it. */
+.rd-rows { display: flex; flex-direction: column; }
 .rd-row {
   width: 100%; appearance: none; cursor: pointer; text-align: left;
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 9px 11px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--surface); font: inherit;
-  transition: border-color .14s var(--ease), background .14s var(--ease);
+  position: relative;
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto;
+  column-gap: 12px; align-items: center;
+  padding: 9px 10px; border-radius: 9px;
+  border: 0; background: none; font: inherit; color: var(--text);
+  transition: background .14s var(--ease);
 }
-.rd-row:hover { border-color: var(--accent); background: var(--hover); }
-.rd-row-l { font-size: 13.4px; font-weight: 500; color: var(--text); }
-.rd-row-n { font-size: 12.1px; line-height: 1.45; color: var(--text-faint); }
-.rd-ask .rd-card-b { margin-bottom: 11px; }
+/* the head is a layout wrapper, not a box: its children are the grid's */
+.rd-row-h { display: contents; }
+.rd-row + .rd-row::before {
+  content: ""; position: absolute; left: 50px; right: 10px; top: 0;
+  border-top: .5px solid var(--line-soft);
+}
+/* the rule belongs between two rows at rest, not beside one in hand */
+.rd-row:hover + .rd-row::before, .rd-row:hover::before { border-color: transparent; }
+.rd-row:hover { background: var(--hover); }
+/* the number key that answers it, so a run of questions can be
+   walked without the mouse */
+.rd-row-k {
+  grid-column: 1; grid-row: 1 / span 2;
+  display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 7px; background: #F1F1EF;
+  font: inherit; font-size: 12.5px; line-height: 1; color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  transition: background .14s var(--ease), color .14s var(--ease);
+}
+.rd-row:hover .rd-row-k { background: var(--text); color: #fff; }
+.rd-row-l { grid-column: 2; grid-row: 1; font-size: 14px; line-height: 20px; font-weight: 400; }
+.rd-row-n { grid-column: 2; grid-row: 2; font-size: 12.5px; line-height: 18px; color: var(--text-soft); }
+.rd-ask .rd-card-b { margin: 0 2px 6px; font-size: 13px; line-height: 19px; }
+
+/* where this question sits in a run of them, and the way out */
+.rd-ask-n {
+  margin-left: auto; font-size: 11.5px; color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.rd-ask-x {
+  appearance: none; border: 0; background: none; cursor: pointer; font: inherit;
+  display: grid; place-items: center; width: 22px; height: 22px; margin: -2px -4px -2px 6px;
+  border-radius: 6px; font-size: 12px; color: var(--text-faint);
+}
+.rd-ask-n + .rd-ask-x { margin-left: 8px; }
+.rd-ask-x:hover { background: var(--hover); color: var(--text); }
+
+/* ── an answered question, kept as one line ───────────────
+   24px tall, the tick in the one green the product uses for a thing
+   that has happened, and the answer itself in the page's own ink so
+   the line reads as a sentence rather than as a label and a value. */
+.rd-ans {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 24px; font-size: 13px; color: var(--text-soft);
+}
+.rd-ans-t { color: #4F8A62; font-size: 13px; }
+.rd-ans-a { color: var(--text); font-weight: 400; }
 
 /* the offer to keep a ladder that arrived as a file */
 .rd-keep { margin-top: 12px; }
@@ -871,13 +951,18 @@
 .cp-ed:empty::before {
   content: attr(data-ph); color: var(--text-faint); pointer-events: none;
 }
+/* ── a thing named inside a sentence ───────────────────
+   22px on a hairline ring over white, 13px, its mark in the faint
+   ink: the artifact's `.fl-chip`. It is deliberately not the citation
+   chip — a source you can check is flat grey with no ring, a thing
+   the sentence is about is white with one. */
 .cp-chip {
-  display: inline-flex; align-items: center; gap: 5px; vertical-align: baseline;
-  margin: 0 1px; padding: 2px 8px 2px 6px; border-radius: 7px;
-  background: var(--bg-sunk); box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 14px; color: var(--text); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px; vertical-align: 1px;
+  height: 22px; margin: 0 1px; padding: 0 7px; border-radius: 6px;
+  background: var(--surface); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14);
+  font-size: 13px; line-height: 22px; color: var(--text); white-space: nowrap;
 }
-.cp-chip .ic { width: 14px; height: 14px; opacity: .7; }
+.cp-chip .ic { width: 13px; height: 13px; opacity: 1; color: var(--text-soft); }
 
 /* ── an attachment, as a card ───────────────────────────────── */
 .filecard {
@@ -900,5 +985,22 @@
 .filecard-x svg { width: 14px; height: 14px; display: block; }
 .filecard:hover .filecard-x { opacity: 1; }
 /* the same chip, once the message is sent */
-.cp-chip--said { background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 14.5px; }
+/* the same chip, once the message is sent: it sits on the bubble's
+   own tint, so it keeps its ring and loses nothing else */
+.cp-chip--said { background: var(--surface); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14); }
+
+/* ── what else can be made from a finished piece of work ──────────
+   Offered as a row of quiet pills under the document, not as a stack
+   of buttons: each is a different reader of the same analysis, and
+   none of them is the main thing. */
+.rd-acts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 10px;
+}
+.rd-acts .btn--ghost {
+  height: 28px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: transparent; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12);
+  font-size: 12.5px; font-weight: 400; color: #474747;
+}
+.rd-acts .btn--ghost:hover { background: #F3F3F2; color: var(--text); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2); }
+.rd-acts .btn--ghost[aria-expanded="true"] { background: #EFEFED; color: var(--text); }

@@ -1195,7 +1195,9 @@ function showTip(el) {
   hideTip();
   tipFor = el;
   tipEl = document.createElement('div');
-  tipEl.className = 'tip';
+  /* a citation's tip is a sentence about a source, not a two-word label */
+  tipEl.className = 'tip'
+    + (el.classList.contains('cite') || el.hasAttribute('data-tip-wide') ? ' is-wide' : '');
   tipEl.setAttribute('role', 'tooltip');
   tipEl.textContent = text;
   document.body.append(tipEl);

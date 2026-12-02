@@ -348,21 +348,14 @@ const WK_FLOWS = [
     note: 'Four states, and a note that sends it' },
 ];
 
-/* ── the three journeys on show ──────────────────────────────────
-   Everything else is parked, not deleted. The prototype is being
-   shown for three things at the moment — a redline against a
-   playbook, a comparison of two versions, and a draft whose values
-   arrive in a spreadsheet — and a menu of thirty journeys asks the
-   person watching to find those three. The rest of the flows are
-   still in this file, and FLOWS_SHOWN below is the one line that puts
-   any of them back.
+/* ── which journeys are on the menu ──────────────────────────────
+   Empty means all of them, which is the normal state: the menu is a
+   way to walk every journey the prototype can do. For a showing it
+   can be narrowed to a few by naming them here — that is what this
+   list is for — and emptying it again puts the whole menu back.
 ------------------------------------------------------------------ */
-const FLOWS_SHOWN = [
-  '1 \u00b7 Playbook + a file from this laptop',
-  '12 \u00b7 Two versions of the same agreement',
-  'Draft with the values in a spreadsheet',
-];
-const flowOn = (f) => FLOWS_SHOWN.includes(f.n);
+const FLOWS_SHOWN = [];
+const flowOn = (f) => !FLOWS_SHOWN.length || FLOWS_SHOWN.includes(f.n);
 
 const FLOWS = [
   { group: 'Redline journeys', items: RD_FLOWS.filter(flowOn).map(f => ({
@@ -374,25 +367,19 @@ const FLOWS = [
   { group: 'Templates and drafting', items: TP_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
-].filter(g => g.items.length);
 
-/* ── parked with the rest ────────────────────────────────────────
-   The journeys that are not on show, kept whole so that turning one
-   back on is a line in FLOWS_SHOWN rather than a rewrite.
------------------------------------------------------------------- */
-const FLOWS_OFF = [
-  { group: 'From a request', items: WK_FLOWS.map(f => ({
+  { group: 'From a request', items: WK_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 
-  { group: 'Writing the note', items: EM_FLOWS.map(f => ({
+  { group: 'Writing the note', items: EM_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowSay(f),
     })) },
 
-  { group: 'Out of the same analysis', items: RD_MORE_FLOWS.map(f => ({
+  { group: 'Out of the same analysis', items: RD_MORE_FLOWS.filter(flowOn).map(f => ({
       n: f.n, note: f.note, run: () => flowMore(f.kind),
     })) },
-];
+].filter(g => g.items.length);
 
 /* ── parked ──────────────────────────────────────────────────────
    Addresses into the rest of the app: the chat, the seeded reviews,

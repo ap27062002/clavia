@@ -120,8 +120,8 @@
 /* redline and note */
 .hz-rl-dlg, .hz-draft-dlg { width: min(640px, calc(100vw - 32px)); }
 .hz-rl { padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; font-family: var(--serif); font-size: 15px; line-height: 1.65; color: var(--text); }
-.hz-rl del { color: var(--pos-walkaway, #B4471F); }
-.hz-rl ins { color: #1E6B45; text-decoration-color: #1E6B45; }
+.hz-rl del { color: var(--del); }
+.hz-rl ins { color: var(--ins); text-decoration-color: currentColor; }
 .hz-draft.mx-rqf-in { height: auto; font-size: 14px; line-height: 1.6; padding: 12px 14px; }
 .hz-draft-dlg .mx-rqf-head { align-items: center; }
 .hz-draft-to { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 34px; font-size: 12.5px; color: var(--text-faint); }

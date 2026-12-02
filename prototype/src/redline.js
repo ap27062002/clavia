@@ -2244,6 +2244,7 @@ function rdShowYard(ask, then) {
     if (i >= twice.length) return settle();
     const set = twice[i];
     rdPick({
+      step: i + 1, of: twice.length,
       title: `\u201c${set[0].topic}\u201d is answered twice in ${pb.file}. `
         + 'Which one am I holding as our position?',
       body: 'Both clauses say something about it, and a yardstick can only have one '
@@ -2907,7 +2908,15 @@ function rdTray() {
 function rdPick(q) {
   if (!RD_TRAY) return q.onPick(0);
   const el = h('div', { class: 'agb-q rd-card rd-ask', role: 'group', 'aria-label': q.title });
-  el.append(h('div', { class: 'agb-q-top' }, h('b', {}, q.title)));
+
+  /* the head: what is being asked, where it sits in a run of questions,
+     and the way out. A question that can be walked away from says so. */
+  el.append(h('div', { class: 'agb-q-top' },
+    h('b', {}, q.title),
+    q.of > 1 ? h('span', { class: 'rd-ask-n' }, `${q.step} of ${q.of}`) : null,
+    q.onStop ? h('button', { class: 'rd-ask-x', type: 'button', 'aria-label': 'Stop',
+      onclick: (e) => { e.stopPropagation(); close(); q.onStop(); } }, '\u2715') : null));
+
   if (q.body) el.append(h('p', { class: 'rd-card-b' }, q.body));
   /* the evidence, where the question rests on a reading rather than
      on something the person told us: what agrees, what differs, and
@@ -2919,22 +2928,40 @@ function rdPick(q) {
         h('span', { class: 'rd-fact-v' }, `${f.a} / ${f.b}`),
         h('span', { class: 'rd-fact-m' }, 'differs')))));
   }
+
+  const close = () => { removeEventListener('keydown', onKey, true); };
+  /* what was decided stays on screen as one line, so the next question
+     is answered knowing the last one's answer */
+  const pick = (i) => {
+    close();
+    RD_TRAY.replaceChildren(h('div', { class: 'rd-ans' },
+      h('span', { class: 'rd-ans-t', 'aria-hidden': 'true' }, '\u2713'),
+      h('span', { class: 'rd-ans-q' }, q.title),
+      h('span', { class: 'rd-ans-a' }, q.options[i].label)));
+    paintThread();
+    q.onPick(i);
+  };
+
   el.append(h('div', { class: 'rd-rows' }, ...q.options.map((o, i) => h('button', {
     class: 'rd-row', type: 'button',
-    onclick: (e) => {
-      e.stopPropagation();
-      /* no echo in the thread. An answered question used to leave a
-         ticked line behind it \u2014 "Their paper.", "Acting for the
-         Provider." \u2014 and five of those is a receipt roll between
-         the ask and the work. What was decided is visible in what
-         the work then says; the conversation does not need minutes. */
-      RD_TRAY.replaceChildren();
-      paintThread();
-      q.onPick(i);
-    },
+    onclick: (e) => { e.stopPropagation(); pick(i); },
   },
-    h('span', { class: 'rd-row-l' }, o.label),
+    h('span', { class: 'rd-row-h' },
+      h('kbd', { class: 'rd-row-k', 'aria-hidden': 'true' }, String(i + 1)),
+      h('span', { class: 'rd-row-l' }, o.label)),
     o.note ? h('span', { class: 'rd-row-n' }, o.note) : null))));
+
+  /* 1\u20269 picks, Escape walks away from a question that allows it */
+  const onKey = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const n = Number(e.key);
+    if (n >= 1 && n <= q.options.length) { e.preventDefault(); e.stopPropagation(); return pick(n - 1); }
+    if (e.key === 'Escape' && q.onStop) { e.preventDefault(); e.stopPropagation(); close(); q.onStop(); }
+  };
+  addEventListener('keydown', onKey, true);
+
   RD_TRAY.replaceChildren(el);
   threadScroll?.scrollTo({ top: threadScroll.scrollHeight, behavior: 'smooth' });
 }
@@ -3762,6 +3789,7 @@ function rdShowRules(ask, then) {
     if (r.cond) {
       /* not a question about the guide — a question about this deal */
       rdPick({
+        step: n + 1, of: doubts.length,
         title: `Which half of “${sec.head}” applies here?`,
         body: `The guide says: “${short}” It is two playbooks, and which one `
           + 'you are on is a fact about this counterparty, not about the guide.',
@@ -3826,6 +3854,7 @@ function rdShowRules(ask, then) {
       if (!it) return settle();
       const t = it.r.text;
       rdPick({
+        step: n + 1, of: open.length,
         title: `\u201c${it.sec.head}\u201d \u2014 what is this sentence?`,
         body: `\u201c${t.length > 180 ? t.slice(0, 180) + '\u2026' : t}\u201d `
           + (it.r.why || 'The sentence leaves it open, and the readings produce different '
@@ -3917,6 +3946,7 @@ function rdShowLadder(ask, then) {
       if (!c) return settle();
       const eg = (c.eg || [])[0];
       rdPick({
+        step: n + 1, of: open.length,
         title: `What is the \u201c${c.head}\u201d column?`,
         body: (beyond(c)
           ? 'It is not one of the four things a playbook holds, so I would read past it \u2014 '
@@ -4028,15 +4058,25 @@ function rdSteps(list, done, back) {
   const m = { role: 'bot', steps: [], text: '', thinking: true };
   if (back) { m.back = back; back.used = true; }
   thread.messages.push(m); paintThread();
-  const P = { lead: 380, working: 900, settle: 260 };
-  let t = P.lead;
+  /* ── how long a step takes is part of what it says ──────────
+     One beat for every step reads as a progress bar wearing a list:
+     nothing in it is true of the work. A step carries its own dwell
+     where the writer knew it (`ms`), and otherwise it is taken from
+     what the step came back with — reading nine rows out of a
+     spreadsheet is not the same length of job as a line of reasoning.
+     Somebody who does not want to be animated at gets all of it at
+     once instead. */
+  const RM = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const dwell = (s) => RM ? 0
+    : s.ms || (s.rows?.length ? Math.min(1300, 820 + s.rows.length * 90) : 860);
+  let t = RM ? 0 : 380;
   list.forEach((step, i) => {
     setTimeout(() => { m.steps.push({ ...step, rows: [], running: true }); renderBot(m); }, t);
-    t += P.working;
+    t += dwell(step);
     setTimeout(() => { Object.assign(m.steps[i], step, { running: false }); renderBot(m); }, t);
-    t += P.settle;
+    t += RM ? 0 : 260;
   });
-  setTimeout(() => { m.thinking = false; renderBot(m); done(m); }, t + 260);
+  setTimeout(() => { m.thinking = false; renderBot(m); done(m); }, t + (RM ? 0 : 260));
 }
 
 /* ── several documents, several playbooks ────────────────────────
@@ -4574,6 +4614,7 @@ function rdAskPrior(doc, pb, F, then) {
     if (!x) return then(skip);
     const head = x.c.heading || 'Clause ' + x.c.n;
     rdPick({
+      step: n + 1, of: clashes.length,
       title: `${head} was already rewritten for the ${x.was.pbName} playbook.`,
       body: `${pb.name} would rewrite the same clause again, to a different position. `
         + 'The change already in the document is one you agreed to, so I will not drop it '
@@ -4651,6 +4692,7 @@ function rdAskCollisions(items, then) {
     const movers = v.filter(x => x.changed);
     const keepers = v.filter(x => !x.changed);
     rdPick({
+      step: n + 1, of: clashes.length,
       title: movers.length > 1
         ? `Two playbooks would rewrite ${head}. Which wording goes in?`
         : `${movers[0].it.pb.name} would rewrite ${head}. ${keepers[0].it.pb.name} is content `
@@ -5477,10 +5519,35 @@ function rdTurn(prompt, ask) {
       note: (i) => `Drafting to ${RD_SETUP.push.options[i].label.toLowerCase()}.`,
     });
 
+    /* ── reading it from the other end ─────────────────────────
+       A playbook is written from one side. Read from the other,
+       every position in it inverts: what it calls a red line is the
+       thing the other end is asking for. There is no honest redline
+       to draft from that, so the run stops and says why. */
+    const halt = () => {
+      const m = { role: 'bot', steps: [], thinking: false,
+        text: `Then I have stopped here. The ${pb.name || pb.file || 'playbook'} is written from the `
+          + `${g.party}\u2019s end: read from the ${g.cp || 'other side'}\u2019s, every position `
+          + 'in it inverts, and what it calls a red line is the thing we would be asking '
+          + 'for. Nothing has been drafted.' };
+      thread.messages.push(m);
+      if (typeof renderBot === 'function') renderBot(m);
+      paintThread();
+      rdPick({
+        title: 'Nothing has been drafted',
+        body: `Give me a playbook written from the ${g.cp || 'other side'}\u2019s end and I will `
+          + 'mark the document up against that instead.',
+        options: [{ label: 'Start again', note: 'Back to the questions, with nothing kept.' }],
+        onPick: () => setup(review, file),
+      });
+    };
+
     const ask = (n) => {
       const q = qs[n];
       if (!q) return gate2();
-      rdPick({ ...q, onPick: (i) => {
+      /* a run of questions says where you are in it */
+      rdPick({ ...q, step: n + 1, of: qs.length, onPick: (i) => {
+        if (q.key === 'side' && i === 1) return halt();
         if (q.key === 'push') SET.push = i;
         else if (q.key === 'paper') SET.paper = i;
         else if (q.key === 'history') SET.history = i;

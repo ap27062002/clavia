@@ -1634,8 +1634,29 @@ function mxDocuments(r) {
 /* a question has no paper: its page takes the whole width */
 const mxPaperless = (r) => r.type === 'Advice' || (!mxDocuments(r).length && !mxTemplateFor(r) && !MX_CONTRACT_OF[r.counterparty] && r.type !== 'Contract review' && r.type !== 'Privacy' && r.type !== 'NDA' && !r.ingesting);
 
-function mxDraftBlocks(tpl, vals) {
-  const txt = (s) => mxEsc(s).replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => vals[k] ? mxEsc(vals[k]) : `<mark>[${mxEsc(mxFieldLabel(tpl, k))}]</mark>`);
+/* ── a draft that says where each value came from ─────────────
+   Every filled field is somebody's claim, and the document is where
+   it will be read — so the document is where the claim is marked.
+   Each value keeps the ink of its provenance under it: a value read
+   out of their sheet in the blue the list uses for it, our own
+   standard in a grey you have to look for, a field nobody answered
+   in amber and in brackets. The marks are underlines rather than
+   highlights, because the whole page is values and a page of
+   highlighter is a page nobody reads. */
+function mxDraftBlocks(tpl, vals, prov) {
+  const P = prov || {};
+  const mark = (k, v) => {
+    const how = P[k]?.how;
+    const cls = how === 'file' ? 'fv-sheet' : how === 'you' ? 'fv-you' : 'fv-ours';
+    const from = how === 'file' ? `From ${P[k].file}`
+      : how === 'you' ? 'You said so' : 'Our standard, the same on every one of these';
+    /* the field's key travels with the span, so the panel beside the
+       document can find every place a value landed */
+    return `<span class="fl-f ${cls}" data-cl="f${mxEsc(k)}" title="${mxEsc(from)}">${mxEsc(v)}</span>`;
+  };
+  const txt = (s) => mxEsc(s).replace(/\{\{([a-z0-9_]+)\}\}/gi, (_, k) => vals[k]
+    ? mark(k, vals[k])
+    : `<span class="fl-f fv-gap" data-cl="f${mxEsc(k)}">[${mxEsc(mxFieldLabel(tpl, k))}]</span>`);
   return [{ t: 'h1', v: mxEsc(tpl.name) }, ...tpl.body.filter(b => (b.h ?? b.p).trim()).map(b => b.h !== undefined ? { t: 'h2', v: txt(b.h) } : { t: 'p', v: txt(b.p) })];
 }
 

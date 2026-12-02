@@ -1754,6 +1754,28 @@ function paintConnectors(el, anchor) {
    The only thing at the foot of the rail, so it answers the two questions
    anybody has of it: which account this is, and how much of the month is
    left. Everything else is a row. */
+/* ── the two brands ────────────────────────────────
+   The whole of a colourway is a class on the body and a block of
+   tokens at the end of tokens.css — no stylesheet is rewritten, no
+   rule is duplicated, and a screen written after this one is in both
+   brands without being asked. The choice is yours and it is
+   remembered, because a brand you have to pick again every morning is
+   a demo rather than a setting. */
+const THEMES = [
+  { id: 'green', name: 'Forest green', sw: '#1F4A33' },
+  { id: 'navy', name: 'Midnight navy', sw: '#24457A' },
+];
+const themeNow = () => document.documentElement.classList.contains('th-navy') ? 'navy' : 'green';
+function setTheme(id) {
+  document.documentElement.classList.toggle('th-navy', id === 'navy');
+  try { localStorage.setItem('clavia-theme', id); } catch (_) {}
+}
+try {
+  if (localStorage.getItem('clavia-theme') === 'navy') {
+    document.documentElement.classList.add('th-navy');
+  }
+} catch (_) {}
+
 function accountCard(anchor) {
   closeMenu();
   const u = meUsage();
@@ -1784,7 +1806,7 @@ function accountCard(anchor) {
     h('div', { class: 'menu-rule' }),
     row('Settings', 'gear', () => { MX.settings.open = null; go('settings'); }),
     /* where Clavia answers outside the app: Slack and Gmail (deployments.js) */
-    row('Deployments', 'deploy', () => dpOpen()),
+    row('Plugins', 'deploy', () => stGo('plugins')),
     /* the list opens in the same card rather than a toast saying it will
        exist one day: which systems the assistant can read is a question
        people actually ask of their account */
@@ -1795,6 +1817,31 @@ function accountCard(anchor) {
     }, h('span', { class: 'menu-label' }, 'Connectors'),
        h('span', { class: 'acct-cn-n' }, `${ACCT_CX.filter(c => CONNECTED.has(c.id)).length} of ${ACCT_CX.length}`),
        h('span', { class: 'menu-more', 'aria-hidden': 'true' })),
+    h('div', { class: 'menu-rule' }),
+    /* ── which brand this is ─────────────────────────────
+       It lives under your own name because it is yours, not the
+       workspace's — a setting a firm sets once belongs in Settings,
+       and a thing you flip to see how the product looks belongs where
+       you already are. */
+    h('div', { class: 'acct-thm' },
+      h('span', { class: 'acct-thm-l' }, 'Brand colour'),
+      h('span', { class: 'acct-thm-o' }, ...THEMES.map(t => h('button', {
+        class: 'acct-sw' + (themeNow() === t.id ? ' is-on' : ''),
+        type: 'button', role: 'menuitemradio',
+        'aria-checked': String(themeNow() === t.id), 'aria-label': t.name,
+        'data-tip': t.name,
+        style: `--sw:${t.sw}`,
+        onclick: (e) => {
+          e.stopPropagation();
+          setTheme(t.id);
+          for (const b of el.querySelectorAll('.acct-sw')) {
+            const on = b.getAttribute('aria-label') === t.name;
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-checked', String(on));
+          }
+        },
+      })))),
+    h('div', { class: 'menu-rule' }),
     h('div', { class: 'menu-rule' }),
     row('Sign out', 'out', () => toast('Signed out.')));
 
@@ -1943,10 +1990,11 @@ function openByHash(hash) {
     setTimeout(hash.endsWith('bigquery') ? bigqueryDialog : snowflakeDialog, 60);
     return true;
   }
-  /* Deployments is a dialog, so its address opens it over the view you were on */
-  if (hash === 'deployments') {
-    go(state.view && state.view !== 'thread' ? state.view : 'home');
-    setTimeout(() => dpOpen(), 60);
+  /* Plugins live in Settings: a list, and a page per plugin */
+  if (/^(deployments|plugins)(\/[a-z]+)?$/.test(hash)) {
+    const id = hash.split('/')[1];
+    MX.settings.open = 'plugins' + (id && dpChan(id) ? '/' + id : '');
+    go('settings');
     return true;
   }
   /* one meeting, on its own, for the panel the desktop shell runs */
@@ -3221,9 +3269,18 @@ function inlineCites(text, cites, m) {
     if (mm.index > last) out.push(...bolded(text.slice(last, mm.index)));
     const c = cites[+mm[1] - 1];
     if (c) {
+      /* ── the pill names the record, the tip says what it is ─────
+         A citation carries the glyph of the system it came from and
+         the record's own short name — "deal sheet.xlsx", "MSA v4" —
+         and the sentence that says which kind of thing that is, and
+         which part of it, goes on the pointer. Two words in the line,
+         the rest a hover: the sentence is the answer to a question
+         nobody asks until they doubt the claim. */
+      const isProv = c.kind === 'prov';
       const btn = h('button', {
-      class: 'cite' + (c.kind ? ' cite--look' : ''), type: 'button', title: c.title,
-      'aria-label': `Source: ${c.title}`,
+      class: 'cite' + (c.kind ? ' cite--look' : ''),
+      type: 'button', 'data-tip': c.from || c.title,
+      'aria-label': `Source: ${c.from || c.title}`,
       onclick: () => {
         /* open the working, so the row it points at is on screen */
         if (m) { m.traceOpen = true; renderBot(m); }
@@ -3232,12 +3289,16 @@ function inlineCites(text, cites, m) {
     },
       /* the logo says which system; the name says which record, which is
          the part you cannot infer */
-      h('span', { class: 'cite-mark', 'aria-hidden': 'true', html: glyph(c.source, 'cite-ic') }),
+      c.source
+        ? h('span', { class: 'cite-mark', 'aria-hidden': 'true', html: glyph(c.source, 'cite-ic') })
+        : null,
       c.label || c.title);
       /* a playbook rung and a clause both have something worth
          reading behind them, and the pointer is where a lawyer
          checks a claim — not another screen */
-      if (c.kind === 'rung' && typeof rdHover === 'function') {
+      if (isProv) {
+        /* nothing else: the tip is the whole of it */
+      } else if (c.kind === 'rung' && typeof rdHover === 'function') {
         rdHover(btn, () => rdRungCard(c.pbId, c.topic));
       } else if (c.kind === 'clause' && typeof rdHover === 'function') {
         rdHover(btn, () => rdClauseCard(c.c));
@@ -3866,7 +3927,7 @@ function renderBot(m) {
        A redline in a chat is a redline in a chat; the request is
        where the rest of the organisation looks. */
     if (m.fileTo || m.openReq || m.newReq) {
-      const row = h('div', { class: 'rd-keep' });
+      const row = h('div', { class: 'rd-keep rd-acts' });
       if (m.fileTo) {
         row.append(h('button', {
           class: 'btn btn--ghost', type: 'button',
@@ -3898,7 +3959,7 @@ function renderBot(m) {
     /* the note our own draft goes out with */
     /* the day, as a page, for the case somebody is keeping it open */
     if (m.asBoard) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3917,7 +3978,7 @@ function renderBot(m) {
     /* an answer somebody else has to read becomes a page, and that
        is the person's call: offered in one line, never made */
     if (m.asDoc) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3935,7 +3996,7 @@ function renderBot(m) {
     }
     /* the summary of everything, and the note that sends it */
     if (m.sendPort) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3952,7 +4013,7 @@ function renderBot(m) {
         }, 'An email to send it with')));
     }
     if (m.mailFor) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3970,7 +4031,7 @@ function renderBot(m) {
         }, 'An email to send it with')));
     }
     if (m.keepTpl) {
-      const row = h('div', { class: 'rd-keep' },
+      const row = h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -3990,7 +4051,7 @@ function renderBot(m) {
       el.append(row);
     }
     if (m.publishTpl) {
-      const row = h('div', { class: 'rd-keep' },
+      const row = h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -4010,14 +4071,14 @@ function renderBot(m) {
        people who need it: the deal lead wants the five things at
        issue, the approver wants a page, the call wants slides */
     if (m.makeMore) {
-      el.append(h('div', { class: 'rd-keep' },
+      el.append(h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button', 'aria-haspopup': 'menu',
           onclick: (e) => { e.stopPropagation(); rdMoreMenu(e.currentTarget, m); },
         }, 'Make something else from this')));
     }
     if (m.keepPb) {
-      const row = h('div', { class: 'rd-keep' },
+      const row = h('div', { class: 'rd-keep rd-acts' },
         h('button', {
           class: 'btn btn--ghost', type: 'button',
           onclick: (e) => {
@@ -4029,6 +4090,13 @@ function renderBot(m) {
           },
         }, 'Keep this as a playbook'));
       el.append(row);
+    }
+    /* the follow-ons are written at three different points in the
+       answer \u2014 where to file it, what else to make, what to keep \u2014
+       and they are one row of actions, so they are gathered into one */
+    const actRows = [...el.querySelectorAll(':scope > .rd-acts')];
+    if (actRows.length > 1) {
+      actRows.slice(1).forEach(r => { actRows[0].append(...r.children); r.remove(); });
     }
     el.append(msgActions(m));
     if (m.suggest?.length) el.append(suggestList(m));
